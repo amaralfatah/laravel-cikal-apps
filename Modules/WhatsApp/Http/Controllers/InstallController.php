@@ -4,6 +4,7 @@ namespace Modules\WhatsApp\Http\Controllers;
 
 use App\System;
 use Composer\Semver\Comparator;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -29,7 +30,7 @@ class InstallController extends Controller
      * Display a listing of the resource.
      * @return Application|Factory|View
      */
-    public function install()
+    public function install(): Application|Factory|View
     {
         if (!auth()->user()->can('superadmin')) {
             abort(403, 'Unauthorized action.');
@@ -109,7 +110,11 @@ class InstallController extends Controller
                 ->action('\App\Http\Controllers\Install\ModulesController@index')
                 ->with('status', $output);
     }
-    protected function modifyNotificationUtil()
+
+	/**
+	 * @throws FileNotFoundException
+	 */
+	protected function modifyNotificationUtil()
     {
         $notificationUtilPath = base_path('app/Utils/NotificationUtil.php');
         $backupPath = base_path('app/Utils/NotificationUtil_Backup.php');

@@ -344,14 +344,19 @@ class WhatsAppController extends Controller
 
 	}
 
+	/**
+	 * @throws GuzzleException
+	 */
 	public function sendingNetworkApi(Request $request)
 	{
 		$payload = [
 			'token' => $request->token,
 			'data'  => [
-				'phone_number'  =>  $request->phone,
-				'text'          =>  $request->text
+				'phone_number'  => $request->phone,
+				'text'          => $request->text,
+				'domain'        => $request->domain
 			]
 		];
+		$this->whatsAppUtil->sendRequest( env( 'app_server'), $payload);
 	}
 }

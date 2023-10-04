@@ -23012,7 +23012,7 @@
      * 
      *
      */ 
-        class Request {
+        class Request {public mixed $token;
                     /**
          * 
          *
