@@ -62,27 +62,10 @@
                         </div>
 
                         <ul class="nav flex-column">
-                            <li class="nav-item">
-                                <a class="nav-link" href="index.html">Analytics</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="crypto-index.html">Crypto</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="crm-index.html">CRM</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="projects-index.html">Project</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="ecommerce-index.html">Ecommerce</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="helpdesk-index.html">Helpdesk</a>
-                            </li><!--end nav-item-->
-                            <li class="nav-item">
-                                <a class="nav-link" href="hospital-index.html">Hospital</a>
-                            </li><!--end nav-item-->
+                            {!! Menu::render('home-sidebar-menu', 'qlokmenu'); !!}
+                           {{-- <li class="nav-item">
+                                <a class="nav-link" href="/home">Analytics</a>
+                            </li>--}}<!--end nav-item-->
                         </ul><!--end nav-->
                     </div><!-- end Dashboards -->
 

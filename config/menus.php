@@ -12,6 +12,7 @@ return [
         'adminlte' => \Nwidart\Menus\Presenters\Admin\AdminltePresenter::class,
         'zurbmenu' => \Nwidart\Menus\Presenters\Foundation\ZurbMenuPresenter::class,
         'adminltecustom' => \App\Http\AdminlteCustomPresenter::class,
+        'qlokmenu' => \App\Http\QlokMenuCustomPresenter::class,
     ],
 
     'ordering' => true,

@@ -31,6 +31,11 @@
         @yield('css')
     </head>
 
+    <style>
+        a.nav-item.active {
+            color: #0a49a5 !important;
+        }
+    </style>
     <body id="body">
     @include('layouts/qlok/partials/leftbar_menu')
     @include('layouts.qlok.partials.topbar_menu')
