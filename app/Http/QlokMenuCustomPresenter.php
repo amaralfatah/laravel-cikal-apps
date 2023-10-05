@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use Nwidart\Menus\MenuItem;
 use Nwidart\Menus\Presenters\Presenter;
 
 class QlokMenuCustomPresenter extends Presenter
@@ -9,7 +10,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getOpenTagWrapper()
+	public function getOpenTagWrapper(): string
     {
         return PHP_EOL.'<ul class="nav flex-column">'.PHP_EOL;
     }
@@ -22,7 +23,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getCloseTagWrapper()
+	public function getCloseTagWrapper(): string
     {
         return PHP_EOL.'</ul>'.PHP_EOL;
     }
@@ -30,7 +31,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getMenuWithoutDropdownWrapper($item)
+	public function getMenuWithoutDropdownWrapper($item): string
     {
         return '
         <li'.$this->getActiveState($item).'>
@@ -55,7 +56,7 @@ class QlokMenuCustomPresenter extends Presenter
      * @param  string  $state
      * @return null|string
      */
-    public function getActiveStateOnChild($item, $state = 'menuitem-active')
+	public function getActiveStateOnChild($item, $state = 'menuitem-active'): ?string
     {
         return $item->hasActiveOnChild() ? $state : null;
     }
@@ -63,7 +64,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getDividerWrapper()
+	public function getDividerWrapper(): string
     {
         return '<li class="divider"></li>';
     }
@@ -79,7 +80,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getMenuWithDropDownWrapper($item)
+	public function getMenuWithDropDownWrapper($item): string
     {
         return '<li class="treeview'.$this->getActiveStateOnChild($item, ' active').'" '.$item->getAttributes().'>
 		          <a href="#">
@@ -98,10 +99,10 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * Get multilevel menu wrapper.
      *
-     * @param  \Nwidart\Menus\MenuItem  $item
+     * @param MenuItem $item
      * @return string`
      */
-    public function getMultiLevelDropdownWrapper($item)
+	public function getMultiLevelDropdownWrapper($item): string
     {
         return '<li class="treeview'.$this->getActiveStateOnChild($item, ' active').'">
 		          <a href="#">

@@ -1,7 +1,7 @@
 <!-- leftbar-tab-menu -->
         <div class="leftbar-tab-menu">
             <div class="main-icon-menu">
-                <a href="index.html" class="logo logo-metrica d-block text-center">
+	            <a href="/" class="logo logo-metrica d-block text-center">
                     <span>
                         <img src="{{ asset('images/logo.png') }}" alt="logo-small" class="logo-sm">
                     </span>
@@ -10,10 +10,16 @@
                     <div class="position-reletive h-100" data-simplebar style="overflow-x: hidden;">
                         <ul class="nav nav-tabs" role="tablist" id="tab-menu">
                             <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Dashboard" data-bs-trigger="hover">
-                                <a href="#MetricaDashboard" id="dashboard-tab" class="nav-link">
+	                            <a href="#dashboard" id="dashboard-tab" class="nav-link">
                                     <i class="ti ti-smart-home menu-icon"></i>
                                 </a><!--end nav-link-->
                             </li><!--end nav-item-->
+	                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right"
+	                            title="User Management" data-bs-trigger="hover">
+		                        <a href="#user" id="apps-tab" class="nav-link">
+			                        <i class="ti ti-user menu-icon"></i>
+		                        </a><!--end nav-link-->
+	                        </li>
                             <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Apps" data-bs-trigger="hover">
                                 <a href="#MetricaApps" id="apps-tab" class="nav-link">
                                     <i class="ti ti-apps menu-icon"></i>
@@ -55,7 +61,7 @@
 
             <div class="main-menu-inner">
                 <div class="menu-body navbar-vertical tab-content" data-simplebar>
-                    <div id="MetricaDashboard" class="main-icon-menu-pane tab-pane" role="tabpanel"
+	                <div id="dashboard" class="main-icon-menu-pane tab-pane" role="tabpanel"
                         aria-labelledby="dasboard-tab">
                         <div class="title-box">
                             <h6 class="menu-title">Dashboard</h6>
@@ -63,9 +69,6 @@
 
                         <ul class="nav flex-column">
                             {!! Menu::render('home-sidebar-menu', 'qlokmenu'); !!}
-                           {{-- <li class="nav-item">
-                                <a class="nav-link" href="/home">Analytics</a>
-                            </li>--}}<!--end nav-item-->
                         </ul><!--end nav-->
                     </div><!-- end Dashboards -->
 

@@ -22,24 +22,27 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <!-- Tell the browser to be responsive to screen width -->
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-        <!-- App favicon -->
-        <link rel="shortcut icon" href="assets/images/favicon.ico">
         @include('layouts.qlok.partials.css.qlok_css')
+        @include('layouts.qlok.partials.css.qlok_css_app')
+        <link rel="shortcut icon" href="{{ asset('images/logo.png') }}">
         <!-- CSRF Token -->
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield('title') - {{ Session::get('business.name') }}</title>
         @yield('css')
     </head>
-
-    <style>
-        a.nav-item.active {
-            color: #0a49a5 !important;
-        }
-    </style>
     <body id="body">
+    <script type="text/javascript">
+        if (localStorage.getItem('qlok_sidebar_collapse') === 'true') {
+            var body = document.getElementsByTagName('body')[0];
+            body.className += 'enlarge-menu';
+        }
+    </script>
     @include('layouts/qlok/partials/leftbar_menu')
     @include('layouts.qlok.partials.topbar_menu')
     <div class="page-wrapper">
+        <div id="app">
+            @yield('vue')
+        </div>
         <input type="hidden" id="__code" value="{{session('currency')['code']}}">
         <input type="hidden" id="__symbol" value="{{session('currency')['symbol']}}">
         <input type="hidden" id="__thousand" value="{{session('currency')['thousand_separator']}}">
@@ -57,11 +60,8 @@
         @if (session('status'))
             <input type="hidden" id="status_span" data-status="{{ session('status.success') }}" data-msg="{{ session('status.msg') }}">
         @endif
-        @yield('content')
 
-        <div class='scrolltop no-print'>
-            <div class='scroll icon'><i class="fas fa-angle-up"></i></div>
-        </div>
+        @yield('content')
 
         @if(config('constants.iraqi_selling_price_adjustment'))
             <input type="hidden" id="iraqi_selling_price_adjustment">

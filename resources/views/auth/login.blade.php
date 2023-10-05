@@ -71,7 +71,8 @@
                                         <div class="form-group mb-0 row">
                                             <div class="col-12">
                                                 <div class="d-grid mt-3">
-                                                    <button class="btn btn-primary" type="submit">@lang('lang_v1.login') <i class="fas fa-sign-in-alt ms-1"></i></button>
+                                                    <button class="btn btn-warning" type="submit">@lang('lang_v1.login')
+                                                        <i class="fas fa-sign-in-alt ms-1"></i></button>
                                                 </div>
                                             </div><!--end col--> 
                                         </div> <!--end form-group-->                           

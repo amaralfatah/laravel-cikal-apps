@@ -4,21 +4,24 @@
             <!-- Navbar -->
             <nav class="navbar-custom" id="navbar-custom">
                 <ul class="list-unstyled topbar-nav float-end mb-0">
-                    <li class="dropdown">
-                        <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
-                        aria-haspopup="false" aria-expanded="false">
-                        <img src="{{ asset('qlok/images/flags/russia_flag.jpg') }}" alt="" class="thumb-xxs rounded-circle">
-                    </a>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="#"><img src="{{ asset('qlok/images/flags/italy_flag.jpg') }}" alt="" height="15" class="me-2">English</a>
-                        </div>
-                    </li><!--end topbar-language-->
+	                <div>
+		                <span class="d-none d-md-block fw-semibold font-12">{{ @format_date('now') }}</span>
+	                </div>
+	                {{-- <li class="dropdown">
+						 <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
+						 aria-haspopup="false" aria-expanded="false">
+						 <img src="{{ asset('qlok/images/flags/russia_flag.jpg') }}" alt="" class="thumb-xxs rounded-circle">
+					 </a>
+						 <div class="dropdown-menu">
+							 <a class="dropdown-item" href="#"><img src="{{ asset('qlok/images/flags/italy_flag.jpg') }}" alt="" height="15" class="me-2">English</a>
+						 </div>
+					 </li>--}}<!--end topbar-language-->
 
                     <li class="dropdown notification-list">
-                        <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
-                            aria-haspopup="false" aria-expanded="false">
-                            <i class="ti ti-mail"></i>
-                        </a>
+	                    {{--  <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
+							  aria-haspopup="false" aria-expanded="false">
+							  <i class="ti ti-mail"></i>
+						  </a>--}}
                         <div class="dropdown-menu dropdown-menu-end dropdown-lg pt-0">
 
                             <h6 class="dropdown-item-text font-15 m-0 py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -187,12 +190,20 @@
                         <a class="nav-link dropdown-toggle nav-user" data-bs-toggle="dropdown" href="#" role="button"
                             aria-haspopup="false" aria-expanded="false">
                             <div class="d-flex align-items-center">
-                                  @php
-                $profile_photo = auth()->user()->media;
-              @endphp
-              @if(!empty($profile_photo))
-                <img src="{{$profile_photo->display_url}}" class="rounded-circle thumb-sm" alt="User Image">
-              @endif
+	                            @php
+		                            $profile_photo = auth()->user()->media;
+									$name = auth()->user()->first_name.' '.auth()->user()->last_name;
+	                            @endphp
+	                            @if(!empty($profile_photo))
+		                            <img src="{{$profile_photo->display_url}}" class="rounded-circle thumb-sm"
+		                                 alt="User Image"
+		                                 onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{$name}}&background=FBA618&color=fff&size=128';">
+	                            @else
+		                            <img class="rounded-circle thumb-sm"
+		                                 src="https://ui-avatars.com/api/?name={{$name}}&background=FBA618&color=fff">
+	                            @endif
+	                            &nbsp;
+	                            &nbsp;
                                  <div>
                                     <span class="d-none d-md-block fw-semibold font-12">{{ Auth::User()->first_name }} {{ Auth::User()->last_name }} <i
                                             class="mdi mdi-chevron-down"></i></span>
@@ -206,11 +217,11 @@
                             <a class="dropdown-item" href="#"><i class="ti ti-power font-16 me-1 align-text-bottom"></i> Logout</a>
                         </div>
                     </li><!--end topbar-profile-->
-                    <li class="notification-list">
-                        <a class="nav-link arrow-none nav-icon offcanvas-btn" href="#" data-bs-toggle="offcanvas" data-bs-target="#Appearance" role="button" aria-controls="Rightbar">
-                            <i class="ti ti-settings ti-spin"></i>
-                        </a>
-                    </li>
+	                {{--<li class="notification-list">
+						<a class="nav-link arrow-none nav-icon offcanvas-btn" href="#" data-bs-toggle="offcanvas" data-bs-target="#Appearance" role="button" aria-controls="Rightbar">
+							<i class="ti ti-settings ti-spin"></i>
+						</a>
+					</li>--}}
                 </ul><!--end topbar-nav-->
 
                 <ul class="list-unstyled topbar-nav mb-0">
@@ -220,10 +231,7 @@
                         </button>
                     </li>
                     <li class="hide-phone app-search">
-                        <form role="search" action="#" method="get">
-                            <input type="search" name="search" class="form-control top-search mb-0" placeholder="Type text...">
-                            <button type="submit"><i class="ti ti-search"></i></button>
-                        </form>
+
                     </li>
                 </ul>
             </nav>

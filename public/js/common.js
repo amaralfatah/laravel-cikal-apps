@@ -372,12 +372,12 @@ $(document).on('click', '.toggle-font-size', function (event) {
     localStorage.setItem('upos_font_size', $(this).data('size'));
     update_font_size();
 });
-$(document).on('click', '.sidebar-toggle', function () {
-    var sidebar_collapse = localStorage.getItem('upos_sidebar_collapse');
-    if ($('body').hasClass('sidebar-collapse')) {
-        localStorage.setItem('upos_sidebar_collapse', 'false');
+$(document).on('click', '.button-menu-mobile', function() {
+    let sidebar_collapse = localStorage.getItem('qlok_sidebar_collapse');
+    if ($('body').hasClass('enlarge-menu')) {
+        localStorage.setItem('qlok_sidebar_collapse', 'true');
     } else {
-        localStorage.setItem('upos_sidebar_collapse', 'true');
+        localStorage.setItem('qlok_sidebar_collapse', 'false');
     }
 });
 
