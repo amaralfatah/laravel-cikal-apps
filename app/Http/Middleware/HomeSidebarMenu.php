@@ -25,7 +25,7 @@ class HomeSidebarMenu
         Menu::create('home-sidebar-menu', function ($menu) {
 	        $is_admin = (bool)auth()->user()->hasRole( 'Admin#' . session( 'business.id' ) );
             //Home
-            $menu->url(action([\App\Http\Controllers\HomeController::class, 'index']), __('home.home'), ['class' => 'nav-item', 'active' => request()->segment(1) == 'home'])->order(5);
+	        $menu->url( action( [ \App\Http\Controllers\HomeController::class, 'index' ] ), __( 'home.home' ), [ 'class' => 'nav-link', 'active' => request()->segment( 1 ) == 'home' ] )->order( 5 );
         });
 
         //Add menus from modules

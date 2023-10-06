@@ -44,7 +44,7 @@ class QlokMenuCustomPresenter extends Presenter
     /**
      * {@inheritdoc}.
      */
-    public function getActiveState($item, $state = ' class="nav-link menuitem-active"')
+	public function getActiveState($item, $state = ' class="nav-item menuitem-active"')
     {
         return $item->isActive() ? $state : null;
     }

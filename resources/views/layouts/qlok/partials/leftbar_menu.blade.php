@@ -1,3 +1,4 @@
+@inject('request', 'Illuminate\Http\Request')
 <!-- leftbar-tab-menu -->
         <div class="leftbar-tab-menu">
             <div class="main-icon-menu">
@@ -66,10 +67,7 @@
                         <div class="title-box">
                             <h6 class="menu-title">Dashboard</h6>
                         </div>
-
-                        <ul class="nav flex-column">
                             {!! Menu::render('home-sidebar-menu', 'qlokmenu'); !!}
-                        </ul><!--end nav-->
                     </div><!-- end Dashboards -->
 
                     <div id="MetricaApps" class="main-icon-menu-pane tab-pane" role="tabpanel"

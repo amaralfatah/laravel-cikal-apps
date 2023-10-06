@@ -1,9 +1,28 @@
-        <!-- Top Bar Start -->
+@inject('request', 'Illuminate\Http\Request')
+<!-- Top Bar Start -->
         <!-- Top Bar Start -->
         <div class="topbar">
             <!-- Navbar -->
             <nav class="navbar-custom" id="navbar-custom">
                 <ul class="list-unstyled topbar-nav float-end mb-0">
+	                @can('profit_loss_report.view')
+		                <button type="button" id="view_todays_profit" title="{{ __('home.todays_profit') }}"
+		                        data-toggle="tooltip" data-bs-placement="bottom"
+		                        class="btn btn-outline-warning btn-round btn-sm">
+			                <strong><i class="ti ti-report-money"></i></strong>
+		                </button>
+	                @endcan
+	                &nbsp;
+	                @if(in_array('pos_sale', $enabled_modules))
+		                @can('sell.create')
+			                <a href="{{action([\App\Http\Controllers\SellPosController::class, 'create'])}}"
+			                   title="@lang('sale.pos_sale')" data-toggle="tooltip" data-bs-placement="bottom"
+			                   class="btn btn-outline-warning btn-round btn-sm">
+				                <strong><i class="ti ti-window"></i> &nbsp; @lang('sale.pos_sale')</strong>
+			                </a>
+		                @endcan
+	                @endif
+	                &nbsp;
 	                <div>
 		                <span class="d-none d-md-block fw-semibold font-12">{{ @format_date('now') }}</span>
 	                </div>
@@ -17,174 +36,7 @@
 						 </div>
 					 </li>--}}<!--end topbar-language-->
 
-                    <li class="dropdown notification-list">
-	                    {{--  <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
-							  aria-haspopup="false" aria-expanded="false">
-							  <i class="ti ti-mail"></i>
-						  </a>--}}
-                        <div class="dropdown-menu dropdown-menu-end dropdown-lg pt-0">
-
-                            <h6 class="dropdown-item-text font-15 m-0 py-3 border-bottom d-flex justify-content-between align-items-center">
-                                Emails <span class="badge bg-soft-primary badge-pill">3</span>
-                            </h6>
-                            <div class="notification-menu" data-simplebar>
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">2 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <img src="{{ asset('qlok/images/users/user-1.jpg') }}" alt="" class="thumb-sm rounded-circle">
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Your order is placed</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing and industry.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">10 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <img src="{{ asset('qlok/images/users/user-1.jpg') }}" alt="" class="thumb-sm rounded-circle">
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Meeting with designers</h6>
-                                            <small class="text-muted mb-0">It is a long established fact that a reader.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">40 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <img src="{{ asset('qlok/images/users/user-1.jpg') }}" alt="" class="thumb-sm rounded-circle">
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">UX 3 Task complete.</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">1 hr ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                             <img src="{{ asset('qlok/images/users/user-1.jpg') }}" alt="" class="thumb-sm rounded-circle">
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Your order is placed</h6>
-                                            <small class="text-muted mb-0">It is a long established fact that a reader.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">2 hrs ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                             <img src="{{ asset('qlok/images/users/user-1.jpg') }}" alt="" class="thumb-sm rounded-circle">
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Payment Successfull</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                            </div>
-                            <!-- All-->
-                            <a href="javascript:void(0);" class="dropdown-item text-center text-primary">
-                                View all <i class="fi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </li>
-
-                    <li class="dropdown notification-list">
-                        <a class="nav-link dropdown-toggle arrow-none nav-icon" data-bs-toggle="dropdown" href="#" role="button"
-                            aria-haspopup="false" aria-expanded="false">
-                            <i class="ti ti-bell"></i>
-                            <span class="alert-badge"></span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-end dropdown-lg pt-0">
-
-                            <h6 class="dropdown-item-text font-15 m-0 py-3 border-bottom d-flex justify-content-between align-items-center">
-                                Notifications <span class="badge bg-soft-primary badge-pill">2</span>
-                            </h6>
-                            <div class="notification-menu" data-simplebar>
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">2 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <i class="ti ti-chart-arcs"></i>
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Your order is placed</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing and industry.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">10 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <i class="ti ti-device-computer-camera"></i>
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Meeting with designers</h6>
-                                            <small class="text-muted mb-0">It is a long established fact that a reader.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">40 min ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <i class="ti ti-diamond"></i>
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">UX 3 Task complete.</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">1 hr ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <i class="ti ti-drone"></i>
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Your order is placed</h6>
-                                            <small class="text-muted mb-0">It is a long established fact that a reader.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                                <!-- item-->
-                                <a href="#" class="dropdown-item py-3">
-                                    <small class="float-end text-muted ps-2">2 hrs ago</small>
-                                    <div class="media">
-                                        <div class="avatar-md bg-soft-primary">
-                                            <i class="ti ti-users"></i>
-                                        </div>
-                                        <div class="media-body align-self-center ms-2 text-truncate">
-                                            <h6 class="my-0 fw-normal text-dark">Payment Successfull</h6>
-                                            <small class="text-muted mb-0">Dummy text of the printing.</small>
-                                        </div><!--end media-body-->
-                                    </div><!--end media-->
-                                </a><!--end-item-->
-                            </div>
-                            <!-- All-->
-                            <a href="javascript:void(0);" class="dropdown-item text-center text-primary">
-                                View all <i class="fi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </li>
+	                @include('layouts.qlok.partials.notification')
 
                     <li class="dropdown">
                         <a class="nav-link dropdown-toggle nav-user" data-bs-toggle="dropdown" href="#" role="button"
@@ -199,7 +51,7 @@
 		                                 alt="User Image"
 		                                 onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{$name}}&background=FBA618&color=fff&size=128';">
 	                            @else
-		                            <img class="rounded-circle thumb-sm"
+		                            <img class="rounded-circle thumb-sm" alt='profile'
 		                                 src="https://ui-avatars.com/api/?name={{$name}}&background=FBA618&color=fff">
 	                            @endif
 	                            &nbsp;
@@ -211,10 +63,16 @@
                             </div>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" href="#"><i class="ti ti-user font-16 me-1 align-text-bottom"></i> Profile</a>
-                            <a class="dropdown-item" href="#"><i class="ti ti-settings font-16 me-1 align-text-bottom"></i> Settings</a>
+	                        <a class="dropdown-item"
+	                           href="{{ action([\App\Http\Controllers\UserController::class, 'getProfile']) }}"><i
+				                        class="ti ti-user font-16 me-1 align-text-bottom"></i> @lang('lang_v1.profile')
+	                        </a>
+	                        {{-- <a class="dropdown-item" href="#"><i class="ti ti-settings font-16 me-1 align-text-bottom"></i> Settings</a>--}}
                             <div class="dropdown-divider mb-0"></div>
-                            <a class="dropdown-item" href="#"><i class="ti ti-power font-16 me-1 align-text-bottom"></i> Logout</a>
+	                        <a class="dropdown-item"
+	                           href="{{ action([\App\Http\Controllers\Auth\LoginController::class, 'logout']) }}"><i
+				                        class="ti ti-power font-16 me-1 align-text-bottom"></i> @lang('lang_v1.sign_out')
+	                        </a>
                         </div>
                     </li><!--end topbar-profile-->
 	                {{--<li class="notification-list">
@@ -235,7 +93,4 @@
                     </li>
                 </ul>
             </nav>
-            <!-- end navbar-->
         </div>
-        <!-- Top Bar End -->
-        <!-- Top Bar End -->

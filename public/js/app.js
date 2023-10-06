@@ -1631,6 +1631,7 @@ $(document).ready(function() {
 
     //Todays profit modal
     $('#view_todays_profit').click(function() {
+        console.log('clicked profit');
         var loader = '<div class="text-center">' + __fa_awesome() + '</div>';
         $('#todays_profit').html(loader);
         $('#todays_profit_modal').modal('show');
@@ -2379,14 +2380,15 @@ $(document).on('click', 'a.load_notifications', function(e) {
         $('li.load_more_li').addClass('hide');
         var this_link = $(this);
         var href = '/load-more-notifications?page=1';
-        $('span.notifications_count').html(__fa_awesome());
+    //$('span.notifications_count').html(__fa_awesome());
         $.ajax({
             url: href,
             dataType: 'html',
             success: function(result) {
                 $('li.notification-li').remove();
-                $('ul#notifications_list').prepend(result);
-                $('span.notifications_count').text('');
+                $('a.notification-li').remove();
+                $('div#notifications_list').prepend(result);
+                $('span.alert-badge').text('');
                 $('li.load_more_li').removeClass('hide');
             },
         });

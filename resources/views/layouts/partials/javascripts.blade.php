@@ -133,3 +133,4 @@
         });
     });
 </script>
+@include('layouts.qlok.partials.js.qlok_core')

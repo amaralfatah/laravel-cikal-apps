@@ -1,19 +1,5 @@
 @inject('request', 'Illuminate\Http\Request')
 
-@if($request->segment(1) == 'pos' && ($request->segment(2) == 'create' || $request->segment(3) == 'edit'
- || $request->segment(2) == 'payment'))
-    @php
-        $pos_layout = true;
-    @endphp
-@else
-    @php
-        $pos_layout = false;
-    @endphp
-@endif
-
-@php
-    $whitelist = ['127.0.0.1', '::1'];
-@endphp
 
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -85,11 +71,12 @@
             </audio>
      <!-- Javascript  -->
     <!-- vendor js -->
-    @include('layouts.qlok.partials.js.qlok_core')
-    @include('layouts.partials.javascripts')
         @if(!empty($__additional_html))
             {!! $__additional_html !!}
         @endif
+
+    @include('layouts.partials.javascripts')
+
         <div class="modal fade view_modal" tabindex="-1" role="dialog"
         aria-labelledby="gridSystemModalLabel"></div>
 
