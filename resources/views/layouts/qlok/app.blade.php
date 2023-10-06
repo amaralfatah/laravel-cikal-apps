@@ -1,8 +1,24 @@
 @inject('request', 'Illuminate\Http\Request')
 
+@if($request->segment(1) == 'pos' && ($request->segment(2) == 'create' || $request->segment(3) == 'edit'
+ || $request->segment(2) == 'payment'))
+@php
+    $pos_layout = true;
+@endphp
+@else
+@php
+    $pos_layout = false;
+@endphp
+@endif
+
+@php
+    $whitelist = ['127.0.0.1', '::1'];
+@endphp
+
 
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() }}"
+      dir="{{in_array(session()->get('user.language', config('app.locale')), config('constants.langs_rtl')) ? 'rtl' : 'ltr'}}">
     <head>
 	    <meta charset="utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
