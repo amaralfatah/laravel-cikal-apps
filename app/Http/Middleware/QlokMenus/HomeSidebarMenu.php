@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Http\Middleware\QlokMenus;
 
 use App\Utils\ModuleUtil;
 use Closure;
