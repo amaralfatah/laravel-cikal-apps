@@ -1,7 +1,6 @@
 @extends('layouts.qlok.app')
 @section('title', __('lang_v1.backup'))
 @section('content')
-
     <div class="page-content-tab content-custom no-print">
         <div class="container-fluid">
             <!-- Page-Title -->
@@ -71,16 +70,15 @@
                     <h4>There are no backups</h4>
                 </div>
             @endif
-            <br>
-            <strong>@lang('lang_v1.auto_backup_instruction'):</strong><br>
-            <code>{{$cron_job_command}}</code> <br>
-            <strong>@lang('lang_v1.backup_clean_command_instruction'):</strong><br>
-            <code>{{$backup_clean_cron_job_command}}</code>
+                            <br>
+                            <strong>@lang('lang_v1.auto_backup_instruction'):</strong><br>
+                            <code>{{$cron_job_command}}</code> <br>
+                            <strong>@lang('lang_v1.backup_clean_command_instruction'):</strong><br>
+                            <code>{{$backup_clean_cron_job_command}}</code>
                         </div><!--end card-body-->
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
-@endsection
+@stop
