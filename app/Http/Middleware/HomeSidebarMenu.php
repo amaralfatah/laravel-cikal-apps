@@ -29,9 +29,8 @@ class HomeSidebarMenu
         });
 
         //Add menus from modules
-	    $moduleUtil = new ModuleUtil();
+	    $moduleUtil = new ModuleUtil;
         $moduleUtil->getModuleData('modifyAdminMenu');
-
         return $next($request);
     }
 }
