@@ -25,7 +25,7 @@
                                 <div class="media">
                                     <div class="media-body align-self-center">
                                         <div class="input-group">
-                                            <button type="button" class="btn btn-outline-warning btn-round"
+                                            <button type="button" class="btn btn-outline-warning btn-round btn-sm"
                                                     id="dashboard_date_filter">
                                           <span>
                                             <i class="ti ti-calendar"></i> {{ __('messages.filter_by_date') }}

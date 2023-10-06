@@ -1,4 +1,9 @@
 <style>
+
+    a.nav-link {
+        color: #5a5c61 !important;
+    }
+
     .leftbar-tab-menu .main-menu-inner .menu-body .nav-item .nav-link.active, .leftbar-tab-menu .main-menu-inner .menu-body .nav-item .nav-link.active i {
         color: #FBA618 !important;
     }

@@ -26,11 +26,12 @@ class HomeSidebarMenu
 	        $is_admin = (bool)auth()->user()->hasRole( 'Admin#' . session( 'business.id' ) );
             //Home
 	        $menu->url( action( [ \App\Http\Controllers\HomeController::class, 'index' ] ), __( 'home.home' ), [ 'class' => 'nav-link', 'active' => request()->segment( 1 ) == 'home' ] )->order( 5 );
+	        //$menu->url( action([\App\Http\Controllers\BackUpController::class, 'index']),  __('lang_v1.backup'), [ 'class' => 'nav-link', 'active' => request()->segment( 1 ) == 'backup' ] )->order(60);
         });
 
         //Add menus from modules
-	    $moduleUtil = new ModuleUtil;
-        $moduleUtil->getModuleData('modifyAdminMenu');
+	    // $moduleUtil = new ModuleUtil;
+	    //$moduleUtil->getModuleData('modifyAdminMenu');
         return $next($request);
     }
 }

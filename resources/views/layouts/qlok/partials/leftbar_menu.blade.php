@@ -15,12 +15,6 @@
                                     <i class="ti ti-smart-home menu-icon"></i>
                                 </a><!--end nav-link-->
                             </li><!--end nav-item-->
-	                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right"
-	                            title="User Management" data-bs-trigger="hover">
-		                        <a href="#user" id="apps-tab" class="nav-link">
-			                        <i class="ti ti-user menu-icon"></i>
-		                        </a><!--end nav-link-->
-	                        </li>
                             <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Apps" data-bs-trigger="hover">
                                 <a href="#MetricaApps" id="apps-tab" class="nav-link">
                                     <i class="ti ti-apps menu-icon"></i>
@@ -44,6 +38,14 @@
                                     <i class="ti ti-shield-lock menu-icon"></i>
                                 </a><!--end nav-link-->
                             </li><!--end nav-item-->
+	                        @if(auth()->user()->can('backup'))
+		                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right"
+		                            title="Data Backup" data-bs-trigger="hover">
+			                        <a href="#backupApps" id="backup-tab" class="nav-link">
+				                        <i class="ti ti-server menu-icon"></i>
+			                        </a><!--end nav-link-->
+		                        </li>
+	                        @endif
                         </ul><!--end nav-->
                     </div><!--end /div-->
                 </div><!--end main-icon-menu-body-->
@@ -62,13 +64,22 @@
 
             <div class="main-menu-inner">
                 <div class="menu-body navbar-vertical tab-content" data-simplebar>
+	                <div id="backupApps" class="main-icon-menu-pane tab-pane" role="tabpanel"
+	                     aria-labelledby="backup-tab">
+		                <div class="title-box">
+			                <h6 class="menu-title">Backup </h6>
+		                </div>
+		                {!! Menu::render('backup-sidebar-menu', 'qlokmenu'); !!}
+	                </div>
+
 	                <div id="dashboard" class="main-icon-menu-pane tab-pane" role="tabpanel"
-                        aria-labelledby="dasboard-tab">
+	                     aria-labelledby="dashboard-tab">
                         <div class="title-box">
                             <h6 class="menu-title">Dashboard</h6>
                         </div>
                             {!! Menu::render('home-sidebar-menu', 'qlokmenu'); !!}
-                    </div><!-- end Dashboards -->
+	                </div>
+	                <!-- end Dashboards -->
 
                     <div id="MetricaApps" class="main-icon-menu-pane tab-pane" role="tabpanel"
                         aria-labelledby="apps-tab">
