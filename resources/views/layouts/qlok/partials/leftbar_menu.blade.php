@@ -15,12 +15,33 @@
                                     <i class="ti ti-smart-home menu-icon"></i>
                                 </a><!--end nav-link-->
                             </li><!--end nav-item-->
+                            @if (auth()->user()->can('product.view') || auth()->user()->can('product.create') ||
+                            auth()->user()->can('brand.view') || auth()->user()->can('unit.view') ||
+                            auth()->user()->can('category.view') || auth()->user()->can('brand.create') ||
+                            auth()->user()->can('unit.create') || auth()->user()->can('category.create'))
+                                <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right"
+                                    title="{{ __('sale.product') }}"
+                                    data-bs-trigger="hover">
+                                    <a href="#productApp" id="product-tab" class="nav-link">
+                                        <i class="ti ti-box-model-2 menu-icon"></i>
+                                    </a><!--end nav-link-->
+                                </li>
+                            @endif
 
-
-	                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Sell"
+                            @if(in_array('purchases', $enabled_modules) && (auth()->user()->can('purchase.view') || auth()->user()->can('purchase.create') || auth()->user()->can('purchase.update')))
+                                <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right"
+                                    title="{{__('lang_v1.purchase')}}"
 	                            data-bs-trigger="hover">
-		                        <a href="#sellsApp" id="sells-tab" class="nav-link">
-			                        <i class="ti ti-arrows-up menu-icon"></i>
+                                    <a href="#purchaseApp" id="purchase-tab" class="nav-link">
+                                        <i class="ti ti-arrow-up-circle menu-icon"></i>
+                                </a><!--end nav-link-->
+                                </li>
+                            @endif
+
+                            <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Sell"
+                                data-bs-trigger="hover">
+                                <a href="#sellsApp" id="sells-tab" class="nav-link">
+                                    <i class="ti ti-arrow-down-circle menu-icon"></i>
                                 </a><!--end nav-link-->
 	                        </li>
 
@@ -82,14 +103,37 @@
 		                {!! Menu::render('backup-sidebar-menu', 'qlokmenu'); !!}
 	                </div>
 
-	                <div id="sellsApp" class="main-icon-menu-pane tab-pane" role="tabpanel"
-	                     aria-labelledby="sells-tab">
+                    @if (auth()->user()->can('product.view') || auth()->user()->can('product.create') ||
+                    auth()->user()->can('brand.view') || auth()->user()->can('unit.view') ||
+                    auth()->user()->can('category.view') || auth()->user()->can('brand.create') ||
+                    auth()->user()->can('unit.create') || auth()->user()->can('category.create'))
+                        <div id="productApp" class="main-icon-menu-pane tab-pane" role="tabpanel"
+                             aria-labelledby="product-tab">
 		                <div class="title-box">
-			                <h6 class="menu-title">{{ __('Penjualan') }}</h6>
+                            <h6 class="menu-title">{{ __('sale.product') }}</h6>
 		                </div>
+                            {!! Menu::render('product-sidebar-menu', 'qlokmenu'); !!}
+                        </div>
+                    @endif
+                    <div id="sellsApp" class="main-icon-menu-pane tab-pane" role="tabpanel"
+                         aria-labelledby="sells-tab">
+                        <div class="title-box">
+                            <h6 class="menu-title">{{ __('Penjualan') }}</h6>
+                        </div>
 		                {!! Menu::render('sells-sidebar-menu', 'qlokmenu'); !!}
 	                </div>
 
+                    @if(in_array('purchases', $enabled_modules) && (auth()->user()->can('purchase.view') || auth()->user()->can('purchase.create') || auth()->user()->can('purchase.update')))
+
+                        <div id="purchaseApp" class="main-icon-menu-pane tab-pane" role="tabpanel"
+                             aria-labelledby="purchase-tab">
+                            <div class="title-box">
+                                <h6 class="menu-title">{{ __('lang_v1.purchase') }}</h6>
+                            </div>
+                            {!! Menu::render('purchase-sidebar-menu', 'qlokmenu'); !!}
+                        </div>
+
+                    @endif
 	                <div id="dashboard" class="main-icon-menu-pane tab-pane" role="tabpanel"
 	                     aria-labelledby="dashboard-tab">
                         <div class="title-box">
