@@ -101,7 +101,7 @@ Route::middleware(['setData'])->group(function () {
 Route::middleware(
 	[
 		'setData', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'HomeSidebarMenu', 'CheckUserLogin',
-		'BackupSidebarMenu'
+		'BackupSidebarMenu', 'SellSidebarMenu'
 	] )->group( function () {
     Route::get('pos/payment/{id}', [SellPosController::class, 'edit'])->name('edit-pos-payment');
     Route::get('service-staff-availability', [SellPosController::class, 'showServiceStaffAvailibility']);

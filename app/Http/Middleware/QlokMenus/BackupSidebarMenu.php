@@ -13,7 +13,7 @@ class BackupSidebarMenu
 	 * Handle an incoming request.
 	 *
 	 * @param Request $request
-	 * @param \Closure $next
+	 * @param Closure $next
 	 * @return mixed
 	 */
 	public function handle($request, Closure $next): mixed
@@ -24,7 +24,7 @@ class BackupSidebarMenu
 
 		Menu::create( 'backup-sidebar-menu', function ($menu) {
 			$is_admin = (bool)auth()->user()->hasRole( 'Admin#' . session( 'business.id' ) );
-			//Home
+			//Backup
 			$menu->url( action( [ \App\Http\Controllers\BackUpController::class, 'index' ] ), __( 'lang_v1.backup' ), [ 'class' => 'nav-link', 'active' => request()->segment( 1 ) == 'backup' ] )->order( 60 );
 		} );
 		return $next( $request );

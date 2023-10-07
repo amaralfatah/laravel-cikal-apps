@@ -15,10 +15,20 @@
                                     <i class="ti ti-smart-home menu-icon"></i>
                                 </a><!--end nav-link-->
                             </li><!--end nav-item-->
-                            <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Apps" data-bs-trigger="hover">
-                                <a href="#MetricaApps" id="apps-tab" class="nav-link">
-                                    <i class="ti ti-apps menu-icon"></i>
+
+
+	                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Sell"
+	                            data-bs-trigger="hover">
+		                        <a href="#sellsApp" id="sells-tab" class="nav-link">
+			                        <i class="ti ti-arrows-up menu-icon"></i>
                                 </a><!--end nav-link-->
+	                        </li>
+
+	                        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Apps"
+	                            data-bs-trigger="hover">
+		                        <a href="#MetricaApps" id="apps-tab" class="nav-link">
+			                        <i class="ti ti-apps menu-icon"></i>
+		                        </a><!--end nav-link-->
                             </li><!--end nav-item-->
 
                             <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Uikit" data-bs-trigger="hover">
@@ -70,6 +80,14 @@
 			                <h6 class="menu-title">Backup </h6>
 		                </div>
 		                {!! Menu::render('backup-sidebar-menu', 'qlokmenu'); !!}
+	                </div>
+
+	                <div id="sellsApp" class="main-icon-menu-pane tab-pane" role="tabpanel"
+	                     aria-labelledby="sells-tab">
+		                <div class="title-box">
+			                <h6 class="menu-title">{{ __('Penjualan') }}</h6>
+		                </div>
+		                {!! Menu::render('sells-sidebar-menu', 'qlokmenu'); !!}
 	                </div>
 
 	                <div id="dashboard" class="main-icon-menu-pane tab-pane" role="tabpanel"

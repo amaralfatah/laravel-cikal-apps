@@ -69,6 +69,7 @@ class Kernel extends HttpKernel
 	    'EcomApi'          => \App\Http\Middleware\EcomApi::class,
 	    'AdminSidebarMenu' => \App\Http\Middleware\AdminSidebarMenu::class,
 	    'HomeSidebarMenu'  => Middleware\QlokMenus\HomeSidebarMenu::class,
+	    'SellSidebarMenu' => Middleware\QlokMenus\SellSidebarMenu::class,
 	    'BackupSidebarMenu' => Middleware\QlokMenus\BackupSidebarMenu::class,
 	    'superadmin'       => \App\Http\Middleware\Superadmin::class,
 	    'CheckUserLogin'   => \App\Http\Middleware\CheckUserLogin::class,
