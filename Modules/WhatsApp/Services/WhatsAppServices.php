@@ -237,7 +237,7 @@ class WhatsAppServices extends Util
 	 */
 	public function deleteWhatsAppAccounts($id): ?bool
 	{
-		return WhatsAppAccounts::where('id', $id)->delete();
+		return WhatsAppAccounts::query()->where( 'id', $id )->delete();
 	}
 
 	/**

@@ -54,11 +54,12 @@
                                 {{ Carbon::createFromTimestamp($backup['last_modified'])->diffForHumans(Carbon::now()) }}
                             </td>
                             <td>
-                              <a class="btn btn-xs btn-success"
+	                            <a class="btn btn-xs btn-outline-success"
                                    href="{{action([\App\Http\Controllers\BackUpController::class, 'download'], [$backup['file_name']])}}"><i
-                                        class="fa fa-cloud-download"></i> @lang('lang_v1.download')</a>
-                                <a class="btn btn-xs btn-danger link_confirmation" data-button-type="delete"
-                                   href="{{action([\App\Http\Controllers\BackUpController::class, 'delete'], [$backup['file_name']])}}"><i class="fa fa-trash-o"></i>
+				                            class="ti ti-cloud-download"></i> @lang('lang_v1.download')</a>
+	                            <a class="btn btn-outline-danger btn-xs link_confirmation" data-button-type="delete"
+	                               href="{{action([\App\Http\Controllers\BackUpController::class, 'delete'], [$backup['file_name']])}}"><i
+				                            class="ti ti-trash"></i>
                                     @lang('messages.delete')</a>
                             </td>
                         </tr>

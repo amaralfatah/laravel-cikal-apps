@@ -231,7 +231,7 @@ class WhatsAppController extends Controller
 			$output = '';
 			try {
 				DB::beginTransaction();
-				$accounts = $this->whatsAppUtil->loadAccounts()->where( 'id', $id )->first();
+				$accounts = $this->whatsAppUtil->loadAccounts( $business_id )->where( 'id', $id )->first();
 				$msg = __( 'whatsapp::lang.delete' );
 				$accounts->delete();
 				$output = [

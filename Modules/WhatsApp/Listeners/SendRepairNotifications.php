@@ -20,12 +20,12 @@ class SendRepairNotifications
         $this->whatsAppUtils = $whatsAppUtils;
     }
 
-    /**
-     * Handle the event.
-     *
-     * @param  object  $event
-     * @return void
-     */
+	/**
+	 * Handle the event.
+	 *
+	 * @param RepairWasCreatedOrUpdate $event
+	 * @return void
+	 */
     public function handle(RepairWasCreatedOrUpdate $event)
     {
         print_r($event->data);
