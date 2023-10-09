@@ -1,0 +1,592 @@
+[2023-09-11 13:37:28] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:37:28] production.ERROR: The "--columns" option does not exist. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\RuntimeException(code: 0): The \"--columns\" option does not exist. at /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php:217)
+[stacktrace]
+#0 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(144): Symfony\\Component\\Console\\Input\\ArgvInput->addLongOption('columns', 'uri,name,action...')
+#1 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(79): Symfony\\Component\\Console\\Input\\ArgvInput->parseLongOption('--columns=uri,n...')
+#2 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(68): Symfony\\Component\\Console\\Input\\ArgvInput->parseToken('--columns=uri,n...', true)
+#3 /Users/sdp/www/pos.test/vendor/symfony/console/Input/Input.php(52): Symfony\\Component\\Console\\Input\\ArgvInput->parse()
+#4 /Users/sdp/www/pos.test/vendor/symfony/console/Command/Command.php(271): Symfony\\Component\\Console\\Input\\Input->bind(Object(Symfony\\Component\\Console\\Input\\InputDefinition))
+#5 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Command.php(153): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#6 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(1022): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#7 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(314): Symfony\\Component\\Console\\Application->doRunCommand(Object(Illuminate\\Foundation\\Console\\RouteListCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#8 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(168): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#9 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Application.php(102): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#10 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(155): Illuminate\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#11 /Users/sdp/www/pos.test/artisan(37): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#12 {main}
+"} 
+[2023-09-11 13:37:30] production.ERROR: The "--columns" option does not exist. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\RuntimeException(code: 0): The \"--columns\" option does not exist. at /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php:217)
+[stacktrace]
+#0 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(144): Symfony\\Component\\Console\\Input\\ArgvInput->addLongOption('columns', 'uri,name,action...')
+#1 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(79): Symfony\\Component\\Console\\Input\\ArgvInput->parseLongOption('--columns=uri,n...')
+#2 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(68): Symfony\\Component\\Console\\Input\\ArgvInput->parseToken('--columns=uri,n...', true)
+#3 /Users/sdp/www/pos.test/vendor/symfony/console/Input/Input.php(52): Symfony\\Component\\Console\\Input\\ArgvInput->parse()
+#4 /Users/sdp/www/pos.test/vendor/symfony/console/Command/Command.php(271): Symfony\\Component\\Console\\Input\\Input->bind(Object(Symfony\\Component\\Console\\Input\\InputDefinition))
+#5 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Command.php(153): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#6 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(1022): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#7 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(314): Symfony\\Component\\Console\\Application->doRunCommand(Object(Illuminate\\Foundation\\Console\\RouteListCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#8 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(168): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#9 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Application.php(102): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#10 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(155): Illuminate\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#11 /Users/sdp/www/pos.test/artisan(37): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#12 {main}
+"} 
+[2023-09-11 13:37:31] production.ERROR: Uncaught ReflectionException: Class "App\Policies\ModelPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\Mo...')
+#1 [internal function]: {closure}('App\\Policies\\Mo...', 'App\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\ModelPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\Mo...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\Mo...', 'App\\\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:37:33] production.ERROR: The "--columns" option does not exist. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\RuntimeException(code: 0): The \"--columns\" option does not exist. at /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php:217)
+[stacktrace]
+#0 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(144): Symfony\\Component\\Console\\Input\\ArgvInput->addLongOption('columns', 'uri,name,action...')
+#1 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(79): Symfony\\Component\\Console\\Input\\ArgvInput->parseLongOption('--columns=uri,n...')
+#2 /Users/sdp/www/pos.test/vendor/symfony/console/Input/ArgvInput.php(68): Symfony\\Component\\Console\\Input\\ArgvInput->parseToken('--columns=uri,n...', true)
+#3 /Users/sdp/www/pos.test/vendor/symfony/console/Input/Input.php(52): Symfony\\Component\\Console\\Input\\ArgvInput->parse()
+#4 /Users/sdp/www/pos.test/vendor/symfony/console/Command/Command.php(271): Symfony\\Component\\Console\\Input\\Input->bind(Object(Symfony\\Component\\Console\\Input\\InputDefinition))
+#5 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Command.php(153): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#6 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(1022): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#7 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(314): Symfony\\Component\\Console\\Application->doRunCommand(Object(Illuminate\\Foundation\\Console\\RouteListCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#8 /Users/sdp/www/pos.test/vendor/symfony/console/Application.php(168): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#9 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Console/Application.php(102): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#10 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(155): Illuminate\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#11 /Users/sdp/www/pos.test/artisan(37): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#12 {main}
+"} 
+[2023-09-11 13:37:54] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:37:59] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:04] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:09] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:14] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:19] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:24] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:29] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:31] production.ERROR: Uncaught ReflectionException: Class "App\Policies\ModelPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\Mo...')
+#1 [internal function]: {closure}('App\\Policies\\Mo...', 'App\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\ModelPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\Mo...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\Mo...', 'App\\\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:34] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:39] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:44] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:49] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:54] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:38:59] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:04] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:09] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:14] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:19] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:24] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:26] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:29] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:31] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:31] production.ERROR: Uncaught ReflectionException: Class "App\Policies\ModelPolicy" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\Policies\\Mo...')
+#1 [internal function]: {closure}('App\\Policies\\Mo...', 'App\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ReflectionException: Class \"App\\Policies\\ModelPolicy\" does not exist in Command line code:1
+Stack trace:
+#0 Command line code(1): ReflectionClass->__construct('App\\\\Policies\\\\Mo...')
+#1 [internal function]: {closure}('App\\\\Policies\\\\Mo...', 'App\\\\Model')
+#2 Command line code(1): array_map(Object(Closure), Array, Array)
+#3 {main}
+  thrown at Command line code:1)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:34] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:36] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:39] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:41] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:44] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:46] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:49] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
+[2023-09-11 13:39:51] production.ERROR: Uncaught Symfony\Component\Finder\Exception\DirectoryNotFoundException: The "/Users/sdp/www/pos.test/custom_views" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\Component\Finder\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\Filesystem\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\Filesystem\Filesystem))
+#3 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/Users/sdp/www/pos.test/custom_views\" directory does not exist. in /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638
+Stack trace:
+#0 /Users/sdp/www/pos.test/vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php(569): Symfony\\Component\\Finder\\Finder->in('/Users/sdp/www/...')
+#1 Command line code(1): Illuminate\\Filesystem\\Filesystem->files('/Users/sdp/www/...')
+#2 Command line code(1): getViews('/Users/sdp/www/...', Object(Illuminate\\Filesystem\\Filesystem))
+#3 {main}
+  thrown at /Users/sdp/www/pos.test/vendor/symfony/finder/Finder.php:638)
+[stacktrace]
+#0 {main}
+"} 
