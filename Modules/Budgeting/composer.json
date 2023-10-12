@@ -1,10 +1,10 @@
 {
-  "name": "nwidart/budgeting",
-  "description": "",
+  "name": "qlokapp/budgeting",
+  "description": "Module e-Budgeting",
   "authors": [
     {
-      "name": "Nicolas Widart",
-      "email": "n.widart@gmail.com"
+      "name": "Satrio Dwi Prabowo",
+      "email": "rio@redcorp.co.id"
     }
   ],
   "extra": {
