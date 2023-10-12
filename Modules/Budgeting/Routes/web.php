@@ -13,4 +13,5 @@
 
 Route::prefix( 'budgeting' )->group( function () {
 	Route::get( '/', 'BudgetingController@index' );
+	Route::get( '/owner', 'BudgetingController@owner' );
 } );
