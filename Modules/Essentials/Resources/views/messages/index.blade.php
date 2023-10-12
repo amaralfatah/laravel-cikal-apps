@@ -12,7 +12,7 @@
 
 	  <h3 class="box-title">@lang('essentials::lang.messages')</h3>
 	</div>
-	<div class="box-body" id="chat-box" style="height: 70vh; overflow-y: scroll;">
+		<div class="box-body" id="chat-box" style="min-height: 150px; overflow-y: scroll;">
 		@can('essentials.view_message')
 		  @foreach($messages as $message)
 		  	@include('essentials::messages.message_div')
@@ -25,13 +25,13 @@
 		{!! Form::open(['url' => action([\Modules\Essentials\Http\Controllers\EssentialsMessageController::class, 'store']), 'method' => 'post', 'id' => 'add_essentials_msg_form']) !!}
 			<div class="input-group">
 		  		{!! Form::textarea('message', null, ['class' => 'form-control', 'required', 'id' => 'chat-msg', 'placeholder' => __('essentials::lang.type_message'), 'rows' => 1]); !!}
-		  		<div class="input-group-addon" 
-		  		style="width: 137px;padding: 0;border: none;">
+		  		<div class="input-group-addon"
+			         style="width: 150px;padding: 0;border: none;">
 		  			{!! Form::select('location_id',$business_locations,  null, ['class' => 'form-control', 'placeholder' => __('lang_v1.select_location'), 'style' => 'width: 100%;' ]); !!}
 		  		</div>
 		  		<div class="input-group-btn">
-		  			<button type="submit" class="btn btn-success pull-right ladda-button" data-style="expand-right">
-		  				<span class="ladda-label"><i class="fa fa-plus"></i></span>
+				    <button type="submit" class="btn btn-qlok pull-right ladda-button" data-style="expand-right">
+					    <span class="ladda-label"><i class="fa fa-paper-plane"></i></span>
 		  			</button>
 		  		</div>
 			</div>

@@ -27,8 +27,8 @@
         <div class="row">
             <div class="col-md-12 text-center">
                 <button 
-                    type="button" 
-                    class="btn btn-app bg-blue clock_in_btn
+                    type="button"
+                    class="btn btn-app bg-navy clock_in_btn
                         @if(!empty($clock_in))
                             hide
                         @endif

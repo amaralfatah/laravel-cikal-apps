@@ -6,7 +6,7 @@
 		@if(empty($attendance->clock_in_time))
 			<div class="input-group date">
 				{!! Form::text('attendance[' . $user->id . '][clock_in_time]', null, ['class' => 'form-control date_time_picker', 'placeholder' => __( 'essentials::lang.clock_in_time' ), 'readonly', 'required' ]); !!}
-				<span class="input-group-addon"><i class="fas fa-clock"></i></span>
+
 			</div>
 		@else
 			{{@format_datetime($attendance->clock_in_time)}} <br>
@@ -18,7 +18,7 @@
 	<td>
 		<div class="input-group date">
 			{!! Form::text('attendance[' . $user->id . '][clock_out_time]', null , ['class' => 'form-control date_time_picker', 'placeholder' => __( 'essentials::lang.clock_out_time' ), 'readonly' ]); !!}
-			<span class="input-group-addon"><i class="fas fa-clock"></i></span>
+
 		</div>
 	</td>
 	<td>

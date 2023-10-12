@@ -48,10 +48,8 @@
 		        <div class="form-group">
 					{!! Form::label('date', __('business.start_date') . ':*') !!}
 					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-calendar"></i>
-						</span>
-						{!! Form::text('date', @format_datetime('now'), ['class' => 'form-control datepicker text-center', 'required', 'readonly']); !!}
+
+					{!! Form::text('date', @format_datetime('now'), ['class' => 'form-control datepicker text-center', 'required', 'readonly']); !!}
 					</div>
 				</div>
 			</div>
@@ -59,10 +57,8 @@
 		        <div class="form-group">
 					{!! Form::label('end_date', __('essentials::lang.end_date') . ':') !!}
 					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-calendar"></i>
-						</span>
-						{!! Form::text('end_date', '', ['class' => 'form-control datepicker text-center', 'readonly']); !!}
+
+					{!! Form::text('end_date', '', ['class' => 'form-control datepicker text-center', 'readonly']); !!}
 					</div>
 				</div>
 			</div>
@@ -71,10 +67,8 @@
 		        <div class="form-group">
 					{!! Form::label('estimated_hours', __('essentials::lang.estimated_hours') . ':') !!}
 					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fas fa-clock"></i>
-						</span>
-						{!! Form::text('estimated_hours', null, ['class' => 'form-control']); !!}
+
+					{!! Form::text('estimated_hours', null, ['class' => 'form-control']); !!}
 					</div>
 				</div>
 			</div>

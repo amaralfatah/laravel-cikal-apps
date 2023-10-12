@@ -18,15 +18,15 @@
 	        	{!! Form::label('start_time', __( 'restaurant.start_time' ) . ':*') !!}
 	        	<div class="input-group date">
 	        		{!! Form::text('start_time', !empty($shift->start_time) ? @format_time($shift->start_time) : null, ['class' => 'form-control', 'placeholder' => __( 'restaurant.start_time' ), 'readonly', 'required' ]); !!}
-	        		<span class="input-group-addon"><i class="fas fa-clock"></i></span>
-	        	</div>
+
+		        </div>
 	      	</div>
 	      	<div class="form-group time_div">
 	        	{!! Form::label('end_time', __( 'restaurant.end_time' ) . ':*') !!}
 	        	<div class="input-group date">
 	        		{!! Form::text('end_time', !empty($shift->end_time) ? @format_time($shift->end_time) : null, ['class' => 'form-control', 'placeholder' => __( 'restaurant.end_time' ), 'readonly', 'required']); !!}
-	        		<span class="input-group-addon"><i class="fas fa-clock"></i></span>
-	        	</div>
+
+		        </div>
 	      	</div>
 	      	<div class="form-group">
 	        	{!! Form::label('holidays', __( 'essentials::lang.holiday' ) . ':') !!}

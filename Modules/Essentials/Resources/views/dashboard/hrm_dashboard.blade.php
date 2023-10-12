@@ -100,15 +100,15 @@
         </div>
 	</div>
 	@if($is_admin)
-	<hr>
+
 	@endif
 	<div class="row row-custom">
 		@can('user.view')
 	    <div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 	        <div class="box box-solid">
 	            <div class="box-body p-10">
-                	<div class="info-box info-box-new-style">
-		            	<span class="info-box-icon bg-aqua"><i class="fas fa-users"></i></span>
+		            <div class="">
+			            <span class="info-box-icon"><i class="fas fa-users"></i></span>
 
 		            	<div class="info-box-content">
 		              		<span class="info-box-text">{{ __('user.users') }}</span>

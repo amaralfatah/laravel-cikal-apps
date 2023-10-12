@@ -32,14 +32,14 @@
 	    					<td>
 					        	<div class="input-group date">
 					        		{!! Form::text('user_shift[' . $key . '][start_date]', !empty($user_shifts[$key]['start_date']) ? $user_shifts[$key]['start_date'] : null, ['class' => 'form-control date_picker', 'placeholder' => __( 'business.start_date' ), 'readonly', 'id' => 'user_shift[' . $key . '][start_date]']); !!}
-					        		<span class="input-group-addon"><i class="fas fa-clock"></i></span>
-					        	</div>
+
+						        </div>
 					        </td>
 					        <td>
 					        	<div class="input-group date">
 					        		{!! Form::text('user_shift[' . $key . '][end_date]', !empty($user_shifts[$key]['end_date']) ? $user_shifts[$key]['end_date'] : null, ['class' => 'form-control date_picker', 'placeholder' => __( 'essentials::lang.end_date' ), 'readonly' ]); !!}
-					        		<span class="input-group-addon"><i class="fas fa-clock"></i></span>
-					        	</div>
+
+						        </div>
 					        </td>
 	    				</tr>
 	    			@endforeach

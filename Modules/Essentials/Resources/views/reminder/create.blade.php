@@ -34,10 +34,8 @@
               <div class="form-group">
                 {!! Form::label('date', __('essentials::lang.date') . ':*') !!}
                 <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                  </span>
-                  {!! Form::text('date', @format_date('today'), ['class' => 'form-control datepicker', 'required', 'readonly']); !!}
+
+                {!! Form::text('date', @format_date('today'), ['class' => 'form-control datepicker', 'required', 'readonly']); !!}
                 </div>
                 </div>
             </div>
@@ -46,10 +44,8 @@
               <div class="form-group">
                 {!! Form::label('time', __('restaurant.start_time') . ':*') !!}
                       <div class='input-group'>
-                        <span class="input-group-addon">
-                              <span class="glyphicon glyphicon-time"></span>
-                          </span>
-                {!! Form::text('time', @format_time('now'), ['class' => 'form-control', 'required', 'id' => 'time', 'readonly']); !!}
+
+                      {!! Form::text('time', @format_time('now'), ['class' => 'form-control', 'required', 'id' => 'time', 'readonly']); !!}
                 </div>
               </div>
             </div>
@@ -57,10 +53,8 @@
               <div class="form-group">
                 {!! Form::label('time', __('restaurant.end_time') . ':') !!}
                       <div class='input-group'>
-                        <span class="input-group-addon">
-                              <span class="glyphicon glyphicon-time"></span>
-                          </span>
-                {!! Form::text('end_time', @format_time('now'), ['class' => 'form-control', 'id' => 'end_time', 'readonly']); !!}
+
+                      {!! Form::text('end_time', @format_time('now'), ['class' => 'form-control', 'id' => 'end_time', 'readonly']); !!}
                 </div>
               </div>
             </div>

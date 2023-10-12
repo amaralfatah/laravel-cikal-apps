@@ -1,27 +1,21 @@
 {!! Form::label("paid_on_".$id , __('lang_v1.paid_on') . ':*') !!}
 <div class="input-group">
-  <span class="input-group-addon">
-    <i class="fa fa-calendar"></i>
-  </span>
-  {!! Form::text('payments['.$id.'][paid_on]', @format_datetime($payroll['paid_on']), ['class' => 'form-control input-sm paid_on', 'readonly', 'required', 'id' => 'paid_on_'.$id, 'data-id' => $id]); !!}
+
+{!! Form::text('payments['.$id.'][paid_on]', @format_datetime($payroll['paid_on']), ['class' => 'form-control input-sm paid_on', 'readonly', 'required', 'id' => 'paid_on_'.$id, 'data-id' => $id]); !!}
 </div>
 
 @if(!empty($accounts))
 	{!! Form::label("account_id_".$id , __('lang_v1.payment_account') . ':') !!}
       <div class="input-group">
-        <span class="input-group-addon">
-          <i class="fas fa-money-bill-alt"></i>
-        </span>
-        {!! Form::select('payments['.$id.'][account_id]', $accounts, null , ['class' => 'form-control input-sm select2', 'id' => "account_id_".$id, 'style' => 'width:100%;', 'data-id' => $id]); !!}
+
+      {!! Form::select('payments['.$id.'][account_id]', $accounts, null , ['class' => 'form-control input-sm select2', 'id' => "account_id_".$id, 'style' => 'width:100%;', 'data-id' => $id]); !!}
       </div>
 @endif
 
 {!! Form::label("method_".$id , __('purchase.payment_method') . ':*') !!}
 <div class="input-group">
-  <span class="input-group-addon">
-    <i class="fas fa-money-bill-alt"></i>
-  </span>
-  {!! Form::select('payments['.$id.'][method]', $payment_types, null, ['class' => 'form-control select2 payment_types input-sm', 'id' => 'method_'.$id, 'style' => 'width:100%;', 'data-id' => $id, 'placeholder' => __('messages.please_select')]); !!}
+
+{!! Form::select('payments['.$id.'][method]', $payment_types, null, ['class' => 'form-control select2 payment_types input-sm', 'id' => 'method_'.$id, 'style' => 'width:100%;', 'data-id' => $id, 'placeholder' => __('messages.please_select')]); !!}
 </div>
 
 <div id="cheque_{{$id}}" style="display: none;">

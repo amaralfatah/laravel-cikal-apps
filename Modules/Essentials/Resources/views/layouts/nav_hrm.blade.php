@@ -1,4 +1,4 @@
-<section class="no-print">
+<section class="row-15 no-print">
     <nav class="navbar navbar-default bg-white m-4">
         <div class="container-fluid">
             <!-- Brand and toggle get grouped for better mobile display -->
@@ -9,7 +9,9 @@
                     <span class="icon-bar"></span>
                     <span class="icon-bar"></span>
                 </button>
-                <a class="navbar-brand" href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}"><i class="fa fas fa-users"></i> {{__('essentials::lang.hrm')}}</a>
+	            <a class="navbar-brand"
+	               href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}"><i
+				            class="fa fas fa-user-cog"></i> {{__('essentials::lang.hrm')}}</a>
             </div>
 
             <!-- Collect the nav links, forms, and other content for toggling -->

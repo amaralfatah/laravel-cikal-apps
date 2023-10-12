@@ -39,8 +39,8 @@
 	        	{!! Form::label('applicable_date', __( 'essentials::lang.applicable_date' ) . ':') !!} @show_tooltip(__('essentials::lang.applicable_date_help'))
 	        	<div class="input-group data">
 	        		{!! Form::text('applicable_date', null, ['class' => 'form-control', 'placeholder' => __( 'essentials::lang.applicable_date' ), 'readonly' ]); !!}
-	        		<span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-	        	</div>
+
+		        </div>
 	      	</div>
     	</div>
     </div>

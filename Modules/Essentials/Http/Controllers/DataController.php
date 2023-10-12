@@ -333,16 +333,18 @@ class DataController extends Controller
                 $menu->url(
                         action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard']),
                         __('essentials::lang.hrm'),
-                        ['icon' => 'fa fas fa-users', 'active' => request()->segment(1) == 'hrm', 'style' => config('app.env') == 'demo' ? 'background-color: #605ca8 !important;' : '']
+	                [ 'icon' => 'fa fas fa-user-cog', 'active' => request()->segment( 1 ) == 'hrm', 'style' => config( 'app.env' ) == 'demo' ? 'background-color: #605ca8 !important;' : '' ]
                     )
-                ->order(87);
+                     ->order( 77 )
+                ;
 
                 $menu->url(
                     action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'index']),
                     __('essentials::lang.essentials'),
-                    ['icon' => 'fa fas fa-check-circle', 'active' => request()->segment(1) == 'essentials', 'style' => config('app.env') == 'demo' ? 'background-color: #001f3f !important;' : '']
+	                [ 'icon' => 'fa fas fa-user-check', 'active' => request()->segment( 1 ) == 'essentials', 'style' => config( 'app.env' ) == 'demo' ? 'background-color: #001f3f !important;' : '' ]
                 )
-                ->order(87);
+                     ->order( 77 )
+                ;
             });
         }
     }

@@ -4,7 +4,7 @@
         <i class="fa fa-users"></i>
         <span class="title">@lang('essentials::lang.hrm')</span>
         <span class="pull-right-container">
-            <i class="fa fa-angle-left pull-right"></i>
+            <i class="fa fa-angle-right pull-right"></i>
         </span>
     </a>
 
@@ -26,7 +26,7 @@
 
         <li class="{{ $request->segment(2) == 'attendance' ? 'active active-sub' : '' }}">
             <a href="{{action([\Modules\Essentials\Http\Controllers\AttendanceController::class, 'index'])}}">
-                <i class="fa fa-check-square-o"></i>
+	            <i class="fa fa-user-clock"></i>
                 <span class="title">@lang('essentials::lang.attendance')</span>
             </a>
         </li>

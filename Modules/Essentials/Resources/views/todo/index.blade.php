@@ -11,10 +11,8 @@
 				<div class="form-group">
 					{!! Form::label('user_id_filter', __('essentials::lang.assigned_to') . ':') !!}
 					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-user"></i>
-						</span>
-						{!! Form::select('user_id_filter', $users, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
+
+					{!! Form::select('user_id_filter', $users, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
 					</div>
 				</div>
 			</div>

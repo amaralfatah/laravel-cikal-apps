@@ -1,8 +1,8 @@
 @if($__is_essentials_enabled && $is_employee_allowed)
 	<button 
-		type="button" 
-		class="btn bg-blue btn-flat 
-		pull-left m-8 btn-sm mt-10 
+		type="button"
+		class="btn btn-qlok 
+		
 		clock_in_btn
 		@if(!empty($clock_in))
 	    	hide
@@ -13,13 +13,12 @@
 	    data-placement="bottom"
 	    title="@lang('essentials::lang.clock_in')" 
 	    >
-	    <i class="fas fa-arrow-circle-down"></i>
+		<i class="fas fa-user-clock"></i>
 	</button>
 
 	<button 
-		type="button" 
-		class="btn bg-yellow btn-flat pull-left m-8 
-		 btn-sm mt-10 clock_out_btn
+		type="button"
+		class="btn btn-qlok clock_out_btn
 		@if(empty($clock_in))
 	    	hide
 	    @endif
