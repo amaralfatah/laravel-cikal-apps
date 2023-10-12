@@ -1,6 +1,7 @@
 /node_modules
 /vendor
 /.idea
+/storage
 /.vagrant
 Homestead.json
 Homestead.yaml

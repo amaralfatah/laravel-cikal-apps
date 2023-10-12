@@ -1,5 +1,8 @@
 <?php
 
 return [
-	'name' => 'Budgeting'
+	'name'           => 'Budgeting',
+	'module_version' => '1.0',
+	'app_desc'       => 'Budgeting',
+	'version'        => '1.0'
 ];

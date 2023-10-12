@@ -126,14 +126,6 @@ class InstallController extends Controller
 
 		try {
 			System::removeProperty( $this->module_name . '_version' );
-			$notificationUtilPath = base_path( 'app/Utils/NotificationUtil.php' );
-			$backupPath           = base_path( 'app/Utils/NotificationUtil_backup.php' );
-
-			// Make sure the file exists
-			if (File::exists( $notificationUtilPath )) {
-				// Create a backup of the original file
-				File::copy( $backupPath, $notificationUtilPath );
-			}
 			$output = [
 				'success' => true,
 				'msg'     => __( "lang_v1.success" )

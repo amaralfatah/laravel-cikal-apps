@@ -79,7 +79,7 @@ class DataController extends Controller
 			Menu::modify(
 				'admin-sidebar-menu',
 				function ($menu) use ($is_admin) {
-					$menu->url( action( [ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'index' ] ), '&nbsp;&nbsp;' . __( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fa-money-check', 'style' => config( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request()->segment( 1 ) == 'budget' ] )->order( 50 );
+					$menu->url( action( [ BudgetingController::class, 'index' ] ), '&nbsp;&nbsp;' . __( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fa-money-check', 'style' => config( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request()->segment( 1 ) == 'budget' ] )->order( 50 );
 				}
 			);
 		}
