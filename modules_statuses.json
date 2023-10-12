@@ -15,5 +15,6 @@
     "Superadmin": true,
     "Woocommerce": true,
     "AiAssistance": true,
-    "WhatsApp": true
+  "WhatsApp": true,
+  "Budgeting": true
 }
