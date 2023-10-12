@@ -6,7 +6,6 @@
 
 @section('content')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
 <style>
 {!! file_get_contents(Module::find('Budgeting')->getPath() . '/Resources/assets/sass/app.css'); !!}
 </style>

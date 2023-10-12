@@ -11,7 +11,16 @@
 |
 */
 
-Route::prefix( 'budgeting' )->group( function () {
+Route::middleware( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix( 'budget' )->group( function () {
 	Route::get( '/', 'BudgetingController@index' );
 	Route::get( '/owner', 'BudgetingController@owner' );
+
+	// -- Installer Controller
+	// Route::get('/install', [Modules\WhatsApp\Http\Controllers\InstallController::class, 'index']);
+	// Route::post('/install', [Modules\WhatsApp\Http\Controllers\InstallController::class, 'install']);
+	Route::get( 'install', 'InstallController@index' );
+	Route::get( '/install/uninstall', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'uninstall' ] );
+	Route::get( '/install/update', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'update' ] );
+	Route::get( 'set-local', [] );
+
 } );

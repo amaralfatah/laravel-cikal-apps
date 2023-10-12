@@ -55,6 +55,7 @@ class ModulesController extends Controller
             try {
                 $modules[$module]['install_link'] = action('\Modules\\'.$details['name'].'\Http\Controllers\InstallController@index');
             } catch (\Exception $e) {
+	            dd( $e->getMessage() . $e->getCode() );
                 $modules[$module]['install_link'] = '#';
             }
 
@@ -62,6 +63,7 @@ class ModulesController extends Controller
             try {
                 $modules[$module]['update_link'] = action('\Modules\\'.$details['name'].'\Http\Controllers\InstallController@update');
             } catch (\Exception $e) {
+	            dd( $e->getMessage() . $e->getCode() );
                 $modules[$module]['update_link'] = '#';
             }
 
@@ -69,13 +71,14 @@ class ModulesController extends Controller
             try {
                 $modules[$module]['uninstall_link'] = action('\Modules\\'.$details['name'].'\Http\Controllers\InstallController@uninstall');
             } catch (\Exception $e) {
+	            dd( $e->getMessage() . $e->getCode() );
                 $modules[$module]['uninstall_link'] = '#';
             }
         }
 
         $is_demo = (config('app.env') == 'demo');
         $mods = $this->__available_modules();
-        
+
         return view('install.modules.index')
             ->with(compact('modules', 'is_demo', 'mods'));
 
@@ -295,6 +298,105 @@ class ModulesController extends Controller
 
     private function __available_modules()
     {
-        return '';
+	    return serialize( array(
+		    0  =>
+			    array(
+				    'n'  => 'Essentials',
+				    'dn' => 'Essentials Module',
+				    'u'  => 'https://qlok.app/recommends/essential-app/',
+				    'd'  => 'Essentials features for every growing businesses.',
+			    ),
+		    1  =>
+			    array(
+				    'n'  => 'Superadmin',
+				    'dn' => 'Superadmin Module',
+				    'u'  => 'https://qlok.app/recommends/superadmin-app/',
+				    'd'  => 'Turn your POS to SaaS application and start earning by selling subscriptions',
+			    ),
+		    2  =>
+			    array(
+				    'n'  => 'Woocommerce',
+				    'dn' => 'Woocommerce Module',
+				    'u'  => 'https://qlok.app/recommends/woocommerce-app/',
+				    'd'  => 'Sync your Woocommerce store with POS',
+			    ),
+		    3  =>
+			    array(
+				    'n'  => 'Manufacturing',
+				    'dn' => 'Manufacturing Module',
+				    'u'  => 'https://qlok.app/recommends/manufacturing-app/',
+				    'd'  => 'Manufacture products from raw materials, organise recipe & ingredients',
+			    ),
+		    4  =>
+			    array(
+				    'n'  => 'Project',
+				    'dn' => 'Project Module',
+				    'u'  => 'https://qlok.app/recommends/project-app/',
+				    'd'  => 'Manage Projects, tasks, tasks time logs, activities and much more.',
+			    ),
+		    5  =>
+			    array(
+				    'n'  => 'Repair',
+				    'dn' => 'Repair Module',
+				    'u'  => 'https://qlok.app/recommends/repair-app/',
+				    'd'  => 'Repair module helps with complete repair service management of electronic goods like Cellphone, Computers, Desktops, Tablets, Television, Watch, Wireless devices, Printers, Electronic instruments and many more similar devices which you can imagine!',
+			    ),
+		    6  =>
+			    array(
+				    'n'  => 'Crm',
+				    'dn' => 'CRM Module',
+				    'u'  => 'https://qlok.app/product/crm-module-for-qlokapp/',
+				    'd'  => 'Customer relationship management module',
+			    ),
+		    7  =>
+			    array(
+				    'n'  => 'ProductCatalogue',
+				    'dn' => 'ProductCatalogue',
+				    'u'  => 'https://qlok.app',
+				    'd'  => 'Digital Product catalogue Module',
+			    ),
+		    8  =>
+			    array(
+				    'n'  => 'Accounting',
+				    'dn' => 'Accounting Module',
+				    'u'  => 'https://qlok.app/product/accounting-bookkeeping-module-for-qlokapp/',
+				    'd'  => 'Accounting & Book keeping module for UltimatePOS',
+			    ),
+		    9  =>
+			    array(
+				    'n'  => 'AiAssistance',
+				    'dn' => 'AiAssistance Module',
+				    'u'  => 'https://qlok.app/product/ai-assistance-module-for-qlokapp/',
+				    'd'  => 'AI Assistant module for UltimatePOS. This module used openAI API to help with in copywriting & reporting',
+			    ),
+		    10 =>
+			    array(
+				    'n'  => 'AssetManagement',
+				    'dn' => 'AssetManagement Module',
+				    'u'  => 'https://qlok.app/product/asset-management-module-for-qlokapp/',
+				    'd'  => 'Useful for managing all kinds of assets.',
+			    ),
+		    11 =>
+			    array(
+				    'n'  => 'Cms',
+				    'dn' => 'Cms Module',
+				    'u'  => 'https://qlok.app/product/qlokapp-cms-module/',
+				    'd'  => 'Mini CMS (content management system) Module for UltimatePOS to help manage all frontend contents like Landing page, Blogs, Contact us & many other pages.',
+			    ),
+		    12 =>
+			    array(
+				    'n'  => 'Connector',
+				    'dn' => 'Connector/API Module',
+				    'u'  => 'https://qlok.app/product/rest-api-module-for-qlokapp/',
+				    'd'  => 'Provide the API for POS.',
+			    ),
+		    13 =>
+			    array(
+				    'n'  => 'Spreadsheet',
+				    'dn' => 'Spreadsheet Module',
+				    'u'  => 'https://qlok.app/product/spreadsheet-module-for-qlokapp/',
+				    'd'  => 'Allows you to create spreadsheet and share with employees, roles & todos',
+			    ),
+	    ) );
     }
 }
