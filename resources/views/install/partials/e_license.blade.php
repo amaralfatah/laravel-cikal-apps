@@ -9,7 +9,7 @@
 		<br/><br/>
 		<b>Extended License</b>: Use, by you or one client, in a single end product which end users can be charged for. The total price includes the item price and a buyer fee.
 		<br>
-		<a href="https://codecanyon.net/licenses/standard" target="_blank">Read complete details here</a>
+		<a href="https://docs.qlok.app/licenses/standard" target="_blank">Read complete details here</a>
 	</p>
 	<p class="text-danger text-right">I/We have completely read the license and agree to all the terms & conditions.</p>
 </div>

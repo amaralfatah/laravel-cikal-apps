@@ -97,9 +97,7 @@
             <div class="form-group">
                 {!! Form::label('default_unit', __('lang_v1.default_unit') . ':') !!}
                 <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-balance-scale"></i>
-                    </span>
+                   
                     {!! Form::select('default_unit', $units_dropdown, $business->default_unit, ['class' => 'form-control select2', 'style' => 'width: 100%;' ]); !!}
                 </div>
             </div>

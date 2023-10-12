@@ -4,32 +4,6 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\CustomerGroup
- *
- * @property int $id
- * @property int $business_id
- * @property string $name
- * @property float $amount
- * @property string|null $price_calculation_type
- * @property int|null $selling_price_group_id
- * @property int $created_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup query()
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereAmount($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup wherePriceCalculationType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereSellingPriceGroupId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|CustomerGroup whereUpdatedAt($value)
- * @mixin \Eloquent
- */
 class CustomerGroup extends Model
 {
     protected $casts = [

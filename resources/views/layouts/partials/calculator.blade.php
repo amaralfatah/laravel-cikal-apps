@@ -1,4 +1,4 @@
-<div id="calculator">
+<div id="calculator" style="padding: 15px">
   <div class="row text-center" id="calc">
     <div class="calcBG col-md-12 text-center">
       <div class="row" id="result">
@@ -33,7 +33,7 @@
       <div class="row">
         <button id="0" type="button" class="btn" onclick="calEnterVal(this.id)">0</button>
         <button id="." type="button" class="btn" onclick="calEnterVal(this.id)">.</button>
-        <button id="equals" type="button" class="btn btn-success" onclick="calculate()">=</button>
+        <button id="equals" type="button" class="btn btn-qlok" onclick="calculate()">=</button>
         <button id="blank" type="button" class="btn">&nbsp;</button>
       </div>
     </div>

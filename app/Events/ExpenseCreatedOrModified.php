@@ -12,11 +12,9 @@ use Illuminate\Queue\SerializesModels;
 
 class ExpenseCreatedOrModified
 {
-	use Dispatchable;
-	use InteractsWithSockets;
-	use SerializesModels;
-
-	public $expense;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+    
+    public $expense;
     public $isDeleted;
     /**
      * Create a new event instance.

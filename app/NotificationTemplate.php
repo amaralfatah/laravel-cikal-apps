@@ -4,42 +4,6 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\NotificationTemplate
- *
- * @property int $id
- * @property int $business_id
- * @property string $template_for
- * @property string|null $email_body
- * @property string|null $sms_body
- * @property string|null $whatsapp_text
- * @property string|null $subject
- * @property string|null $cc
- * @property string|null $bcc
- * @property int $auto_send
- * @property int $auto_send_sms
- * @property int $auto_send_wa_notif
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate query()
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereAutoSend($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereAutoSendSms($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereAutoSendWaNotif($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereBcc($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereCc($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereEmailBody($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereSmsBody($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereSubject($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereTemplateFor($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|NotificationTemplate whereWhatsappText($value)
- * @mixin \Eloquent
- */
 class NotificationTemplate extends Model
 {
     /**

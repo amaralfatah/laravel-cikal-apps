@@ -1,10 +1,10 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'POS Installation - Check server')
+@section('title', 'QLOK Apps Installation - Check server')
 
 @section('content')
 <div class="container">
     <div class="row">
-        <h3 class="text-center">{{ config('app.name', 'POS') }} Installation <small>Step 2 of 3</small></h3>
+        <h3 class="text-center">{{ config('app.name', 'QLOK Apps') }} Installation <small>Step 2 of 3</small></h3>
 
         <div class="col-md-8 col-md-offset-2">
           <hr/>

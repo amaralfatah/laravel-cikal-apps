@@ -1,1 +1,0 @@
-<link rel="shortcut icon" href="{{ asset('images/logo.png') }}">

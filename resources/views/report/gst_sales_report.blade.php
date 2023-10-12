@@ -17,9 +17,7 @@
                     <div class="form-group">
                         {!! Form::label('gst_report_customer_filter', __('contact.customer') . ':') !!}
                         <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-user"></i>
-                            </span>
+                           
                             {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'gst_report_customer_filter']); !!}
                         </div>
                     </div>

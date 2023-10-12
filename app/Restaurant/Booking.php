@@ -4,48 +4,6 @@ namespace App\Restaurant;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Restaurant\Booking
- *
- * @property int $id
- * @property int $contact_id
- * @property int|null $waiter_id
- * @property int|null $table_id
- * @property int|null $correspondent_id
- * @property int $business_id
- * @property int $location_id
- * @property string $booking_start
- * @property string $booking_end
- * @property int $created_by
- * @property string $booking_status
- * @property string|null $booking_note
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Business $business
- * @property-read \App\User|null $correspondent
- * @property-read \App\Contact $customer
- * @property-read \App\BusinessLocation|null $location
- * @property-read \App\Restaurant\ResTable|null $table
- * @property-read \App\User|null $waiter
- * @method static \Illuminate\Database\Eloquent\Builder|Booking newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Booking newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Booking query()
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereBookingEnd($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereBookingNote($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereBookingStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereBookingStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereContactId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereCorrespondentId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereLocationId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereTableId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Booking whereWaiterId($value)
- * @mixin \Eloquent
- */
 class Booking extends Model
 {
     //Allowed booking statuses ('waiting', 'booked', 'completed', 'cancelled')

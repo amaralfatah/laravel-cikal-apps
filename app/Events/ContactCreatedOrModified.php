@@ -12,11 +12,8 @@ use Illuminate\Queue\SerializesModels;
 
 class ContactCreatedOrModified
 {
-	use Dispatchable;
-	use InteractsWithSockets;
-	use SerializesModels;
-
-	public $contact;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+    public $contact;
     public $action;
     /**
      * Create a new event instance.

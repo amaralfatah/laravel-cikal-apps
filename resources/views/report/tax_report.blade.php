@@ -77,12 +77,12 @@
                 @slot('title')
                     {{ __('lang_v1.tax_overall') }} @show_tooltip(__('tooltip.tax_overall'))
                 @endslot
-                <h3 class="text-muted">
+                <h5 class="text-black">
                     {{ __('lang_v1.output_tax_minus_input_tax') }}: 
                     <span class="tax_diff">
                         <i class="fas fa-sync fa-spin fa-fw"></i>
                     </span>
-                </h3>
+                </h5>
             @endcomponent
         </div>
     </div>

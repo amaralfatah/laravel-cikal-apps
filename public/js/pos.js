@@ -2982,7 +2982,3 @@ $(document).on('hidden.bs.modal', '.view_modal', function(){
     }
     service_staff_availability_interval = null;
 });
-
-function esdml() {
-    console.log('oke')
-}

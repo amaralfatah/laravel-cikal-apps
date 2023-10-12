@@ -28,14 +28,7 @@ use App\Utils\TransactionUtil;
 use App\Variation;
 use Datatables;
 use DB;
-use Exception;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use Spatie\Activitylog\Models\Activity;
 
 class ReportController extends Controller
@@ -86,7 +79,7 @@ class ReportController extends Controller
     /**
      * Shows profit\loss of a business
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getProfitLoss(Request $request)
     {
@@ -117,7 +110,7 @@ class ReportController extends Controller
     /**
      * Shows product report of a business
      *
-     * @return array
+     * @return \Illuminate\Http\Response
      */
     public function getPurchaseSell(Request $request)
     {
@@ -180,7 +173,7 @@ class ReportController extends Controller
     /**
      * Shows report for Supplier
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getCustomerSuppliers(Request $request)
     {
@@ -322,7 +315,7 @@ class ReportController extends Controller
     /**
      * Shows product stock report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getStockReport(Request $request)
     {
@@ -494,7 +487,7 @@ class ReportController extends Controller
     /**
      * Shows product stock details
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getStockDetails(Request $request)
     {
@@ -563,7 +556,7 @@ class ReportController extends Controller
     /**
      * Shows tax report of a business
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getTaxDetails(Request $request)
     {
@@ -777,7 +770,7 @@ class ReportController extends Controller
     /**
      * Shows tax report of a business
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getTaxReport(Request $request)
     {
@@ -831,7 +824,7 @@ class ReportController extends Controller
     /**
      * Shows trending products
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getTrendingProducts(Request $request)
     {
@@ -882,7 +875,7 @@ class ReportController extends Controller
     /**
      * Shows expense report of a business
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getExpenseReport(Request $request)
     {
@@ -930,7 +923,7 @@ class ReportController extends Controller
     /**
      * Shows stock adjustment report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getStockAdjustmentReport(Request $request)
     {
@@ -961,12 +954,14 @@ class ReportController extends Controller
                 $query->where('location_id', $location_id);
             }
 
-	        return $query->select(
-	            DB::raw('SUM(final_total) as total_amount'),
-	            DB::raw('SUM(total_amount_recovered) as total_recovered'),
-	            DB::raw("SUM(IF(adjustment_type = 'normal', final_total, 0)) as total_normal"),
-	            DB::raw("SUM(IF(adjustment_type = 'abnormal', final_total, 0)) as total_abnormal")
-	        )->first();
+            $stock_adjustment_details = $query->select(
+                DB::raw('SUM(final_total) as total_amount'),
+                DB::raw('SUM(total_amount_recovered) as total_recovered'),
+                DB::raw("SUM(IF(adjustment_type = 'normal', final_total, 0)) as total_normal"),
+                DB::raw("SUM(IF(adjustment_type = 'abnormal', final_total, 0)) as total_abnormal")
+            )->first();
+
+            return $stock_adjustment_details;
         }
         $business_locations = BusinessLocation::forDropdown($business_id, true);
 
@@ -977,7 +972,7 @@ class ReportController extends Controller
     /**
      * Shows register report of a business
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getRegisterReport(Request $request)
     {
@@ -1121,7 +1116,7 @@ class ReportController extends Controller
     /**
      * Shows sales representative report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getSalesRepresentativeReport(Request $request)
     {
@@ -1213,7 +1208,7 @@ class ReportController extends Controller
     /**
      * Shows sales representative total commission
      *
-     * @return array
+     * @return json
      */
     public function getSalesRepresentativeTotalCommission(Request $request)
     {
@@ -1262,14 +1257,11 @@ class ReportController extends Controller
         }
     }
 
-	/**
-	 * Shows product stock expiry report
-	 *
-	 * @param Request $request
-	 * @return Application|Factory|View
-	 * @throws ContainerExceptionInterface
-	 * @throws NotFoundExceptionInterface
-	 */
+    /**
+     * Shows product stock expiry report
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function getStockExpiryReport(Request $request)
     {
         if (! auth()->user()->can('stock_report.view')) {
@@ -1451,7 +1443,7 @@ class ReportController extends Controller
     /**
      * Shows product stock expiry report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getStockExpiryReportEditModal(Request $request, $purchase_line_id)
     {
@@ -1494,7 +1486,7 @@ class ReportController extends Controller
     /**
      * Update product stock expiry report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function updateStockExpiryReport(Request $request)
     {
@@ -1539,7 +1531,7 @@ class ReportController extends Controller
                     'msg' => __('lang_v1.updated_succesfully'),
                 ];
             }
-        } catch ( Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
@@ -1554,7 +1546,7 @@ class ReportController extends Controller
     /**
      * Shows product stock expiry report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getCustomerGroup(Request $request)
     {
@@ -1609,12 +1601,11 @@ class ReportController extends Controller
             ->with(compact('customer_group', 'business_locations'));
     }
 
-	/**
-	 * Shows product purchase report
-	 *
-	 * @return Response
-	 * @throws Exception
-	 */
+    /**
+     * Shows product purchase report
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function getproductPurchaseReport(Request $request)
     {
         if (! auth()->user()->can('purchase_n_sell_report.view')) {
@@ -1733,7 +1724,7 @@ class ReportController extends Controller
     /**
      * Shows product purchase report
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return \Illuminate\Http\Response
      */
     public function getproductSellReport(Request $request)
     {
@@ -1840,7 +1831,7 @@ class ReportController extends Controller
                 $query->where('p.brand_id', $brand_id);
             }
 
-            return datatables()->eloquent($query)
+            return Datatables::of($query)
                 ->editColumn('product_name', function ($row) {
                     $product_name = $row->product_name;
                     if ($row->product_type == 'variable') {
@@ -1922,7 +1913,7 @@ class ReportController extends Controller
     /**
      * Shows product purchase report with purchase details
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getproductSellReportWithPurchase(Request $request)
     {
@@ -2066,7 +2057,7 @@ class ReportController extends Controller
     /**
      * Shows product lot report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function getLotReport(Request $request)
     {
@@ -2215,7 +2206,7 @@ class ReportController extends Controller
     /**
      * Shows purchase payment report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function purchasePaymentReport(Request $request)
     {
@@ -2337,7 +2328,7 @@ class ReportController extends Controller
     /**
      * Shows sell payment report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function sellPaymentReport(Request $request)
     {
@@ -2475,12 +2466,11 @@ class ReportController extends Controller
             ->with(compact('business_locations', 'customers', 'payment_types', 'customer_groups'));
     }
 
-	/**
-	 * Shows tables report
-	 *
-	 * @return Response
-	 * @throws Exception
-	 */
+    /**
+     * Shows tables report
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function getTableReport(Request $request)
     {
         if (! auth()->user()->can('purchase_n_sell_report.view')) {
@@ -2526,7 +2516,7 @@ class ReportController extends Controller
     /**
      * Shows service staff report
      *
-     * @return Application|Factory|View
+     * @return \Illuminate\Http\Response
      */
     public function getServiceStaffReport(Request $request)
     {
@@ -2544,12 +2534,11 @@ class ReportController extends Controller
             ->with(compact('business_locations', 'waiters'));
     }
 
-	/**
-	 * Shows product sell report grouped by date
-	 *
-	 * @return Response
-	 * @throws Exception
-	 */
+    /**
+     * Shows product sell report grouped by date
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function getproductSellGroupedReport(Request $request)
     {
         if (! auth()->user()->can('purchase_n_sell_report.view')) {
@@ -2679,7 +2668,7 @@ class ReportController extends Controller
     /**
      * Shows product sell report grouped by date
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function productSellReportBy(Request $request)
     {
@@ -2791,7 +2780,7 @@ class ReportController extends Controller
     /**
      * Shows product stock details and allows to adjust mismatch
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function productStockDetails()
     {
@@ -2823,7 +2812,7 @@ class ReportController extends Controller
     /**
      * Adjusts stock availability mismatch if found
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function adjustProductStock()
     {
@@ -2957,12 +2946,11 @@ class ReportController extends Controller
         return $datatable;
     }
 
-	/**
-	 * Lists profit by product, category, brand, location, invoice and date
-	 *
-	 * @return string $by = null
-	 * @throws Exception
-	 */
+    /**
+     * Lists profit by product, category, brand, location, invoice and date
+     *
+     * @return string $by = null
+     */
     public function getProfit($by = null)
     {
         $business_id = request()->session()->get('user.business_id');
@@ -3136,13 +3124,11 @@ class ReportController extends Controller
                   ->make(true);
     }
 
-	/**
-	 * Shows items report from sell purchase mapping table
-	 *
-	 * @return Response
-	 * @throws ContainerExceptionInterface
-	 * @throws NotFoundExceptionInterface
-	 */
+    /**
+     * Shows items report from sell purchase mapping table
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function itemsReport()
     {
         $business_id = request()->session()->get('user.business_id');
@@ -3326,7 +3312,7 @@ class ReportController extends Controller
     /**
      * Shows purchase report
      *
-     * @return Application|Factory|View
+     * @return \Illuminate\Http\Response
      */
     public function purchaseReport()
     {
@@ -3481,7 +3467,7 @@ class ReportController extends Controller
     /**
      * Shows sale report
      *
-     * @return Response
+     * @return \Illuminate\Http\Response
      */
     public function saleReport()
     {

@@ -30,9 +30,7 @@
                 <div class="form-group">
                     {!! Form::label('type', __('contact.contact_type') . ':*' ) !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-user"></i>
-                        </span>
+                        
                         {!! Form::select('type', $types, $type , ['class' => 'form-control', 'id' => 'contact_type','placeholder' => __('messages.please_select'), 'required']); !!}
                     </div>
                 </div>
@@ -51,9 +49,7 @@
                 <div class="form-group">
                     {!! Form::label('contact_id', __('lang_v1.contact_id') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-id-badge"></i>
-                        </span>
+                        
                         {!! Form::text('contact_id', null, ['class' => 'form-control','placeholder' => __('lang_v1.contact_id')]); !!}
                     </div>
                     <p class="help-block">
@@ -65,9 +61,7 @@
                 <div class="form-group">
                   {!! Form::label('customer_group_id', __('lang_v1.customer_group') . ':') !!}
                   <div class="input-group">
-                      <span class="input-group-addon">
-                          <i class="fa fa-users"></i>
-                      </span>
+                     
                       {!! Form::select('customer_group_id', $customer_groups, '', ['class' => 'form-control']); !!}
                   </div>
                 </div>
@@ -77,9 +71,7 @@
                 <div class="form-group">
                     {!! Form::label('supplier_business_name', __('business.business_name') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-briefcase"></i>
-                        </span>
+                       
                         {!! Form::text('supplier_business_name', null, ['class' => 'form-control', 'placeholder' => __('business.business_name')]); !!}
                     </div>
                 </div>
@@ -117,9 +109,7 @@
                 <div class="form-group">
                     {!! Form::label('mobile', __('contact.mobile') . ':*') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-mobile"></i>
-                        </span>
+                        
                         {!! Form::text('mobile', null, ['class' => 'form-control', 'required', 'placeholder' => __('contact.mobile')]); !!}
                     </div>
                 </div>
@@ -129,9 +119,7 @@
                 <div class="form-group">
                     {!! Form::label('alternate_number', __('contact.alternate_contact_number') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-phone"></i>
-                        </span>
+                        
                         {!! Form::text('alternate_number', null, ['class' => 'form-control', 'placeholder' => __('contact.alternate_contact_number')]); !!}
                     </div>
                 </div>
@@ -140,9 +128,7 @@
                 <div class="form-group">
                     {!! Form::label('landline', __('contact.landline') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-phone"></i>
-                        </span>
+                        
                         {!! Form::text('landline', null, ['class' => 'form-control', 'placeholder' => __('contact.landline')]); !!}
                     </div>
                 </div>
@@ -151,9 +137,7 @@
                 <div class="form-group">
                     {!! Form::label('email', __('business.email') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-envelope"></i>
-                        </span>
+                        
                         {!! Form::email('email', null, ['class' => 'form-control','placeholder' => __('business.email')]); !!}
                     </div>
                 </div>
@@ -163,9 +147,7 @@
                 <div class="form-group">
                     {!! Form::label('dob', __('lang_v1.dob') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </span>
+                       
                         
                         {!! Form::text('dob', null, ['class' => 'form-control dob-date-picker','placeholder' => __('lang_v1.dob'), 'readonly']); !!}
                     </div>
@@ -177,9 +159,7 @@
               <div class="form-group">
                   {!! Form::label('crm_source', __('lang_v1.source') . ':' ) !!}
                   <div class="input-group">
-                      <span class="input-group-addon">
-                          <i class="fas fa fa-search"></i>
-                      </span>
+                      
                       {!! Form::select('crm_source', $sources, null , ['class' => 'form-control', 'id' => 'crm_source','placeholder' => __('messages.please_select')]); !!}
                   </div>
               </div>
@@ -189,9 +169,7 @@
               <div class="form-group">
                   {!! Form::label('crm_life_stage', __('lang_v1.life_stage') . ':' ) !!}
                   <div class="input-group">
-                      <span class="input-group-addon">
-                          <i class="fas fa fa-life-ring"></i>
-                      </span>
+                      
                       {!! Form::select('crm_life_stage', $life_stages, null , ['class' => 'form-control', 'id' => 'crm_life_stage','placeholder' => __('messages.please_select')]); !!}
                   </div>
               </div>
@@ -202,9 +180,7 @@
                   <div class="form-group">
                       {!! Form::label('user_id', __('lang_v1.assigned_to') . ':*' ) !!}
                       <div class="input-group">
-                          <span class="input-group-addon">
-                              <i class="fa fa-user"></i>
-                          </span>
+                         
                           {!! Form::select('user_id[]', $users ?? [], null , ['class' => 'form-control select2', 'id' => 'user_id', 'multiple', 'required', 'style' => 'width: 100%;']); !!}
                       </div>
                   </div>
@@ -240,9 +216,7 @@
                     <div class="form-group">
                       {!! Form::label('tax_number', __('contact.tax_no') . ':') !!}
                         <div class="input-group">
-                          <span class="input-group-addon">
-                              <i class="fa fa-info"></i>
-                          </span>
+                          
                           {!! Form::text('tax_number', null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
                         </div>
                     </div>
@@ -252,9 +226,7 @@
                   <div class="form-group">
                       {!! Form::label('opening_balance', __('lang_v1.opening_balance') . ':') !!}
                       <div class="input-group">
-                          <span class="input-group-addon">
-                              <i class="fas fa-money-bill-alt"></i>
-                          </span>
+                         
                           {!! Form::text('opening_balance', 0, ['class' => 'form-control input_number']); !!}
                       </div>
                   </div>
@@ -280,9 +252,7 @@
                   <div class="form-group">
                       {!! Form::label('credit_limit', __('lang_v1.credit_limit') . ':') !!}
                       <div class="input-group">
-                          <span class="input-group-addon">
-                              <i class="fas fa-money-bill-alt"></i>
-                          </span>
+                         
                           {!! Form::text('credit_limit', $default_credit_limit ?? null, ['class' => 'form-control input_number']); !!}
                       </div>
                       <p class="help-block">@lang('lang_v1.credit_limit_help')</p>
@@ -310,9 +280,7 @@
                 <div class="form-group">
                     {!! Form::label('city', __('business.city') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-map-marker"></i>
-                        </span>
+                        
                         {!! Form::text('city', null, ['class' => 'form-control', 'placeholder' => __('business.city')]); !!}
                     </div>
                 </div>
@@ -321,9 +289,7 @@
             <div class="form-group">
                 {!! Form::label('state', __('business.state') . ':') !!}
                 <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-map-marker"></i>
-                    </span>
+                    
                     {!! Form::text('state', null, ['class' => 'form-control', 'placeholder' => __('business.state')]); !!}
                 </div>
             </div>
@@ -332,9 +298,7 @@
             <div class="form-group">
                 {!! Form::label('country', __('business.country') . ':') !!}
                 <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-globe"></i>
-                    </span>
+                   
                     {!! Form::text('country', null, ['class' => 'form-control', 'placeholder' => __('business.country')]); !!}
                 </div>
             </div>
@@ -343,9 +307,7 @@
             <div class="form-group">
                 {!! Form::label('zip_code', __('business.zip_code') . ':') !!}
                 <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-map-marker"></i>
-                    </span>
+                   
                     {!! Form::text('zip_code', null, ['class' => 'form-control', 
                     'placeholder' => __('business.zip_code_placeholder')]); !!}
                 </div>

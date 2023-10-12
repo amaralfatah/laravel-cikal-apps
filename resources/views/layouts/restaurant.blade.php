@@ -61,7 +61,6 @@
             @include('home.todays_profit_modal')
             <!-- /.content-wrapper -->
 
-            @include('layouts.partials.footer-restaurant')
 
         </div>
 

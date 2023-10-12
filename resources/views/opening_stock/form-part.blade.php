@@ -10,7 +10,7 @@
 					<div class="col-sm-12">
 						<table class="table table-condensed table-bordered text-center table-striped add_opening_stock_table">
 								<thead>
-								<tr class="bg-green">
+								<tr class="bg-qlok-blue">
 									<th>@lang( 'product.product_name' )</th>
 									<th>@lang( 'lang_v1.quantity_left' )</th>
 									<th>@lang( 'purchase.unit_cost_before_tax' )</th>

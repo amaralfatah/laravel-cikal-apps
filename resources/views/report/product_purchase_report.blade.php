@@ -18,9 +18,7 @@
                 <div class="form-group">
                 {!! Form::label('search_product', __('lang_v1.search_product') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-search"></i>
-                        </span>
+                        
                         <input type="hidden" value="" id="variation_id">
                         {!! Form::text('search_product', null, ['class' => 'form-control', 'id' => 'search_product', 'placeholder' => __('lang_v1.search_product_placeholder'), 'autofocus']); !!}
                     </div>
@@ -30,9 +28,7 @@
                 <div class="form-group">
                     {!! Form::label('supplier_id', __('purchase.supplier') . ':') !!}
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-user"></i>
-                        </span>
+                       
                         {!! Form::select('supplier_id', $suppliers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
                     </div>
                 </div>

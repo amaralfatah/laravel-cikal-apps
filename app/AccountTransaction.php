@@ -5,52 +5,6 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\AccountTransaction
- *
- * @property int $id
- * @property int $account_id
- * @property string $type
- * @property string|null $sub_type
- * @property string $amount
- * @property string|null $reff_no
- * @property \Illuminate\Support\Carbon $operation_date
- * @property int $created_by
- * @property int|null $transaction_id
- * @property int|null $transaction_payment_id
- * @property int|null $transfer_transaction_id
- * @property string|null $note
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Account|null $account
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Media> $media
- * @property-read int|null $media_count
- * @property-read \App\Transaction|null $transaction
- * @property-read AccountTransaction|null $transfer_transaction
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction query()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereAccountId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereAmount($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereNote($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereOperationDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereReffNo($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereSubType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereTransactionPaymentId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereTransferTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountTransaction withoutTrashed()
- * @mixin \Eloquent
- */
 class AccountTransaction extends Model
 {
     use SoftDeletes;

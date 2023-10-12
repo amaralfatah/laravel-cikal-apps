@@ -9,27 +9,13 @@
 // @import "node_modules/bootstrap-sass/assets/stylesheets/bootstrap";
 
 @import "node_modules/icheck/skins/square/blue";
-@import "node_modules/icheck/skins/flat/orange";
-@import "node_modules/icheck/skins/futurico/futurico";
-@import "node_modules/icheck/skins/line/orange";
-@import "node_modules/icheck/skins/polaris/polaris";
-@import "node_modules/icheck/skins/square/yellow";
-@import "node_modules/icheck/skins/flat/yellow";
-@import "node_modules/icheck/skins/futurico/futurico";
-@import "node_modules/icheck/skins/line/yellow";
-@import "node_modules/icheck/skins/polaris/polaris";
+
 @import "node_modules/ladda/dist/ladda-themeless.min";
-@import 'resources/fa/scss/brands';
-@import 'resources/fa/scss/duotone';
-@import 'resources/fa/scss/fontawesome';
-@import 'resources/fa/scss/light';
-@import 'resources/fa/scss/regular';
-@import 'resources/fa/scss/sharp-regular';
-@import 'resources/fa/scss/sharp-solid';
-@import 'resources/fa/scss/solid';
-@import 'resources/fa/scss/thin';
-@import 'resources/fa/scss/v4-shims';
-$fa-font-path: "../webfonts";
+
+@import 'node_modules/@fortawesome/fontawesome-free/scss/fontawesome';
+@import 'node_modules/@fortawesome/fontawesome-free/scss/brands';
+@import 'node_modules/@fortawesome/fontawesome-free/scss/solid';
+
 @import "node_modules/jkanban/dist/jkanban.min";
 
 @import "node_modules/perfect-scrollbar/css/perfect-scrollbar";

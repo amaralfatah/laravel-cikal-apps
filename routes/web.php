@@ -100,8 +100,8 @@ Route::middleware(['setData'])->group(function () {
 //Routes for authenticated users only
 Route::middleware(
 	[
-		'setData', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'HomeSidebarMenu', 'CheckUserLogin',
-		'BackupSidebarMenu', 'SellSidebarMenu', 'PurchaseSidebarMenu', 'ProductSidebarMenu'
+		'setData', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin',
+		//'BackupSidebarMenu', 'SellSidebarMenu', 'PurchaseSidebarMenu', 'ProductSidebarMenu', 'HomeSidebarMenu'
 	] )->group( function () {
     Route::get('pos/payment/{id}', [SellPosController::class, 'edit'])->name('edit-pos-payment');
     Route::get('service-staff-availability', [SellPosController::class, 'showServiceStaffAvailibility']);

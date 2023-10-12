@@ -23,9 +23,7 @@
             <div class="col-sm-3 col-xs-6">
                     <label for="end_date">@lang('messages.filter_by_date'):</label>
                     <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </span>
+                       
                         <input type="text" id="end_date" value="{{@format_date('now')}}" class="form-control" readonly>
                     </div>
             </div>

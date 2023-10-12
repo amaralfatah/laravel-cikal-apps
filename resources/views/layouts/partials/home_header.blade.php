@@ -8,7 +8,7 @@
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="/">{{config('app.name', 'ultimatePOS')}}</a>
+      <a class="navbar-brand" href="/">{{config('app.name', 'QAZIR')}}</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -31,6 +31,7 @@
           </a>
         </li>
         @endif
+       
       </ul>
       <ul class="nav navbar-nav navbar-right">
         @if (Route::has('login'))
@@ -43,5 +44,7 @@
         @endif
       </ul>
     </div><!-- nav-collapse -->
+    
   </div>
+
 </nav>

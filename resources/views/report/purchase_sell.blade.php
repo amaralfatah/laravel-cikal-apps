@@ -16,7 +16,7 @@
     <div class="row no-print">
         <div class="col-md-3 col-md-offset-7 col-xs-6">
             <div class="input-group">
-                <span class="input-group-addon bg-light-blue"><i class="fa fa-map-marker"></i></span>
+               
                  <select class="form-control select2" id="purchase_sell_location_filter">
                     @foreach($business_locations as $key => $value)
                         <option value="{{ $key }}">{{ $value }}</option>
@@ -29,7 +29,7 @@
                 <div class="input-group">
                   <button type="button" class="btn btn-primary" id="purchase_sell_date_filter">
                     <span>
-                      <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
+                     {{ __('messages.filter_by_date') }}
                     </span>
                     <i class="fa fa-caret-down"></i>
                   </button>
@@ -126,19 +126,19 @@
                     ((@lang('business.sale') - @lang('lang_v1.sell_return')) - (@lang('lang_v1.purchase') - @lang('lang_v1.purchase_return')) ) 
                     @show_tooltip(__('tooltip.over_all_sell_purchase'))
                 @endslot
-                <h3 class="text-muted">
+                <h5 class="text-black">
                     {{ __('report.sell_minus_purchase') }}: 
                     <span class="sell_minus_purchase">
                         <i class="fas fa-sync fa-spin fa-fw"></i>
                     </span>
-                </h3>
+                </h5>
 
-                <h3 class="text-muted">
+                <h5 class="text-black">
                     {{ __('report.difference_due') }}: 
                     <span class="difference_due">
                         <i class="fas fa-sync fa-spin fa-fw"></i>
                     </span>
-                </h3>
+                </h5>
             @endcomponent
         </div>
     </div>

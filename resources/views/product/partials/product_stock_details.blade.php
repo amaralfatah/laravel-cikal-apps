@@ -3,7 +3,7 @@
 		<div class="table-responsive">
 			<table class="table table-condensed bg-gray">
 				<thead>
-					<tr class="bg-green">
+					<tr class="bg-qlok-blue">
 						<th>SKU</th>
 		                <th>@lang('business.product')</th>
 		                <th>@lang('business.location')</th>

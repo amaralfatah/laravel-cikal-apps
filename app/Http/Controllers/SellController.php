@@ -23,9 +23,6 @@ use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use App\Warranty;
 use DB;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Activitylog\Models\Activity;
@@ -783,7 +780,7 @@ class SellController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return Application|Factory|View
+     * @return \Illuminate\Http\Response
      */
     public function show($id)
     {
@@ -815,8 +812,7 @@ class SellController extends Controller
         foreach ($sell->sell_lines as $key => $value) {
             if (! empty($value->sub_unit_id)) {
                 $formated_sell_line = $this->transactionUtil->recalculateSellLineTotals($business_id, $value);
-	            /** @var TYPE_NAME $sell */
-	            $sell->sell_lines[$key] = $formated_sell_line;
+                $sell->sell_lines[$key] = $formated_sell_line;
             }
 
             if (! empty($taxes[$value->tax_id])) {
@@ -1019,8 +1015,7 @@ class SellController extends Controller
                             ->get();
                         $modifiers_ids = [];
                         if (count($sell_line_modifiers) > 0) {
-	                        /** @var TYPE_NAME $sell_details */
-	                        $sell_details[$key]->modifiers = $sell_line_modifiers;
+                            $sell_details[$key]->modifiers = $sell_line_modifiers;
                             foreach ($sell_line_modifiers as $sell_line_modifier) {
                                 $modifiers_ids[] = $sell_line_modifier->variation_id;
                             }
@@ -1179,7 +1174,7 @@ class SellController extends Controller
     /**
      * Display a listing sell drafts.
      *
-     * @return Application|Factory|View
+     * @return \Illuminate\Http\Response
      */
     public function getDrafts()
     {
@@ -1526,7 +1521,7 @@ class SellController extends Controller
      * Shows modal to edit shipping details.
      *
      * @param  int  $id
-     * @return Application|Factory|View
+     * @return \Illuminate\Http\Response
      */
     public function editShipping($id)
     {

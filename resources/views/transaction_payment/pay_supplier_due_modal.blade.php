@@ -116,9 +116,7 @@
           <div class="form-group">
             {!! Form::label("method" , __('purchase.payment_method') . ':*') !!}
             <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fas fa-money-bill-alt"></i>
-              </span>
+             
               {!! Form::select("method", $payment_types, $payment_line->method, ['class' => 'form-control select2 payment_types_dropdown', 'required', 'style' => 'width:100%;']); !!}
             </div>
           </div>
@@ -127,9 +125,7 @@
           <div class="form-group">
             {!! Form::label("paid_on" , __('lang_v1.paid_on') . ':*') !!}
             <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-calendar"></i>
-              </span>
+            
               {!! Form::text('paid_on', @format_datetime($payment_line->paid_on), ['class' => 'form-control', 'readonly', 'required']); !!}
             </div>
           </div>
@@ -138,9 +134,7 @@
           <div class="form-group">
             {!! Form::label("amount" , __('sale.amount') . ':*') !!}
             <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fas fa-money-bill-alt"></i>
-              </span>
+            
               @if(in_array($due_payment_type, ['sell_return', 'purchase_return']))
               {!! Form::text("amount", @num_format($payment_line->amount), ['class' => 'form-control input_number payment_amount', 'required', 'placeholder' => __('sale.amount'), 'data-rule-max-value' => $payment_line->amount, 'data-msg-max-value' => __('lang_v1.max_amount_to_be_paid_is', ['amount' => $amount_formated])]); !!}
               @else
@@ -217,9 +211,7 @@
             <div class="form-group">
               {!! Form::label("account_id" , __('lang_v1.payment_account') . ':') !!}
               <div class="input-group">
-                <span class="input-group-addon">
-                  <i class="fas fa-money-bill-alt"></i>
-                </span>
+               
                 {!! Form::select("account_id", $accounts, !empty($payment_line->account_id) ? $payment_line->account_id : '' , ['class' => 'form-control select2', 'id' => "account_id", 'style' => 'width:100%;']); !!}
               </div>
             </div>

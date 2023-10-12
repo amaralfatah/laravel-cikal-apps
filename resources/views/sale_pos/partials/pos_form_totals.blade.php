@@ -20,7 +20,7 @@
 							{{session('business.rp_name')}}
 						@endif
 						@if($is_discount_enabled)
-							(-):
+							:
 							@if($edit_discount)
 							<i class="fas fa-edit cursor-pointer" id="pos-edit-discount" title="@lang('sale.edit_discount')" aria-hidden="true" data-toggle="modal" data-target="#posEditDiscountModal"></i>
 							@endif
@@ -40,7 +40,7 @@
 				</td>
 				<td class="@if($pos_settings['disable_order_tax'] != 0) hide @endif">
 					<span>
-						<b>@lang('sale.order_tax')(+): @show_tooltip(__('tooltip.sale_tax'))</b>
+						<b>@lang('sale.order_tax'): @show_tooltip(__('tooltip.sale_tax'))</b>
 						<i class="fas fa-edit cursor-pointer" title="@lang('sale.edit_order_tax')" aria-hidden="true" data-toggle="modal" data-target="#posEditOrderTaxModal" id="pos-edit-tax" ></i> 
 						<span id="order_tax">
 							@if(empty($edit))
@@ -63,7 +63,7 @@
 				<td>
 					<span>
 
-						<b>@lang('sale.shipping')(+): @show_tooltip(__('tooltip.shipping'))</b> 
+						<b>@lang('sale.shipping'): @show_tooltip(__('tooltip.shipping'))</b> 
 						<i class="fas fa-edit cursor-pointer"  title="@lang('sale.shipping')" aria-hidden="true" data-toggle="modal" data-target="#posShippingModal"></i>
 						<span id="shipping_charges_amount">0</span>
 						<input type="hidden" name="shipping_details" id="shipping_details" value="@if(empty($edit)){{''}}@else{{$transaction->shipping_details}}@endif" data-default="">
@@ -81,7 +81,7 @@
 				</td>
 				@if(in_array('types_of_service', $enabled_modules))
 					<td class="col-sm-3 col-xs-6 d-inline-table">
-						<b>@lang('lang_v1.packing_charge')(+):</b>
+						<b>@lang('lang_v1.packing_charge'):</b>
 						<i class="fas fa-edit cursor-pointer service_modal_btn"></i> 
 						<span id="packing_charge_text">
 							0

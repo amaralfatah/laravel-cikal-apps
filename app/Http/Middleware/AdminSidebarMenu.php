@@ -29,7 +29,7 @@ class AdminSidebarMenu
 
             $is_admin = auth()->user()->hasRole('Admin#'.session('business.id')) ? true : false;
             //Home
-            $menu->url(action([\App\Http\Controllers\HomeController::class, 'index']), __('home.home'), ['icon' => 'fa fab fa-tachometer-alt', 'active' => request()->segment(1) == 'home'])->order(5);
+            $menu->url(action([\App\Http\Controllers\HomeController::class, 'index']), __('home.home'), ['icon' => 'fa fas fa-th-large', 'active' => request()->segment(1) == 'home'])->order(5);
 
             //User management dropdown
             if (auth()->user()->can('user.view') || auth()->user()->can('user.create') || auth()->user()->can('roles.view')) {
@@ -58,7 +58,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-users']
+                    ['icon' => 'fa fas fa-user']
                 )->order(10);
             }
 
@@ -102,7 +102,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-address-book', 'id' => 'tour_step4']
+                    ['icon' => 'fa fas fa-user-plus', 'id' => 'tour_step4']
                 )->order(15);
             }
 
@@ -198,7 +198,7 @@ class AdminSidebarMenu
                             ['icon' => 'fa fas fa-shield-alt', 'active' => request()->segment(1) == 'warranties']
                         );
                     },
-                    ['icon' => 'fa fas fa-cubes', 'id' => 'tour_step5']
+                    ['icon' => 'fa fas fa-box', 'id' => 'tour_step5']
                 )->order(20);
             }
 
@@ -244,7 +244,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-arrow-circle-down', 'id' => 'tour_step6']
+                    ['icon' => 'fa fas fa-shopping-basket', 'id' => 'tour_step6']
                 )->order(25);
             }
             //Sell dropdown
@@ -360,7 +360,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-arrow-circle-up', 'id' => 'tour_step7']
+                    ['icon' => 'fa fas fa-cash-register', 'id' => 'tour_step7']
                 )->order(30);
             }
 
@@ -408,7 +408,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-database']
+                    ['icon' => 'fa fas fa-pallet']
                 )->order(40);
             }
 
@@ -439,7 +439,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-minus-circle']
+                    ['icon' => 'fa fas fa-wallet']
                 )->order(45);
             }
             //Accounts dropdown
@@ -473,7 +473,7 @@ class AdminSidebarMenu
                             ['icon' => 'fa fas fa-file-alt', 'active' => request()->segment(1) == 'account' && request()->segment(2) == 'payment-account-report']
                         );
                     },
-                    ['icon' => 'fa fas fa-money-check-alt']
+                    ['icon' => 'fa fas fa-hand-holding-usd']
                 )->order(50);
             }
 
@@ -661,18 +661,18 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-chart-bar', 'id' => 'tour_step8']
-                )->order(55);
+                    ['icon' => 'fa fas fa-chart-line', 'id' => 'tour_step8']
+                )->order(146);
             }
 
             //Backup menu
             if (auth()->user()->can('backup')) {
-                $menu->url(action([\App\Http\Controllers\BackUpController::class, 'index']), __('lang_v1.backup'), ['icon' => 'fa fas fa-hdd', 'active' => request()->segment(1) == 'backup'])->order(60);
+                $menu->url(action([\App\Http\Controllers\BackUpController::class, 'index']), __('lang_v1.backup'), ['icon' => 'fa fas fa-hdd', 'active' => request()->segment(1) == 'backup'])->order(148);
             }
 
             //Modules menu
             if (auth()->user()->can('manage_modules')) {
-                $menu->url(action([\App\Http\Controllers\Install\ModulesController::class, 'index']), __('lang_v1.modules'), ['icon' => 'fa fas fa-plug', 'active' => request()->segment(1) == 'manage-modules'])->order(60);
+                $menu->url(action([\App\Http\Controllers\Install\ModulesController::class, 'index']), __('lang_v1.modules'), ['icon' => 'fa fas fa-plug', 'active' => request()->segment(1) == 'manage-modules'])->order(149);
             }
 
             //Booking menu
@@ -692,7 +692,7 @@ class AdminSidebarMenu
 
             //Notification template menu
             if (auth()->user()->can('send_notifications')) {
-                $menu->url(action([\App\Http\Controllers\NotificationTemplateController::class, 'index']), __('lang_v1.notification_templates'), ['icon' => 'fa fas fa-envelope', 'active' => request()->segment(1) == 'notification-templates'])->order(80);
+                $menu->url(action([\App\Http\Controllers\NotificationTemplateController::class, 'index']), __('lang_v1.notification_templates'), ['icon' => 'fa fas fa-envelope', 'active' => request()->segment(1) == 'notification-templates'])->order(147);
             }
 
             //Settings Dropdown
@@ -772,7 +772,7 @@ class AdminSidebarMenu
                         }
                     },
                     ['icon' => 'fa fas fa-cog', 'id' => 'tour_step3']
-                )->order(85);
+                )->order(150);
             }
         });
 

@@ -9,7 +9,7 @@
 				<div class="col-md-12">
 					<div class="table-responsive">
 						<table class="table bg-gray">
-							<tr class="bg-green">
+							<tr class="bg-navy">
 								@if($product->type == 'variable')
 									<th>@lang('product.variations')</th>
 								@endif

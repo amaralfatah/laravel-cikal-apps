@@ -4,20 +4,6 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\System
- *
- * @property int $id
- * @property string $key
- * @property string|null $value
- * @method static \Illuminate\Database\Eloquent\Builder|System newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|System newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|System query()
- * @method static \Illuminate\Database\Eloquent\Builder|System whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|System whereKey($value)
- * @method static \Illuminate\Database\Eloquent\Builder|System whereValue($value)
- * @mixin \Eloquent
- */
 class System extends Model
 {
     /**

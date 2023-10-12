@@ -175,7 +175,7 @@ function update_statistics(start, end) {
     }
     var data = { start: start, end: end, location_id: location_id };
     //get purchase details
-    var loader = '<i class="fa fa-light fa-sync fa-spin fa-fw margin-bottom"></i>';
+    var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
     $('.total_purchase').html(loader);
     $('.purchase_due').html(loader);
     $('.total_sell').html(loader);

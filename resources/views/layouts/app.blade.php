@@ -94,12 +94,7 @@
             @include('home.todays_profit_modal')
             <!-- /.content-wrapper -->
 
-            @if(!$pos_layout)
-                @include('layouts.partials.footer')
-            @else
-                @include('layouts.partials.footer_pos')
-            @endif
-
+           
             <audio id="success-audio">
               <source src="{{ asset('/audio/success.ogg?v=' . $asset_v) }}" type="audio/ogg">
               <source src="{{ asset('/audio/success.mp3?v=' . $asset_v) }}" type="audio/mpeg">

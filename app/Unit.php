@@ -6,42 +6,6 @@ use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\Unit
- *
- * @property int $id
- * @property int $business_id
- * @property string $actual_name
- * @property string $short_name
- * @property int $allow_decimal
- * @property int|null $base_unit_id
- * @property string|null $base_unit_multiplier
- * @property int $created_by
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read Unit|null $base_unit
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Unit> $sub_units
- * @property-read int|null $sub_units_count
- * @method static \Illuminate\Database\Eloquent\Builder|Unit newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Unit newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Unit onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Unit query()
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereActualName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereAllowDecimal($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereBaseUnitId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereBaseUnitMultiplier($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereShortName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Unit withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Unit withoutTrashed()
- * @mixin \Eloquent
- */
 class Unit extends Model
 {
     use SoftDeletes;

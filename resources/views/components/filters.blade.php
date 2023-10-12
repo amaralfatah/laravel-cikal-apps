@@ -1,8 +1,8 @@
-<div class="box @if(!empty($class)) {{$class}} @else box-solid @endif" id="accordion">
-  <div class="box-header with-border" style="cursor: pointer;">
-    <h3 class="box-title">
+<div class="box-solid" id="accordion">
+  <div style="cursor: pointer;">
+    <h3 class="box-title mb-10">
       <a data-toggle="collapse" data-parent="#accordion" href="#collapseFilter">
-        @if(!empty($icon)) {!! $icon !!} @else <i class="fa fa-filter" aria-hidden="true"></i> @endif {{$title ?? ''}}
+        @if(!empty($icon)) {!! $icon !!} @else <i class="fa fa-th-large" aria-hidden="true"></i> @endif {{$title ?? ''}}
       </a>
     </h3>
   </div>
@@ -11,7 +11,7 @@
       $closed = true;
     }
   @endphp
-  <div id="collapseFilter" class="panel-collapse active collapse @if(empty($closed)) in @endif" aria-expanded="true">
+  <div id="collapseFilter" class="row mt-10 panel-collapse active collapse @if(empty($closed)) in @endif" aria-expanded="true">
     <div class="box-body">
       {{$slot}}
     </div>

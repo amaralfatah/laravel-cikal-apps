@@ -61,9 +61,7 @@
                 {!! Form::label('operation_date', __( 'messages.date' ) .":*") !!}
                 <div class="input-group date">
                   {!! Form::text('operation_date', @format_datetime($account_transaction->operation_date), ['class' => 'form-control', 'required','placeholder' => __( 'messages.date' ), 'id' => 'od_datetimepicker' ]); !!}
-                  <span class="input-group-addon">
-                    <span class="glyphicon glyphicon-calendar"></span>
-                  </span>
+                 
                 </div>
             </div>
             @if($account_transaction->sub_type == 'fund_transfer' || $account_transaction->sub_type == 'deposit')
@@ -75,7 +73,7 @@
     </div>
 
     <div class="modal-footer">
-      <button type="submit" class="btn btn-primary">@lang( 'messages.submit' )</button>
+      <button type="submit" class="btn btn-qlok">@lang( 'messages.submit' )</button>
       <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
     </div>
 

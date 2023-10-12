@@ -12,11 +12,8 @@ use Illuminate\Queue\SerializesModels;
 
 class ProductsCreatedOrModified
 {
-	use Dispatchable;
-	use InteractsWithSockets;
-	use SerializesModels;
-
-	public $product;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+    public $product;
     public $action;
     /**
      * Create a new event instance.

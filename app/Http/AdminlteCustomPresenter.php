@@ -75,7 +75,7 @@ class AdminlteCustomPresenter extends Presenter
 		          <a href="#">
 					'.$item->getIcon().' <span>'.$item->title.'</span>
                     <span class="pull-right-container">
-                      <i class="fa fa-angle-left pull-right"></i>
+                      <i class="fa fa-angle-right pull-right"></i>
                     </span>
 			      </a>
 			      <ul class="treeview-menu">
@@ -97,7 +97,7 @@ class AdminlteCustomPresenter extends Presenter
 		          <a href="#">
 					'.$item->getIcon().' <span>'.$item->title.'</span>
 			      	<span class="pull-right-container">
-                      <i class="fa fa-angle-left pull-right"></i>
+                      <i class="fa fa-angle-right pull-right"></i>
                     </span>
 			      </a>
 			      <ul class="treeview-menu">

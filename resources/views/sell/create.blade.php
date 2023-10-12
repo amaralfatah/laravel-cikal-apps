@@ -35,15 +35,11 @@
 	<div class="col-sm-3">
 		<div class="form-group">
 			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
+				
 			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
 			'id' => 'select_location_id', 
 			'required', 'autofocus'], $bl_attributes); !!}
-			<span class="input-group-addon">
-					@show_tooltip(__('tooltip.sale_location'))
-				</span> 
+		
 			</div>
 		</div>
 	</div>
@@ -69,9 +65,7 @@
 						<div class="col-sm-4">
 							<div class="form-group">
 								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
+								
 									@php
 										reset($price_groups);
 										$selected_price_group = !empty($default_price_group_id) && array_key_exists($default_price_group_id, $price_groups) ? $default_price_group_id : null;
@@ -99,9 +93,7 @@
 					<div class="col-md-4 col-sm-6">
 						<div class="form-group">
 							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fa fa-external-link-square-alt text-primary service_modal_btn"></i>
-								</span>
+							
 								{!! Form::select('types_of_service_id', $types_of_service, null, ['class' => 'form-control', 'id' => 'types_of_service_id', 'style' => 'width: 100%;', 'placeholder' => __('lang_v1.select_types_of_service')]); !!}
 
 								{!! Form::hidden('types_of_service_price_group', null, ['id' => 'types_of_service_price_group']) !!}
@@ -130,9 +122,7 @@
 					<div class="form-group">
 						{!! Form::label('contact_id', __('contact.customer') . ':*') !!}
 						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-user"></i>
-							</span>
+						
 							<input type="hidden" id="default_customer_id" 
 							value="{{ $walk_in_customer['id']}}" >
 							<input type="hidden" id="default_customer_name" 
@@ -205,9 +195,7 @@
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('sale.sale_date') . ':*') !!}
 						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+						
 							{!! Form::text('transaction_date', $default_datetime, ['class' => 'form-control', 'readonly', 'required']); !!}
 						</div>
 					</div>
@@ -441,9 +429,7 @@
 			        <div class="form-group">
 			            {!! Form::label('discount_type', __('sale.discount_type') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			               
 			                {!! Form::select('discount_type', ['fixed' => __('lang_v1.fixed'), 'percentage' => __('lang_v1.percentage')], 'percentage' , ['class' => 'form-control','placeholder' => __('messages.please_select'), 'required', 'data-default' => 'percentage']); !!}
 			            </div>
 			        </div>
@@ -466,9 +452,7 @@
 			        <div class="form-group">
 			            {!! Form::label('discount_amount', __('sale.discount_amount') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			               
 			                {!! Form::text('discount_amount', @num_format($sales_discount), ['class' => 'form-control input_number', 'data-default' => $sales_discount, 'data-max-discount' => $max_discount, 'data-max-discount-error_msg' => __('lang_v1.max_discount_error_msg', ['discount' => $max_discount != '' ? @num_format($max_discount) : '']) ]); !!}
 			            </div>
 			        </div>
@@ -486,9 +470,7 @@
 				        <div class="form-group">
 				            {!! Form::label('rp_redeemed_modal', __('lang_v1.redeemed') . ':' ) !!}
 				            <div class="input-group">
-				                <span class="input-group-addon">
-				                    <i class="fa fa-gift"></i>
-				                </span>
+				                
 				                {!! Form::number('rp_redeemed_modal', 0, ['class' => 'form-control direct_sell_rp_input', 'data-amount_per_unit_point' => session('business.redeem_amount_per_unit_rp'), 'min' => 0, 'data-max_points' => 0, 'data-min_order_total' => session('business.min_order_total_for_redeem') ]); !!}
 				                <input type="hidden" id="rp_name" value="{{session('business.rp_name')}}">
 				            </div>
@@ -506,9 +488,7 @@
 			    	<div class="form-group">
 			            {!! Form::label('tax_rate_id', __('sale.order_tax') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			               
 			                {!! Form::select('tax_rate_id', $taxes['tax_rates'], $default_sales_tax, ['placeholder' => __('messages.please_select'), 'class' => 'form-control', 'data-default'=> $default_sales_tax], $taxes['attributes']); !!}
 
 							<input type="hidden" name="tax_calculation_amount" id="tax_calculation_amount" 
@@ -546,9 +526,7 @@
 				<div class="form-group">
 					{!!Form::label('shipping_charges', __('sale.shipping_charges'))!!}
 					<div class="input-group">
-					<span class="input-group-addon">
-					<i class="fa fa-info"></i>
-					</span>
+				
 					{!!Form::text('shipping_charges',@num_format(0.00),['class'=>'form-control input_number','placeholder'=> __('sale.shipping_charges')]);!!}
 					</div>
 				</div>
@@ -780,9 +758,7 @@
 							{!! Form::label("prefer_payment_method" , __('lang_v1.prefer_payment_method') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
 							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_method", $payment_types, 'cash', ['class' => 'form-control','style' => 'width:100%;']); !!}
 							</div>
 						</div>
@@ -792,9 +768,7 @@
 							{!! Form::label("prefer_payment_account" , __('lang_v1.prefer_payment_account') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
 							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_account", $accounts, null, ['class' => 'form-control','style' => 'width:100%;']); !!}
 							</div>
 						</div>
@@ -833,9 +807,7 @@
 							<div class="form-group">
 								{!! Form::label("change_return_method" , __('lang_v1.change_return_payment_method') . ':*') !!}
 								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
+								
 									@php
 										$_payment_method = empty($change_return['method']) && array_key_exists('cash', $payment_types) ? 'cash' : $change_return['method'];
 
@@ -853,9 +825,7 @@
 							<div class="form-group">
 								{!! Form::label("change_return_account" , __('lang_v1.change_return_payment_account') . ':') !!}
 								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
+								
 									{!! Form::select("payment[change_return][account_id]", $accounts, !empty($change_return['account_id']) ? $change_return['account_id'] : '' , ['class' => 'form-control select2', 'id' => 'change_return_account', 'style' => 'width:100%;']); !!}
 								</div>
 							</div>
@@ -879,7 +849,7 @@
 		{!! Form::hidden('is_save_and_print', 0, ['id' => 'is_save_and_print']); !!}
 		<div class="col-sm-12 text-center">
 			<button type="button" id="submit-sell" class="btn btn-primary btn-big">@lang('messages.save')</button>
-			<button type="button" id="save-and-print" class="btn btn-success btn-big">@lang('lang_v1.save_and_print')</button>
+			<button type="button" id="save-and-print" class="btn bg-navy btn-big">@lang('lang_v1.save_and_print')</button>
 		</div>
 	</div>
 	

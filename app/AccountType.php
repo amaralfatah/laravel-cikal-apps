@@ -4,29 +4,6 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\AccountType
- *
- * @property int $id
- * @property string $name
- * @property int|null $parent_account_type_id
- * @property int $business_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read AccountType|null $parent_account
- * @property-read \Illuminate\Database\Eloquent\Collection<int, AccountType> $sub_types
- * @property-read int|null $sub_types_count
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType query()
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereParentAccountTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|AccountType whereUpdatedAt($value)
- * @mixin \Eloquent
- */
 class AccountType extends Model
 {
     /**

@@ -1019,12 +1019,12 @@ class ProductUtil extends Util
     /**
      * Retrieves selling price group price for a product variation.
      *
-     * @param int $variation_id
-     * @param int $price_group_id
-     * @param int $tax_id
-     * @return array
+     * @param  int  $variation_id
+     * @param  int  $price_group_id
+     * @param  int  $tax_id
+     * @return decimal
      */
-    public function getVariationGroupPrice( $variation_id,  $price_group_id, $tax_id):array
+    public function getVariationGroupPrice($variation_id, $price_group_id, $tax_id)
     {
         $price_group = VariationGroupPrice::where('variation_id', $variation_id)
                         ->where('price_group_id', $price_group_id)
@@ -1036,7 +1036,7 @@ class ProductUtil extends Util
             $variation = Variation::find($variation_id);
             $price_inc_tax = $this->calc_percentage($variation->sell_price_inc_tax, $price_group->price_inc_tax);
         } else {
-            $price_inc_tax = $price_group->price_inc_tax ?? 0 ;
+            $price_inc_tax = $price_group->price_inc_tax;
         }
 
         $price_exc_tax = $price_inc_tax;

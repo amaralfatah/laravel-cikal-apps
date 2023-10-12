@@ -1,26 +1,24 @@
-$(document).ready(function() {
+$(document).ready(function () {
 
-    loadAccounts = $('#accounts').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: {
-            url: '/whatsapp/dashboard',
-            'data': function(d) {
-                d.wa = 'xssdp';
+    loadAccounts = $("#accounts").DataTable({
+            processing: true,
+            serverSide: true,
+            ajax:{
+                url: '/whatsapp/dashboard',
+                "data": function ( d ) {
+                  d.wa = 'xssdp'
+                }
             },
-        },
-        columns: [
-            { data: 'action', name: 'action' },
-            { data: 'sources', name: 'sources' },
-            { data: 'wa_server', name: 'wa_server' },
-            { data: 'sender', name: 'sender' },
-            {
-                data: 'is_default',
-                name: 'is_default',
-            },
-            { data: 'app_key', name: 'app_key' },
-            { data: 'auth_key', name: 'auth_key' },
-        ],
+            columns:[
+                { data: 'action', name: 'action' },
+                { data: 'sources', name: 'sources' },
+                { data: 'wa_server', name: 'wa_server'},
+                { data: 'is_default',
+                   name: 'is_default'
+                },
+                { data: 'app_key', name: 'app_key'},
+                { data: 'auth_key', name: 'auth_key'},
+            ]
     });
 
 
@@ -61,14 +59,14 @@ $(document).ready(function() {
             });
     });
 
-    $(document).on('click', '.delete-whatsapp-accounts', function() {
+    $(document).on('click', '.delete-whatsapp-accounts', function(){
         swal({
             title: LANG.sure,
             icon: 'warning',
             buttons: true,
             dangerMode: true,
         }).then(willDelete => {
-            if (willDelete) {
+             if (willDelete) {
                 $.ajax({
                     url: $(this).data('href'),
                     method: 'DELETE',

@@ -1,37 +1,68 @@
-@extends('layouts.home')
-@section('title', config('app.name', 'ultimatePOS'))
-
-@section('content')
-    <style type="text/css">
-        .flex-center {
-                align-items: center;
-                display: flex;
-                justify-content: center;
-                margin-top: 10%;
-            }
-        .title {
-                font-size: 84px;
-            }
-        .tagline {
-                font-size:25px;
-                font-weight: 300;
-                text-align: center;
-            }
-
-        @media only screen and (max-width: 600px) {
-            .title{
-                font-size: 38px;
-            }
-            .tagline {
-                font-size:18px;
-            }
-        }
-    </style>
-    <div class="title flex-center" style="font-weight: 600 !important;">
-        {{ config('app.name', 'ultimatePOS') }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title')</title>
+   <link rel="stylesheet" href="css/style-login.css">
+</head>
+<body>
+<div class="wrapper fadeInDown">
+  <div id="formContent">
+  
+    <!-- Icon -->
+    <div class="fadeIn first">
+       <img src="{{ asset( 'uploads/business_logos/1693758125_qlok-logo-lg.png' . Session::get('business.logo') ) }}" alt="QLOK Apps" class="qlok-logo">
     </div>
-    <p class="tagline">
-        {{ env('APP_TITLE', '') }}
-    </p>
-@endsection
-            
+    
+     <!-- Tabs Titles -->
+   
+    <div style="color:#62a2d3; margin: 30px 0">Silahkan Login</div>
+    
+        <form method="POST" action="{{ route('login') }}">
+         {{ csrf_field() }}
+            <div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
+                @php
+                    $username = old('username');
+                    $password = null;
+                 @endphp
+                            <input class="form-control" type="text" name="username" required autofocus placeholder="@lang('lang_v1.username')">
+                            @if ($errors->has('username'))
+                    <span class="help-block">
+                        <strong>{{ $errors->first('username') }}</strong>
+                    </span>
+                @endif
+           </div>
+           <div>
+                <input class="form-control" type="password" name="password" placeholder="Password" required>
+            </div>
+            <div><p class="fadeIn third"><input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> Ingat Saya</p></div>
+            <div>
+                <input type="submit" class="fadeIn fourth" value="MASUK">
+            </div>
+            <div id="formFooter">
+                <a href="{{ route('password.request') }}">Lupa password?</a></div>
+                        </form>
+               
+   </div>
+</div>
+    <script type="text/javascript">
+    $(document).ready(function(){
+        $('#change_lang').change( function(){
+            window.location = "{{ route('login') }}?lang=" + $(this).val();
+        });
+
+        $('a.demo-login').click( function (e) {
+           e.preventDefault();
+           $('#username').val($(this).data('admin'));
+           $('#password').val("{{$password}}");
+           $('form#login-form').submit();
+        });
+    })
+</script>
+</body>
+</html>
+
+
+
+  

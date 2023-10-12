@@ -21,11 +21,11 @@ class BusinessUtil extends Util
     /**
      * Adds a default settings/resources for a new business
      *
-     * @param int $business_id
-     * @param int $user_id
+     * @param  int  $business_id
+     * @param  int  $user_id
      * @return bool
      */
-    public function newBusinessDefaultResources(int $business_id, int $user_id): bool
+    public function newBusinessDefaultResources($business_id, $user_id)
     {
         $user = User::find($user_id);
 
@@ -118,11 +118,11 @@ class BusinessUtil extends Util
 
         //Add Default Unit for new business
         $unit = [
-	        'business_id'  =>$business_id,
-	        'actual_name'  =>'Pieces',
-	        'short_name'   =>'Pc(s)',
-	        'allow_decimal'=>0,
-	        'created_by'   =>$user_id,
+            'business_id' => $business_id,
+            'actual_name' => 'Pieces',
+            'short_name' => 'Pc(s)',
+            'allow_decimal' => 0,
+            'created_by' => $user_id,
         ];
         Unit::create($unit);
 

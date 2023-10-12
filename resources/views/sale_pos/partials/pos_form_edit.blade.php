@@ -5,9 +5,7 @@
 	<div class="col-md-4">
 		<div class="form-group" style="width: 100% !important">
 			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-user"></i>
-				</span>
+				
 				<input type="hidden" id="default_customer_id" 
 				value="{{ $transaction->contact->id }}" >
 				<input type="hidden" id="default_customer_name" 
@@ -74,9 +72,7 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-					<span class="input-group-addon">
-						<i class="fa fa-calendar"></i>
-					</span>
+				
 					{!! Form::text('transaction_date', @format_datetime($transaction->transaction_date), ['class' => 'form-control', 'readonly', 'required', 'id' => 'transaction_date']); !!}
 				</div>
 			</div>
@@ -86,9 +82,7 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-					<span class="input-group-addon">
-						<i class="fas fa-exchange-alt"></i>
-					</span>
+				
 					{!! Form::text('exchange_rate', @num_format($transaction->exchange_rate), ['class' => 'form-control input-sm input_number', 'placeholder' => __('lang_v1.currency_exchange_rate'), 'id' => 'exchange_rate']); !!}
 				</div>
 			</div>
@@ -98,9 +92,7 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-					<span class="input-group-addon">
-						<i class="fas fa-money-bill-alt"></i>
-					</span>
+				
 					{!! Form::hidden('price_group', $transaction->selling_price_group_id, ['id' => 'price_group']) !!}
 					{!! Form::text('price_group_text', $transaction->price_group->name, ['class' => 'form-control', 'readonly']); !!}
 					<span class="input-group-addon">
@@ -115,9 +107,7 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-					<span class="input-group-addon">
-						<i class="fas fa-external-link-square-alt text-primary service_modal_btn"></i>
-					</span>
+					
 					{!! Form::text('types_of_service_text', $transaction->types_of_service->name, ['class' => 'form-control', 'readonly']); !!}
 
 					{!! Form::hidden('types_of_service_id', $transaction->types_of_service_id, ['id' => 'types_of_service_id']) !!}

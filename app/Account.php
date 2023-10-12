@@ -7,43 +7,6 @@ use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\Account
- *
- * @property int $id
- * @property int $business_id
- * @property string $name
- * @property string $account_number
- * @property array|null $account_details
- * @property int|null $account_type_id
- * @property string|null $note
- * @property int $created_by
- * @property int $is_closed
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\AccountType|null $account_type
- * @method static \Illuminate\Database\Eloquent\Builder|Account newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Account newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Account notClosed()
- * @method static \Illuminate\Database\Eloquent\Builder|Account onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Account query()
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereAccountDetails($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereAccountNumber($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereAccountTypeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereIsClosed($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereNote($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Account withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Account withoutTrashed()
- * @mixin \Eloquent
- */
 class Account extends Model
 {
     use SoftDeletes;
@@ -61,7 +24,7 @@ class Account extends Model
 
     public static function forDropdown($business_id, $prepend_none, $closed = false, $show_balance = false)
     {
-        $query = Account::where( 'business_id', $business_id);
+        $query = Account::where('business_id', $business_id);
 
         $permitted_locations = auth()->user()->permitted_locations();
         $account_ids = [];

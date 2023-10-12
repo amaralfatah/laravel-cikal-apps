@@ -5,34 +5,6 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\SellingPriceGroup
- *
- * @property int $id
- * @property string $name
- * @property string|null $description
- * @property int $business_id
- * @property int $is_active
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup active()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup query()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereIsActive($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|SellingPriceGroup withoutTrashed()
- * @mixin \Eloquent
- */
 class SellingPriceGroup extends Model
 {
     use SoftDeletes;

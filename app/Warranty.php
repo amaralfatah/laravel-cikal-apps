@@ -4,31 +4,6 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Warranty
- *
- * @property int $id
- * @property string $name
- * @property int $business_id
- * @property string|null $description
- * @property int $duration
- * @property string $duration_type
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read string $display_name
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty query()
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereDuration($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereDurationType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Warranty whereUpdatedAt($value)
- * @mixin \Eloquent
- */
 class Warranty extends Model
 {
     /**

@@ -1,5 +1,5 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'POS Installation - Update')
+@section('title', 'QLOK Apps Installation - Update')
 
 @section('content')
 <div class="container">
@@ -31,19 +31,19 @@
                       action="{{route('install.update')}}">
                     {{ csrf_field() }}
 
-                    <h4> License Details <small class="text-danger">Make sure to provide correct information from Envato/codecanyon</small></h4>
+                    <h4> License Details <small class="text-danger">Make sure to provide correct information from Qlok Apps</small></h4>
                     <hr/>
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label for="envato_purchase_code">Envato Purchase Code:*</label>
+                            <label for="envato_purchase_code">Qlok Apps Purchase Code:*</label>
                             <input type="text" name="ENVATO_PURCHASE_CODE" required class="form-control" id="envato_purchase_code">
                         </div>
                     </div>
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label for="envato_username">Envato Username:*</label>
+                            <label for="envato_username">Qlok Apps Username:*</label>
                             <input type="text" name="ENVATO_USERNAME" required class="form-control" id="envato_username">
                         </div>
                     </div>

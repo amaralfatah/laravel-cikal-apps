@@ -5,40 +5,6 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\TaxRate
- *
- * @property int $id
- * @property int $business_id
- * @property string $name
- * @property float $amount
- * @property int $is_tax_group
- * @property int $for_tax_group
- * @property int $created_by
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, TaxRate> $sub_taxes
- * @property-read int|null $sub_taxes_count
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate excludeForTaxGroup()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate query()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereAmount($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereBusinessId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereForTaxGroup($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereIsTaxGroup($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|TaxRate withoutTrashed()
- * @mixin \Eloquent
- */
 class TaxRate extends Model
 {
     use SoftDeletes;

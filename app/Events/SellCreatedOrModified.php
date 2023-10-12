@@ -13,11 +13,9 @@ use App\Transaction;
 
 class SellCreatedOrModified
 {
-	use Dispatchable;
-	use InteractsWithSockets;
-	use SerializesModels;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
 
-	public $transaction;
+    public $transaction;
 
     /**
      * Create a new event instance.

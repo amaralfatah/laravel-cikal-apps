@@ -189,11 +189,13 @@ $(document).ready(function () {
                 __currency_convert_recursively($(win.document.body).find('table'));
             },
         },
-        {
-            extend: 'colvis',
-            text: '<i class="fa fa-columns" aria-hidden="true"></i> ' + LANG.col_vis,
-            className: 'btn-sm',
-        },
+       
+        // kolom visibility
+       // {
+          //   extend: 'colvis',
+          //   text: '<i class="fa fa-columns" aria-hidden="true"></i> ' + LANG.col_vis,
+         //    className: 'btn-sm',
+       //  },
     ];
 
     var pdf_btn = {
@@ -372,12 +374,12 @@ $(document).on('click', '.toggle-font-size', function (event) {
     localStorage.setItem('upos_font_size', $(this).data('size'));
     update_font_size();
 });
-$(document).on('click', '.button-menu-mobile', function() {
-    let sidebar_collapse = localStorage.getItem('qlok_sidebar_collapse');
-    if ($('body').hasClass('enlarge-menu')) {
-        localStorage.setItem('qlok_sidebar_collapse', 'true');
+$(document).on('click', '.sidebar-toggle', function () {
+    var sidebar_collapse = localStorage.getItem('upos_sidebar_collapse');
+    if ($('body').hasClass('sidebar-collapse')) {
+        localStorage.setItem('upos_sidebar_collapse', 'false');
     } else {
-        localStorage.setItem('qlok_sidebar_collapse', 'false');
+        localStorage.setItem('upos_sidebar_collapse', 'true');
     }
 });
 

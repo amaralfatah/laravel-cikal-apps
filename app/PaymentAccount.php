@@ -5,17 +5,6 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\PaymentAccount
- *
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount query()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentAccount withoutTrashed()
- * @mixin \Eloquent
- */
 class PaymentAccount extends Model
 {
     use SoftDeletes;

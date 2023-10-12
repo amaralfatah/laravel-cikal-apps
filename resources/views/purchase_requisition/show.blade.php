@@ -20,7 +20,7 @@
                 <div class="col-md-12">
                     <table class="table bg-gray">
                         <thead>
-                            <tr class="bg-green">
+                            <tr class="bg-navy">
                                 <th>@lang('sale.product')</th>
                                 <th>@lang('lang_v1.required_quantity')</th>
                                 <th>@lang( 'lang_v1.quantity_remaining' )</th>

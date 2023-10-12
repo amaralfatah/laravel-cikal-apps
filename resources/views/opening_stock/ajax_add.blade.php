@@ -10,7 +10,7 @@
 			@include('opening_stock.form-part')
 		</div>
 		<div class="modal-footer">
-			<button type="button" class="btn btn-primary" id="add_opening_stock_btn">@lang('messages.save')</button>
+			<button type="button" class="btn btn-qlok" id="add_opening_stock_btn">@lang('messages.save')</button>
 		    <button type="button" class="btn btn-default no-print" data-dismiss="modal">@lang( 'messages.close' )</button>
 		 </div>
 	 {!! Form::close() !!}
