@@ -1,42 +1,54 @@
+<br>
+<div class="table-responsive">
+    <table class="table table-bordered table-striped datatable" id="transfers_table">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Budget</th>
+                <th>Actual</th>
+                <th>Difference</th>
+                <th>% Budget</th>
 
-    <br>
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped datatable" id="transfers_table">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>{{ trans('account.account') }}</th>
-                    <th>{{ Request::get('year') }}</td>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($chart_of_accounts as $chart_of_account)
-                    <tr>
-                        <td>
-                            <div class="btn-group">
-                                <button href="#" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false">
-                                    {{ trans_choice('accounting::lang.action', 1) }}
-                                    <span class="caret"></span><span class="sr-only"></span>
-                                </button>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Januari</td>
+                <td>150.000.000</td>
+                <td>170.000.000</td>
+                <td>20.000.000</td>
+                <td>
+                    <div class="w3-light-grey">
+                        <div class="w3-darkblue">
+                            <span class="text-progress">75%</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>Februari</td>
+                <td>200.000.000</td>
+                <td>170.000.000</td>
+                <td style="color: red">(20.000.000)</td>
+                <td>
+                    <div class="w3-light-grey">
+                        <div class="w3-darkblue" style="background-color: orange!important;width: 50%">
+                            <span class="text-progress">50%</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
 
-                                <div class="dropdown-menu dropdown-menu-left">
-                                    <a href="#" class="dropdown-item" data-toggle="modal" data-target="#editYearlyModal"
-                                        chart_of_account_id="{{ $chart_of_account->id }}" @click="onClickEditBudget">
-                                        <i class="fas fa-edit"></i>{{ trans_choice('accounting::lang.edit', 1) }}
-                                    </a>
-                                </div>
-                            </div>
-                        </td>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Total</th>
+                <th>3.240.000.000</th>
+                <th>3.240.000.000</th>
+                <th>240.000.000</th>
+                <th></th>
 
-                        <td>{{ $chart_of_account->name }}</td>
-
-                        <td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
-
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-
-
-@include('accounting::budget.modals.edit_yearly_modal')
+            </tr>
+        </tfoot>
+    </table>
+</div>
