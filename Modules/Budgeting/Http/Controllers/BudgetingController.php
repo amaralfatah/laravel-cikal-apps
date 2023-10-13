@@ -5,11 +5,8 @@ use App\Business;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Modules\Accounting\Services\FlashService;
-use Exception;
-use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
-use Modules\Accounting\Services\BudgetService;
+use Modules\Budgeting\Services\BudgetService;
 
 class BudgetingController extends Controller
 {
@@ -25,13 +22,14 @@ class BudgetingController extends Controller
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
         $calendar_year = get_calendar_year();
         $url = (object)[
-            'monthly' => url("budgeting?view=monthly&year=$financial_year"),
-            'quarterly' => url("budgeting?view=quarterly&year=$financial_year"),
-            'semester' => url("budgeting?view=semester&year=$financial_year"),
-            'yearly' => url("budgeting?view=yearly&year=$financial_year"),
+	        'monthly'   => url ( "budget?view=monthly&year=$financial_year" ),
+	        'quarterly' => url ( "budget?view=quarterly&year=$financial_year" ),
+	        'semester'  => url ( "budget?view=semester&year=$financial_year" ),
+	        'yearly'    => url ( "budget?view=yearly&year=$financial_year" ),
         ];
-		return view( 'budgeting::index',compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url') );
+		return view ( 'budgeting::layouts.partials.budgeting.index', compact ( 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url' ) );
 	}
+
 	public function owner()
 	{
 		$financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
@@ -40,12 +38,12 @@ class BudgetingController extends Controller
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
         $calendar_year = get_calendar_year();
         $url = (object)[
-            'monthly' => url("budgeting/owner?view=monthly&year=$financial_year"),
-            'quarterly' => url("budgeting/owner?view=quarterly&year=$financial_year"),
-            'semester' => url("budgeting/owner?view=semester&year=$financial_year"),
-            'yearly' => url("budgeting/owner?view=yearly&year=$financial_year"),
+	        'monthly'   => url ( "budget/owner?view=monthly&year=$financial_year" ),
+	        'quarterly' => url ( "budget/owner?view=quarterly&year=$financial_year" ),
+	        'semester'  => url ( "budget/owner?view=semester&year=$financial_year" ),
+	        'yearly'    => url ( "budget/owner?view=yearly&year=$financial_year" ),
         ];
-		return view( 'budgeting::budget_owner',compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url') );
+		return view ( 'budgeting::layouts.partials.budgeting.budget_owner', compact ( 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url' ) );
 	}
 
 	public function create()
@@ -87,7 +85,7 @@ class BudgetingController extends Controller
 	 * Update the specified resource in storage.
 	 * @param Request $request
 	 * @param int $id
-	 * @return Renderable
+	 * @return void
 	 */
 	public function update(Request $request, $id)
 	{
@@ -97,7 +95,7 @@ class BudgetingController extends Controller
 	/**
 	 * Remove the specified resource from storage.
 	 * @param int $id
-	 * @return Renderable
+	 * @return void
 	 */
 	public function destroy($id)
 	{

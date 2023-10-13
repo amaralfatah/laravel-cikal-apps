@@ -1,27 +1,16 @@
-@extends('budgeting::layouts.app')
-@section('title')
-{{ ucfirst(Request::get('view')) }}
-{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}
-@endsection
-
+@extends('layouts.app')
+@section('title', __('e-Budgeting'))
 @section('content')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-{!! file_get_contents(Module::find('Budgeting')->getPath() . '/Resources/assets/sass/app.css'); !!}
-</style>
-{{-- @include('budgeting::layouts.nav') --}}
-<!-- Content Header (Page header) -->
+
+	{{ ucfirst(Request::get('view')) }}
 @component('budgeting::components.section_header')
 @slot('title')
 {{ ucfirst(Request::get('view')) }}
 {{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}
 @endslot
 @endcomponent
-
-
 <!-- Main content -->
-
-<section class="content no-print" id="vue-app">
+	<section class="content no-print" id="budget-app">
 	<div class="col-md-12">
 		<form action="{{ Request::url() }}" id="financial_year_form">
 			<input type="hidden" name="view" value="{{ Request::get('view') }}">
@@ -32,7 +21,103 @@
 			</div>
 		</form>
 	</div>
+	<div class="row">
+		<div class="col-sm-4">
+			<div class="box box-warning">
+				
+				<div class="box-body">
+					<div class="row">
+						<div class="col-sm-4">
+							<span class="title-income">Income</span>
+						</div>
+						<div class="col-sm-4">
+							
+						</div>
+						<div class="col-sm-4">
+							<label class="label-income">Financial Year</label>
+							<span class="val-income">2023</span>
+						</div>
+					</div>
 
+					<div class="progress yellow">
+						<span class="progress-left">
+							<span class="progress-bar"></span>
+						</span>
+						<span class="progress-right">
+							<span class="progress-bar"></span>
+						</span>
+						<div class="progress-value">75%</div>
+					</div>
+
+					<div class="row">
+						<div class="col-sm-4">
+							<label class="label-income">Income Budget</label>
+							<span class="val-income">100.000.000</span>
+						</div>
+						<div class="col-sm-4">
+							<label class="label-income">Actual Income</label>
+							<span class="val-income">74.000.000</span>
+						</div>
+						<div class="col-sm-4">
+							<label class="label-income">Diffence</label>
+							<span class="val-income">-25.000.000</span>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-4">
+			<div class="box box-warning">
+				<div class="box-body">
+					<div class="row">
+						<div class="col-sm-4">
+							<span class="title-income">Expense</span>
+						</div>
+						<div class="col-sm-4"></div>
+						<div class="col-sm-4">
+							<label class="label-income">Financial Year</label>
+							<span class="val-income">2023</span>
+						</div>
+					</div>
+						<div class="progress yellow">
+							<span class="progress-left">
+								<span class="progress-bar"></span>
+							</span>
+							<span class="progress-right">
+								<span class="progress-bar"></span>
+							</span>
+							<div class="progress-value">85%</div>
+						</div>
+						
+						<div class="row">
+							<div class="col-sm-4">
+								<label class="label-income">Income Budget</label>
+								<span class="val-income">100.000.000</span>
+							</div>
+							<div class="col-sm-4">
+								<label class="label-income">Actual Income</label>
+								<span class="val-income">74.000.000</span>
+							</div>
+							<div class="col-sm-4">
+								<label class="label-income">Diffence</label>
+								<span class="val-income">-25.000.000</span>
+							</div>
+						</div>
+					
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-4">
+			<div class="box box-warning" style="height: 21rem">
+				
+				<div class="box-body">
+					<canvas id="Chart"></canvas>
+				</div>
+			</div>
+		</div>
+		
+	</div>
 	<div class="row">
 		@component('budgeting::components.box')
 		@slot('header')
@@ -41,9 +126,10 @@
 			<form action="{{ Request::url() }}" id="financial_year_form">
 				<input type="hidden" name="view" value="{{ Request::get('view') }}">
 				<div class="form-group">
-					<button type="button" class="btn btn-success" data-toggle="modal" data-target="#budgetOwner">
-						<i class="fas fa-plus"></i> Create Budget
-					</button>
+					<select class="form-control" name="approval" id="approval">
+                              <option selected>All Branches</option>
+                              <option value="0">Lebak Bulus</option>
+                            </select>
 				</div>
 			</form>
 		</div>
@@ -88,15 +174,15 @@
 					@if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
 					@switch(Request::get('view'))
 					@case('monthly')
-					@include('budgeting::budget.b_owner.monthly_view')
+					@include('budgeting::budget.b_controller.monthly_view')
 					@break
 
 					@case('quarterly')
-					@include('budgeting::budget.b_owner.quarterly_view')
+					@include('budgeting::budget.b_controller.quarterly_view')
 					@break
 
 					@case('yearly')
-					@include('budgeting::budget.b_owner.yearly_view')
+					@include('budgeting::budget.b_controller.yearly_view')
 					@break
 
 					@default
@@ -121,68 +207,130 @@
 		{{-- table budget --}}
 
 		<div class="row">
-			<div class="col-sm-12">
+			<div class="col-sm-8">
 					<div class="box box-warning">
 						<div class="box-header">
-							<span class="title-income">My Budget Request</span>
+							<span class="title-income">Unreported Budget</span>
 						</div>
 						<div class="box-body">
 							<div class="table-responsive">
 								<table id="data-table" class="table table-striped table-condensed table-hover">
 									<thead>
 										<tr>
-											<th>ID</th>
-											<th>Budget Item</th>
-											<th>Date</th>
-											<th>Type</th>
-											<th>Amount</th>
-											<th>Status</th>
+											<th>Name</th>
+											<th>Branch</th>
+											<th>Business Unit</th>
+											<th>Late</th>
 											<th>Action</th>
 										</tr>
 									</thead>
 									<tbody>
 										<tr>
-											<td>BR-1283192</td>
-											<td>Pembelian Modul Buku pembelajaran</td>
-											<td>3-Okt-23</td>
-											<td>Asset</td>
-											<td>140.000.000</td>
+											<td>Alfian</td>
+											<td>Lebak Bulus</td>
+											<td>SMP Cikal</td>
+											<td>2 days</td>
 											<td>
-												<span class="text-primary">On Process</span>
-											</td>
-											<td>
-												<a href="">
-													<i class="fa fa-eye" class="text-primary"></i>
-												</a>
-												<a href="">
-													<i class="fa fa-edit" class="text-warning"></i>
-												</a>
-												<a href="">
-													<i class="fa fa-trash" class="text-danger"></i>
-												</a>
+												<div class="btn-group">
+													<button href="#" class="btn btn-danger dropdown-toggle btn-sm" data-toggle="dropdown"
+														aria-expanded="false">Notify
+													
+													</button>
+													
+												</div>
 											</td>
 										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+			</div>
+
+			<div class="col-sm-4">
+					<div class="box box-warning">
+						<div class="box-header">
+							<span class="title-income">Top Ten Budget</span>
+						</div>
+						<div class="box-body">
+							<div class="table-responsive">
+								<table id="data-table" class="table table-striped table-condensed table-hover">
+									<thead>
 										<tr>
-											<td>BR-1231323</td>
-											<td>Pembelian Alat Peraga Sekolah</td>
-											<td>20-Okt-23</td>
-											<td>Asset</td>
-											<td>120.000.000</td>
+											<th>Name</th>
+											<th>Branch</th>
+											<th>Business Unit</th>
+											<th>Budget</th>
+									
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>Alfian</td>
+											<td>Lebak Bulus</td>
+											<td>SMP Cikal</td>
+											<td>20.000.000</td>
+											
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+			</div>
+		</div>
+		<div class="row">
+			
+			<div class="col-sm-12">
+					<div class="box box-warning">
+						<div class="box-header">
+							<span class="title-income">Propose Budget</span>
+							<div class="box-tools">
+								<button type="button" class="btn btn-success" data-toggle="modal" data-target="#budgetOwner">
+									<i class="fas fa-plus"></i> Budget Owner
+								</button>
+							</div>
+						</div>
+						<div class="box-body">
+							<div class="table-responsive">
+								<table id="propose-budget" class="table table-striped table-condensed table-hover">
+									<thead>
+										<tr>
+											<th></th>
+											<th>Date</th>
+											<th>Budget Owner</th>
+											<th>Branch</th>
+											<th>Biz Unit</th>
+											<th>Department</th>
+											<th>Amount</th>
+											<th>Action</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td></td>
+											<td>1-Jul-23</td>
 											<td>
-												<span class="text-success">Paid</span>
+												<div>
+													<input type="checkbox" aria-label="" />
+													<label class="col-form-label" for="approval">Iwan Kurniawan</label>
+												</div>
 											</td>
+											<td>Serpong</td>
+											<td>TK Cikal</td>
+											<td>HR</td>
+											<td>100.000.000</td>
 											<td>
-												<a href="">
-													<i class="fa fa-eye" class="text-primary"></i>
-												</a>
-												<a href="">
-													<i class="fa fa-edit" class="text-warning"></i>
-												</a>
-												<a href="">
-													<i class="fa fa-trash" class="text-danger"></i>
-												</a>
+												<div class="btn-group">
+													<a href="#" 
+														aria-expanded="false">View Detail
+													
+													</a>
+													
+												</div>
 											</td>
 										</tr>
+									
 									</tbody>
 								</table>
 							</div>
@@ -202,7 +350,6 @@
 
 @section('javascript')
 <script>
-	
 	$(function() {
             $('.apply_for_all').on('click', function() {
                 const id = $(this).attr('input_id')
@@ -230,7 +377,7 @@
         })
 
         new Vue({
-            el: '#vue-app',
+            el: '#budget-app',
             data() {
                 return {
                     financial_year_start: "{{ $financial_year_start }}",
@@ -342,14 +489,12 @@
         $(document).ready(function() {
             $('#data-table').DataTable();
         });
-        // $(document).ready(function() {
-        //     $('#propose-budget').DataTable(){
-		// 		select: {
-		// 			style: 'os',
-		// 			blurable: true
-		// 			}
-		// 	};
-        // });
-		
 </script>
+@endsection
+@section('css')
+	<link rel="stylesheet"
+	      href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
+@endsection
+@section('javascript')
+	<script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
 @endsection

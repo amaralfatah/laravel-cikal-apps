@@ -3,7 +3,7 @@
 /public/storage
 /resources/fa
 /storage/*.key
-/storage/
+/storage/*
 /vendor
 /.idea
 /.vagrant

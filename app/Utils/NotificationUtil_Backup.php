@@ -89,7 +89,7 @@ class NotificationUtil extends Util
                 if (! empty($notification_template->auto_send_wa_notif)) {
                     $data['mobile_number'] = $contact->mobile;
                     if (! empty($contact->mobile)) {
-                        $whatsapp_link = $this->getWhatsappNotificationLink($data);
+	                    $whatsapp_link = $this->getWhatsappNotificationLink ( $data );
                     }
                 }
             }

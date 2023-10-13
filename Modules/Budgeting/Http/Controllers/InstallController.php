@@ -85,16 +85,10 @@ class InstallController extends Controller
 			Artisan::call( 'module:publish', [ 'module' => 'Budgeting' ] );
 			Artisan::call( 'optimize:clear' );
 			System::addProperty( $this->module_name . '_version', $this->appVersion );
-
-			// Automatically modify NotificationUtil.php
-			//  $this->modifyNotificationUtil();
-
-
 			DB::commit();
-
 			$output = [
 				'success' => 1,
-				'msg'     => 'Budget module installed succesfully'
+				'msg' => 'Budget module installed successfully'
 			];
 		}
 		catch ( \Exception $e ) {
@@ -106,7 +100,9 @@ class InstallController extends Controller
 				'msg'     => $e->getMessage()
 			];
 		}
-
+		catch ( Throwable $e ) {
+			\Log::emergency ( "File:" . $e->getFile () . "Line:" . $e->getLine () . "Message:" . $e->getMessage () );
+		}
 
 		return redirect()
 			->action( '\App\Http\Controllers\Install\ModulesController@index' )

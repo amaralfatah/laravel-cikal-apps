@@ -13,6 +13,7 @@ $(document).ready(function () {
                 { data: 'action', name: 'action' },
                 { data: 'sources', name: 'sources' },
                 { data: 'wa_server', name: 'wa_server'},
+                { data: 'sender', name: 'sender' },
                 { data: 'is_default',
                    name: 'is_default'
                 },
