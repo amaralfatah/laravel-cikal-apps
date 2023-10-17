@@ -17,7 +17,7 @@
     
      <!-- Tabs Titles -->
    
-    <div style="color:#62a2d3; margin: 30px 0">Silahkan Login</div>
+    <div style="color:#fea431; margin: 30px 0">Silahkan Login</div>
     
         <form method="POST" action="{{ route('login') }}">
          {{ csrf_field() }}

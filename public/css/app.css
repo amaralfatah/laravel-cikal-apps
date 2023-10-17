@@ -179,14 +179,14 @@ align-items: center;
   margin-top: 0 !important;
 }
 .table-pdf thead tr{
-  background-color: #5d87cd !important;
+  background-color: #fea431 !important;
   color: #fff;
 }
 .table-pdf thead tr th {
   color: #fff !important;
 }
 .blue-heading {
-  background-color: #5d87cd;
+  background-color: #fea431;
   color: #fff;
 }
 
@@ -546,7 +546,7 @@ div.pos-tab-menu div.list-group>a:last-child{
 div.pos-tab-menu div.list-group>a.active,
 div.pos-tab-menu div.list-group>a.active .glyphicon,
 div.pos-tab-menu div.list-group>a.active .fa{
-  background-color: #5d87cd;
+  background-color: #fea431;
   padding:12px;
   border-radius:7px;
   color: #ffffff;
@@ -569,15 +569,15 @@ div.pos-tab div.pos-tab-content:not(.active){
 }
 
 .add-product-price-table th{
-	background-color: #5d87cd;
+	background-color: #fea431;
     color: white;
 }
 .blue-header th {
-	background-color: #5d87cd;
+	background-color: #fea431;
     color: white;
 }
 .table-th-green th{
-	background-color: #5d87cd;
+	background-color: #fea431;
     color: white;
     text-transform: uppercase;
 }
@@ -701,7 +701,7 @@ tr.details td.details-control {
 .user-image {
     width: 40px;
     height: 40px;
-    border: 1px solid #5d87cd;
+    border: 1px solid #fea431;
     background: #fff;
     border-radius: 50%;
 }
@@ -1111,5 +1111,10 @@ div.pos-tab-content{
 .jstree-hovered .tree-actions {
   display: inherit;
 }
+
+body {
+        font-family: -apple-system,BlinkMacSystemFont, sans-serif !important;
+        font-size: 1.2em !important;
+    }
 
 

@@ -21,7 +21,7 @@
         		<div class="col-md-12 col-xs-12">
                    <div class="qlok-filter">
     <div class="qlok-left">
-     <div class="m-8 pull-left mt-15 hidden-xs" style="color: #5d87cd;">{{ __('lang_v1.today_is') }}: <strong>{{ @format_date('now') }}</strong></div>
+     <div class="m-8 pull-left mt-15 hidden-xs" style="color: #fea431;">{{ __('lang_v1.today_is') }}: <strong>{{ @format_date('now') }}</strong></div>
     </div>
     <div class="qlok-right">
  
