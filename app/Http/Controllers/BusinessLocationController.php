@@ -9,33 +9,39 @@ use App\InvoiceScheme;
 use App\SellingPriceGroup;
 use App\Utils\ModuleUtil;
 use App\Utils\Util;
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use JetBrains\PhpStorm\NoReturn;
 use Spatie\Permission\Models\Permission;
-use Yajra\DataTables\Facades\DataTables;
 
 class BusinessLocationController extends Controller
 {
-    protected $moduleUtil;
+	protected ModuleUtil $moduleUtil;
 
-    protected $commonUtil;
+	protected Util $commonUtil;
 
-    /**
-     * Constructor
-     *
-     * @param  ModuleUtil  $moduleUtil
-     * @return void
-     */
+	/**
+	 * Constructor
+	 *
+	 * @param ModuleUtil $moduleUtil
+	 * @param Util $commonUtil
+	 */
     public function __construct(ModuleUtil $moduleUtil, Util $commonUtil)
     {
         $this->moduleUtil = $moduleUtil;
         $this->commonUtil = $commonUtil;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+	/**
+	 * Display a listing of the resource.
+	 *
+	 * @return Application|Factory|View|JsonResponse
+	 * @throws Exception
+	 */
     public function index()
     {
         if (! auth()->user()->can('business_settings.access')) {
@@ -78,7 +84,7 @@ class BusinessLocationController extends Controller
                 $locations->whereIn('business_locations.id', $permitted_locations);
             }
 
-            return Datatables::of($locations)
+	        return datatables ()->eloquent ( $locations )
                 ->addColumn(
                     'action',
                     '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessLocationController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".location_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
@@ -99,7 +105,7 @@ class BusinessLocationController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return array|string
      */
     public function create()
     {
@@ -146,8 +152,8 @@ class BusinessLocationController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param Request $request
+     * @return array
      */
     public function store(Request $request)
     {
@@ -187,7 +193,8 @@ class BusinessLocationController extends Controller
             $output = ['success' => true,
                 'msg' => __('business.business_location_added_success'),
             ];
-        } catch (\Exception $e) {
+        }
+        catch ( Exception $e ) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
             $output = ['success' => false,
@@ -198,23 +205,23 @@ class BusinessLocationController extends Controller
         return $output;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\StoreFront  $storeFront
-     * @return \Illuminate\Http\Response
-     */
+	/**
+	 * Display the specified resource.
+	 *
+	 * @param $id
+	 * @return void
+	 */
     public function show($id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\StoreFront  $storeFront
-     * @return \Illuminate\Http\Response
-     */
+	/**
+	 * Show the form for editing the specified resource.
+	 *
+	 * @param $id
+	 * @return Application|Factory|View
+	 */
     public function edit($id)
     {
         if (! auth()->user()->can('business_settings.access')) {
@@ -254,13 +261,13 @@ class BusinessLocationController extends Controller
                 ));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\StoreFront  $storeFront
-     * @return \Illuminate\Http\Response
-     */
+	/**
+	 * Update the specified resource in storage.
+	 *
+	 * @param Request $request
+	 * @param $id
+	 * @return array
+	 */
     public function update(Request $request, $id)
     {
         if (! auth()->user()->can('business_settings.access')) {
@@ -285,7 +292,8 @@ class BusinessLocationController extends Controller
             $output = ['success' => true,
                 'msg' => __('business.business_location_updated_success'),
             ];
-        } catch (\Exception $e) {
+        }
+        catch ( Exception $e ) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
             $output = ['success' => false,
@@ -296,12 +304,12 @@ class BusinessLocationController extends Controller
         return $output;
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\StoreFront  $storeFront
-     * @return \Illuminate\Http\Response
-     */
+	/**
+	 * Remove the specified resource from storage.
+	 *
+	 * @param $id
+	 * @return void
+	 */
     public function destroy($id)
     {
         //
@@ -310,9 +318,10 @@ class BusinessLocationController extends Controller
     /**
      * Checks if the given location id already exist for the current business.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param Request $request
+     * @return void
      */
+	#[NoReturn]
     public function checkLocationId(Request $request)
     {
         $location_id = $request->input('location_id');
@@ -340,7 +349,7 @@ class BusinessLocationController extends Controller
      * Function to activate or deactivate a location.
      *
      * @param  int  $location_id
-     * @return json
+     * @return array
      */
     public function activateDeactivateLocation($location_id)
     {
@@ -362,7 +371,8 @@ class BusinessLocationController extends Controller
             $output = ['success' => true,
                 'msg' => $msg,
             ];
-        } catch (\Exception $e) {
+        }
+        catch ( Exception $e ) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
             $output = ['success' => false,

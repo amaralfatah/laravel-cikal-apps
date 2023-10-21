@@ -3,7 +3,7 @@
 /public/storage
 /resources/fa
 /storage/*.key
-/storage/*
+/storage/logs/*
 /vendor
 /.idea
 /.vagrant
@@ -27,6 +27,7 @@ Modules/WhatsApp
 Modules/Woocommerce
 Modules/Superadmin.zip
 DEVSENSE
+storage*
 
 # vim and emacs
 (.*/)?\#[^/]*\#$

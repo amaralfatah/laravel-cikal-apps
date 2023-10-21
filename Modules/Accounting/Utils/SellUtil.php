@@ -1015,7 +1015,7 @@ class SellUtil
             ->setRowAttr([
                 'data-href' => function ($row) {
                     if (auth()->user()->can("sell.view") || auth()->user()->can("view_own_sell_only")) {
-                        return  action('SellController@show', [$row->id]);
+	                    return action ( [ \App\Http\Controllers\SellController::class, 'show' ], [ $row->id ] );
                     } else {
                         return '';
                     }
