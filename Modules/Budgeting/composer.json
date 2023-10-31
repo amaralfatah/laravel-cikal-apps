@@ -1,0 +1,22 @@
+{
+  "name": "qlokapp/budgeting",
+  "description": "Module e-Budgeting",
+  "authors": [
+    {
+      "name": "Satrio Dwi Prabowo",
+      "email": "rio@redcorp.co.id"
+    }
+  ],
+  "extra": {
+    "laravel": {
+      "providers": [],
+      "aliases": {
+      }
+    }
+  },
+  "autoload": {
+    "psr-4": {
+      "Modules\\Budgeting\\": ""
+    }
+  }
+}
