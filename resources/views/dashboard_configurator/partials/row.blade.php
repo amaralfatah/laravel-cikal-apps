@@ -19,8 +19,8 @@
 		@endforeach
 	</div>
 	<div style="width:3% !important; display:inline; float:right; text-align:center">
-		<i class="fas fa-grip-horizontal handle cursor-pointer"
-		   title='{{__("lang_v1.move_row")}}'></i>
+		<i class="fas fa-grip-horizontal handle cursor-pointer" 
+			title='{{__("lang_v1.move_row")}}'></i>
 		<i class="fas fa-times remove_row text-danger cursor-pointer" title='{{__("messages.delete")}}'></i>
 	</div>
 </div>

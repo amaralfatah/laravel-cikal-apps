@@ -13,7 +13,7 @@
 						<td>
 							{{ $details->product }} 
 							@if( $details->type == 'variable')
-								{{ '-' . $details->product_variation . '-' . $details->variation }}
+							 {{ '-' . $details->product_variation . '-' . $details->variation }} 
 							@endif 
 							( {{ $details->sub_sku }} )
 						</td>

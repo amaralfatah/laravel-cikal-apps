@@ -6,21 +6,21 @@
             element: "{{ $model->id }}",
             resize: true,
             data: [
-		            @for ($i = 0; $i < count($model->values); $i++)
-                {
-                    x: "{!! $model->labels[$i] !!}",
-                    y: {{ $model->values[$i] }}
-                },
-	            @endfor
+                @for ($i = 0; $i < count($model->values); $i++)
+                    {
+                        x: "{!! $model->labels[$i] !!}",
+                        y: {{ $model->values[$i] }}
+                    },
+                @endfor
             ],
             xkey: 'x',
             ykeys: ['y'],
             labels: ["{!! $model->element_label !!}"],
             hideHover: 'auto',
             parseTime: false,
-	        @if($model->colors)
-            lineColors: ["{{ $model->colors[0] }}"],
-	        @endif
+            @if($model->colors)
+                lineColors: ["{{ $model->colors[0] }}"],
+            @endif
         })
     });
 </script>

@@ -1,21 +1,21 @@
 <script type="text/javascript">
-    FusionCharts.ready(function() {
+    FusionCharts.ready(function () {
         var {{ $model->id }} = new FusionCharts({
             type: 'area2d',
             renderAt: "{{ $model->id }}",
-	        @include('charts::_partials.dimension.js')
+            @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
-                    'exportenabled': '1',
-                    'exportatclient': '1',
-	                @if($model->title)
+                    "exportenabled": "1",
+                    "exportatclient": "1",
+                    @if($model->title)
                     'caption': "{!! $model->title !!}",
-	                @endif
+                    @endif
                     'yAxisName': "{!! $model->element_label !!}",
-	                @if($model->colors)
-                    'paletteColors': "{{ $model->colors[0] }}",
-	                @endif
+                    @if($model->colors)
+                        'paletteColors': "{{ $model->colors[0] }}",
+                    @endif
                     'bgColor': '#ffffff',
                     'borderAlpha': '20',
                     'canvasBorderAlpha': '0',
@@ -30,15 +30,15 @@
                     'divLineIsDashed': '1',
                     'showAlternateHGridColor': '0',
                     'subcaptionFontBold': '0',
-                    'subcaptionFontSize': '14',
+                    'subcaptionFontSize': '14'
                 },
                 'data': [
-		                @for ($i = 0; $i < count($model->values); $i++)
-                    {
-                        'label': "{!! $model->labels[$i] !!}",
-                        'value': {{ $model->values[$i] }},
-                    },
-	                @endfor
+                    @for ($i = 0; $i < count($model->values); $i++)
+                        {
+                            'label': "{!! $model->labels[$i] !!}",
+                            'value': {{ $model->values[$i] }},
+                        },
+                    @endfor
                 ],
             }
         }).render()

@@ -1,17 +1,17 @@
 <script type="text/javascript">
-    FusionCharts.ready(function() {
+    FusionCharts.ready(function () {
         var {{ $model->id }} = new FusionCharts({
             type: 'doughnut2d',
             renderAt: "{{ $model->id }}",
-	        @include('charts::_partials.dimension.js')
+            @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
-                    'exportenabled': '1',
-                    'exportatclient': '1',
-	                @if($model->title)
+                    "exportenabled": "1",
+                    "exportatclient": "1",
+                    @if($model->title)
                     'caption': "{!! $model->title !!}",
-	                @endif
+                    @endif
                     'yAxisName': "{!! $model->element_label !!}",
                     'paletteColors': '#0075c2',
                     'bgColor': '#ffffff',
@@ -32,24 +32,24 @@
                     'toolTipBgAlpha': '80',
                     'toolTipBorderRadius': '2',
                     'toolTipPadding': '5',
-                    'showHoverEffect': '1',
+                    'showHoverEffect':'1',
                     'showLegend': '1',
                     'legendBgColor': '#ffffff',
                     'legendBorderAlpha': '0',
                     'legendShadow': '0',
                     'legendItemFontSize': '10',
-                    'legendItemFontColor': '#666666',
+                    'legendItemFontColor': '#666666'
                 },
                 'data': [
-		                @for ($i = 0; $i < count($model->values); $i++)
-                    {
-                        'label': "{!! $model->labels[$i] !!}",
-                        'value': {{ $model->values[$i] }},
-		                @if($model->colors)
-                        'color': "{{ $model->colors[$i] }}",
-		                @endif
-                    },
-	                @endfor
+                    @for ($i = 0; $i < count($model->values); $i++)
+                        {
+                            'label': "{!! $model->labels[$i] !!}",
+                            'value': {{ $model->values[$i] }},
+                            @if($model->colors)
+                                'color': "{{ $model->colors[$i] }}",
+                            @endif
+                        },
+                    @endfor
                 ],
             }
         }).render()

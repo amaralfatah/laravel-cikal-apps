@@ -1,15 +1,15 @@
 <script type="text/javascript">
-    $(document).ready(function() {
+    $(document).ready( function() {
 
-        function getTaxonomiesIndexPage() {
-            var data = { category_type: $('#category_type').val() };
+        function getTaxonomiesIndexPage () {
+            var data = {category_type : $('#category_type').val()};
             $.ajax({
-                method: 'GET',
-                dataType: 'html',
+                method: "GET",
+                dataType: "html",
                 url: '/taxonomies-ajax-index-page',
                 data: data,
                 async: false,
-                success: function(result) {
+                success: function(result){
                     $('.taxonomy_body').html(result);
                 }
             });
@@ -25,23 +25,19 @@
                     ajax: '/taxonomies?type=' + category_type,
                     columns: [
                         { data: 'name', name: 'name' },
-		                    @if($cat_code_enabled)
-                        {
-                            data: 'short_code', name: 'short_code',
-                        },
-		                    @endif
-                        {
-                            data: 'description', name: 'description',
-                        },
-                        { data: 'action', name: 'action', orderable: false, searchable: false },
+                        @if($cat_code_enabled)
+                            { data: 'short_code', name: 'short_code' },
+                        @endif
+                        { data: 'description', name: 'description' },
+                        { data: 'action', name: 'action', orderable: false, searchable: false},
                     ],
                 });
             }
         }
 
-		@if(empty(request()->get('type')))
-        getTaxonomiesIndexPage();
-		@endif
+        @if(empty(request()->get('type')))
+            getTaxonomiesIndexPage();
+        @endif
 
         initializeTaxonomyDataTable();
     });
@@ -62,11 +58,11 @@
                 if (result.success === true) {
                     $('div.category_modal').modal('hide');
                     toastr.success(result.msg);
-                    if (typeof category_table !== 'undefined') {
+                    if(typeof category_table !== 'undefined') {
                         category_table.ajax.reload();
                     }
 
-                    var evt = new CustomEvent('categoryAdded', { detail: result.data });
+                    var evt = new CustomEvent("categoryAdded", {detail: result.data});
                     window.dispatchEvent(evt);
 
                     //event can be listened as

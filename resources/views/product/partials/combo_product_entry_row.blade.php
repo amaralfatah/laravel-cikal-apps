@@ -9,32 +9,32 @@
 		<td class="text-center">
 			@if($product->type == 'variable')
 				{{ $product->name }} ({{ $variation->name }}) - {{ $variation->sub_sku }}
-			@else
-				{{ $product->name }} - {{ $variation->sub_sku }}
-			@endif
+				@else
+					{{ $product->name }} - {{ $variation->sub_sku }}
+				@endif
 
-			<input type="hidden" name="composition_variation_id[]" value="{{ $variation->id }}">
+				<input type="hidden" name="composition_variation_id[]" value="{{ $variation->id }}">
 		</td>
 		<td class="text-center">
 			{!! Form::text('quantity[]', @num_format($quantity), ['class' => 'form-control col-sm-12 input-sm quantity input_number mousetrap', 'required', 'style '=> "width: 77px"]); !!}
 
 			@if(!empty($sub_units))
-				<br>
-				<select name="unit[]"
-				        class="form-control input-sm sub_unit">
-					@foreach($sub_units as $key => $value)
-						<option value="{{$key}}"
-						        data-multiplier="{{$value['multiplier']}}"
-						        @if($unit_id == $key) selected @endif
-						>
-							{{$value['name']}}
-						</option>
-					@endforeach
-				</select>
-			@else
-				<input type="hidden" name="unit[]" value="{{$product->unit->id}}">
-				{{ $product->unit->short_name }}
-			@endif
+                <br>
+                <select name="unit[]" 
+                	class="form-control input-sm sub_unit">
+                    @foreach($sub_units as $key => $value)
+                        <option value="{{$key}}" 
+                       data-multiplier="{{$value['multiplier']}}"
+                       @if($unit_id == $key) selected @endif
+                        >
+                            {{$value['name']}}
+                        </option>
+                    @endforeach
+                </select>
+            @else 
+            	<input type="hidden" name="unit[]" value="{{$product->unit->id}}">
+                {{ $product->unit->short_name }}
+            @endif
 
 		</td>
 		<td class="text-center">
@@ -47,13 +47,11 @@
 			<span class="item_level_purchase_price display_currency" data-currency_symbol="true">
 				{{$variation->default_purchase_price * $quantity * $multiplier}}
 			</span>
-			<input type="hidden" class="item_level_purchase_price"
-			       value="{{$variation->default_purchase_price * $quantity * $multiplier}}">
+			<input type="hidden" class="item_level_purchase_price" value="{{$variation->default_purchase_price * $quantity * $multiplier}}">
 		</td>
 		<td class="text-center">
 			<span>
-				<i class="fa fa-times remove_combo_product_entry_row text-danger" title="Remove"
-				   style="cursor:pointer;"></i>
+				<i class="fa fa-times remove_combo_product_entry_row text-danger" title="Remove" style="cursor:pointer;"></i>
 			</span>
 		</td>
 	</tr>

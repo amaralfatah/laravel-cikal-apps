@@ -1,4 +1,4 @@
-<div class="payment_details_div @if( $payment_line['method'] !== 'card' ) {{ 'hide' }} @endif" data-type="card">
+<div class="payment_details_div @if( $payment_line['method'] !== 'card' ) {{ 'hide' }} @endif" data-type="card" >
 	<div class="col-md-4">
 		<div class="form-group">
 			{!! Form::label("card_number_$row_index", __('lang_v1.card_no')) !!}
@@ -45,7 +45,7 @@
 	</div>
 	<div class="clearfix"></div>
 </div>
-<div class="payment_details_div @if( $payment_line['method'] !== 'cheque' ) {{ 'hide' }} @endif" data-type="cheque">
+<div class="payment_details_div @if( $payment_line['method'] !== 'cheque' ) {{ 'hide' }} @endif" data-type="cheque" >
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("cheque_number_$row_index",__('lang_v1.cheque_no')) !!}
@@ -53,8 +53,7 @@
 		</div>
 	</div>
 </div>
-<div class="payment_details_div @if( $payment_line['method'] !== 'bank_transfer' ) {{ 'hide' }} @endif"
-     data-type="bank_transfer">
+<div class="payment_details_div @if( $payment_line['method'] !== 'bank_transfer' ) {{ 'hide' }} @endif" data-type="bank_transfer" >
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("bank_account_number_$row_index",__('lang_v1.bank_account_number')) !!}
@@ -64,13 +63,12 @@
 </div>
 
 @for ($i = 1; $i < 8; $i++)
-	<div class="payment_details_div @if( $payment_line['method'] !== 'custom_pay_' . $i ) {{ 'hide' }} @endif"
-	     data-type="custom_pay_{{$i}}">
-		<div class="col-md-12">
-			<div class="form-group">
-				{!! Form::label("transaction_no_{$i}_{$row_index}", __('lang_v1.transaction_no')) !!}
-				{!! Form::text("payment[$row_index][transaction_no_{$i}]", $payment_line['transaction_no'], ['class' => 'form-control', 'placeholder' => __('lang_v1.transaction_no'), 'id' => "transaction_no_{$i}_{$row_index}"]); !!}
-			</div>
+<div class="payment_details_div @if( $payment_line['method'] !== 'custom_pay_' . $i ) {{ 'hide' }} @endif" data-type="custom_pay_{{$i}}" >
+	<div class="col-md-12">
+		<div class="form-group">
+			{!! Form::label("transaction_no_{$i}_{$row_index}", __('lang_v1.transaction_no')) !!}
+			{!! Form::text("payment[$row_index][transaction_no_{$i}]", $payment_line['transaction_no'], ['class' => 'form-control', 'placeholder' => __('lang_v1.transaction_no'), 'id' => "transaction_no_{$i}_{$row_index}"]); !!}
 		</div>
 	</div>
+</div>
 @endfor

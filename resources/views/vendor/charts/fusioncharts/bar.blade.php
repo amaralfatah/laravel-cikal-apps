@@ -1,17 +1,17 @@
 <script type="text/javascript">
-    FusionCharts.ready(function() {
+    FusionCharts.ready(function () {
         var {{ $model->id }} = new FusionCharts({
             type: 'column2d',
             renderAt: "{{ $model->id }}",
-	        @include('charts::_partials.dimension.js')
+            @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
-                    'exportenabled': '1',
-                    'exportatclient': '1',
-	                @if($model->title)
+                    "exportenabled": "1",
+                    "exportatclient": "1",
+                    @if($model->title)
                     'caption': "{!! $model->title !!}",
-	                @endif
+                    @endif
                     'yAxisName': "{!! $model->element_label !!}",
                     'paletteColors': '#0075c2',
                     'bgColor': '#ffffff',
@@ -27,18 +27,18 @@
                     'divLineIsDashed': '1',
                     'showAlternateHGridColor': '0',
                     'subcaptionFontBold': '0',
-                    'subcaptionFontSize': '14',
+                    'subcaptionFontSize': '14'
                 },
                 'data': [
-		                @for ($i = 0; $i < count($model->values); $i++)
-                    {
-                        'label': "{!! $model->labels[$i] !!}",
-                        'value': {{ $model->values[$i] }},
-		                @if($model->colors)
-                        'color': "{{ $model->colors[$i] }}",
-		                @endif
-                    },
-	                @endfor
+                    @for ($i = 0; $i < count($model->values); $i++)
+                        {
+                            'label': "{!! $model->labels[$i] !!}",
+                            'value': {{ $model->values[$i] }},
+                            @if($model->colors)
+                                'color': "{{ $model->colors[$i] }}",
+                            @endif
+                        },
+                    @endfor
                 ],
             }
         }).render()

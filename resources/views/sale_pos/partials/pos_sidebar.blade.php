@@ -1,7 +1,7 @@
 <div class="row" id="featured_products_box" style="display: none;">
-	@if(!empty($featured_products))
-		@include('sale_pos.partials.featured_products')
-	@endif
+@if(!empty($featured_products))
+	@include('sale_pos.partials.featured_products')
+@endif
 </div>
 <div class="row">
 	@if(!empty($categories))
@@ -18,8 +18,7 @@
 					@if(!empty($category['sub_categories']))
 						<optgroup label="{{$category['name']}}">
 							@foreach($category['sub_categories'] as $sc)
-								<i class="fa fa-minus"></i>
-								<option value="{{$sc['id']}}">{{$sc['name']}}</option>
+								<i class="fa fa-minus"></i> <option value="{{$sc['id']}}">{{$sc['name']}}</option>
 							@endforeach
 						</optgroup>
 					@endif
@@ -40,8 +39,7 @@
 	</div>
 
 	<div class="col-sm-4 @if(empty($featured_products)) hide @endif" id="feature_product_div">
-		<button type="button" class="btn btn-primary btn-flat"
-		        id="show_featured_products">@lang('lang_v1.featured_products')</button>
+		<button type="button" class="btn btn-primary btn-flat" id="show_featured_products">@lang('lang_v1.featured_products')</button>
 	</div>
 </div>
 <br>

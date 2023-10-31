@@ -19,17 +19,17 @@
 		</div>
 	</div>
 	@if(!empty($show_date))
-		<div class="{{$col_class}}">
-			<div class="form-group">
-				{!! Form::label("paid_on_$row_index" , __('lang_v1.paid_on') . ':*') !!}
-				<div class="input-group">
+	<div class="{{$col_class}}">
+		<div class="form-group">
+			{!! Form::label("paid_on_$row_index" , __('lang_v1.paid_on') . ':*') !!}
+			<div class="input-group">
               <span class="input-group-addon">
                 <i class="fa fa-calendar"></i>
               </span>
-					{!! Form::text("payment[$row_index][paid_on]", isset($payment_line['paid_on']) ? @format_datetime($payment_line['paid_on']) : @format_datetime('now'), ['class' => 'form-control paid_on', 'readonly', 'required']); !!}
-				</div>
-			</div>
+              {!! Form::text("payment[$row_index][paid_on]", isset($payment_line['paid_on']) ? @format_datetime($payment_line['paid_on']) : @format_datetime('now'), ['class' => 'form-control paid_on', 'readonly', 'required']); !!}
+            </div>
 		</div>
+	</div>
 	@endif
 	<div class="{{$col_class}}">
 		<div class="form-group">
@@ -51,76 +51,74 @@
 	</div>
 
 	@php
-		$pos_settings = !empty(session()->get('business.pos_settings')) ? json_decode(session()->get('business.pos_settings'), true) : [];
-		$enable_cash_denomination_for_payment_methods = !empty($pos_settings['enable_cash_denomination_for_payment_methods']) ? $pos_settings['enable_cash_denomination_for_payment_methods'] : [];
-	@endphp
+            $pos_settings = !empty(session()->get('business.pos_settings')) ? json_decode(session()->get('business.pos_settings'), true) : [];
+            $enable_cash_denomination_for_payment_methods = !empty($pos_settings['enable_cash_denomination_for_payment_methods']) ? $pos_settings['enable_cash_denomination_for_payment_methods'] : [];
+        @endphp
 
-	@if(!empty($pos_settings['enable_cash_denomination_on']) && $pos_settings['enable_cash_denomination_on'] == 'all_screens' && !empty($show_denomination))
-		<input type="hidden" class="enable_cash_denomination_for_payment_methods"
-		       value="{{json_encode($enable_cash_denomination_for_payment_methods)}}">
-		<div class="clearfix"></div>
-		<div class="col-md-12 cash_denomination_div @if(!in_array($payment_line['method'], $enable_cash_denomination_for_payment_methods)) hide @endif">
-			<hr>
-			<strong>@lang( 'lang_v1.cash_denominations' )</strong>
-			@if(!empty($pos_settings['cash_denominations']))
-				<table class="table table-slim">
-					<thead>
-					<tr>
-						<th width="20%" class="text-right">@lang('lang_v1.denomination')</th>
-						<th width="20%">&nbsp;</th>
-						<th width="20%" class="text-center">@lang('lang_v1.count')</th>
-						<th width="20%">&nbsp;</th>
-						<th width="20%" class="text-left">@lang('sale.subtotal')</th>
-					</tr>
-					</thead>
-					<tbody>
-					@php
-						$total = 0;
-					@endphp
-					@foreach(explode(',', $pos_settings['cash_denominations']) as $dnm)
-						@php
-							$count = 0;
-							$sub_total = 0;
-							if(!empty($payment_line['denominations'])){
-								foreach($payment_line['denominations'] as $d) {
-									if($d['amount'] == $dnm) {
-										$count = $d['total_count'];
-										$sub_total = $d['total_count'] * $d['amount'];
-										$total += $sub_total;
-									}
-								}
-							}
-						@endphp
-						<tr>
-							<td class="text-right">{{$dnm}}</td>
-							<td class="text-center">X</td>
-							<td>{!! Form::number("payment[$row_index][denominations][$dnm]", $count, ['class' => 'form-control cash_denomination input-sm', 'min' => 0, 'data-denomination' => $dnm, 'style' => 'width: 100px; margin:auto;' ]); !!}</td>
-							<td class="text-center">=</td>
-							<td class="text-left">
-								<span class="denomination_subtotal">{{@num_format($sub_total)}}</span>
-							</td>
-						</tr>
-					@endforeach
-					</tbody>
-					<tfoot>
-					<tr>
-						<th colspan="4" class="text-center">@lang('sale.total')</th>
-						<td>
-							<span class="denomination_total">{{@num_format($total)}}</span>
-							<input type="hidden" class="denomination_total_amount" value="{{$total}}">
-							<input type="hidden" class="is_strict"
-							       value="{{$pos_settings['cash_denomination_strict_check'] ?? ''}}">
-						</td>
-					</tr>
-					</tfoot>
-				</table>
-				<p class="cash_denomination_error error hide">@lang('lang_v1.cash_denomination_error')</p>
-			@else
-				<p class="help-block">@lang('lang_v1.denomination_add_help_text')</p>
-			@endif
-		</div>
-		<div class="clearfix"></div>
-	@endif
+        @if(!empty($pos_settings['enable_cash_denomination_on']) && $pos_settings['enable_cash_denomination_on'] == 'all_screens' && !empty($show_denomination))
+            <input type="hidden" class="enable_cash_denomination_for_payment_methods" value="{{json_encode($enable_cash_denomination_for_payment_methods)}}">
+            <div class="clearfix"></div>
+            <div class="col-md-12 cash_denomination_div @if(!in_array($payment_line['method'], $enable_cash_denomination_for_payment_methods)) hide @endif">
+                <hr>
+                <strong>@lang( 'lang_v1.cash_denominations' )</strong>
+                  @if(!empty($pos_settings['cash_denominations']))
+                    <table class="table table-slim">
+                      <thead>
+                        <tr>
+                          <th width="20%" class="text-right">@lang('lang_v1.denomination')</th>
+                          <th width="20%">&nbsp;</th>
+                          <th width="20%" class="text-center">@lang('lang_v1.count')</th>
+                          <th width="20%">&nbsp;</th>
+                          <th width="20%" class="text-left">@lang('sale.subtotal')</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                      	@php
+                            $total = 0;
+                        @endphp
+                        @foreach(explode(',', $pos_settings['cash_denominations']) as $dnm)
+                        @php
+                            $count = 0;
+                            $sub_total = 0;
+                            if(!empty($payment_line['denominations'])){
+	                            foreach($payment_line['denominations'] as $d) {
+	                                if($d['amount'] == $dnm) {
+	                                    $count = $d['total_count']; 
+	                                    $sub_total = $d['total_count'] * $d['amount'];
+	                                    $total += $sub_total;
+	                                }
+	                            }
+	                        }
+                        @endphp
+                        <tr>
+                          <td class="text-right">{{$dnm}}</td>
+                          <td class="text-center" >X</td>
+                          <td>{!! Form::number("payment[$row_index][denominations][$dnm]", $count, ['class' => 'form-control cash_denomination input-sm', 'min' => 0, 'data-denomination' => $dnm, 'style' => 'width: 100px; margin:auto;' ]); !!}</td>
+                          <td class="text-center">=</td>
+                          <td class="text-left">
+                            <span class="denomination_subtotal">{{@num_format($sub_total)}}</span>
+                          </td>
+                        </tr>
+                        @endforeach
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th colspan="4" class="text-center">@lang('sale.total')</th>
+                          <td>
+                            <span class="denomination_total">{{@num_format($total)}}</span>
+                            <input type="hidden" class="denomination_total_amount" value="{{$total}}">
+                            <input type="hidden" class="is_strict" value="{{$pos_settings['cash_denomination_strict_check'] ?? ''}}">
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                    <p class="cash_denomination_error error hide">@lang('lang_v1.cash_denomination_error')</p>
+                  @else
+                    <p class="help-block">@lang('lang_v1.denomination_add_help_text')</p>
+                  @endif
+            </div>
+            <div class="clearfix"></div>
+        @endif
 	@if(!empty($accounts))
 		<div class="{{$col_class}}">
 			<div class="form-group @if($readonly) hide @endif">
@@ -135,7 +133,7 @@
 		</div>
 	@endif
 	<div class="clearfix"></div>
-	@include('sale_pos.partials.payment_type_details')
+		@include('sale_pos.partials.payment_type_details')
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("note_$row_index", __('sale.payment_note') . ':') !!}

@@ -32,14 +32,14 @@
 			{{$order->table_name}}
 		</td>
 	</tr>
-	<tr>
-		<th>
-			@lang('restaurant.service_staff')
-		</th>
-		<td>
-			{{$order->service_staff_name ?? ''}}
-		</td>
-	</tr>
+    <tr>
+    	<th>
+    		@lang('restaurant.service_staff')
+    	</th>
+    	<td>
+    		{{$order->service_staff_name ?? ''}}
+    	</td>
+    </tr>
 	<tr>
 		<th>
 			@lang('sale.location')
@@ -48,42 +48,42 @@
 			{{$order->business_location}}
 		</td>
 	</tr>
-	<tr>
-		<th>
-			@lang('sale.product')
-		</th>
-		<td>
-			{{$order->product_name}}
-			@if($order->product_type == 'variable')
-				- {{$order->product_variation_name}} - {{$order->variation_name}}
-			@endif
-			@if(!empty($order->modifiers) && count($order->modifiers) > 0)
-				@foreach($order->modifiers as $key => $modifier)
-					<br>{{$modifier->product->name ?? ''}}
-					@if(!empty($modifier->variations))
-						- {{$modifier->variations->name ?? ''}}
-						@if(!empty($modifier->variations->sub_sku))
-							({{$modifier->variations->sub_sku ?? ''}})
-						@endif
-					@endif
-				@endforeach
-			@endif
-		</td>
-	</tr>
-	<tr>
-		<th>
-			@lang('lang_v1.quantity')
-		</th>
-		<td>
-			{{$order->quantity}}{{$order->unit}}
-		</td>
-	</tr>
-	<tr>
-		<th>
-			@lang('lang_v1.description')
-		</th>
-		<td>
-			{!! nl2br($order->sell_line_note ?? '') !!}
-		</td>
-	</tr>
+    <tr>
+          <th>
+                @lang('sale.product')
+          </th>
+          <td>
+                {{$order->product_name}}
+                @if($order->product_type == 'variable')
+                       - {{$order->product_variation_name}} - {{$order->variation_name}} 
+                @endif
+                @if(!empty($order->modifiers) && count($order->modifiers) > 0)
+                      @foreach($order->modifiers as $key => $modifier)
+                            <br>{{$modifier->product->name ?? ''}}
+                            @if(!empty($modifier->variations))
+                                  - {{$modifier->variations->name ?? ''}}
+                                  @if(!empty($modifier->variations->sub_sku))
+                                        ({{$modifier->variations->sub_sku ?? ''}})
+                                  @endif
+                            @endif
+                      @endforeach
+                @endif
+          </td>
+    </tr>
+    <tr>
+    	<th>
+    		@lang('lang_v1.quantity')
+    	</th>
+    	<td>
+    		{{$order->quantity}}{{$order->unit}}
+    	</td>
+    </tr>
+    <tr>
+    	<th>
+    		@lang('lang_v1.description')
+    	</th>
+    	<td> 
+    		{!! nl2br($order->sell_line_note ?? '') !!}
+    	</td>
+    </tr>
 </table>
