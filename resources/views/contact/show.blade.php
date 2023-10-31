@@ -559,7 +559,7 @@
                         .modal('show');
                 },
             });
-        });
+        })
 
         $(document).on('click', '#print_ledger_pdf', function() {
             var start_date = $('#ledger_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');

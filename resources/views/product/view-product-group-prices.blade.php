@@ -10,16 +10,16 @@
 				<div class="col-md-12">
 					<div class="table-responsive">
 						<table class="table bg-gray">
-							<tr class="bg-navy">
+							<tr class="bg-green">
 								@if($product->type == 'variable')
 									<th>@lang('product.variations')</th>
 								@endif
 								@can('access_default_selling_price')
-									<th>@lang('product.default_selling_price') (@lang('product.inc_of_tax'))</th>
-								@endcan
-								@if(!empty($allowed_group_prices))
-									<th>@lang('lang_v1.group_prices')</th>
-								@endif
+										<th>@lang('product.default_selling_price') (@lang('product.inc_of_tax'))</th>
+									@endcan
+									@if(!empty($allowed_group_prices))
+										<th>@lang('lang_v1.group_prices')</th>
+									@endif
 							</tr>
 							@foreach($product->variations as $variation)
 								<tr>

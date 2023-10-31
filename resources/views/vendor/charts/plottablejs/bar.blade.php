@@ -2,7 +2,7 @@
 
 <script type="text/javascript">
     $(function() {
-		@include('charts::plottablejs._data.one')
+	    @include('charts::plottablejs._data.one')
 
         var xScale = new Plottable.Scales.Category();
         var yScale = new Plottable.Scales.Linear();
@@ -18,17 +18,17 @@
             .y(function(d) {
                 return d.y;
             }, yScale)
-			@if($model->colors)
+	        @if($model->colors)
             .attr('fill', function(d) {
                 return d.color;
             })
-			@endif
+	        @endif
             .animated(true);
 
         var title;
-		@if($model->title)
+	    @if($model->title)
             title = new Plottable.Components.TitleLabel("{!! $model->title !!}").yAlignment('center');
-		@endif
+	    @endif
         var label = new Plottable.Components.AxisLabel("{!! $model->element_label !!}").yAlignment('center').angle(270);
 
         var table = new Plottable.Components.Table([[null, null, title], [label, yAxis, plot], [null, null, xAxis]]);
@@ -37,6 +37,6 @@
 
         window.addEventListener('resize', function() {
             table.redraw();
-        });
+        })
     });
 </script>

@@ -144,7 +144,7 @@
                         clickCount = 0;
                         clearInterval(clickTimer);
                     }, 500);
-                },
+                }
             });
 
             //If location is set then show tables.
@@ -186,9 +186,9 @@
                                     toastr.error(result.msg);
                                 }
                                 $(form).find('button[type="submit"]').attr('disabled', false);
-                            },
+                            }
                         });
-                    },
+                    }
                 });
             });
             $('#add_booking_modal').on('hidden.bs.modal', function(e) {
@@ -202,7 +202,7 @@
                 ignoreReadonly: true,
             });
 
-            $('form#add_booking_form #end_time').datetimepicker({
+			$('form#add_booking_form #end_time').datetimepicker({
                 format: moment_date_format + ' ' + moment_time_format,
                 minDate: moment(),
                 ignoreReadonly: true,
@@ -231,9 +231,9 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                            },
+                            }
                         });
-                    },
+                    }
                 });
             });
 
@@ -295,7 +295,7 @@
                             } else {
                                 toastr.error(result.msg);
                             }
-                        },
+                        }
                     });
                 }
             });
@@ -309,7 +309,7 @@
                 dataType: 'html',
                 success: function(result) {
                     $('div#restaurant_module_span').html(result);
-                },
+                }
             });
         }
 
@@ -331,8 +331,8 @@
                 type: 'get',
                 data: {
                     'location_id': location_id,
-                },
-            };
+                }
+            }
             $('#calendar').fullCalendar('removeEventSource', events_source);
             $('#calendar').fullCalendar('addEventSource', events_source);
             $('#calendar').fullCalendar('refetchEvents');

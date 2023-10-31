@@ -4,7 +4,7 @@
 <script type="text/javascript">
     var {{ $model->id }} = echarts.init(document.getElementById("{{ $model->id }}"));
 
-	{{ $model->id }}.setOption({
+    {{ $model->id }}.setOption({
         title: {
 
             text: "{!! $model->title !!}",
@@ -13,33 +13,33 @@
         toolbox: {
             right: 30,
             feature: {
-				@if ($model->export)
+	            @if ($model->export)
                 saveAsImage: {
                     title: 'Save as image',
                 }
-				@endif
-            },
+	            @endif
+            }
         },
         legend: {
             orient: 'vertical',
 
             top: 50,
             data: [
-				@foreach($model->labels as $label)
+	            @foreach($model->labels as $label)
                     "{!! $label !!}",
-				@endforeach
-            ],
+	            @endforeach
+            ]
         },
-		@if (count($model->colors) > 0)
+	    @if (count($model->colors) > 0)
         color: [
-			@foreach ($model->colors as $color)
+		    @foreach ($model->colors as $color)
                 "{{ $color }}",
-			@endforeach
+		    @endforeach
         ],
-		@endif
-				@if ($model->background_color)
+	    @endif
+			    @if ($model->background_color)
         backgroundColor: "{{ $model->background_color }}",
-		@endif
+	    @endif
         series: [{
             name: "{!! $model->title !!}",
             type: 'gauge',
@@ -50,11 +50,11 @@
                 {
                     value: {{ $model->values[0] }},
                     name: "{!! $model->element_label !!}",
-                },
+                }
             ],
             animationDelay: function(idx) {
                 return idx * 100;
-            },
+            }
         }],
     });
 </script>

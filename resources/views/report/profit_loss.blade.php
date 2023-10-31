@@ -14,9 +14,9 @@
 		<div class="print_section"><h2>{{session()->get('business.name')}} - @lang( 'report.profit_loss' )</h2></div>
 
 		<div class="row no-print">
-			<div class="col-md-3">
+			<div class="col-md-3 col-md-offset-7 col-xs-6">
 				<div class="input-group">
-
+					<span class="input-group-addon bg-light-blue"><i class="fa fa-map-marker"></i></span>
 					<select class="form-control select2" id="profit_loss_location_filter">
 						@foreach($business_locations as $key => $value)
 							<option value="{{ $key }}">{{ $value }}</option>
@@ -24,12 +24,12 @@
 					</select>
 				</div>
 			</div>
-			<div class="col-md-9">
+			<div class="col-md-2 col-xs-6">
 				<div class="form-group pull-right">
 					<div class="input-group">
 						<button type="button" class="btn btn-primary" id="profit_loss_date_filter">
                     <span>
-                       {{ __('messages.filter_by_date') }}
+                      <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
                     </span>
 							<i class="fa fa-caret-down"></i>
 						</button>
@@ -161,7 +161,7 @@
                             .data('daterangepicker')
                             .endDate.format('YYYY-MM-DD');
                         d.location_id = $('#profit_loss_location_filter').val();
-                    },
+                    }
                 },
                 columns: [
                     { data: 'product', name: 'product' },
@@ -175,7 +175,7 @@
                     }
 
                     $('#profit_by_products_table .footer_total').html(__currency_trans_from_en(total_profit));
-                },
+                }
             });
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {

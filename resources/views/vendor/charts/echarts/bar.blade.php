@@ -4,7 +4,7 @@
 <script type="text/javascript">
     var {{ $model->id }} = echarts.init(document.getElementById("{{ $model->id }}"));
 
-	{{ $model->id }}.setOption({
+    {{ $model->id }}.setOption({
         title: {
 
             text: "{!! $model->title !!}",
@@ -13,12 +13,12 @@
         toolbox: {
             right: 30,
             feature: {
-				@if ($model->export)
+	            @if ($model->export)
                 saveAsImage: {
                     title: 'Save as image',
                 }
-				@endif
-            },
+	            @endif
+            }
         },
         legend: {
 
@@ -26,29 +26,29 @@
         },
         xAxis: {
             data: [
-				@foreach($model->labels as $label)
+	            @foreach($model->labels as $label)
                     "{!! $label !!}",
-				@endforeach
-            ],
+	            @endforeach
+            ]
         },
         yAxis: {},
-		@if (count($model->colors) > 0)
+	    @if (count($model->colors) > 0)
         color: ["{{ $model->colors[0] }}"],
-		@endif
-				@if ($model->background_color)
+	    @endif
+			    @if ($model->background_color)
         backgroundColor: "{{ $model->background_color }}",
-		@endif
+	    @endif
         series: [{
             name: "{!! $model->element_label !!}",
             type: 'bar',
             data: [
-				@foreach($model->values as $dta)
-						{{ $dta }},
-				@endforeach
+	            @foreach($model->values as $dta)
+			            {{ $dta }},
+	            @endforeach
             ],
             animationDelay: function(idx) {
                 return idx * 100;
-            },
+            }
         }],
     });
 </script>

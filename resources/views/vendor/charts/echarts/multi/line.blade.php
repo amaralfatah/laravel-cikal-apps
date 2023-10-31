@@ -4,7 +4,7 @@
 <script type="text/javascript">
     var {{ $model->id }} = echarts.init(document.getElementById("{{ $model->id }}"));
 
-	{{ $model->id }}.setOption({
+    {{ $model->id }}.setOption({
         title: {
             text: "{!! $model->title !!}",
         },
@@ -12,56 +12,56 @@
         toolbox: {
             right: 30,
             feature: {
-				@if ($model->export)
+	            @if ($model->export)
                 saveAsImage: {
                     title: 'Save as image',
                 }
-				@endif
-            },
+	            @endif
+            }
         },
         legend: {
             orient: 'vertical',
             left: 'left',
             top: 50,
             data: [
-				@foreach ($model->datasets as $ds)
+	            @foreach ($model->datasets as $ds)
                     "{!! $ds['label'] !!}",
-				@endforeach
-            ],
+	            @endforeach
+            ]
         },
         xAxis: {
             data: [
-				@foreach($model->labels as $label)
+	            @foreach($model->labels as $label)
                     "{!! $label !!}",
-				@endforeach
-            ],
+	            @endforeach
+            ]
         },
         yAxis: {},
-		@if (count($model->colors) > 0)
+	    @if (count($model->colors) > 0)
         color: [
-			@foreach ($model->colors as $color)
+		    @foreach ($model->colors as $color)
                 "{{ $color }}",
-			@endforeach
+		    @endforeach
         ],
-		@endif
-				@if ($model->background_color)
+	    @endif
+			    @if ($model->background_color)
         backgroundColor: "{{ $model->background_color }}",
-		@endif
+	    @endif
         series: [
-				@foreach ($model->datasets as $ds)
+			    @foreach ($model->datasets as $ds)
             {
                 name: "{!! $ds['label'] !!}",
                 type: 'line',
                 data: [
-					@foreach($ds['values'] as $dta)
-							{{ $dta }},
-					@endforeach
+				    @foreach($ds['values'] as $dta)
+						    {{ $dta }},
+				    @endforeach
                 ],
                 animationDelay: function(idx) {
                     return idx * 100;
                 },
             },
-			@endforeach
+		    @endforeach
         ],
     });
 </script>

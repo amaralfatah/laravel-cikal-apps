@@ -10,15 +10,15 @@
 					@endcan
 					@can('access_default_selling_price')
 						@can('view_purchase_price')
-							<th>@lang('product.profit_percent')</th>
+								<th>@lang('product.profit_percent')</th>
+							@endcan
+							<th>@lang('product.default_selling_price') (@lang('product.exc_of_tax'))</th>
+							<th>@lang('product.default_selling_price') (@lang('product.inc_of_tax'))</th>
 						@endcan
-						<th>@lang('product.default_selling_price') (@lang('product.exc_of_tax'))</th>
-						<th>@lang('product.default_selling_price') (@lang('product.inc_of_tax'))</th>
-					@endcan
-					@if(!empty($allowed_group_prices))
-						<th>@lang('lang_v1.group_prices')</th>
-					@endif
-					<th>@lang('lang_v1.variation_images')</th>
+						@if(!empty($allowed_group_prices))
+							<th>@lang('lang_v1.group_prices')</th>
+						@endif
+						<th>@lang('lang_v1.variation_images')</th>
 				</tr>
 				@foreach($product->variations as $variation)
 					<tr>

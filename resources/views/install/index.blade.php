@@ -1,11 +1,11 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'Welcome - Qlok Apps Installation')
+@section('title', 'Welcome - POS Installation')
 
 @section('content')
 	<div class="container">
 
 		<div class="row">
-			<h3 class="text-center">{{ config('app.name', 'QLOK Apps') }} Installation <small>Step 1 of 3</small></h3>
+			<h3 class="text-center">{{ config('app.name', 'POS') }} Installation <small>Step 1 of 3</small></h3>
 
 			<div class="col-md-8 col-md-offset-2">
 				<hr />
@@ -23,7 +23,7 @@
 						<ol>
 							<li>
 								<b>Step-by-Step document</b> - <a
-										href="https://docs.qlok.app/getting-started/installing-qlokerp/"
+										href="https://ultimatefosters.com/docs/ultimatepos/getting-started/installing-ultimatepos/"
 										target="_blank">Documentation</a>
 							</li>
 							<li>
@@ -45,16 +45,17 @@
 								<b>Envato or Codecanyon Details:</b>
 								<ul>
 									<li><b>Envato purchase code.</b> (<a
-												href="https://docs.qlok.app/Where-Is-My-Purchase-Code-" target="_blank">Where
-											Is My Purchase Code?</a>)
+												href="https://help.market.envato.com/hc/en-us/articles/202822600-Where-Is-My-Purchase-Code-"
+												target="_blank">Where Is My Purchase Code?</a>)
 									</li>
 									<li>
-										<b>Qlok Apps Username.</b> (Your qlok apps username)
+										<b>Envato Username.</b> (Your envato username)
 									</li>
 								</ul>
 							</li>
 						</ol>
 
+						@include('install.partials.i_service')
 
 						@include('install.partials.e_license')
 

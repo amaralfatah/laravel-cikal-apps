@@ -159,7 +159,7 @@
 			<div class="table-responsive">
 				<table class="table bg-gray">
 					<thead>
-					<tr class="bg-navy">
+					<tr class="bg-green">
 						<th>#</th>
 						<th>@lang('product.product_name')</th>
 						<th>@lang('product.sku')</th>
@@ -291,7 +291,7 @@
 			<div class="col-md-6 col-sm-12 col-xs-12">
 				<div class="table-responsive">
 					<table class="table">
-						<tr class="bg-navy">
+						<tr class="bg-green">
 							<th>#</th>
 							<th>{{ __('messages.date') }}</th>
 							<th>{{ __('purchase.ref_no') }}</th>

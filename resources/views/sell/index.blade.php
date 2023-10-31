@@ -153,7 +153,7 @@
                         }
 
                         d = __datatable_ajax_callback(d);
-                    },
+                    }
                 },
                 scrollY: '75vh',
                 scrollX: true,

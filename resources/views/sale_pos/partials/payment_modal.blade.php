@@ -17,7 +17,7 @@
 							<div id="payment_rows_div">
 								@foreach($payment_lines as $payment_line)
 
-									@if($payment_line['is_return'] == 1)
+								@if($payment_line['is_return'] == 1)
 										@php
 											$change_return = $payment_line;
 										@endphp
@@ -32,7 +32,7 @@
 						</div>
 						<div class="row">
 							<div class="col-md-12">
-								<button type="button" class="btn btn-qlok"
+								<button type="button" class="btn btn-primary btn-block"
 								        id="add-payment-row">@lang('sale.add_payment_row')</button>
 							</div>
 						</div>
@@ -40,13 +40,15 @@
 						<div class="row @if($change_return['amount'] == 0) hide @endif payment_row"
 						     id="change_return_payment_data">
 							<div class="col-md-12">
-								<div class="box-solid payment_row bg-lightgray">
+								<div class="box box-solid payment_row bg-lightgray">
 									<div class="box-body">
 										<div class="col-md-4">
 											<div class="form-group">
 												{!! Form::label("change_return_method" , __('lang_v1.change_return_payment_method') . ':*') !!}
 												<div class="input-group">
-
+													<span class="input-group-addon">
+														<i class="fas fa-money-bill-alt"></i>
+													</span>
 													@php
 														$_payment_method = empty($change_return['method']) && array_key_exists('cash', $payment_types) ? 'cash' : $change_return['method'];
 
@@ -64,7 +66,9 @@
 												<div class="form-group">
 													{!! Form::label("change_return_account" , __('lang_v1.change_return_payment_account') . ':') !!}
 													<div class="input-group">
-
+													<span class="input-group-addon">
+														<i class="fas fa-money-bill-alt"></i>
+													</span>
 														{!! Form::select("payment[change_return][account_id]", $accounts, !empty($change_return['account_id']) ? $change_return['account_id'] : '' , ['class' => 'form-control select2', 'id' => 'change_return_account', 'style' => 'width:100%;']); !!}
 													</div>
 												</div>
@@ -93,7 +97,7 @@
 						</div>
 					</div>
 					<div class="col-md-3">
-						<div class="box-solid bg-navy">
+						<div class="box box-solid bg-orange">
 							<div class="box-body">
 								<div class="col-md-12">
 									<strong>
@@ -147,6 +151,7 @@
 									<input type="hidden" id="in_balance_due" value=0>
 								</div>
 
+
 							</div>
 							<!-- /.box-body -->
 						</div>
@@ -154,8 +159,8 @@
 				</div>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-qlok" data-dismiss="modal">@lang('messages.close')</button>
-				<button type="submit" class="btn btn-qlok" id="pos-save">@lang('sale.finalize_payment')</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
+				<button type="submit" class="btn btn-primary" id="pos-save">@lang('sale.finalize_payment')</button>
 			</div>
 		</div><!-- /.modal-content -->
 	</div><!-- /.modal-dialog -->
@@ -223,7 +228,7 @@
 			</div>
 
 			<div class="modal-footer">
-				<button type="button" class="btn btn-qlok" id="pos-save-card">@lang('sale.finalize_payment')</button>
+				<button type="button" class="btn btn-primary" id="pos-save-card">@lang('sale.finalize_payment')</button>
 			</div>
 
 		</div>

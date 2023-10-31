@@ -1,5 +1,5 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'QLOK Apps Installation - Update')
+@section('title', 'POS Installation - Update')
 
 @section('content')
 	<div class="container">
@@ -32,12 +32,12 @@
 							{{ csrf_field() }}
 
 							<h4> License Details <small class="text-danger">Make sure to provide correct information
-									from Qlok Apps</small></h4>
+									from Envato/codecanyon</small></h4>
 							<hr />
 
 							<div class="col-md-4">
 								<div class="form-group">
-									<label for="envato_purchase_code">Qlok Apps Purchase Code:*</label>
+									<label for="envato_purchase_code">Envato Purchase Code:*</label>
 									<input type="text" name="ENVATO_PURCHASE_CODE" required class="form-control"
 									       id="envato_purchase_code">
 								</div>
@@ -45,7 +45,7 @@
 
 							<div class="col-md-4">
 								<div class="form-group">
-									<label for="envato_username">Qlok Apps Username:*</label>
+									<label for="envato_username">Envato Username:*</label>
 									<input type="text" name="ENVATO_USERNAME" required class="form-control"
 									       id="envato_username">
 								</div>
@@ -90,7 +90,7 @@
                     $('div.smtp').addClass('hide');
                     $('input.smtp_input').attr('disabled', true);
                 }
-            });
+            })
 
             $('form#details_form').submit(function() {
                 $('button#install_button').attr('disabled', true).text('Installing...');
@@ -98,6 +98,6 @@
                 $('.back_button').hide();
             });
 
-        });
+        })
 	</script>
 @endsection

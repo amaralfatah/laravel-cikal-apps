@@ -196,7 +196,7 @@
                         }
 
                         d = __datatable_ajax_callback(d);
-                    },
+                    }
                 },
                 columnDefs: [{
                     'targets': [0, 1, 2],
@@ -209,16 +209,16 @@
                     { data: 'action', name: 'action' },
                     { data: 'product', name: 'products.name' },
                     { data: 'product_locations', name: 'product_locations' },
-						@can('view_purchase_price')
+		                @can('view_purchase_price')
                     {
                         data: 'purchase_price', name: 'max_purchase_price', searchable: false,
                     },
-						@endcan
-						@can('access_default_selling_price')
+		                @endcan
+		                @can('access_default_selling_price')
                     {
                         data: 'selling_price', name: 'max_price', searchable: false,
                     },
-						@endcan
+		                @endcan
                     {
                         data: 'current_stock', searchable: false,
                     },
@@ -266,9 +266,9 @@
                 createdRow: function(row, data, dataIndex) {
                     if ($('input#is_rack_enabled').val() == 1) {
                         var target_col = 0;
-						@can('product.delete')
+			            @can('product.delete')
                             target_col = 1;
-						@endcan
+			            @endcan
                         $(row).find('td:eq(' + target_col + ') div').prepend('<i style="margin:auto;" class="fa fa-plus-circle text-success cursor-pointer no-print rack-details" title="' + LANG.details + '"></i>&nbsp;&nbsp;');
                     }
                     $(row).find('td:eq(0)').attr('class', 'selectable_td');
@@ -299,7 +299,7 @@
                     i.addClass('fa-minus-circle text-danger');
 
                     row.child(get_product_details(row.data())).show();
-
+         
                     // Add to the 'open' array
                     if (idx === -1) {
                         detailRows.push(tr.attr('id'));
@@ -332,7 +332,7 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                            },
+                            }
                         });
                     }
                 });
@@ -357,7 +357,7 @@
                 } else {
                     $('input#selected_rows').val('');
                     swal('@lang("lang_v1.no_row_selected")');
-                }
+                }    
             });
 
             $(document).on('click', '#deactivate-selected', function(e) {
@@ -399,7 +399,7 @@
                     $('input#selected_products').val('');
                     swal('@lang("lang_v1.no_row_selected")');
                 }
-            });
+            })
 
             $(document).on('click', '#edit-selected', function(e) {
                 e.preventDefault();
@@ -412,7 +412,7 @@
                     $('input#selected_products').val('');
                     swal('@lang("lang_v1.no_row_selected")');
                 }
-            });
+            })
 
             $('table#product_table tbody').on('click', 'a.activate-product', function(e) {
                 e.preventDefault();
@@ -428,11 +428,11 @@
                         } else {
                             toastr.error(result.msg);
                         }
-                    },
+                    }
                 });
             });
 
-            $(document).on('change', '#product_list_filter_type, #product_list_filter_category_id, #product_list_filter_brand_id, #product_list_filter_unit_id, #product_list_filter_tax_id, #location_id, #active_state, #repair_model_id',
+            $(document).on('change', '#product_list_filter_type, #product_list_filter_category_id, #product_list_filter_brand_id, #product_list_filter_unit_id, #product_list_filter_tax_id, #location_id, #active_state, #repair_model_id', 
                 function() {
                     if ($('#product_list_tab').hasClass('active')) {
                         product_table.ajax.reload();
@@ -573,7 +573,7 @@
                                 if ($('#repair_model_id').length == 1) {
                                     d.repair_model_id = $('#repair_model_id').val();
                                 }
-                            },
+                            }
                         },
                         columns: stock_report_cols,
                         fnDrawCallback: function(oSettings) {
@@ -659,7 +659,7 @@
             } else {
                 $('input#selected_products').val('');
                 swal('@lang("lang_v1.no_row_selected")');
-            }
+            }    
         });
 
         $(document).on('submit', 'form#edit_product_location_form', function(e) {

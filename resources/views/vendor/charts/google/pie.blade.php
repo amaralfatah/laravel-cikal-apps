@@ -4,16 +4,16 @@
     function drawPieChart() {
         var data = google.visualization.arrayToDataTable([
             ['Element', 'Value'],
-				@for($i = 0; $i < count($model->values); $i++)
+		        @for($i = 0; $i < count($model->values); $i++)
             ["{!! $model->labels[$i] !!}", {{ $model->values[$i] }}],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             fontSize: 12,
-			@include('charts::google.titles')
-			@include('charts::google.colors')
+	        @include('charts::google.titles')
+	        @include('charts::google.colors')
         };
 
         var chart = new google.visualization.PieChart(document.getElementById("{{ $model->id }}"));

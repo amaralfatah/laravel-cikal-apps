@@ -61,6 +61,6 @@
                 $('.percentage-field').addClass('hide');
                 $('.selling_price_group-field').removeClass('hide');
             }
-        });
+        })
 	</script>
 @endsection

@@ -137,7 +137,7 @@
                         } else {
                             toastr.error(result.msg);
                         }
-                    },
+                    }
                 });
             });
 

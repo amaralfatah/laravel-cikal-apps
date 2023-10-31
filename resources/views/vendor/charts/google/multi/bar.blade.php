@@ -5,31 +5,31 @@
         var data = google.visualization.arrayToDataTable([
             [
                 'Element',
-				@for ($i = 0; $i < count($model->datasets); $i++)
+	            @for ($i = 0; $i < count($model->datasets); $i++)
                     "{{ $model->datasets[$i]['label'] }}",
-				@endfor
+	            @endfor
             ],
-				@for ($l = 0; $l < count($model->labels); $l++)
+		        @for ($l = 0; $l < count($model->labels); $l++)
             [
                 "{{ $model->labels[$l] }}",
-				@for ($i = 0; $i < count($model->datasets); $i++)
-						{{ $model->datasets[$i]['values'][$l] }},
-				@endfor
+		        @for ($i = 0; $i < count($model->datasets); $i++)
+				        {{ $model->datasets[$i]['values'][$l] }},
+		        @endfor
             ],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             legend: { position: 'top', alignment: 'end' },
             fontSize: 12,
-			@include('charts::google.titles')
-			@include('charts::google.colors')
+	        @include('charts::google.titles')
+	        @include('charts::google.colors')
         };
 
         var {{ $model->id }} = new google.visualization.ColumnChart(document.getElementById("{{ $model->id }}"));
 
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

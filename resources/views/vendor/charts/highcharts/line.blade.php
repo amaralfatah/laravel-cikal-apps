@@ -3,27 +3,27 @@
         var {{ $model->id }} = new Highcharts.Chart({
             chart: {
                 renderTo: "{{ $model->id }}",
-				@include('charts::_partials.dimension.js2')
+	            @include('charts::_partials.dimension.js2')
             },
-			@if($model->title)
+	        @if($model->title)
             title: {
                 text: "{!! $model->title !!}",
                 x: -20, //center
             },
-			@endif
-					@if(!$model->credits)
+	        @endif
+			        @if(!$model->credits)
             credits: {
                 enabled: false,
             },
-			@endif
+	        @endif
             xAxis: {
                 title: {
                     text: "{{ $model->x_axis_title }}",
                 },
                 categories: [
-					@foreach($model->labels as $label)
+	                @foreach($model->labels as $label)
                         "{!! $label !!}",
-					@endforeach
+	                @endforeach
                 ],
             },
             yAxis: {
@@ -35,28 +35,28 @@
                     height: 0.5,
                     width: 1,
                     color: '#808080',
-                }],
+                }]
             },
-			@if($model->colors)
+	        @if($model->colors)
             plotOptions: {
                 series: {
                     color: "{{ $model->colors[0] }}",
                 },
             },
-			@endif
+	        @endif
             legend: {
-				@if(!$model->legend)
+		        @if(!$model->legend)
                 enabled: false,
-				@endif
+		        @endif
             },
             series: [{
                 name: "{!! $model->element_label !!}",
                 data: [
-					@foreach($model->values as $dta)
-							{{ $dta }},
-					@endforeach
-                ],
-            }],
+	                @foreach($model->values as $dta)
+			                {{ $dta }},
+	                @endforeach
+                ]
+            }]
         });
     });
 </script>

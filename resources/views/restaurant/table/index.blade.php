@@ -75,7 +75,7 @@
                         } else {
                             toastr.error(result.msg);
                         }
-                    },
+                    }
                 });
             });
 
@@ -120,7 +120,7 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                            },
+                            }
                         });
                     });
                 });
@@ -150,7 +150,7 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                            },
+                            }
                         });
                     }
                 });

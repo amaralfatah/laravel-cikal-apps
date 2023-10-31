@@ -2,7 +2,7 @@
 
 <script type="text/javascript">
     $(function() {
-		@include('charts::minimalist._data.one-indcolor')
+	    @include('charts::minimalist._data.one-indcolor')
 
         var xScale = new Plottable.Scales.Category();
         var yScale = new Plottable.Scales.Linear();
@@ -15,17 +15,17 @@
             .sectorValue(function(d) {
                 return d.y;
             }, yScale)
-			@if($model->colors)
+	        @if($model->colors)
             .attr('fill', function(d) {
                 return d.color;
             })
-			@endif
+	        @endif
             .innerRadius(250, yScale)
             .outerRadius(500, yScale)
-            .renderTo('svg#{{ $model->id }}');
+            .renderTo('svg#{{ $model->id }}')
 
         window.addEventListener('resize', function() {
             plot.redraw();
-        });
+        })
     });
 </script>

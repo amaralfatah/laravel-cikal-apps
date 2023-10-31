@@ -4,7 +4,9 @@
 			<div class="form-group">
 				{!! Form::label('tax_label_1', __('business.tax_1_name') . ':') !!}
 				<div class="input-group">
-
+                    <span class="input-group-addon">
+                        <i class="fa fa-info"></i>
+                    </span>
 					{!! Form::text('tax_label_1', $business->tax_label_1, ['class' => 'form-control','placeholder' => __('business.tax_1_placeholder')]); !!}
 				</div>
 			</div>
@@ -13,7 +15,9 @@
 			<div class="form-group">
 				{!! Form::label('tax_number_1', __('business.tax_1_no') . ':') !!}
 				<div class="input-group">
-
+                    <span class="input-group-addon">
+                        <i class="fa fa-info"></i>
+                    </span>
 					{!! Form::text('tax_number_1', $business->tax_number_1, ['class' => 'form-control']); !!}
 				</div>
 			</div>
@@ -22,7 +26,9 @@
 			<div class="form-group">
 				{!! Form::label('tax_label_2', __('business.tax_2_name') . ':') !!}
 				<div class="input-group">
-
+                    <span class="input-group-addon">
+                        <i class="fa fa-info"></i>
+                    </span>
 					{!! Form::text('tax_label_2', $business->tax_label_2, ['class' => 'form-control','placeholder' => __('business.tax_1_placeholder')]); !!}
 				</div>
 			</div>
@@ -32,7 +38,9 @@
 			<div class="form-group">
 				{!! Form::label('tax_number_2', __('business.tax_2_no') . ':') !!}
 				<div class="input-group">
-
+                    <span class="input-group-addon">
+                        <i class="fa fa-info"></i>
+                    </span>
 					{!! Form::text('tax_number_2', $business->tax_number_2, ['class' => 'form-control']); !!}
 				</div>
 			</div>

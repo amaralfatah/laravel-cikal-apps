@@ -189,10 +189,10 @@
 <br>
 <div class="col-xs-12">
 	@component('components.widget')
-		<h4 class="text-black mb-0">
+		<h3 class="text-muted mb-0">
 			{{ __('lang_v1.gross_profit') }}:
 			<span class="display_currency" data-currency_symbol="true">{{$data['gross_profit']}}</span>
-		</h4>
+		</h3>
 		<small class="help-block">
 			(@lang('lang_v1.total_sell_price') - @lang('lang_v1.total_purchase_price'))
 			@if(!empty($data['gross_profit_label']))
@@ -200,10 +200,10 @@
 			@endif
 		</small>
 
-		<h4 class="text-black mb-0">
+		<h3 class="text-muted mb-0">
 			{{ __('report.net_profit') }}:
 			<span class="display_currency" data-currency_symbol="true">{{$data['net_profit']}}</span>
-		</h4>
+		</h3>
 		<small class="help-block">@lang('lang_v1.gross_profit') + (@lang('lang_v1.total_sell_shipping_charge')
 			+ @lang('lang_v1.sell_additional_expense') + @lang('report.total_stock_recovered')
 			+ @lang('lang_v1.total_purchase_discount') + @lang('lang_v1.total_sell_round_off')

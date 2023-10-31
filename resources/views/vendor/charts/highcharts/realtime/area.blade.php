@@ -9,7 +9,7 @@
                 events: {
                     load: update{{ $model->id }}
                 },
-				@include('charts::_partials.dimension.js2')
+	            @include('charts::_partials.dimension.js2')
             },
 			@if($model->title)
             title: {
@@ -33,7 +33,7 @@
                     height: 0.5,
                     width: 1,
                     color: '#808080',
-                }],
+                }]
             },
 			@if($model->colors)
             plotOptions: {
@@ -52,8 +52,8 @@
                 data: [],
                 pointStart: new Date().getTime(),
                 pointInterval: {{ ( $model->interval / 1000 ) * 1000 }} ,// one day
-            }],
-        });
+            }]
+        })
 
         function update{{ $model->id }}() {
             $.ajax({
@@ -63,14 +63,14 @@
                         shift = series.data.length >= {{ $model->max_values }}; // shift if the series is longer than 20
 
                     // add the point
-					{{ $model->id }}.series[0].addPoint(point["{{ $model->value_name }}"], true, shift);
-					{{ $model->id }}.xAxis.categories;
+	                {{ $model->id }}.series[0].addPoint(point["{{ $model->value_name }}"], true, shift);
+	                {{ $model->id }}.xAxis.categories;
 
                     // call it again after one second
                     setTimeout(update{{ $model->id }}, {{ $model->interval }});
                 },
                 cache: false,
-            });
+            })
         }
     });
 </script>

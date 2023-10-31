@@ -17,7 +17,9 @@
 						<div class="form-group">
 							{!! Form::label('gst_report_customer_filter', __('contact.customer') . ':') !!}
 							<div class="input-group">
-
+                            <span class="input-group-addon">
+                                <i class="fa fa-user"></i>
+                            </span>
 								{!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'gst_report_customer_filter']); !!}
 							</div>
 						</div>
@@ -82,13 +84,13 @@
             dateRangeSettings.startDate = moment().startOf('month');
             dateRangeSettings.endDate = moment().endOf('month');
             $('#gst_sr_date_filter').daterangepicker(
-                dateRangeSettings,
+                dateRangeSettings, 
                 function(start, end) {
                     $('#gst_sr_date_filter').val(
                         start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format),
                     );
                     gst_sales_report.ajax.reload();
-                },
+                }
             );
             $('#gst_sr_date_filter').on('cancel.daterangepicker', function(ev, picker) {
                 $('#gst_sr_date_filter').val('');
@@ -137,11 +139,11 @@
                     { data: 'discount_amount', name: 'transaction_sell_lines.line_discount_amount' },
                     { data: 'taxable_value', name: 'taxable_value', searchable: false },
 
-						@foreach($taxes as $tax)
+		                @foreach($taxes as $tax)
                     {
                         data: "tax_{{$tax['id']}}", searchable: false, orderable: false,
                     },
-						@endforeach
+		                @endforeach
 
                     {
                         data: 'line_total', name: 'line_total', searchable: false,
@@ -151,9 +153,9 @@
                     var total_taxable_value = 0;
                     var line_total = 0;
 
-					@foreach($taxes as $tax)
+		            @foreach($taxes as $tax)
                     var tax_{{$tax['id']}}_total = 0;
-					@endforeach
+		            @endforeach
 
                         for (var r in data) {
                         total_taxable_value += $(data[r].taxable_value).data('orig-value') ?
@@ -162,22 +164,22 @@
                         line_total += $(data[r].line_total).data('orig-value') ?
                             parseFloat($(data[r].line_total).data('orig-value')) : 0;
 
-						@foreach($taxes as $tax)
-                            tax_{{$tax['id']}}_total += $(data[r].tax_{{$tax['id']}}).data('orig-value') ?
+			            @foreach($taxes as $tax)
+                            tax_{{$tax['id']}}_total += $(data[r].tax_{{$tax['id']}}).data('orig-value') ? 
                             parseFloat($(data[r].tax_{{$tax['id']}}).data('orig-value')) : 0;
-						@endforeach
+			            @endforeach
                     }
 
-					@foreach($taxes as $tax)
+		            @foreach($taxes as $tax)
                     if (tax_{{$tax['id']}}_total !== 0) {
                         $('.tax_{{$tax["id"]}}_total').html(__currency_trans_from_en(tax_{{$tax['id']}}_total, false));
                     }
-					@endforeach
+		            @endforeach
 
                     $('.total_taxable_value').html(__currency_trans_from_en(total_taxable_value, false));
                     $('.line_total').html(__currency_trans_from_en(line_total, false));
                 },
             });
-        });
+        })
 	</script>
 @endsection

@@ -46,7 +46,7 @@
 			<div class="row">
 				<div class="col-sm-12 text-right">
 					<br>
-					<button type="button" class="btn bg-qlok-blue" id="show_pr_products"><i
+					<button type="button" class="btn bg-yellow" id="show_pr_products"><i
 								class="fas fa-search"></i> @lang('lang_v1.show_products')</button>
 				</div>
 			</div>
@@ -65,7 +65,9 @@
 					<div class="form-group">
 						{!! Form::label('delivery_date', __('lang_v1.required_by_date') . ':') !!}
 						<div class="input-group">
-
+						<span class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</span>
 							{!! Form::text('delivery_date', null, ['class' => 'form-control', 'readonly']); !!}
 						</div>
 					</div>
@@ -94,7 +96,8 @@
 
 		<div class="row">
 			<div class="col-sm-12 text-center">
-				<button type="button" class="btn btn-qlok btn-lg" id="submit_pr_form">@lang('messages.save')</button>
+				<button type="button" class="btn btn-primary btn-flat btn-lg"
+				        id="submit_pr_form">@lang('messages.save')</button>
 			</div>
 		</div>
 
@@ -110,12 +113,12 @@
                 format: moment_date_format + ' ' + moment_time_format,
                 ignoreReadonly: true,
             });
-            console.log('Button \'show_pr_products\' clicked.');
+
             var data = {
                 location_id: $('#location_id').val(),
                 brand_id: $('#brand_id').val(),
                 category_id: $('#category_id').val(),
-            };
+            }
 
             $('#show_pr_products').click(function() {
                 if ($('#location_id').val() == '') {
@@ -141,7 +144,7 @@
                                 $('#products_list tbody').append($(this));
                             }
                         });
-
+                        
                     },
                 });
             });

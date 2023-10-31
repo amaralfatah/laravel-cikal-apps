@@ -3,17 +3,17 @@
 <script type="text/javascript">
     var data = {
         labels: [
-			@foreach($model->labels as $label)
+	        @foreach($model->labels as $label)
                 "{!! $label !!}",
-			@endforeach
+	        @endforeach
         ],
         series: [
             [
-				@foreach($model->values as $value)
+	            @foreach($model->values as $value)
                     "{{ $value }}",
-				@endforeach
+	            @endforeach
             ],
-        ],
+        ]
     };
 
     var options = { @include('charts::_partials.dimension.js') };

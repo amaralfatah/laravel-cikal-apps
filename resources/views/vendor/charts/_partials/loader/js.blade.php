@@ -13,8 +13,8 @@
                     loader.fadeOut(350, function() {
                         chart.css({ opacity: 0, visibility: 'visible' }).animate({ opacity: 1 }, 350);
                     });
-                }, time);
+                }, time)
             }
         });
-    });
+    })
 </script>

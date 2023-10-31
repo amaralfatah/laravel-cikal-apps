@@ -7,26 +7,26 @@
 <script type="text/javascript">
     $(function() {
         var {{ $model->id }} = new ProgressBar.Line('#{{ $model->id }}', {
-			@if($model->colors)
+	        @if($model->colors)
             color: "{{ $model->colors[0] }}",
-			@else
+	        @else
             color: '#ffc107',
-			@endif
+	        @endif
             strokeWidth: 4,
             svgStyle: { width: '100%', height: '100%' },
             easing: 'easeInOut',
             duration: 1000,
             trailColor: '#eee',
             trailWidth: 4,
-        });
+        })
 
-		{{ $model->id }}.animate({{ ($model->values[0] - $min) / ($max - $min) }});
+	    {{ $model->id }}.animate({{ ($model->values[0] - $min) / ($max - $min) }});
 
         setInterval(function() {
             $.getJSON("{{ $model->url }}", function(jdata) {
                 var v = (jdata["{{ $model->value_name }}"] - {{ $min }}) / ({{ $max }} - {{ $min }});
-				{{ $model->id }}.animate(v);
+		        {{ $model->id }}.animate(v);
             });
-        }, {{ $model->interval }});
+        }, {{ $model->interval }})
     });
 </script>

@@ -71,7 +71,7 @@
                     function(start, end) {
                         $('#cg_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
                         cg_report_table.ajax.reload();
-                    },
+                    }
                 );
 
                 $('#cg_date_range').on('cancel.daterangepicker', function(ev, picker) {
@@ -104,6 +104,6 @@
             $('select#cg_location_id, select#cg_customer_group_id, #cg_date_range').change(function() {
                 cg_report_table.ajax.reload();
             });
-        });
+        })
 	</script>
 @endsection

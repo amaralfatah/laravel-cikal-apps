@@ -6,35 +6,35 @@
             element: "{{ $model->id }}",
             resize: true,
             data: [
-					@for($k = 0; $k < count($model->labels); $k++)
+		            @for($k = 0; $k < count($model->labels); $k++)
                 {
                     x: "{{ $model->labels[$k] }}",
-					@for ($i = 0; $i < count($model->datasets); $i++)
+		            @for ($i = 0; $i < count($model->datasets); $i++)
                     s{{ $i }}: "{{ $model->datasets[$i]['values'][$k] }}",
-					@endfor
+		            @endfor
                 },
-				@endfor
+	            @endfor
             ],
             xkey: 'x',
             labels: [
-				@for ($i = 0; $i < count($model->datasets); $i++)
+	            @for ($i = 0; $i < count($model->datasets); $i++)
                     "{{ $model->datasets[$i]['label'] }}",
-				@endfor
+	            @endfor
             ],
             ykeys: [
-				@for($i = 0; $i < count($model->datasets); $i++)
+	            @for($i = 0; $i < count($model->datasets); $i++)
                     "s{{ $i }}",
-				@endfor
+	            @endfor
             ],
             hideHover: 'auto',
             parseTime: false,
-			@if($model->colors)
+	        @if($model->colors)
             lineColors: [
-				@foreach($model->colors as $c)
+		        @foreach($model->colors as $c)
                     "{{ $c }}",
-				@endforeach
+		        @endforeach
             ],
-			@endif
-        });
+	        @endif
+        })
     });
 </script>

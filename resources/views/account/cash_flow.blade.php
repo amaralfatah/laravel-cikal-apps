@@ -35,7 +35,7 @@
 							<div class="form-group">
 								{!! Form::label('transaction_date_range', __('report.date_range') . ':') !!}
 								<div class="input-group">
-
+									<span class="input-group-addon"><i class="fa fa-calendar"></i></span>
 									{!! Form::text('transaction_date_range', null, ['class' => 'form-control', 'readonly', 'placeholder' => __('report.date_range')]) !!}
 								</div>
 							</div>
@@ -44,7 +44,7 @@
 							<div class="form-group">
 								{!! Form::label('transaction_type', __('account.transaction_type') . ':') !!}
 								<div class="input-group">
-
+									<span class="input-group-addon"><i class="fas fa-exchange-alt"></i></span>
 									{!! Form::select('transaction_type', ['' => __('messages.all'),'debit' => __('account.debit'), 'credit' => __('account.credit')], '', ['class' => 'form-control']) !!}
 								</div>
 							</div>
@@ -133,10 +133,10 @@
                         d.account_id = $('#account_id').val();
                         d.type = $('#transaction_type').val();
                         d.start_date = start,
-                            d.end_date = end;
+                            d.end_date = end
                         d.location_id = $('#cash_flow_location_id').val();
 
-                    },
+                    }
                 },
                 'ordering': false,
                 columns: [
@@ -164,7 +164,7 @@
 
                     $('.footer_total_debit').html(__currency_trans_from_en(footer_total_debit));
                     $('.footer_total_credit').html(__currency_trans_from_en(footer_total_credit));
-                },
+                }
             });
             $('#transaction_type, #account_id, #cash_flow_location_id').change(function() {
                 cash_flow_table.ajax.reload();

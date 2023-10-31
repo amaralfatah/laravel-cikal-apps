@@ -41,14 +41,14 @@
 			@php
 				$defects = json_decode($receipt_details->repair_defects, true);
 			@endphp
-			@if(!empty($defects))
-				@foreach($defects as $product_defect)
-					{{$product_defect['value']}}
-					@if(!$loop->last)
-						{{','}}
-					@endif
-				@endforeach
-			@endif
+				@if(!empty($defects))
+					@foreach($defects as $product_defect)
+						{{$product_defect['value']}}
+						@if(!$loop->last)
+							{{','}}
+						@endif
+					@endforeach
+				@endif
 		</p>
 	</div>
 @endif

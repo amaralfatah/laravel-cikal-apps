@@ -5,21 +5,21 @@
         var data = google.visualization.arrayToDataTable([
             [
                 'Element', "{!! $model->element_label !!}"],
-				@for ($i = 0; $i < count($model->values); $i++)
+		        @for ($i = 0; $i < count($model->values); $i++)
             ["{!! $model->labels[$i] !!}", {{ $model->values[$i] }}],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             fontSize: 12,
-			@include('charts::google.titles')
-					@include('charts::google.colors')
-					@if(!$model->legend)
+	        @include('charts::google.titles')
+			        @include('charts::google.colors')
+			        @if(!$model->legend)
             legend: null
-			@else
+	        @else
             legend: { position: 'top', alignment: 'end' }
-			@endif
+	        @endif
         };
 
         var chart = new google.visualization.ScatterChart(document.getElementById("{{ $model->id }}"));

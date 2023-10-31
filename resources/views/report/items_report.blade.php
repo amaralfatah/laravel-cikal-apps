@@ -17,7 +17,9 @@
 						<div class="form-group">
 							{!! Form::label('ir_supplier_id', __('purchase.supplier') . ':') !!}
 							<div class="input-group">
-
+                        <span class="input-group-addon">
+                            <i class="fa fa-user"></i>
+                        </span>
 								{!! Form::select('ir_supplier_id', $suppliers, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all')]); !!}
 							</div>
 						</div>
@@ -32,7 +34,9 @@
 						<div class="form-group">
 							{!! Form::label('ir_customer_id', __('contact.customer') . ':') !!}
 							<div class="input-group">
-
+                        <span class="input-group-addon">
+                            <i class="fa fa-user"></i>
+                        </span>
 								{!! Form::select('ir_customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all')]); !!}
 							</div>
 						</div>
@@ -47,7 +51,9 @@
 						<div class="form-group">
 							{!! Form::label('ir_location_id', __('purchase.business_location').':') !!}
 							<div class="input-group">
-
+                        <span class="input-group-addon">
+                            <i class="fa fa-map-marker"></i>
+                        </span>
 								{!! Form::select('ir_location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
 							</div>
 						</div>

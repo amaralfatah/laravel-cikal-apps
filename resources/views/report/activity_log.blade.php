@@ -98,7 +98,7 @@
 
                         d.user_id = $('#al_users_filter').val();
                         d.subject_type = $('#subject_type').val();
-                    },
+                    }
                 },
                 columns: [
                     { data: 'created_at', name: 'created_at' },

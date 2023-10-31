@@ -1,6 +1,6 @@
 <table class="table @if(!empty($for_ledger)) table-slim mb-0 bg-light-gray @else bg-gray @endif"
        @if(!empty($for_pdf)) style="width: 100%;" @endif>
-	<tr @if(empty($for_ledger)) class="bg-navy" @endif>
+	<tr @if(empty($for_ledger)) class="bg-green" @endif>
 		<th>#</th>
 		<th>{{ __('sale.product') }}</th>
 		@if( session()->get('business.enable_lot_number') == 1 && empty($for_ledger))
@@ -51,7 +51,7 @@
 
 				@if(in_array('kitchen', $enabled_modules) && empty($for_ledger))
 					<br><span
-							class="label @if($sell_line->res_line_order_status == 'cooked' ) bg-red @elseif($sell_line->res_line_order_status == 'served') bg-navy @else bg-light-blue @endif">@lang('restaurant.order_statuses.' . $sell_line->res_line_order_status) </span>
+							class="label @if($sell_line->res_line_order_status == 'cooked' ) bg-red @elseif($sell_line->res_line_order_status == 'served') bg-green @else bg-light-blue @endif">@lang('restaurant.order_statuses.' . $sell_line->res_line_order_status) </span>
 				@endif
 			</td>
 			@if( session()->get('business.enable_lot_number') == 1 && empty($for_ledger))

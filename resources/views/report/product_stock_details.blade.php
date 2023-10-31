@@ -40,7 +40,9 @@
 									<div class="form-group">
 										{!! Form::label('location_id', __('purchase.business_location').':') !!}
 										<div class="input-group">
-
+                                    <span class="input-group-addon">
+                                        <i class="fa fa-map-marker"></i>
+                                    </span>
 											{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
 										</div>
 									</div>
@@ -207,13 +209,13 @@
                             var temp = {
                                 'id': item.variation_id,
                                 'text': item.text,
-                            };
+                            }
                             data_formated.push(temp);
                         });
                         return {
                             results: data_formated,
                         };
-                    },
+                    }
                 },
                 minimumInputLength: 1,
             });

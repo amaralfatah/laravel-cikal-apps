@@ -33,7 +33,9 @@
 					<div class="form-group">
 						{!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
 						<div class="input-group">
-
+						<span class="input-group-addon">
+							<i class="fa fa-user"></i>
+						</span>
 							{!! Form::select('contact_id', [], null, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'supplier_id']); !!}
 							<span class="input-group-btn">
 							<button type="button" class="btn btn-default bg-white btn-flat add_new_supplier"
@@ -57,7 +59,9 @@
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('purchase.purchase_date') . ':*') !!}
 						<div class="input-group">
-
+						<span class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						</span>
 							{!! Form::text('transaction_date', @format_datetime('now'), ['class' => 'form-control', 'readonly', 'required']); !!}
 						</div>
 					</div>
@@ -93,7 +97,9 @@
 						{!! Form::label('exchange_rate', __('purchase.p_exchange_rate') . ':*') !!}
 						@show_tooltip(__('tooltip.currency_exchange_factor'))
 						<div class="input-group">
-
+						<span class="input-group-addon">
+							<i class="fa fa-info"></i>
+						</span>
 							{!! Form::number('exchange_rate', $currency_details->p_exchange_rate, ['class' => 'form-control', 'required', 'step' => 0.001]); !!}
 						</div>
 						<span class="help-block text-danger">
@@ -230,7 +236,9 @@
 				<div class="col-sm-8">
 					<div class="form-group">
 						<div class="input-group">
-
+						<span class="input-group-addon">
+							<i class="fa fa-search"></i>
+						</span>
 							{!! Form::text('search_product', null, ['class' => 'form-control mousetrap', 'id' => 'search_product', 'placeholder' => __('lang_v1.search_product_placeholder'), 'disabled' => $search_disable]); !!}
 						</div>
 					</div>

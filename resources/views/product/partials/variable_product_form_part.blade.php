@@ -1,3 +1,4 @@
+
 <div class="col-sm-12">
 	<h4>@lang('product.add_variation'):*
 		<button type="button" class="btn btn-primary" id="add_variation" data-action="add">+</button>

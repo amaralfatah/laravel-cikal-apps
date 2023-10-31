@@ -43,8 +43,9 @@
 									       id="license_code">
 
 									@if(!empty($intruction_type) && $intruction_type == 'uf')
-										<p class="help-block"><a href="https://docs.qlok.app/license-key/"
-										                         target="_blank">Where is my License Key?</a></p>
+										<p class="help-block"><a
+													href="https://ultimatefosters.com/docs/ultimate-fosters-shop/license-key/"
+													target="_blank">Where is my License Key?</a></p>
 									@endif
 								</div>
 							</div>
@@ -56,8 +57,9 @@
 									       id="login_username">
 
 									@if(!empty($intruction_type) && $intruction_type == 'uf')
-										<p class="help-block"><a href="https://docs.qlok.app/user-name/" target="_blank"
-										                         class="text-success">Where is my Username?</a></p>
+										<p class="help-block"><a
+													href="https://ultimatefosters.com/docs/ultimate-fosters-shop/user-name/"
+													target="_blank" class="text-success">Where is my Username?</a></p>
 									@endif
 								</div>
 							</div>

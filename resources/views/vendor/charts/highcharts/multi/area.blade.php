@@ -4,25 +4,25 @@
             chart: {
                 type: 'area',
                 renderTo: "{{ $model->id }}",
-				@include('charts::_partials.dimension.js2')
+	            @include('charts::_partials.dimension.js2')
             },
-			@if($model->title)
+	        @if($model->title)
             title: {
                 text: "{!! $model->title !!}",
                 x: -20, //center
             },
-			@endif
-					@if(!$model->credits)
+	        @endif
+			        @if(!$model->credits)
             credits: {
                 enabled: false,
             },
-			@endif
+	        @endif
             xAxis: {
                 categories: [
-					@foreach($model->labels as $label)
+	                @foreach($model->labels as $label)
                         "{!! $label !!}",
-					@endforeach
-                ],
+	                @endforeach
+                ]
             },
             yAxis: {
                 title: {
@@ -30,26 +30,26 @@
                 },
             },
             legend: {
-				@if(!$model->legend)
+	            @if(!$model->legend)
                 enabled: false,
-				@endif
+	            @endif
             },
             series: [
-					@for ($i = 0; $i < count($model->datasets); $i++)
+		            @for ($i = 0; $i < count($model->datasets); $i++)
                 {
                     name: "{!! $model->datasets[$i]['label'] !!}",
-					@if($model->colors && count($model->colors) > $i)
+		            @if($model->colors && count($model->colors) > $i)
                     color: "{{ $model->colors[$i] }}",
-					@endif
+		            @endif
                     data: [
-						@foreach($model->datasets[$i]['values'] as $dta)
-								{{ $dta }},
-						@endforeach
+			            @foreach($model->datasets[$i]['values'] as $dta)
+					            {{ $dta }},
+			            @endforeach
                     ],
                 },
-				@endfor
-            ],
-        });
+	            @endfor
+            ]
+        })
     });
 </script>
 

@@ -3,15 +3,15 @@
         var {{ $model->id }} = new FusionCharts({
             type: 'pie2d',
             renderAt: "{{ $model->id }}",
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
                     'exportenabled': '1',
                     'exportatclient': '1',
-					@if($model->title)
+	                @if($model->title)
                     'caption': "{!! $model->title !!}",
-					@endif
+	                @endif
                     'yAxisName': "{!! $model->element_label !!}",
                     'paletteColors': '#0075c2',
                     'bgColor': '#ffffff',
@@ -41,18 +41,18 @@
                     'legendItemFontColor': '#666666',
                 },
                 'data': [
-						@for($i = 0; $i < count($model->values); $i++)
+		                @for($i = 0; $i < count($model->values); $i++)
                     {
                         'label': "{!! $model->labels[$i] !!}",
                         'value': {{ $model->values[$i] }},
-						@if($model->colors)
+		                @if($model->colors)
                         'color': "{{ $model->colors[$i] }}",
-						@endif
+		                @endif
                     },
-					@endfor
+	                @endfor
                 ],
-            },
-        }).render();
+            }
+        }).render()
     });
 </script>
 

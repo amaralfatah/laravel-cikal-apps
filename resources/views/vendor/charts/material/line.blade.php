@@ -6,20 +6,20 @@
     function draw{{ $model->id }}() {
         var data = google.visualization.arrayToDataTable([
             ['', "{!! $model->element_label !!}"],
-				@for($i = 0; $i < count($model->values); $i++)
+		        @for($i = 0; $i < count($model->values); $i++)
             ["{!! $model->labels[$i] !!}", {{ $model->values[$i] }}],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
             chart: {
-				@if($model->title)
+	            @if($model->title)
                 title: "{!! $model->title !!}",
-				@endif
+	            @endif
             },
-			@if($model->colors)
+	        @if($model->colors)
             colors: ["{{ $model->colors[0] }}"],
-			@endif
+	        @endif
         };
 
         var {{ $model->id }} = new google.charts.Line(document.getElementById("{{ $model->id }}"));

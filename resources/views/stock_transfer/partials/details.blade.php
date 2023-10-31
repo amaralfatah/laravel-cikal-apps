@@ -11,7 +11,7 @@
 				@foreach( $stock_adjustment_details as $details )
 					<tr>
 						<td>
-							{{ $details->product }}
+							{{ $details->product }} 
 							@if( $details->type == 'variable')
 								{{ '-' . $details->product_variation . '-' . $details->variation }}
 							@endif 

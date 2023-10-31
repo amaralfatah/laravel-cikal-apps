@@ -2,7 +2,9 @@
 	<div class="col-md-4">
 		<div class="form-group">
 			<div class="input-group">
-
+				<span class="input-group-addon">
+					<i class="fa fa-user"></i>
+				</span>
 				<input type="hidden" id="default_customer_id"
 				       value="{{ $walk_in_customer['id'] ?? ''}}">
 				<input type="hidden" id="default_customer_name"
@@ -46,7 +48,8 @@
 					@if(isset($pos_settings['enable_weighing_scale']) && $pos_settings['enable_weighing_scale'] == 1)
 						<button type="button" class="btn btn-default bg-white btn-flat" id="weighing_scale_btn"
 						        data-toggle="modal" data-target="#weighing_scale_modal"
-						        title="@lang('lang_v1.weighing_scale')"></button>
+						        title="@lang('lang_v1.weighing_scale')"><i
+									class="fa fa-digital-tachograph text-primary fa-lg"></i></button>
 					@endif
 					
 
@@ -87,7 +90,9 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-
+					<span class="input-group-addon">
+						<i class="fa fa-calendar"></i>
+					</span>
 					{!! Form::text('transaction_date', $default_datetime, ['class' => 'form-control', 'readonly', 'required', 'id' => 'transaction_date']); !!}
 				</div>
 			</div>
@@ -97,7 +102,9 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-
+					<span class="input-group-addon">
+						<i class="fas fa-exchange-alt"></i>
+					</span>
 					{!! Form::text('exchange_rate', config('constants.currency_exchange_rate'), ['class' => 'form-control input-sm input_number', 'placeholder' => __('lang_v1.currency_exchange_rate'), 'id' => 'exchange_rate']); !!}
 				</div>
 			</div>
@@ -107,7 +114,9 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-
+					<span class="input-group-addon">
+						<i class="fas fa-money-bill-alt"></i>
+					</span>
 					@php
 						reset($price_groups);
 						$selected_price_group = !empty($default_price_group_id) && array_key_exists($default_price_group_id, $price_groups) ? $default_price_group_id : null;
@@ -134,7 +143,9 @@
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
 				<div class="input-group">
-
+					<span class="input-group-addon">
+						<i class="fa fa-external-link-square-alt text-primary service_modal_btn"></i>
+					</span>
 					{!! Form::select('types_of_service_id', $types_of_service, null, ['class' => 'form-control', 'id' => 'types_of_service_id', 'style' => 'width: 100%;', 'placeholder' => __('lang_v1.select_types_of_service')]); !!}
 
 					{!! Form::hidden('types_of_service_price_group', null, ['id' => 'types_of_service_price_group']) !!}
@@ -184,7 +195,7 @@
       		<div class="col-md-3"></div>
     	</span>
 	@endif
-
+    
 </div>
 <!-- include module fields -->
 @if(!empty($pos_module_data))
@@ -210,7 +221,7 @@
 		<table class="table table-condensed table-bordered table-striped table-responsive" id="pos_table">
 			<thead>
 			<tr>
-				<th class="text-center @if(!empty($pos_settings['inline_service_staff'])) col-md-3 @else col-md-4 @endif">
+				<th class="tex-center @if(!empty($pos_settings['inline_service_staff'])) col-md-3 @else col-md-4 @endif">
 					@lang('sale.product') @show_tooltip(__('lang_v1.tooltip_sell_product_column'))
 				</th>
 				<th class="text-center col-md-3">

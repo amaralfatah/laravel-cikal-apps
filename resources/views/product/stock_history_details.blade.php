@@ -161,7 +161,7 @@
 						@endif
 					</td>
 					<td>
-						{{$history['contact_name'] ?? '--'}}
+						{{$history['contact_name'] ?? '--'}} 
 						@if(!empty($history['supplier_business_name']))
 							- {{$history['supplier_business_name']}}
 						@endif

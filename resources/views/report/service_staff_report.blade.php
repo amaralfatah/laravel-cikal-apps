@@ -80,7 +80,7 @@
                     endDate: moment().endOf('month'),
                     locale: {
                         format: moment_date_format,
-                    },
+                    }
                 });
                 $('#ssr_date_range').on('apply.daterangepicker', function(ev, picker) {
                     $(this).val(picker.startDate.format(moment_date_format) + ' ~ ' + picker.endDate.format(moment_date_format));
@@ -110,7 +110,7 @@
                         d.start_date = start;
                         d.end_date = end;
                         d.res_waiter_id = $('select#service_staff_id').val();
-                    },
+                    }
                 },
                 columns: [
                     { data: 'transaction_date', name: 'transaction_date' },
@@ -136,7 +136,7 @@
                     $('#footer_total_discount').text(sum_table_col($('#service_staff_report'), 'total-discount'));
 
                     __currency_convert_recursively($('#service_staff_report'));
-                },
+                }
             });
 
             service_staff_line_orders = $('table#service_staff_line_orders').DataTable({
@@ -153,7 +153,7 @@
                         d.start_date = start;
                         d.end_date = end;
                         d.service_staff_id = $('select#service_staff_id').val();
-                    },
+                    }
                 },
                 columns: [
                     { data: 'transaction_date', name: 't.transaction_date' },
@@ -177,7 +177,7 @@
                     $('#sslo_total').text(sum_table_col($('#service_staff_line_orders'), 'total'));
 
                     __currency_convert_recursively($('#service_staff_line_orders'));
-                },
+                }
             });
 
 
@@ -186,6 +186,6 @@
                 service_staff_report.ajax.reload();
                 service_staff_line_orders.ajax.reload();
             });
-        });
+        })
 	</script>
 @endsection

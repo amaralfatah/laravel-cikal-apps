@@ -75,7 +75,7 @@
                     endDate: moment().endOf('month'),
                     locale: {
                         format: moment_date_format,
-                    },
+                    }
                 });
                 $('#tr_date_range').on('apply.daterangepicker', function(ev, picker) {
                     $(this).val(picker.startDate.format(moment_date_format) + ' ~ ' + picker.endDate.format(moment_date_format));
@@ -111,6 +111,6 @@
             $('select#tr_location_id, #tr_date_range').change(function() {
                 table_report.ajax.reload();
             });
-        });
+        })
 	</script>
 @endsection

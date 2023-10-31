@@ -54,7 +54,7 @@
                     { data: 'description', name: 'description' },
                     { data: 'duration', name: 'duration' },
                     { data: 'action', name: 'action' },
-                ],
+                ]
             });
 
             $(document).on('submit', 'form#warranty_form', function(e) {

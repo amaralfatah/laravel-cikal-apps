@@ -78,7 +78,7 @@
                     function(start, end) {
                         $('#date_filter').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
                         payment_account_report.ajax.reload();
-                    },
+                    }
                 );
 
                 $('#date_filter').on('cancel.daterangepicker', function(ev, picker) {
@@ -127,7 +127,7 @@
             $('select#account_id, #date_filter').change(function() {
                 payment_account_report.ajax.reload();
             });
-        });
+        })
 
         $(document).on('submit', 'form#link_account_form', function(e) {
             e.preventDefault();
@@ -146,7 +146,7 @@
                     } else {
                         toastr.error(result.msg);
                     }
-                },
+                }
             });
         });
 	</script>

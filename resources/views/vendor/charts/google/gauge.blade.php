@@ -5,43 +5,43 @@
         var data = google.visualization.arrayToDataTable([
             ['Element', 'Value'],
             ["{!! $model->element_label !!}", {{ $model->values[0] }}],
-        ]);
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
 
-					@if(count($model->values) >= 2 and $model->values[1] <= $model->values[0])
-					@php($min = $model->values[1])
+			        @if(count($model->values) >= 2 and $model->values[1] <= $model->values[0])
+			        @php($min = $model->values[1])
             min: {{ $min }},
-			@else
-					@php($min = 0)
-					@endif
+	        @else
+			        @php($min = 0)
+			        @endif
 
-					@if(count($model->values) >= 3 and $model->values[2] >= $model->values[0])
-					@php($max = $model->values[2])
+			        @if(count($model->values) >= 3 and $model->values[2] >= $model->values[0])
+			        @php($max = $model->values[2])
             max: {{ $max }},
-			@else
-			@php($max = 100)
-			@endif
+	        @else
+	        @php($max = 100)
+	        @endif
 
-			@if($model->gauge_style == 'right')
+	        @if($model->gauge_style == 'right')
             // Calculate warning area
-			@php
-				$low_warning = round(0.40 * $max, 2)
+	        @php
+		        $low_warning = round(0.40 * $max, 2)
 				$warning = round(0.25 * $max, 2)
 				$max_warning = round(0.10 * $max, 2)
-			@endphp
+	        @endphp
 
             greenColor: '#c8e6c9', yellowColor: '#ffd54f', redColor: '#e57373',
             greenFrom: $low_warning, greenTo: $max,
             yellowFrom: $max_warning, yellowTo: $low_warning,
             redFrom: $min, redTo: $max_warning
-			@elseif($model->gauge_style == 'center') {
+		    @elseif($model->gauge_style == 'center') {
             // Calculate warning area
-			@php
-				$warning = round(0.25 * $max, 2)
+		    @php
+			    $warning = round(0.25 * $max, 2)
 				$warning2 = round(0.75 * $max, 2)
-			@endphp
+		    @endphp
 
                 greenColor: '#c8e6c9', yellowColor;
         :
@@ -63,15 +63,15 @@
             $warning2, redTo;
         :
             $max,
-					@else
+				    @else
                 // Calculate warning area
-					@php
-						$low_warning = round(0.60 * $max, 2)
+				    @php
+					    $low_warning = round(0.60 * $max, 2)
 						$warning = round(0.75 * $max, 2)
 						$max_warning = round(0.90 * $max, 2)
-					@endphp
+				    @endphp
 
-                        greenColor;
+                        greenColor
         :
             '#c8e6c9', yellowColor;
         :
@@ -93,16 +93,16 @@
             $max_warning, redTo;
         :
             $max,
-					@endif
+				    @endif
 
-                        minorTicks;
+                        minorTicks
         :
             10,
         }
         ;
 
         var {{ $model->id }} = new google.visualization.Gauge(document.getElementById("{{ $model->id }}"));
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

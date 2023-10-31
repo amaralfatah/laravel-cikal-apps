@@ -6,26 +6,26 @@
     var ctx = document.getElementById("{{ $model->id }}");
     var data = {
         labels: [
-			@foreach($model->labels as $label)
+	        @foreach($model->labels as $label)
                 "{!! $label !!}",
-			@endforeach
+	        @endforeach
         ],
         datasets: [
             {
                 fill: false,
                 label: "{!! $model->element_label !!}",
                 lineTension: 0.3,
-				@if($model->colors)
+	            @if($model->colors)
                 borderColor: "{{ $model->colors[0] }}",
                 backgroundColor: "{{ $model->colors[0] }}",
-				@endif
+	            @endif
                 data: [
-					@foreach($model->values as $dta)
-							{{ $dta }},
-					@endforeach
+		            @foreach($model->values as $dta)
+				            {{ $dta }},
+		            @endforeach
                 ],
-            },
-        ],
+            }
+        ]
     };
 
     var {{ $model->id }} = new Chart(ctx, {
@@ -34,13 +34,13 @@
         options: {
             responsive: {{ $model->responsive || !$model->width ? 'true' : 'false' }},
             maintainAspectRatio: false,
-			@if($model->title)
+	        @if($model->title)
             title: {
                 display: true,
                 text: "{!! $model->title !!}",
                 fontSize: 20,
             }
-			@endif
-        },
+	        @endif
+        }
     });
 </script>

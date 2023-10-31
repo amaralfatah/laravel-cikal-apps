@@ -93,7 +93,7 @@
                         if ($('#created_by').length) {
                             d.created_by = $('#created_by').val();
                         }
-                    },
+                    }
                 },
                 columnDefs: [{
                     'targets': [7, 8],
@@ -129,7 +129,7 @@
             $(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #created_by', function() {
                 sell_return_table.ajax.reload();
             });
-        });
+        })
 
         $(document).on('click', 'a.delete_sell_return', function(e) {
             e.preventDefault();
@@ -161,5 +161,5 @@
             });
         });
 	</script>
-
+	
 @endsection

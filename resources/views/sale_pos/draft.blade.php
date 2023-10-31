@@ -102,7 +102,7 @@
                         if ($('#created_by').length) {
                             d.created_by = $('#created_by').val();
                         }
-                    },
+                    }
                 },
                 columnDefs: [{
                     'targets': 7,
@@ -155,5 +155,5 @@
             });
         });
 	</script>
-
+	
 @endsection

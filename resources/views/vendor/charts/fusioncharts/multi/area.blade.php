@@ -3,15 +3,15 @@
         var {{ $model->id }} = new FusionCharts({
             type: 'msarea',
             renderAt: "{{ $model->id }}",
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
                     'exportenabled': '1',
                     'exportatclient': '1',
-					@if($model->title)
+	                @if($model->title)
                     'caption': "{!! $model->title !!}",
-					@endif
+	                @endif
                     'yAxisName': "{!! $model->element_label !!}",
                     'bgColor': '#ffffff',
                     'borderAlpha': '20',
@@ -31,32 +31,32 @@
                 },
                 'categories': [{
                     'category': [
-							@foreach($model->labels as $l)
+		                    @foreach($model->labels as $l)
                         {
                             'label': "{{ $l }}",
                         },
-						@endforeach
-                    ],
+	                    @endforeach
+                    ]
                 }],
                 'dataset': [
-						@for ($i = 0; $i < count($model->datasets); $i++)
+		                @for ($i = 0; $i < count($model->datasets); $i++)
                     {
                         'seriesname': "{{ $model->datasets[$i]['label'] }}",
-						@if($model->colors and count($model->colors) > $i)
+		                @if($model->colors and count($model->colors) > $i)
                         'color': "{{ $model->colors[$i] }}",
-						@endif
+		                @endif
                         'data': [
-								@foreach($model->datasets[$i]['values'] as $v)
+				                @foreach($model->datasets[$i]['values'] as $v)
                             {
                                 'value': {{ $v }}
                             },
-							@endforeach
+			                @endforeach
                         ],
                     },
-					@endfor
-                ],
-            },
-        }).render();
+	                @endfor
+                ]
+            }
+        }).render()
     });
 </script>
 

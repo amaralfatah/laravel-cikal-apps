@@ -3,19 +3,19 @@
         var {{ $model->id }} = new FusionCharts({
             type: 'area2d',
             renderAt: "{{ $model->id }}",
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             dataFormat: 'json',
             dataSource: {
                 'chart': {
                     'exportenabled': '1',
                     'exportatclient': '1',
-					@if($model->title)
+	                @if($model->title)
                     'caption': "{!! $model->title !!}",
-					@endif
+	                @endif
                     'yAxisName': "{!! $model->element_label !!}",
-					@if($model->colors)
+	                @if($model->colors)
                     'paletteColors': "{{ $model->colors[0] }}",
-					@endif
+	                @endif
                     'bgColor': '#ffffff',
                     'borderAlpha': '20',
                     'canvasBorderAlpha': '0',
@@ -33,15 +33,15 @@
                     'subcaptionFontSize': '14',
                 },
                 'data': [
-						@for ($i = 0; $i < count($model->values); $i++)
+		                @for ($i = 0; $i < count($model->values); $i++)
                     {
                         'label': "{!! $model->labels[$i] !!}",
                         'value': {{ $model->values[$i] }},
                     },
-					@endfor
+	                @endfor
                 ],
-            },
-        }).render();
+            }
+        }).render()
     });
 </script>
 

@@ -65,7 +65,7 @@
                     }
 
                     d = __datatable_ajax_callback(d);
-                },
+                }
             },
             columns: [
                 { data: 'action', name: 'action', orderable: false, 'searchable': false },

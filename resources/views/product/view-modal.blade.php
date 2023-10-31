@@ -33,7 +33,7 @@
 								{{$product->$db_field }}
 							@endif
 						@endfor
-
+						
 						<br>
 						<strong>@lang('lang_v1.available_in_locations'):</strong>
 						@if(count($product->product_locations) > 0)

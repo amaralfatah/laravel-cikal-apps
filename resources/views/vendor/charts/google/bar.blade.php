@@ -4,39 +4,39 @@
     function draw{{ $model->id }}() {
         var data = google.visualization.arrayToDataTable([
             ['', "{!! $model->element_label !!}",
-					@if($model->colors)
+		            @if($model->colors)
                 {
                     role: 'style',
                 }
-				@endif
+	            @endif
             ],
-				@for ($i = 0; $i < count($model->values); $i++)
+		        @for ($i = 0; $i < count($model->values); $i++)
             [
                 "{!! $model->labels[$i] !!}", {{ $model->values[$i] }}
-					@if($model->colors)
+			        @if($model->colors)
                 , "{{ $model->colors[$i] }}"
-				@endif
+		        @endif
             ],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             legend: { position: 'top', alignment: 'end' },
             fontSize: 12,
-			@include('charts::google.titles')
-					@if($model->colors)
+	        @include('charts::google.titles')
+			        @if($model->colors)
             colors: [
-				@foreach($model->colors as $color)
+		        @foreach($model->colors as $color)
                     "{{ $color}}",
-				@endforeach
+		        @endforeach
             ],
-			@endif
+	        @endif
         };
 
         var {{ $model->id }} = new google.visualization.ColumnChart(document.getElementById("{{ $model->id }}"));
 
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

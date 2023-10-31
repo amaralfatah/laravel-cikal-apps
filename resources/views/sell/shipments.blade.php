@@ -184,7 +184,7 @@
                         d.only_shipments = true;
                         d.shipping_status = $('#shipping_status').val();
                         d.delivery_person = $('#delivery_person').val();
-                    },
+                    }
                 },
                 columns: [
                     { data: 'action', name: 'action', searchable: false, orderable: false },

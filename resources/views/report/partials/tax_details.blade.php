@@ -16,7 +16,7 @@
 					</td>
 				</tr>
 			@endif
-
+		 	
 		@endforeach
 	@endif
 	<tr>

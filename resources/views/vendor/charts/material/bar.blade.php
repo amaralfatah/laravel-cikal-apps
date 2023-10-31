@@ -7,34 +7,34 @@
         var data = google.visualization.arrayToDataTable([
             [
                 '', "{!! $model->element_label !!}",
-					@if($model->colors)
+		            @if($model->colors)
                 {
                     role: 'style',
                 }
-				@endif
+	            @endif
             ],
-				@for($i = 0; $i < count($model->values); $i++)
+		        @for($i = 0; $i < count($model->values); $i++)
             ["{!! $model->labels[$i] !!}", {{ $model->values[$i] }}, "{{ $model->colors[$i] }}"],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
             chart: {
-				@if($model->title)
+	            @if($model->title)
                 title: "{!! $model->title !!}",
-				@endif
+	            @endif
             },
-			@if($model->colors)
+	        @if($model->colors)
             colors: [
-				@foreach($model->colors as $color)
+		        @foreach($model->colors as $color)
                     "{{ $color}}",
-				@endforeach
+		        @endforeach
             ],
-			@endif
+	        @endif
         };
 
         var {{ $model->id }} = new google.charts.Bar(document.getElementById("{{ $model->id }}"));
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

@@ -46,7 +46,7 @@
 							--}}
 							<li>
 								<a href="#account_types" data-toggle="tab">
-									<i class="fa fa-file-invoice-dollar"></i> <strong>
+									<i class="fa fa-list"></i> <strong>
 										@lang('lang_v1.account_types') </strong>
 								</a>
 							</li>
@@ -222,7 +222,7 @@
                                     toastr.error(result.msg);
                                 }
 
-                            },
+                            }
                         });
                     }
                 });
@@ -397,7 +397,7 @@
                                 toastr.error(result.msg);
                             }
 
-                        },
+                        }
                     });
                 }
             });

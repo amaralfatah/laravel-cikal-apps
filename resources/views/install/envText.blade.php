@@ -1,10 +1,10 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'QLOK Apps Installation - Check server')
+@section('title', 'POS Installation - Check server')
 
 @section('content')
 	<div class="container">
 		<div class="row">
-			<h1 class="page-header text-center">{{ config('app.name', 'QLOK Apps') }}</h1>
+			<h1 class="page-header text-center">{{ config('app.name', 'POS') }}</h1>
 
 			<div class="col-md-8 col-md-offset-2">
 				@include('install.partials.nav', ['active' => 'app_details'])
@@ -79,6 +79,6 @@
                 $('.back_button').hide();
             });
 
-        });
+        })
 	</script>
 @endsection

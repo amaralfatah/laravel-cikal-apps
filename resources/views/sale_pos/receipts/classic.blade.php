@@ -93,7 +93,7 @@
 				{{$receipt_details->invoice_no}}
 
 				@if(!empty($receipt_details->types_of_service))
-					<br />
+						<br />
 					<span class="pull-left text-left">
 						<strong>{!! $receipt_details->types_of_service_label !!}:</strong>
 						{{$receipt_details->types_of_service}}
@@ -107,8 +107,8 @@
 				@endif
 
 				<!-- Table information-->
-				@if(!empty($receipt_details->table_label) || !empty($receipt_details->table))
-					<br />
+					@if(!empty($receipt_details->table_label) || !empty($receipt_details->table))
+						<br />
 					<span class="pull-left text-left">
 						@if(!empty($receipt_details->table_label))
 							<b>{!! $receipt_details->table_label !!}</b>
@@ -117,34 +117,34 @@
 
 						<!-- Waiter info -->
 					</span>
-				@endif
+					@endif
 
 				<!-- customer info -->
 				@if(!empty($receipt_details->customer_info))
-					<br />
+						<br />
 					<b>{{ $receipt_details->customer_label }}</b> <br> {!! $receipt_details->customer_info !!} <br>
 				@endif
 				@if(!empty($receipt_details->client_id_label))
-					<br />
+						<br />
 					<b>{{ $receipt_details->client_id_label }}</b> {{ $receipt_details->client_id }}
 				@endif
 				@if(!empty($receipt_details->customer_tax_label))
-					<br />
+						<br />
 					<b>{{ $receipt_details->customer_tax_label }}</b> {{ $receipt_details->customer_tax_number }}
 				@endif
 				@if(!empty($receipt_details->customer_custom_fields))
-					<br />{!! $receipt_details->customer_custom_fields !!}
+						<br />{!! $receipt_details->customer_custom_fields !!}
 				@endif
 				@if(!empty($receipt_details->sales_person_label))
-					<br />
+						<br />
 					<b>{{ $receipt_details->sales_person_label }}</b> {{ $receipt_details->sales_person }}
 				@endif
 				@if(!empty($receipt_details->commission_agent_label))
-					<br />
+						<br />
 					<strong>{{ $receipt_details->commission_agent_label }}</strong> {{ $receipt_details->commission_agent }}
 				@endif
 				@if(!empty($receipt_details->customer_rp_label))
-					<br />
+						<br />
 					<strong>{{ $receipt_details->customer_rp_label }}</strong> {{ $receipt_details->customer_total_rp }}
 				@endif
 			</span>
@@ -202,7 +202,7 @@
 					{{$receipt_details->repair_warranty}}
 					<br>
 				@endif
-
+		        
 				<!-- Waiter info -->
 				@if(!empty($receipt_details->service_staff_label) || !empty($receipt_details->service_staff))
 					<br />
@@ -666,7 +666,7 @@
 			<p>{!! nl2br($receipt_details->additional_notes) !!}</p>
 		</div>
 	@endif
-
+    
 </div>
 <div class="row" style="color: #000000 !important;">
 	@if(!empty($receipt_details->footer_text))

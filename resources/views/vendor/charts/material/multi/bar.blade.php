@@ -7,39 +7,39 @@
         var data = google.visualization.arrayToDataTable([
             [
                 '',
-				@for ($i = 0; $i < count($model->datasets); $i++)
+	            @for ($i = 0; $i < count($model->datasets); $i++)
                     "{{ $model->datasets[$i]['label'] }}",
-				@endfor
+	            @endfor
             ],
 
-				@for ($l = 0; $l < count($model->labels); $l++)
+		        @for ($l = 0; $l < count($model->labels); $l++)
             [
                 "{{ $model->labels[$l] }}",
-				@for ($i = 0; $i < count($model->datasets); $i++)
-						{{ $model->datasets[$i]['values'][$l] }},
-				@endfor
+		        @for ($i = 0; $i < count($model->datasets); $i++)
+				        {{ $model->datasets[$i]['values'][$l] }},
+		        @endfor
             ],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
             chart: {
-				@if($model->title)
+	            @if($model->title)
                 title: "{!! $model->title !!}",
-				@endif
+	            @endif
             },
-			@if($model->colors)
+	        @if($model->colors)
             colors: [
-				@foreach($model->colors as $c)
+		        @foreach($model->colors as $c)
                     "{{ $c }}",
-				@endforeach
+		        @endforeach
             ],
-			@endif
+	        @endif
         };
 
         var {{ $model->id }} = new google.charts.Bar(document.getElementById("{{ $model->id }}"));
 
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

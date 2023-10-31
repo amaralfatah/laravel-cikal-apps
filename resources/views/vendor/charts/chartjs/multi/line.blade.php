@@ -6,31 +6,31 @@
     var ctx = document.getElementById("{{ $model->id }}");
     var data = {
         labels: [
-			@foreach($model->labels as $label)
+	        @foreach($model->labels as $label)
                 "{!! $label !!}",
-			@endforeach
+	        @endforeach
         ],
         datasets: [
-				@for ($i = 0; $i < count($model->datasets); $i++)
+		        @for ($i = 0; $i < count($model->datasets); $i++)
             {
                 fill: false,
                 label: "{!! $model->datasets[$i]['label'] !!}",
                 lineTension: 0.3,
-				@if($model->colors and count($model->colors) > $i)
-						@php($c = $model->colors[$i])
-						@else
-						@php($c = sprintf('#%06X', mt_rand(0, 0xFFFFFF)))
-						@endif
+		        @if($model->colors and count($model->colors) > $i)
+				        @php($c = $model->colors[$i])
+				        @else
+				        @php($c = sprintf('#%06X', mt_rand(0, 0xFFFFFF)))
+				        @endif
                 borderColor: "{{ $c }}",
                 backgroundColor: "{{ $c }}",
                 data: [
-					@foreach($model->datasets[$i]['values'] as $dta)
-							{{ $dta }},
-					@endforeach
+			        @foreach($model->datasets[$i]['values'] as $dta)
+					        {{ $dta }},
+			        @endforeach
                 ],
             },
-			@endfor
-        ],
+	        @endfor
+        ]
     };
 
     var myLineChart = new Chart(ctx, {
@@ -39,13 +39,13 @@
         options: {
             responsive: {{ $model->responsive || !$model->width ? 'true' : 'false' }},
             maintainAspectRatio: false,
-			@if($model->title)
+	        @if($model->title)
             title: {
                 display: true,
                 text: "{!! $model->title !!}",
                 fontSize: 20,
             }
-			@endif
-        },
+	        @endif
+        }
     });
 </script>

@@ -28,7 +28,7 @@
 
 		@if( ($edit_price || $edit_discount) && empty($is_direct_sell) )
 			<div title="@lang('lang_v1.pos_edit_product_price_help')">
-		<span class="text-link cursor-pointer" data-toggle="modal"
+		<span class="text-link text-info cursor-pointer" data-toggle="modal"
 		      data-target="#row_edit_product_price_modal_{{$row_count}}">
 			{!! $product_name !!}
 			&nbsp;<i class="fa fa-info-circle"></i>
@@ -211,7 +211,7 @@
 		<input type="hidden" value="{{$product->enable_stock}}"
 		       name="products[{{$row_count}}][enable_stock]">
 
-		@if(empty($product->quantity_ordered))
+	@if(empty($product->quantity_ordered))
 			@php
 				$product->quantity_ordered = 1;
 			@endphp
@@ -315,25 +315,25 @@
 					@endphp
 				@endif
 
-				<input type="hidden"
-				       name="products[{{$row_count}}][combo][{{$k}}][product_id]"
-				       value="{{$combo_product['product_id']}}">
-
-				<input type="hidden"
-				       name="products[{{$row_count}}][combo][{{$k}}][variation_id]"
-				       value="{{$combo_product['variation_id']}}">
-
-				<input type="hidden"
-				       class="combo_product_qty"
-				       name="products[{{$row_count}}][combo][{{$k}}][quantity]"
-				       data-unit_quantity="{{$combo_product['qty_required']}}"
-				       value="{{$qty_total}}">
-
-				@if(isset($action) && $action == 'edit')
 					<input type="hidden"
-					       name="products[{{$row_count}}][combo][{{$k}}][transaction_sell_lines_id]"
-					       value="{{$combo_product['id']}}">
-				@endif
+					       name="products[{{$row_count}}][combo][{{$k}}][product_id]"
+					       value="{{$combo_product['product_id']}}">
+
+					<input type="hidden"
+					       name="products[{{$row_count}}][combo][{{$k}}][variation_id]"
+					       value="{{$combo_product['variation_id']}}">
+
+					<input type="hidden"
+					       class="combo_product_qty"
+					       name="products[{{$row_count}}][combo][{{$k}}][quantity]"
+					       data-unit_quantity="{{$combo_product['qty_required']}}"
+					       value="{{$qty_total}}">
+
+					@if(isset($action) && $action == 'edit')
+						<input type="hidden"
+						       name="products[{{$row_count}}][combo][{{$k}}][transaction_sell_lines_id]"
+						       value="{{$combo_product['id']}}">
+					@endif
 
 			@endforeach
 		@endif
@@ -378,7 +378,7 @@
 			@if(!empty($last_sell_line))
 				<br>
 				<small class="text-muted">
-					@lang('lang_v1.prev_discount'):
+					@lang('lang_v1.prev_discount'): 
 					@if($last_sell_line->line_discount_type == 'percentage')
 						{{@num_format($last_sell_line->line_discount_amount)}}%
 					@else

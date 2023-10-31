@@ -2,7 +2,7 @@
 
 <script type="text/javascript">
     $(function() {
-		@include('charts::plottablejs._data.multi')
+	    @include('charts::plottablejs._data.multi')
 
         var xScale = new Plottable.Scales.Category();
         var yScale = new Plottable.Scales.Linear();
@@ -11,25 +11,25 @@
         var yAxis = new Plottable.Axes.Numeric(yScale, 'left');
 
         var plot = new Plottable.Plots.Area()
-		@for($i = 0; $i < count($model->datasets); $i++)
+        @for($i = 0; $i < count($model->datasets); $i++)
             .addDataset(new Plottable.Dataset(s{{ $i }}))
-			@endfor
+	        @endfor
             .x(function(d) {
                 return d.x;
             }, xScale)
             .y(function(d) {
                 return d.y;
             }, yScale)
-			@if($model->colors)
+	        @if($model->colors)
             .attr('stroke', "{{ $model->colors[0] }}")
             .attr('fill', "{{ $model->colors[0] }}")
-			@endif
+	        @endif
             .animated(true);
 
         var title;
-		@if($model->title)
+	    @if($model->title)
             title = new Plottable.Components.TitleLabel("{!! $model->title !!}").yAlignment('center');
-		@endif
+	    @endif
 
         var label = new Plottable.Components.AxisLabel("{!! $model->element_label !!}").yAlignment('center').angle(270);
 
@@ -38,6 +38,6 @@
 
         window.addEventListener('resize', function() {
             table.redraw();
-        });
+        })
     });
 </script>

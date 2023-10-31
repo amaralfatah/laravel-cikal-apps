@@ -11,7 +11,7 @@
                 async: false,
                 success: function(result) {
                     $('.taxonomy_body').html(result);
-                },
+                }
             });
         }
 
@@ -25,11 +25,11 @@
                     ajax: '/taxonomies?type=' + category_type,
                     columns: [
                         { data: 'name', name: 'name' },
-							@if($cat_code_enabled)
+		                    @if($cat_code_enabled)
                         {
                             data: 'short_code', name: 'short_code',
                         },
-							@endif
+		                    @endif
                         {
                             data: 'description', name: 'description',
                         },

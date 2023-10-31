@@ -2,7 +2,7 @@
 
 <script type="text/javascript">
     $(function() {
-		@include('charts::minimalist._data.one')
+	    @include('charts::minimalist._data.one')
 
         var xScale = new Plottable.Scales.Category();
         var yScale = new Plottable.Scales.Linear();
@@ -15,14 +15,14 @@
             .y(function(d) {
                 return d.y;
             }, yScale)
-			@if($model->colors)
+	        @if($model->colors)
             .attr('stroke', "{{ $model->colors[0] }}")
             .attr('fill', "{{ $model->colors[0] }}")
-			@endif
-            .renderTo('svg#{{ $model->id }}');
+	        @endif
+            .renderTo('svg#{{ $model->id }}')
 
         window.addEventListener('resize', function() {
             plot.redraw();
-        });
+        })
     });
 </script>

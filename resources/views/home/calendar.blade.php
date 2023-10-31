@@ -90,13 +90,13 @@
                 eventLimit: 2,
                 eventSources: [
                     {
-                        url: '/calendar',
+                        url: '/calendar', 
                         type: 'get',
                         data: {
                             events: events,
-                        },
+                        }
 
-                    },
+                    }
                 ],
                 eventRender: function(event, element) {
                     if (event.title_html) {
@@ -105,7 +105,7 @@
                     if (event.event_url) {
                         element.attr('href', event.event_url);
                     }
-                },
+                }
             });
         });
 
@@ -115,7 +115,7 @@
 
         $(document).on('ifChanged', '.event_check', function() {
             reload_calendar();
-        });
+        })
 
         function reload_calendar() {
             data = [];
@@ -137,7 +137,7 @@
                 url: '/calendar',
                 type: 'get',
                 data: data,
-            };
+            }
             $('#calendar').fullCalendar('removeEventSource', events_source);
             $('#calendar').fullCalendar('addEventSource', events_source);
         }

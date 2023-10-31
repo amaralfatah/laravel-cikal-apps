@@ -4,22 +4,22 @@
     function draw{{ $model->id }}() {
         var data = google.visualization.arrayToDataTable([
             ['Element', "{!! $model->element_label !!}"],
-				@for ($i = 0; $i < count($model->values); $i++)
+		        @for ($i = 0; $i < count($model->values); $i++)
             ["{!! $model->labels[$i] !!}", {{ $model->values[$i] }}],
-			@endfor
-        ]);
+	        @endfor
+        ])
 
         var options = {
-			@include('charts::_partials.dimension.js')
+	        @include('charts::_partials.dimension.js')
             fontSize: 12,
-			@include('charts::google.titles')
-					@include('charts::google.colors')
+	        @include('charts::google.titles')
+			        @include('charts::google.colors')
             legend: { position: 'top', alignment: 'end' },
         };
 
         var {{ $model->id }} = new google.visualization.AreaChart(document.getElementById("{{ $model->id }}"));
 
-		{{ $model->id }}.draw(data, options);
+	    {{ $model->id }}.draw(data, options);
     }
 </script>
 

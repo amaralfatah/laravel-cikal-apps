@@ -1,10 +1,10 @@
 @extends('layouts.install', ['no_header' => 1])
-@section('title', 'Qlok Apps Installation - Check server')
+@section('title', 'POS Installation - Check server')
 
 @section('content')
 	<div class="container">
 		<div class="row">
-			<h3 class="text-center">{{ config('app.name', 'Qlok Apps') }} Installation <small>Step 2 of 3</small></h3>
+			<h3 class="text-center">{{ config('app.name', 'POS') }} Installation <small>Step 2 of 3</small></h3>
 
 			<div class="col-md-8 col-md-offset-2">
 				<hr />
@@ -53,19 +53,19 @@
 							</div>
 
 							<h4> License Details <small class="text-danger">Make sure to provide correct information
-									from Qlok Appsn</small></h4>
+									from Envato/codecanyon</small></h4>
 							<hr />
 
 							<div class="col-md-4">
 								<div class="form-group">
-									<label for="envato_purchase_code">Qlok Apps Code:*</label>
+									<label for="envato_purchase_code">Envato Purchase Code:*</label>
 									<input type="password" name="ENVATO_PURCHASE_CODE" required class="form-control"
 									       id="envato_purchase_code">
 								</div>
 							</div>
 							<div class="col-md-4">
 								<div class="form-group">
-									<label for="envato_username">Qlok Apps Username:*</label>
+									<label for="envato_username">Envato Username:*</label>
 									<input type="text" name="ENVATO_USERNAME" required class="form-control"
 									       id="envato_username">
 								</div>
@@ -242,7 +242,7 @@
                     $('div.smtp').addClass('hide');
                     $('input.smtp_input').attr('disabled', true);
                 }
-            });
+            })
 
             $('form#details_form').submit(function() {
                 $('button#install_button').attr('disabled', true).text('Installing...');
@@ -250,6 +250,6 @@
                 $('.back_button').hide();
             });
 
-        });
+        })
 	</script>
 @endsection

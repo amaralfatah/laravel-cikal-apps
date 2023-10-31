@@ -2,7 +2,7 @@
 
 <script type="text/javascript">
     $(function() {
-		@include('charts::plottablejs._data.one')
+	    @include('charts::plottablejs._data.one')
 
         var xScale = new Plottable.Scales.Category();
         var yScale = new Plottable.Scales.Linear();
@@ -20,11 +20,11 @@
             .sectorValue(function(d) {
                 return d.y;
             }, yScale)
-			@if($model->colors)
+	        @if($model->colors)
             .attr('fill', function(d) {
                 return d.color;
             })
-			@endif
+	        @endif
             .innerRadius(250, yScale)
             .outerRadius(500, yScale)
             .labelsEnabled(true)
@@ -34,16 +34,16 @@
             .animated(true);
 
         var title;
-		@if($model->title)
+	    @if($model->title)
             title = new Plottable.Components.TitleLabel("{!! $model->title !!}").yAlignment('center');
-		@endif
+	    @endif
 
         var table = new Plottable.Components.Table([[title], [plot]]);
         table.renderTo('svg#{{ $model->id }}');
 
         window.addEventListener('resize', function() {
             table.redraw();
-        });
+        })
     });
 </script>
 

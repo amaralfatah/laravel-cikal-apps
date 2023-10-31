@@ -17,41 +17,41 @@
         var {{ $model->id }} = new Highcharts.Map({
             chart: {
                 renderTo: "{{ $model->id }}",
-				@include('charts::_partials.dimension.js2')
+	            @include('charts::_partials.dimension.js2')
             },
-			@if($model->title)
+	        @if($model->title)
             title: {
                 text: "{!! $model->title !!}",
             },
-			@endif
-					@if(!$model->credits)
+	        @endif
+			        @if(!$model->credits)
             credits: {
                 enabled: false,
             },
-			@endif
+	        @endif
             mapNavigation: {
                 enabled: true,
                 enableDoubleClickZoomTo: true,
             },
             colorAxis: {
                 min: {{ $min }},
-				@if($model->colors and count($model->colors) >= 2)
+	            @if($model->colors and count($model->colors) >= 2)
                 minColor: "{{ $model->colors[0] }}",
-				@endif
+	            @endif
 
                 max: {{ $max }},
-				@if($model->colors and count($model->colors) >= 2)
+	            @if($model->colors and count($model->colors) >= 2)
                 maxColor: "{{ $model->colors[1] }}",
-				@endif
+	            @endif
             },
             series: [{
                 data: [
-						@for ($i = 0; $i < count($model->values); $i++)
+				        @for ($i = 0; $i < count($model->values); $i++)
                     {
                         'code': "{{ $model->labels[$i] }}",
                         'value': {{ $model->values[$i] }}
                     },
-					@endfor
+			        @endfor
                 ],
                 mapData: Highcharts.maps['custom/world'],
                 joinBy: ['iso-a2', 'code'],
@@ -59,10 +59,10 @@
                 states: {
                     hover: {
                         color: '#BADA55',
-                    },
+                    }
                 },
-            }],
-        });
+            }]
+        })
     });
 </script>
 

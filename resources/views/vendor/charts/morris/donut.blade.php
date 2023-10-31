@@ -6,20 +6,20 @@
             element: "{{ $model->id }}",
             resize: true,
             data: [
-					@for($i = 0; $i < count($model->values); $i++)
+		            @for($i = 0; $i < count($model->values); $i++)
                 {
                     label: "{!! $model->labels[$i] !!}",
                     value: "{{ $model->values[$i] }}",
                 },
-				@endfor
+	            @endfor
             ],
-			@if($model->colors)
+	        @if($model->colors)
             colors: [
-				@foreach($model->colors as $c)
+		        @foreach($model->colors as $c)
                     "{{ $c }}",
-				@endforeach
+		        @endforeach
             ]
-			@endif
-        });
+	        @endif
+        })
     });
 </script>

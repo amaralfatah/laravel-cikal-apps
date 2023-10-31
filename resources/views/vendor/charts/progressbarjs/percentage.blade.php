@@ -6,11 +6,11 @@
 <script type="text/javascript">
     $(function() {
         var {{ $model->id }} = new ProgressBar.Circle('#{{ $model->id }}', {
-			@if($model->colors and count($model->colors) >= 2)
+	        @if($model->colors and count($model->colors) >= 2)
             color: "{{ $model->colors[1] }}",
-			@else
+	        @else
             color: '#000',
-			@endif
+	        @endif
 
             // This has to be the same size as the maximum width to
             // prevent clipping
@@ -27,8 +27,8 @@
             step: function(state, circle) {
                 circle.path.setAttribute('stroke', state.color);
                 circle.path.setAttribute('stroke-width', state.width);
-            },
+            }
         });
-		{{ $model->id }}.animate({{ ($model->values[0] - $min) / ($max - $min) }});
+	    {{ $model->id }}.animate({{ ($model->values[0] - $min) / ($max - $min) }});
     });
 </script>

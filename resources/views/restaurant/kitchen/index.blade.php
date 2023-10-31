@@ -3,31 +3,32 @@
 
 @section('content')
 	<!-- Main content -->
-	<section class="content min-height-100hv no-print">
+	<section class="content min-height-90hv no-print">
 
-		<div class="container">
+		<div class="row">
 			<div class="col-md-12 text-center">
-				<h2>@lang( 'restaurant.all_orders' ) - @lang( 'restaurant.kitchen' ) @show
-					_tooltip(__('lang_v1.tooltip_kitchen'))</h2>
+				<h3>@lang( 'restaurant.all_orders' ) - @lang( 'restaurant.kitchen' ) @show
+					_tooltip(__('lang_v1.tooltip_kitchen'))</h3>
 			</div>
 		</div>
-		<div class="container">
-			<div class="box">
-				<div class="box-header">
-					<button type="button" class="btn btn-qlok pull-right" id="refresh_orders"><i
-								class="fas fa-sync"></i> @lang( 'restaurant.refresh' )</button>
-				</div>
-				<div class="box-body">
-					<input type="hidden" id="orders_for" value="kitchen">
-					<div class="row" id="orders_div">
-						@include('restaurant.partials.show_orders', array('orders_for' => 'kitchen'))
-					</div>
-				</div>
-				<div class="overlay hide">
-					<i class="fas fa-sync fa-spin"></i>
+
+
+		<div class="box">
+			<div class="box-header">
+				<button type="button" class="btn btn-sm btn-primary pull-right" id="refresh_orders"><i
+							class="fas fa-sync"></i> @lang( 'restaurant.refresh' )</button>
+			</div>
+			<div class="box-body">
+				<input type="hidden" id="orders_for" value="kitchen">
+				<div class="row" id="orders_div">
+					@include('restaurant.partials.show_orders', array('orders_for' => 'kitchen'))
 				</div>
 			</div>
+			<div class="overlay hide">
+				<i class="fas fa-sync fa-spin"></i>
+			</div>
 		</div>
+
 	</section>
 	<!-- /.content -->
 
@@ -57,7 +58,7 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                            },
+                            }
                         });
                     }
                 });
