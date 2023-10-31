@@ -56,7 +56,7 @@ class DataController extends Controller
 
 		if ($is_accounting_enabled) {
 			Menu::modify ( 'admin-sidebar-menu', function ($menu) {
-				if (auth ()->user ()->can ( 'accounting.view' )) {
+				if (auth ()->user ()->can ( 'accounting.view')) {
 					$menu->url (
 					action ( '\Modules\Accounting\Http\Controllers\DashboardController@index' ),
 					__ ( 'accounting::lang.accounting' ),
@@ -64,7 +64,7 @@ class DataController extends Controller
 						'icon'   => 'fa fas fa-book', 'id' => 'tour_step14',
 						'active' => request ()->segment ( 1 ) == 'accounting' || request ()->segment ( 2 ) == 'accounting'
 					]
-					)->order ( 24 );
+				)->order ( 24 );
 				}
 
 			} );
