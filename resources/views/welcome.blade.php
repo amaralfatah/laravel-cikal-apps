@@ -9,11 +9,9 @@
             justify-content: center;
             margin-top: 10%;
         }
-
         .title {
             font-size: 84px;
         }
-
         .tagline {
             font-size: 25px;
             font-weight: 300;
@@ -24,7 +22,6 @@
             .title {
                 font-size: 38px;
             }
-
             .tagline {
                 font-size: 18px;
             }

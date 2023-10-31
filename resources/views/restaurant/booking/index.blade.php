@@ -202,7 +202,7 @@
                 ignoreReadonly: true,
             });
 
-			$('form#add_booking_form #end_time').datetimepicker({
+            $('form#add_booking_form #end_time').datetimepicker({
                 format: moment_date_format + ' ' + moment_time_format,
                 minDate: moment(),
                 ignoreReadonly: true,

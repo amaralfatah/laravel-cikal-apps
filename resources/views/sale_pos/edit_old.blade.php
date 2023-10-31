@@ -226,7 +226,7 @@
 								<thead>
 								<tr>
 									<th class="text-center @if(!empty($pos_settings['inline_service_staff'])) col-md-3 @else col-md-4 @endif">
-									@lang('sale.product')
+										@lang('sale.product')
 									</th>
 									<th class="text-center col-md-3">
 										@lang('sale.qty')

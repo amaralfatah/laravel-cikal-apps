@@ -1,105 +1,159 @@
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="ltr">
-<head>
-	<meta charset="utf-8" />
-	<title>{{ __('Masuk') }} - {{ config('app.name', 'POS') }}</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-	<!-- App favicon -->
-	<link rel="shortcut icon" href="{{ asset('images/logo.png') }}">
-	<!-- App css -->
-	<link href=" {{ asset('qlok/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
-	<link href=" {{ asset('qlok/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
-	<link href=" {{ asset('qlok/css/app.min.css') }}" rel="stylesheet" type="text/css" />
-</head>
+@extends('layouts.auth2')
+@section('title', __('lang_v1.login'))
 
-<body id="body" class="auth-page"
-      style="background-image: url({{ asset('qlok/images/p-1.png') }}); background-size: cover; background-position: center center;">
-<!-- Log In page -->
-<div class="container-md">
-	<div class="row vh-100 d-flex justify-content-center">
-		<div class="col-12 align-self-center">
-			<div class="card-body">
-				<div class="row">
-					<div class="col-lg-4 mx-auto">
-						<div class="card">
-							<div class="card-body p-0 auth-header-box">
-								<div class="text-center p-3">
-									<a href="/" class="logo logo-admin">
-										<img src="{{ asset('images/logo.png') }}" height="50" alt="logo"
-										     class="auth-logo">
-									</a>
-									<h4 class="mt-3 mb-1 fw-semibold text-white font-18">Let's Get
-										Started {{ env('APP_NAME', 'Cikal Apps') }}</h4>
-									<p class="text-muted  mb-0">Sign in to continue
-										to {{ env('APP_NAME', 'Cikal Apps') }}.</p>
-								</div>
-							</div>
-							<div class="card-body pt-0">
-								<form class="my-4" method="POST" action="{{ route('login') }}">
-									{{ csrf_field() }}
-									@php
-										$username = old('username');
-										$password = null;
-									@endphp
-									<div class="form-group mb-2">
-										<label class="form-label" for="username">@lang('lang_v1.username')</label>
-										<input type="text" class="form-control" value='{{ $username }}' id="username"
-										       name="username" placeholder="Enter username">
-										@if ($errors->has('username'))
-											<span class="help-block text-danger">
-                                                <strong>{{ $errors->first('username') }}</strong>
-                                            </span>
-										@endif
-									</div><!--end form-group-->
+@section('content')
+	<div class="login-form col-md-12 col-xs-12 right-col-content">
+		<p class="form-header text-white">@lang('lang_v1.login')</p>
+		<form method="POST" action="{{ route('login') }}" id="login-form">
+			{{ csrf_field() }}
+			<div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
+				@php
+					$username = old('username');
+					$password = null;
+					if(config('app.env') == 'demo'){
+						$username = 'admin';
+						$password = '123456';
 
-									<div class="form-group">
-										<label class="form-label" for="userpassword">@lang('lang_v1.password')</label>
-										<input type="password" class="form-control" name="password" id="userpassword"
-										       placeholder="Enter password">
-										@if ($errors->has('password'))
-											<span class="help-block">
-                                                <strong>{{ $errors->first('password') }}</strong>
-                                            </span>
-										@endif
-									</div>
-									<!--end form-group-->
-									<div class="form-group row mt-3">
-										<div class="col-sm-6">
-											<div class="form-check form-switch form-switch-warning">
-												<input class="form-check-input" name='remember' type="checkbox"
-												       id="customSwitchSuccess">
-												<label class="form-check-label" for="customSwitchSuccess">Remember
-													me</label>
-											</div>
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end form-group-->
+						$demo_types = array(
+							'all_in_one' => 'admin',
+							'super_market' => 'admin',
+							'pharmacy' => 'admin-pharmacy',
+							'electronics' => 'admin-electronics',
+							'services' => 'admin-services',
+							'restaurant' => 'admin-restaurant',
+							'superadmin' => 'superadmin',
+							'woocommerce' => 'woocommerce_user',
+							'essentials' => 'admin-essentials',
+							'manufacturing' => 'manufacturer-demo',
+						);
 
-									<div class="form-group mb-0 row">
-										<div class="col-12">
-											<div class="d-grid mt-3">
-												<button class="btn btn-warning" type="submit">@lang('lang_v1.login')
-													<i class="fas fa-sign-in-alt ms-1"></i></button>
-											</div>
-										</div><!--end col-->
-									</div> <!--end form-group-->
-								</form><!--end form-->
-							</div><!--end card-body-->
-						</div><!--end card-->
-					</div><!--end col-->
-				</div><!--end row-->
-			</div><!--end card-body-->
-		</div><!--end col-->
-	</div><!--end row-->
-</div><!--end container-->
-<!-- vendor js -->
+						if( !empty($_GET['demo_type']) && array_key_exists($_GET['demo_type'], $demo_types) ){
+							$username = $demo_types[$_GET['demo_type']];
+						}
+					}
+				@endphp
+				<input id="username" type="text" class="form-control" name="username" value="{{ $username }}" required
+				       autofocus placeholder="@lang('lang_v1.username')">
+				<span class="fa fa-user form-control-feedback"></span>
+				@if ($errors->has('username'))
+					<span class="help-block">
+                        <strong>{{ $errors->first('username') }}</strong>
+                    </span>
+				@endif
+			</div>
+			<div class="form-group has-feedback {{ $errors->has('password') ? ' has-error' : '' }}">
+				<input id="password" type="password" class="form-control" name="password"
+				       value="{{ $password }}" required placeholder="@lang('lang_v1.password')">
+				<span class="glyphicon glyphicon-lock form-control-feedback"></span>
+				@if ($errors->has('password'))
+					<span class="help-block">
+                        <strong>{{ $errors->first('password') }}</strong>
+                    </span>
+				@endif
+			</div>
+			<div class="form-group">
+				<div class="checkbox icheck">
+					<label>
+						<input type="checkbox"
+						       name="remember" {{ old('remember') ? 'checked' : '' }}> @lang('lang_v1.remember_me')
+					</label>
+				</div>
+			</div>
+			<br>
+			<div class="form-group">
+				<button type="submit" class="btn btn-primary btn-flat btn-login">@lang('lang_v1.login')</button>
+				@if(config('app.env') != 'demo')
+					<a href="{{ route('password.request') }}" class="pull-right">
+						@lang('lang_v1.forgot_your_password')
+					</a>
+				@endif
+			</div>
+		</form>
+	</div>
+	@if(config('app.env') == 'demo')
+		<div class="col-md-12 col-xs-12" style="padding-bottom: 30px;">
+			@component('components.widget', ['class' => 'box-primary', 'header' => '<h4 class="text-center">Demo Shops <small><i> Demos are for example purpose only, this application <u>can be used in many other similar businesses.</u></i></small></h4>'])
 
-<script src="{{ asset('qlok/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('qlok/libs/simplebar/simplebar.min.js') }}"></script>
-<script src="{{ asset('qlok/libs/feather-icons/feather.min.js') }}"></script>
-<!-- App js -->
-<script src=" {{ asset('qlokapp.js') }} "></script>
-</body>
+				<a href="?demo_type=all_in_one" class="btn btn-app bg-olive demo-login" data-toggle="tooltip"
+				   title="Showcases all feature available in the application."
+				   data-admin="{{$demo_types['all_in_one']}}"> <i class="fas fa-star"></i> All In One</a>
 
-</html>
+				<a href="?demo_type=pharmacy" class="btn bg-maroon btn-app demo-login" data-toggle="tooltip"
+				   title="Shops with products having expiry dates." data-admin="{{$demo_types['pharmacy']}}"><i
+							class="fas fa-medkit"></i>Pharmacy</a>
+
+				<a href="?demo_type=services" class="btn bg-orange btn-app demo-login" data-toggle="tooltip"
+				   title="For all service providers like Web Development, Restaurants, Repairing, Plumber, Salons, Beauty Parlors etc."
+				   data-admin="{{$demo_types['services']}}"><i class="fas fa-wrench"></i>Multi-Service Center</a>
+
+				<a href="?demo_type=electronics" class="btn bg-purple btn-app demo-login" data-toggle="tooltip"
+				   title="Products having IMEI or Serial number code." data-admin="{{$demo_types['electronics']}}"><i
+							class="fas fa-laptop"></i>Electronics & Mobile Shop</a>
+
+				<a href="?demo_type=super_market" class="btn bg-navy btn-app demo-login" data-toggle="tooltip"
+				   title="Super market & Similar kind of shops." data-admin="{{$demo_types['super_market']}}"><i
+							class="fas fa-shopping-cart"></i> Super Market</a>
+
+				<a href="?demo_type=restaurant" class="btn bg-red btn-app demo-login" data-toggle="tooltip"
+				   title="Restaurants, Salons and other similar kind of shops."
+				   data-admin="{{$demo_types['restaurant']}}"><i class="fas fa-utensils"></i> Restaurant</a>
+				<hr>
+
+				<i class="icon fas fa-plug"></i> Premium optional modules:<br><br>
+
+				<a href="?demo_type=superadmin" class="btn bg-red-active btn-app demo-login" data-toggle="tooltip"
+				   title="SaaS & Superadmin extension Demo" data-admin="{{$demo_types['superadmin']}}"><i
+							class="fas fa-university"></i> SaaS / Superadmin</a>
+
+				<a href="?demo_type=woocommerce" class="btn bg-woocommerce btn-app demo-login" data-toggle="tooltip"
+				   title="WooCommerce demo user - Open web shop in minutes!!" style="color:white !important"
+				   data-admin="{{$demo_types['woocommerce']}}"> <i class="fab fa-wordpress"></i> WooCommerce</a>
+
+				<a href="?demo_type=essentials" class="btn bg-navy btn-app demo-login" data-toggle="tooltip"
+				   title="Essentials & HRM (human resource management) Module Demo" style="color:white !important"
+				   data-admin="{{$demo_types['essentials']}}">
+					<i class="fas fa-check-circle"></i>
+					Essentials & HRM</a>
+
+				<a href="?demo_type=manufacturing" class="btn bg-orange btn-app demo-login" data-toggle="tooltip"
+				   title="Manufacturing module demo" style="color:white !important"
+				   data-admin="{{$demo_types['manufacturing']}}">
+					<i class="fas fa-industry"></i>
+					Manufacturing Module</a>
+
+				<a href="?demo_type=superadmin" class="btn bg-maroon btn-app demo-login" data-toggle="tooltip"
+				   title="Project module demo" style="color:white !important"
+				   data-admin="{{$demo_types['superadmin']}}">
+					<i class="fas fa-project-diagram"></i>
+					Project Module</a>
+
+				<a href="?demo_type=services" class="btn btn-app demo-login" data-toggle="tooltip"
+				   title="Advance repair module demo" style="color:white !important; background-color: #bc8f8f"
+				   data-admin="{{$demo_types['services']}}">
+					<i class="fas fa-wrench"></i>
+					Advance Repair Module</a>
+
+				<a href="{{url('docs')}}" target="_blank" class="btn btn-app" data-toggle="tooltip"
+				   title="Advance repair module demo" style="color:white !important; background-color: #2dce89">
+					<i class="fas fa-network-wired"></i>
+					Connector Module / API Documentation</a>
+			@endcomponent
+		</div>
+	@endif
+@stop
+@section('javascript')
+	<script type="text/javascript">
+        $(document).ready(function() {
+            $('#change_lang').change(function() {
+                window.location = "{{ route('login') }}?lang=" + $(this).val();
+            });
+
+            $('a.demo-login').click(function(e) {
+                e.preventDefault();
+                $('#username').val($(this).data('admin'));
+                $('#password').val("{{$password}}");
+                $('form#login-form').submit();
+            });
+        })
+	</script>
+@endsection

@@ -110,7 +110,7 @@
 								<thead>
 								<tr>
 									<th class="text-center">
-									@lang('sale.product')
+										@lang('sale.product')
 									</th>
 									<th class="text-center">
 										@lang('sale.qty')

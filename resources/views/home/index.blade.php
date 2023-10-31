@@ -1,220 +1,584 @@
-@extends('layouts.qlok.app')
+@extends('layouts.app')
 @section('title', __('home.home'))
 @section('content')
 
-	<!-- Page Content-->
-	<div class="page-content-tab content-custom no-print">
-		<div class="container-fluid">
-			<!-- Page-Title -->
-			<div class="row">
-				<div class="col-sm-12">
-					<div class="page-title-box">
-						<h4 class="page-title">@lang('home.home')</h4>
-					</div><!--end page-title-box-->
-				</div><!--end col-->
-			</div>
-			<!-- end page title end breadcrumb -->
-			<div class="row">
-				<div class="col-lg-12">
-					<div class="d-flex justify-content-between mb-3">
-						<div class="align-self-center">
-							@if(count($all_locations) > 1)
-								{!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-select form-control select-sm', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
-							@endif
-						</div><!--end /div-->
-						<div class="media">
-							<div class="media-body align-self-center">
-								<div class="input-group">
-									<button type="button" class="btn btn-outline-warning btn-round btn-sm"
-									        id="dashboard_date_filter">
-                                          <span>
-                                            <i class="ti ti-calendar"></i> {{ __('messages.filter_by_date') }}
-                                          </span>
-										<i class="ti ti-arrows-up-down"></i>
-									</button>
+	<section class="content-header content-header-custom">
+
+	</section>
+	<!-- Main content -->
+	<section class="row-0 content content-custom no-print">
+		<br>
+		@if(auth()->user()->can('dashboard.data'))
+			@if($is_admin)
+				<div class="row">
+					<div class="col-md-4 col-xs-12">
+						@if(count($all_locations) > 1)
+							{!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
+						@endif
+					</div>
+
+					<div class="col-md-12 col-xs-12">
+						<div class="qlok-filter">
+							<div class="qlok-left">
+								<div class="m-8 pull-left mt-15 hidden-xs"
+								     style="color: #fea431;">{{ __('lang_v1.today_is') }}:
+									<strong>{{ @format_date('now') }}</strong></div>
+							</div>
+							<div class="qlok-right">
+
+								<div class="form-group">
+									<div class="input-group">
+										<button type="button" class="btn btn-primary" id="dashboard_date_filter">
+                              <span>
+                                <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
+                              </span>
+											<i class="fa fa-caret-down"></i>
+										</button>
+									</div>
 								</div>
-							</div><!--end media-body-->
-						</div><!--end media-->
-					</div><!--end /div-->
-				</div>
-				<div class="col-md-4 col-xs-12">
+
+							</div>
+						</div>
+					</div>
+
 
 				</div>
+				<div class="row">
+					<!-- /.col -->
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+							<span class="info-box-icon"><img src="/img/icons/sell.png"></span>
 
-			</div>
-			<div class="row justify-content-center">
-				<div class="col-12">
-					<div class="card overflow-hidden">
-						<div class="row g-0">
-							<div class="col-md-6 col-lg-3 border-b border-e border-bo">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="shopping-bag"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('home.total_sell') }}</p>
-													<h4 class="mb-0 text-truncate text-muted total_sell"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 border-b border-e border-bo">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="package"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('home.purchase_due') }}</p>
-													<h4 class="mb-0 text-truncate purchase_due text-muted"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 border-b border-e">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="credit-card"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('lang_v1.net') }}</p>
-													<h4 class="mb-0 net text-truncate text-muted"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 ps-lg-0">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="file-minus"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('home.invoice_due') }}</p>
-													<h4 class="mb-0 invoice_due text-truncate text-muted"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-						</div><!--end row-->
-					</div><!--end card-->
-				</div><!--end col-->
-			</div>
-			<div class="row justify-content-center">
-				<div class="col-12">
-					<div class="card overflow-hidden">
-						<div class="row g-0">
-							<div class="col-md-6 col-lg-3 border-b border-e border-bo">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="shopping-cart"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('home.total_purchase') }}</p>
-													<h4 class="mb-0 text-truncate text-muted total_purchase"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 border-b border-e border-bo">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="package"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('home.purchase_due') }}</p>
-													<h4 class="mb-0 text-truncate text-muted purchase_due"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 border-b border-e">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="zap"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('lang_v1.total_purchase_return') }}</p>
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('home.total_sell') }}</span>
+								<span class="info-box-number total_sell"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                       <span class="info-box-icon">
+                           <img src="/img/icons/net-profit.png">
+                       </span>
 
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-							<div class="col-md-6 col-lg-3 ps-lg-0">
-								<div class="card-body">
-									<div class="row d-flex justify-content-center">
-										<div class="col">
-											<div class="media">
-												<div class="bg-light-alt d-flex justify-content-center align-items-center thumb-md  rounded-circle">
-													<i data-feather="lock"
-													   class="align-self-center text-warning icon-sm"></i>
-												</div>
-												<div class="media-body align-self-center ms-2">
-													<p class="text-dark mb-1 fw-semibold">{{ __('lang_v1.expense') }}</p>
-													<h4 class="mb-0 text-truncate total_expense text-muted"></h4>
-												</div><!--end media body-->
-											</div><!--end media-->
-										</div><!--end col-->
-										<!--end col-->
-									</div><!--end row-->
-								</div><!--end card-body-->
-							</div> <!--end col-->
-						</div><!--end row-->
-					</div><!--end card-->
-				</div><!--end col-->
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('lang_v1.net') }} @show_tooltip(__('lang_v1.net_home_tooltip'))</span>
+								<span class="info-box-number net"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                       <span class="info-box-icon">
+                            <img src="/img/icons/invoice-due.png">
+                       </span>
+
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('home.invoice_due') }}</span>
+								<span class="info-box-number invoice_due"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                       <span class="info-box-icon">
+                             <img src="/img/icons/product-return.png">
+                       </span>
+
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('lang_v1.total_sell_return') }}</span>
+								<span class="info-box-number total_sell_return"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+							<p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_sell_return')}}: <span
+										class="total_sr"></span><br>
+								{{ __('lang_v1.total_sell_return_paid')}}<span class="total_srp"></span></p>
+						</div>
+						<!-- /.info-box -->
+					</div>
+					<!-- /.col -->
+				</div>
+				<div class="row">
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                        <span class="info-box-icon">
+                            <img src="/img/icons/purchase.png">
+                        </span>
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('home.total_purchase') }}</span>
+								<span class="info-box-number total_purchase"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+					<!-- /.col -->
+
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                        <span class="info-box-icon">
+                           <img src="/img/icons/purchase-due.png">
+                        </span>
+
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('home.purchase_due') }}</span>
+								<span class="info-box-number purchase_due"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+					<!-- /.col -->
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                       <span class="info-box-icon">
+                          <img src="/img/icons/purchase-return.png">
+                       </span>
+
+							<div class="info-box-content">
+								<span class="info-box-text">{{ __('lang_v1.total_purchase_return') }}</span>
+								<span class="info-box-number total_purchase_return"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+							<p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_purchase_return')}}: <span
+										class="total_pr"></span><br>
+								{{ __('lang_v1.total_purchase_return_paid')}}<span class="total_prp"></span></p>
+						</div>
+						<!-- /.info-box -->
+					</div>
+
+					<!-- expense -->
+					<div class="col-md-3">
+						<div class="info-box info-box-new-style">
+                        <span class="info-box-icon">
+                          <img src="/img/icons/wallet.png">
+                        </span>
+
+							<div class="info-box-content">
+                          <span class="info-box-text">
+                            {{ __('lang_v1.expense') }}
+                          </span>
+								<span class="info-box-number total_expense"><i
+											class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+							</div>
+							<!-- /.info-box-content -->
+						</div>
+						<!-- /.info-box -->
+					</div>
+				</div>
+				@if(!empty($widgets['after_sale_purchase_totals']))
+					@foreach($widgets['after_sale_purchase_totals'] as $widget)
+						{!! $widget !!}
+					@endforeach
+				@endif
+			@endif
+			<!-- end is_admin check -->
+			@if(auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
+				@if(!empty($all_locations))
+					<!-- sales chart start -->
+					<div class="row">
+						<div class="col-sm-12">
+							@component('components.widget', ['class' => 'box-primary', 'title' => __('home.sells_last_30_days')])
+								{!! $sells_chart_1->container() !!}
+							@endcomponent
+						</div>
+					</div>
+				@endif
+				@if(!empty($widgets['after_sales_last_30_days']))
+					@foreach($widgets['after_sales_last_30_days'] as $widget)
+						{!! $widget !!}
+					@endforeach
+				@endif
+				@if(!empty($all_locations))
+					<div class="row">
+						<div class="col-sm-12">
+							@component('components.widget', ['class' => 'box-primary', 'title' => __('home.sells_current_fy')])
+								{!! $sells_chart_2->container() !!}
+							@endcomponent
+						</div>
+					</div>
+				@endif
+			@endif
+			<!-- sales chart end -->
+			@if(!empty($widgets['after_sales_current_fy']))
+				@foreach($widgets['after_sales_current_fy'] as $widget)
+					{!! $widget !!}
+				@endforeach
+			@endif
+			<!-- products less than alert quntity -->
+			<div class="row">
+				@if(auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
+					<div class="col-sm-6">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/payment-due.png">
+							@endslot
+							@slot('title')
+								{{ __('lang_v1.sales_payment_dues') }} @show
+								_tooltip(__('lang_v1.tooltip_sales_payment_dues'))
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-6 col-sm-6 col-md-offset-6 mb-10">
+										{!! Form::select('sales_payment_dues_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'sales_payment_dues_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<table class="table table-bordered table-striped" id="sales_payment_dues_table"
+									       style="width: 100%;">
+										<thead>
+										<tr>
+											<th>@lang( 'contact.customer' )</th>
+											<th>@lang( 'sale.invoice_no' )</th>
+											<th>@lang( 'home.due_amount' )</th>
+											<th>@lang( 'messages.action' )</th>
+										</tr>
+										</thead>
+									</table>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+				@endif
+				@can('purchase.view')
+					<div class="col-sm-6">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/payment-due.png">
+							@endslot
+							@slot('title')
+								{{ __('lang_v1.purchase_payment_dues') }} @show_tooltip(__('tooltip.payment_dues'))
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-6 col-sm-6 col-md-offset-6 mb-10">
+										{!! Form::select('purchase_payment_dues_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'purchase_payment_dues_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<table class="table table-bordered table-striped" id="purchase_payment_dues_table"
+									       style="width: 100%;">
+										<thead>
+										<tr>
+											<th>@lang( 'purchase.supplier' )</th>
+											<th>@lang( 'purchase.ref_no' )</th>
+											<th>@lang( 'home.due_amount' )</th>
+											<th>@lang( 'messages.action' )</th>
+										</tr>
+										</thead>
+									</table>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+				@endcan
 			</div>
+			@can('stock_report.view')
+				<div class="row">
+					<div class="@if((session('business.enable_product_expiry') != 1) && auth()->user()->can('stock_report.view')) col-sm-12 @else col-sm-6 @endif">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/stock-alert.png">
+							@endslot
+							@slot('title')
+								{{ __('home.product_stock_alert') }} @show_tooltip(__('tooltip.product_stock_alert'))
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-6 col-sm-6 col-md-offset-6 mb-10">
+										{!! Form::select('stock_alert_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'stock_alert_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<table class="table table-bordered table-striped" id="stock_alert_table"
+									       style="width: 100%;">
+										<thead>
+										<tr>
+											<th>@lang( 'sale.product' )</th>
+											<th>@lang( 'business.location' )</th>
+											<th>@lang( 'report.current_stock' )</th>
+										</tr>
+										</thead>
+									</table>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+					@if(session('business.enable_product_expiry') == 1)
+						<div class="col-sm-6">
+							@component('components.widget', ['class' => 'box-warning'])
+								@slot('icon')
+									<img src="/img/icons/stock-alert.png">
+								@endslot
+								@slot('title')
+									{{ __('home.stock_expiry_alert') }} @show_tooltip( __('tooltip.stock_expiry_alert',[
+									'days' =>session('business.stock_expiry_alert_days', 30) ]) )
+								@endslot
+								<input type="hidden" id="stock_expiry_alert_days"
+								       value="{{ \Carbon::now()->addDays(session('business.stock_expiry_alert_days', 30))->format('Y-m-d') }}">
+								<table class="table table-bordered table-striped" id="stock_expiry_alert_table">
+									<thead>
+									<tr>
+										<th>@lang('business.product')</th>
+										<th>@lang('business.location')</th>
+										<th>@lang('report.stock_left')</th>
+										<th>@lang('product.expires_in')</th>
+									</tr>
+									</thead>
+								</table>
+							@endcomponent
+						</div>
+					@endif
+				</div>
+			@endcan
+			@if(auth()->user()->can('so.view_all') || auth()->user()->can('so.view_own'))
+				<div class="row" @if(!auth()->user()->can('dashboard.data'))style="margin-top: 190px !important;"@endif>
+					<div class="col-sm-12">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/sales-order.png">
+							@endslot
+							@slot('title')
+								{{__('lang_v1.sales_order')}}
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
+										{!! Form::select('so_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'so_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped ajax_view"
+										       id="sales_order_table">
+											<thead>
+											<tr>
+												<th>@lang('messages.action')</th>
+												<th>@lang('messages.date')</th>
+												<th>@lang('restaurant.order_no')</th>
+												<th>@lang('sale.customer_name')</th>
+												<th>@lang('lang_v1.contact_no')</th>
+												<th>@lang('sale.location')</th>
+												<th>@lang('sale.status')</th>
+												<th>@lang('lang_v1.shipping_status')</th>
+												<th>@lang('lang_v1.quantity_remaining')</th>
+												<th>@lang('lang_v1.added_by')</th>
+											</tr>
+											</thead>
+										</table>
+									</div>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+				</div>
+			@endif
+
+			@if(!empty($common_settings['enable_purchase_requisition']) && (auth()->user()->can('purchase_requisition.view_all') || auth()->user()->can('purchase_requisition.view_own')) )
+				<div class="row" @if(!auth()->user()->can('dashboard.data'))style="margin-top: 190px !important;"@endif>
+					<div class="col-sm-12">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/purchase.png">
+							@endslot
+							@slot('title')
+								@lang('lang_v1.purchase_requisition')
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
+										{!! Form::select('pr_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'pr_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped ajax_view"
+										       id="purchase_requisition_table" style="width: 100%;">
+											<thead>
+											<tr>
+												<th>@lang('messages.action')</th>
+												<th>@lang('messages.date')</th>
+												<th>@lang('purchase.ref_no')</th>
+												<th>@lang('purchase.location')</th>
+												<th>@lang('sale.status')</th>
+												<th>@lang('lang_v1.required_by_date')</th>
+												<th>@lang('lang_v1.added_by')</th>
+											</tr>
+											</thead>
+										</table>
+									</div>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+				</div>
+			@endif
+
+			@if(!empty($common_settings['enable_purchase_order']) && (auth()->user()->can('purchase_order.view_all') || auth()->user()->can('purchase_order.view_own')) )
+				<div class="row" @if(!auth()->user()->can('dashboard.data'))style="margin-top: 190px !important;"@endif>
+					<div class="col-sm-12">
+						@component('components.widget', ['class' => 'box-warning'])
+							@slot('icon')
+								<img src="/img/icons/purchase.png">
+							@endslot
+							@slot('title')
+								@lang('lang_v1.purchase_order')
+							@endslot
+							<div class="row">
+								@if(count($all_locations) > 1)
+									<div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
+										{!! Form::select('po_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'po_location']); !!}
+									</div>
+								@endif
+								<div class="col-md-12">
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped ajax_view"
+										       id="purchase_order_table" style="width: 100%;">
+											<thead>
+											<tr>
+												<th>@lang('messages.action')</th>
+												<th>@lang('messages.date')</th>
+												<th>@lang('purchase.ref_no')</th>
+												<th>@lang('purchase.location')</th>
+												<th>@lang('purchase.supplier')</th>
+												<th>@lang('sale.status')</th>
+												<th>@lang('lang_v1.quantity_remaining')</th>
+												<th>@lang('lang_v1.added_by')</th>
+											</tr>
+											</thead>
+										</table>
+									</div>
+								</div>
+							</div>
+						@endcomponent
+					</div>
+				</div>
+			@endif
+
+			@if(auth()->user()->can('access_pending_shipments_only') || auth()->user()->can('access_shipping') || auth()->user()->can('access_own_shipping') )
+				@component('components.widget', ['class' => 'box-warning'])
+					@slot('icon')
+						<img src="/img/icons/shipment.png">
+					@endslot
+					@slot('title')
+						@lang('lang_v1.pending_shipments')
+					@endslot
+					<div class="row">
+						@if(count($all_locations) > 1)
+							<div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
+								{!! Form::select('pending_shipments_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'pending_shipments_location']); !!}
+							</div>
+						@endif
+						<div class="col-md-12">
+							<div class="table-responsive">
+								<table class="table table-bordered table-striped ajax_view" id="shipments_table">
+									<thead>
+									<tr>
+										<th>@lang('messages.action')</th>
+										<th>@lang('messages.date')</th>
+										<th>@lang('sale.invoice_no')</th>
+										<th>@lang('sale.customer_name')</th>
+										<th>@lang('lang_v1.contact_no')</th>
+										<th>@lang('sale.location')</th>
+										<th>@lang('lang_v1.shipping_status')</th>
+										@if(!empty($custom_labels['shipping']['custom_field_1']))
+											<th>
+												{{$custom_labels['shipping']['custom_field_1']}}
+											</th>
+										@endif
+										@if(!empty($custom_labels['shipping']['custom_field_2']))
+											<th>
+												{{$custom_labels['shipping']['custom_field_2']}}
+											</th>
+										@endif
+										@if(!empty($custom_labels['shipping']['custom_field_3']))
+											<th>
+												{{$custom_labels['shipping']['custom_field_3']}}
+											</th>
+										@endif
+										@if(!empty($custom_labels['shipping']['custom_field_4']))
+											<th>
+												{{$custom_labels['shipping']['custom_field_4']}}
+											</th>
+										@endif
+										@if(!empty($custom_labels['shipping']['custom_field_5']))
+											<th>
+												{{$custom_labels['shipping']['custom_field_5']}}
+											</th>
+										@endif
+										<th>@lang('sale.payment_status')</th>
+										<th>@lang('restaurant.service_staff')</th>
+									</tr>
+									</thead>
+								</table>
+							</div>
+						</div>
+					</div>
+				@endcomponent
+			@endif
+
+			@if(auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
+				@component('components.widget', ['class' => 'box-warning'])
+					@slot('icon')
+						<img src="/img/icons/wallet.png">
+					@endslot
+					@slot('title')
+						@lang('lang_v1.payment_recovered_today')
+					@endslot
+					<div class="table-responsive">
+						<table class="table table-bordered table-striped" id="cash_flow_table">
+							<thead>
+							<tr>
+								<th>@lang( 'messages.date' )</th>
+								<th>@lang( 'account.account' )</th>
+								<th>@lang( 'lang_v1.description' )</th>
+								<th>@lang( 'lang_v1.payment_method' )</th>
+								<th>@lang( 'lang_v1.payment_details' )</th>
+								<th>@lang('account.credit')</th>
+								<th>@lang( 'lang_v1.account_balance' ) @show
+									_tooltip(__('lang_v1.account_balance_tooltip'))
+								</th>
+								<th>@lang( 'lang_v1.total_balance' ) @show
+									_tooltip(__('lang_v1.total_balance_tooltip'))
+								</th>
+							</tr>
+							</thead>
+							<tfoot>
+							<tr class="bg-gray font-17 footer-total text-center">
+								<td colspan="5"><strong>@lang('sale.total'):</strong></td>
+								<td class="footer_total_credit"></td>
+								<td colspan="2"></td>
+							</tr>
+							</tfoot>
+						</table>
                 </div>
-	</div><!-- container -->
+				@endcomponent
+			@endif
 
-	<!-- end page content -->
+			@if(!empty($widgets['after_dashboard_reports']))
+				@foreach($widgets['after_dashboard_reports'] as $widget)
+					{!! $widget !!}
+				@endforeach
+			@endif
 
+		@endif
+		<!-- can('dashboard.data') end -->
+	</section>
+	<!-- /.content -->
 	<div class="modal fade payment_modal" tabindex="-1" role="dialog"
     aria-labelledby="gridSystemModalLabel">
 	</div>
@@ -224,6 +588,14 @@
 	</div>
 @stop
 @section('javascript')
+	<script src="{{ asset('js/home.js?v=' . $asset_v) }}"></script>
+	<script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
+	@includeIf('sales_order.common_js')
+	@includeIf('purchase_order.common_js')
+	@if(!empty($all_locations))
+		{!! $sells_chart_1->script() !!}
+		{!! $sells_chart_2->script() !!}
+	@endif
     <script type="text/javascript">
         $(document).ready(function() {
             sales_order_table = $('#sales_order_table').DataTable({
@@ -241,7 +613,7 @@
                         if ($('#so_location').length > 0) {
                             d.location_id = $('#so_location').val();
                         }
-                    },
+                    }
                 },
                 columnDefs: [{
                     'targets': 7,
@@ -274,7 +646,7 @@
                         d.type = 'credit';
                         d.only_payment_recovered = true;
                     },
-                },
+                    },
                 'ordering': false,
                 'searching': false,
                 columns: [
@@ -297,7 +669,7 @@
                         footer_total_credit += $(data[r].credit).data('orig-value') ? parseFloat($(data[r].credit).data('orig-value')) : 0;
                     }
                     $('.footer_total_credit').html(__currency_trans_from_en(footer_total_credit));
-                },
+                }
             });
 		    @endif
 
@@ -333,7 +705,7 @@
                     { data: 'po_qty_remaining', name: 'po_qty_remaining', 'searchable': false },
                     { data: 'added_by', name: 'u.first_name' },
                 ],
-            });
+            })
 
             $('#po_location').change(function() {
                 purchase_order_table.ajax.reload();
@@ -367,8 +739,8 @@
                     { data: 'status', name: 'status' },
                     { data: 'delivery_date', name: 'delivery_date' },
                     { data: 'added_by', name: 'u.first_name' },
-                ],
-            });
+                ]
+            })
 
             $('#pr_location').change(function() {
                 purchase_requisition_table.ajax.reload();
@@ -472,9 +844,5 @@
             });
         });
     </script>
-    <script type="text/javascript" src="{{ asset('js/home.js?v=' . $asset_v) }}"></script>
-    <script type="text/javascript" src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
-    @includeIf('sales_order.common_js')
-    @includeIf('purchase_order.common_js')
 @endsection
 

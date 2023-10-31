@@ -398,7 +398,7 @@
                 } else {
                     $('input#selected_products').val('');
                     swal('@lang("lang_v1.no_row_selected")');
-                }
+                }    
             })
 
             $(document).on('click', '#edit-selected', function(e) {
@@ -411,7 +411,7 @@
                 } else {
                     $('input#selected_products').val('');
                     swal('@lang("lang_v1.no_row_selected")');
-                }
+                }    
             })
 
             $('table#product_table tbody').on('click', 'a.activate-product', function(e) {
