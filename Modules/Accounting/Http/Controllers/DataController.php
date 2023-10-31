@@ -15,20 +15,21 @@ class DataController extends Controller
 	 */
 	public function user_permissions()
 	{
-		return array(
-			array( 'value' => 'accounting.chart_of_accounts.index', 'label' => 'View Chart of accounts' ),
-			array( 'value' => 'accounting.chart_of_accounts.create', 'label' => 'Create Chart of accounts' ),
-			array( 'value' => 'accounting.chart_of_accounts.edit', 'label' => 'Edit Chart of accounts' ),
-			array( 'value' => 'accounting.chart_of_accounts.destroy', 'label' => 'Delete Chart of accounts' ),
-			array( 'value' => 'accounting.journal_entries.index', 'label' => 'View Journal Entries' ),
-			array( 'value' => 'accounting.journal_entries.create', 'label' => 'Create Journal Entries' ),
-			array( 'value' => 'accounting.journal_entries.edit', 'label' => 'Edit Journal Entries' ),
-			array( 'value' => 'accounting.journal_entries.reverse', 'label' => 'Reverse Journal Entries' ),
-			array( 'value' => 'accounting.reports.balance_sheet', 'label' => 'View Balance Sheet' ),
-			array( 'value' => 'accounting.reports.trial_balance', 'label' => 'View Trial Balance' ),
-			array( 'value' => 'accounting.reports.income_statement', 'label' => 'View Income Statement' ),
-			array( 'value' => 'accounting.reports.ledger', 'label' => 'View Ledger' )
-		);
+		return [
+			[ 'value' => 'accounting.view', 'label' => 'View Accounting' ],
+			[ 'value' => 'accounting.chart_of_accounts.index', 'label' => 'View Chart of accounts' ],
+			[ 'value' => 'accounting.chart_of_accounts.create', 'label' => 'Create Chart of accounts' ],
+			[ 'value' => 'accounting.chart_of_accounts.edit', 'label' => 'Edit Chart of accounts' ],
+			[ 'value' => 'accounting.chart_of_accounts.destroy', 'label' => 'Delete Chart of accounts' ],
+			[ 'value' => 'accounting.journal_entries.index', 'label' => 'View Journal Entries' ],
+			[ 'value' => 'accounting.journal_entries.create', 'label' => 'Create Journal Entries' ],
+			[ 'value' => 'accounting.journal_entries.edit', 'label' => 'Edit Journal Entries' ],
+			[ 'value' => 'accounting.journal_entries.reverse', 'label' => 'Reverse Journal Entries' ],
+			[ 'value' => 'accounting.reports.balance_sheet', 'label' => 'View Balance Sheet' ],
+			[ 'value' => 'accounting.reports.trial_balance', 'label' => 'View Trial Balance' ],
+			[ 'value' => 'accounting.reports.income_statement', 'label' => 'View Income Statement' ],
+			[ 'value' => 'accounting.reports.ledger', 'label' => 'View Ledger' ]
+		];
 	}
 
 	public function superadmin_package()
@@ -55,16 +56,17 @@ class DataController extends Controller
 
 		if ($is_accounting_enabled) {
 			Menu::modify ( 'admin-sidebar-menu', function ($menu) {
-				$menu->url (
+				if (auth ()->user ()->can ( 'accounting.view' )) {
+					$menu->url (
 					action ( '\Modules\Accounting\Http\Controllers\DashboardController@index' ),
 					__ ( 'accounting::lang.accounting' ),
 					[
 						'icon'   => 'fa fas fa-book', 'id' => 'tour_step14',
 						'active' => request ()->segment ( 1 ) == 'accounting' || request ()->segment ( 2 ) == 'accounting'
 					]
-				)
-				     ->order ( 24 )
-				;
+					)->order ( 24 );
+				}
+
 			} );
 		}
 	}

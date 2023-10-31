@@ -1,12 +1,14 @@
 @extends('layouts.app')
 @section('title', __('home.home'))
+
 @section('content')
 
+	<!-- Content Header (Page header) -->
 	<section class="content-header content-header-custom">
 
 	</section>
 	<!-- Main content -->
-	<section class="row-0 content content-custom no-print">
+	<section class="content content-custom no-print">
 		<br>
 		@if(auth()->user()->can('dashboard.data'))
 			@if($is_admin)
@@ -16,33 +18,20 @@
 							{!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
 						@endif
 					</div>
-
-					<div class="col-md-12 col-xs-12">
-						<div class="qlok-filter">
-							<div class="qlok-left">
-								<div class="m-8 pull-left mt-15 hidden-xs"
-								     style="color: #fea431;">{{ __('lang_v1.today_is') }}:
-									<strong>{{ @format_date('now') }}</strong></div>
-							</div>
-							<div class="qlok-right">
-
-								<div class="form-group">
-									<div class="input-group">
-										<button type="button" class="btn btn-primary" id="dashboard_date_filter">
+					<div class="col-md-8 col-xs-12">
+						<div class="form-group pull-right">
+							<div class="input-group">
+								<button type="button" class="btn btn-primary" id="dashboard_date_filter">
                               <span>
                                 <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
                               </span>
-											<i class="fa fa-caret-down"></i>
-										</button>
-									</div>
-								</div>
-
+									<i class="fa fa-caret-down"></i>
+								</button>
 							</div>
 						</div>
 					</div>
-
-
 				</div>
+				<br>
 				<div class="row">
 					<!-- /.col -->
 					<div class="col-md-3">
@@ -225,7 +214,7 @@
 					<div class="col-sm-6">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/payment-due.png">
+								<i class="fa fa-exclamation-triangle text-yellow" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								{{ __('lang_v1.sales_payment_dues') }} @show
@@ -258,7 +247,7 @@
 					<div class="col-sm-6">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/payment-due.png">
+								<i class="fa fa-exclamation-triangle text-yellow" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								{{ __('lang_v1.purchase_payment_dues') }} @show_tooltip(__('tooltip.payment_dues'))
@@ -292,7 +281,7 @@
 					<div class="@if((session('business.enable_product_expiry') != 1) && auth()->user()->can('stock_report.view')) col-sm-12 @else col-sm-6 @endif">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/stock-alert.png">
+								<i class="fa fa-exclamation-triangle text-yellow" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								{{ __('home.product_stock_alert') }} @show_tooltip(__('tooltip.product_stock_alert'))
@@ -322,7 +311,7 @@
 						<div class="col-sm-6">
 							@component('components.widget', ['class' => 'box-warning'])
 								@slot('icon')
-									<img src="/img/icons/stock-alert.png">
+									<i class="fa fa-exclamation-triangle text-yellow" aria-hidden="true"></i>
 								@endslot
 								@slot('title')
 									{{ __('home.stock_expiry_alert') }} @show_tooltip( __('tooltip.stock_expiry_alert',[
@@ -350,7 +339,7 @@
 					<div class="col-sm-12">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/sales-order.png">
+								<i class="fas fa-list-alt text-yellow fa-lg" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								{{__('lang_v1.sales_order')}}
@@ -393,7 +382,7 @@
 					<div class="col-sm-12">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/purchase.png">
+								<i class="fas fa-list-alt text-yellow fa-lg" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								@lang('lang_v1.purchase_requisition')
@@ -433,7 +422,7 @@
 					<div class="col-sm-12">
 						@component('components.widget', ['class' => 'box-warning'])
 							@slot('icon')
-								<img src="/img/icons/purchase.png">
+								<i class="fas fa-list-alt text-yellow fa-lg" aria-hidden="true"></i>
 							@endslot
 							@slot('title')
 								@lang('lang_v1.purchase_order')
@@ -472,7 +461,7 @@
 			@if(auth()->user()->can('access_pending_shipments_only') || auth()->user()->can('access_shipping') || auth()->user()->can('access_own_shipping') )
 				@component('components.widget', ['class' => 'box-warning'])
 					@slot('icon')
-						<img src="/img/icons/shipment.png">
+						<i class="fas fa-list-alt text-yellow fa-lg" aria-hidden="true"></i>
 					@endslot
 					@slot('title')
 						@lang('lang_v1.pending_shipments')
@@ -534,7 +523,7 @@
 			@if(auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
 				@component('components.widget', ['class' => 'box-warning'])
 					@slot('icon')
-						<img src="/img/icons/wallet.png">
+						<i class="fas fa-money-bill-alt text-yellow fa-lg" aria-hidden="true"></i>
 					@endslot
 					@slot('title')
 						@lang('lang_v1.payment_recovered_today')
@@ -613,7 +602,7 @@
                         if ($('#so_location').length > 0) {
                             d.location_id = $('#so_location').val();
                         }
-                    },
+                    }
                 },
                 columnDefs: [{
                     'targets': 7,
@@ -646,7 +635,7 @@
                         d.type = 'credit';
                         d.only_payment_recovered = true;
                     },
-                },
+                    },
                 'ordering': false,
                 'searching': false,
                 columns: [
@@ -669,7 +658,7 @@
                         footer_total_credit += $(data[r].credit).data('orig-value') ? parseFloat($(data[r].credit).data('orig-value')) : 0;
                     }
                     $('.footer_total_credit').html(__currency_trans_from_en(footer_total_credit));
-                },
+                }
             });
 			@endif
 
@@ -705,7 +694,7 @@
                     { data: 'po_qty_remaining', name: 'po_qty_remaining', 'searchable': false },
                     { data: 'added_by', name: 'u.first_name' },
                 ],
-            });
+            })
 
             $('#po_location').change(function() {
                 purchase_order_table.ajax.reload();
@@ -739,8 +728,8 @@
                     { data: 'status', name: 'status' },
                     { data: 'delivery_date', name: 'delivery_date' },
                     { data: 'added_by', name: 'u.first_name' },
-                ],
-            });
+                ]
+            })
 
             $('#pr_location').change(function() {
                 purchase_requisition_table.ajax.reload();
