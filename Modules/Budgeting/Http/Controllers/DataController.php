@@ -51,7 +51,7 @@ class DataController extends Controller
 			],
 			[
 				'value'   => 'budgeting.view',
-				'label'   => __ ( 'budgeting::lang.delete_accounts' ),
+				'label' => __ ( 'budgeting::lang.view_accounts' ),
 				'default' => false
 			],
 			[
@@ -89,7 +89,9 @@ class DataController extends Controller
 			Menu::modify (
 				'admin-sidebar-menu',
 				function ($menu) use ($is_admin) {
-					$menu->url ( action ( [ BudgetingController::class, 'index' ] ), '&nbsp;&nbsp;' . __ ( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fa-money-check', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request ()->segment ( 1 ) == 'budget' ] )->order ( 50 );
+					if (auth ()->user ()->can ( 'budgeting.view' )) {
+						$menu->url ( action ( [ BudgetingController::class, 'index' ] ), '&nbsp;&nbsp;' . __ ( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fa-money-check', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request ()->segment ( 1 ) == 'budget' ] )->order ( 50 );
+					}
 				}
 			);
 		}
