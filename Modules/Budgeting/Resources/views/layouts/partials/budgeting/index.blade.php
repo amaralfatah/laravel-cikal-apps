@@ -11,7 +11,7 @@
 @endcomponent
 <!-- Main content -->
 	<section class="content no-print" id="budget-app">
-	<div class="col-md-12">
+	{{-- <div class="col-md-12">
 		<form action="{{ Request::url() }}" id="financial_year_form">
 			<input type="hidden" name="view" value="{{ Request::get('view') }}">
 			<div class="form-group">
@@ -20,121 +20,84 @@
 					v-model="financial_year">
 			</div>
 		</form>
-	</div>
+	</div> --}}
 	<div class="row">
-		<div class="col-sm-4">
+		<div class="col-sm-12">
+			
 			<div class="box box-warning">
-				
 				<div class="box-body">
+					
 					<div class="row">
 						<div class="col-sm-4">
-							<span class="title-income">Income</span>
+							<div class="box-tools">
+								<form action="{{ Request::url() }}" id="financial_year_form">
+									<input type="hidden" name="view" value="{{ Request::get('view') }}">
+									<div class="form-group">
+										<select class="form-control" name="approval" id="approval">
+											<option selected>TOTAL MKT ALL SITES</option>
+											<option value="0">TOTAL MKT LEBAK BULUS</option>
+											<option value="0">TOTAL MKT SERPONG</option>
+											<option value="0">TOTAL MKT BANDUNG</option>
+										</select>
+									</div>
+								</form>
+							</div>
+							<h3 class="fy-title">FY LEFT OVER</h3>
+							<h1 class="fy-amoun">1.849.893.303</h1>
 						</div>
 						<div class="col-sm-4">
+							<div>
+								<div class="row">
+									<div class="col-sm-4">
+										
+									</div>
+									<div class="col-sm-4"></div>
+									<div class="col-sm-4">
+										<label class="label-income">Financial Year</label>
+										<span class="val-income">2023</span>
+									</div>
+								</div>
+								<div class="progress yellow">
+									
+									<span class="progress-left">
+										<span class="progress-bar"></span>
+									</span>
+									<span class="progress-right">
+										<span class="progress-bar"></span>
+									</span>
+									
+									<div class="progress-value">85%</div>
+								</div>
 							
-						</div>
-						<div class="col-sm-4">
-							<label class="label-income">Financial Year</label>
-							<span class="val-income">2023</span>
-						</div>
-					</div>
-
-					<div class="progress yellow">
-						<span class="progress-left">
-							<span class="progress-bar"></span>
-						</span>
-						<span class="progress-right">
-							<span class="progress-bar"></span>
-						</span>
-						<div class="progress-value">75%</div>
-					</div>
-
-					<div class="row">
-						<div class="col-sm-4">
-							<label class="label-income">Income Budget</label>
-							<span class="val-income">100.000.000</span>
-						</div>
-						<div class="col-sm-4">
-							<label class="label-income">Actual Income</label>
-							<span class="val-income">74.000.000</span>
-						</div>
-						<div class="col-sm-4">
-							<label class="label-income">Diffence</label>
-							<span class="val-income">-25.000.000</span>
-						</div>
-					</div>
-
-				</div>
-			</div>
-		</div>
-		<div class="col-sm-4">
-			<div class="box box-warning">
-				<div class="box-body">
-					<div class="row">
-						<div class="col-sm-4">
-							<span class="title-income">Expense</span>
-						</div>
-						<div class="col-sm-4"></div>
-						<div class="col-sm-4">
-							<label class="label-income">Financial Year</label>
-							<span class="val-income">2023</span>
-						</div>
-					</div>
-						<div class="progress yellow">
-							<span class="progress-left">
-								<span class="progress-bar"></span>
-							</span>
-							<span class="progress-right">
-								<span class="progress-bar"></span>
-							</span>
-							<div class="progress-value">85%</div>
-						</div>
-						
-						<div class="row">
-							<div class="col-sm-4">
-								<label class="label-income">Income Budget</label>
-								<span class="val-income">100.000.000</span>
-							</div>
-							<div class="col-sm-4">
-								<label class="label-income">Actual Income</label>
-								<span class="val-income">74.000.000</span>
-							</div>
-							<div class="col-sm-4">
-								<label class="label-income">Diffence</label>
-								<span class="val-income">-25.000.000</span>
+								<div class="row">
+									<div class="col-sm-3"></div>
+									<div class="col-sm-6"><span class="title-income" style="margin-left: 1rem">BUDGET REQUEST</span></div>
+									<div class="col-sm-2"></div>
+									
+								</div>
 							</div>
 						</div>
+						<div class="col-sm-4">
+							<h5 class="font-weight-bold">FY BUDGET</h5>
+							<div class="fy-budget">2.304.302.442</div>
+							<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
+							<div class="fy-budget">7.849.990</div>
+							<h5 class="font-weight-bold">FY ACTUAL</h5>
+							<div class="fy-budget">-25.000.000</div>
+						</div>
+					</div>
+					
 					
 				</div>
 			</div>
 		</div>
-		<div class="col-sm-4">
-			<div class="box box-warning" style="height: 21rem">
-				
-				<div class="box-body">
-					<canvas id="Chart"></canvas>
-				</div>
-			</div>
-		</div>
+		
 		
 	</div>
 	<div class="row">
 		@component('budgeting::components.box')
 		@slot('header')
-		
-		<div class="box-tools">
-			<form action="{{ Request::url() }}" id="financial_year_form">
-				<input type="hidden" name="view" value="{{ Request::get('view') }}">
-				<div class="form-group">
-					<select class="form-control" name="approval" id="approval">
-                              <option selected>All Branches</option>
-                              <option value="0">Lebak Bulus</option>
-                            </select>
-				</div>
-			</form>
-		</div>
 
-		
 		@endslot
 
 		@slot('body')
@@ -350,6 +313,8 @@
 
 @section('javascript')
 <script>
+
+		
 	$(function() {
             $('.apply_for_all').on('click', function() {
                 const id = $(this).attr('input_id')
@@ -490,6 +455,23 @@
             $('#data-table').DataTable();
         });
 </script>
+<style>
+	.fy-title{
+		color:black!important;
+		font-weight: bold
+	}
+	.fy-amoun{
+		font-size: 5rem;
+		color: black;
+		font-weight: bold;
+	}
+	.fy-budget{
+		font-size: 2rem;
+		color: black;
+		font-weight: bold
+	}
+	
+</style>
 @endsection
 @section('css')
 	<link rel="stylesheet"
