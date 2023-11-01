@@ -106,6 +106,15 @@ class BusinessLocationController extends Controller
 		return view ( 'business_location.index' );
 	}
 
+	public function entities()
+	{
+		return view ( 'business_entities.index' );
+	}
+	public function units()
+	{
+		return view ( 'business_unit.index' );
+	}
+
 	/**
 	 * Show the form for creating a new resource.
 	 *

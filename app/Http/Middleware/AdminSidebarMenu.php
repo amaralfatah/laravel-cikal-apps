@@ -712,9 +712,19 @@ class AdminSidebarMenu
 								[ 'icon' => 'fa fas fa-cogs', 'active' => request ()->segment ( 1 ) == 'business', 'id' => 'tour_step2' ]
 							);
 							$sub->url (
+								action ( [ \App\Http\Controllers\BusinessEntitiesController::class, 'index' ] ),
+								__ ( 'business.business_entities' ),
+								[ 'icon' => 'fa fas fa-map-marker', 'active' => request ()->segment ( 1 ) == 'business-entities' ]
+							);
+							$sub->url (
 								action ( [ \App\Http\Controllers\BusinessLocationController::class, 'index' ] ),
 								__ ( 'business.business_locations' ),
 								[ 'icon' => 'fa fas fa-map-marker', 'active' => request ()->segment ( 1 ) == 'business-location' ]
+							);
+							$sub->url (
+								action ( [ \App\Http\Controllers\BusinessUnitController::class, 'index' ] ),
+								__ ( 'business.business_units' ),
+								[ 'icon' => 'fa fas fa-map-marker', 'active' => request ()->segment ( 1 ) == 'business-units' ]
 							);
 						}
 						if (auth ()->user ()->can ( 'invoice_settings.access' )) {

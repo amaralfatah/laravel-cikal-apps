@@ -23,76 +23,229 @@
 		</div> --}}
 		<div class="row">
 			<div class="col-sm-12">
-
-				<div class="box box-warning">
-					<div class="box-body">
-
-						<div class="row">
-							<div class="col-sm-4">
-								<div class="box-tools">
-									<form action="{{ Request::url() }}" id="financial_year_form">
-										<input type="hidden" name="view" value="{{ Request::get('view') }}">
-										<div class="form-group">
-											<select class="form-control" name="approval" id="approval">
-												<option selected>TOTAL MKT ALL SITES</option>
-												<option value="0">TOTAL MKT LEBAK BULUS</option>
-												<option value="0">TOTAL MKT SERPONG</option>
-												<option value="0">TOTAL MKT BANDUNG</option>
-											</select>
-										</div>
-									</form>
+				<div class="row">
+					<div class="col-sm-4">
+						<div class="box-tools">
+							<form action="{{ Request::url() }}" id="financial_year_form">
+								<input type="hidden" name="view" value="{{ Request::get('view') }}">
+								<div class="form-group">
+									<select class="form-control" name="approval" id="approval">
+										<option selected>TOTAL MKT ALL SITES</option>
+										<option value="0">TOTAL MKT LEBAK BULUS</option>
+										<option value="0">TOTAL MKT SERPONG</option>
+										<option value="0">TOTAL MKT BANDUNG</option>
+									</select>
 								</div>
-								<h3 class="fy-title">FY LEFT OVER</h3>
-								<h1 class="fy-amoun">1.849.893.303</h1>
-							</div>
-							<div class="col-sm-4">
-								<div>
-									<div class="row">
-										<div class="col-sm-4">
-
-										</div>
-										<div class="col-sm-4"></div>
-										<div class="col-sm-4">
-											<label class="label-income">Financial Year</label>
-											<span class="val-income">2023</span>
-										</div>
-									</div>
-									<div class="progress yellow">
-									
-									<span class="progress-left">
-										<span class="progress-bar"></span>
-									</span>
-										<span class="progress-right">
-										<span class="progress-bar"></span>
-									</span>
-
-										<div class="progress-value">85%</div>
-									</div>
-
-									<div class="row">
-										<div class="col-sm-3"></div>
-										<div class="col-sm-6"><span class="title-income" style="margin-left: 1rem">BUDGET REQUEST</span>
-										</div>
-										<div class="col-sm-2"></div>
-
-									</div>
-								</div>
-							</div>
-							<div class="col-sm-4">
-								<h5 class="font-weight-bold">FY BUDGET</h5>
-								<div class="fy-budget">2.304.302.442</div>
-								<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-								<div class="fy-budget">7.849.990</div>
-								<h5 class="font-weight-bold">FY ACTUAL</h5>
-								<div class="fy-budget">-25.000.000</div>
-							</div>
+							</form>
 						</div>
-
-
 					</div>
 				</div>
+				<div class="row">
+					<div class="col-sm-6">
+						<div class="box box-warning">
+							<div class="box-body">
+								<div class="col-sm-4">
+						
+									<h2 class="text-bold">OPEX</h2>
+									<h3 class="fy-title">FY LEFT OVER</h3>
+									<h1 class="fy-amoun">1.849.893.303</h1>
+								</div>
+								<div class="col-sm-4">
+									<div>
+										<div class="row">
+											<div class="col-sm-4">
+						
+											</div>
+											<div class="col-sm-2"></div>
+											<div class="col-sm-6">
+												<label class="label-income">Financial Year</label>
+												<span class="val-income">2023</span>
+											</div>
+										</div>
+										<div class="progress yellow">
+						
+											<span class="progress-left">
+												<span class="progress-bar"></span>
+											</span>
+											<span class="progress-right">
+												<span class="progress-bar"></span>
+											</span>
+						
+											<div class="progress-value">85%</div>
+										</div>
+						
+										<div class="row" align="center">
+			
+											<div class="col-sm-12">
+												<span class="title-income">BUDGET REQUEST</span>
+											</div>
+	
+						
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-4">
+									<h5 class="font-weight-bold">FY BUDGET</h5>
+									<div class="fy-budget">2.304.302.442</div>
+									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
+									<div class="fy-budget">7.849.990</div>
+									<h5 class="font-weight-bold">FY ACTUAL</h5>
+									<div class="fy-budget">25.000.000</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-sm-6">
+						<div class="box box-warning">
+							<div class="box-body">
+								<div class="col-sm-4">
+						
+									<h2 class="text-bold">ASSET ACQUISITION</h2>
+									<h3 class="fy-title">FY LEFT OVER</h3>
+									<h1 class="fy-amoun">0</h1>
+								</div>
+								<div class="col-sm-4">
+									<div>
+										<div class="row">
+											<div class="col-sm-4">
+						
+											</div>
+											<div class="col-sm-2"></div>
+											<div class="col-sm-6">
+												<label class="label-income">Financial Year</label>
+												<span class="val-income">2023</span>
+											</div>
+										</div>
+										<div class="progress yellow">
+						
+											<span class="progress-left">
+												<span class="progress-bar"></span>
+											</span>
+											<span class="progress-right">
+												<span class="progress-bar"></span>
+											</span>
+						
+											<div class="progress-value">75%</div>
+										</div>
+						
+										<div class="row" align="center">
+			
+											<div class="col-sm-12">
+												<span class="title-income">BUDGET REQUEST</span>
+											</div>
+	
+						
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-4">
+									<h5 class="font-weight-bold">FY BUDGET</h5>
+									<div class="fy-budget">0</div>
+									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
+									<div class="fy-budget">0</div>
+									<h5 class="font-weight-bold">FY ACTUAL</h5>
+									<div class="fy-budget">0</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				
+				</div>
+				
 			</div>
 
+
+		</div>
+		<div class="row">
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="box box-warning">
+						<div class="box-body">
+							<div class="table-responsive">
+								<table id="data-table" class="table table-striped table-condensed table-hover">
+									<thead>
+										<tr>
+											<th>EXPENSES</th>
+											<th>FY BUDGET</th>
+											<th>FY BUDGET REQUEST</th>
+											<th>FY LEFT (OVER)</th>
+											<th>FY ACTUAL</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>ACA-Class Perfomance</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Student Activities</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Field Trip Program Expenses (Local)</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Meeting</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Club Unit Supplies</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Media Resources Center Supplies</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Meals for Students</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Training for Academic</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+										<tr>
+											<td>ACA - Content Creator</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+											<td>0</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			
+				
+			</div>
 
 		</div>
 		<div class="row">
@@ -172,49 +325,9 @@
 
 					{{-- table budget --}}
 
+					
 					<div class="row">
-						<div class="col-sm-8">
-							<div class="box box-warning">
-								<div class="box-header">
-									<span class="title-income">Unreported Budget</span>
-								</div>
-								<div class="box-body">
-									<div class="table-responsive">
-										<table id="data-table" class="table table-striped table-condensed table-hover">
-											<thead>
-											<tr>
-												<th>Name</th>
-												<th>Branch</th>
-												<th>Business Unit</th>
-												<th>Late</th>
-												<th>Action</th>
-											</tr>
-											</thead>
-											<tbody>
-											<tr>
-												<td>Alfian</td>
-												<td>Lebak Bulus</td>
-												<td>SMP Cikal</td>
-												<td>2 days</td>
-												<td>
-													<div class="btn-group">
-														<button href="#" class="btn btn-danger dropdown-toggle btn-sm"
-														        data-toggle="dropdown"
-														        aria-expanded="false">Notify
-
-														</button>
-
-													</div>
-												</td>
-											</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="col-sm-4">
+						<div class="col-sm-12">
 							<div class="box box-warning">
 								<div class="box-header">
 									<span class="title-income">Top Ten Budget</span>
@@ -223,30 +336,28 @@
 									<div class="table-responsive">
 										<table id="data-table" class="table table-striped table-condensed table-hover">
 											<thead>
-											<tr>
-												<th>Name</th>
-												<th>Branch</th>
-												<th>Business Unit</th>
-												<th>Budget</th>
-
-											</tr>
+												<tr>
+													<th>Name</th>
+													<th>Branch</th>
+													<th>Business Unit</th>
+													<th>Budget</th>
+						
+												</tr>
 											</thead>
 											<tbody>
-											<tr>
-												<td>Alfian</td>
-												<td>Lebak Bulus</td>
-												<td>SMP Cikal</td>
-												<td>20.000.000</td>
-
-											</tr>
+												<tr>
+													<td>Alfian</td>
+													<td>Lebak Bulus</td>
+													<td>SMP Cikal</td>
+													<td>20.000.000</td>
+						
+												</tr>
 											</tbody>
 										</table>
 									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-					<div class="row">
 
 						<div class="col-sm-12">
 							<div class="box box-warning">
@@ -469,7 +580,7 @@
         }
 
         .fy-amoun {
-            font-size: 5rem;
+            font-size: 3.5rem;
             color: black;
             font-weight: bold;
         }

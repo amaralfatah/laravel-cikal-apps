@@ -11,7 +11,7 @@ use App\NotificationTemplate;
 use App\Restaurant\Booking;
 use App\System;
 use Config;
-use Modules\WhatsApp\Services\WhatsAppServices;
+// use Modules\WhatsApp\Services\WhatsAppServices;
 use Notification;
 use App\Contact;
 
@@ -19,12 +19,12 @@ use App\Contact;
 class NotificationUtil extends Util
 {
 
-	protected WhatsAppServices $whatsAppUtil;
+	// protected WhatsAppServices $whatsAppUtil;
 
-	public function __construct(WhatsAppServices $whatsAppUtil)
-	{
-		$this->whatsAppUtil = $whatsAppUtil;
-	}
+	// public function __construct(WhatsAppServices $whatsAppUtil)
+	// {
+	// 	$this->whatsAppUtil = $whatsAppUtil;
+	// }
 
 	/**
 	 * Automatically send notification to customer/supplier if enabled in the template setting

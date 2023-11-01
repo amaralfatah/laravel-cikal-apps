@@ -60,6 +60,8 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VariationTemplateController;
 use App\Http\Controllers\WarrantyController;
+use App\Http\Controllers\BusinessEntitiesController;
+use App\Http\Controllers\BusinessUnitController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -315,6 +317,9 @@ Route::middleware (
 	//Business Locations...
 	Route::post ( 'business-location/check-location-id', [ BusinessLocationController::class, 'checkLocationId' ] );
 	Route::resource ( 'business-location', BusinessLocationController::class );
+	Route::resource ( 'business-location', BusinessLocationController::class );
+	Route::resource ( 'business-entities', BusinessEntitiesController::class );
+	Route::resource ( 'business-units', BusinessUnitController::class);
 
 	//Invoice layouts..
 	Route::resource ( 'invoice-layouts', InvoiceLayoutController::class );
