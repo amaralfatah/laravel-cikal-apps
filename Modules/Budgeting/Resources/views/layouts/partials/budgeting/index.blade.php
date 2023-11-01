@@ -43,8 +43,8 @@
 				<div class="row">
 					<div class="col-sm-6">
 						<div class="box box-warning">
-							<div class="box-body">
-								<div class="col-sm-4">
+							<div class="box-body" style="padding: 0px !important">
+								<div class="col-sm-5">
 						
 									<h2 class="text-bold">OPEX</h2>
 									<h3 class="fy-title">FY LEFT OVER</h3>
@@ -53,14 +53,7 @@
 								<div class="col-sm-4">
 									<div>
 										<div class="row">
-											<div class="col-sm-4">
-						
-											</div>
-											<div class="col-sm-2"></div>
-											<div class="col-sm-6">
-												<label class="label-income">Financial Year</label>
-												<span class="val-income">2023</span>
-											</div>
+											
 										</div>
 										<div class="progress yellow">
 						
@@ -75,16 +68,13 @@
 										</div>
 						
 										<div class="row" align="center">
-			
 											<div class="col-sm-12">
 												<span class="title-income">BUDGET REQUEST</span>
 											</div>
-	
-						
 										</div>
 									</div>
 								</div>
-								<div class="col-sm-4">
+								<div class="col-sm-2">
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget">2.304.302.442</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
@@ -98,24 +88,17 @@
 
 					<div class="col-sm-6">
 						<div class="box box-warning">
-							<div class="box-body">
-								<div class="col-sm-4">
+							<div class="box-body" style="padding: 0px !important">
+								<div class="col-sm-5">
 						
-									<h2 class="text-bold">ASSET ACQUISITION</h2>
+									<h3 class="text-bold">ASSET ACQUISITION</h3>
 									<h3 class="fy-title">FY LEFT OVER</h3>
 									<h1 class="fy-amoun">0</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
 										<div class="row">
-											<div class="col-sm-4">
-						
-											</div>
-											<div class="col-sm-2"></div>
-											<div class="col-sm-6">
-												<label class="label-income">Financial Year</label>
-												<span class="val-income">2023</span>
-											</div>
+											
 										</div>
 										<div class="progress yellow">
 						
@@ -139,7 +122,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-sm-4">
+								<div class="col-sm-2">
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget">0</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
@@ -586,7 +569,7 @@
         }
 
         .fy-budget {
-            font-size: 2rem;
+            font-size: 1.3rem;
             color: black;
             font-weight: bold
         }
