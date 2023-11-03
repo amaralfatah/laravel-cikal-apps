@@ -3,6 +3,7 @@
 namespace Modules\Connector\Http\Controllers\Api;
 
 use Illuminate\Routing\Controller;
+use Lcobucci\JWT\Parser as JwtParser;
 
 class ApiController extends Controller
 {
@@ -76,7 +77,7 @@ class ApiController extends Controller
     public function getClient()
     {
         $bearerToken = request()->bearerToken();
-        $tokenId = (new \Lcobucci\JWT\Parser())->parse($bearerToken)->getHeader('jti');
+        $tokenId = app(Parser::class)->parse($bearerToken)->claims()->get('jti');
         $client = \Laravel\Passport\Token::find($tokenId)->client;
 
         return $client;
