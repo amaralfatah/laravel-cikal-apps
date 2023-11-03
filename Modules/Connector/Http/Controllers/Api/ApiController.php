@@ -4,6 +4,7 @@ namespace Modules\Connector\Http\Controllers\Api;
 
 use Illuminate\Routing\Controller;
 use Lcobucci\JWT\Parser as JwtParser;
+use Lcobucci\JWT\Token\Parser;
 
 class ApiController extends Controller
 {
