@@ -14,10 +14,10 @@ class AddUserBusinesSides extends Migration
 			$table->foreign ( 'business_sites_id' )->references ( 'id' )->on ( 'business_locations' )->onDelete ( 'cascade' );
 			$table->string ( 'name', 256 );
 			$table->text ( 'landmark' )->nullable ();
-			$table->string ( 'country', 100 );
-			$table->string ( 'state', 100 );
-			$table->string ( 'city', 100 );
-			$table->char ( 'zip_code', 7 );
+			$table->string ( 'country', 100 )->nullable();
+			$table->string ( 'state', 100 )->nullable();
+			$table->string ( 'city', 100 )->nullable();
+			$table->char ( 'zip_code', 7 )->nullable();
 			$table->string ( 'mobile' )->nullable ();
 			$table->string ( 'alternate_number' )->nullable ();
 			$table->string ( 'email' )->nullable ();
