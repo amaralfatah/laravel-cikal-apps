@@ -317,7 +317,7 @@ input[type=password]:placeholder {
 }
 
 .qlok-logo {
-    width: 250px;
+    width: 80px !important;
     margin: 0 auto;
     margin-top: 50px;
 }
