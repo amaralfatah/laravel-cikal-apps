@@ -46,7 +46,7 @@ class DataController extends Controller
 			],
 			[
 				'value'   => 'budgeting.delete',
-				'label'   => __ ( 'budgeting::lang.view_accounts' ),
+				'label'   => __ ( 'budgeting::lang.delete_budgeting' ),
 				'default' => false
 			],
 			[
