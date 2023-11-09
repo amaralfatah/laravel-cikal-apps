@@ -46,7 +46,7 @@ class DataController extends Controller
 
 			$notification_data = [
 				'msg'        => $msg,
-				'icon_class' => 'fas fa-envelope bg-green',
+				'icon_class' => 'fal fa-envelope bg-green',
 				'link'       => action ( [ \Modules\Essentials\Http\Controllers\EssentialsMessageController::class, 'index' ] ),
 				'read_at'    => $notification->read_at,
 				'created_at' => $notification->created_at->diffForHumans (),
@@ -62,7 +62,7 @@ class DataController extends Controller
 
 				$notification_data = [
 					'msg'        => $msg,
-					'icon_class' => 'fas fa-user-times bg-green',
+					'icon_class' => 'fal fa-user-times bg-green',
 					'link'       => action ( [ \Modules\Essentials\Http\Controllers\EssentialsLeaveController::class, 'index' ] ),
 					'read_at'    => $notification->read_at,
 					'created_at' => $notification->created_at->diffForHumans (),
@@ -79,7 +79,7 @@ class DataController extends Controller
 
 				$notification_data = [
 					'msg'        => $msg,
-					'icon_class' => 'fas fa-user-times bg-green',
+					'icon_class' => 'fal fa-user-times bg-green',
 					'link'       => action ( [ \Modules\Essentials\Http\Controllers\EssentialsLeaveController::class, 'index' ] ),
 					'read_at'    => $notification->read_at,
 					'created_at' => $notification->created_at->diffForHumans (),
@@ -104,7 +104,7 @@ class DataController extends Controller
 
 				$notification_data = [
 					'msg'        => $msg,
-					'icon_class' => 'fas fa-money-bill-alt bg-green',
+					'icon_class' => 'fal fa-money-bill-alt bg-green',
 					'link'       => action ( [ \Modules\Essentials\Http\Controllers\PayrollController::class, 'index' ] ),
 					'read_at'    => $notification->read_at,
 					'created_at' => $notification->created_at->diffForHumans (),
@@ -333,7 +333,7 @@ class DataController extends Controller
 				$menu->url (
 					action ( [ \Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard' ] ),
 					__ ( 'essentials::lang.hrm' ),
-					[ 'icon' => 'fa fas fa-user-cog', 'active' => request ()->segment ( 1 ) == 'hrm', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #605ca8 !important;' : '' ]
+					[ 'icon' => 'fa fal fa-user-cog', 'active' => request ()->segment ( 1 ) == 'hrm', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #605ca8 !important;' : '' ]
 				)
 				     ->order ( 77 )
 				;
@@ -341,7 +341,7 @@ class DataController extends Controller
 				$menu->url (
 					action ( [ \Modules\Essentials\Http\Controllers\ToDoController::class, 'index' ] ),
 					__ ( 'essentials::lang.essentials' ),
-					[ 'icon' => 'fa fas fa-user-check', 'active' => request ()->segment ( 1 ) == 'essentials', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #001f3f !important;' : '' ]
+					[ 'icon' => 'fa fal fa-user-check', 'active' => request ()->segment ( 1 ) == 'essentials', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #001f3f !important;' : '' ]
 				)
 				     ->order ( 77 )
 				;

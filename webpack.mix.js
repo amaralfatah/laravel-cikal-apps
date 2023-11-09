@@ -46,9 +46,9 @@ mix.js('resources/js/app.js', 'public/js/init.js').vue()
         'node_modules/onscan.js/onscan.min.js',
         'resources/plugins/jquery.top_scrollbar.js',
     ], 'public/js/vendor.js')
-    .combine([
+    /*.combine([
         'resources/qlok/js/app.js',
-    ], 'public/qlokapp.js')
+    ], 'public/qlokapp.js')*/
 
     .combine([
         'public/css/init.css',

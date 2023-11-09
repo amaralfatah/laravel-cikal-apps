@@ -61,7 +61,7 @@ class DataController extends Controller
 					action ( '\Modules\Accounting\Http\Controllers\DashboardController@index' ),
 					__ ( 'accounting::lang.accounting' ),
 					[
-						'icon'   => 'fa fas fa-book', 'id' => 'tour_step14',
+						'icon'   => 'fa fal fa-book', 'id' => 'tour_step14',
 						'active' => request ()->segment ( 1 ) == 'accounting' || request ()->segment ( 2 ) == 'accounting'
 					]
 				)->order ( 24 );

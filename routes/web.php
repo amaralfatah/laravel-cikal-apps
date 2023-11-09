@@ -307,12 +307,14 @@ Route::middleware (
 	Route::get ( '/reports/get-stock-value', [ ReportController::class, 'getStockValue' ] );
 
 	Route::get ( 'business-location/activate-deactivate/{location_id}', [ BusinessLocationController::class, 'activateDeactivateLocation' ] );
-
 	//Business Location Settings...
 	Route::prefix ( 'business-location/{location_id}' )->name ( 'location.' )->group ( function () {
 		Route::get ( 'settings', [ LocationSettingsController::class, 'index' ] )->name ( 'settings' );
 		Route::post ( 'settings', [ LocationSettingsController::class, 'updateSettings' ] )->name ( 'settings_update' );
 	} );
+
+    // Business Sites / Entities
+    Route::get ( 'business-entities/activate-deactivate/{location_id}', [ BusinessEntitiesController::class, 'activateDeactivateLocation' ] );
 
 	//Business Locations...
 	Route::post ( 'business-location/check-location-id', [ BusinessLocationController::class, 'checkLocationId' ] );

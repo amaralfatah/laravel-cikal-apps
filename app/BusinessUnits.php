@@ -130,4 +130,38 @@ class BusinessUnits extends Model
 
 		return $address;
 	}
+
+    /**
+	 * Get the featured products.
+	 *
+	 * @return array/object
+	 */
+	public function getFeaturedProducts($is_array = false, $check_location = true)
+	{
+		if (empty( $this->featured_products )) {
+			return [];
+		}
+		$query = Variation::whereIn ( 'variations.id', $this->featured_products )
+		                  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'variations.product_id' )
+		                  ->join ( 'products as p', 'p.id', '=', 'variations.product_id' )
+		                  ->where ( 'p.not_for_selling', 0 )
+		                  ->with ( [ 'product_variation', 'product', 'media' ] )
+		                  ->select ( 'variations.*' )
+		;
+
+		if ($check_location) {
+			$query->where ( 'pl.location_id', $this->id );
+		}
+		$featured_products = $query->get ();
+		if ($is_array) {
+			$array = [];
+			foreach ($featured_products as $featured_product) {
+				$array[$featured_product->id] = $featured_product->full_name;
+			}
+
+			return $array;
+		}
+
+		return $featured_products;
+	}
 }

@@ -1685,9 +1685,15 @@ class Util
 	 */
 	public function giveLocationPermissions($user, $request)
 	{
-		$permitted_locations  = $user->permitted_locations ();
+		$permitted_locations  = $user->permitted_locations();
+		$permitted_locations_entities  = $user->permitted_locations_entities();
+		$permitted_locations_units  = $user->permitted_locations_units();
 		$permissions          = $request->input ( 'access_all_locations' );
+		$permissions_units         = $request->input ( 'access_all_locations_units' );
+		$permissions_entities         = $request->input ( 'access_all_locations_entities' );
 		$location_permissions = $request->input ( 'location_permissions' );
+		$location_permissions_entities = $request->input ( 'location_entities_permissions' );
+		$location_permissions_units = $request->input ( 'location_units_permissions' );
 		$revoked_permissions  = [];
 
 		//during api call if access_all_locations = 1 then generate location permissions
@@ -1702,9 +1708,43 @@ class Util
 			}
 		}
 
+        //during api call if access_all_locations = 1 then generate location entities permissions
+		if (($permissions_entities != 'access_all_locations_entities') && $permissions_entities == 1) {
+			$permissions_entities          = 'access_all_locations_entities';
+			$location_ids         = $request->input ( 'location_entities_permissions' );
+			$location_permissions_entities = [];
+			if (!empty( $location_ids )) {
+				foreach ($location_ids as $location_id) {
+					$location_permissions_entities[] = 'location_entities.' . $location_id;
+				}
+			}
+		}
+
+        //during api call if access_all_locations = 1 then generate location units permissions
+		if (($permissions_units != 'access_all_locations_units') && $permissions_units == 1) {
+			$permissions_units          = 'access_all_locations_units';
+			$location_ids         = $request->input ( 'location_units_permissions' );
+			$location_permissions_units = [];
+			if (!empty( $location_ids )) {
+				foreach ($location_ids as $location_id) {
+					$location_permissions_units[] = 'location_units.' . $location_id;
+				}
+			}
+		}
+
 		//If not access all location then revoke permission
 		if ($permitted_locations == 'all' && $permissions != 'access_all_locations') {
 			$user->revokePermissionTo ( 'access_all_locations' );
+		}
+
+        //If not access all location then revoke permission
+		if ($permitted_locations_entities == 'all' && $permissions_entities != 'access_all_locations_entities') {
+			$user->revokePermissionTo ( 'access_all_locations_entities' );
+		}
+
+        //If not access all location then revoke permission
+		if ($permitted_locations_units == 'all' && $permissions_units != 'access_all_locations_units') {
+			$user->revokePermissionTo ( 'access_all_locations_units' );
 		}
 
 		//Include location permissions
@@ -1723,6 +1763,40 @@ class Util
 			}
 		}
 
+        //Include location entities permissions
+		if (empty( $permissions_entities ) && !empty( $location_permissions_entities )) {
+			$permissions_entities = [];
+			foreach ($location_permissions_entities as $location_permission_entities) {
+				$permissions_entities[] = $location_permission_entities;
+			}
+
+			if (is_array ( $permitted_locations_entities )) {
+				foreach ($permitted_locations_entities as $key => $value) {
+					if (!in_array ( 'location_entities.' . $value, $permissions_entities )) {
+						$revoked_permissions[] = 'location_entities.' . $value;
+					}
+				}
+			}
+		}
+
+        //Include location units permissions
+		if (empty( $permissions_units ) && !empty( $location_permissions_units )) {
+			$permissions_units = [];
+			foreach ($location_permissions_units as $location_permission_unit) {
+				$permissions_units[] = $location_permission_unit;
+			}
+
+			if (is_array ( $permitted_locations_units )) {
+				foreach ($permitted_locations_units as $key => $value) {
+					if (!in_array ( 'location_units.' . $value, $permissions_units )) {
+						$revoked_permissions[] = 'location_units.' . $value;
+					}
+				}
+			}
+		}
+        
+
+
 		if (!empty( $revoked_permissions )) {
 			$user->revokePermissionTo ( $revoked_permissions );
 		}
@@ -1739,6 +1813,37 @@ class Util
 
 				$user->revokePermissionTo ( $revoke_permissions );
 			}
+		}
+        // --entities
+        if (!empty( $permissions_entities )) {
+			$user->givePermissionTo ( $permissions_entities );
+		} else {
+			//if no location permission given revoke previous permissions
+			if (!empty( $permitted_locations_entities )) {
+				$revoked_permissions = [];
+				foreach ($permitted_locations_entities as $key => $value) {
+					$revoke_permissions[] = 'location_entities.' . $value;
+				}
+
+				$user->revokePermissionTo ( $revoke_permissions );
+			}
+
+		}
+
+        // --units
+        if (!empty( $permissions_units )) {
+			$user->givePermissionTo ( $permissions_units );
+		} else {
+			//if no location permission given revoke previous permissions
+			if (!empty( $permitted_locations_units )) {
+				$revoked_permissions = [];
+				foreach ($permitted_locations_units as $key => $value) {
+					$revoke_permissions[] = 'location_units.' . $value;
+				}
+
+				$user->revokePermissionTo ( $revoke_permissions );
+			}
+
 		}
 	}
 }

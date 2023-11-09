@@ -24,8 +24,8 @@ class SetSessionData
 			$business_util = new BusinessUtil;
 
 			$user               = Auth::user ();
-            $businessEntities   = BusinessEntities::where('business_locations_id', $user->business_id)->first();
-            $businessUnits      = BusinessUnits::where('business_sites_id')->first();
+            //$businessEntities   = BusinessEntities::where('business_sites_id', $user->business_id)->first();
+            //$businessUnits      = BusinessUnits::where('business_sites_id')->first();
 			$session_data       = [
                                     'id'          => $user->id,
                                     'surname'     => $user->surname,
@@ -33,8 +33,8 @@ class SetSessionData
                                     'last_name'   => $user->last_name,
                                     'email'       => $user->email,
                                     'business_id' => $user->business_id,
-                                    'business_entities_id' => $businessEntities->id,
-                                    'business_unit_id' => $businessUnits->id,
+                                   // 'business_entities_id' => $businessEntities->id,
+                                    //'business_unit_id' => $businessUnits->id,
                                     'language'    => $user->language,
                                 ];
 			$business            = Business::findOrFail ( $user->business_id );

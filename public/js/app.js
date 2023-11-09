@@ -1208,8 +1208,8 @@ $(document).ready(function() {
 
     //initialize iCheck
     $('input[type="checkbox"].input-icheck, input[type="radio"].input-icheck').iCheck({
-        checkboxClass: 'icheckbox_square-blue',
-        radioClass: 'iradio_square-blue',
+        checkboxClass: 'icheckbox_flat-orange',
+        radioClass: 'iradio_flat-orange',
     });
     $(document).on('ifChecked', '.check_all', function() {
         $(this)
@@ -1260,6 +1260,7 @@ $(document).ready(function() {
             },
         ],
     });
+
     $('.location_add_modal, .location_edit_modal').on('shown.bs.modal', function(e) {
         $('form#business_location_add_form')
             .submit(function(e) {

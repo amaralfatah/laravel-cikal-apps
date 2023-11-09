@@ -8,6 +8,7 @@
 
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v=' . $asset_v) }}">
+<link rel="stylesheet" href="{{ asset('css/qlok.css?v='.$asset_v) }}">
 
 {{-- vue select style --}}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vue-select/3.10.0/vue-select.min.css"

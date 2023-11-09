@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessUnits;
 use App\User;
 use App\Utils\ModuleUtil;
 use DB;
@@ -90,8 +92,8 @@ class ManageUserController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     */
 	public function create()
 	{
 		if (!auth ()->user ()->can ( 'user.create' )) {
@@ -109,16 +111,15 @@ class ManageUserController extends Controller
 
 		$roles        = $this->getRolesArray ( $business_id );
 		$username_ext = $this->moduleUtil->getUsernameExtension ();
-		$locations    = BusinessLocation::where ( 'business_id', $business_id )
-		                                ->Active ()
-		                                ->get ()
-		;
+		$locations    = BusinessLocation::where ( 'business_id', $business_id )->Active()->get ();
+		$locationsEntities    = BusinessEntities::where ( 'business_id', $business_id )->Active()->get ();
+		$locationsUnits    = BusinessUnits::where ( 'business_id', $business_id )->get();
 
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData ( 'moduleViewPartials', [ 'view' => 'manage_user.create' ] );
 
 		return view ( 'manage_user.create' )
-			->with ( compact ( 'roles', 'username_ext', 'locations', 'form_partials' ) )
+			->with ( compact ( 'roles', 'username_ext', 'locations', 'form_partials', 'locationsEntities', 'locationsUnits' ) )
 		;
 	}
 
@@ -229,14 +230,24 @@ class ManageUserController extends Controller
 		                             ->get ()
 		;
 
+        $locationsEntities = BusinessEntities::where ( 'business_id', $business_id )
+		                             ->get ()
+		;
+
+        $locationsUnits = BusinessUnits::where ( 'business_id', $business_id )
+		                             ->get ()
+		;
+
 		$permitted_locations = $user->permitted_locations ();
+		$permitted_locations_entities = $user->permitted_locations_entities();
+		$permitted_locations_units = $user->permitted_locations_units();
 		$username_ext        = $this->moduleUtil->getUsernameExtension ();
 
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData ( 'moduleViewPartials', [ 'view' => 'manage_user.edit', 'user' => $user ] );
 
 		return view ( 'manage_user.edit' )
-			->with ( compact ( 'roles', 'user', 'contact_access', 'is_checked_checkbox', 'locations', 'permitted_locations', 'form_partials', 'username_ext' ) )
+			->with ( compact ( 'roles', 'user', 'permitted_locations_units', 'locationsUnits', 'locationsEntities', 'permitted_locations_entities', 'contact_access', 'is_checked_checkbox', 'locations', 'permitted_locations', 'form_partials', 'username_ext' ) )
 		;
 	}
 

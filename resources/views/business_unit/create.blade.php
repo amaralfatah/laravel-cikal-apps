@@ -1,11 +1,11 @@
 <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
 
-        {!! Form::open(['url' => action([\App\Http\Controllers\BusinessLocationController::class, 'store']), 'method' => 'post', 'id' => 'business_location_add_form' ]) !!}
+        {!! Form::open(['url' => action([\App\Http\Controllers\BusinessUnitController::class, 'store']), 'method' => 'post', 'id' => 'business_units_add_form' ]) !!}
 
         <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title">@lang( 'business.add_business_location' )</h4>
+            <h4 class="modal-title">@lang( 'business.add_business_units' )</h4>
         </div>
 
         <div class="modal-body">
@@ -16,11 +16,17 @@
                         {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'invoice.name' ) ]); !!}
                     </div>
                 </div>
+                <div class="col-sm-12">
+                    <div class="form-group">
+                        {!! Form::label('unit_school_type', __( 'Type' ) . ':*') !!}
+                        {!! Form::select('unit_school_type', $schoolType, $schoolType ,['class' => 'form-control', 'required', 'placeholder' => __( 'Type' ) ]); !!}
+                    </div>
+                </div>
                 <div class="clearfix"></div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('location_id', __( 'lang_v1.location_id' ) . ':') !!}
-                        {!! Form::text('location_id', null, ['class' => 'form-control', 'placeholder' => __( 'lang_v1.location_id' ) ]); !!}
+                        {!! Form::label('business_sites_id', __( 'business.business_entities' ) . ':') !!}
+                        {!! Form::select('business_sites_id', $businessEntities, $businessEntities, ['class' => 'form-control', 'placeholder' => __( 'business.business_entities' ) ]); !!}
                     </div>
                 </div>
                 <div class="col-sm-6">

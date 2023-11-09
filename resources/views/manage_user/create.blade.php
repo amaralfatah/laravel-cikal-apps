@@ -128,6 +128,57 @@
           </div>
           @endforeach
         </div>
+
+          <div class="clearfix"></div>
+      <div class="col-md-3">
+          <h4>@lang( 'role.access_locations_sites' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+        </div>
+        <div class="col-md-9">
+          <div class="col-md-12">
+            <div class="checkbox">
+                <label>
+                  {!! Form::checkbox('access_all_locations_entities', 'access_all_locations', true,
+                ['class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
+                </label>
+                @show_tooltip(__('tooltip.all_location_permission'))
+            </div>
+          </div>
+          @foreach($locationsEntities as $sites)
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('location_entities_permissions[]', 'location_entities.' . $sites->id, false,
+                [ 'class' => 'input-icheck']); !!} {{ $sites->name }} @if(!empty($sites->id))({{ $sites->alias}}) @endif
+              </label>
+            </div>
+          </div>
+          @endforeach
+        </div>
+          <div class="clearfix"></div>
+      <div class="col-md-3">
+          <h4>@lang( 'role.access_locations_units' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+        </div>
+        <div class="col-md-9">
+          <div class="col-md-12">
+            <div class="checkbox">
+                <label>
+                  {!! Form::checkbox('access_all_locations_units', 'access_all_locations', true,
+                ['class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
+                </label>
+                @show_tooltip(__('tooltip.all_location_permission'))
+            </div>
+          </div>
+          @foreach($locationsUnits as $units)
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('location_units_permissions[]', 'location_units.' . $units->id, false,
+                [ 'class' => 'input-icheck']); !!} {{ $units->name }} @if(!empty($units->id))({{ $units->alias}}) @endif
+              </label>
+            </div>
+          </div>
+          @endforeach
+        </div>
     @endcomponent
   </div>
 

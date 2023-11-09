@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', __('business.business_locations'))
+@section('title', __('business.business_units'))
 
 @section('content')
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
     <h1>@lang( 'business.business_locations' )
-        <small>@lang( 'business.manage_your_business_locations' )</small>
+        <small>@lang( 'business.business_units' )</small>
     </h1>
     <!-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
@@ -16,21 +16,23 @@
 
 <!-- Main content -->
 <section class="content">
-    @component('components.widget', ['class' => 'box-primary', 'title' => __( 'business.all_your_business_locations' )])
+    @component('components.widget', ['class' => 'box-primary', 'title' => __( 'business.business_units_manage' )])
         @slot('tool')
             <div class="box-tools">
                 <button type="button" class="btn btn-block btn-primary btn-modal" 
-                    data-href="{{action([\App\Http\Controllers\BusinessLocationController::class, 'create'])}}" 
-                    data-container=".location_add_modal">
+                    data-href="{{action([\App\Http\Controllers\BusinessUnitController::class, 'create'])}}"
+                    data-container=".units_add_modal">
                     <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>
             </div>
         @endslot
         <div class="table-responsive">
-            <table class="table table-bordered table-striped" id="business_location_table">
+            <table class="table table-bordered table-striped" id="business_units_table">
                 <thead>
                     <tr>
-                        <th>@lang( 'invoice.name' )</th>
-                        <th>@lang( 'lang_v1.location_id' )</th>
+                        <th style='width: 20% !important;'>@lang( 'invoice.name' )</th>
+                        <th>{{__('Entities')}}</th>
+                        <th> Sites Alias</th>
+                        <th> Type</th>
                         <th>@lang( 'business.landmark' )</th>
                         <th>@lang( 'business.city' )</th>
                         <th>@lang( 'business.zip_code' )</th>
@@ -47,14 +49,19 @@
         </div>
     @endcomponent
 
-    <div class="modal fade location_add_modal" tabindex="-1" role="dialog" 
+    <div class="modal fade units_add_modal" tabindex="-1" role="dialog"
     	aria-labelledby="gridSystemModalLabel">
     </div>
-    <div class="modal fade location_edit_modal" tabindex="-1" role="dialog" 
+    <div class="modal fade units_edit_modal" tabindex="-1" role="dialog"
         aria-labelledby="gridSystemModalLabel">
     </div>
 
 </section>
 <!-- /.content -->
+
+@endsection
+@section('javascript')
+
+    <script src="{{ asset('js/business_units.js?v=' . $asset_v) }}"></script>
 
 @endsection

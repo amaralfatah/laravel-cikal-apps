@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Account;
+use App\BusinessEntities;
 use App\BusinessLocation;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
@@ -48,6 +49,70 @@ class BusinessEntitiesController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 
+        if (request ()->ajax ()) {
+			$business_id = request ()->session ()->get ( 'user.business_id' );
+
+			$locations = BusinessEntities::where ( 'business_locations_sites.business_id', $business_id )
+			                             ->leftjoin (
+				                             'invoice_schemes as ic',
+				                             'business_locations_sites.invoice_scheme_id',
+				                             '=',
+				                             'ic.id'
+			                             )
+			                             ->leftjoin (
+				                             'business_locations as bl',
+				                             'business_locations_sites.business_sites_id',
+				                             '=',
+				                             'bl.id'
+			                             )
+                                         ->leftjoin (
+				                             'invoice_layouts as il',
+				                             'business_locations_sites.invoice_layout_id',
+				                             '=',
+				                             'il.id'
+			                             )
+			                             ->leftjoin (
+				                             'invoice_layouts as sil',
+				                             'business_locations_sites.sale_invoice_layout_id',
+				                             '=',
+				                             'sil.id'
+			                             )
+			                             ->leftjoin (
+				                             'selling_price_groups as spg',
+				                             'business_locations_sites.selling_price_group_id',
+				                             '=',
+				                             'spg.id'
+			                             )
+			                             ->select ( [
+				                             'business_locations_sites.name',  'bl.name as business_sites_name', 'bl.alias as aliases',
+                                             'business_locations_sites.alias',
+                                             'business_locations_sites.landmark',
+                                             'business_locations_sites.city', 'business_locations_sites.zip_code', 'business_locations_sites.state',
+				                             'business_locations_sites.country', 'business_locations_sites.id', 'spg.name as price_group', 'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_locations_sites.is_active',
+			                             ] )
+			;
+
+			$permitted_locations = auth ()->user ()->permitted_locations ();
+			if ($permitted_locations != 'all') {
+				$locations->whereIn ( 'business_locations_sites.id', $permitted_locations );
+			}
+
+			return datatables ()->eloquent ( $locations )
+			                    ->addColumn (
+				                    'action',
+				                    '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessEntitiesController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".entities_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
+                   <!-- <a href="{{route(\'location.settings\', [$id])}}" class="btn btn-success btn-xs"><i class="fa fa-wrench"></i> @lang("messages.settings")</a>
+
+                    <button type="button" data-href="{{action(\'App\Http\Controllers\BusinessEntitiesController@activateDeactivateLocation\', [$id])}}" class="btn btn-xs activate-deactivate-location @if($is_active) btn-danger @else btn-success @endif"><i class="fa fa-power-off"></i> @if($is_active) @lang("lang_v1.deactivate_location") @else @lang("lang_v1.activate_location") @endif </button>
+                    -->'
+			                    )
+			                    ->removeColumn ( 'id' )
+			                    ->removeColumn ( 'is_active' )
+			                    ->rawColumns ( [ 13 ] )
+			                    ->make ( false )
+			;
+		}
+
 		return view ( 'business_entities.index' );
 	}
 
@@ -63,6 +128,7 @@ class BusinessEntitiesController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 		$business_id = request ()->session ()->get ( 'user.business_id' );
+        $businessSites = BusinessLocation::forDropdown($business_id);
 
 		//Check if subscribed or not, then check for location quota
 		if (!$this->moduleUtil->isSubscribed ( $business_id )) {
@@ -97,7 +163,8 @@ class BusinessEntitiesController extends Controller
 				'invoice_schemes',
 				'price_groups',
 				'payment_types',
-				'accounts'
+				'accounts',
+                'businessSites'
 			) )
 		;
 	}
@@ -126,7 +193,7 @@ class BusinessEntitiesController extends Controller
 
 			$input = $request->only ( [
 				'name', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
+				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'business_sites_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
 			] );
 
 			$input['business_id'] = $business_id;
@@ -140,10 +207,10 @@ class BusinessEntitiesController extends Controller
 				$input['location_id'] = $this->moduleUtil->generateReferenceNumber ( 'business_location', $ref_count );
 			}
 
-			$location = BusinessLocation::create ( $input );
+			$location = BusinessEntities::create ( $input );
 
 			//Create a new permission related to the created location
-			Permission::create ( [ 'name' => 'location.' . $location->id ] );
+			Permission::create ( [ 'name' => 'location_entities.' . $location->id ] );
 
 			$output = [
 				'success' => true,
@@ -155,7 +222,7 @@ class BusinessEntitiesController extends Controller
 
 			$output = [
 				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getMessage() //__ ( 'messages.something_went_wrong' ),
 			];
 		}
 
@@ -186,17 +253,16 @@ class BusinessEntitiesController extends Controller
 		}
 
 		$business_id     = request ()->session ()->get ( 'user.business_id' );
-		$location        = BusinessLocation::where ( 'business_id', $business_id )
-		                                   ->find ( $id )
-		;
+		$location        = BusinessEntities::where ( 'business_id', $business_id )
+		                                   ->find ( $id );
 		$invoice_layouts = InvoiceLayout::where ( 'business_id', $business_id )
 		                                ->get ()
-		                                ->pluck ( 'name', 'id' )
-		;
+		                                ->pluck ( 'name', 'id' );
 		$invoice_schemes = InvoiceScheme::where ( 'business_id', $business_id )
 		                                ->get ()
 		                                ->pluck ( 'name', 'id' )
 		;
+        $businessSites = BusinessLocation::forDropdown($business_id);
 
 		$price_groups = SellingPriceGroup::forDropdown ( $business_id );
 
@@ -209,7 +275,7 @@ class BusinessEntitiesController extends Controller
 		}
 		$featured_products = $location->getFeaturedProducts ( true, false );
 
-		return view ( 'business_location.edit' )
+		return view ( 'business_sites.edit' )
 			->with ( compact (
 				'location',
 				'invoice_layouts',
@@ -217,7 +283,8 @@ class BusinessEntitiesController extends Controller
 				'price_groups',
 				'payment_types',
 				'accounts',
-				'featured_products'
+				'featured_products',
+                'businessSites'
 			) )
 		;
 	}
@@ -238,8 +305,8 @@ class BusinessEntitiesController extends Controller
 		try {
 			$input = $request->only ( [
 				'name', 'landmark', 'city', 'state', 'country',
-				'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
+				'zip_code', 'invoice_scheme_id', 'business_sites_id',
+				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
 			] );
 
 			$business_id = $request->session ()->get ( 'user.business_id' );
@@ -248,10 +315,11 @@ class BusinessEntitiesController extends Controller
 
 			$input['featured_products'] = !empty( $input['featured_products'] ) ? json_encode ( $input['featured_products'] ) : null;
 
-			BusinessLocation::where ( 'business_id', $business_id )
+			BusinessEntities::where ( 'business_id', $business_id )
 			                ->where ( 'id', $id )
-			                ->update ( $input )
-			;
+			                ->update ( $input );
+            //Create a new permission related to the created location
+			//Permission::create ( [ 'name' => 'location_entities.' . $request->hidden_id ] );
 
 			$output = [
 				'success' => true,
@@ -263,7 +331,7 @@ class BusinessEntitiesController extends Controller
 
 			$output = [
 				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getMessage() //__ ( 'messages.something_went_wrong' ),
 			];
 		}
 

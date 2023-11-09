@@ -127,6 +127,63 @@ class User extends Authenticatable
 		}
 	}
 
+    public function permitted_locations_entities($business_id = null)
+	{
+		$user = $this;
+
+		if ($user->can ( 'access_all_locations_entities' )) {
+			return 'all';
+		} else {
+			$business_id = !is_null ( $business_id ) ? $business_id : null;
+			if (empty( $business_id ) && auth ()->check ()) {
+				$business_id = auth ()->user ()->business_id;
+			}
+			if (empty( $business_id ) && session ()->has ( 'business' )) {
+				$business_id = session ( 'business.id' );
+			}
+
+			$permitted_locations = [];
+			$all_locations       = BusinessEntities::where ( 'business_id', $business_id )->get ();
+			$permissions         = $user->permissions->pluck ( 'name' )->all ();
+			foreach ($all_locations as $location) {
+				if (in_array ( 'location_entities.' . $location->id, $permissions )) {
+					$permitted_locations[] = $location->id;
+				}
+			}
+
+			return $permitted_locations;
+		}
+	}
+
+
+    public function permitted_locations_units($business_id = null)
+	{
+		$user = $this;
+
+		if ($user->can ( 'access_all_locations_entities' )) {
+			return 'all';
+		} else {
+			$business_id = !is_null ( $business_id ) ? $business_id : null;
+			if (empty( $business_id ) && auth ()->check ()) {
+				$business_id = auth ()->user ()->business_id;
+			}
+			if (empty( $business_id ) && session ()->has ( 'business' )) {
+				$business_id = session ( 'business.id' );
+			}
+
+			$permitted_locations = [];
+			$all_locations       = BusinessUnits::where ( 'business_id', $business_id )->get ();
+			$permissions         = $user->permissions->pluck ( 'name' )->all ();
+			foreach ($all_locations as $location) {
+				if (in_array ( 'location_units.' . $location->id, $permissions )) {
+					$permitted_locations[] = $location->id;
+				}
+			}
+
+			return $permitted_locations;
+		}
+	}
+
 	/**
 	 * Returns if a user can access the input location
 	 *

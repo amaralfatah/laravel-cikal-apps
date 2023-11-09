@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Account;
+use App\Business;
+use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessSchoolType;
+use App\BusinessUnits;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\SellingPriceGroup;
@@ -47,6 +51,75 @@ class BusinessUnitController extends Controller
 		if (!auth ()->user ()->can ( 'business_settings.access' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
+         if (request ()->ajax ()) {
+			$business_id = request ()->session ()->get ( 'user.business_id' );
+
+			$locations = BusinessUnits::where ( 'business_units.business_id', $business_id )
+			                             ->leftjoin (
+				                             'invoice_schemes as ic',
+				                             'business_units.invoice_scheme_id',
+				                             '=',
+				                             'ic.id'
+			                             )
+			                             ->leftjoin (
+				                             'business_locations_sites as bl',
+				                             'business_units.business_sites_id',
+				                             '=',
+				                             'bl.id'
+			                             )
+                                         ->leftjoin (
+				                             'business_school_types',
+				                             'business_units.unit_school_type',
+				                             '=',
+				                             'business_school_types.id'
+			                             )
+                                         ->leftjoin (
+				                             'invoice_layouts as il',
+				                             'business_units.invoice_layout_id',
+				                             '=',
+				                             'il.id'
+			                             )
+			                             ->leftjoin (
+				                             'invoice_layouts as sil',
+				                             'business_units.sale_invoice_layout_id',
+				                             '=',
+				                             'sil.id'
+			                             )
+			                             ->leftjoin (
+				                             'selling_price_groups as spg',
+				                             'business_units.selling_price_group_id',
+				                             '=',
+				                             'spg.id'
+			                             )
+			                             ->select ( [
+				                             'business_units.name',  'bl.name as business_sites_name', 'bl.alias as aliases',
+                                             'business_school_types.name as school_name',
+                                             'business_units.landmark',
+                                             'business_units.city', 'business_units.zip_code', 'business_units.state',
+				                             'business_units.country', 'business_units.id', 'spg.name as price_group', 'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
+			                             ] )
+			;
+
+			$permitted_locations = auth ()->user ()->permitted_locations ();
+			if ($permitted_locations != 'all') {
+				$locations->whereIn ( 'business_units.id', $permitted_locations );
+			}
+
+			return datatables ()->eloquent ( $locations )
+			                    ->addColumn (
+				                    'action',
+				                    '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessUnitController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".units_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
+                   <!-- <a href="{{route(\'location.settings\', [$id])}}" class="btn btn-success btn-xs"><i class="fa fa-wrench"></i> @lang("messages.settings")</a>
+
+                    <button type="button" data-href="{{action(\'App\Http\Controllers\BusinessEntitiesController@activateDeactivateLocation\', [$id])}}" class="btn btn-xs activate-deactivate-location @if($is_active) btn-danger @else btn-success @endif"><i class="fa fa-power-off"></i> @if($is_active) @lang("lang_v1.deactivate_location") @else @lang("lang_v1.activate_location") @endif </button>
+                    -->'
+			                    )
+			                    ->removeColumn ( 'id' )
+			                    ->removeColumn ( 'is_active' )
+			                    ->rawColumns ( [ 13 ] )
+			                    ->make ( false )
+			;
+		}
 		return view ( 'business_unit.index' );
 	}
 
@@ -62,6 +135,8 @@ class BusinessUnitController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 		$business_id = request ()->session ()->get ( 'user.business_id' );
+        $businessEntities = BusinessEntities::forDropdown($business_id);
+        $schoolType = BusinessSchoolType::forDropdown($business_id);
 
 		//Check if subscribed or not, then check for location quota
 		if (!$this->moduleUtil->isSubscribed ( $business_id )) {
@@ -90,13 +165,15 @@ class BusinessUnitController extends Controller
 			$accounts = Account::forDropdown ( $business_id, true, false );
 		}
 
-		return view ( 'business_location.create' )
+		return view ( 'business_unit.create' )
 			->with ( compact (
 				'invoice_layouts',
 				'invoice_schemes',
 				'price_groups',
 				'payment_types',
-				'accounts'
+				'accounts',
+                'businessEntities',
+                'schoolType'
 			) )
 		;
 	}
@@ -124,8 +201,8 @@ class BusinessUnitController extends Controller
 			}
 
 			$input = $request->only ( [
-				'name', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
+				'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
+				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
 			] );
 
 			$input['business_id'] = $business_id;
@@ -139,10 +216,10 @@ class BusinessUnitController extends Controller
 				$input['location_id'] = $this->moduleUtil->generateReferenceNumber ( 'business_location', $ref_count );
 			}
 
-			$location = BusinessLocation::create ( $input );
+			$location = BusinessUnits::create ( $input );
 
 			//Create a new permission related to the created location
-			Permission::create ( [ 'name' => 'location.' . $location->id ] );
+			Permission::create ( [ 'name' => 'location_units.' . $location->id ] );
 
 			$output = [
 				'success' => true,
@@ -185,9 +262,11 @@ class BusinessUnitController extends Controller
 		}
 
 		$business_id     = request ()->session ()->get ( 'user.business_id' );
-		$location        = BusinessLocation::where ( 'business_id', $business_id )
+		$location        = BusinessUnits::where ( 'business_id', $business_id )
 		                                   ->find ( $id )
 		;
+        $businessSites = BusinessEntities::forDropdown($business_id);
+        $schoolType = BusinessSchoolType::forDropdown($business_id);
 		$invoice_layouts = InvoiceLayout::where ( 'business_id', $business_id )
 		                                ->get ()
 		                                ->pluck ( 'name', 'id' )
@@ -208,7 +287,7 @@ class BusinessUnitController extends Controller
 		}
 		$featured_products = $location->getFeaturedProducts ( true, false );
 
-		return view ( 'business_location.edit' )
+		return view ( 'business_unit.edit' )
 			->with ( compact (
 				'location',
 				'invoice_layouts',
@@ -216,7 +295,9 @@ class BusinessUnitController extends Controller
 				'price_groups',
 				'payment_types',
 				'accounts',
-				'featured_products'
+				'featured_products',
+                'businessSites',
+                'schoolType'
 			) )
 		;
 	}
@@ -236,9 +317,9 @@ class BusinessUnitController extends Controller
 
 		try {
 			$input = $request->only ( [
-				'name', 'landmark', 'city', 'state', 'country',
+				'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country',
 				'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
+				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
 			] );
 
 			$business_id = $request->session ()->get ( 'user.business_id' );
@@ -247,7 +328,7 @@ class BusinessUnitController extends Controller
 
 			$input['featured_products'] = !empty( $input['featured_products'] ) ? json_encode ( $input['featured_products'] ) : null;
 
-			BusinessLocation::where ( 'business_id', $business_id )
+			BusinessUnits::where ( 'business_id', $business_id )
 			                ->where ( 'id', $id )
 			                ->update ( $input )
 			;

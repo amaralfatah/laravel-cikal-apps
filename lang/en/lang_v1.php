@@ -1531,5 +1531,6 @@ return [
 	'price_group_price_type_tooltip'               => 'If <b>Fixed</b> - the entered price will be used. If <b>Percentage</b> - price will be that much % of default selling price',
 	'dropdown'                                     => 'Dropdown',
 	'enter_dropdown_values'                        => 'Enter dropdown options, one option per line',
-	'today_is'                                     => 'Today'
+	'today_is'                                     => 'Today',
+	'site_locations'                                     => 'Site Locations'
 ];

@@ -132,6 +132,56 @@
                 </div>
               @endforeach
             </div>
+
+                <div class="clearfix"></div>
+            <div class="col-md-3">
+                <h4>@lang( 'role.access_locations_sites' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+            </div>
+            <div class="col-md-9">
+                <div class="col-md-12">
+                    <div class="checkbox">
+                        <label>
+                          {!! Form::checkbox('access_all_locations_entities', 'access_all_locations', !is_array($permitted_locations) && $permitted_locations == 'all',
+                        [ 'class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
+                        </label>
+                        @show_tooltip(__('tooltip.all_location_permission'))
+                    </div>
+                  </div>
+              @foreach($locationsEntities as $location)
+                <div class="col-md-12">
+                    <div class="checkbox">
+                      <label>
+                        {!! Form::checkbox('location_entities_permissions[]', 'location_entities.' . $location->id, is_array($permitted_locations_entities) && in_array($location->id, $permitted_locations_entities),
+                        [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
+                      </label>
+                    </div>
+                </div>
+              @endforeach
+            </div>  <div class="clearfix"></div>
+            <div class="col-md-3">
+                <h4>@lang( 'role.access_locations_units' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+            </div>
+            <div class="col-md-9">
+                <div class="col-md-12">
+                    <div class="checkbox">
+                        <label>
+                          {!! Form::checkbox('access_all_locations_units', 'access_all_locations_units', !is_array($permitted_locations) && $permitted_locations == 'all',
+                        [ 'class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
+                        </label>
+                        @show_tooltip(__('tooltip.all_location_permission'))
+                    </div>
+                  </div>
+              @foreach($locationsUnits as $location)
+                <div class="col-md-12">
+                    <div class="checkbox">
+                      <label>
+                        {!! Form::checkbox('location_units_permissions[]', 'location_units.' . $location->id, is_array($permitted_locations_units) && in_array($location->id, $permitted_locations_units),
+                        [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
+                      </label>
+                    </div>
+                </div>
+              @endforeach
+            </div>
         @endcomponent
         </div>
 

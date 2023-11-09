@@ -1,12 +1,12 @@
 <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
 
-        {!! Form::open(['url' => action([\App\Http\Controllers\BusinessLocationController::class, 'update'], [$location->id]), 'method' => 'PUT', 'id' => 'business_location_add_form' ]) !!}
+        {!! Form::open(['url' => action([\App\Http\Controllers\BusinessUnitController::class, 'update'], [$location->id]), 'method' => 'PUT', 'id' => 'business_units_add_form' ]) !!}
 
         {!! Form::hidden('hidden_id', $location->id, ['id' => 'hidden_id']); !!}
         <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title">@lang( 'business.edit_business_location' )</h4>
+            <h4 class="modal-title">@lang( 'business.edit_business_units' )</h4>
         </div>
 
         <div class="modal-body">
@@ -16,12 +16,17 @@
                         {!! Form::label('name', __( 'invoice.name' ) . ':*') !!}
                         {!! Form::text('name', $location->name, ['class' => 'form-control', 'required', 'placeholder' => __( 'invoice.name' ) ]); !!}
                     </div>
+                </div> <div class="col-sm-12">
+                    <div class="form-group">
+                        {!! Form::label('unit_school_type', __( 'Type' ) . ':*') !!}
+                        {!! Form::select('unit_school_type', $schoolType, $location->unit_school_type, ['class' => 'form-control', 'required', 'placeholder' => __( 'invoice.name' ) ]); !!}
+                    </div>
                 </div>
                 <div class="clearfix"></div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('location_id', __( 'lang_v1.location_id' ) . ':') !!}
-                        {!! Form::text('location_id', $location->location_id, ['class' => 'form-control', 'placeholder' => __( 'lang_v1.location_id' ) ]); !!}
+                        {!! Form::label('business_sites_id', __( 'business.business_entities' ) . ':') !!}
+                        {!! Form::select('business_sites_id', $businessSites, $location->business_sites_id, ['class' => 'form-control', 'placeholder' => __( 'business.business_entities' ) ]); !!}
                     </div>
                 </div>
                 <div class="col-sm-6">
