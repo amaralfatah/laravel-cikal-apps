@@ -242,27 +242,27 @@
 						<ul class="nav nav-tabs nav-justified">
 							<li class="@if (Request::get('view') == 'monthly') active @endif">
 								<a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
-									<i class="fas fa-calendar" aria-hidden="true"></i>
+									<i class="fal fa-calendar" aria-hidden="true"></i>
 									{{ trans_choice('budgeting::lang.monthly', 1) }}
 								</a>
 							</li>
 							<li class="@if (Request::get('view') == 'quarterly') active @endif">
 								<a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}"
 								   aria-expanded="true">
-									<i class="fas fa-calendar" aria-hidden="true"></i>
+									<i class="fal fa-calendar" aria-hidden="true"></i>
 									{{ trans_choice('budgeting::lang.quarterly', 1) }}
 								</a>
 							</li>
 							<li class="@if (Request::get('view') == 'semester') active @endif">
 								<a href="{{ request()->view != 'semester' ? $url->semester : '#' }}"
 								   aria-expanded="true">
-									<i class="fas fa-calendar" aria-hidden="true"></i>
+									<i class="fal fa-calendar" aria-hidden="true"></i>
 									{{ trans_choice('budgeting::lang.semester', 1) }}
 								</a>
 							</li>
 							<li class="@if (Request::get('view') == 'yearly') active @endif">
 								<a href="{{ request()->view != 'yearly' ? $url->yearly : '#' }}" aria-expanded="true">
-									<i class="fas fa-calendar" aria-hidden="true"></i>
+									<i class="fal fa-calendar" aria-hidden="true"></i>
 									{{ trans_choice('budgeting::lang.yearly', 2) }}
 								</a>
 							</li>

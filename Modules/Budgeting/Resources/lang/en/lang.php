@@ -1045,6 +1045,7 @@ return [
 	'save_accounts'                                  => 'Save Budgeting',
 	'update_accounts'                                => 'Update Budgeting',
 	'view_accounts'                                  => 'View Budgeting',
+	'delete_budgeting'                                  => 'Delete Budgeting',
 	'delete_accounts'                                => 'Delete Budgeting',
 	'budget_approval'                                => 'Approval budgeting',
 	'request_budgeting'                              => 'Request Budgeting',
