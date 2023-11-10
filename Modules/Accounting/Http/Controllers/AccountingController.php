@@ -228,7 +228,7 @@ class AccountingController extends Controller
 			                 ->editColumn ( 'transfer_by', function ($row) {
 				                 $transfer_by    = $row->transfer_by->user_full_name;
 				                 $transfer_by_id = $row->transfer_by_id;
-				                 return '<a href="' . action ( 'ManageUserController@show', [ $transfer_by_id ] ) . '"> ' . $transfer_by . ' </a>&nbsp;';
+				                 return '<a href="' . action ( [\App\Http\Controllers\ManageUserController::class, 'show'], [$transfer_by_id] ) . '"> ' . $transfer_by . ' </a>&nbsp;';
 			                 } )
 			                 ->editColumn ( 'arrow_right', function () {
 				                 return '<i class="fa fa-arrow-right" aria-hidden="true"></i>';
