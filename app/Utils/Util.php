@@ -1683,8 +1683,8 @@ class Util
 	/**
 	 * Adds or updates location permissions of a user
 	 */
-	public function giveLocationPermissions($user, $request)
-	{
+	public function giveLocationPermissions($user, $request): void
+    {
 		$permitted_locations  = $user->permitted_locations();
 		$permitted_locations_entities  = $user->permitted_locations_entities();
 		$permitted_locations_units  = $user->permitted_locations_units();

@@ -33,8 +33,9 @@ class SetSessionData
                                     'last_name'   => $user->last_name,
                                     'email'       => $user->email,
                                     'business_id' => $user->business_id,
-                                   // 'business_entities_id' => $businessEntities->id,
-                                    //'business_unit_id' => $businessUnits->id,
+                                    'business_entities_id' => $user->business_entities_id,
+                                    'business_sites_id' => $user->business_sites_id,
+                                    'business_unit_id' => $user->business_units_id,
                                     'language'    => $user->language,
                                 ];
 			$business            = Business::findOrFail ( $user->business_id );

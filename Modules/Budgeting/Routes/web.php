@@ -11,6 +11,8 @@
 |
 */
 
+use Modules\Budgeting\Http\Controllers\BudgetingController;
+
 Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix ( 'budget' )->group ( function () {
 	Route::get ( '/', 'BudgetingController@index' );
 	Route::get ( '/owner', 'BudgetingController@owner' );
@@ -22,5 +24,6 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
 	Route::get ( '/install/uninstall', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'uninstall' ] );
 	Route::get ( '/install/update', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'update' ] );
 	Route::get ( 'set-local', [] );
+    Route::get('/get-business-sites/{id}', [BudgetingController::class, 'getBusinessUnits'])->name('business.get-business-units');
 
 } );

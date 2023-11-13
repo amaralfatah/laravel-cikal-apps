@@ -87,6 +87,7 @@ return [
 	'tax_rate'                => 'Tax rate',
 	'unit'                    => 'Unit',
 	'access_locations'        => 'Access locations',
+	'access_entities'        => 'Access Entities',
 	'access_locations_sites'        => 'Access Sites',
 	'access_locations_units'        => 'Access Units',
 	'all_locations'           => 'All Locations',

@@ -3,6 +3,7 @@
 namespace Modules\Budgeting\Http\Controllers;
 
 use App\Business;
+use App\Services\CoreServices;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -11,6 +12,12 @@ use Modules\Budgeting\Services\BudgetService;
 
 class BudgetingController extends Controller
 {
+    protected CoreServices $coreServices;
+
+    public function __construct(coreServices $coreServices) {
+        $this->coreServices = $coreServices;
+    }
+
 	/**
 	 * Display a listing of the resource.
 	 * @return Renderable
@@ -102,4 +109,13 @@ class BudgetingController extends Controller
 	{
 		//
 	}
+
+    public function getBusinessUnits($id, Request $request): mixed {
+       return $this->coreServices->getBusinessUnits($id, $request);
+    }
+
+    public function getBusinessSites($id, $request): mixed
+    {
+        return $this->coreServices->getBusinessSites($id, $request);
+    }
 }

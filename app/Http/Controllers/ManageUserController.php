@@ -9,10 +9,12 @@ use App\User;
 use App\Utils\ModuleUtil;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
+use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\UserCreatedOrModified;
 
@@ -32,7 +34,7 @@ class ManageUserController extends Controller
 	/**
 	 * Display a listing of the resource.
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function index()
 	{
@@ -126,8 +128,8 @@ class ManageUserController extends Controller
 	/**
 	 * Store a newly created resource in storage.
 	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
+	 * @param  Request  $request
+	 * @return Response
 	 */
 	public function store(Request $request)
 	{
@@ -169,7 +171,7 @@ class ManageUserController extends Controller
 	 * Display the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function show($id)
 	{
@@ -202,7 +204,7 @@ class ManageUserController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function edit($id)
 	{
@@ -251,13 +253,14 @@ class ManageUserController extends Controller
 		;
 	}
 
-	/**
-	 * Update the specified resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  Request  $request
+     * @param  int  $id
+     * @return Response
+     * @throws Throwable
+     */
 	public function update(Request $request, $id)
 	{
 		//Disable in demo
@@ -327,9 +330,13 @@ class ManageUserController extends Controller
 			}
 
 			$user = User::where ( 'business_id', $business_id )
-			            ->findOrFail ( $id )
-			;
-
+			            ->findOrFail ( $id );
+            // -- Business Entities
+            $user_data['business_entities_id'] = $request->entities_id;
+            // -- Business Sites
+            $user_data['business_sites_id'] = $request->sites_id;
+            // -- business Units
+            $user_data['business_units_id'] = $request->units_id;
 			$user->update ( $user_data );
 			$role_id       = $request->input ( 'role' );
 			$user_role     = $user->roles->first ();
@@ -400,7 +407,7 @@ class ManageUserController extends Controller
 	 * Remove the specified resource from storage.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function destroy($id)
 	{

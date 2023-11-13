@@ -109,7 +109,7 @@
             </div>
             <div class="clearfix"></div>
             <div class="col-md-3">
-                <h4>@lang( 'role.access_locations' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+                <h4>@lang( 'role.access_entities' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
             </div>
             <div class="col-md-9">
                 <div class="col-md-12">
@@ -127,6 +127,7 @@
                       <label>
                         {!! Form::checkbox('location_permissions[]', 'location.' . $location->id, is_array($permitted_locations) && in_array($location->id, $permitted_locations), 
                         [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->location_id))({{ $location->location_id}}) @endif
+                      <input type="hidden" name="entities_id[]" value='{{$location->id}}'>
                       </label>
                     </div>
                 </div>
@@ -153,6 +154,7 @@
                       <label>
                         {!! Form::checkbox('location_entities_permissions[]', 'location_entities.' . $location->id, is_array($permitted_locations_entities) && in_array($location->id, $permitted_locations_entities),
                         [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
+                      <input type="hidden" name="sites_id[]" value='{{$location->id}}'>
                       </label>
                     </div>
                 </div>
@@ -177,6 +179,7 @@
                       <label>
                         {!! Form::checkbox('location_units_permissions[]', 'location_units.' . $location->id, is_array($permitted_locations_units) && in_array($location->id, $permitted_locations_units),
                         [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
+                          <input type="hidden" name="units_id[]" value='{{$location->id}}'>
                       </label>
                     </div>
                 </div>
