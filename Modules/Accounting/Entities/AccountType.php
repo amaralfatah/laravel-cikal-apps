@@ -16,6 +16,9 @@ class AccountType extends Model
 			(object)[ 'id' => 'income', 'name' => trans_choice ( 'accounting::lang.income', 1 ), 'plural_name' => trans_choice ( 'accounting::lang.income', 2 ) ],
 			(object)[ 'id' => 'equity', 'name' => trans_choice ( 'accounting::lang.equity', 1 ), 'plural_name' => trans_choice ( 'accounting::lang.equity', 2 ) ],
 			(object)[ 'id' => 'liability', 'name' => trans_choice ( 'accounting::lang.liability', 1 ), 'plural_name' => trans_choice ( 'accounting::lang.liability', 2 ) ],
+			(object)[ 'id' => 'revenue', 'name' => trans_choice ( 'Revenue', 1 ), 'plural_name' => trans_choice ( 'Revenue', 2 ) ],
+			(object)[ 'id' => 'other_incomes', 'name' => trans_choice ( 'Other Income', 1 ), 'plural_name' => trans_choice ( 'Other Income', 2 ) ],
+			(object)[ 'id' => 'other_expense', 'name' => trans_choice ( 'Other Expenses', 1 ), 'plural_name' => trans_choice ( 'Other Expenses', 2 ) ],
 		] );
 	}
 }

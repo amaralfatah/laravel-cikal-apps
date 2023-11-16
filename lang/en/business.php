@@ -76,7 +76,7 @@ return [
 	'lifo'                                => 'LIFO (Last In First Out)',
 	'business_locations'                  => 'Business Sites',
 	'business_location'                   => 'Business Location',
-	'business_entities'                   => 'Business Sites',
+	'business_entities'                   => 'Business Entities',
 	'business_entities_menu'                   => 'Business Entities',
 	'business_units'                   	  => 'Business Units',
 	'business_units_manage'                   	  => 'Manage All Your Business Units',
@@ -113,5 +113,5 @@ return [
 	'is_active'                           => 'Active',
 	'created_by'                          => 'Created By',
     'edit_business_entities'              => 'Edit business sites',
-    'add_business_entities'               => 'Add a new business sites',
+    'add_business_entities'               => 'Add a new business sites'
 ];

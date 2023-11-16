@@ -1,175 +1,206 @@
 <!-- Add Budget Owner Modal -->
-<div class="modal fade" id="budgetOwner" tabindex="-1" role="dialog" aria-labelledby="budgetOwnerLabel"
+<div class="modal  fade budget_add_modal" tabindex="-1" role="document" aria-labelledby="gridSystemModalLabel"
      aria-hidden="true">
-	<div class="modal-dialog" role="document">
+	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
+			 {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_add_form' ]) !!}
 			<div class="modal-header">
 				<h5 class="modal-title" id="budgetOwnerLabel">
 					{{-- {{ trans('accounting::lang.settings') }} --}}
-					Create Budget
+					Create Budget Owner - Requests
 				</h5>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
-			{{-- <form method="post" action="{{ url('budgeting/budget/store_financial_year_start') }}">
-				@csrf
-			</form> --}}
 
-			<form id="regForm" action="">
-				<!-- One "tab" for each step in the form: -->
-				<div class="tab">
+
+				<div class="modal-body">
+
 					<div class="form-group">
-						<h3 class="col-form-label" for="business_unit">BUDGET TYPE</h3>
-						<p>Please Select your budget type</p>
 						<div>
-							<select class="form-control" name="business_unit" id="business_unit">
-								<option selected>-- Select Budget Type --</option>
-								<option value="1">Advance</option>
-								<option value="2">Vendor Payment</option>
-								<option value="3">Other Budget</option>
-							</select>
+							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
 						</div>
 					</div>
-				</div>
 
-				<div class="tab">
 					<div class="form-group">
-						<h3 class="col-form-label" for="business_unit">INVOICE TYPE</h3>
-						<p>Please select your invoice type</p>
 						<div>
-							<select class="form-control" name="business_unit" id="business_unit">
-								<option selected>-- Select Invoice Type --</option>
-								<option value="1">All</option>
-								<option value="2">Split Bill</option>
-								<option value="3">Other Budget</option>
-							</select>
+							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
 						</div>
 					</div>
-				</div>
 
-				<div class="tab">
 					<div class="form-group">
-						<h3 class="col-form-label" for="business_unit">BUDGET ACCOUNT</h3>
-						<p>Please select budget account</p>
+						{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
 						<div>
-							<select class="form-control" name="business_unit" id="business_unit">
-								<option selected>-- Select Budget Account --</option>
-								<option value="1">Expense</option>
-								<option value="2">Wages</option>
-
-							</select>
+							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
 						</div>
 					</div>
-				</div>
 
-				<div class="tab">
 					<div class="form-group">
-						<h3 class="col-form-label" for="business_unit">DESCRIPTIONS</h3>
-						<p>Please fill description</p>
-						<div class="form-group">
-							<textarea class="form-control" id="exampleFormControlTextarea1" rows="3"></textarea>
+						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
+						<div>
+							{!! Form::select('budget_type', [
+                            'vendor_payment' => 'Vendor Payment',
+                            'advance' => 'Advance',
+                            'reimbursement' => 'Reimbursement',
+                            'runds_receipt' => 'Funds Receipt',
+                            'lpj' => 'LPJ',
+                            ],
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
 						</div>
 					</div>
-				</div>
 
-				<div style="overflow:auto;">
-					<div style="float:right;">
-						<button type="button" class="btn btn-secondary" id="prevBtn" onclick="nextPrev(-1)">Previous
-						</button>
-						<button type="button" class="btn btn-primary" id="nextBtn" onclick="nextPrev(1)">Next</button>
+					<div class="form-group">
+						{!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+						<div>
+							{!! Form::select('invoice_type', [
+                            'all' => 'All',
+                            'split' => 'Split Bill',
+                            ],
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
+						</div>
 					</div>
+
+					<div class="form-group">
+						{!! Form::label('amount', __('Amount') . ':') !!}
+						<div>
+							{!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						{!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
+						<div>
+							{!! Form::select('coa', $coa,
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						{!! Form::label('desc', __('Description') . ':') !!}
+						<div>
+							{!! Form::textarea('desc', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Description')]); !!}
+						</div>
+					</div>
+
+
 				</div>
 
-				<!-- Circles which indicates the steps of the form: -->
-				<div style="text-align:center;margin-top:40px;">
-					<span class="step"></span>
-					<span class="step"></span>
-					<span class="step"></span>
-					<span class="step"></span>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+					<button type="submit" class="btn btn-primary">Create</button>
 				</div>
-
-			</form>
+			  {!! Form::close() !!}
 
 		</div>
 	</div>
 </div>
 
-<style>
+@section('javascript')
+    <script type='text/javascript'>
+        $(document).ready(function(){
+           // console.log("Document is ready!");
+             $(document).on('change', '#business_entities_id', function() {
+                // console.log('clicked business_entities')
+                getSites();
+            });
 
-</style>
+             $(document).on('change', '#business_sites_id', function() {
+               //  console.log('clicked business_sites_id')
+                getUnits();
+            });
 
-<script>
-    var currentTab = 0; // Current tab is set to be the first tab (0)
-    showTab(currentTab); // Display the current tab
+             function getSites() {
+                var data = {
+                    entities_id : $("#business_entities_id").val()
+                };
 
-    function showTab(n) {
-        // This function will display the specified tab of the form ...
-        var x = document.getElementsByClassName('tab');
-        x[n].style.display = 'block';
-        // ... and fix the Previous/Next buttons:
-        if (n == 0) {
-            document.getElementById('prevBtn').style.display = 'none';
-        } else {
-            document.getElementById('prevBtn').style.display = 'inline';
-        }
-        if (n == (x.length - 1)) {
-            document.getElementById('nextBtn').innerHTML = 'Submit';
-        } else {
-            document.getElementById('nextBtn').innerHTML = 'Next';
-        }
-        // ... and run a function that displays the correct step indicator:
-        fixStepIndicator(n);
-    }
-
-    function nextPrev(n) {
-        // This function will figure out which tab to display
-        var x = document.getElementsByClassName('tab');
-        // Exit the function if any field in the current tab is invalid:
-        if (n == 1 && !validateForm()) return false;
-        // Hide the current tab:
-        x[currentTab].style.display = 'none';
-        // Increase or decrease the current tab by 1:
-        currentTab = currentTab + n;
-        // if you have reached the end of the form... :
-        if (currentTab >= x.length) {
-            //...the form gets submitted:
-            document.getElementById('regForm').submit();
-            return false;
-        }
-        // Otherwise, display the correct tab:
-        showTab(currentTab);
-    }
-
-    function validateForm() {
-        // This function deals with validation of the form fields
-        var x, y, i, valid = true;
-        x = document.getElementsByClassName('tab');
-        y = x[currentTab].getElementsByTagName('input');
-        // A loop that checks every input field in the current tab:
-        for (i = 0; i < y.length; i++) {
-            // If a field is empty...
-            if (y[i].value == '') {
-                // add an "invalid" class to the field:
-                y[i].className += ' invalid';
-                // and set the current valid status to false:
-                valid = false;
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#business_sites_id').html(result);
+                    }
+                });
             }
-        }
-        // If the valid status is true, mark the step as finished and valid:
-        if (valid) {
-            document.getElementsByClassName('step')[currentTab].className += ' finish';
-        }
-        return valid; // return the valid status
-    }
 
-    function fixStepIndicator(n) {
-        // This function removes the "active" class of all steps...
-        var i, x = document.getElementsByClassName('step');
-        for (i = 0; i < x.length; i++) {
-            x[i].className = x[i].className.replace(' active', '');
-        }
-        //... and adds the "active" class to the current step:
-        x[n].className += ' active';
-    }
-</script>
+            function getUnits() {
+                var data = {
+                    sites_id : $("#business_sites_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#business_units_id').html(result);
+                    }
+                });
+            }
+	        budget_table = $('#data-table-recent').DataTable({
+	        processing: true,
+	        serverSide: true,
+	        ajax: {
+	            url: '/budget/owner',
+	            data: function(d) {
+	            },
+	        },
+	        columns: [
+	            { data: 'date', name: 'date' },
+	            { data: 'added_by', name: 'added_by' },
+	            { data: 'entities_name', name: 'entities_name' },
+	            { data: 'sites_name', name: 'sites_name' },
+	            { data: 'units_name', name: 'units_name' },
+	            { data: 'desc', name: 'budget_requests.desc' },
+	            { data: 'budget_type', name: 'budget_requests.budget_type'},
+	            { data: 'coa_name', name: 'budget_requests.coa' },
+	            { data: 'invoice_type', name: 'budget_requests.invoice_type' },
+	            { data: 'amount', name: 'budget_requests.amount' },
+	            { data: 'status', name: 'budget_requests.status' },
+	        ],
+    });
+
+            // --saving data
+
+	        $('.budget_add_modal').on('shown.bs.modal', function(e) {
+            $('form#budgeting_add_form')
+            .submit(function(e) {
+                e.preventDefault();
+            })
+            .validate({
+                submitHandler: function(form) {
+                    e.preventDefault();
+                    var data = $(form).serialize();
+                   // console.log(data)
+                    $.ajax({
+                        method: 'POST',
+                        url: $(form).attr('action'),
+                       dataType: 'json',
+                        data: data,
+                        beforeSend: function(xhr) {
+                            __disable_submit_button($(form).find('button[type="submit"]'));
+                        },
+                        success: function(result) {
+                            if (result.success == true) {
+                                $('div.budget_add_modal').modal('hide');
+                               // $('div.location_edit_modal').modal('hide');
+                                toastr.success(result.msg);
+                               budget_table.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
+                            }
+                        },
+                    });
+                },
+            });
+    });
+
+        });
+    </script>
+@endsection

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', __('e-Budgeting'))
 @section('content')
+	@include('budgeting::layouts.nav')
 
 	{{ ucfirst(Request::get('view')) }}
 	@component('budgeting::components.section_header')

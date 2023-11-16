@@ -25,5 +25,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
 	Route::get ( '/install/update', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'update' ] );
 	Route::get ( 'set-local', [] );
     Route::get('/get-business-sites/{id}', [BudgetingController::class, 'getBusinessUnits'])->name('business.get-business-units');
+    Route::post('budget-requests/save', [BudgetingController::class, 'store']);
+    Route::get('budget-requests/create', [BudgetingController::class, 'create']);
 
 } );

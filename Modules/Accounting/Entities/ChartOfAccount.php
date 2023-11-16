@@ -4,6 +4,7 @@ namespace Modules\Accounting\Entities;
 
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class ChartOfAccount extends Model
 {
@@ -131,5 +132,32 @@ class ChartOfAccount extends Model
 	public function scopeForBusiness($query)
 	{
 		return $query->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) );
+	}
+
+    public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
+	{
+		$query = ChartOfAccount::where ( 'business_id', $business_id );
+
+		if ($check_permission) {
+			$permitted_locations = auth ()->user ()->permitted_locations ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'id', $permitted_locations );
+			}
+		}
+
+		if ($append_id) {
+			$query->select (
+				DB::raw ( "IF(id IS NULL OR id='', name, CONCAT(name, ' (', name, ')')) AS name" ),
+                'id',
+                'name'
+			);
+		}
+
+		$result = $query->get ();
+
+		$locations = $result->pluck ( 'name', 'id' );
+
+
+		return $locations;
 	}
 }

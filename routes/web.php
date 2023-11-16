@@ -318,7 +318,8 @@ Route::middleware (
 
 	//Business Locations...
 	Route::post ( 'business-location/check-location-id', [ BusinessLocationController::class, 'checkLocationId' ] );
-	Route::resource ( 'business-location', BusinessLocationController::class );
+    Route::get('business-entities/get-entities', [ BusinessEntitiesController::class, 'getEntities' ]);
+    Route::get('business-units/get-units', [ BusinessUnitController::class, 'getUnits' ]);
 	Route::resource ( 'business-location', BusinessLocationController::class );
 	Route::resource ( 'business-entities', BusinessEntitiesController::class );
 	Route::resource ( 'business-units', BusinessUnitController::class);

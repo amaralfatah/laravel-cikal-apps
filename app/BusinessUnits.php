@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class BusinessUnits extends Model
 {
@@ -18,7 +19,7 @@ class BusinessUnits extends Model
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id', 'woocommerce_api_settings' ];
+	protected $guarded = [ '*' ];
 
 	/**
 	 * The attributes that should be hidden for arrays.
@@ -164,4 +165,40 @@ class BusinessUnits extends Model
 
 		return $featured_products;
 	}
+
+     /**
+	 * Return list of locations for a business
+	 *
+	 * @param int $business_id
+	 * @param bool $show_all = false
+	 * @param array $receipt_printer_type_attribute =
+	 * @return array
+	 */
+	public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
+	{
+		$query = BusinessUnits::where ( 'business_id', $business_id );
+
+		if ($check_permission) {
+			$permitted_locations = auth ()->user ()->permitted_locations ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'id', $permitted_locations );
+			}
+		}
+
+		if ($append_id) {
+			$query->select (
+				DB::raw ( "IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
+                'id',
+                'name'
+			);
+		}
+
+		$result = $query->get ();
+
+		$locations = $result->pluck ( 'name', 'id' );
+
+
+		return $locations;
+	}
+
 }

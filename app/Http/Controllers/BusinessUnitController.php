@@ -21,11 +21,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use JetBrains\PhpStorm\NoReturn;
 use Spatie\Permission\Models\Permission;
+use App\Services\CoreServices;
 
 class BusinessUnitController extends Controller
 {
 	protected ModuleUtil $moduleUtil;
-
+    protected  CoreServices $coreServices;
 	protected Util $commonUtil;
 
 	/**
@@ -34,9 +35,10 @@ class BusinessUnitController extends Controller
 	 * @param ModuleUtil $moduleUtil
 	 * @param Util $commonUtil
 	 */
-	public function __construct(ModuleUtil $moduleUtil, Util $commonUtil)
+	public function __construct(ModuleUtil $moduleUtil, Util $commonUtil, CoreServices $coreServices)
 	{
 		$this->moduleUtil = $moduleUtil;
+        $this->coreServices = $coreServices;
 		$this->commonUtil = $commonUtil;
 	}
 
@@ -432,4 +434,9 @@ class BusinessUnitController extends Controller
 
 		return $output;
 	}
+
+     public function getUnits(Request $request)
+    {
+        return $this->coreServices->getBusinessUnits($request);
+    }
 }

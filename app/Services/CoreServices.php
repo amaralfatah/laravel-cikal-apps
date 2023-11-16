@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
 use Illuminate\Support\Facades\Request;
@@ -10,57 +11,42 @@ use View;
 class CoreServices {
 
     /**
-     * @param $id
      * @param  Request  $request
      * @return string
      */
-    public function getBusinessSites($id, Request $request)
+    public function getBusinessSites($request)
     {
         $business_id = request()->session()->get('user.business_id');
-        $device_id = $request->get('device_id');
-        $brand_id = $request->get('brand_id');
+        $entities_id = $request->get('entities_id');
 
-        $query = BusinessLocation::where('business_id', $business_id)
-                    ->where('device_id', $device_id);
+        $query = BusinessEntities::where('business_id', $business_id)
+                    ->where('business_sites_id', $entities_id);
 
-        if (!empty($brand_id)) {
-            $query->where('brand_id', $brand_id);
-        }
-
-        $models = $query->pluck('name', 'id');
+        $entities = $query->pluck('name', 'id');
 
         //dynamically generate dropdown
-        $model_html = View::make('repair::device_model.partials.device_model_drodown')
-                        ->with(compact('models'))
+       return View::make('budgeting::core.business_entities')
+                        ->with(compact('entities'))
                         ->render();
 
-        return $model_html;
     }
 
     /**
-     * @param $id
      * @param  Request  $request
+     * @return string
      */
-    public function getBusinessUnits($id, Request $request)
+    public function getBusinessUnits($request)
     {
         $business_id = request()->session()->get('user.business_id');
-        $device_id = $request->get('device_id');
-        $brand_id = $request->get('brand_id');
+        $sites_id = $request->get('sites_id');
 
-        $query = BusinessUnits::where('business_id', $business_id)
-                    ->where('device_id', $device_id);
+        $query = BusinessUnits::where('business_sites_id', $sites_id);
 
-        if (!empty($brand_id)) {
-            $query->where('brand_id', $brand_id);
-        }
-
-        $models = $query->pluck('name', 'id');
+        $units = $query->pluck('name', 'id');
 
         //dynamically generate dropdown
-        $model_html = View::make('repair::device_model.partials.device_model_drodown')
-                        ->with(compact('models'))
+        return View::make('budgeting::core.business_units')
+                        ->with(compact('units'))
                         ->render();
-
-        return $model_html;
     }
 }

@@ -8,8 +8,10 @@ use App\BusinessLocation;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\SellingPriceGroup;
+use App\Services\CoreServices;
 use App\Utils\ModuleUtil;
 use App\Utils\Util;
+use Defuse\Crypto\Core;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -22,18 +24,18 @@ use Spatie\Permission\Models\Permission;
 class BusinessEntitiesController extends Controller
 {
 	protected ModuleUtil $moduleUtil;
-
 	protected Util $commonUtil;
-
+    protected CoreServices $coreServices;
 	/**
 	 * Constructor
 	 *
 	 * @param ModuleUtil $moduleUtil
 	 * @param Util $commonUtil
 	 */
-	public function __construct(ModuleUtil $moduleUtil, Util $commonUtil)
+	public function __construct(ModuleUtil $moduleUtil, Util $commonUtil, CoreServices $coreServices)
 	{
 		$this->moduleUtil = $moduleUtil;
+        $this->coreServices = $coreServices;
 		$this->commonUtil = $commonUtil;
 	}
 
@@ -420,4 +422,9 @@ class BusinessEntitiesController extends Controller
 
 		return $output;
 	}
+
+    public function getEntities(Request $request)
+    {
+        return $this->coreServices->getBusinessSites($request);
+    }
 }

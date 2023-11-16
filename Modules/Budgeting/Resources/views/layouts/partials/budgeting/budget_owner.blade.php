@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', __('e-Budgeting'))
 @section('content')
+	@include('budgeting::layouts.nav')
 	{{ ucfirst(Request::get('view')) }}
 	{{-- @include('budgeting::layouts.nav') --}}
 	<!-- Content Header (Page header) -->
@@ -78,33 +79,38 @@
 														<div class="col-md-4">
 															<h3>Recent Budget</h3>
 														</div>
-														<div class="col-md-8">
+														<div class="col-md-8"><br>
 															<div style="float: right">
 																<button type="button" class="btn btn-success"
-																        data-toggle="modal" data-target="#budgetOwner">
+																        data-toggle="modal" data-target=".budget_add_modal"
+																data-container=".budget_add_modal">
 																	<i class="fas fa-plus"></i> Create Budget
 																</button>
 															</div>
 														</div>
 													</div>
+													<br>
 													<div class="row">
 														<div class="table-responsive tbl-own">
 															<table id="data-table-recent"
 															       class="table table-striped table-condensed table-hover">
 																<thead>
 																<tr>
-																	<th>ID</th>
 																	<th>Date</th>
+																	<th>Added By</th>
+																	<th>Business Entities</th>
+																	<th>Business Sites</th>
+																	<th>Business Units</th>
 																	<th>Description</th>
 																	<th>Budget Type</th>
 																	<th>CoA</th>
 																	<th>Invoice</th>
 																	<th>Amount</th>
 																	<th>Status</th>
-																	<th>Action</th>
+																	{{--<th>Action</th>--}}
 																</tr>
 																</thead>
-																<tbody>
+																{{--<tbody>
 																<tr>
 																	<td>INV-123123</td>
 																	<td>18-Oct-23</td>
@@ -132,7 +138,7 @@
 																	</td>
 																</tr>
 
-																</tbody>
+																</tbody>--}}
 															</table>
 														</div>
 													</div>
@@ -549,6 +555,34 @@
 
 	</style>
 @endsection
+
+@section('javascript')
+    <script>
+        $(document).ready(function(){
+            // Your JavaScript code goes here
+             $(document).on('change', '#business_entities_id', function() {
+                getSites();
+            });
+        });
+
+         function getSites() {
+                var data = {
+                    entities_id : $("#business_entities_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#business_sites').html(result);
+                    }
+                });
+            }
+    </script>
+@endsection
+
 
 @section('css')
 	<link rel="stylesheet"
