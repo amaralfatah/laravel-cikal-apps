@@ -2,6 +2,10 @@
 
 namespace Modules\Budgeting\Services;
 
+use Illuminate\Database\Eloquent\Builder;
+use Modules\Budgeting\Entities\BudgetRequests;
+use DB;
+
 class BudgetService
 {
 	private mixed $starting_month;
@@ -121,4 +125,18 @@ class BudgetService
 
 		return $monthly_budget;
 	}
+
+    public function getDetailBudgetRequest(): Builder
+    {
+        return BudgetRequests::query()
+                ->select('bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
+                'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa', 'budget_requests.created_at as date', 'budget_requests.status', 'budget_requests.invoice_type', 'coas.name as coa_name',
+                DB::raw ( "CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by" ))
+                ->leftjoin ('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
+                ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
+                ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
+                ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
+                ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+                ->orderBy('budget_requests.id', 'desc');
+    }
 }
