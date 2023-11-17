@@ -101,6 +101,45 @@
 @section('javascript')
     <script type='text/javascript'>
         $(document).ready(function(){
+            @if(auth()->user()->can('budgeting.change_status'))
+                $(document).on('click', '.edit_budget_status', function () {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
+                });
+            @endif
+
+	          $(document).on('submit', 'form#update_status_form', function(e){
+                e.preventDefault();
+                var data = $(this).serialize();
+                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                ladda.start();
+                $.ajax({
+                    method: $(this).attr("method"),
+                    url: $(this).attr("action"),
+                    dataType: "json",
+                    data: data,
+                    success: function(result){
+                        ladda.stop();
+                        if(result.success == true){
+                            $('#status_modal').modal('hide');
+                            if (result.msg) {
+                                toastr.success(result.msg);
+                            }
+                            budget_table.ajax.reload();
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    }
+                });
+            });
+
            // console.log("Document is ready!");
              $(document).on('change', '#business_entities_id', function() {
                 // console.log('clicked business_entities')
@@ -152,6 +191,7 @@
 	            },
 	        },
 	        columns: [
+	            { data: 'action', name: 'action' },
 	            { data: 'date', name: 'date' },
 	            { data: 'added_by', name: 'added_by' },
 	            { data: 'entities_name', name: 'entities_name' },

@@ -63,7 +63,13 @@ class DataController extends Controller
 				'value'   => 'budgeting.request',
 				'label'   => __ ( 'budgeting::lang.request_budgeting' ),
 				'default' => false
-			]
+			],
+            [
+				'value'   => 'budgeting.change_status',
+				'label'   => __ ( 'Change Status Budgeting' ),
+				'default' => false
+			],
+
 		];
 	}
 

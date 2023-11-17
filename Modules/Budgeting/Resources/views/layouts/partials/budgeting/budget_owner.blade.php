@@ -96,6 +96,7 @@
 															       class="table table-striped table-condensed table-hover">
 																<thead>
 																<tr>
+																	<th>Action</th>
 																	<th>Date</th>
 																	<th>Added By</th>
 																	<th>Business Entities</th>
@@ -391,6 +392,7 @@
 				@endslot
 			@endcomponent
 		</div>
+		 <div class="modal fade" id="status_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	</section>
 @stop
 

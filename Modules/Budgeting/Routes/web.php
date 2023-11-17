@@ -27,5 +27,8 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('/get-business-sites/{id}', [BudgetingController::class, 'getBusinessUnits'])->name('business.get-business-units');
     Route::post('budget-requests/save', [BudgetingController::class, 'store']);
     Route::get('budget-requests/create', [BudgetingController::class, 'create']);
+    Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
+    Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
+    Route::resource('budget-requests', BudgetingController::class);
 
 } );
