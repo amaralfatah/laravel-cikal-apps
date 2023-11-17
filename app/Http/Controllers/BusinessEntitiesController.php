@@ -47,9 +47,6 @@ class BusinessEntitiesController extends Controller
 	 */
 	public function index()
 	{
-		if (!auth ()->user ()->can ( 'business_settings.access' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
 
         if (request ()->ajax ()) {
 			$business_id = request ()->session ()->get ( 'user.business_id' );
@@ -126,9 +123,7 @@ class BusinessEntitiesController extends Controller
 	 */
 	public function create()
 	{
-		if (!auth ()->user ()->can ( 'business_settings.access' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+
 		$business_id = request ()->session ()->get ( 'user.business_id' );
         $businessSites = BusinessLocation::forDropdown($business_id);
 
@@ -179,9 +174,6 @@ class BusinessEntitiesController extends Controller
 	 */
 	public function store(Request $request)
 	{
-		if (!auth ()->user ()->can ( 'business_settings.access' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
 
 		try {
 			$business_id = $request->session ()->get ( 'user.business_id' );
@@ -250,9 +242,6 @@ class BusinessEntitiesController extends Controller
 	 */
 	public function edit($id)
 	{
-		if (!auth ()->user ()->can ( 'business_settings.access' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
 
 		$business_id     = request ()->session ()->get ( 'user.business_id' );
 		$location        = BusinessEntities::where ( 'business_id', $business_id )
@@ -300,9 +289,6 @@ class BusinessEntitiesController extends Controller
 	 */
 	public function update(Request $request, $id)
 	{
-		if (!auth ()->user ()->can ( 'business_settings.access' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
 
 		try {
 			$input = $request->only ( [
