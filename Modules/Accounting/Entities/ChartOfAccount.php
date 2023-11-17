@@ -136,20 +136,13 @@ class ChartOfAccount extends Model
 
     public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
 	{
+        $business_id = auth()->user()->business_id;
 		$query = ChartOfAccount::where ( 'business_id', $business_id );
-
-		if ($check_permission) {
-			$permitted_locations = auth ()->user ()->permitted_locations ();
-			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'id', $permitted_locations );
-			}
-		}
 
 		if ($append_id) {
 			$query->select (
 				DB::raw ( "IF(id IS NULL OR id='', name, CONCAT(name, ' (', name, ')')) AS name" ),
                 'id',
-                'name'
 			);
 		}
 
