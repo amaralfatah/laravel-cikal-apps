@@ -186,7 +186,7 @@ class BudgetingController extends Controller
                 'invoice_type', 'amount',
                 'coa', 'desc', 'status', 'created_by'
 			] );
-            $input['status'] = 'pending';
+            $input['status'] = 2;
             $input['created_by'] = auth()->user()->id;
             BudgetRequests::create($input);
             $output = [
