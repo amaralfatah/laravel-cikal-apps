@@ -15,13 +15,13 @@
             <!-- Collect the nav links, forms, and other content for toggling -->
             <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
                 <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budget.view'))
+                    @if (auth()->user()->can('budgeting.view'))
                         <li @if( request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@index')}}">Dashboard</a></li>
                     @endif
                 </ul>
 
                 <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budget.create'))
+                    @if (auth()->user()->can('budgeting.create'))
                         <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'owner') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner')}}">{{ __('Budget Owner') }}</a></li>
                     @endif
                 </ul>
