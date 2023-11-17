@@ -719,7 +719,7 @@ class AdminSidebarMenu
 							);
                             $sub->url (
 								action ( [ \App\Http\Controllers\BusinessEntitiesController::class, 'index' ] ),
-								__ ( 'business.business_entities' ),
+								__ ( 'Business Sites' ),
 								[ 'icon' => 'fa fal fa-map-marker', 'active' => request ()->segment ( 1 ) == 'business-entities' ]
 							);
 							$sub->url (
