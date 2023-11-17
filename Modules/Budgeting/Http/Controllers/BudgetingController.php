@@ -112,12 +112,12 @@ class BudgetingController extends Controller
 
                     $html .= '<ul class="dropdown-menu dropdown-menu-left" role="menu">';
 
-                    if (auth()->user()->can("budgeting.view") || auth()->user()->can("budgeting.create")) {
+                   /* if (auth()->user()->can("budgeting.view") || auth()->user()->can("budgeting.create")) {
                             $html .= '<li>
                                 <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'show'], ['budget_request' => $row->id]) . '" class="cursor-pointer"><i class="fa fa-light fa-eye"></i> ' . __("messages.view") . '
                                 </a>
                                 </li>';
-                    }
+                    }*/
 
 
                    /* $html .='<li>
