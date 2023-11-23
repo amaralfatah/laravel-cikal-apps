@@ -83,4 +83,8 @@ return [
 	'fill_all_required_fields'                => 'Fill all required (*) form field then go to next step',
 	'preview'                                 => 'Preview|Previews',
 	'review'                                  => 'Review|Reviews',
+    'revenue'                                 => 'Revenue',
+    'other_income'                                 => 'Other Income',
+    'other_expense'                                 => 'Other Expense',
+    'cost_of_revenue'                                 => 'Cost of Revenue',
 ];
