@@ -85,6 +85,7 @@ return [
 	'review'                                  => 'Review|Reviews',
     'revenue'                                 => 'Revenue',
     'other_income'                                 => 'Other Income',
+    'other_incomes'                                 => 'Other Income',
     'other_expense'                                 => 'Other Expense',
     'cost_of_revenue'                                 => 'Cost of Revenue',
 ];
