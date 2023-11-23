@@ -100,6 +100,14 @@
 															{{ trans_choice('accounting::general.liability', 1) }}
 														@elseif ($chart_of_account->account_type == 'income')
 															{{ trans_choice('accounting::general.income', 1) }}
+															@elseif ($chart_of_account->account_type == 'revenue')
+															<span>{{ trans_choice('accounting::general.revenue', 1) }}</span>
+														@elseif ($chart_of_account->account_type == 'other_income')
+															<span>{{ trans_choice('accounting::general.other_income', 1) }}</span>
+														@elseif ($chart_of_account->account_type == 'other_expense')
+															<span>{{ trans_choice('accounting::general.other_expense', 1) }}</span>
+														@elseif ($chart_of_account->account_type == 'cost_of_revenue')
+															<span>{{ trans_choice('accounting::general.cost_of_revenue', 1) }}</span>
 														@endif
 													</td>
 												</tr>

@@ -152,7 +152,7 @@
 												<div class="form-group">
 													<label for="gl_code"
 													       class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
-													<input type="number" name="gl_code" v-model="gl_code" id="gl_code"
+													<input type="text" name="gl_code" v-model="gl_code" id="gl_code"
 													       class="form-control @error('gl_code') is-invalid @enderror"
 													       required>
 													@error('gl_code')

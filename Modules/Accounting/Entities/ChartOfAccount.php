@@ -141,7 +141,7 @@ class ChartOfAccount extends Model
 
 		if ($append_id) {
 			$query->select (
-				DB::raw ( "IF(id IS NULL OR id='', name, CONCAT(name, ' (', name, ')')) AS name" ),
+				DB::raw ( "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name" ),
                 'id',
 			);
 		}

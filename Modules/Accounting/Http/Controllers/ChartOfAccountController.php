@@ -174,7 +174,7 @@ class ChartOfAccountController extends Controller
 	{
 		$request->validate ( [
 			'name'               => [ 'required' ],
-			'gl_code'            => [ 'required', 'numeric', 'unique:chart_of_accounts,gl_code' ],
+			'gl_code'            => [ 'required', 'unique:chart_of_accounts,gl_code' ],
 			'currency_id'        => [ 'required' ],
 			'opening_balance'    => [ 'sometimes', 'required', 'numeric' ],
 			'payment_type_id'    => [ 'sometimes', 'required' ],
@@ -294,7 +294,7 @@ class ChartOfAccountController extends Controller
 	{
 		$request->validate ( [
 			'name'               => [ 'required' ],
-			'gl_code'            => [ 'required', 'numeric', Rule::unique ( 'chart_of_accounts', 'gl_code' )->ignore ( $id ) ],
+			'gl_code'            => [ 'required', Rule::unique ( 'chart_of_accounts', 'gl_code' )->ignore ( $id ) ],
 			'currency_id'        => [ 'required' ],
 			'opening_balance'    => [ 'sometimes', 'required', 'numeric' ],
 			'payment_type_id'    => [ 'sometimes', 'required' ],
