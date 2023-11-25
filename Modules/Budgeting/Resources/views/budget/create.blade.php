@@ -36,6 +36,15 @@
 						</div>
 					</div>
 
+					<div class='col-md-12'>
+						<div class="form-group">
+						{!! Form::label('user_id', __('Set Budget Owner') . ':') !!}
+                        {!! Form::select('user_id[]', $budgetOwner , null, ['class' => 'form-control select2 col-md-12', 'multiple', 'id' => 'user_id']); !!}
+						</div>
+					</div>
+
+
+
 					<div class="form-group">
 						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
 						<div>
@@ -94,7 +103,6 @@
 
 		</div>
 	</div>
-
 
 @section('javascript')
     <script type='text/javascript'>

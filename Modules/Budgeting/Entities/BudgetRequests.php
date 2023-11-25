@@ -4,9 +4,11 @@ namespace Modules\Budgeting\Entities;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
 
 class BudgetRequests extends Model
 {
+    use Notifiable;
      /**
 	 * The table associated with the model.
 	 *

@@ -30,10 +30,10 @@
 @endif
 <style type="text/css">
     /*
- * Pattern lock css
- * Pattern direction
- * http://ignitersworld.com/lab/patternLock.html
- */
+     * Pattern lock css
+     * Pattern direction
+     * http://ignitersworld.com/lab/patternLock.html
+     */
     .patt-wrap {
         z-index: 10;
     }

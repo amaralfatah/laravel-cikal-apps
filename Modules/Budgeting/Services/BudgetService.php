@@ -11,6 +11,8 @@ class BudgetService
 	private mixed $starting_month;
 	private mixed $financial_year;
 
+    public const DEFAULT_APPROVAL_REQUEST = 1;
+
 	public function __construct($starting_month = '', $financial_year = '')
 	{
 		$this->starting_month = $starting_month;
@@ -131,7 +133,17 @@ class BudgetService
         return BudgetRequests::query()
                 ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
                 'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa', 'budget_requests.created_at as date', 'budget_requests.status', 'budget_requests.invoice_type', 'coas.name as coa_name',
-                'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name', 'budget_statuses.color as status_color',
+                'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
+                    'budget_statuses.color as status_color', 'budget_approvals.approval_type',
+                    'budget_approvals.approval_by_budget_creator as approval_creator',
+                    'budget_approvals.approval_by_budget_owner as approval_owner',
+                    'budget_approvals.approval_by_budget_controller as approval_controller',
+                    'budget_approval_statuses.color as approval_color_creator',
+                    'budget_approval_statuses.name as approval_name_creator',
+                    'bo.color as approval_color_owner',
+                    'bo.name as approval_name_owner',
+                    'bc.color as approval_color_controller',
+                    'bc.name as approval_name_controller',
                     DB::raw ( "CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by" ))
                 ->leftjoin ('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
                 ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
@@ -139,6 +151,10 @@ class BudgetService
                 ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
                 ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
                 ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
+                ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
+                ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')
+                ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
+                ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
                 ->orderBy('budget_requests.id', 'desc');
     }
 }

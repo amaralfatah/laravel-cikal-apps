@@ -30,6 +30,15 @@
 	<title>@yield('title') - {{ Session::get('business.name') }}</title>
 
 	@include('layouts.partials.css')
+	<style>
+		 /*Button resize*/
+
+    .btn-warning {
+        background-color: #f39c12;
+        border-color: #e08e0b;
+        padding: 4px 8px !important;
+    }
+	</style>
 
 	@yield('css')
 </head>

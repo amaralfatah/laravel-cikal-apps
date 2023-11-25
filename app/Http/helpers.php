@@ -100,4 +100,20 @@ if (!function_exists ( 'str_ordinal' )) {
 
 		return number_format ( $number ) . $suffix;
 	}
+
+    if (!function_exists ( 'removeThirdBrackets' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param  string|int  $value
+         * @return string
+         */
+        function removeThirdBrackets($value)
+        {
+            $value = str_replace('[', '', $value);
+            $value = str_replace(']', '', $value);
+            $value = str_replace('"', '', $value);
+            return $value;
+        }
+    }
 }

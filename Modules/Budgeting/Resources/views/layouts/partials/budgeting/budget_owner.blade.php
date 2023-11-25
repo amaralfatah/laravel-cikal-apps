@@ -5,18 +5,18 @@
 	{{ ucfirst(Request::get('view')) }}
 	{{-- @include('budgeting::layouts.nav') --}}
 	<!-- Content Header (Page header) -->
-	@component('budgeting::components.section_header')
+{{--	@component('budgeting::components.section_header')
 		@slot('title')
 			{{ ucfirst(Request::get('view')) }}
 			{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}
 		@endslot
-	@endcomponent
+	@endcomponent--}}
 
 
 	<!-- Main content -->
 
 	<section class="content no-print" id="vue-app">
-		<div class="col-md-12">
+		{{--<div class="col-md-12">
 			<form action="{{ Request::url() }}" id="financial_year_form">
 				<input type="hidden" name="view" value="{{ Request::get('view') }}">
 				<div class="form-group">
@@ -26,7 +26,7 @@
 					       v-model="financial_year">
 				</div>
 			</form>
-		</div>
+		</div>--}}
 
 		<div class="row">
 			@component('budgeting::components.box')
@@ -84,7 +84,7 @@
 																<button type="button" class="btn btn-success"
 																        data-toggle="modal" data-target=".budget_add_modal"
 																data-container=".budget_add_modal">
-																	<i class="fas fa-plus"></i> Create Budget
+																	<i class="fas fa-plus"></i> {{ __('Request Budget') }}
 																</button>
 															</div>
 														</div>
@@ -99,6 +99,9 @@
 																	<th>Action</th>
 																	<th>Date</th>
 																	<th>Added By</th>
+																	<th>{{ __('Approve by creator') }}</th>
+																	<th>{{ __('Approve by owner') }}</th>
+																	<th>{{ __('Approve by controller') }}</th>
 																	<th>Business Entities</th>
 																	<th>Business Sites</th>
 																	<th>Business Units</th>

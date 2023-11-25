@@ -45,7 +45,7 @@ class ChartOfAccountController extends Controller
 
 	private function get_account_chart_data(Request $request)
 	{
-		$perPage    = $request->per_page ?: 20;
+		$perPage    = $request->per_page;
 		$orderBy    = $request->order_by;
 		$orderByDir = $request->order_by_dir;
 		$search     = $request->s;
@@ -60,10 +60,7 @@ class ChartOfAccountController extends Controller
 		                     } )->when ( $search, function (Builder $query) use ($search) {
 				$query->where ( 'name', 'like', "%$search%" );
 				$query->orWhere ( 'gl_code', 'like', "%$search%" );
-			} )
-		                     ->paginate ( $perPage )
-		                     ->appends ( $request->input () )
-		;
+			} )->get();
 	}
 
 	/**Export the account data to file*/

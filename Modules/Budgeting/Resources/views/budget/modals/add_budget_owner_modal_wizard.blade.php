@@ -38,6 +38,13 @@
 						</div>
 					</div>
 
+
+						<div class="form-group">
+						{!! Form::label('user_id', __('Set Budget Owner') . ':') !!}
+                        {!! Form::select('user_id[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+						</div>
+
+
 					<div class="form-group">
 						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
 						<div>
@@ -97,6 +104,16 @@
 		</div>
 	</div>
 </div>
+
+@section('css')
+    <style>
+	    .select2-selection--multiple{
+    overflow: hidden !important;
+    height: auto !important;
+}
+
+    </style>
+@endsection
 
 @section('javascript')
     <script type='text/javascript'>
@@ -194,6 +211,9 @@
 	            { data: 'action', name: 'action' },
 	            { data: 'date', name: 'date' },
 	            { data: 'added_by', name: 'added_by' },
+	            { data: 'approval_creator', name: 'approval_creator' },
+	            { data: 'approval_owner', name: 'approval_owner' },
+	            { data: 'approval_controller', name: 'approval_controller' },
 	            { data: 'entities_name', name: 'entities_name' },
 	            { data: 'sites_name', name: 'sites_name' },
 	            { data: 'units_name', name: 'units_name' },

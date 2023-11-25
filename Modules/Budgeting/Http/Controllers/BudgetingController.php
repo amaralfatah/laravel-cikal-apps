@@ -6,14 +6,17 @@ use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\Services\CoreServices;
-use Doctrine\DBAL\Exception;
+use App\User;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetStatus;
+use Modules\Budgeting\Notifications\NotifyBudgetCreator;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
 
@@ -77,9 +80,8 @@ class BudgetingController extends Controller
 
 	public function owner()
 	{
-       // return dd(action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'edit'], ['budget_request' => 9]));
         $business_id = auth()->user()->business_id;
-		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
+        $financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
 		$chart_of_accounts    = ChartOfAccount::forBusiness ()->with ( 'budget' )->where ( 'active', 1 )->get ();
 		$financial_year       = !empty( request ()->year ) ? request ()->year : BudgetService::getCurrentFinancialYear ( $financial_year_start );
 		$months               = (new BudgetService( $financial_year_start, $financial_year ))->getMonths ();
@@ -138,6 +140,30 @@ class BudgetingController extends Controller
                             </a>
                         ';
                 })
+                 ->editColumn('approval_creator', function($row) {
+                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>
+                            </a>
+                        ';
+                })
+                 ->editColumn('approval_owner', function($row) {
+                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>
+                            </a>
+                        ';
+                })
+                 ->editColumn('approval_controller', function($row) {
+                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>
+                            </a>
+                        ';
+                })
                ->editColumn (
                    'amount',
                    '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
@@ -146,7 +172,7 @@ class BudgetingController extends Controller
                    'date',
                    '{{@format_datetime($date)}}'
                               )
-               ->rawColumns(['action', 'amount', 'date', 'status'])
+               ->rawColumns(['action', 'amount', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
                ->make(true);
 
         }
@@ -154,8 +180,20 @@ class BudgetingController extends Controller
         $businessSites      = BusinessEntities::forDropdown($business_id);
         $businessUnits      = BusinessUnits::forDropdown($business_id);
         $coa                = ChartOfAccount::forDropdown($business_id);
-		return view ( 'budgeting::layouts.partials.budgeting.budget_owner', compact ( 'chart_of_accounts',
-            'months', 'calendar_year', 'coa', 'businessUnits', 'businessSites', 'businessEntities', 'financial_year_start', 'financial_year', 'url' )
+        $budgetOwner        = User::forDropdown($business_id, false);
+		return view (
+            'budgeting::layouts.partials.budgeting.budget_owner', compact (
+                'chart_of_accounts',
+                'months',
+                'calendar_year',
+                'coa', 'businessUnits',
+                'businessSites',
+                'businessEntities',
+                'financial_year_start',
+                'financial_year',
+                'url',
+                'budgetOwner'
+            )
         );
 	}
 
@@ -166,7 +204,14 @@ class BudgetingController extends Controller
          $businessSites      = BusinessEntities::forDropdown($business_id);
          $businessUnits      = BusinessUnits::forDropdown($business_id);
          $coa                = ChartOfAccount::forDropdown($business_id);
-		return view ('budgeting::budget.create', compact('businessEntities', 'businessSites', 'businessUnits', 'coa'));
+         $budgetOwner        = User::forDropdown($business_id);
+		return view ('budgeting::budget.create', compact(
+            'businessEntities',
+            'businessSites',
+            'businessUnits',
+            'coa',
+            'budgetOwner')
+        );
 	}
 
 	/**
@@ -181,14 +226,27 @@ class BudgetingController extends Controller
         }
 
         try {
+            $users = auth()->user()->business_id;
             $input = $request->only( [
 				'business_entities_id', 'business_sites_id', 'business_units_id', 'budget_type',
                 'invoice_type', 'amount',
-                'coa', 'desc', 'status', 'created_by'
+                'coa', 'desc', 'status', 'created_by','user_id','recipient'
 			] );
+            $input['recipient'] = json_encode($input['user_id']);
             $input['status'] = 2;
             $input['created_by'] = auth()->user()->id;
-            BudgetRequests::create($input);
+            $saveBudgetRequest = BudgetRequests::create($input);
+            // -- budgeting multi levels
+            $approvals['budget_id'] = $saveBudgetRequest->id;
+            $approvals['approval_type'] = 'budget_requests';
+            $approvals['approval_by_budget_creator'] = $this->budgetService::DEFAULT_APPROVAL_REQUEST;
+            $approvals['approval_by_budget_owner'] = $this->budgetService::DEFAULT_APPROVAL_REQUEST;
+            $approvals['approval_by_budget_controller'] = $this->budgetService::DEFAULT_APPROVAL_REQUEST;
+            $budgetApproval = BudgetApprovals::create($approvals);
+            if ($saveBudgetRequest && $budgetApproval ) {
+                $recipients = User::whereIn ( 'id', json_decode($saveBudgetRequest->recipient) )->get();
+                Notification::send ( $recipients, new NotifyBudgetCreator( $saveBudgetRequest ) );
+            }
             $output = [
 				'success' => true,
 				'msg'     => __ ( 'Successfully added !' ),
@@ -198,7 +256,7 @@ class BudgetingController extends Controller
 
 			$output = [
 				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getMessage() . $e->getLine ()// __ ( 'messages.something_went_wrong' ),
 			];
         }
 
@@ -266,18 +324,17 @@ class BudgetingController extends Controller
                  $output = ['success' => true,
                     'msg' => __("lang_v1.success")
                 ];
-             } catch (Exception $e) {
+             } catch (\Exception $e) {
                   $output = ['success' => false,
                     'msg' => __('messages.something_went_wrong')
                 ];
              }
              return $output;
          }
-
-
     }
 
-    public function getBusinessUnits($id, Request $request): mixed {
+    public function getBusinessUnits($id, Request $request): string
+    {
        return $this->coreServices->getBusinessUnits($id, $request);
     }
 

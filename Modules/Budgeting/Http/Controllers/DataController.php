@@ -11,6 +11,33 @@ use Psr\Container\NotFoundExceptionInterface;
 
 class DataController extends Controller
 {
+
+    /**
+     * @param $notification
+     * @return array
+     */
+    public function parse_notification($notification)
+    {
+        $notification_data = [];
+		if (
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetCreator' ||
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetController' ||
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetRequest'
+
+        ) {
+			$notification_data = [
+				'msg'        => $notification->data['msg'],
+				'icon_class' => 'fal fa-tools bg-green',
+				'link'       => action ( [ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'owner' ] ),
+				'read_at'    => $notification->read_at,
+				'created_at' => $notification->created_at->diffForHumans (),
+			];
+		}
+
+		return $notification_data;
+    }
+
+
 	public function superadmin_package()
 	{
 		return [
