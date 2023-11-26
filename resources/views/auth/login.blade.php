@@ -342,10 +342,19 @@ input[type=password]:placeholder {
 <div class="wrapper fadeInDown">
   <div id="formContent">
   
-    <!-- Icon -->
+    <!-- Icon
     <div class="fadeIn first">
       <img src="{{ asset( 'uploads/business_logos/1693758125_qlok-logo-lg.png' . Session::get('business.logo') ) }}" alt="QLOK Apps" class="qlok-logo">
-    </div>
+    </div> -->
+
+    
+<div class="fadeIn first">
+    @if(!empty($user->media))
+        <img src="{{ $user->media->thumbnail([150, 150], 'img-circle') }}" alt="Avatar Pengguna" class="qlok-logo">
+    @else
+        <img src="{{ asset('img/icons/default.png') }}" alt="Avatar Default" class="qlok-logo">
+    @endif
+</div>
     
      <!-- Tabs Titles -->
    

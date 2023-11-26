@@ -241,6 +241,43 @@ class AccountingController extends Controller
 		return view ( 'accounting::transfers.index' )->with ( compact ( 'business_id' ) );
 	}
 
+
+	public function transfers(Request $request)
+{
+    if (!auth()->user()->can('account.access')) {
+        abort(403, 'Unauthorized action.');
+    }
+
+    $business_id = session()->get('user.business_id');
+
+    if ($request->ajax()) {
+        $transfers = Transfer::with('transfer_from')
+                            ->with('transfer_to')
+                            ->with('transfer_by')
+                            ->forBusiness()
+                            ->get();
+
+        return DataTables::of($transfers)
+            ->addColumn('journal_entry_link', function ($row) {
+                return '<a href="/accounting/journal_entry/' . $row->journal_transaction_number . '/show">' . $row->journal_transaction_number . '</a>&nbsp;';
+            })
+            ->addColumn('transfer_from_link', function ($row) {
+                return '<a href="/accounting/chart_of_account/' . $row->transfer_from_id . '/show">' . $row->transfer_from->name . '</a>&nbsp;';
+            })
+            ->addColumn('transfer_to_link', function ($row) {
+                return '<a href="/accounting/chart_of_account/' . $row->transfer_to_id . '/show">' . $row->transfer_to->name . '</a>&nbsp;';
+            })
+            ->addColumn('transfer_by_link', function ($row) {
+                return '<a href="' . action([\App\Http\Controllers\ManageUserController::class, 'show'], [$row->transfer_by_id]) . '">' . $row->transfer_by->user_full_name . '</a>&nbsp;';
+            })
+            ->addColumn('arrow_right', '<i class="fa fa-arrow-right" aria-hidden="true"></i>')
+            ->rawColumns(['journal_entry_link', 'transfer_from_link', 'transfer_to_link', 'transfer_by_link', 'arrow_right'])
+            ->make(true);
+    }
+
+    return view('accounting::transfers.index')->with(compact('business_id'));
+}
+
 	public function create_transfer()
 	{
 		$chart_of_accounts  = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();

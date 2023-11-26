@@ -16,6 +16,20 @@
 
 
 				<div class="modal-body">
+                <div class="form-check">
+                    {!! Form::checkbox('show_all_entities', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_entities']) !!}
+                    {!! Form::label('show_all_entities', 'Show All Entities', ['class' => 'form-check-label']) !!}
+                </div>
+
+                <div class="form-check">
+                    {!! Form::checkbox('show_all_sites', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_sites']) !!}
+                    {!! Form::label('show_all_sites', 'Show All Sites', ['class' => 'form-check-label']) !!}
+                </div>
+
+                <div class="form-check">
+                    {!! Form::checkbox('show_all_units', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_units']) !!}
+                    {!! Form::label('show_all_units', 'Show All Units', ['class' => 'form-check-label']) !!}
+                </div>
 
 					<div class="form-group">
 						<div>
@@ -94,6 +108,7 @@
 
 
 				</div>
+               
 
 				<div class="modal-footer">
 					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -262,5 +277,20 @@
     });
 
         });
+
+        $(document).on('change', '#show_all_entities', function() {
+                var entitiesDropdown = $('#business_entities_id');
+                entitiesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_sites', function() {
+                var sitesDropdown = $('#business_sites_id');
+                sitesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_units', function() {
+                var unitsDropdown = $('#business_units_id');
+                unitsDropdown.prop('disabled', $(this).is(':checked'));
+            });
     </script>
 @endsection
