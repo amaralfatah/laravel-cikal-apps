@@ -306,12 +306,12 @@ class BudgetingController extends Controller
             $input = $request->only([
                 'business_entities_id', 'business_sites_id', 'business_units_id', 'budget_type',
                 'invoice_type', 'amount',
-                'coa', 'desc', 'status', 'created_by', 'user_id', 'creator', 'owner', 'controller'
+                'coa', 'desc', 'status', 'created_by', 'creator', 'owner', 'controller'
             ]);
             if ( isset($input['creator']) || isset($input['owner']) || isset($input['controller']) ){
-                $input['recipient'] = json_encode($input['creator']) ?? [];
-                $input['recipient_owner'] = json_encode($input['owner']) ?? [];
-                $input['recipient_controller'] = json_encode($input['controller']) ?? [];
+                $input['recipient'] = json_encode($input['creator']);
+                $input['recipient_owner'] = json_encode($input['owner']);
+                $input['recipient_controller'] = json_encode($input['controller']);
             }
             $input['status'] = 2;
             $input['created_by'] = auth()->user()->id;

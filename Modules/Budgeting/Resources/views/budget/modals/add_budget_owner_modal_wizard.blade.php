@@ -59,7 +59,7 @@
 
 					<div class="form-group">
 						{!! Form::label('owner', __('Set Budget Owner') . ':') !!}
-                        {!! Form::select('recipient_owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+                        {!! Form::select('owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
 					</div>
 
 					<div class="form-group">
