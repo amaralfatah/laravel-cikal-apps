@@ -11,15 +11,17 @@ class NotifyBudgetRequest extends Notification
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        //
-    }
+   protected $notificationInfo;
+
+	/**
+	 * Create a new notification instance.
+	 *
+	 * @return void
+	 */
+	public function __construct($notificationInfo)
+	{
+		$this->notificationInfo = $notificationInfo;
+	}
 
     /**
      * Get the notification's delivery channels.

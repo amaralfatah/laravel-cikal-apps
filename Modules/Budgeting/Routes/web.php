@@ -31,5 +31,11 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
 	Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
     //Route::resource('budget-requests', BudgetingController::class);
-
+    // -- update budget requests by creator, owner
+    Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
+    Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
+    Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
+    Route::put('requests/update/creator/{id}', [BudgetingController::class, 'updateStatusCreator']);
+    Route::put('requests/update/owner/{id}', [BudgetingController::class, 'updateStatusOwner']);
+    Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);
 } );

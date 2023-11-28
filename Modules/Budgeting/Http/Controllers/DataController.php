@@ -22,12 +22,14 @@ class DataController extends Controller
 		if (
             $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetCreator' ||
             $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetController' ||
-            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetRequest'
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetRequest' ||
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyUserRequests' ||
+            $notification->type == 'Modules\Budgeting\Notifications\NotifyBudgetOwner'
 
         ) {
 			$notification_data = [
 				'msg'        => $notification->data['msg'],
-				'icon_class' => 'fal fa-tools bg-green',
+				'icon_class' => 'fal fa-credit-card-blank bg-green',
 				'link'       => action ( [ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'owner' ] ),
 				'read_at'    => $notification->read_at,
 				'created_at' => $notification->created_at->diffForHumans (),
@@ -81,6 +83,12 @@ class DataController extends Controller
 				'label' => __ ( 'budgeting::lang.view_accounts' ),
 				'default' => false
 			],
+
+            [
+				'value'   => 'budgeting.view_only_self',
+				'label' => __ ( 'View budget self' ),
+				'default' => false
+			],
 			[
 				'value'   => 'budgeting.approval',
 				'label'   => __ ( 'budgeting::lang.budget_approval' ),
@@ -94,6 +102,32 @@ class DataController extends Controller
             [
 				'value'   => 'budgeting.change_status',
 				'label'   => __ ( 'Change Status Budgeting' ),
+				'default' => false
+			],
+            [
+				'value'   => 'budgeting.create_budget_requests',
+				'label'   => __ ( 'Create Budget Requests' ),
+				'default' => false
+			],
+            [
+				'value'   => 'budgeting.approval_as_creator',
+				'label'   => __ ( 'Approve Budget (Creator) from Budget Requests' ),
+                'is_radio' => false,
+                'radio_input_name' => 'approve_creator',
+				'default' => false
+			],
+            [
+				'value'   => 'budgeting.approval_as_owner',
+				'label'   => __ ( 'Approve Budget (Owner) from Budget Requests' ),
+                'is_radio' => false,
+                'radio_input_name' => 'approve_owner',
+				'default' => false
+			],
+            [
+				'value'   => 'budgeting.approval_as_controller',
+				'label'   => __ ( 'Approve Budget (Controller)' ),
+                'is_radio' => false,
+                'radio_input_name' => 'approve_controller',
 				'default' => false
 			],
 
@@ -122,7 +156,7 @@ class DataController extends Controller
 			Menu::modify (
 				'admin-sidebar-menu',
 				function ($menu) use ($is_admin) {
-					if (auth ()->user ()->can ( 'budgeting.view' )) {
+					if (auth ()->user ()->can( ['budgeting.view', 'budgeting.create', 'budgeting.request'] )) {
 						$menu->url ( action ( [ BudgetingController::class, 'index' ] ), '' . __ ( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fal fa-money-check', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request ()->segment ( 1 ) == 'budget' ] )->order ( 50 );
 					}
 				}

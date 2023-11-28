@@ -81,11 +81,14 @@
 														</div>
 														<div class="col-md-8"><br>
 															<div style="float: right">
-																<button type="button" class="btn btn-success"
+																@if( auth()->user()->can('budgeting.request') )
+																	<button type="button" class="btn btn-success"
 																        data-toggle="modal" data-target=".budget_add_modal"
-																data-container=".budget_add_modal">
+																		data-container=".budget_add_modal">
 																	<i class="fas fa-plus"></i> {{ __('Request Budget') }}
 																</button>
+																@endif
+
 															</div>
 														</div>
 													</div>
@@ -247,7 +250,7 @@
 
 
 					{{-- tab  --}}
-					<div class="nav-tabs-custom">
+				{{--	<div class="nav-tabs-custom">
 						<ul class="nav nav-tabs nav-justified">
 							<li class="@if (Request::get('view') == 'monthly') active @endif">
 								<a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
@@ -280,7 +283,7 @@
 						<div class="tab-content">
 							<div class="tab-pane active">
 
-								{{-- Conditional views --}}
+								--}}{{-- Conditional views --}}{{--
 
 								@if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
 									@switch(Request::get('view'))
@@ -313,11 +316,11 @@
 
 							</div>
 						</div>
-					</div>
+					</div>--}}
 
 					{{-- table budget --}}
 
-					<div class="row">
+				{{--	<div class="row">
 						<div class="col-sm-12">
 							<div class="box box-warning">
 								<div class="box-header">
@@ -386,7 +389,7 @@
 								</div>
 							</div>
 						</div>
-					</div>
+					</div>--}}
 
 
 					@include('budgeting::budget.modals.budget_settings_modal')

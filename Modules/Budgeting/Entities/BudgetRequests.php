@@ -3,6 +3,8 @@
 namespace Modules\Budgeting\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
@@ -24,4 +26,9 @@ class BudgetRequests extends Model
 	protected $guarded = [ 'id' ];
 
    // protected $fillable = ['*'];
+
+    public function approval(): BelongsToMany
+    {
+       return $this->belongsToMany(BudgetRequests::class, 'budget_approvals', 'budget_id', 'id');
+    }
 }

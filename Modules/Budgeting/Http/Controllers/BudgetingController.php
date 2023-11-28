@@ -8,15 +8,20 @@ use App\BusinessUnits;
 use App\Services\CoreServices;
 use App\User;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Budgeting\Entities\BudgetApprovals;
+use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetStatus;
+use Modules\Budgeting\Notifications\NotifyBudgetController;
 use Modules\Budgeting\Notifications\NotifyBudgetCreator;
+use Modules\Budgeting\Notifications\NotifyBudgetOwner;
+use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
 
@@ -81,6 +86,7 @@ class BudgetingController extends Controller
 
     public function owner()
     {
+       // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $business_id = auth()->user()->business_id;
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
         $chart_of_accounts    = ChartOfAccount::forBusiness()->with('budget')->where('active', 1)->get();
@@ -95,13 +101,23 @@ class BudgetingController extends Controller
         ];
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $business_id);
         if (request()->ajax()) {
+
             $query = $this->budgetService->getDetailBudgetRequest();
-            if (!$is_user_admin) {
+            $entitiesPermitted = auth()->user()->permitted_locations_entities();
+
+            if ( $entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+                $query->where(function (Builder $query) use ($entitiesPermitted) {
+                    $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
+                });
+            }
+
+            if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
                 $user_id = auth()->user()->id;
-                $query->where(function ($query) use ($user_id) {
+                $query->where(function (Builder $query) use ($user_id) {
                     $query->where('budget_requests.created_by', $user_id);
                 });
             }
+
             return datatables()->eloquent($query)
                 ->addColumn('action', function ($row) {
                     $html = '<div class="btn-group">
@@ -162,28 +178,43 @@ class BudgetingController extends Controller
                         ';
                 })
                 ->editColumn('approval_creator', function ($row) {
-                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                   if (auth()->user()->can('budgeting.approval_as_creator')) {
+                       return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalCreator'], ['id' => $row->id]) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
                                     ' . $row->approval_name_creator . '
                                 </span>
                             </a>
                         ';
+                   }
+                   return  '<span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>';
                 })
                 ->editColumn('approval_owner', function ($row) {
-                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                    if (auth()->user()->can('budgeting.approval_as_owner')){
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalOwner'], ['id' => $row->id]) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
                                     ' . $row->approval_name_owner . '
                                 </span>
                             </a>
                         ';
+                    }
+                    return ' <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>';
                 })
                 ->editColumn('approval_controller', function ($row) {
-                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+                         return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalController'], ['id' => $row->id]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
                                     ' . $row->approval_name_controller . '
                                 </span>
                             </a>
                         ';
+                    }
+                   return '<span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>';
                 })
                 ->editColumn(
                     'amount',
@@ -275,9 +306,13 @@ class BudgetingController extends Controller
             $input = $request->only([
                 'business_entities_id', 'business_sites_id', 'business_units_id', 'budget_type',
                 'invoice_type', 'amount',
-                'coa', 'desc', 'status', 'created_by', 'user_id', 'recipient'
+                'coa', 'desc', 'status', 'created_by', 'user_id', 'creator', 'owner', 'controller'
             ]);
-            $input['recipient'] = json_encode($input['user_id']);
+            if ( isset($input['creator']) || isset($input['owner']) || isset($input['controller']) ){
+                $input['recipient'] = json_encode($input['creator']) ?? [];
+                $input['recipient_owner'] = json_encode($input['owner']) ?? [];
+                $input['recipient_controller'] = json_encode($input['controller']) ?? [];
+            }
             $input['status'] = 2;
             $input['created_by'] = auth()->user()->id;
             $saveBudgetRequest = BudgetRequests::create($input);
@@ -289,8 +324,27 @@ class BudgetingController extends Controller
             $approvals['approval_by_budget_controller'] = $this->budgetService::DEFAULT_APPROVAL_REQUEST;
             $budgetApproval = BudgetApprovals::create($approvals);
             if ($saveBudgetRequest && $budgetApproval) {
-                $recipients = User::whereIn('id', json_decode($saveBudgetRequest->recipient))->get();
-                Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
+
+                // -- step 1 if user requester request budget has choose creator
+                $requester = User::whereHas('roles', function ($q) {
+                            return $q->whereIn('name', ['Budget Creator#'.auth()->user()->business_id.' ']); // If the user has one of the roles
+                        })->get();
+                 $notification = [
+                        'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
+                    ];
+                    Notification::send($requester, new NotifyUserRequests($notification));
+                if ( isset($input['creator']) || isset($input['owner']) || isset($input['controller']) ) {
+                    // --creator
+                    $recipients = User::whereIn('id', json_decode($saveBudgetRequest->recipient))->get();
+                    Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
+                    // -- owner
+                    $recipientsOwner = User::whereIn('id', json_decode($saveBudgetRequest->recipient_owner))->get();
+                    Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
+                    // -- controller
+                    $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
+                    Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
+                }
+
             }
             $output = [
                 'success' => true,
@@ -363,6 +417,36 @@ class BudgetingController extends Controller
         }
     }
 
+    public function changeStatusApprovalCreator($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $status = BudgetApprovalStatus::fordropdown($business_id);
+            return view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status'));
+        }
+    }
+
+    public function changeStatusApprovalOwner($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $status = BudgetApprovalStatus::fordropdown($business_id);
+            return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status'));
+        }
+    }
+
+    public function changeStatusApprovalController($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $status = BudgetApprovalStatus::fordropdown($business_id);
+            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status'));
+        }
+    }
+
     public function updateStatus($id, Request $request)
     {
         if ($request->ajax()) {
@@ -382,6 +466,90 @@ class BudgetingController extends Controller
             }
             return $output;
         }
+    }
+
+    public function updateStatusCreator($id, Request $request)
+    {
+         if ($request->ajax()) {
+             try {
+                 $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
+                 $budgetRequest->approval_by_budget_creator = $request->status_id;
+                 if ($budgetRequest->save()) {
+                     if (auth()->user()->can('budgeting.approval_as_creator')){
+                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                         $notification = [
+                             'msg' => 'Perubahan status approval pengajuan budget ('.$budgetDetail->desc.') dan status terkini adalah '.$budgetDetail->approval_name_creator.'.'
+                         ];
+                          $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                          Notification::send( $sendUserNotification, new NotifyUserRequests($notification) );
+                     }
+                 }
+                 $output = ['success' => true,
+                    'msg' => __("lang_v1.success")
+                ];
+             } catch (\Exception $e) {
+                  $output = ['success' => false,
+                    'msg' => $e->getMessage()  //__('messages.something_went_wrong')
+                ];
+             }
+             return $output;
+         }
+    }
+
+    public function updateStatusOwner($id, Request $request)
+    {
+         if ($request->ajax()) {
+             try {
+                 $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
+                 $budgetRequest->approval_by_budget_owner = $request->status_id;
+                 if ($budgetRequest->save()) {
+                     if (auth()->user()->can('budgeting.approval_as_owner')){
+                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                         $notification = [
+                             'msg' => 'Perubahan status approval pengajuan budget ('.$budgetDetail->desc.') dan status terkini adalah '.$budgetDetail->approval_name_owner.'.'
+                         ];
+                          $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                          Notification::send( $sendUserNotification, new NotifyUserRequests($notification) );
+                     }
+                 }
+                 $output = ['success' => true,
+                    'msg' => __("lang_v1.success")
+                ];
+             } catch (\Exception $e) {
+                  $output = ['success' => false,
+                    'msg' => __('messages.something_went_wrong')
+                ];
+             }
+             return $output;
+         }
+    }
+
+    public function updateStatusController($id, Request $request)
+    {
+         if ($request->ajax()) {
+             try {
+                 $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
+                 $budgetRequest->approval_by_budget_controller = $request->status_id;
+                 if ($budgetRequest->save()) {
+                     if (auth()->user()->can('budgeting.approval_as_controller')){
+                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                         $notification = [
+                             'msg' => 'Perubahan status approval pengajuan budget ('.$budgetDetail->desc.') dan status terkini adalah '.$budgetDetail->approval_name_controller.'.'
+                         ];
+                          $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                          Notification::send( $sendUserNotification, new NotifyUserRequests($notification) );
+                     }
+                 }
+                 $output = ['success' => true,
+                    'msg' => __("lang_v1.success")
+                ];
+             } catch (\Exception $e) {
+                  $output = ['success' => false,
+                    'msg' => __('messages.something_went_wrong')
+                ];
+             }
+             return $output;
+         }
     }
 
     public function getBusinessUnits($id, Request $request): string

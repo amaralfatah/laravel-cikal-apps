@@ -131,15 +131,18 @@ class BudgetService
     public function getDetailBudgetRequest(): Builder
     {
         return BudgetRequests::query()
-                ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
-                'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa', 'budget_requests.created_at as date', 'budget_requests.status', 'budget_requests.invoice_type', 'coas.name as coa_name',
-                'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
+                             ->with(['approval'])
+                             ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
+                    'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa', 'budget_requests.created_at as date', 'budget_requests.status', 'budget_requests.invoice_type', 'coas.name as coa_name',
+                    'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
                     'budget_statuses.color as status_color', 'budget_approvals.approval_type',
                     'budget_approvals.approval_by_budget_creator as approval_creator',
                     'budget_approvals.approval_by_budget_owner as approval_owner',
                     'budget_approvals.approval_by_budget_controller as approval_controller',
                     'budget_approval_statuses.color as approval_color_creator',
                     'budget_approval_statuses.name as approval_name_creator',
+                    'budget_requests.created_by as created_by',
+                    'budget_requests.business_sites_id',
                     'bo.color as approval_color_owner',
                     'bo.name as approval_name_owner',
                     'bc.color as approval_color_controller',

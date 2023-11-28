@@ -16,7 +16,7 @@
 
 
 				<div class="modal-body">
-                <div class="form-check">
+               {{-- <div class="form-check">
                     {!! Form::checkbox('show_all_entities', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_entities']) !!}
                     {!! Form::label('show_all_entities', 'Show All Entities', ['class' => 'form-check-label']) !!}
                 </div>
@@ -30,7 +30,7 @@
                     {!! Form::checkbox('show_all_units', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_units']) !!}
                     {!! Form::label('show_all_units', 'Show All Units', ['class' => 'form-check-label']) !!}
                 </div>
-
+--}}
 					<div class="form-group">
 						<div>
 							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
@@ -51,13 +51,23 @@
 							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
 						</div>
 					</div>
-
-
+					@if( auth()->user()->can('budgeting.approval_as_controller') )
 						<div class="form-group">
-						{!! Form::label('user_id', __('Set Budget Owner') . ':') !!}
-                        {!! Form::select('user_id[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
-						</div>
+						{!! Form::label('creator', __('Set Budget Creator') . ':') !!}
+                        {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+					</div>
 
+					<div class="form-group">
+						{!! Form::label('owner', __('Set Budget Owner') . ':') !!}
+                        {!! Form::select('recipient_owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+					</div>
+
+					<div class="form-group">
+						{!! Form::label('controller', __('Set Budget Controller') . ':') !!}
+                        {!! Form::select('controller[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+					</div>
+
+					@endif
 
 					<div class="form-group">
 						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
@@ -147,7 +157,49 @@
                 });
             @endif
 
-	          $(document).on('submit', 'form#update_status_form', function(e){
+            @if(auth()->user()->can('budgeting.approval_as_creator'))
+                $(document).on('click', '.edit_budget_status_creator', function () {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
+                });
+            @endif
+
+            @if(auth()->user()->can('budgeting.approval_as_owner'))
+                $(document).on('click', '.edit_budget_status_owner', function () {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
+                });
+            @endif
+
+            @if(auth()->user()->can('budgeting.approval_as_controller'))
+                $(document).on('click', '.edit_budget_status_controller', function () {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
+                });
+            @endif
+
+	          $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function(e){
                 e.preventDefault();
                 var data = $(this).serialize();
                  var ladda = Ladda.create(document.querySelector('.ladda-button'));

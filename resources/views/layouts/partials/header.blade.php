@@ -40,7 +40,11 @@
 							$profile_photo = auth()->user()->media;
 						@endphp
 						@if(!empty($profile_photo))
-							<img src="{{$profile_photo->display_url}}" class="user-image" alt="User Image">
+							<img src="{{$profile_photo->display_url}}" class="user-image" alt="User Image"
+							onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{Auth::User()->first_name}}';"
+							>
+						@else
+							<img src="https://ui-avatars.com/api/?name={{Auth::User()->first_name}} " class="user-image" alt="User Image">
 						@endif
 						<!-- hidden-xs hides the username on small devices so only the image appears. -->
 						<span class="hidden-xs">{{ Auth::User()->first_name }}</span>
