@@ -14,43 +14,7 @@
 				</button>
 			</div>
 
-
-				<div class="modal-body">
-               {{-- <div class="form-check">
-                    {!! Form::checkbox('show_all_entities', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_entities']) !!}
-                    {!! Form::label('show_all_entities', 'Show All Entities', ['class' => 'form-check-label']) !!}
-                </div>
-
-                <div class="form-check">
-                    {!! Form::checkbox('show_all_sites', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_sites']) !!}
-                    {!! Form::label('show_all_sites', 'Show All Sites', ['class' => 'form-check-label']) !!}
-                </div>
-
-                <div class="form-check">
-                    {!! Form::checkbox('show_all_units', 1, false, ['class' => 'form-check-input', 'id' => 'show_all_units']) !!}
-                    {!! Form::label('show_all_units', 'Show All Units', ['class' => 'form-check-label']) !!}
-                </div>
---}}
-					<div class="form-group">
-						<div>
-							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						<div>
-							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-						<div>
-							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
-						</div>
-					</div>
+					
 					@if( auth()->user()->can('budgeting.approval_as_controller') )
 						<div class="form-group">
 						{!! Form::label('creator', __('Set Budget Creator') . ':') !!}
@@ -82,6 +46,7 @@
                             null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
 						</div>
 					</div>
+                  
 
 					<div class="form-group">
 						{!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
@@ -93,6 +58,29 @@
                             null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
 						</div>
 					</div>
+                    
+                    <div class="form-group">
+						<div>
+							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div>
+							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div>
+                        {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+						</div>
+					</div>
+                    
+                  
 
 					<div class="form-group">
 						{!! Form::label('amount', __('Amount') . ':') !!}
@@ -132,13 +120,17 @@
 
 @section('css')
     <style>
-	    .select2-selection--multiple{
+	.select2-selection--multiple{
     overflow: hidden !important;
     height: auto !important;
-}
+    }
+
+
 
     </style>
 @endsection
+
+
 
 @section('javascript')
     <script type='text/javascript'>
@@ -224,12 +216,12 @@
                 });
             });
 
-           // console.log("Document is ready!");
+// console.log("Document is ready!");
              $(document).on('change', '#business_entities_id', function() {
                 // console.log('clicked business_entities')
                 getSites();
             });
-
+           
              $(document).on('change', '#business_sites_id', function() {
                //  console.log('clicked business_sites_id')
                 getUnits();
@@ -344,5 +336,27 @@
                 var unitsDropdown = $('#business_units_id');
                 unitsDropdown.prop('disabled', $(this).is(':checked'));
             });
+
+
+            $(document).ready(function() {
+    $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').hide();
+
+        $(document).on('change', '#invoice_type', function() {
+    var selectedInvoiceType = $(this).val();
+
+    if (selectedInvoiceType === 'split') {
+        $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').show();
+    } else {
+        $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').hide();
+    }
+});
+
+});
+
+    
+
+
+
+            
     </script>
 @endsection
