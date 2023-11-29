@@ -121,23 +121,21 @@ class BudgetingController extends Controller
             return datatables()->eloquent($query)
                 ->addColumn('action', function ($row) {
                     $html = '<div class="btn-group">
-                                <button class="btn btn-warning dropdown-toggle btn-xs" type="button"  data-toggle="dropdown" aria-expanded="false">
-                                    ' . __("messages.action") . '
-                                    <span class="caret"></span>
-                                    <span class="sr-only">
-                                    ' . __("messages.action") . '
-                                    </span>
-                                </button>';
+                    <button class="btn btn-warning dropdown-toggle btn-xs" type="button" data-toggle="dropdown" aria-expanded="false">
+                        ' . __("messages.action") . '
+                        <span class="caret"></span>
+                        <span class="sr-only">
+                            ' . __("messages.action") . '
+                        </span>
+                    </button>';
+        
+        $html .= '<ul class="dropdown-menu dropdown-menu-left" role="menu">';
+        $html .= '<li><a href="#" class="edit-option">Edit</a></li>';
+        $html .= '<li><a href="#" class="delete-option">Delete</a></li>';
+        $html .= '<li><a href="#" class="show-option">Show</a></li>';
+        $html .= '</ul></div>';
+        
 
-                    $html .= '<ul class="dropdown-menu dropdown-menu-left" role="menu">';
-                    $html .= '<li>
-                    <a href="#" class="dropdown-item" data-toggle="modal" data-target="#editBudgetModal" data-id="' . $row->id . '" @click="onClickEditBudget">
-                        <i class="fas fa-edit"></i>' . trans_choice('accounting::lang.edit', 1) . '
-                    </a>
-                </li>';
-                    $html .= '</ul>';
-
-                    return $html;
                 // ->editColumn('action', function ($data) {
                 //     $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
                    
