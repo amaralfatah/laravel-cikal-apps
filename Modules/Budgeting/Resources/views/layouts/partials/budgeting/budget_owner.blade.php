@@ -1,4 +1,5 @@
 @extends('layouts.app')
+
 @section('title', __('e-Budgeting'))
 @section('content')
 	@include('budgeting::layouts.nav')
