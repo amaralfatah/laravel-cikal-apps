@@ -9,7 +9,7 @@
                 </button>
             </div>
 
-            <form method="post" action="{{ url('budgeting/budget/update_financial_year_start') }}">
+            <form method="putt" action="{{ url('budgeting/budget/update_financial_year_start')}}">
                 @csrf
                 <div class="modal-body">
 				<form method="post" action="{{ url('budgeting/budget/update_financial_year_start') }}">

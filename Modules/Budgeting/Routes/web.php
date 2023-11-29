@@ -38,4 +38,5 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::put('requests/update/creator/{id}', [BudgetingController::class, 'updateStatusCreator']);
     Route::put('requests/update/owner/{id}', [BudgetingController::class, 'updateStatusOwner']);
     Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);
+    Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 } );
