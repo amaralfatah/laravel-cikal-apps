@@ -9,6 +9,11 @@
     margin-left: 10px;
 }
 
+.sidebar-menu>li>a>.fa, .sidebar-menu>li>a>.glyphicon, .sidebar-menu>li>a>.ion, .treeview-menu>li>a>.fa, .treeview-menu>li>a>.glyphicon, .treeview-menu>li>a>.ion {
+    width: 25px;
+    font-size: 16px;
+    color: #0B0B45;
+}
 
 .btn {
     padding: 8px 10px;
