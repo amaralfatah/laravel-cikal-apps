@@ -109,7 +109,7 @@ class BudgetingController extends Controller
             $query = $this->budgetService->getDetailBudgetRequest();
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
-            if ( $entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+            if ( $entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
                 $query->where(function (Builder $query) use ($entitiesPermitted) {
                     $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
                 });
