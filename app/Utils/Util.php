@@ -357,7 +357,7 @@ class Util
 
 		$ref_digits = str_pad ( $ref_count, 4, 0, STR_PAD_LEFT );
 
-		if (!in_array ( $type, [ 'contacts', 'business_location', 'username' ] )) {
+		if (!in_array ( $type, [ 'contacts', 'business_location', 'username', 'budget' ] )) {
 			$ref_year   = \Carbon::now ()->year;
 			$ref_number = $prefix . $ref_year . '/' . $ref_digits;
 		} else {

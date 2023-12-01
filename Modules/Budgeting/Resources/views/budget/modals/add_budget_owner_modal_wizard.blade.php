@@ -1,5 +1,5 @@
 <!-- Add Budget Owner Modal -->
-<div class="modal  fade budget_add_modal" tabindex="-1" role="document" aria-labelledby="gridSystemModalLabel"
+<div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel"
      aria-hidden="true">
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
@@ -7,31 +7,53 @@
 			<div class="modal-header">
 				<h5 class="modal-title" id="budgetOwnerLabel">
 					{{-- {{ trans('accounting::lang.settings') }} --}}
-					Create Budget Owner - Requests
+					{{ __('Create Budget Owner - Requests') }}
 				</h5>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
+			<br>
 
 					
-					@if( auth()->user()->can('budgeting.approval_as_controller') )
-						<div class="form-group">
-						{!! Form::label('creator', __('Set Budget Creator') . ':') !!}
-                        {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
-					</div>
-
+					{{--@if( auth()->user()->can('budgeting.approval_as_controller') )
 					<div class="form-group">
 						{!! Form::label('owner', __('Set Budget Owner') . ':') !!}
                         {!! Form::select('owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
 					</div>
 
 					<div class="form-group">
-						{!! Form::label('controller', __('Set Budget Controller') . ':') !!}
+						{!! Form::label('creator', __('Set Budget Creator') . ':') !!}
+                        {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+					</div>
+
+					<div class="form-group">
+						{!! Form::label('controller', __('Set Budget Requester') . ':') !!}
                         {!! Form::select('controller[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
 					</div>
 
-					@endif
+					@endif--}}
+
+			<div class="form-group">
+						<div>
+							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div>
+							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+						</div>
+					</div>
+
+					<div class="form-group">
+						<div>
+                        {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+						</div>
+					</div>
 
 					<div class="form-group">
 						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
@@ -60,31 +82,31 @@
 					</div>
                     
                     <div class="form-group">
-						<div>
-							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+						<div class='qlok-form'>
+							{!! Form::label('split_business_entities_id', __('business.business_entities') . ':') !!}
+							{!! Form::select('split_business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
 						</div>
 					</div>
 
 					<div class="form-group">
-						<div>
-							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+						<div class='qlok-form'>
+							{!! Form::label('split_business_sites_id', __('business.business_locations') . ':') !!}
+							{!! Form::select('split_business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
 						</div>
 					</div>
 
 					<div class="form-group">
-						<div>
-                        {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+						<div class='qlok-form'>
+                        {!! Form::label('split_business_units_id', __('business.business_units') . ':') !!}
+							{!! Form::select('split_business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
 						</div>
 					</div>
                     
                   
 
 					<div class="form-group">
-						{!! Form::label('amount', __('Amount') . ':') !!}
 						<div>
+							{!! Form::label('amount', __('Amount') . ':') !!}
 							{!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
 						</div>
 					</div>
@@ -114,7 +136,6 @@
 
 		</div>
 	</div>
-</div>
 
 @section('css')
     <style>
@@ -225,6 +246,16 @@
                 getUnits();
             });
 
+             $(document).on('change', '#split_business_entities_id', function() {
+                // console.log('clicked business_entities')
+                getSitesSplit();
+            });
+
+             $(document).on('change', '#split_business_sites_id', function() {
+               //  console.log('clicked business_sites_id')
+                getUnitsSplit();
+            });
+
              function getSites() {
                 var data = {
                     entities_id : $("#business_entities_id").val()
@@ -256,16 +287,48 @@
                     }
                 });
             }
+
+            function getSitesSplit() {
+                var data = {
+                    entities_id : $("#split_business_entities_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#split_business_sites_id').html(result);
+                    }
+                });
+            }
+
+            function getUnitsSplit() {
+                var data = {
+                    sites_id : $("#split_business_sites_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#split_business_units_id').html(result);
+                    }
+                });
+            }
 	        budget_table = $('#data-table-recent').DataTable({
 	        processing: true,
 	        serverSide: true,
 	        ajax: {
-	            url: '/budget/owner',
+	            url: '/budget/requests',
 	            data: function(d) {
 	            },
 	        },
 	        columns: [
-	            { data: 'action', name: 'action' },
+	            { data: 'budget_no', name: 'budget_no' },
 	            { data: 'date', name: 'date' },
 	            { data: 'added_by', name: 'added_by' },
 	            { data: 'approval_creator', name: 'approval_creator' },
@@ -337,17 +400,15 @@
 
 
             $(document).ready(function() {
-    $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').hide();
+		    $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').hide();
 
-        $(document).on('change', '#invoice_type', function() {
-    var selectedInvoiceType = $(this).val();
+		        $(document).on('change', '#invoice_type', function() {
+		    var selectedInvoiceType = $(this).val();
 
-    if (selectedInvoiceType === 'split') {
-        $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').show();
-    } else {
-        $('#business_entities_id, #business_sites_id, #business_units_id').closest('.form-group').hide();
-    }
-});
+		    if (selectedInvoiceType === 'split') {
+		        $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
+		    }
+		});
 
 });
 

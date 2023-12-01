@@ -22,12 +22,21 @@
 
                 <ul class="nav navbar-nav">
                     @if (auth()->user()->can('budgeting.create'))
-                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'owner') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner')}}">{{ __('Budget Owner') }}</a></li>
+                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'requests') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner')}}">{{ __('Budget Requests') }}</a></li>
                     @endif
                 </ul>
 
-               
-                
+                <ul class="nav navbar-nav">
+                    @if (auth()->user()->can('budgeting.create'))
+                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'owner') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner')}}">{{ __('Create Budget') }}</a></li>
+                    @endif
+                </ul>
+
+                <ul class="nav navbar-nav">
+                    @if (auth()->user()->can('budgeting.settings'))
+                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'settings') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@settings')}}">{{ __('Settings') }}</a></li>
+                    @endif
+                </ul>
 
             </div><!-- /.navbar-collapse -->
         </div><!-- /.container-fluid -->

@@ -110,6 +110,11 @@ class DataController extends Controller
 				'default' => false
 			],
             [
+				'value'   => 'budgeting.settings',
+				'label'   => __ ( 'Access Settings' ),
+				'default' => false
+			],
+            [
 				'value'   => 'budgeting.approval_as_creator',
 				'label'   => __ ( 'Approve Budget (Creator) from Budget Requests' ),
                 'is_radio' => false,

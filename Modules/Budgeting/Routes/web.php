@@ -15,7 +15,7 @@ use Modules\Budgeting\Http\Controllers\BudgetingController;
 
 Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix ( 'budget' )->group ( function () {
 	Route::get ( '/', 'BudgetingController@index' );
-	Route::get ( '/owner', 'BudgetingController@owner' );
+	Route::get ( '/requests', 'BudgetingController@owner' );
 
 	// -- Installer Controller
 	// Route::get('/install', [Modules\WhatsApp\Http\Controllers\InstallController::class, 'index']);
@@ -30,7 +30,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
 	Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
-    //Route::resource('budget-requests', BudgetingController::class);
+
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
@@ -39,4 +39,19 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::put('requests/update/owner/{id}', [BudgetingController::class, 'updateStatusOwner']);
     Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
+
+    //Budget
+	Route::prefix ( 'owner' )->group ( function () {
+		Route::get ( '/', 'BudgetController@index' );
+		Route::post ( 'update_monthly_budget', 'BudgetController@update_monthly_budget' );
+		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );
+		Route::post ( 'update_yearly_budget', 'BudgetController@update_yearly_budget' );
+		Route::post ( 'store_financial_year_start', 'BudgetController@store_financial_year_start' );
+	} );
+
+    // -- Settings
+    Route::prefix('settings')->group( function () {
+        Route::get('/', [BudgetingController::class, 'settings']);
+        Route::post('store', [BudgetingController::class, 'storeSettings']);
+    });
 } );

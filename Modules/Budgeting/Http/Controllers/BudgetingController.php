@@ -18,6 +18,7 @@ use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetStatus;
+use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Notifications\NotifyBudgetController;
 use Modules\Budgeting\Notifications\NotifyBudgetCreator;
 use Modules\Budgeting\Notifications\NotifyBudgetOwner;
@@ -84,6 +85,9 @@ class BudgetingController extends Controller
         return view('budgeting::layouts.partials.budgeting.index', compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }
 
+    /**
+     * @throws \Exception
+     */
     public function owner()
     {
        // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
@@ -119,7 +123,7 @@ class BudgetingController extends Controller
             }
 
             return datatables()->eloquent($query)
-                ->addColumn('action', function ($row) {
+                /*->addColumn('action', function ($row) {
                     $html = '<div class="btn-group">
                     <button class="btn btn-warning dropdown-toggle btn-xs" type="button" data-toggle="dropdown" aria-expanded="false">
                         ' . __("messages.action") . '
@@ -133,7 +137,7 @@ class BudgetingController extends Controller
         $html .= '<li><a href="#" class="edit-option">Edit</a></li>';
         $html .= '<li><a href="#" class="delete-option">Delete</a></li>';
         $html .= '<li><a href="#" class="show-option">Show</a></li>';
-        $html .= '</ul></div>';
+        $html .= '</ul></div>';*/
         
 
                 // ->editColumn('action', function ($data) {
@@ -165,8 +169,8 @@ class BudgetingController extends Controller
                     <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'changeStatus'], [ 'id' => $row->id]) . '" ><i class="fa fa-light fa-edit edit_budget_status"></i> ' . __('Change Status') . '
                     </a>
                 </li>';*/
-                    return $html;
-                })
+                    //return $html;
+               // })
                 ->editColumn('status', function ($row) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->status_color . ';" >
@@ -302,10 +306,15 @@ class BudgetingController extends Controller
         try {
             $users = auth()->user()->business_id;
             $input = $request->only([
-                'business_entities_id', 'business_sites_id', 'business_units_id', 'budget_type',
+                'business_entities_id', 'split_business_entities_id', 'business_sites_id', 'split_business_sites_id',
+                'business_units_id', 'split_business_units_id', 'budget_type', 'is_split',
                 'invoice_type', 'amount',
                 'coa', 'desc', 'status', 'created_by', 'creator', 'owner', 'controller'
             ]);
+            $input['budget_no'] = 'BDT'. rand(1111,9999).date('Y');
+            if ($input['invoice_type'] == 'split') {
+                $input['is_split'] = 1;
+            }
             if ( isset($input['creator']) || isset($input['owner']) || isset($input['controller']) ){
                 $input['recipient'] = json_encode($input['creator']);
                 $input['recipient_owner'] = json_encode($input['owner']);
@@ -324,24 +333,29 @@ class BudgetingController extends Controller
             if ($saveBudgetRequest && $budgetApproval) {
 
                 // -- step 1 if user requester request budget has choose creator
-                $requester = User::whereHas('roles', function ($q) {
+                $creator = User::whereHas('roles', function ($q) {
                             return $q->whereIn('name', ['Budget Creator#'.auth()->user()->business_id.' ']); // If the user has one of the roles
                         })->get();
                  $notification = [
                         'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
                     ];
-                    Notification::send($requester, new NotifyUserRequests($notification));
-                if ( isset($input['creator']) || isset($input['owner']) || isset($input['controller']) ) {
-                    // --creator
-                    $recipients = User::whereIn('id', json_decode($saveBudgetRequest->recipient))->get();
-                    Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
-                    // -- owner
-                    $recipientsOwner = User::whereIn('id', json_decode($saveBudgetRequest->recipient_owner))->get();
-                    Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
-                    // -- controller
-                    $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
-                    Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
-                }
+                    Notification::send($creator, new NotifyUserRequests($notification));
+
+                    $userPermissions = BudgetUserPermissions::select('owner', 'creator', 'requester')
+                    ->where('business_entities_id', $input['business_entities_id'])
+                    ->where('business_sites_id', $input['business_sites_id'])
+                    ->where('business_units_id', $input['business_units_id'])->first();
+                    if ($userPermissions) {
+                        // --creator
+                        $recipients = User::whereIn('id', json_decode($userPermissions->creator))->get();
+                        Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
+                        // -- owner
+                        $recipientsOwner = User::whereIn('id', json_decode($userPermissions->owner))->get();
+                        Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
+                        // -- controller
+                       // $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
+                        //Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
+                    }
 
             }
             $output = [
@@ -548,6 +562,46 @@ class BudgetingController extends Controller
              }
              return $output;
          }
+    }
+
+    public function settings()
+    {
+        $business_id = auth()->user()->business_id;
+        $businessEntities   = BusinessLocation::forDropdown($business_id);
+        $businessSites      = BusinessEntities::forDropdown($business_id);
+        $businessUnits      = BusinessUnits::forDropdown($business_id);
+        $coa                = ChartOfAccount::forDropdown($business_id);
+        $budgetOwner        = User::forDropdown($business_id);
+        return view('budgeting::settings.index', compact('businessUnits', 'businessEntities', 'businessSites', 'budgetOwner'));
+    }
+
+    public function storeSettings(Request $request)
+    {
+        try {
+            $input = $request->only([
+                'business_entities_id', 'business_units_id', 'business_sites_id',
+                'creator', 'owner', 'requester'
+            ]);
+
+            if ( isset($input['creator']) || isset($input['owner']) || isset($input['requester']) ){
+                $input['creator'] = json_encode($input['creator']);
+                $input['owner'] = json_encode($input['owner']);
+                $input['requester'] = json_encode($input['requester']);
+            }
+            BudgetUserPermissions::create($input);
+            $output = [
+				'success' => 1,
+				'msg'     => __ ( 'business.settings_updated_success' ),
+			];
+        } catch (\Exception $e) {
+            \Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
+
+			$output = [
+				'success' => 0,
+				'msg'     => __ ( 'messages.something_went_wrong' ),
+			];
+        }
+        return redirect ( 'budget/settings' )->with ( 'status', $output );
     }
 
     public function getBusinessUnits($id, Request $request): string

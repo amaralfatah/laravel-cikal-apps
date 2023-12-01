@@ -61,7 +61,7 @@
 													BUDGET DASHBOARD
 												</a>
 											</li>
-											<li role="presentation">
+											{{--<li role="presentation">
 												<a href="#document" data-toggle="tab" role="tab">
 													DOCUMENT
 												</a>
@@ -70,7 +70,7 @@
 												<a href="#report" data-toggle="tab" role="tab">
 													REPORT
 												</a>
-											</li>
+											</li>--}}
 
 										</ul>
 										<div id="my_side_tabs" class="tab-content side-tabs side-tabs-left">
@@ -100,7 +100,7 @@
 															       class="table table-striped table-condensed table-hover">
 																<thead>
 																<tr>
-																	<th>Action</th>
+																	<th>Budget No</th>
 																	<th>Date</th>
 																	<th>Added By</th>
 																	<th>{{ __('Approve by creator') }}</th>
@@ -399,7 +399,7 @@
 				@endslot
 			@endcomponent
 		</div>
-		 <div class="modal fade" id="status_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+		 <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	</section>
 @stop
 

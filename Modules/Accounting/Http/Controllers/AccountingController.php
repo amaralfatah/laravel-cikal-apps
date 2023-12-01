@@ -242,7 +242,7 @@ class AccountingController extends Controller
 	}
 
 
-	public function transfers(Request $request)
+	public function transferss(Request $request)
 {
     if (!auth()->user()->can('account.access')) {
         abort(403, 'Unauthorized action.');

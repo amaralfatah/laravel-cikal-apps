@@ -376,8 +376,9 @@ class ExpenseUtil
 			} );
 		}
 
-		return DataTables::of ( $expenses )
-		                 ->addColumn ( 'mapping', function ($row) {
+        /** @var TYPE_NAME $id */
+        return DataTables::of ( $expenses )
+                         ->addColumn ( 'mapping', function ($row) {
 			                 if (!empty( $row->journal_entry_id )) {
 				                 return '<span class="label label-success">' . trans ( 'accounting::general.has_been_mapped' ) . '</span>';
 			                 } else {
@@ -386,7 +387,7 @@ class ExpenseUtil
                         </button>';
 			                 }
 		                 } )
-		                 ->addColumn ( 'chart_of_account', function ($row) {
+                         ->addColumn ( 'chart_of_account', function ($row) {
 			                 if (!empty( $row->journal_entry_id )) {
 				                 return '<a href="' . url ( "accounting/chart_of_account/" . $row->journal_entry->chart_of_account->id . "/show" ) . '">
                     <span>' . $row->journal_entry->chart_of_account->name . '</span> <i class="fas fa-external-link-alt"></i>
@@ -403,7 +404,7 @@ class ExpenseUtil
 		                 ->editColumn ( 'transaction_date', '{{@format_datetime($transaction_date)}}' )
 		                 ->editColumn (
 			                 'payment_status',
-			                 '<a href="{{ action("TransactionPaymentController@show", [$id])}}" class="view_payment_modal payment-status" data-orig-value="{{$payment_status}}" data-status-name="{{__(\'lang_v1.\' . $payment_status)}}"><span class="label @payment_status($payment_status)">{{__(\'lang_v1.\' . $payment_status)}}
+			                 '<a href="'.action([ \App\Http\Controllers\TransactionPaymentController::class,'show'], ['$id'] ).'" class="view_payment_modal payment-status" data-orig-value="{{$payment_status}}" data-status-name="{{__(\'lang_v1.\' . $payment_status)}}"><span class="label @payment_status($payment_status)">{{__(\'lang_v1.\' . $payment_status)}}
                         </span></a>'
 		                 )
 		                 ->addColumn ( 'payment_due', function ($row) {

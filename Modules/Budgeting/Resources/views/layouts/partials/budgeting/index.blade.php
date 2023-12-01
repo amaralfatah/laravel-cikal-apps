@@ -7,7 +7,7 @@
 	@component('budgeting::components.section_header')
 		@slot('title')
 			{{ ucfirst(Request::get('view')) }}
-			{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}
+		{{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}--}}
 		@endslot
 	@endcomponent
 	<!-- Main content -->
@@ -24,7 +24,7 @@
 		</div> --}}
 		<div class="row">
 			<div class="col-sm-12">
-				<div class="row">
+				{{--<div class="row">
 					<div class="col-sm-4">
 						<div class="box-tools">
 							<form action="{{ Request::url() }}" id="financial_year_form">
@@ -40,7 +40,7 @@
 							</form>
 						</div>
 					</div>
-				</div>
+				</div>--}}
 				<div class="row">
 					<div class="col-sm-6">
 						<div class="box box-warning">
