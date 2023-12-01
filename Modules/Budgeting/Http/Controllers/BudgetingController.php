@@ -334,7 +334,7 @@ class BudgetingController extends Controller
 
                 // -- step 1 if user requester request budget has choose creator
                 $creator = User::whereHas('roles', function ($q) {
-                            return $q->whereIn('name', ['Budget Creator#'.auth()->user()->business_id.' ']); // If the user has one of the roles
+                            return $q->whereIn('name', ['Budget Owner#'.auth()->user()->business_id.' ']); // If the user has one of the roles
                         })->get();
                  $notification = [
                         'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
