@@ -33,105 +33,123 @@
 					</div>
 
 					@endif--}}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                                    {!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                </div>
+                            </div>
+        
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                                    {!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div>
+                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                    {!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('amount', __('Amount') . ':') !!}
+                                    {!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                </div>
+                            </div>
+        
+                            <div class="form-group">
+                                {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
+                                <div>
+                                    {!! Form::select('coa', $coa,
+                                    null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
+                                </div>
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-6">
+                         
+        
+                            <div class="form-group">
+                                {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                                <div>
+                                    {!! Form::select('budget_type', [
+                                    'vendor_payment' => 'Vendor Payment',
+                                    'advance' => 'Advance',
+                                    'reimbursement' => 'Reimbursement',
+                                    'runds_receipt' => 'Funds Receipt',
+                                    'lpj' => 'LPJ',
+                                    ],
+                                    null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
+                                </div>
+                            </div>
+                            </div>
+    
+                      
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                                    <div>
+                                        {!! Form::select('invoice_type', [
+                                        'all' => 'All',
+                                        'split' => 'Split Bill',
+                                        ],
+                                        null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
+                                    </div>
+                                </div>
+                            </div>
+                      
+    
+                        
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class='qlok-form'>
+                                        {!! Form::label('split_business_entities_id', __('business.business_entities') . ':') !!}
+                                        {!! Form::select('split_business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class='qlok-form'>
+                                        {!! Form::label('split_business_sites_id', __('business.business_locations') . ':') !!}
+                                        {!! Form::select('split_business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                    </div>
+                                </div>
+            
+                                <div class="form-group">
+                                    <div class='qlok-form'>
+                                    {!! Form::label('split_business_units_id', __('business.business_units') . ':') !!}
+                                        {!! Form::select('split_business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                    </div>
+                                </div>
+                               
 
-			<div class="form-group">
-						<div>
-							{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
-						</div>
-					</div>
+                            </div>
 
-					<div class="form-group">
-						<div>
-							{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						<div>
-                        {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						{!! Form::label('budget_type', __('Budget Type') . ':') !!}
-						<div>
-							{!! Form::select('budget_type', [
-                            'vendor_payment' => 'Vendor Payment',
-                            'advance' => 'Advance',
-                            'reimbursement' => 'Reimbursement',
-                            'runds_receipt' => 'Funds Receipt',
-                            'lpj' => 'LPJ',
-                            ],
-                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
-						</div>
-					</div>
-                  
-
-					<div class="form-group">
-						{!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-						<div>
-							{!! Form::select('invoice_type', [
-                            'all' => 'All',
-                            'split' => 'Split Bill',
-                            ],
-                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
-						</div>
-					</div>
                     
-                    <div class="form-group">
-						<div class='qlok-form'>
-							{!! Form::label('split_business_entities_id', __('business.business_entities') . ':') !!}
-							{!! Form::select('split_business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
-						</div>
-					</div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    {!! Form::label('desc', __('Description') . ':') !!}
+                                    <div>
+                                        {!! Form::textarea('desc', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Description')]); !!}
+                                    </div>
+                            </div>
 
-					<div class="form-group">
-						<div class='qlok-form'>
-							{!! Form::label('split_business_sites_id', __('business.business_locations') . ':') !!}
-							{!! Form::select('split_business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
-						</div>
-					</div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Create</button>
+                                </div>
+                            </div>
 
-					<div class="form-group">
-						<div class='qlok-form'>
-                        {!! Form::label('split_business_units_id', __('business.business_units') . ':') !!}
-							{!! Form::select('split_business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
-						</div>
-					</div>
-                    
-                  
-
-					<div class="form-group">
-						<div>
-							{!! Form::label('amount', __('Amount') . ':') !!}
-							{!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						{!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
-						<div>
-							{!! Form::select('coa', $coa,
-                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
-						</div>
-					</div>
-
-					<div class="form-group">
-						{!! Form::label('desc', __('Description') . ':') !!}
-						<div>
-							{!! Form::textarea('desc', '', ['class' => 'form-control', 'style' => 'width: 100%;', 'placeholder' => __('Description')]); !!}
-						</div>
-					</div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Create</button>
+      
+                      
+    
+                    </div>
                     </div>
 
-				</div>
+			
 			  {!! Form::close() !!}
 
 		</div>
@@ -408,7 +426,7 @@
 		    if (selectedInvoiceType === 'split') {
 		        $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
 		    }
-		});
+		});  
 
 });
 
@@ -419,3 +437,4 @@
             
     </script>
 @endsection
+

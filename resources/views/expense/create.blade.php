@@ -30,6 +30,24 @@
 				</div>
 
 				<div class="col-sm-4">
+				<div class="form-group">
+					<div>
+						{!! Form::label('business_sites_id', __('Business Site') . ':') !!}
+						{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('messages.please_select')]); !!}
+					</div>
+				</div>
+				</div>
+
+				<div class="col-sm-4">
+				<div class="form-group">
+					<div>
+					{!! Form::label('business_units_id', __('Business Unit') . ':') !!}
+						{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('messages.please_select')]); !!}
+					</div>
+				</div>
+				</div>
+
+				<div class="col-sm-4">
 					<div class="form-group">
 						{!! Form::label('expense_category_id', __('expense.expense_category').':') !!}
 						{!! Form::select('expense_category_id', $expense_categories, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}

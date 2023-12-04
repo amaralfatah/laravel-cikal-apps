@@ -9,6 +9,8 @@ use App\Contact;
 use App\ExpenseCategory;
 use App\TaxRate;
 use App\Transaction;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\User;
 use App\Utils\CashRegisterUtil;
 use App\Utils\ModuleUtil;
@@ -123,6 +125,20 @@ class ExpenseController extends Controller
 				}
 			}
 
+			if (request ()->has ( 'business_sites_id' )) {
+				$location_id = request ()->get ( 'business_sites_id' );
+				if (!empty( $location_id )) {
+					$expenses->where ( 'transactions.business_sites_id', $location_id );
+				}
+			}
+
+			if (request ()->has ( 'business_units_id' )) {
+				$location_id = request ()->get ( 'business_units_id' );
+				if (!empty( $location_id )) {
+					$expenses->where ( 'transactions.business_units_id', $location_id );
+				}
+			}
+
 			//Add condition for expense category, used in list of expense,
 			if (request ()->has ( 'expense_category_id' )) {
 				$expense_category_id = request ()->get ( 'expense_category_id' );
@@ -148,10 +164,22 @@ class ExpenseController extends Controller
 				;
 			}
 
-			$permitted_locations = auth ()->user ()->permitted_locations ();
+
+			
+			$permitted_locations = auth()->user()->permitted_locations();
 			if ($permitted_locations != 'all') {
 				$expenses->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
+
+			$permitted_sites = auth ()->user()->permitted_sites ();
+			if ($permitted_sites != 'all') {
+				$expenses->whereIn ( 'transactions.business_sites_id', $permitted_sites );
+			}
+			$permitted_units = auth ()->user ()->permitted_units ();
+			if ($permitted_units!= 'all') {
+				$expenses->whereIn ( 'transactions.business_units_id', $permitted_units );
+			}
+
 
 			//Add condition for payment status for the list of expense
 			if (request ()->has ( 'payment_status' )) {
@@ -273,6 +301,9 @@ class ExpenseController extends Controller
 		$users = User::forDropdown ( $business_id, false, true, true );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+$businessSites=BusinessEntities::forDropdown($business_id,true);
+$businessUnits=BusinessUnits::forDropdown($business_id,true);
+
 
 		$contacts = Contact::contactDropdown ( $business_id, false, false );
 
@@ -283,7 +314,7 @@ class ExpenseController extends Controller
 		;
 
 		return view ( 'expense.index' )
-			->with ( compact ( 'categories', 'business_locations', 'users', 'contacts', 'sub_categories' ) )
+			->with ( compact ( 'categories', 'business_locations','businessSites','businessUnits','users', 'contacts', 'sub_categories' ) )
 		;
 	}
 
@@ -310,6 +341,12 @@ class ExpenseController extends Controller
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 
+		$businessSites      = BusinessEntities::forDropdown($business_id,false,true);
+		$bl_attributes      = $businessSites['attributes'];
+		$businessSites= $businessSites['locations'];
+
+        $businessUnits      = BusinessUnits::forDropdown($business_id);
+		
 		$expense_categories = ExpenseCategory::where ( 'business_id', $business_id )
 		                                     ->whereNull ( 'parent_id' )
 		                                     ->pluck ( 'name', 'id' )
@@ -332,12 +369,12 @@ class ExpenseController extends Controller
 
 		if (request ()->ajax ()) {
 			return view ( 'expense.add_expense_modal' )
-				->with ( compact ( 'expense_categories', 'business_locations', 'users', 'taxes', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'contacts' ) )
+				->with ( compact ( 'expense_categories', 'business_locations', 'users', 'businessSites','businessUnits','taxes', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'contacts' ) )
 			;
 		}
 
 		return view ( 'expense.create' )
-			->with ( compact ( 'expense_categories', 'business_locations', 'users', 'taxes', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'contacts' ) )
+			->with ( compact ( 'expense_categories', 'business_locations','businessSites','businessUnits', 'users', 'taxes', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'contacts' ) )
 		;
 	}
 
@@ -437,6 +474,9 @@ class ExpenseController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites      = BusinessEntities::forDropdown($business_id);
+        $businessUnits      = BusinessUnits::forDropdown($business_id);
+
 
 		$expense_categories = ExpenseCategory::where ( 'business_id', $business_id )
 		                                     ->whereNull ( 'parent_id' )
