@@ -19,7 +19,6 @@ class BudgetingSettingsController extends Controller
         $businessEntities   = BusinessLocation::forDropdown($business_id);
         $businessSites      = BusinessEntities::forDropdown($business_id);
         $businessUnits      = BusinessUnits::forDropdown($business_id);
-        $coa                = ChartOfAccount::forDropdown($business_id);
         $budgetOwner        = User::forDropdown($business_id);
         return view('budgeting::settings.index', compact('businessUnits', 'businessEntities', 'businessSites', 'budgetOwner'));
     }
@@ -33,8 +32,8 @@ class BudgetingSettingsController extends Controller
             ]);
 
             if ( isset($input['creator']) || isset($input['owner']) || isset($input['requester']) ){
-                $input['creator'] = json_encode($input['creator']);
-                $input['owner'] = json_encode($input['owner']);
+                $input['creator']   = json_encode($input['creator']);
+                $input['owner']     = json_encode($input['owner']);
                 $input['requester'] = json_encode($input['requester']);
             }
             BudgetUserPermissions::create($input);
