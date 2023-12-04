@@ -5823,9 +5823,10 @@ class TransactionUtil extends Util
 	{
 		$transaction_data = $request->only ( [
 			'ref_no', 'transaction_date',
-			'location_id', 'final_total', 'expense_for', 'additional_notes',
+			'business_entities_id', 'final_total', 'expense_for', 'additional_notes',
 			'expense_category_id', 'tax_id', 'contact_id',
-		] );
+			'business_sites_id','business_units_id'
+		]);
 
 		$transaction_data['business_id']    = $business_id;
 		$transaction_data['created_by']     = $user_id;

@@ -58,10 +58,23 @@ class ExpenseController extends Controller
 			                       ->leftJoin ( 'expense_categories AS esc', 'transactions.expense_sub_category_id', '=', 'esc.id' )
 			                       ->join (
 				                       'business_locations AS bl',
-				                       'transactions.location_id',
+				                       'transactions.business_entities_id',
 				                       '=',
 				                       'bl.id'
 			                       )
+								   ->join (
+									'business_sites_id AS bls',
+									'transactions.business_sites_id',
+									'=',
+									'bls.id'
+								)
+		
+								->join (
+								 'business_units_id AS bu',
+								 'transactions.business_units_id',
+								 '=',
+								 'bu.id'
+							 )
 			                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
 			                       ->leftJoin ( 'users AS U', 'transactions.expense_for', '=', 'U.id' )
 			                       ->leftJoin ( 'users AS usr', 'transactions.created_by', '=', 'usr.id' )
@@ -118,24 +131,24 @@ class ExpenseController extends Controller
 			}
 
 			//Add condition for location,used in sales representative expense report & list of expense
-			if (request ()->has ( 'location_id' )) {
-				$location_id = request ()->get ( 'location_id' );
+			if (request ()->has ( 'business_entities_id' )) {
+				$location_id = request ()->get ( 'business_entities_id' );
 				if (!empty( $location_id )) {
-					$expenses->where ( 'transactions.location_id', $location_id );
+					$expenses->where ( 'transactions.business_entities_id', $location_id );
 				}
 			}
 
 			if (request ()->has ( 'business_sites_id' )) {
-				$location_id = request ()->get ( 'business_sites_id' );
-				if (!empty( $location_id )) {
-					$expenses->where ( 'transactions.business_sites_id', $location_id );
+				$business_sites_id = request ()->get ( 'business_sites_id' );
+				if (!empty( $business_sites_id )) {
+					$expenses->where ( 'transactions.business_sites_id', $business_sites_id );
 				}
 			}
 
 			if (request ()->has ( 'business_units_id' )) {
-				$location_id = request ()->get ( 'business_units_id' );
-				if (!empty( $location_id )) {
-					$expenses->where ( 'transactions.business_units_id', $location_id );
+				$business_units_id = request ()->get ( 'business_units_id' );
+				if (!empty( $business_units_id )) {
+					$expenses->where ( 'transactions.business_units_id', $business_units_id );
 				}
 			}
 
@@ -340,11 +353,10 @@ $businessUnits=BusinessUnits::forDropdown($business_id,true);
 
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
-
+		
 		$businessSites      = BusinessEntities::forDropdown($business_id,false,true);
 		$bl_attributes      = $businessSites['attributes'];
 		$businessSites= $businessSites['locations'];
-
         $businessUnits      = BusinessUnits::forDropdown($business_id);
 		
 		$expense_categories = ExpenseCategory::where ( 'business_id', $business_id )

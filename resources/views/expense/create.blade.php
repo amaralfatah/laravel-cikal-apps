@@ -24,8 +24,8 @@
 				@endif
 				<div class="col-sm-4">
 					<div class="form-group">
-						{!! Form::label('location_id', __('purchase.business_location').':*') !!}
-						{!! Form::select('location_id', $business_locations, $default_location, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required'], $bl_attributes); !!}
+						{!! Form::label('business_entities_id', __('purchase.business_location').':*') !!}
+						{!! Form::select('business_entities_id', $business_locations, $default_location, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required'], $bl_attributes); !!}
 					</div>
 				</div>
 
@@ -161,12 +161,58 @@
 @section('javascript')
 <script type="text/javascript">
 	$(document).ready( function(){
+
+		$(document).on('change', '#business_entities_id', function() {
+                // console.log('clicked business_entities')
+                getSites();
+            });
+
+			$(document).on('change', '#business_sites_id', function() {
+               //  console.log('clicked business_sites_id')
+                getUnits();
+            });
+
 		$('.paid_on').datetimepicker({
             format: moment_date_format + ' ' + moment_time_format,
             ignoreReadonly: true,
         });
 	});
 	
+
+	function getSites() {
+		
+                var data = {
+                    entities_id : $("#business_entities_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+						console.log(data,result);
+                        $('select#business_sites_id').html(result);
+                    }
+                });
+            }
+
+			function getUnits() {
+                var data = {
+                    sites_id : $("#business_sites_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#business_units_id').html(result);
+                    }
+                });
+            }
+
 	__page_leave_confirmation('#add_expense_form');
 	$(document).on('change', 'input#final_total, input.payment-amount', function() {
 		calculateExpensePaymentDue();
