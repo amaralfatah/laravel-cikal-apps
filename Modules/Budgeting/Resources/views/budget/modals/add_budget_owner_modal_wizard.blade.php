@@ -177,7 +177,7 @@
                     var url = $(this).data('href');
                     $.ajax({
                         method: 'GET',
-                        url: url,/
+                        url: url,
                         dataType: 'html',
                         success: function(result) {
                             $('#status_modal').html(result).modal('show');
