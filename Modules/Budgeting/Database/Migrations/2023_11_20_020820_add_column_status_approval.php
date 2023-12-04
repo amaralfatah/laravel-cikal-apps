@@ -8,8 +8,8 @@ class AddColumnStatusApproval extends Migration
 {
     public function up(): void
     {
-        Schema::table('budget_approval_stasuses', function (Blueprint $table) {
-            $table->integer('status_approval_id')->nullable()->after('status');
+        Schema::table('budget_approval_statuses', function (Blueprint $table) {
+            $table->integer('status_approval_id')->nullable()->after('status_id');
         });
     }
 }
