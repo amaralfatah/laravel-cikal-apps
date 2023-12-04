@@ -6,7 +6,7 @@
 
 <!-- Main content -->
 <section class="content">
-{!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'storeSettings']), 'method' => 'post', 'id' => 'bussiness_edit_form',
+{!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'bussiness_edit_form',
            'files' => true ]) !!}
     <div class="row">
         <div class="col-xs-12">

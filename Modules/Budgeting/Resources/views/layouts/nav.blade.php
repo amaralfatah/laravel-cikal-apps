@@ -34,7 +34,7 @@
 
                 <ul class="nav navbar-nav">
                     @if (auth()->user()->can('budgeting.settings'))
-                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'settings') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@settings')}}">{{ __('Settings') }}</a></li>
+                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'settings') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingSettingsController@index')}}">{{ __('Settings') }}</a></li>
                     @endif
                 </ul>
 

@@ -12,6 +12,7 @@
 */
 
 use Modules\Budgeting\Http\Controllers\BudgetingController;
+use Modules\Budgeting\Http\Controllers\BudgetingSettingsController;
 
 Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix ( 'budget' )->group ( function () {
 	Route::get ( '/', 'BudgetingController@index' );
@@ -51,7 +52,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
 
     // -- Settings
     Route::prefix('settings')->group( function () {
-        Route::get('/', [BudgetingController::class, 'settings']);
-        Route::post('store', [BudgetingController::class, 'storeSettings']);
+        Route::get('/', [BudgetingSettingsController::class, 'index']);
+        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 } );
