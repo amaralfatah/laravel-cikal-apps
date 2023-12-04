@@ -31,6 +31,8 @@ use App\Account;
 use App\Brands;
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Category;
 use App\Contact;
 use App\CustomerGroup;
@@ -127,8 +129,10 @@ class SellPosController extends Controller
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
-		$customers          = Contact::customersDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id,false);
+        $businessUnits = BusinessUnits::forDropdown($business_id,false);
 
+		$customers          = Contact::customersDropdown ( $business_id, false );
 		$sales_representative = User::forDropdown ( $business_id, false, false, true );
 
 		$is_cmsn_agent_enabled = request ()->session ()->get ( 'business.sales_cmsn_agnt' );
@@ -150,7 +154,7 @@ class SellPosController extends Controller
 
 		$shipping_statuses = $this->transactionUtil->shipping_statuses ();
 
-		return view ( 'sale_pos.index' )->with ( compact ( 'business_locations', 'customers', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses' ) );
+		return view ( 'sale_pos.index' )->with ( compact ( 'business_locations', 'businessSites','businessUnits','customers', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses' ) );
 	}
 
 	/**
@@ -196,6 +200,11 @@ class SellPosController extends Controller
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 
+		$businessSites      = BusinessEntities::forDropdown($business_id,false,true);
+		$bl_attributes      = $businessSites['attributes'];
+		$businessSites		= $businessSites['locations'];
+        $businessUnits      = BusinessUnits::forDropdown($business_id);
+
 		//set first location as default locaton
 		if (empty( $default_location )) {
 			foreach ($business_locations as $id => $name) {
@@ -203,7 +212,19 @@ class SellPosController extends Controller
 				break;
 			}
 		}
-
+		if (empty( $default_sites )) {
+			foreach ($businessSites as $id => $name) {
+				$default_sites= BusinessEntities::findOrFail ( $id );
+				break;
+			}
+		}
+		if (empty( $default_units )) {
+			foreach ($businessUnits as $id => $name) {
+				$default_units= BusinessUnits::findOrFail ( $id );
+				break;
+			}
+		}
+		
 		$payment_types = $this->productUtil->payment_types ( null, true, $business_id );
 
 		//Shortcuts

@@ -18,6 +18,18 @@
                         {!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
                     @endif
                 </div>
+                <div class="col-md-4 col-xs-12">
+                    @if(count($all_locations) > 1)
+                        {!! Form::select('dashboard_sites',$businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('select sites'), 'id' => 'dashboard_sites']); !!}
+                    @endif
+                </div>
+                <div class="col-md-4 col-xs-12">
+                    @if(count($all_locations) > 1)
+                        {!! Form::select('dashboard_units',  $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('select units'), 'id' => 'dashboard_units']); !!}
+                    @endif
+                </div>
+
+                
 
         		<div class="col-md-12 col-xs-12">
                    <div class="qlok-filter">
@@ -804,6 +816,48 @@
         $('#pending_shipments_location').change( function(){
             sell_table.ajax.reload();
         });
+
+        $(document).on('change', '#dashboard_location', function() {
+                getSites();
+            });
+           
+             $(document).on('change', '#dashboard_sites', function() {
+                getUnits();
+            });
+
+            function getSites() {
+                var data = {
+                    entities_id : $("#dashboard_location").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#dashboard_sites').html(result);
+                    }
+                });
+            }
+
+            function getUnits() {
+                var data = {
+                    sites_id : $("#dashboard_sites").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#dashboard_units').html(result);
+                    }
+                });
+            }
+
+
     });
     </script>
 @endsection

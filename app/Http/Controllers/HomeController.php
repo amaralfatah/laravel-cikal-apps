@@ -14,6 +14,8 @@ use App\Utils\RestaurantUtil;
 use App\Utils\TransactionUtil;
 use App\Utils\Util;
 use App\VariationLocationDetails;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Datatables;
 use DB;
 use Illuminate\Http\Request;
@@ -84,6 +86,8 @@ class HomeController extends Controller
 		$sells_this_fy = $this->transactionUtil->getSellsCurrentFy ( $business_id, $least_30_days, $fy['end'] );
 
 		$all_locations = BusinessLocation::forDropdown ( $business_id )->toArray ();
+        $businessSites = BusinessEntities::forDropdown($business_id)->toArray();
+        $businessUnits = BusinessUnits::forDropdown($business_id)->toArray();
 
 		//Chart for sells last 30 days
 		$labels          = [];
@@ -209,7 +213,7 @@ class HomeController extends Controller
 
 		$common_settings = !empty( session ( 'business.common_settings' ) ) ? session ( 'business.common_settings' ) : [];
 
-		return view ( 'home.index', compact ( 'sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'common_settings', 'is_admin' ) );
+		return view ( 'home.index', compact ( 'sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'businessSites','businessUnits','common_settings', 'is_admin' ) );
 	}
 
 	/**
@@ -304,6 +308,18 @@ class HomeController extends Controller
 				                                 '=',
 				                                 'l.id'
 			                                 )
+											 ->leftjoin (
+												'business_sites_id as li',
+												'variation_location_details.bisiness_site_id',
+												'=',
+												'li.id'
+											)
+											->leftjoin (
+												'business_units_id as la',
+												'variation_location_details.bisiness_units_id',
+												'=',
+												'la.id'
+											)
 			                                 ->leftjoin ( 'units as u', 'p.unit_id', '=', 'u.id' )
 			                                 ->where ( 'p.business_id', $business_id )
 			                                 ->where ( 'p.enable_stock', 1 )
@@ -319,8 +335,25 @@ class HomeController extends Controller
 				$query->whereIn ( 'variation_location_details.location_id', $permitted_locations );
 			}
 
+			$permitted_sites = auth ()->user ()->permitted_sites ();
+			if ($permitted_sites!= 'all') {
+				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_sites );
+			}
+
+			$permitted_units = auth ()->user ()->permitted_units ();
+			if ($permitted_units != 'all') {
+				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_units );
+			}
+
 			if (!empty( request ()->input ( 'location_id' ) )) {
 				$query->where ( 'variation_location_details.location_id', request ()->input ( 'location_id' ) );
+			}
+
+			if (!empty( request ()->input ( 'business_sites_id' ) )) {
+				$query->where ( 'variation_location_details.business_sites_id', request ()->input ( 'business_sites_id' ) );
+			}
+			if (!empty( request ()->input ( 'busineess_units_id' ) )) {
+				$query->where ( 'variation_location_details.business_units_id', request ()->input ( 'business_units_id' ) );
 			}
 
 			$products = $query->select (
@@ -331,6 +364,8 @@ class HomeController extends Controller
 				'v.name as variation',
 				'v.sub_sku',
 				'l.name as location',
+				'li.name as business_sites',
+				'la.name as business_units',
 				'variation_location_details.qty_available as stock',
 				'u.short_name as unit'
 			)
