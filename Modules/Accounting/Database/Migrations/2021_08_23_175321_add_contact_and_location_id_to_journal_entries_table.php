@@ -15,16 +15,21 @@ class AddContactAndLocationIdToJournalEntriesTable extends Migration
 	 */
 	public function up()
 	{
-		DB::transaction ( function () {
-			Schema::table ( 'journal_entries', function (Blueprint $table) {
-				$table->dropIndex ( 'client_id_index' );
-				$table->dropIndex ( 'branch_id_index' );
-				DB::statement ( 'ALTER TABLE `journal_entries` CHANGE `client_id` `contact_id` INT(10) UNSIGNED NULL DEFAULT NULL;' );
-				DB::statement ( 'ALTER TABLE `journal_entries` CHANGE `branch_id` `location_id` INT(10) UNSIGNED NULL DEFAULT NULL;' );
-				$table->index ( 'contact_id' );
-				$table->index ( 'location_id' );
-			} );
-		} );
+        try {
+            DB::transaction ( function () {
+                Schema::table ( 'journal_entries', function (Blueprint $table) {
+                    $table->dropIndex ( 'client_id_index' );
+                    $table->dropIndex ( 'branch_id_index' );
+                    DB::statement ( 'ALTER TABLE `journal_entries` CHANGE `client_id` `contact_id` INT(10) UNSIGNED NULL DEFAULT NULL;' );
+                    DB::statement ( 'ALTER TABLE `journal_entries` CHANGE `branch_id` `location_id` INT(10) UNSIGNED NULL DEFAULT NULL;' );
+                    $table->index ( 'contact_id' );
+                    $table->index ( 'location_id' );
+                } );
+            } );
+        } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error($e->getMessage());
+        }
+
 	}
 
 	/**
