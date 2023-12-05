@@ -42,7 +42,7 @@ class TaxRateController extends Controller
 
 			$tax_rates = TaxRate::where ( 'business_id', $business_id )
 			                    ->where ( 'is_tax_group', '0' )
-			                    ->select ( [ 'name', 'amount', 'id', 'for_tax_group' ] )
+			                    ->select ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'id', 'for_tax_group' ] )
 			;
 
 			return Datatables::of ( $tax_rates )
@@ -60,7 +60,7 @@ class TaxRateController extends Controller
 			                 ->editColumn ( 'amount', '{{@num_format($amount)}}' )
 			                 ->removeColumn ( 'for_tax_group' )
 			                 ->removeColumn ( 'id' )
-			                 ->rawColumns ( [ 0, 2 ] )
+			                 ->rawColumns ( [ 0, 5 ] )
 			                 ->make ( false )
 			;
 		}
@@ -95,10 +95,11 @@ class TaxRateController extends Controller
 		}
 
 		try {
-			$input                  = $request->only ( [ 'name', 'amount' ] );
-			$input['business_id']   = $request->session ()->get ( 'user.business_id' );
-			$input['created_by']    = $request->session ()->get ( 'user.id' );
-			$input['amount']        = $this->taxUtil->num_uf ( $input['amount'] );
+			$input                    = $request->only ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name' ] );
+			$input['business_id']     = $request->session ()->get ( 'user.business_id' );
+			$input['created_by']      = $request->session ()->get ( 'user.id' );
+			$input['amount']          = $this->taxUtil->num_uf ( $input['amount'] );
+			$input['amount_non_npwp'] = $this->taxUtil->num_uf ( $input['amount_non_npwp'] );
 			$input['for_tax_group'] = !empty( $request->for_tax_group ) ? 1 : 0;
 
 			$tax_rate = TaxRate::create ( $input );
@@ -168,12 +169,15 @@ class TaxRateController extends Controller
 
 		if (request ()->ajax ()) {
 			try {
-				$input       = $request->only ( [ 'name', 'amount' ] );
+				$input       = $request->only ( [ 'tax_object_desc', 'amount' ] );
 				$business_id = $request->session ()->get ( 'user.business_id' );
 
-				$tax_rate                = TaxRate::where ( 'business_id', $business_id )->findOrFail ( $id );
-				$tax_rate->name          = $input['name'];
-				$tax_rate->amount        = $this->taxUtil->num_uf ( $input['amount'] );
+				$tax_rate                   = TaxRate::where ( 'business_id', $business_id )->findOrFail ( $id );
+				$tax_rate->tax_object_desc  = $input['tax_object_desc'];
+				$tax_rate->tax_object_code  = $input['tax_object_code'];
+				$tax_rate->amount           = $this->taxUtil->num_uf ( $input['amount'] );
+				$tax_rate->amount_non_npwp  = $this->taxUtil->num_uf ( $input['amount_non_npwp'] );
+				$tax_rate->name             = $input['name'];
 				$tax_rate->for_tax_group = !empty( $request->for_tax_group ) ? 1 : 0;
 				$tax_rate->save ();
 

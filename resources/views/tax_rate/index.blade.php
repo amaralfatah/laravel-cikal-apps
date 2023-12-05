@@ -28,8 +28,11 @@
                 <table class="table table-bordered table-striped" id="tax_rates_table">
                     <thead>
                         <tr>
-                            <th>@lang( 'tax_rate.name' )</th>
-                            <th>@lang( 'tax_rate.rate' )</th>
+                            <th>@lang( 'tax_rate.tax_object_description' )</th>
+                            <th>@lang( 'tax_rate.tax_object_code' )</th>
+                            <th>@lang( 'tax_rate.tax_rate_npwp' )</th>
+                            <th>@lang( 'tax_rate.tax_rate_non_npwp' )</th>
+                            <th>@lang( 'tax_rate.wht_art' )</th>
                             <th>@lang( 'messages.action' )</th>
                         </tr>
                     </thead>
