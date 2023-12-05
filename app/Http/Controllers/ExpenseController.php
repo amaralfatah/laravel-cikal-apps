@@ -58,19 +58,19 @@ class ExpenseController extends Controller
 			                       ->leftJoin ( 'expense_categories AS esc', 'transactions.expense_sub_category_id', '=', 'esc.id' )
 			                       ->join (
 				                       'business_locations AS bl',
-				                       'transactions.business_entities_id',
+				                       'transactions.location_id',
 				                       '=',
 				                       'bl.id'
 			                       )
 								   ->join (
-									'business_sites_id AS bls',
+									'business_locations_sites AS bls',
 									'transactions.business_sites_id',
 									'=',
 									'bls.id'
 								)
 		
 								->join (
-								 'business_units_id AS bu',
+								 'business_units AS bu',
 								 'transactions.business_units_id',
 								 '=',
 								 'bu.id'
@@ -131,10 +131,10 @@ class ExpenseController extends Controller
 			}
 
 			//Add condition for location,used in sales representative expense report & list of expense
-			if (request ()->has ( 'business_entities_id' )) {
-				$location_id = request ()->get ( 'business_entities_id' );
+			if (request ()->has ( 'location_id' )) {
+				$location_id = request ()->get ( 'location_id' );
 				if (!empty( $location_id )) {
-					$expenses->where ( 'transactions.business_entities_id', $location_id );
+					$expenses->where ( 'transactions.location_id', $location_id );
 				}
 			}
 
@@ -184,13 +184,13 @@ class ExpenseController extends Controller
 				$expenses->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
-			$permitted_sites = auth ()->user()->permitted_sites ();
-			if ($permitted_sites != 'all') {
-				$expenses->whereIn ( 'transactions.business_sites_id', $permitted_sites );
+			$permitted_locations = auth ()->user()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$expenses->whereIn ( 'transactions.business_sites_id', $permitted_locations );
 			}
-			$permitted_units = auth ()->user ()->permitted_units ();
-			if ($permitted_units!= 'all') {
-				$expenses->whereIn ( 'transactions.business_units_id', $permitted_units );
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations!= 'all') {
+				$expenses->whereIn ( 'transactions.business_units_id', $permitted_locations );
 			}
 
 
@@ -314,9 +314,10 @@ class ExpenseController extends Controller
 		$users = User::forDropdown ( $business_id, false, true, true );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
-		$businessSites		=BusinessEntities::forDropdown($business_id,true);
-		$businessUnits		=BusinessUnits::forDropdown($business_id,true);
+		$businessSites=BusinessEntities::forDropdown($business_id,true);
+		$businessUnits=BusinessUnits::forDropdown($business_id,true);
 
+		
 
 		$contacts = Contact::contactDropdown ( $business_id, false, false );
 
@@ -325,7 +326,6 @@ class ExpenseController extends Controller
 		                                 ->pluck ( 'name', 'id' )
 		                                 ->toArray ()
 		;
-
 		return view ( 'expense.index' )
 			->with ( compact ( 'categories', 'business_locations','businessSites','businessUnits','users', 'contacts', 'sub_categories' ) )
 		;

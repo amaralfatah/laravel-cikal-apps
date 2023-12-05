@@ -308,18 +308,7 @@ class HomeController extends Controller
 				                                 '=',
 				                                 'l.id'
 			                                 )
-											 ->leftjoin (
-												'business_sites_id as li',
-												'variation_location_details.bisiness_site_id',
-												'=',
-												'li.id'
-											)
-											->leftjoin (
-												'business_units_id as la',
-												'variation_location_details.bisiness_units_id',
-												'=',
-												'la.id'
-											)
+										
 			                                 ->leftjoin ( 'units as u', 'p.unit_id', '=', 'u.id' )
 			                                 ->where ( 'p.business_id', $business_id )
 			                                 ->where ( 'p.enable_stock', 1 )
@@ -335,14 +324,14 @@ class HomeController extends Controller
 				$query->whereIn ( 'variation_location_details.location_id', $permitted_locations );
 			}
 
-			$permitted_sites = auth ()->user ()->permitted_sites ();
-			if ($permitted_sites!= 'all') {
-				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_sites );
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_locations );
 			}
 
-			$permitted_units = auth ()->user ()->permitted_units ();
-			if ($permitted_units != 'all') {
-				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_units );
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_locations );
 			}
 
 			if (!empty( request ()->input ( 'location_id' ) )) {
@@ -364,8 +353,6 @@ class HomeController extends Controller
 				'v.name as variation',
 				'v.sub_sku',
 				'l.name as location',
-				'li.name as business_sites',
-				'la.name as business_units',
 				'variation_location_details.qty_available as stock',
 				'u.short_name as unit'
 			)

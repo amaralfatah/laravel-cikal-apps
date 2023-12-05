@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Account;
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\CustomerGroup;
 use App\InvoiceScheme;
@@ -601,6 +603,9 @@ class SellController extends Controller
 		}
 
 		$business_locations   = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
 		$customers            = Contact::customersDropdown ( $business_id, false );
 		$sales_representative = User::forDropdown ( $business_id, false, false, true );
 
@@ -625,7 +630,7 @@ class SellController extends Controller
 		}
 
 		return view ( 'sell.index' )
-			->with ( compact ( 'business_locations', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources' ) )
+			->with ( compact ( 'business_locations','businessSites', 'businessUnits', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources' ) )
 		;
 	}
 
@@ -663,6 +668,9 @@ class SellController extends Controller
 		$taxes            = TaxRate::forBusinessDropdown ( $business_id, true, true );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+		$businessSites = BusinessEntities::forDropdown($business_id, false, true);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
+
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 
@@ -757,6 +765,8 @@ class SellController extends Controller
 				'taxes',
 				'walk_in_customer',
 				'business_locations',
+				'businessSites',
+				'businessUnits',
 				'bl_attributes',
 				'default_location',
 				'commission_agent',

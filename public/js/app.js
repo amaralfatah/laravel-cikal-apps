@@ -1450,6 +1450,8 @@ $(document).ready(function() {
                 d.expense_for = $('select#expense_for').val();
                 d.contact_id = $('select#expense_contact_filter').val();
                 d.location_id = $('select#location_id').val();
+                d.business_sites_id= $('select#business_sites_id').val();
+                d.business_units_id= $('select#business_units_id').val();
                 d.expense_category_id = $('select#expense_category_id').val();
                 d.expense_sub_category_id = $('select#expense_sub_category_id_filter').val();
                 d.payment_status = $('select#expense_payment_status').val();
@@ -1496,7 +1498,7 @@ $(document).ready(function() {
         },
     });
 
-    $('select#location_id, select#expense_for, select#expense_contact_filter, \
+    $('select#location_id,select#business_sites_id,select#business_units_id,select#expense_for, select#expense_contact_filter, \
         select#expense_category_id, select#expense_payment_status, \
         select#expense_sub_category_id_filter').on(
         'change',

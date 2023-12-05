@@ -3,7 +3,9 @@
 namespace App\Utils;
 
 use App\Business;
+use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessUnits;
 use App\Contact;
 use App\Product;
 use App\ReferenceCount;
@@ -1674,6 +1676,20 @@ class Util
 
 		$all_locations = BusinessLocation::where ( 'business_id', $business_id )->get ();
 		foreach ($all_locations as $location) {
+			if ($role->hasPermissionTo ( 'location.' . $location->id )) {
+				$role->revokePermissionTo ( 'location.' . $location->id );
+			}
+		}
+
+		$businessSites = BusinessEntities::where ( 'business_id', $business_id )->get ();
+		foreach ($businessSites as $location) {
+			if ($role->hasPermissionTo ( 'location.' . $location->id )) {
+				$role->revokePermissionTo ( 'location.' . $location->id );
+			}
+		}
+
+		$businessUnits = BusinessUnits::where ( 'business_id', $location )->get ();
+		foreach ($businessUnits as $location) {
 			if ($role->hasPermissionTo ( 'location.' . $location->id )) {
 				$role->revokePermissionTo ( 'location.' . $location->id );
 			}

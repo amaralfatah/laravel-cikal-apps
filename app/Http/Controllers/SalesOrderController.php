@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\Transaction;
 use App\Utils\BusinessUtil;
@@ -59,6 +61,8 @@ class SalesOrderController extends Controller
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
 		$customers          = Contact::customersDropdown ( $business_id, false );
 
 		$shipping_statuses = $this->transactionUtil->shipping_statuses ();
@@ -69,7 +73,7 @@ class SalesOrderController extends Controller
 		}
 
 		return view ( 'sales_order.index' )
-			->with ( compact ( 'business_locations', 'customers', 'shipping_statuses', 'sales_order_statuses' ) )
+			->with ( compact ( 'business_locations', 'businessSites', 'businessUnits', 'customers', 'shipping_statuses', 'sales_order_statuses' ) )
 		;
 	}
 

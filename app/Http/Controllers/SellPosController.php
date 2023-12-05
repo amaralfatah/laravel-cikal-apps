@@ -290,6 +290,8 @@ class SellPosController extends Controller
 				'edit_discount',
 				'edit_price',
 				'business_locations',
+				'businessSites',
+				'businessUnits',
 				'bl_attributes',
 				'business_details',
 				'taxes',

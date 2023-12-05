@@ -14,9 +14,13 @@ class DatabaseSeeder extends Seeder
 	public function run()
 	{
 		$this->call ( [
+			DepartementSeeder::class,
+			ContactSeeder::class,
 			BarcodesTableSeeder::class,
 			PermissionsTableSeeder::class,
 			CurrenciesTableSeeder::class,
+			
+
 		] );
 	}
 }

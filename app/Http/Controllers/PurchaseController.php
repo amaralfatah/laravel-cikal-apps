@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\AccountTransaction;
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\CustomerGroup;
 use App\Product;
@@ -221,11 +223,14 @@ class PurchaseController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown($business_id);
+        $businessUnits = BusinessUnits::forDropdown($business_id);
+
 		$suppliers          = Contact::suppliersDropdown ( $business_id, false );
 		$orderStatuses      = $this->productUtil->orderStatuses ();
 
 		return view ( 'purchase.index' )
-			->with ( compact ( 'business_locations', 'suppliers', 'orderStatuses' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'suppliers', 'orderStatuses' ) )
 		;
 	}
 
@@ -253,6 +258,9 @@ class PurchaseController extends Controller
 		;
 		$orderStatuses      = $this->productUtil->orderStatuses ();
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+		$businessSites = BusinessEntities::forDropdown($business_id,false,true);
+        $businessUnits = BusinessUnits::forDropdown($business_id,false,true);
+
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 
@@ -287,7 +295,7 @@ class PurchaseController extends Controller
 		$common_settings = !empty( session ( 'business.common_settings' ) ) ? session ( 'business.common_settings' ) : [];
 
 		return view ( 'purchase.create' )
-			->with ( compact ( 'taxes', 'orderStatuses', 'business_locations', 'currency_details', 'default_purchase_status', 'customer_groups', 'types', 'shortcuts', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'common_settings' ) )
+			->with ( compact ( 'taxes', 'orderStatuses', 'business_locations','businessSites','businessUnits', 'currency_details', 'default_purchase_status', 'customer_groups', 'types', 'shortcuts', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'common_settings' ) )
 		;
 	}
 
