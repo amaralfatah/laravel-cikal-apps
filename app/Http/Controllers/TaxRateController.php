@@ -169,7 +169,7 @@ class TaxRateController extends Controller
 
 		if (request ()->ajax ()) {
 			try {
-				$input       = $request->only ( [ 'tax_object_desc', 'amount' ] );
+				$input       = $request->only ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name' ] );
 				$business_id = $request->session ()->get ( 'user.business_id' );
 
 				$tax_rate                   = TaxRate::where ( 'business_id', $business_id )->findOrFail ( $id );

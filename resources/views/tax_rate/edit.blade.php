@@ -11,7 +11,7 @@
     <div class="modal-body">
       <div class="form-group">
         {!! Form::label('tax_object_desc', __( 'tax_rate.tax_object_description' ) . ':*') !!}
-          {!! Form::text('tax_object_desc', $tax_rate->tax_object_description, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_description' )]); !!}
+          {!! Form::text('tax_object_desc', $tax_rate->tax_object_desc, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_description' )]); !!}
       </div>
 
       <div class="form-group">
@@ -21,7 +21,7 @@
 
       <div class="form-group">
         {!! Form::label('amount', __( 'tax_rate.tax_rate_npwp' ) . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-          {!! Form::text('amount', $tax_rate->tax_rate_npwp, ['class' => 'form-control input_number', 'required']); !!}
+          {!! Form::text('amount', $tax_rate->amount, ['class' => 'form-control input_number', 'required']); !!}
       </div>
 
       <div class="form-group">
