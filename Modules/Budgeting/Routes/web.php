@@ -27,18 +27,23 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
 	Route::get ( 'set-local', [] );
     Route::get('/get-business-sites/{id}', [BudgetingController::class, 'getBusinessUnits'])->name('business.get-business-units');
     Route::post('budget-requests/save', [BudgetingController::class, 'store']);
+    Route::post('budget-requests/setting', [BudgetingController::class, 'setting']);
     Route::get('budget-requests/create', [BudgetingController::class, 'create']);
     Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
+    Route::get('budget-requests/show-details/{id}', [BudgetingController::class, 'showDetails']);
 	Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
     Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
+    Route::get('requests/update/tax-rate/{id}', [BudgetingController::class, 'changeTaxRate']);
     Route::put('requests/update/creator/{id}', [BudgetingController::class, 'updateStatusCreator']);
     Route::put('requests/update/owner/{id}', [BudgetingController::class, 'updateStatusOwner']);
     Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);
+    Route::put('requests/update/tax-rate/{id}', [BudgetingController::class, 'updateTaxRate']);
+    Route::put('requests/update/budget/{id}', [BudgetingController::class, 'updateBudget']);
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
     //Budget

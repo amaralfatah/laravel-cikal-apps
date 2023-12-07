@@ -63,6 +63,7 @@ use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\BusinessEntitiesController;
 use App\Http\Controllers\BusinessUnitController;
 use Illuminate\Support\Facades\Route;
+use Modules\Budgeting\Http\Controllers\BudgetingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -319,6 +320,7 @@ Route::middleware (
 	//Business Locations...
 	Route::post ( 'business-location/check-location-id', [ BusinessLocationController::class, 'checkLocationId' ] );
     Route::get('business-entities/get-entities', [ BusinessEntitiesController::class, 'getEntities' ]);
+    Route::post('business-entities/approve-by', [ BudgetingController::class, 'getApproveBy' ]);
     Route::get('business-units/get-units', [ BusinessUnitController::class, 'getUnits' ]);
 	Route::resource ( 'business-location', BusinessLocationController::class );
 	Route::resource ( 'business-entities', BusinessEntitiesController::class );

@@ -2,33 +2,101 @@
 
 namespace Modules\Budgeting\Entities;
 
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Modules\Accounting\Entities\BusinessLocation;
+use Modules\Accounting\Entities\Category;
+use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\ExpenseCategory;
+use Modules\Accounting\Entities\TaxRate;
+use Modules\Accounting\Entities\Transaction;
+use Modules\Accounting\Entities\User;
 
 class BudgetRequests extends Model
 {
     use Notifiable;
-     /**
-	 * The table associated with the model.
-	 *
-	 * @var string
-	 */
-	protected $table = 'budget_requests';
 
-	/**
-	 * The attributes that aren't mass assignable.
-	 *
-	 * @var array
-	 */
-	protected $guarded = [ 'id' ];
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'budget_requests';
 
-   // protected $fillable = ['*'];
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = ['id'];
+
+    // protected $fillable = ['*'];
 
     public function approval(): BelongsToMany
     {
-       return $this->belongsToMany(BudgetRequests::class, 'budget_approvals', 'budget_id', 'id');
+        return $this->belongsToMany(BudgetRequests::class, 'budget_approvals', 'budget_id', 'id');
     }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function codeOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'coa');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+
+    public function businessLocation(): BelongsTo
+    {
+        return $this->belongsTo(BusinessLocation::class, 'business_entities_id');
+    }
+
+    public function businessSite(): BelongsTo
+    {
+        return $this->belongsTo(BusinessEntities::class, 'business_sites_id');
+    }
+
+    public function expenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseCategory::class, 'expense_id');
+    }
+
+    public function businessUnit(): BelongsTo
+    {
+        return $this->belongsTo(BusinessUnits::class, 'business_units_id');
+    }
+
+    public function taxRate(): BelongsTo
+    {
+        return $this->belongsTo(TaxRate::class, 'tax_rate_id');
+    }
+
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
+    }
+
+    public static function recipient($ids)
+    {
+        if (!blank($ids)) {
+            return User::whereIn('id', json_decode($ids));
+        }
+        return null;
+    }
+
+
 }

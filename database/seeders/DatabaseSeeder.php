@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
 			BarcodesTableSeeder::class,
 			PermissionsTableSeeder::class,
 			CurrenciesTableSeeder::class,
+			TaxRateSeeder::class,
+            ShareBillRateSeeder::class
 		] );
 	}
 }

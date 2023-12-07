@@ -23,19 +23,19 @@
         <div class="col-xs-4">
             <div class="form-group">
             	{!! Form::label('owner', __('Set Budget Owner') . ':') !!}
-                        {!! Form::select('owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+                        {!! Form::select('owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'owner']); !!}
             </div>
         </div>
         <div class="col-xs-4">
             <div class='form-group'>
 	            {!! Form::label('creator', __('Set Budget Creator') . ':') !!}
-                        {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+                        {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'creator']); !!}
             </div>
         </div>
         <div class="col-xs-4">
             <div class="form-group">
                 {!! Form::label('requester', __('Set Budget Requester') . ':') !!}
-                        {!! Form::select('requester[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
+                        {!! Form::select('requester[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'requester']); !!}
             </div>
         </div>
         {{--<div class="col-xs-4">

@@ -2,82 +2,149 @@
 @section('title', __('Settings e-Budgeting'))
 
 @section('content')
-	@include('budgeting::layouts.nav')
+    @include('budgeting::layouts.nav')
 
-<!-- Main content -->
-<section class="content">
-{!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'bussiness_edit_form',
-           'files' => true ]) !!}
-    <div class="row">
-        <div class="col-xs-12">
-       <!--  <pos-tab-container> -->
-        <div class="col-xs-12 pos-tab-container">
-            <div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
-                <div class="list-group">
-                    <a href="#" class="list-group-item text-center active">{{ __('Settings Budget Permissions') }}</a>
+    <!-- Main content -->
+    <section class="content">
+        {!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'setting']), 'method' => 'post', 'id' => 'bussiness_edit_form',
+                   'files' => true ]) !!}
+        <div class="row">
+            <div class="col-xs-12">
+                <!--  <pos-tab-container> -->
+                <div class="col-xs-12 pos-tab-container">
+                    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
+                        <div class="list-group">
+                            <a href="#"
+                               class="list-group-item text-center active">{{ __('Settings Budget Permissions') }}</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
+                        <!-- tab 1 start -->
+                        @include('budgeting::settings.partials.set_permissions_user')
+                    </div>
                 </div>
-            </div>
-            <div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
-                <!-- tab 1 start -->
-               @include('budgeting::settings.partials.set_permissions_user')
+                <!--  </pos-tab-container> -->
             </div>
         </div>
-        <!--  </pos-tab-container> -->
-        </div>
-    </div>
 
-    <div class="row">
-        <div class="col-sm-12 text-center">
-            <button class="btn btn-danger btn-big" type="submit">@lang('business.update_settings')</button>
+        <div class="row">
+            <div class="col-sm-12 text-center">
+                <button class="btn btn-danger btn-big" id="submit-bussiness-edit-form" type="submit">@lang('business.update_settings')</button>
+            </div>
         </div>
-    </div>
-{!! Form::close() !!}
-</section>
-<!-- /.content -->
+        {!! Form::close() !!}
+    </section>
+    <!-- /.content -->
 @stop
 @section('javascript')
-<script type="text/javascript">
-    $(document).on('change', '#business_entities_id', function() {
-                // console.log('clicked business_entities')
-                getSites();
+    <script type="text/javascript">
+        $(document).on('change', '#business_entities_id', function () {
+            // console.log('clicked business_entities')
+            getSites();
+            getApproveBy();
+        });
+
+        $(document).on('change', '#business_sites_id', function () {
+            //  console.log('clicked business_sites_id')
+            getUnits();
+            getApproveBy();
+        });
+
+        $(document).on('change', '#business_units_id', function () {
+            //  console.log('clicked business_sites_id')
+            getApproveBy();
+        });
+
+        function getApproveBy(){
+            approveBy('owner');
+            approveBy('creator');
+            approveBy('requester');
+        }
+
+
+        function getSites() {
+            var data = {
+                entities_id: $("#business_entities_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    $('select#business_sites_id').html(result);
+                }
             });
+        }
 
-             $(document).on('change', '#business_sites_id', function() {
-               //  console.log('clicked business_sites_id')
-                getUnits();
+        function approveBy(approveBy = 'owner') {
+            var data = {
+                entities_id: $("#business_entities_id").val(),
+                site_id: $("#business_sites_id").val(),
+                unit_id: $("#business_units_id").val(),
+                approve_by: approveBy
+            };
+
+            $.ajax({
+                method: 'POST',
+                url: '/business-entities/approve-by',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    $('select#'+ approveBy).html(result);
+                }
             });
+        }
+
+        function getUnits() {
+            var data = {
+                sites_id: $("#business_sites_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    $('select#business_units_id').html(result);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            $('form#bussiness_edit_form')
+                .submit(function (e) {
+                    e.preventDefault();
+                    const data = Object.fromEntries(new FormData(e.target).entries());
+                    const action = this.action
+
+                        $.ajax({
+                            method: 'POST',
+                            url: action,
+                            dataType: 'json',
+                            data: data,
+                            beforeSend: function (xhr) {
+                                // __disable_submit_button($(this).find('button[type="submit"]'));
+                               // $('#submit-bussiness-edit-form').attr('disabled', false);
+                            },
+                            success: function (result) {
+                                if (result.success == true) {
+                                    // $('div.location_edit_modal').modal('hide');
+                                    $(this).attr('disable', false);
+                                    toastr.success(result.msg);
+                                } else {
+                                    $(this).attr('disable', false);
+                                    toastr.error(result.msg);
+                                }
+                                $('#submit-bussiness-edit-form').attr('disabled', false);
+                            },
+                        });
+
+                })
 
 
-             function getSites() {
-                var data = {
-                    entities_id : $("#business_entities_id").val()
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-entities/get-entities',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#business_sites_id').html(result);
-                    }
-                });
-            }
-
-            function getUnits() {
-                var data = {
-                    sites_id : $("#business_sites_id").val()
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#business_units_id').html(result);
-                    }
-                });
-            }
-</script>
+        });
+    </script>
 @endsection

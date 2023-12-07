@@ -103,9 +103,12 @@
 																	<th>Budget No</th>
 																	<th>Date</th>
 																	<th>Added By</th>
+																	<th>Requiring attention</th>
 																	<th>{{ __('Approve by creator') }}</th>
 																	<th>{{ __('Approve by owner') }}</th>
 																	<th>{{ __('Approve by controller') }}</th>
+																	<th>{{ __('Tax Selection') }}</th>
+																	<th>{{ __('Payment status')}}</th>
 																	<th>Business Entities</th>
 																	<th>Business Sites</th>
 																	<th>Business Units</th>
@@ -114,7 +117,6 @@
 																	<th>CoA</th>
 																	<th>Invoice</th>
 																	<th>Amount</th>
-																	<th>Status</th>
 																	{{--<th>Action</th>--}}
 																</tr>
 																</thead>

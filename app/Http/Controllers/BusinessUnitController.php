@@ -20,408 +20,431 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use JetBrains\PhpStorm\NoReturn;
+use Modules\Accounting\Entities\Category;
+use Modules\Budgeting\Entities\ShareBillRate;
 use Spatie\Permission\Models\Permission;
 use App\Services\CoreServices;
 
 class BusinessUnitController extends Controller
 {
-	protected ModuleUtil $moduleUtil;
-    protected  CoreServices $coreServices;
-	protected Util $commonUtil;
+    protected ModuleUtil $moduleUtil;
+    protected CoreServices $coreServices;
+    protected Util $commonUtil;
 
-	/**
-	 * Constructor
-	 *
-	 * @param ModuleUtil $moduleUtil
-	 * @param Util $commonUtil
-	 */
-	public function __construct(ModuleUtil $moduleUtil, Util $commonUtil, CoreServices $coreServices)
-	{
-		$this->moduleUtil = $moduleUtil;
+    /**
+     * Constructor
+     *
+     * @param ModuleUtil $moduleUtil
+     * @param Util $commonUtil
+     */
+    public function __construct(ModuleUtil $moduleUtil, Util $commonUtil, CoreServices $coreServices)
+    {
+        $this->moduleUtil = $moduleUtil;
         $this->coreServices = $coreServices;
-		$this->commonUtil = $commonUtil;
-	}
+        $this->commonUtil = $commonUtil;
+    }
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return Application|Factory|View|JsonResponse
-	 * @throws Exception
-	 */
-	public function index()
-	{
-         if (request ()->ajax ()) {
-			$business_id = request ()->session ()->get ( 'user.business_id' );
+    /**
+     * Display a listing of the resource.
+     *
+     * @return Application|Factory|View|JsonResponse
+     * @throws Exception
+     */
+    public function index()
+    {
 
-			$locations = BusinessUnits::where ( 'business_units.business_id', $business_id )
-			                             ->leftjoin (
-				                             'invoice_schemes as ic',
-				                             'business_units.invoice_scheme_id',
-				                             '=',
-				                             'ic.id'
-			                             )
-			                             ->leftjoin (
-				                             'business_locations_sites as bl',
-				                             'business_units.business_sites_id',
-				                             '=',
-				                             'bl.id'
-			                             )
-                                         ->leftjoin (
-				                             'business_school_types',
-				                             'business_units.unit_school_type',
-				                             '=',
-				                             'business_school_types.id'
-			                             )
-                                         ->leftjoin (
-				                             'invoice_layouts as il',
-				                             'business_units.invoice_layout_id',
-				                             '=',
-				                             'il.id'
-			                             )
-			                             ->leftjoin (
-				                             'invoice_layouts as sil',
-				                             'business_units.sale_invoice_layout_id',
-				                             '=',
-				                             'sil.id'
-			                             )
-			                             ->leftjoin (
-				                             'selling_price_groups as spg',
-				                             'business_units.selling_price_group_id',
-				                             '=',
-				                             'spg.id'
-			                             )
-			                             ->select ( [
-				                             'business_units.name',  'bl.name as business_sites_name', 'bl.alias as aliases',
-                                             'business_school_types.name as school_name',
-                                             'business_units.landmark',
-                                             'business_units.city', 'business_units.zip_code', 'business_units.state',
-				                             'business_units.country', 'business_units.id', 'spg.name as price_group', 'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
-			                             ] )
-			;
+        if (request()->ajax()) {
+            $business_id = request()->session()->get('user.business_id');
 
-			$permitted_locations = auth ()->user ()->permitted_locations ();
-			if ($permitted_locations != 'all') {
-				$locations->whereIn ( 'business_units.id', $permitted_locations );
-			}
+            $locations = BusinessUnits::where('business_units.business_id', $business_id)
+                ->leftjoin(
+                    'invoice_schemes as ic',
+                    'business_units.invoice_scheme_id',
+                    '=',
+                    'ic.id'
+                )
+                ->leftjoin(
+                    'business_locations_sites as bl',
+                    'business_units.business_sites_id',
+                    '=',
+                    'bl.id'
+                )
+                ->leftjoin(
+                    'business_school_types',
+                    'business_units.unit_school_type',
+                    '=',
+                    'business_school_types.id'
+                )
+                ->leftjoin(
+                    'invoice_layouts as il',
+                    'business_units.invoice_layout_id',
+                    '=',
+                    'il.id'
+                )
+                ->leftjoin(
+                    'invoice_layouts as sil',
+                    'business_units.sale_invoice_layout_id',
+                    '=',
+                    'sil.id'
+                )
+                ->leftjoin(
+                    'selling_price_groups as spg',
+                    'business_units.selling_price_group_id',
+                    '=',
+                    'spg.id'
+                )
+                ->select([
+                    'business_units.name', 'bl.name as business_sites_name', 'bl.alias as aliases',
+                    'business_school_types.name as school_name',
+                    'business_units.landmark',
+                    'business_units.city', 'business_units.zip_code', 'business_units.state',
+                    'business_units.country', 'business_units.id', 'spg.name as price_group', 'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
+                ]);
 
-			return datatables ()->eloquent ( $locations )
-			                    ->addColumn (
-				                    'action',
-				                    '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessUnitController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".units_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
+            $permitted_locations = auth()->user()->permitted_locations();
+            if ($permitted_locations != 'all') {
+                $locations->whereIn('business_units.id', $permitted_locations);
+            }
+
+            return datatables()->eloquent($locations)
+                ->addColumn(
+                    'action',
+                    '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessUnitController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".units_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
                    <!-- <a href="{{route(\'location.settings\', [$id])}}" class="btn btn-success btn-xs"><i class="fa fa-wrench"></i> @lang("messages.settings")</a>
 
                     <button type="button" data-href="{{action(\'App\Http\Controllers\BusinessEntitiesController@activateDeactivateLocation\', [$id])}}" class="btn btn-xs activate-deactivate-location @if($is_active) btn-danger @else btn-success @endif"><i class="fa fa-power-off"></i> @if($is_active) @lang("lang_v1.deactivate_location") @else @lang("lang_v1.activate_location") @endif </button>
                     -->'
-			                    )
-			                    ->removeColumn ( 'id' )
-			                    ->removeColumn ( 'is_active' )
-			                    ->rawColumns ( [ 13 ] )
-			                    ->make ( false )
-			;
-		}
-		return view ( 'business_unit.index' );
-	}
+                )
+                ->removeColumn('id')
+                ->removeColumn('is_active')
+                ->rawColumns([13])
+                ->make(false);
+        }
+        return view('business_unit.index');
+    }
 
 
-	/**
-	 * Show the form for creating a new resource.
-	 *
-	 * @return array|string
-	 */
-	public function create()
-	{
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return array|string
+     */
+    public function create()
+    {
 
-		$business_id = request ()->session ()->get ( 'user.business_id' );
+        $business_id = request()->session()->get('user.business_id');
+        $categories = Category::forDropdown($business_id, 'hrm_department');
         $businessEntities = BusinessEntities::forDropdown($business_id);
         $schoolType = BusinessSchoolType::forDropdown($business_id);
 
-		//Check if subscribed or not, then check for location quota
-		if (!$this->moduleUtil->isSubscribed ( $business_id )) {
-			return $this->moduleUtil->expiredResponse ();
-		} elseif (!$this->moduleUtil->isQuotaAvailable ( 'locations', $business_id )) {
-			return $this->moduleUtil->quotaExpiredResponse ( 'locations', $business_id );
-		}
+        //Check if subscribed or not, then check for location quota
+        if (!$this->moduleUtil->isSubscribed($business_id)) {
+            return $this->moduleUtil->expiredResponse();
+        } elseif (!$this->moduleUtil->isQuotaAvailable('locations', $business_id)) {
+            return $this->moduleUtil->quotaExpiredResponse('locations', $business_id);
+        }
 
-		$invoice_layouts = InvoiceLayout::where ( 'business_id', $business_id )
-		                                ->get ()
-		                                ->pluck ( 'name', 'id' )
-		;
+        $invoice_layouts = InvoiceLayout::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
 
-		$invoice_schemes = InvoiceScheme::where ( 'business_id', $business_id )
-		                                ->get ()
-		                                ->pluck ( 'name', 'id' )
-		;
+        $invoice_schemes = InvoiceScheme::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
 
-		$price_groups = SellingPriceGroup::forDropdown ( $business_id );
+        $price_groups = SellingPriceGroup::forDropdown($business_id);
 
-		$payment_types = $this->commonUtil->payment_types ( null, false, $business_id );
+        $payment_types = $this->commonUtil->payment_types(null, false, $business_id);
 
-		//Accounts
-		$accounts = [];
-		if ($this->commonUtil->isModuleEnabled ( 'account' )) {
-			$accounts = Account::forDropdown ( $business_id, true, false );
-		}
+        //Accounts
+        $accounts = [];
+        if ($this->commonUtil->isModuleEnabled('account')) {
+            $accounts = Account::forDropdown($business_id, true, false);
+        }
 
-		return view ( 'business_unit.create' )
-			->with ( compact (
-				'invoice_layouts',
-				'invoice_schemes',
-				'price_groups',
-				'payment_types',
-				'accounts',
+        return view('business_unit.create')
+            ->with(compact(
+                'invoice_layouts',
+                'invoice_schemes',
+                'price_groups',
+                'payment_types',
+                'accounts',
                 'businessEntities',
-                'schoolType'
-			) )
-		;
-	}
+                'schoolType',
+                'categories'
+            ));
+    }
 
-	/**
-	 * Store a newly created resource in storage.
-	 *
-	 * @param Request $request
-	 * @return array
-	 */
-	public function store(Request $request)
-	{
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param Request $request
+     * @return array
+     */
+    public function store(Request $request)
+    {
 
-		try {
-			$business_id = $request->session ()->get ( 'user.business_id' );
+        try {
+            $business_id = $request->session()->get('user.business_id');
 
-			//Check if subscribed or not, then check for location quota
-			if (!$this->moduleUtil->isSubscribed ( $business_id )) {
-				return $this->moduleUtil->expiredResponse ();
-			} elseif (!$this->moduleUtil->isQuotaAvailable ( 'locations', $business_id )) {
-				return $this->moduleUtil->quotaExpiredResponse ( 'locations', $business_id );
-			}
-
-			$input = $request->only ( [
-				'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
-			] );
-
-			$input['business_id'] = $business_id;
-
-			$input['default_payment_accounts'] = !empty( $input['default_payment_accounts'] ) ? json_encode ( $input['default_payment_accounts'] ) : null;
-
-			//Update reference count
-			$ref_count = $this->moduleUtil->setAndGetReferenceCount ( 'business_location' );
-
-			if (empty( $input['location_id'] )) {
-				$input['location_id'] = $this->moduleUtil->generateReferenceNumber ( 'business_location', $ref_count );
-			}
-
-			$location = BusinessUnits::create ( $input );
-
-			//Create a new permission related to the created location
-			Permission::create ( [ 'name' => 'location_units.' . $location->id ] );
-
-			$output = [
-				'success' => true,
-				'msg'     => __ ( 'business.business_location_added_success' ),
-			];
-		}
-		catch ( Exception $e ) {
-			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
-
-			$output = [
-				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
-			];
-		}
-
-		return $output;
-	}
-
-	/**
-	 * Display the specified resource.
-	 *
-	 * @param $id
-	 * @return void
-	 */
-	public function show($id)
-	{
-		//
-	}
-
-	/**
-	 * Show the form for editing the specified resource.
-	 *
-	 * @param $id
-	 * @return Application|Factory|View
-	 */
-	public function edit($id)
-	{
+            //Check if subscribed or not, then check for location quota
+            if (!$this->moduleUtil->isSubscribed($business_id)) {
+                return $this->moduleUtil->expiredResponse();
+            } elseif (!$this->moduleUtil->isQuotaAvailable('locations', $business_id)) {
+                return $this->moduleUtil->quotaExpiredResponse('locations', $business_id);
+            }
 
 
-		$business_id     = request ()->session ()->get ( 'user.business_id' );
-		$location        = BusinessUnits::where ( 'business_id', $business_id )
-		                                   ->find ( $id )
-		;
+            $input = $request->only([
+                'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
+                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3',
+                'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id', 'share_bill_rates'
+            ]);
+
+            $input['business_id'] = $business_id;
+
+            $input['default_payment_accounts'] = !empty($input['default_payment_accounts']) ? json_encode($input['default_payment_accounts']) : null;
+
+            //Update reference count
+            $ref_count = $this->moduleUtil->setAndGetReferenceCount('business_location');
+
+            if (empty($input['location_id'])) {
+                $input['location_id'] = $this->moduleUtil->generateReferenceNumber('business_location', $ref_count);
+            }
+
+            $location = BusinessUnits::create($input);
+            if (!blank($input['share_bill_rates'] ?? null)) {
+                $shareBillRateData = [];
+                foreach ($input['share_bill_rates'] as $key => $shareRate) {
+                    $shareBillRateData[] = [
+                        'category_id' => $key,
+                        'business_unit_id' => $location->id,
+                        'share_rate' => $shareRate/100
+                    ];
+                }
+                ShareBillRate::insert($shareBillRateData);
+            }
+
+            //Create a new permission related to the created location
+            Permission::create(['name' => 'location_units.' . $location->id]);
+
+            $output = [
+                'success' => true,
+                'msg' => __('business.business_location_added_success'),
+            ];
+        } catch (Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ];
+        }
+
+        return $output;
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param $id
+     * @return void
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param $id
+     * @return Application|Factory|View
+     */
+    public function edit($id)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $location = BusinessUnits::where('business_id', $business_id)
+            ->find($id);
         $businessSites = BusinessEntities::forDropdown($business_id);
         $schoolType = BusinessSchoolType::forDropdown($business_id);
-		$invoice_layouts = InvoiceLayout::where ( 'business_id', $business_id )
-		                                ->get ()
-		                                ->pluck ( 'name', 'id' )
-		;
-		$invoice_schemes = InvoiceScheme::where ( 'business_id', $business_id )
-		                                ->get ()
-		                                ->pluck ( 'name', 'id' )
-		;
+        $categories = Category::with(['shareBillRate' => function($query) use ($id) {
+            $query->where('business_unit_id', $id);
+        }])->get();
 
-		$price_groups = SellingPriceGroup::forDropdown ( $business_id );
+        $invoice_layouts = InvoiceLayout::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
+        $invoice_schemes = InvoiceScheme::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
 
-		$payment_types = $this->commonUtil->payment_types ( null, false, $business_id );
+        $price_groups = SellingPriceGroup::forDropdown($business_id);
 
-		//Accounts
-		$accounts = [];
-		if ($this->commonUtil->isModuleEnabled ( 'account' )) {
-			$accounts = Account::forDropdown ( $business_id, true, false );
-		}
-		$featured_products = $location->getFeaturedProducts ( true, false );
+        $payment_types = $this->commonUtil->payment_types(null, false, $business_id);
 
-		return view ( 'business_unit.edit' )
-			->with ( compact (
-				'location',
-				'invoice_layouts',
-				'invoice_schemes',
-				'price_groups',
-				'payment_types',
-				'accounts',
-				'featured_products',
+        //Accounts
+        $accounts = [];
+        if ($this->commonUtil->isModuleEnabled('account')) {
+            $accounts = Account::forDropdown($business_id, true, false);
+        }
+        $featured_products = $location->getFeaturedProducts(true, false);
+
+        return view('business_unit.edit')
+            ->with(compact(
+                'location',
+                'invoice_layouts',
+                'invoice_schemes',
+                'price_groups',
+                'payment_types',
+                'accounts',
+                'featured_products',
                 'businessSites',
-                'schoolType'
-			) )
-		;
-	}
+                'schoolType',
+                'categories'
+            ));
+    }
 
-	/**
-	 * Update the specified resource in storage.
-	 *
-	 * @param Request $request
-	 * @param $id
-	 * @return array
-	 */
-	public function update(Request $request, $id)
-	{
-
-
-		try {
-			$input = $request->only ( [
-				'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country',
-				'zip_code', 'invoice_scheme_id',
-				'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id'
-			] );
-
-			$business_id = $request->session ()->get ( 'user.business_id' );
-
-			$input['default_payment_accounts'] = !empty( $input['default_payment_accounts'] ) ? json_encode ( $input['default_payment_accounts'] ) : null;
-
-			$input['featured_products'] = !empty( $input['featured_products'] ) ? json_encode ( $input['featured_products'] ) : null;
-
-			BusinessUnits::where ( 'business_id', $business_id )
-			                ->where ( 'id', $id )
-			                ->update ( $input )
-			;
-
-			$output = [
-				'success' => true,
-				'msg'     => __ ( 'business.business_location_updated_success' ),
-			];
-		}
-		catch ( Exception $e ) {
-			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
-
-			$output = [
-				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
-			];
-		}
-
-		return $output;
-	}
-
-	/**
-	 * Remove the specified resource from storage.
-	 *
-	 * @param $id
-	 * @return void
-	 */
-	public function destroy($id)
-	{
-		//
-	}
-
-	/**
-	 * Checks if the given location id already exist for the current business.
-	 *
-	 * @param Request $request
-	 * @return void
-	 */
-	#[NoReturn]
-	public function checkLocationId(Request $request)
-	{
-		$location_id = $request->input ( 'location_id' );
-
-		$valid = 'true';
-		if (!empty( $location_id )) {
-			$business_id = $request->session ()->get ( 'user.business_id' );
-			$hidden_id   = $request->input ( 'hidden_id' );
-
-			$query = BusinessLocation::where ( 'business_id', $business_id )
-			                         ->where ( 'location_id', $location_id )
-			;
-			if (!empty( $hidden_id )) {
-				$query->where ( 'id', '!=', $hidden_id );
-			}
-			$count = $query->count ();
-			if ($count > 0) {
-				$valid = 'false';
-			}
-		}
-		echo $valid;
-		exit;
-	}
-
-	/**
-	 * Function to activate or deactivate a location.
-	 *
-	 * @param int $location_id
-	 * @return array
-	 */
-	public function activateDeactivateLocation($location_id)
-	{
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param Request $request
+     * @param $id
+     * @return array
+     */
+    public function update(Request $request, $id)
+    {
 
 
-		try {
-			$business_id = request ()->session ()->get ( 'user.business_id' );
+        try {
+            $input = $request->only([
+                'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country',
+                'zip_code', 'invoice_scheme_id',
+                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id','share_bill_rates'
+            ]);
+            $business_id = $request->session()->get('user.business_id');
 
-			$business_location = BusinessLocation::where ( 'business_id', $business_id )
-			                                     ->findOrFail ( $location_id )
-			;
+            $input['default_payment_accounts'] = !empty($input['default_payment_accounts']) ? json_encode($input['default_payment_accounts']) : null;
 
-			$business_location->is_active = !$business_location->is_active;
-			$business_location->save ();
+            $input['featured_products'] = !empty($input['featured_products']) ? json_encode($input['featured_products']) : null;
 
-			$msg = $business_location->is_active ? __ ( 'lang_v1.business_location_activated_successfully' ) : __ ( 'lang_v1.business_location_deactivated_successfully' );
+            BusinessUnits::where('business_id', $business_id)
+                ->where('id', $id)
+                ->update((collect($input)->except(['share_bill_rates'])->toArray()));
 
-			$output = [
-				'success' => true,
-				'msg'     => $msg,
-			];
-		}
-		catch ( Exception $e ) {
-			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
-			$output = [
-				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
-			];
-		}
 
-		return $output;
-	}
+            if (!blank($input['share_bill_rates'] ?? null)) {
 
-     public function getUnits(Request $request)
+                $shareBillRateData = [];
+                $shareBill = ShareBillRate::query()
+                    ->whereIn('category_id',collect($input['share_bill_rates'] ??[])->keys()->toArray())
+                    ->where('business_unit_id',$id)
+                    ->get();
+                foreach ($input['share_bill_rates'] as $key => $shareRate) {
+                    $shareBillRateData[] = [
+                        'id' => collect($shareBill)->where('category_id', $key)->pluck('id')->first(),
+                        'category_id' => $key,
+                        'business_unit_id' => $id,
+                        'share_rate' => $shareRate/100
+                    ];
+                }
+                ShareBillRate::upsert($shareBillRateData,['id'], ['share_rate']);
+            }
+
+            $output = [
+                'success' => true,
+                'msg' => __('business.business_location_updated_success'),
+            ];
+        } catch (Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ];
+        }
+
+        return $output;
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param $id
+     * @return void
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    /**
+     * Checks if the given location id already exist for the current business.
+     *
+     * @param Request $request
+     * @return void
+     */
+    #[NoReturn]
+    public function checkLocationId(Request $request)
+    {
+        $location_id = $request->input('location_id');
+
+        $valid = 'true';
+        if (!empty($location_id)) {
+            $business_id = $request->session()->get('user.business_id');
+            $hidden_id = $request->input('hidden_id');
+
+            $query = BusinessLocation::where('business_id', $business_id)
+                ->where('location_id', $location_id);
+            if (!empty($hidden_id)) {
+                $query->where('id', '!=', $hidden_id);
+            }
+            $count = $query->count();
+            if ($count > 0) {
+                $valid = 'false';
+            }
+        }
+        echo $valid;
+        exit;
+    }
+
+    /**
+     * Function to activate or deactivate a location.
+     *
+     * @param int $location_id
+     * @return array
+     */
+    public function activateDeactivateLocation($location_id)
+    {
+        try {
+            $business_id = request()->session()->get('user.business_id');
+
+            $business_location = BusinessLocation::where('business_id', $business_id)
+                ->findOrFail($location_id);
+
+            $business_location->is_active = !$business_location->is_active;
+            $business_location->save();
+
+            $msg = $business_location->is_active ? __('lang_v1.business_location_activated_successfully') : __('lang_v1.business_location_deactivated_successfully');
+
+            $output = [
+                'success' => true,
+                'msg' => $msg,
+            ];
+        } catch (Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ];
+        }
+
+        return $output;
+    }
+
+    public function getUnits(Request $request)
     {
         return $this->coreServices->getBusinessUnits($request);
     }

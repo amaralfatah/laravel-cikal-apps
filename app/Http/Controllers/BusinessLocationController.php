@@ -403,4 +403,8 @@ class BusinessLocationController extends Controller
 
 		return $output;
 	}
+
+    public function getLocation(){
+
+    }
 }

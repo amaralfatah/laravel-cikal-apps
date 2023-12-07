@@ -2,7 +2,9 @@
 
 namespace Modules\Accounting\Entities;
 
+use App\BusinessUnits;
 use App\Transaction as AppTransaction;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\JournalEntry;
 
@@ -100,4 +102,11 @@ class Transaction extends AppTransaction
 		                  ->get ()
 		;
 	}
+
+
+
+    public function businessUnit(): BelongsTo
+    {
+        return $this->belongsTo(BusinessUnits::class, 'business_units_id');
+    }
 }

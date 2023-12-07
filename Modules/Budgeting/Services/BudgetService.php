@@ -2,156 +2,173 @@
 
 namespace Modules\Budgeting\Services;
 
-use Illuminate\Database\Eloquent\Builder;
-use Modules\Budgeting\Entities\BudgetRequests;
+use App\BusinessUnits;
+use App\Transaction;
+use App\User;
 use DB;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Notification;
+use Modules\Accounting\Entities\TaxRate;
+use Modules\Budgeting\Entities\BudgetApprovals;
+use Modules\Budgeting\Entities\BudgetRequests;
+use Modules\Budgeting\Entities\BudgetUserPermissions;
+use Modules\Budgeting\Entities\ShareBillRate;
+use Modules\Budgeting\Notifications\NotifyBudgetCreator;
+use Modules\Budgeting\Notifications\NotifyUserRequests;
+use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
+use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDataTableService;
+use phpDocumentor\Reflection\Types\Collection;
 
 class BudgetService
 {
-	private mixed $starting_month;
-	private mixed $financial_year;
+    private mixed $starting_month;
+    private mixed $financial_year;
 
     public const DEFAULT_APPROVAL_REQUEST = 1;
+    public BudgetViewDataService $viewData;
 
-	public function __construct($starting_month = '', $financial_year = '')
-	{
-		$this->starting_month = $starting_month;
-		$this->financial_year = $financial_year;
-	}
+    public function __construct($starting_month = '', $financial_year = '')
+    {
+        $this->starting_month = $starting_month;
+        $this->financial_year = $financial_year;
+        $this->viewData = (new BudgetViewDataService());
+    }
 
-	public static function getCurrentFinancialYear($start_month): string
-	{
-		$current_month                  = date ( 'Y-m' );
-		$financial_year_starts          = date ( 'Y' ) . '-' . $start_month;
-		$previous_financial_year_starts = date ( 'Y-m', strtotime ( "-1 year", strtotime ( $financial_year_starts ) ) );
+    public static function getCurrentFinancialYear($start_month): string
+    {
+        $current_month = date('Y-m');
+        $financial_year_starts = date('Y') . '-' . $start_month;
+        $previous_financial_year_starts = date('Y-m', strtotime("-1 year", strtotime($financial_year_starts)));
 
-		$financial_year =
-			(strtotime ( $current_month ) < strtotime ( $financial_year_starts )) ?
-				date ( 'Y', strtotime ( $previous_financial_year_starts ) ) :
-				date ( 'Y', strtotime ( $financial_year_starts ) );
+        $financial_year =
+            (strtotime($current_month) < strtotime($financial_year_starts)) ?
+                date('Y', strtotime($previous_financial_year_starts)) :
+                date('Y', strtotime($financial_year_starts));
 
-		return $financial_year;
-	}
+        return $financial_year;
+    }
 
-	public function setStartingMonth($starting_month): static
-	{
-		$this->starting_month = $starting_month;
-		return $this;
-	}
+    public function setStartingMonth($starting_month): static
+    {
+        $this->starting_month = $starting_month;
+        return $this;
+    }
 
-	public function getMonths(): \Illuminate\Support\Collection
-	{
-		$first_month = $this->financial_year . '-' . $this->starting_month;
+    public function getMonths(): \Illuminate\Support\Collection
+    {
+        $first_month = $this->financial_year . '-' . $this->starting_month;
 
-		$months = collect ( [
-			$this->readableMonth ( $first_month )
-		] );
+        $months = collect([
+            $this->readableMonth($first_month)
+        ]);
 
-		//Init the first month
-		$current_month = $first_month;
+        //Init the first month
+        $current_month = $first_month;
 
-		// Iterate over the nex
-		for ($i = 0; $i < 11; $i++) {
-			$current_month  = date ( 'Y-m', strtotime ( "+1 months", strtotime ( $current_month ) ) );
-			$readable_month = $this->readableMonth ( $current_month );
-			$months->push ( $readable_month );
-		}
+        // Iterate over the nex
+        for ($i = 0; $i < 11; $i++) {
+            $current_month = date('Y-m', strtotime("+1 months", strtotime($current_month)));
+            $readable_month = $this->readableMonth($current_month);
+            $months->push($readable_month);
+        }
 
-		return $months;
-	}
+        return $months;
+    }
 
-	public function readableMonth($date): string
-	{
-		return date ( 'F Y', strtotime ( $date ) );
-	}
+    public function readableMonth($date): string
+    {
+        return date('F Y', strtotime($date));
+    }
 
-	public function quartelyBudgetToMonthly(array $months, int $quarter_budget, bool $eliminate_decimals): array
-	{
-		$monthly_budget = [];
+    public function quartelyBudgetToMonthly(array $months, int $quarter_budget, bool $eliminate_decimals): array
+    {
+        $monthly_budget = [];
 
-		switch ( $eliminate_decimals ) {
-			case true:
-				$single_month     = intdiv ( $quarter_budget, 3 );
-				$first_two_months = $single_month * 2;
-				$last_month       = $quarter_budget - $first_two_months;
+        switch ($eliminate_decimals) {
+            case true:
+                $single_month = intdiv($quarter_budget, 3);
+                $first_two_months = $single_month * 2;
+                $last_month = $quarter_budget - $first_two_months;
 
-				foreach ($months as $index => $month) {
-					$month_number = $index + 1;
-					if ($month_number == 3) {
-						$monthly_budget[$month] = $last_month;
-						break;
-					}
-					$monthly_budget[$month] = $single_month;
-				}
-				break;
+                foreach ($months as $index => $month) {
+                    $month_number = $index + 1;
+                    if ($month_number == 3) {
+                        $monthly_budget[$month] = $last_month;
+                        break;
+                    }
+                    $monthly_budget[$month] = $single_month;
+                }
+                break;
 
-			case false:
-				$single_month = $quarter_budget / 3;
-				foreach ($months as $month) {
-					$monthly_budget[$month] = $single_month;
-				}
-				break;
-		}
+            case false:
+                $single_month = $quarter_budget / 3;
+                foreach ($months as $month) {
+                    $monthly_budget[$month] = $single_month;
+                }
+                break;
+        }
 
-		return $monthly_budget;
-	}
+        return $monthly_budget;
+    }
 
-	public function yearlyBudgetToMonthly(int $yearly_budget, bool $eliminate_decimals): array
-	{
-		$monthly_budget = [];
+    public function yearlyBudgetToMonthly(int $yearly_budget, bool $eliminate_decimals): array
+    {
+        $monthly_budget = [];
 
-		switch ( $eliminate_decimals ) {
-			case true:
-				$single_month        = intdiv ( $yearly_budget, 12 );
-				$first_eleven_months = $single_month * 11;
-				$last_month          = $yearly_budget - $first_eleven_months;
+        switch ($eliminate_decimals) {
+            case true:
+                $single_month = intdiv($yearly_budget, 12);
+                $first_eleven_months = $single_month * 11;
+                $last_month = $yearly_budget - $first_eleven_months;
 
-				for ($i = 1; $i <= 12; $i++) {
-					$month_number = "month_$i";
-					if ($i == 12) {
-						$monthly_budget[$month_number] = $last_month;
-						break;
-					}
-					$monthly_budget[$month_number] = $single_month;
-				}
-				break;
+                for ($i = 1; $i <= 12; $i++) {
+                    $month_number = "month_$i";
+                    if ($i == 12) {
+                        $monthly_budget[$month_number] = $last_month;
+                        break;
+                    }
+                    $monthly_budget[$month_number] = $single_month;
+                }
+                break;
 
-			case false:
-				$single_month = $yearly_budget / 12;
-				for ($i = 1; $i <= 12; $i++) {
-					$month_number                  = "month_$i";
-					$monthly_budget[$month_number] = $single_month;
-				}
-				break;
-		}
+            case false:
+                $single_month = $yearly_budget / 12;
+                for ($i = 1; $i <= 12; $i++) {
+                    $month_number = "month_$i";
+                    $monthly_budget[$month_number] = $single_month;
+                }
+                break;
+        }
 
-		return $monthly_budget;
-	}
+        return $monthly_budget;
+    }
 
     public function getDetailBudgetRequest(): Builder
     {
         return BudgetRequests::query()
-             ->with(['approval'])
-             ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
-                    'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa',
-                    'budget_requests.created_at as date', 'budget_requests.status',
-                    'budget_requests.invoice_type', 'coas.name as coa_name',
-                    'budget_requests.budget_no',
-                    'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
-                    'budget_statuses.color as status_color', 'budget_approvals.approval_type',
-                    'budget_approvals.approval_by_budget_creator as approval_creator',
-                    'budget_approvals.approval_by_budget_owner as approval_owner',
-                    'budget_approvals.approval_by_budget_controller as approval_controller',
-                    'budget_approval_statuses.color as approval_color_creator',
-                    'budget_approval_statuses.name as approval_name_creator',
-                    'budget_requests.created_by as created_by',
-                    'budget_requests.business_sites_id',
-                    'bo.color as approval_color_owner',
-                    'bo.name as approval_name_owner',
-                    'bc.color as approval_color_controller',
-                    'bc.name as approval_name_controller',
-                    DB::raw ( "CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by" ))
-            ->leftjoin ('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
+            ->with(['approval'])
+            ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
+                'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa',
+                'budget_requests.created_at as date', 'budget_requests.status',
+                'budget_requests.invoice_type', 'coas.name as coa_name',
+                'budget_requests.tax_rate_id', 'tr.tax_object_desc as tax_rate_name', 'tr.tax_object_code as tax_rate_code',
+                'budget_requests.budget_no',
+                'budget_requests.payment_type',
+                'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
+                'budget_statuses.color as status_color', 'budget_approvals.approval_type',
+                'budget_approvals.approval_by_budget_creator as approval_creator',
+                'budget_approvals.approval_by_budget_owner as approval_owner',
+                'budget_approvals.approval_by_budget_controller as approval_controller',
+                'budget_approval_statuses.color as approval_color_creator',
+                'budget_approval_statuses.name as approval_name_creator',
+                'budget_requests.created_by as created_by',
+                'budget_requests.business_sites_id',
+                'bo.color as approval_color_owner',
+                'bo.name as approval_name_owner',
+                'bc.color as approval_color_controller',
+                'bc.name as approval_name_controller',
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"))
+            ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
@@ -161,6 +178,398 @@ class BudgetService
             ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')
             ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
+            ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->orderBy('budget_requests.id', 'desc');
     }
+
+    public function findTaxRate($id)
+    {
+        return TaxRate::query()->where('id', $id)->first();
+    }
+
+    public function verifyStoreInput(array $inputs, string $userId, bool $withValidation = false): array
+    {
+        try {
+            $input = collect($inputs)->only([
+                'business_entities_id',
+                'business_sites_id',
+                'amount',
+                'coa',
+                'budget_type',
+                'invoice_type',
+                'business_units_id',
+                'split_business_units',
+                'tax_rate_id',
+                'payment_type',
+                'category_id',
+                'desc',
+                'expense_id',
+
+//                'split_business_entities_id',
+//                'split_business_sites_id',
+//                'split_business_units_id',
+                'is_split',
+                'status',
+                'created_by',
+//                'creator',
+//                'owner',
+//                'requester',
+//                'controller'
+            ])->toArray();
+
+            if ($withValidation) {
+                $validation = \Validator::make($input, [
+                    'amount' => 'required|numeric',
+                    'split_business_units' => 'nullable|array|required_if:invoice_type,split',
+                    'business_entities_id' => 'string|required',
+                    'business_sites_id' => 'string|required',
+                    'coa' => 'string|required',
+                    'budget_type' => 'string|required',
+//                    'invoice_type' => 'string|required',
+                    'business_units_id' => 'string|required',
+                    'tax_rate_id' => 'string|nullable',
+                    'payment_type' => 'string|required',
+                    'category_id' => 'string|required',
+                    'desc' => 'string|nullable',
+                    'expense_id' => 'string|required',
+                ]);
+
+                $validation->validate();
+            }
+
+            $input['budget_no'] = $this->getBudgetNo();
+
+            $input['status'] = 2;
+            $input['created_by'] = $userId;
+            if (($input['invoice_type'] ?? false) == 'all') {
+                $input['split_business_units'] = BusinessUnits::query()->where('business_sites_id', $input['business_sites_id'])->pluck('id')->toArray();
+            }
+            $input['is_split'] = count($input['split_business_units'] ?? [1]) <= 1 ? 0 : 1;
+            return $input;
+        } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function create(array $input)
+    {
+        $businessId = auth()->user()->business_id;
+        $userPermissions = BudgetUserPermissions::query()
+            ->select(['owner', 'creator', 'requester'])
+            ->where('business_entities_id', $input['business_entities_id'])
+            ->where('business_sites_id', $input['business_sites_id'])
+            ->whereIn('business_units_id', $input['split_business_units'] ?? [$input['business_units_id']])
+            ->get();
+
+
+        $approveList = $this->getApproveListData($userPermissions, true);
+        $input['recipient'] = $approveList['creator'] ?? null;
+        $input['recipient_owner'] = $approveList['owner'] ?? null;
+        $input['recipient_controller'] = $approveList['requester'] ?? null;
+        $saveBudgetRequest = BudgetRequests::create($input);
+
+        // create budget split bill
+
+        if ($input['tax_rate_id'] ?? false) {
+            $tax = $this->findTaxRate($input['tax_rate_id']);
+            $taxRate = ($input['is_npwp'] ?? false) ? $tax->amount : $tax->amount_non_npwp;
+        } else {
+            $taxRate = 1;
+        }
+
+
+        if ($saveBudgetRequest->is_split) {
+            $shareBillRate = ShareBillRate::query()->whereIn('business_unit_id', $input['split_business_units'])
+                ->where('category_id', $saveBudgetRequest->category_id)
+                ->get();
+            $budgetSplitBills = [];
+            foreach ($input['split_business_units'] ?? [] as $id) {
+                $tax = collect($shareBillRate)->where('business_unit_id', $id)->first();
+                $budgetSplitBills[$id] = $tax->share_rate ?? 0;
+            }
+            $shareBillAmount = $this->viewData->calculateShares($budgetSplitBills, $saveBudgetRequest->amount);
+        } else {
+            $shareBillAmount = [$input['business_units_id'] => $saveBudgetRequest->amount];
+        }
+
+        $this->createTransaction(
+            userId: auth()->user()->id,
+            budgetSplitBills: $input['split_business_units'] ?? [],
+            businessId: $businessId,
+            budgetRequest: $saveBudgetRequest,
+            shareBillAmount: $shareBillAmount,
+            taxRate: $taxRate
+        );
+
+        // -- budgeting multi levels
+        $approvals = $this->getBudgetApproval(budgetRequestId: $saveBudgetRequest->id);
+        BudgetApprovals::create($approvals);
+
+
+        // -- step 1 if user requester request budget has choose creator
+        $creator = User::whereHas('roles', function ($q) {
+            return $q->whereIn('name', ['Budget Owner#' . auth()->user()->business_id . ' ']); // If the user has one of the roles
+        })->get();
+        $notification = [
+            'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
+        ];
+        Notification::send($creator, new NotifyUserRequests($notification));
+
+        if ($userPermissions) {
+            // --creator
+            $recipients = User::whereIn('id', json_decode($approveList['creator'] ?? '[]'))->get();
+            Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
+            // -- owner
+            // @TODO : kirim email ke owner disdisable dulu nanti diidupin lagi
+//                    $recipientsOwner = User::whereIn('id', json_decode($approveList['owner'] ?? '[]'))->get();
+//                    Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
+            // -- controller
+            // $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
+            //Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
+        }
+
+
+        $output = [
+            'success' => true,
+            'msg' => __('Successfully added !'),
+        ];
+
+        return $output;
+    }
+
+    private function createTransaction(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest, array $shareBillAmount, int|float $taxRate)
+    {
+
+        $commonData = [
+            'business_entities_id' => $budgetRequest->business_entities_id,
+            'business_units_id' => $budgetRequest->business_units_id,
+            'business_sites_id' => $budgetRequest->business_sites_id,
+            'ref_no' => $budgetRequest->budget_no,
+            'business_id' => $businessId,
+            'type' => 'expense',
+            'status' => 'final',
+            'tax_id' => $budgetRequest->tax_rate_id ?? null,
+            'expense_for' => $budgetRequest->expense_id ?? null,
+            'total_before_tax' => $budgetRequest->is_split ? 0 : $budgetRequest->amount,
+            'payment_status' => 'due',
+            'created_by' => $userId,
+        ];
+
+        if ($budgetRequest->is_split) {
+            $transactionData = collect($budgetSplitBills)->map(function ($item) use ($commonData, $shareBillAmount, $taxRate) {
+                return array_merge($commonData, [
+                    'tax_amount' => $shareBillAmount[$item] * $taxRate,
+                    'final_total' => $shareBillAmount[$item] - $shareBillAmount[$item] * $taxRate,
+                    'business_units_id' => $item
+                ]);
+            })->toArray();
+        } else {
+            $transactionData = array_merge($commonData, [
+                'tax_amount' => $budgetRequest->amount * ($item['tax_amount'] ?? 0),
+                'final_total' => $budgetRequest->amount - $budgetRequest->amount * ($item['tax_amount'] ?? 0),
+            ]);
+        }
+
+        Transaction::insert($transactionData);
+    }
+
+    private function getApproveListData($userPermissions, $isJsonDecode = false): array
+    {
+        $combinedData = collect($userPermissions)->reduce(function ($carry, $item) {
+            collect($item)->each(function ($values, $key) use (&$carry) {
+                $carry[$key] = isset($carry[$key])
+                    ? collect(array_merge(json_decode($carry[$key], true), json_decode($values, true)))->unique()->toJson()
+                    : $values;
+
+                $carry[$key] = json_encode(collect(json_decode($carry[$key], true))->values()->toArray());
+
+            })->values();
+
+            return $carry;
+        }, []);
+
+        return $combinedData;
+    }
+
+
+    public function verifySettingInput(array $inputs, string $userId, bool $withValidation = false): array
+    {
+        try {
+            $input = collect($inputs)->only([
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id',
+                'creator',
+                'owner',
+                'requester',
+            ])->toArray();
+
+
+            if ($withValidation) {
+                $validation = \Validator::make($input, [
+                    'business_entities_id' => 'string|required',
+                    'business_sites_id' => 'string|required',
+                    'business_units_id' => 'string|required',
+                    'creator' => 'array|required',
+                    'owner' => 'array|required',
+                    'requester' => 'array|required',
+                ]);
+
+                $validation->validate();
+            }
+
+
+            $input['creator'] = $this->filterAApproveData($input['creator'] ?? []);
+            $input['owner'] = $this->filterAApproveData($input['owner'] ?? []);
+            $input['requester'] = $this->filterAApproveData($input['requester'] ?? []);
+
+            $input['recipient'] = !blank($input['creator']) ? json_encode($input['creator']) : null;
+            $input['recipient_owner'] = !blank($input['owner']) ? json_encode($input['owner']) : null;
+            $input['recipient_controller'] = !blank($input['requester']) ? json_encode($input['requester']) : null;
+
+            $input['status'] = 2;
+            $input['created_by'] = $userId;
+            return $input;
+        } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function createOrUpdateSetting(array $input)
+    {
+        $userPermissions = BudgetUserPermissions::query()
+            ->select(['owner', 'creator', 'requester'])
+            ->where('business_entities_id', $input['business_entities_id'])
+            ->where('business_sites_id', $input['business_sites_id'])
+            ->where('business_units_id', $input['business_units_id'])
+            ->first();
+
+        if ($userPermissions) {
+            BudgetUserPermissions::query()
+                ->where('business_entities_id', $input['business_entities_id'])
+                ->where('business_sites_id', $input['business_sites_id'])
+                ->where('business_units_id', $input['business_units_id'])
+                ->update([
+                    'owner' => $input['recipient'],
+                    'creator' => $input['recipient_owner'],
+                    'requester' => $input['recipient_controller'],
+                ]);
+
+        } else {
+            BudgetUserPermissions::create([
+                'business_sites_id' => $input['business_sites_id'],
+                'business_units_id' => $input['business_units_id'],
+                'business_entities_id' => $input['business_entities_id'],
+                'owner' => $input['recipient'],
+                'creator' => $input['recipient_owner'],
+                'requester' => $input['recipient_controller'],
+            ]);
+        }
+
+
+        $output = [
+            'success' => true,
+            'msg' => __('Successfully added !'),
+        ];
+
+        return $output;
+    }
+
+    private function filterAApproveData(array $data): array
+    {
+        $filteredArray = array_filter($data, function ($value) {
+            return $value !== null;
+        });
+        return collect($filteredArray)->filter(function ($data) {
+            return !blank($data);
+        })->unique()->values()->toArray();
+    }
+
+    public function getSplitBill(null|array $splitBusinessUnitIds, string $budgetRequestId): array
+    {
+        if (!blank($splitBusinessUnitIds)) {
+            $splitBusinessUnit = collect($splitBusinessUnitIds)->map(function ($item) use ($budgetRequestId) {
+                return [
+                    'budget_request_id' => $budgetRequestId,
+                    'business_unit_id' => $item,
+                ];
+            })->toArray();
+
+            return $splitBusinessUnit;
+        } else {
+            return [];
+        }
+    }
+
+    public function calculateShares(array $percentages, int $amount): array
+    {
+
+        // Normalize percentages to ensure the sum is 100%
+        $totalPercentage = array_sum($percentages);
+        $adjustment = 100 / $totalPercentage;
+
+        // Calculate the shares
+        $shares = [];
+        foreach ($percentages as $friend => $percentage) {
+            $normalizedPercentage = $percentage * $adjustment;
+            $share = ($normalizedPercentage / 100) * $amount;
+            $shares[$friend] = $share;
+        }
+
+        return $shares;
+    }
+
+    public function getBudgetApproval(string $budgetRequestId): array
+    {
+        // permision user
+        return [
+            'budget_id' => $budgetRequestId,
+            'approval_type' => 'budget_requests',
+            'approval_by_budget_creator' => $this::DEFAULT_APPROVAL_REQUEST,
+            'approval_by_budget_owner' => $this::DEFAULT_APPROVAL_REQUEST,
+            'approval_by_budget_controller' => $this::DEFAULT_APPROVAL_REQUEST
+        ];
+    }
+
+    private function getBudgetNo()
+    {
+        return 'BDT' . rand(1111, 9999) . date('Y');
+    }
+
+    public function updateBudgetTaxRate(string $budgetId, string $taxRateId, bool $isHasAccess)
+    {
+        $budgetRequest = BudgetRequests::where('id', $budgetId)->first();
+        $budgetRequest->tax_rate_id = $taxRateId;
+        if ($isHasAccess) {
+            $budgetRequest->save();
+        }
+
+        return ['success' => true,
+            'msg' => __("lang_v1.success")
+        ];
+    }
+
+    public function updateBudgetShareAmount(string $budgetId, array $finalTotal, bool $isHasAccess)
+    {
+
+        $finalAmount = array_merge(...$finalTotal ?? []);
+        $budgetRequest = BudgetRequests::where('id', $budgetId)->with('transactions:id,ref_no,business_units_id')->first();
+        $transactionData = collect($budgetRequest->transactions)->map(function ($item) use ($finalAmount) {
+            return [
+                'final_total' => $finalAmount["\"$item->business_units_id\""],
+                "business_units_id" => $item->business_units_id,
+                "id" => $item->id
+            ];
+        })->toArray();
+
+        if ($isHasAccess) {
+            Transaction::upsert($transactionData, ['id']);
+        }
+
+        return ['success' => true,
+            'msg' => __("lang_v1.success")
+        ];
+    }
+
+
 }

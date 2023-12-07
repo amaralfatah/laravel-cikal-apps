@@ -4,7 +4,9 @@ namespace Modules\Accounting\Entities;
 
 use DB;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Budgeting\Entities\ShareBillRate;
 
 class Category extends Model
 {
@@ -110,4 +112,9 @@ class Category extends Model
 	{
 		return $query->where ( 'parent_id', 0 );
 	}
+
+    public function shareBillRate():HasOne
+    {
+        return $this->hasOne(ShareBillRate::class);
+    }
 }

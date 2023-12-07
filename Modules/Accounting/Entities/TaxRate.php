@@ -110,4 +110,16 @@ class TaxRate extends Model
 	{
 		return $query->where ( 'for_tax_group', 0 );
 	}
+
+    public static function forDropdown($business_id)
+    {
+        $categories = TaxRate::where ( 'business_id', $business_id )
+            ->orderBy ( 'tax_object_code', 'asc' )
+            ->get ()
+        ;
+
+        $dropdown = $categories->pluck ( 'tax_object_desc', 'id' );
+
+        return $dropdown;
+    }
 }
