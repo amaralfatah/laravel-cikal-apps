@@ -82,6 +82,59 @@ function pos_print(receipt) {
     }
 }
 
+$(document).ready( function(){
+
+    $(document).on('change', '#sell_list_filter_location_id', function() {
+            getSites();
+        });
+
+        $(document).on('change', '#sell_list_filter_site_id', function() {
+            getUnits();
+        });
+});
+
+
+function getSites() {
+    
+            var data = {
+                entities_id : $("#sell_list_filter_location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log(data,result);
+                    $('select#sell_list_filter_site_id').html(result);
+                }
+            });
+        }
+
+        function getUnits() {
+            var data = {
+                sites_id : $("#sell_list_filter_site_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#sell_list_filter_unit_id').html(result);
+                }
+            });
+        }
+
+
+
+
+
+
+
+
 // //Set the location and initialize printer
 // function set_location(){
 // 	if($('input#location_id').length == 1){

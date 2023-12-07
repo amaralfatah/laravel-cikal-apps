@@ -35,6 +35,7 @@
                                     {!! Form::select('sell_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
                                 </div>
                             </div>
+
                         @endif
                         @if ((empty($only) || in_array('sell_list_filter_customer_id', $only)) && Request::get('type') == 'invoice')
                             <div class="col-md-3">

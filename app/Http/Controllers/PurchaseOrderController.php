@@ -90,6 +90,18 @@ class PurchaseOrderController extends Controller
 				                              '=',
 				                              'BS.id'
 			                              )
+										  ->leftjoin (
+											'business_locations_sites as li',
+											'transactions.business_sites_id',
+											'=',
+											'BA.id'
+										)
+										->leftjoin (
+											'business_units as la',
+											'transactions.business_units_id',
+											'=',
+											'BI.id'
+										)
 			                              ->leftJoin ( 'purchase_lines as pl', 'transactions.id', '=', 'pl.transaction_id' )
 			                              ->leftJoin ( 'users as u', 'transactions.created_by', '=', 'u.id' )
 			                              ->where ( 'transactions.business_id', $business_id )

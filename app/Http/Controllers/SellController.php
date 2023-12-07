@@ -105,6 +105,14 @@ class SellController extends Controller
 				$sells->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
 			//Add condition for created_by,used in sales representative sales report
 			if (request ()->has ( 'created_by' )) {
 				$created_by = request ()->get ( 'created_by' );
@@ -184,6 +192,18 @@ class SellController extends Controller
 				$location_id = request ()->get ( 'location_id' );
 				if (!empty( $location_id )) {
 					$sells->where ( 'transactions.location_id', $location_id );
+				}
+			}
+			if (request ()->has ( 'business_sites_id' )) {
+				$business_sites_id = request ()->get ( 'business_sites_id' );
+				if (!empty( $business_sites_id )) {
+					$sells->where ( 'transactions.business_sites_id', $business_sites_id );
+				}
+			}
+			if (request ()->has ( 'business_units_id' )) {
+				$business_units_id = request ()->get ( 'business_units_id' );
+				if (!empty( $business_units_id )) {
+					$sells->where ( 'transactions.business_units_id', $business_units_id );
 				}
 			}
 
@@ -668,11 +688,11 @@ class SellController extends Controller
 		$taxes            = TaxRate::forBusinessDropdown ( $business_id, true, true );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
-		$businessSites = BusinessEntities::forDropdown($business_id, false, true);
-        $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
-
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
+		$businessSites = BusinessEntities::forDropdown($business_id, false, true);
+		
+        $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
 
 		$default_location = null;
 		foreach ($business_locations as $id => $name) {
@@ -1285,6 +1305,18 @@ class SellController extends Controller
 				                    '=',
 				                    'bl.id'
 			                    )
+								->join (
+				                    'business_locations_sites AS ba',
+				                    'transactions.business_sites_id',
+				                    '=',
+				                    'ba.id'
+			                    )
+								->join (
+				                    'business_units AS bi',
+				                    'transactions.business_units_id',
+				                    '=',
+				                    'bi.id'
+			                    )
 			                    ->leftJoin ( 'transaction_sell_lines as tsl', function ($join) {
 				                    $join->on ( 'transactions.id', '=', 'tsl.transaction_id' )
 				                         ->whereNull ( 'tsl.parent_sell_line_id' )
@@ -1327,6 +1359,18 @@ class SellController extends Controller
 				$sells->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
+
 			if (!empty( request ()->start_date ) && !empty( request ()->end_date )) {
 				$start = request ()->start_date;
 				$end   = request ()->end_date;
@@ -1341,7 +1385,18 @@ class SellController extends Controller
 					$sells->where ( 'transactions.location_id', $location_id );
 				}
 			}
-
+			if (request ()->has ( 'businessSites' )) {
+				$businessSites = request ()->get ( 'businessSites' );
+				if (!empty( $location_id )) {
+					$sells->where ( 'transactions.businessSites', $location_id );
+				}
+			}
+			if (request ()->has ( 'buseinessUnits' )) {
+				$location_id = request ()->get ( 'buseinessUnits' );
+				if (!empty( $location_id )) {
+					$sells->where ( 'transactions.buseinessUnits', $location_id );
+				}
+			}
 			if (request ()->has ( 'created_by' )) {
 				$created_by = request ()->get ( 'created_by' );
 				if (!empty( $created_by )) {

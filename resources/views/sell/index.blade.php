@@ -12,6 +12,7 @@
 <!-- Main content -->
 <section class="content no-print">
     @component('components.filters', ['title' => __('report.filters')])
+
         @include('sell.partials.sell_list_filters')
         @if(!empty($sources))
             <div class="col-md-3">
@@ -102,6 +103,8 @@
 @stop
 
 @section('javascript')
+<script src="{{ asset('js/sell_return.js?v=' . $asset_v) }}"></script>
+
 <script type="text/javascript">
 $(document).ready( function(){
     //Date range as a button
@@ -133,6 +136,8 @@ $(document).ready( function(){
                 d.is_direct_sale = 1;
 
                 d.location_id = $('#sell_list_filter_location_id').val();
+                d.business_sites_id = $('#sell_list_filter_site_id').val();
+                d.business_units_id = $('#sell_list_filter_unit_id').val();
                 d.customer_id = $('#sell_list_filter_customer_id').val();
                 d.payment_status = $('#sell_list_filter_payment_status').val();
                 d.created_by = $('#created_by').val();
@@ -164,6 +169,8 @@ $(document).ready( function(){
             { data: 'conatct_name', name: 'conatct_name'},
             { data: 'mobile', name: 'contacts.mobile'},
             { data: 'business_location', name: 'bl.name'},
+            // { data: 'businessSites', name: 'ba.name'},
+            // { data: 'businessUnits', name: 'bi.name'},
             { data: 'payment_status', name: 'payment_status'},
             { data: 'payment_methods', orderable: false, "searchable": false},
             { data: 'final_total', name: 'final_total'},
@@ -214,7 +221,7 @@ $(document).ready( function(){
         }
     });
 
-    $(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sell_list_filter_source',  function() {
+    $(document).on('change', '#sell_list_filter_location_id,#sell_list_filter_site_id,#sell_list_filter_unit_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sell_list_filter_source',  function() {
         sell_table.ajax.reload();
     });
 

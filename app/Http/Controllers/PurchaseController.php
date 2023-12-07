@@ -74,13 +74,30 @@ class PurchaseController extends Controller
 			if ($permitted_locations != 'all') {
 				$purchases->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
-
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
+			
 			if (!empty( request ()->supplier_id )) {
 				$purchases->where ( 'contacts.id', request ()->supplier_id );
 			}
 			if (!empty( request ()->location_id )) {
 				$purchases->where ( 'transactions.location_id', request ()->location_id );
 			}
+			if (!empty( request ()->business_sites_id )) {
+				$purchases->where ( 'transactions.business_sites_id', request ()->business_sites_id );
+			}
+			
+			if (!empty( request ()->business_units_id )) {
+				$purchases->where ( 'transactions.business_units_id', request ()->business_units_id );
+			}
+			
 			if (!empty( request ()->input ( 'payment_status' ) ) && request ()->input ( 'payment_status' ) != 'overdue') {
 				$purchases->where ( 'transactions.payment_status', request ()->input ( 'payment_status' ) );
 			} elseif (request ()->input ( 'payment_status' ) == 'overdue') {
@@ -1021,6 +1038,9 @@ class PurchaseController extends Controller
 			}
 			$products = $q->get ();
 
+	
+
+
 			$products_array = [];
 			foreach ($products as $product) {
 				$products_array[$product->product_id]['name'] = $product->name;
@@ -1081,6 +1101,8 @@ class PurchaseController extends Controller
 			$variation_id      = $request->input ( 'variation_id' );
 			$business_id       = request ()->session ()->get ( 'user.business_id' );
 			$location_id       = $request->input ( 'location_id' );
+			$business_sites_id= $request->input ( 'business_sites_id' );
+			$business_units_id= $request->input ( 'business_units_id' );
 			$is_purchase_order = $request->has ( 'is_purchase_order' );
 			$supplier_id       = $request->input ( 'supplier_id' );
 
