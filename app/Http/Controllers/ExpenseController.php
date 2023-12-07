@@ -41,7 +41,7 @@ class ExpenseController extends Controller
 	}
 
 	/**
-	 * Display a listing of the resource.
+	 * Display a listing of the resource.a
 	 *
 	 * @return \Illuminate\Http\Response
 	 */
@@ -62,19 +62,7 @@ class ExpenseController extends Controller
 				                       '=',
 				                       'bl.id'
 			                       )
-								   ->join (
-									'business_locations_sites AS bls',
-									'transactions.business_sites_id',
-									'=',
-									'bls.id'
-								)
-		
-								->join (
-								 'business_units AS bu',
-								 'transactions.business_units_id',
-								 '=',
-								 'bu.id'
-							 )
+							
 			                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
 			                       ->leftJoin ( 'users AS U', 'transactions.expense_for', '=', 'U.id' )
 			                       ->leftJoin ( 'users AS usr', 'transactions.created_by', '=', 'usr.id' )

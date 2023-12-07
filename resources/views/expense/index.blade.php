@@ -16,8 +16,8 @@
                     @if (auth()->user()->can('all_expense.access'))
                         <div class="col-sm-3">
                             <div class="form-group">
-                                {!! Form::label('business_entities_id', __('Business Entities') . ':*') !!}
-                                {!! Form::select('business_entities_id', $business_locations, null, [
+                                {!! Form::label('location_id', __('Business Entities') . ':*') !!}
+                                {!! Form::select('location_id', $business_locations, null, [
                                     'class' => 'form-control select2',
                                     'placeholder' => __('messages.please_select'),
                                     'required',
@@ -183,7 +183,7 @@
     <script type="text/javascript">
         $(document).ready(function() {
 
-            $(document).on('change', '#business_entities_id', function() {
+            $(document).on('change', '#location_id', function() {
                 console.log('clicked business_entities')
 
                 getSites();
@@ -196,7 +196,7 @@
 
         function getSites() {
             var data = {
-                entities_id: $("#business_entities_id").val()
+                entities_id: $("#location_id").val()
             };
 
             $.ajax({
