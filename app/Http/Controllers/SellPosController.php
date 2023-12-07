@@ -290,6 +290,8 @@ class SellPosController extends Controller
 				'edit_discount',
 				'edit_price',
 				'business_locations',
+				'businessSites',
+				'businessUnits',
 				'bl_attributes',
 				'business_details',
 				'taxes',
@@ -2313,6 +2315,19 @@ class SellPosController extends Controller
 				                    '=',
 				                    'bl.id'
 			                    )
+								->join (
+				                    'business_locations_sites AS ba',
+				                    'transactions.business_sites_id',
+				                    '=',
+				                    'ba.id'
+			                    )
+								->join (
+				                    'business_units AS bi',
+				                    'transactions.business_units_id',
+				                    '=',
+				                    'bi.id'
+			                    )
+							
 			                    ->where ( 'transactions.business_id', $business_id )
 			                    ->where ( 'transactions.type', 'sell' )
 			                    ->where ( 'transactions.status', 'final' )

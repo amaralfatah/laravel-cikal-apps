@@ -24,7 +24,7 @@
 				@endif
 				<div class="col-sm-4">
 					<div class="form-group">
-						{!! Form::label('business_entities_id', __('purchase.business_location').':*') !!}
+						{!! Form::label('business_entities_id', __('Busines Entities').':*') !!}
 						{!! Form::select('business_entities_id', $business_locations, $default_location, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required'], $bl_attributes); !!}
 					</div>
 				</div>
@@ -158,6 +158,8 @@
 {!! Form::close() !!}
 </section>
 @endsection
+
+
 @section('javascript')
 <script type="text/javascript">
 	$(document).ready( function(){

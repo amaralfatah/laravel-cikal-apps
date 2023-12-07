@@ -1,3 +1,9 @@
+
+
+
+
+
+
 @extends('layouts.app')
 @section('title', __('home.home'))
 
@@ -15,17 +21,17 @@
         	<div class="row">
                 <div class="col-md-4 col-xs-12">
                     @if(count($all_locations) > 1)
-                        {!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
+                        {!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('Select Entiites'), 'id' => 'dashboard_location']); !!}
                     @endif
                 </div>
                 <div class="col-md-4 col-xs-12">
                     @if(count($all_locations) > 1)
-                        {!! Form::select('dashboard_sites',$businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('select sites'), 'id' => 'dashboard_sites']); !!}
+                        {!! Form::select('dashboard_sites',$businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('Select Sites'), 'id' => 'dashboard_sites']); !!}
                     @endif
                 </div>
                 <div class="col-md-4 col-xs-12">
                     @if(count($all_locations) > 1)
-                        {!! Form::select('dashboard_units',  $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('select units'), 'id' => 'dashboard_units']); !!}
+                        {!! Form::select('dashboard_units',  $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('Select Units'), 'id' => 'dashboard_units']); !!}
                     @endif
                 </div>
 
@@ -188,40 +194,7 @@
                 @endforeach
             @endif
         @endif
-        <!-- end is_admin check -->
-         @if(auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
-            @if(!empty($all_locations))
-              	<!-- sales chart start -->
-              	<div class="row">
-              		<div class="col-sm-12">
-                        @component('components.widget', ['class' => 'box-primary', 'title' => __('home.sells_last_30_days')])
-                          {!! $sells_chart_1->container() !!}
-                        @endcomponent
-              		</div>
-              	</div>
-            @endif
-            @if(!empty($widgets['after_sales_last_30_days']))
-                @foreach($widgets['after_sales_last_30_days'] as $widget)
-                    {!! $widget !!}
-                @endforeach
-            @endif
-            @if(!empty($all_locations))
-              	<div class="row">
-              		<div class="col-sm-12">
-                        @component('components.widget', ['class' => 'box-primary', 'title' => __('home.sells_current_fy')])
-                          {!! $sells_chart_2->container() !!}
-                        @endcomponent
-              		</div>
-              	</div>
-            @endif
-        @endif
-      	<!-- sales chart end -->
-        @if(!empty($widgets['after_sales_current_fy']))
-            @foreach($widgets['after_sales_current_fy'] as $widget)
-                {!! $widget !!}
-            @endforeach
-        @endif
-      	<!-- products less than alert quntity -->
+     
       	<div class="row">
             @if(auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
                 <div class="col-sm-6">
@@ -286,61 +259,7 @@
                 </div>
             @endcan
         </div>
-        @can('stock_report.view')
-            <div class="row">
-                <div class="@if((session('business.enable_product_expiry') != 1) && auth()->user()->can('stock_report.view')) col-sm-12 @else col-sm-6 @endif">
-                    @component('components.widget', ['class' => 'box-warning'])
-                      @slot('icon')
-                         <img src="/img/icons/stock-alert.png">
-                      @endslot
-                      @slot('title')
-                        {{ __('home.product_stock_alert') }} @show_tooltip(__('tooltip.product_stock_alert'))
-                      @endslot
-                      <div class="row">
-                            @if(count($all_locations) > 1)
-                                <div class="col-md-6 col-sm-6 col-md-offset-6 mb-10">
-                                    {!! Form::select('stock_alert_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'stock_alert_location']); !!}
-                                </div>
-                            @endif
-                            <div class="col-md-12">
-                                <table class="table table-bordered table-striped" id="stock_alert_table" style="width: 100%;">
-                                    <thead>
-                                      <tr>
-                                        <th>@lang( 'sale.product' )</th>
-                                        <th>@lang( 'business.location' )</th>
-                                        <th>@lang( 'report.current_stock' )</th>
-                                      </tr>
-                                    </thead>
-                                </table>
-                            </div>
-                      </div>
-                    @endcomponent
-                </div>
-                @if(session('business.enable_product_expiry') == 1)
-                    <div class="col-sm-6">
-                        @component('components.widget', ['class' => 'box-warning'])
-                          @slot('icon')
-                            <img src="/img/icons/stock-alert.png">
-                          @endslot
-                          @slot('title')
-                            {{ __('home.stock_expiry_alert') }} @show_tooltip( __('tooltip.stock_expiry_alert', [ 'days' =>session('business.stock_expiry_alert_days', 30) ]) )
-                          @endslot
-                          <input type="hidden" id="stock_expiry_alert_days" value="{{ \Carbon::now()->addDays(session('business.stock_expiry_alert_days', 30))->format('Y-m-d') }}">
-                          <table class="table table-bordered table-striped" id="stock_expiry_alert_table">
-                            <thead>
-                              <tr>
-                                  <th>@lang('business.product')</th>
-                                  <th>@lang('business.location')</th>
-                                  <th>@lang('report.stock_left')</th>
-                                  <th>@lang('product.expires_in')</th>
-                              </tr>
-                            </thead>
-                          </table>
-                        @endcomponent
-                    </div>
-                @endif
-      	    </div>
-        @endcan
+       
         @if(auth()->user()->can('so.view_all') || auth()->user()->can('so.view_own'))
             <div class="row" @if(!auth()->user()->can('dashboard.data'))style="margin-top: 190px !important;"@endif>
                 <div class="col-sm-12">
@@ -462,68 +381,7 @@
             </div>
         @endif
 
-        @if(auth()->user()->can('access_pending_shipments_only') || auth()->user()->can('access_shipping') || auth()->user()->can('access_own_shipping') )
-            @component('components.widget', ['class' => 'box-warning'])
-              @slot('icon')
-                 <img src="/img/icons/shipment.png">
-              @endslot
-              @slot('title')
-                  @lang('lang_v1.pending_shipments')
-              @endslot
-                <div class="row">
-                    @if(count($all_locations) > 1)
-                        <div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
-                            {!! Form::select('pending_shipments_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'pending_shipments_location']); !!}
-                        </div>
-                    @endif
-                    <div class="col-md-12">
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped ajax_view" id="shipments_table">
-                                <thead>
-                                    <tr>
-                                        <th>@lang('messages.action')</th>
-                                        <th>@lang('messages.date')</th>
-                                        <th>@lang('sale.invoice_no')</th>
-                                        <th>@lang('sale.customer_name')</th>
-                                        <th>@lang('lang_v1.contact_no')</th>
-                                        <th>@lang('sale.location')</th>
-                                        <th>@lang('lang_v1.shipping_status')</th>
-                                        @if(!empty($custom_labels['shipping']['custom_field_1']))
-                                            <th>
-                                                {{$custom_labels['shipping']['custom_field_1']}}
-                                            </th>
-                                        @endif
-                                        @if(!empty($custom_labels['shipping']['custom_field_2']))
-                                            <th>
-                                                {{$custom_labels['shipping']['custom_field_2']}}
-                                            </th>
-                                        @endif
-                                        @if(!empty($custom_labels['shipping']['custom_field_3']))
-                                            <th>
-                                                {{$custom_labels['shipping']['custom_field_3']}}
-                                            </th>
-                                        @endif
-                                        @if(!empty($custom_labels['shipping']['custom_field_4']))
-                                            <th>
-                                                {{$custom_labels['shipping']['custom_field_4']}}
-                                            </th>
-                                        @endif
-                                        @if(!empty($custom_labels['shipping']['custom_field_5']))
-                                            <th>
-                                                {{$custom_labels['shipping']['custom_field_5']}}
-                                            </th>
-                                        @endif
-                                        <th>@lang('sale.payment_status')</th>
-                                        <th>@lang('restaurant.service_staff')</th>
-                                    </tr>
-                                </thead>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            @endcomponent
-        @endif
-
+       
         @if(auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
             @component('components.widget', ['class' => 'box-warning'])
               @slot('icon')
@@ -682,6 +540,12 @@
                         if ($('#po_location').length > 0) {
                             d.location_id = $('#po_location').val();
                         }
+                        if ($('#po_sites').length > 0) {
+                            d.businesssSite = $('#po_sites').val();
+                        }
+                        if ($('#po_units').length > 0) {
+                            d.businessUnits = $('#po_units').val();
+                        }
                   },
               },
               columns: [
@@ -689,6 +553,9 @@
                   { data: 'transaction_date', name: 'transaction_date' },
                   { data: 'ref_no', name: 'ref_no' },
                   { data: 'location_name', name: 'BS.name' },
+                  {data:'business_location_sites_id', name:'BA.name'},
+                  {data:'business_units', name:'BI.name'},
+                  { data: 'contact_name', name: 'contacts.name' },
                   { data: 'name', name: 'contacts.name' },
                   { data: 'status', name: 'transactions.status' },
                   { data: 'po_qty_remaining', name: 'po_qty_remaining', "searchable": false},
@@ -697,6 +564,12 @@
             })
 
             $('#po_location').change( function(){
+                purchase_order_table.ajax.reload();
+            });
+            $('#po_sites').change( function(){
+                purchase_order_table.ajax.reload();
+            });
+            $('#po_units').change( function(){
                 purchase_order_table.ajax.reload();
             });
         @endif
@@ -856,9 +729,7 @@
                     }
                 });
             }
-
-
     });
+
     </script>
 @endsection
-

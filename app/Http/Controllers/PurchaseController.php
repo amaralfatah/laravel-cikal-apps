@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\AccountTransaction;
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\CustomerGroup;
 use App\Product;
@@ -72,13 +74,30 @@ class PurchaseController extends Controller
 			if ($permitted_locations != 'all') {
 				$purchases->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
-
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
+			
 			if (!empty( request ()->supplier_id )) {
 				$purchases->where ( 'contacts.id', request ()->supplier_id );
 			}
 			if (!empty( request ()->location_id )) {
 				$purchases->where ( 'transactions.location_id', request ()->location_id );
 			}
+			if (!empty( request ()->business_sites_id )) {
+				$purchases->where ( 'transactions.business_sites_id', request ()->business_sites_id );
+			}
+			
+			if (!empty( request ()->business_units_id )) {
+				$purchases->where ( 'transactions.business_units_id', request ()->business_units_id );
+			}
+			
 			if (!empty( request ()->input ( 'payment_status' ) ) && request ()->input ( 'payment_status' ) != 'overdue') {
 				$purchases->where ( 'transactions.payment_status', request ()->input ( 'payment_status' ) );
 			} elseif (request ()->input ( 'payment_status' ) == 'overdue') {
@@ -221,11 +240,14 @@ class PurchaseController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown($business_id);
+        $businessUnits = BusinessUnits::forDropdown($business_id);
+
 		$suppliers          = Contact::suppliersDropdown ( $business_id, false );
 		$orderStatuses      = $this->productUtil->orderStatuses ();
 
 		return view ( 'purchase.index' )
-			->with ( compact ( 'business_locations', 'suppliers', 'orderStatuses' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'suppliers', 'orderStatuses' ) )
 		;
 	}
 
@@ -253,6 +275,9 @@ class PurchaseController extends Controller
 		;
 		$orderStatuses      = $this->productUtil->orderStatuses ();
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+		$businessSites = BusinessEntities::forDropdown($business_id,false,true);
+        $businessUnits = BusinessUnits::forDropdown($business_id,false,true);
+
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 
@@ -287,7 +312,7 @@ class PurchaseController extends Controller
 		$common_settings = !empty( session ( 'business.common_settings' ) ) ? session ( 'business.common_settings' ) : [];
 
 		return view ( 'purchase.create' )
-			->with ( compact ( 'taxes', 'orderStatuses', 'business_locations', 'currency_details', 'default_purchase_status', 'customer_groups', 'types', 'shortcuts', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'common_settings' ) )
+			->with ( compact ( 'taxes', 'orderStatuses', 'business_locations','businessSites','businessUnits', 'currency_details', 'default_purchase_status', 'customer_groups', 'types', 'shortcuts', 'payment_line', 'payment_types', 'accounts', 'bl_attributes', 'common_settings' ) )
 		;
 	}
 
@@ -1013,6 +1038,9 @@ class PurchaseController extends Controller
 			}
 			$products = $q->get ();
 
+	
+
+
 			$products_array = [];
 			foreach ($products as $product) {
 				$products_array[$product->product_id]['name'] = $product->name;
@@ -1073,6 +1101,8 @@ class PurchaseController extends Controller
 			$variation_id      = $request->input ( 'variation_id' );
 			$business_id       = request ()->session ()->get ( 'user.business_id' );
 			$location_id       = $request->input ( 'location_id' );
+			$business_sites_id= $request->input ( 'business_sites_id' );
+			$business_units_id= $request->input ( 'business_units_id' );
 			$is_purchase_order = $request->has ( 'is_purchase_order' );
 			$supplier_id       = $request->input ( 'supplier_id' );
 

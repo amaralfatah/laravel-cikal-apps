@@ -30,6 +30,7 @@
         @endcan
     @endcomponent
 </section>
+
 <!-- /.content -->
 <div class="modal fade payment_modal" tabindex="-1" role="dialog" 
     aria-labelledby="gridSystemModalLabel">

@@ -3,6 +3,8 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\Transaction;
 use App\TransactionPayment;
@@ -69,11 +71,13 @@ class TransactionController extends Controller
         $business_id = request()->session()->get('user.business_id');
 
         $business_locations = BusinessLocation::forDropdown($business_id);
+        $businessSites = BusinessEntities::forDropdown($business_id);
+        $businessUnits = BusinessUnits::forDropdown($business_id);
         $suppliers = Contact::suppliersDropdown($business_id, false);
         $orderStatuses = $this->transactionUtil->orderStatuses();
 
         return view('accounting::transactions.index')
-            ->with(compact('business_locations', 'suppliers', 'orderStatuses'));
+            ->with(compact('business_locations','businessSites', 'businessUnits', 'suppliers', 'orderStatuses'));
     }
 
     protected function _allSales()

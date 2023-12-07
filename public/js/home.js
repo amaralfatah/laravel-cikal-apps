@@ -10,12 +10,41 @@ $(document).ready(function() {
             if ($('#quotation_table').length && $('#dashboard_location').length) {
                 quotation_datatable.ajax.reload();
             }
+            if ($('#quotation_table').length && $('#dashboard_sites').length) {
+                quotation_datatable.ajax.reload();
+            }
+            if ($('#quotation_table').length && $('#dashboard_units').length) {
+                quotation_datatable.ajax.reload();
+            }
         });
 
         update_statistics(moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD'));
     }
 
     $('#dashboard_location').change(function(e) {
+        var start = $('#dashboard_date_filter')
+            .data('daterangepicker')
+            .startDate.format('YYYY-MM-DD');
+
+        var end = $('#dashboard_date_filter')
+            .data('daterangepicker')
+            .endDate.format('YYYY-MM-DD');
+
+        update_statistics(start, end);
+    });
+
+    $('#dashboard_sites').change(function(e) {
+        var start = $('#dashboard_date_filter')
+            .data('daterangepicker')
+            .startDate.format('YYYY-MM-DD');
+
+        var end = $('#dashboard_date_filter')
+            .data('daterangepicker')
+            .endDate.format('YYYY-MM-DD');
+
+        update_statistics(start, end);
+    });
+    $('#dashboard_units').change(function(e) {
         var start = $('#dashboard_date_filter')
             .data('daterangepicker')
             .startDate.format('YYYY-MM-DD');
@@ -150,6 +179,12 @@ $(document).ready(function() {
                     if ($('#dashboard_location').length > 0) {
                         d.location_id = $('#dashboard_location').val();
                     }
+                    if ($('#dashboard_sites').length > 0) {
+                        d.businessSites = $('#dashboard_sites').val();
+                    }
+                    if ($('#dashboard_units').length > 0) {
+                        d.businessUnits = $('#dashboard_units').val();
+                    }
                 },
             },
             columnDefs: [{
@@ -162,10 +197,15 @@ $(document).ready(function() {
                 { data: 'invoice_no', name: 'invoice_no' },
                 { data: 'name', name: 'contacts.name' },
                 { data: 'business_location', name: 'bl.name' },
+                { data: 'business_location_sites', name: 'ba.name' },
+                { data: 'business_units', name: 'bi.name' },
+
                 { data: 'action', name: 'action' },
             ],
         });
     }
+
+
 });
 
 function update_statistics(start, end) {
@@ -173,7 +213,13 @@ function update_statistics(start, end) {
     if ($('#dashboard_location').length > 0) {
         location_id = $('#dashboard_location').val();
     }
-    var data = { start: start, end: end, location_id: location_id };
+    if ($('#dashboard_sites').length > 0) {
+        location_id = $('#dashboard_sites').val();
+    }
+    if ($('#dashboard_units').length > 0) {
+        location_id = $('#dashboard_units').val();
+    }
+    var data = { start: start, end: end, location_id: location_id , businessSites: $('#dashboard_sites').val(), businessUnits: $('#dashboard_units').val() };
     //get purchase details
     var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
     $('.total_purchase').html(loader);

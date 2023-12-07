@@ -118,6 +118,7 @@ class HomeController extends Controller
 				if (!empty( $total_sell_on_date_location )) {
 					$values[] = (float)$total_sell_on_date_location;
 				} else {
+
 					$values[] = 0;
 				}
 			}
@@ -142,6 +143,14 @@ class HomeController extends Controller
 
 		if (count ( $all_locations ) > 1) {
 			$sells_chart_1->dataset ( __ ( 'report.all_locations' ), 'line', $all_sell_values );
+		}
+
+		if (count ( $businessSites ) > 1) {
+			$sells_chart_1->dataset ( __ ( 'report.businessSites' ), 'line', $all_sell_values );
+		}
+		
+		if (count ( $businessUnits ) > 1) {
+			$sells_chart_1->dataset ( __ ( 'report.businessUnits' ), 'line', $all_sell_values );
 		}
 
 		$labels    = [];
@@ -184,6 +193,8 @@ class HomeController extends Controller
 			$fy_sells_by_location_data[$loc_id]['values']    = $values_data;
 		}
 
+		
+
 		$sells_chart_2 = new CommonChart;
 		$sells_chart_2->labels ( $labels )
 		              ->options ( $this->__chartOptions ( __ (
@@ -198,6 +209,12 @@ class HomeController extends Controller
 		}
 		if (count ( $all_locations ) > 1) {
 			$sells_chart_2->dataset ( __ ( 'report.all_locations' ), 'line', $values );
+		}
+		if (count ( $businessSites ) > 1) {
+			$sells_chart_2->dataset ( __ ( 'report.businessSites' ), 'line', $values );
+		}
+		if (count ( $businessUnits ) > 1) {
+			$sells_chart_2->dataset ( __ ( 'report.businessUnits' ), 'line', $values );
 		}
 
 		//Get Dashboard widgets from module
@@ -227,11 +244,13 @@ class HomeController extends Controller
 			$start       = request ()->start;
 			$end         = request ()->end;
 			$location_id = request ()->location_id;
+			$businessSites = request ()->businessSites;
+			$businessUnits = request ()->businessUnits;
 			$business_id = request ()->session ()->get ( 'user.business_id' );
 
-			$purchase_details = $this->transactionUtil->getPurchaseTotals ( $business_id, $start, $end, $location_id );
+			$purchase_details = $this->transactionUtil->getPurchaseTotals ( $business_id, $start, $end, $location_id ,$businessSites,$businessUnits);
 
-			$sell_details = $this->transactionUtil->getSellTotals ( $business_id, $start, $end, $location_id );
+			$sell_details = $this->transactionUtil->getSellTotals ( $business_id, $start, $end, $location_id ,$businessSites,$businessUnits);
 
 			$total_ledger_discount = $this->transactionUtil->getTotalLedgerDiscount ( $business_id, $start, $end );
 
@@ -246,7 +265,9 @@ class HomeController extends Controller
 				$transaction_types,
 				$start,
 				$end,
-				$location_id
+				$location_id,
+				$businessSites,
+				$businessUnits
 			);
 
 			$total_purchase_inc_tax        = !empty( $purchase_details['total_purchase_inc_tax'] ) ? $purchase_details['total_purchase_inc_tax'] : 0;
@@ -255,11 +276,11 @@ class HomeController extends Controller
 			$output                               = $purchase_details;
 			$output['total_purchase']             = $total_purchase_inc_tax;
 			$output['total_purchase_return']      = $total_purchase_return_inc_tax;
-			$output['total_purchase_return_paid'] = $this->transactionUtil->getTotalPurchaseReturnPaid ( $business_id, $start, $end, $location_id );
+			$output['total_purchase_return_paid'] = $this->transactionUtil->getTotalPurchaseReturnPaid ( $business_id, $start, $end, $location_id,$businessSites,$businessUnits );
 
 			$total_sell_inc_tax               = !empty( $sell_details['total_sell_inc_tax'] ) ? $sell_details['total_sell_inc_tax'] : 0;
 			$total_sell_return_inc_tax        = !empty( $transaction_totals['total_sell_return_inc_tax'] ) ? $transaction_totals['total_sell_return_inc_tax'] : 0;
-			$output['total_sell_return_paid'] = $this->transactionUtil->getTotalSellReturnPaid ( $business_id, $start, $end, $location_id );
+			$output['total_sell_return_paid'] = $this->transactionUtil->getTotalSellReturnPaid ( $business_id, $start, $end, $location_id,$businessSites,$businessUnits );
 
 			$output['total_sell']        = $total_sell_inc_tax;
 			$output['total_sell_return'] = $total_sell_return_inc_tax;
@@ -309,17 +330,18 @@ class HomeController extends Controller
 				                                 'l.id'
 			                                 )
 											 ->leftjoin (
-												'business_sites_id as li',
-												'variation_location_details.bisiness_site_id',
+												'business_locations_sites as li',
+												'variation_location_details.business_sites_id',
 												'=',
 												'li.id'
 											)
 											->leftjoin (
-												'business_units_id as la',
-												'variation_location_details.bisiness_units_id',
+												'business_units as la',
+												'variation_location_details.business_units_id',
 												'=',
 												'la.id'
 											)
+										
 			                                 ->leftjoin ( 'units as u', 'p.unit_id', '=', 'u.id' )
 			                                 ->where ( 'p.business_id', $business_id )
 			                                 ->where ( 'p.enable_stock', 1 )
@@ -335,22 +357,20 @@ class HomeController extends Controller
 				$query->whereIn ( 'variation_location_details.location_id', $permitted_locations );
 			}
 
-			$permitted_sites = auth ()->user ()->permitted_sites ();
-			if ($permitted_sites!= 'all') {
-				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_sites );
-			}
-
-			$permitted_units = auth ()->user ()->permitted_units ();
-			if ($permitted_units != 'all') {
-				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_units );
-			}
-
 			if (!empty( request ()->input ( 'location_id' ) )) {
 				$query->where ( 'variation_location_details.location_id', request ()->input ( 'location_id' ) );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_locations );
+			}
 			if (!empty( request ()->input ( 'business_sites_id' ) )) {
 				$query->where ( 'variation_location_details.business_sites_id', request ()->input ( 'business_sites_id' ) );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_locations );
 			}
 			if (!empty( request ()->input ( 'busineess_units_id' ) )) {
 				$query->where ( 'variation_location_details.business_units_id', request ()->input ( 'business_units_id' ) );
@@ -364,8 +384,8 @@ class HomeController extends Controller
 				'v.name as variation',
 				'v.sub_sku',
 				'l.name as location',
-				'li.name as business_sites',
-				'la.name as business_units',
+				'li.name as business_site',
+				'la.name as business_unit',
 				'variation_location_details.qty_available as stock',
 				'u.short_name as unit'
 			)
@@ -435,6 +455,21 @@ class HomeController extends Controller
 
 			if (!empty( request ()->input ( 'location_id' ) )) {
 				$query->where ( 'transactions.location_id', request ()->input ( 'location_id' ) );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_locations );
+			}
+			if (!empty( request ()->input ( 'business_sites_id' ) )) {
+				$query->where ( 'variation_location_details.business_sites_id', request ()->input ( 'business_sites_id' ) );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_locations );
+			}
+			if (!empty( request ()->input ( 'busineess_units_id' ) )) {
+				$query->where ( 'variation_location_details.business_units_id', request ()->input ( 'business_units_id' ) );
 			}
 
 			$dues = $query->select (
@@ -515,6 +550,20 @@ class HomeController extends Controller
 
 			if (!empty( request ()->input ( 'location_id' ) )) {
 				$query->where ( 'transactions.location_id', request ()->input ( 'location_id' ) );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations!= 'all') {
+				$query->whereIn ( 'variation_location_details.business_sites_id', $permitted_locations );
+			}
+			if (!empty( request ()->input ( 'business_sites_id' ) )) {
+				$query->where ( 'variation_location_details.business_sites_id', request ()->input ( 'business_sites_id' ) );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'variation_location_details.business_units_id', $permitted_locations );
+			}
+			if (!empty( request ()->input ( 'busineess_units_id' ) )) {
+				$query->where ( 'variation_location_details.business_units_id', request ()->input ( 'business_units_id' ) );
 			}
 
 			$dues = $query->select (
@@ -645,6 +694,9 @@ class HomeController extends Controller
 		}
 
 		$all_locations = BusinessLocation::forDropdown ( $business_id )->toArray ();
+		  $businessSites = BusinessEntities::forDropdown($business_id)->toArray();
+        $businessUnits = BusinessUnits::forDropdown($business_id)->toArray();
+
 		$users         = [];
 		if ($is_admin) {
 			$users = User::forDropdown ( $business_id, false );
@@ -661,7 +713,7 @@ class HomeController extends Controller
 			$event_types = array_merge ( $event_types, $module_event_type );
 		}
 
-		return view ( 'home.calendar' )->with ( compact ( 'all_locations', 'users', 'event_types' ) );
+		return view ( 'home.calendar' )->with ( compact ( 'all_locations','businessSites', 'businessUnits', 'users', 'event_types' ) );
 	}
 
 	public function showNotification($id)
