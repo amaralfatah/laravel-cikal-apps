@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Services\BudgetingServices\Services;
 
+use App\Enums\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use function action;
@@ -19,7 +20,6 @@ class BudgetDataTableService
 
     public function owner($query){
 
-//            dd($query->get()->toArray());
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
@@ -88,9 +88,19 @@ class BudgetDataTableService
                         ';
                 })
                 ->editColumn('status', function ($row) {
+                    $status = collect($row->transactions)->pluck('payment_status')->unique();
+                    $isDoe = collect($status)->contains(PaymentStatusEnum::DOE);
+                    $isPartial = collect($status)->contains(PaymentStatusEnum::PARTIAL);
+                    if($isPartial && $isDoe){
+                        $name = PaymentStatusEnum::COMPLETE;
+                    } else if($isPartial) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    } else {
+                        $name = PaymentStatusEnum::DOE;
+                    }
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->status_color . ';" >
-                                    ' . $row->status_name . '
+                                    ' . $name . '
                                 </span>
                             </a>
                         ';

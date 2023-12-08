@@ -105,7 +105,7 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getDetailBudgetRequest();
+            $query = $this->budgetService->getDetailBudgetRequest()->with( 'transactions:id,ref_no,payment_status');
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -269,7 +269,6 @@ class BudgetingController extends Controller
     {
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id);
-
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }
     }

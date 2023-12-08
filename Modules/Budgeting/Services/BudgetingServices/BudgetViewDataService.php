@@ -63,15 +63,13 @@ class BudgetViewDataService
 
     public function showDetails($id):array
     {
-        $budgetRequest = BudgetRequests::query()->where('id', $id)->select('category_id')->first();
-
         $query = BudgetRequests::query()->where('id', $id)
             ->with([
                 'category:id,name',
                 'codeOfAccount:name,id',
                 'createdBy:first_name,last_name,id',
                 'businessLocation:id,name',
-                'businessSite',
+                'businessSite:id,name',
                 'businessUnit:name,id',
                 'expenseCategory:name,id',
                 'taxRate',
