@@ -356,16 +356,16 @@ class BudgetService
         ];
 
         if ($budgetRequest->is_split) {
-            $transactionData = collect($budgetSplitBills)->map(function ($item) use ($commonData, $shareBillAmount, $taxRate) {
+            $transactionData = collect($budgetSplitBills)->map(function ($item) use ($budgetRequest, $commonData, $shareBillAmount, $taxRate) {
                 return array_merge($commonData, [
-                    'tax_amount' => $shareBillAmount[$item] * $taxRate,
-                    'final_total' => $shareBillAmount[$item] - $shareBillAmount[$item] * $taxRate,
+                    'tax_amount' => $budgetRequest->tax_rate_id ? $shareBillAmount[$item] * $taxRate : 0,
+                    'final_total' => $budgetRequest->amount - $shareBillAmount[$item] * $taxRate,
                     'business_units_id' => $item
                 ]);
             })->toArray();
         } else {
             $transactionData = array_merge($commonData, [
-                'tax_amount' => $budgetRequest->amount * ($item['tax_amount'] ?? 0),
+                'tax_amount' => $budgetRequest->tax_rate_id ? $budgetRequest->amount * ($item['tax_amount'] ?? 0) : 0,
                 'final_total' => $budgetRequest->amount - $budgetRequest->amount * ($item['tax_amount'] ?? 0),
             ]);
         }
