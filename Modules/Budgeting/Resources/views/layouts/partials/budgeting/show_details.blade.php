@@ -95,25 +95,26 @@
                             </div>
                         </div>
 
+
+
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
-                                {!! Form::select('tax_rate_id',[$query->taxRate->id => $query->taxRate->name.' | '. $query->taxRate->tax_object_code.' | '. $query->taxRate->tax_object_desc ], $query->taxRate->id,  ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
+                                {!! Form::select('tax_rate_id', ($query->taxRate ? [ $query->taxRate->id => $query->taxRate->name.' | '. $query->taxRate->tax_object_code.' | '. $query->taxRate->tax_object_desc ] : []), ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::number('tax_amount_npwp', $query->taxRate->amount * $query->amount , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::number('tax_amount_npwp', $query->taxRate ? $query->taxRate ->amount * $query->amount : 0 , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                             </div>
                         </div>
-
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::number('tax_amount_npwp', $query->taxRate->amount_non_npwp * $query->amount , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::number('tax_amount_npwp', ($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                             </div>
                         </div>
 

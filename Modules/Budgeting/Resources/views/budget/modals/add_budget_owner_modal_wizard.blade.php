@@ -116,7 +116,7 @@
                     <div class="form-group">
                         <div>
                             {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
-                            {!! Form::select('tax_rate_id', $taxRates, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
+                            {!! Form::select('tax_rate_id', $taxRates, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
                         </div>
                     </div>
 
@@ -130,7 +130,7 @@
                             '0' => 'Yes',
                             '1' => 'No',
                             ],
-                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')]); !!}
                         </div>
                     </div>
                 </div>
