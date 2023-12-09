@@ -1,3 +1,99 @@
+
+$(document).ready(function() {
+
+    $(document).on('change', '#purchase_sell_location_filter', function() {
+        getSites();
+    });
+
+    $(document).on('change', '#purchase_sell_site_filter', function() {
+        getUnits();
+    });
+});
+
+
+function getSites() {
+
+    var data = {
+        entities_id: $("#purchase_sell_location_filter").val()
+    };
+
+    $.ajax({
+        method: 'GET',
+        url: '/business-entities/get-entities',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            console.log(data, result);
+            $('select#purchase_sell_site_filter').html(result);
+        }
+    });
+}
+
+function getUnits() {
+    var data = {
+        sites_id: $("#purchase_sell_site_filter").val()
+    };
+
+    $.ajax({
+        method: 'GET',
+        url: '/business-units/get-units',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            $('select#purchase_sell_unit_filter').html(result);
+        }
+    });
+}
+
+
+
+$(document).ready(function() {
+
+    $(document).on('change', '#location_id', function() {
+        getSites();
+    });
+
+    $(document).on('change', '#site_id', function() {
+        getUnits();
+    });
+});
+
+
+function getSites() {
+
+    var data = {
+        entities_id: $("#location_id").val()
+    };
+
+    $.ajax({
+        method: 'GET',
+        url: '/business-entities/get-entities',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            console.log(data, result);
+            $('select#site_id').html(result);
+        }
+    });
+}
+
+function getUnits() {
+    var data = {
+        sites_id: $("#site_id").val()
+    };
+
+    $.ajax({
+        method: 'GET',
+        url: '/business-units/get-units',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            $('select#unit_id').html(result);
+        }
+    });
+}
+
+
 $(document).ready(function() {
     //Purchase & Sell report
     //Date range as a button
@@ -39,6 +135,8 @@ $(document).ready(function() {
                 d.customer_group_id = $('#cnt_customer_group_id').val();
                 d.contact_type = $('#contact_type').val();
                 d.location_id = $('#cs_report_location_id').val();
+                d.business_sites_id = $('#cs_report_site_id').val();
+                d.business_units_id = $('#cs_report_unit_id').val();
                 var start = $('input#scr_date_filter')
                     .data('daterangepicker')
                     .startDate.format('YYYY-MM-DD');
@@ -93,7 +191,7 @@ $(document).ready(function() {
     });
 
     if ($('#supplier_report_tbl').length != 0) {
-        $('#cnt_customer_group_id, #contact_type, #cs_report_location_id, #scr_contact_id').change(function() {
+        $('#cnt_customer_group_id, #contact_type, #cs_report_location_id,#cs_report_site_id,#cs_report_unit_id, #scr_contact_id').change(function() {
             supplier_report_tbl.ajax.reload();
         });
     }
@@ -147,6 +245,8 @@ $(document).ready(function() {
             url: '/reports/stock-report',
             data: function(d) {
                 d.location_id = $('#location_id').val();
+                d.business_sites_id = $('#site_id').val();
+                d.business_units_id = $('#unit_id').val();
                 d.category_id = $('#category_id').val();
                 d.sub_category_id = $('#sub_category_id').val();
                 d.brand_id = $('#brand').val();
@@ -232,7 +332,7 @@ $(document).ready(function() {
         });
     }
 
-    $('#stock_report_filter_form #location_id, #stock_report_filter_form #category_id, #stock_report_filter_form #sub_category_id, #stock_report_filter_form #brand, #stock_report_filter_form #unit,#stock_report_filter_form #view_stock_filter',
+    $('#stock_report_filter_form #location_id,#site_id,#unit_id, #stock_report_filter_form #category_id, #stock_report_filter_form #sub_category_id, #stock_report_filter_form #brand, #stock_report_filter_form #unit,#stock_report_filter_form #view_stock_filter',
     ).change(function() {
         stock_report_table.ajax.reload();
         stock_expiry_report_table.ajax.reload();
@@ -247,6 +347,14 @@ $(document).ready(function() {
     });
 
     $('#purchase_sell_location_filter').change(function() {
+        updatePurchaseSell();
+    });
+
+    $('#purchase_sell_site_filter').change(function() {
+        updatePurchaseSell();
+    });
+
+    $('#purchase_sell_unit_filter').change(function() {
         updatePurchaseSell();
     });
 
@@ -267,6 +375,12 @@ $(document).ready(function() {
     }
 
     $('#stock_adjustment_location_filter').change(function() {
+        updateStockAdjustmentReport();
+    });
+    $('#stock_adjustment_site_filter').change(function() {
+        updateStockAdjustmentReport();
+    });
+    $('#stock_adjustment_unit_filter').change(function() {
         updateStockAdjustmentReport();
     });
 
@@ -461,6 +575,9 @@ $(document).ready(function() {
                             var commission_agent = $('select#sr_id').val();
                             d.commission_agent = commission_agent != '' ? $('select#sr_id').val() : 0;
                             d.location_id = $('select#sr_business_id').val();
+                            d.business_sites_id = $('select#sr_site_id').val();
+                            d.business_units_id = $('select#sr_unit_id').val();
+                            
                             d.start_date = start;
                             d.end_date = end;
                         },
@@ -499,6 +616,8 @@ $(document).ready(function() {
 
                     (d.created_by = $('select#sr_id').val()),
                         (d.location_id = $('select#sr_business_id').val()),
+                        (d.business_sites_id = $('select#sr_site_id').val()),
+                        (d.business_units_id = $('select#sr_unit_id').val()),
                         (d.start_date = start),
                         (d.end_date = end);
                 },
@@ -557,6 +676,8 @@ $(document).ready(function() {
 
                     (d.expense_for = $('select#sr_id').val()),
                         (d.location_id = $('select#sr_business_id').val()),
+                        (d.business_sites_id = $('select#sr_site_id').val()),
+                        (d.business_units_id = $('select#sr_unit_id').val()),
                         (d.start_date = start),
                         (d.end_date = end);
                 },
@@ -605,6 +726,8 @@ $(document).ready(function() {
 
                     (d.commission_agent = $('select#sr_id').val()),
                         (d.location_id = $('select#sr_business_id').val()),
+                        (d.business_sites_id = $('select#sr_site_id').val()),
+                        (d.business_units_id = $('select#sr_unit_id').val()),
                         (d.start_date = start),
                         (d.end_date = end);
                 },
@@ -650,7 +773,7 @@ $(document).ready(function() {
         });
 
         //Sales representive filter
-        $('select#sr_id, select#sr_business_id').change(function() {
+        $('select#sr_id, select#sr_business_id, select#sr_site_id, select#sr_unit_id').change(function() {
             updateSalesRepresentativeReport();
         });
     }
@@ -663,6 +786,8 @@ $(document).ready(function() {
             url: '/reports/stock-expiry',
             data: function(d) {
                 d.location_id = $('#location_id').val();
+                d.business_sites_id = $('#site_id').val();
+                d.business_units_id = $('#unit_id').val();
                 d.category_id = $('#category_id').val();
                 d.sub_category_id = $('#sub_category_id').val();
                 d.brand_id = $('#brand').val();
@@ -748,6 +873,12 @@ $(document).ready(function() {
     $('#profit_loss_location_filter').change(function() {
         updateProfitLoss();
     });
+    $('#profit_loss_site_filter').change(function() {
+        updateProfitLoss();
+    });
+    $('#profit_loss_unit_filter').change(function() {
+        updateProfitLoss();
+    });
 
     //Product Purchase Report
     if ($('#product_pr_date_filter').length == 1) {
@@ -764,7 +895,7 @@ $(document).ready(function() {
     }
     $(
         '#product_purchase_report_form #variation_id, \
-        #product_purchase_report_form #location_id, \
+        #product_purchase_report_form #location_id,#site_id,#unit_id,#site_id,unit_id, \
         #product_purchase_report_form #supplier_id, \
         #product_purchase_report_form \
         #product_pr_date_filter, #ppr_brand_id',
@@ -793,6 +924,8 @@ $(document).ready(function() {
                 d.variation_id = $('#variation_id').val();
                 d.supplier_id = $('select#supplier_id').val();
                 d.location_id = $('select#location_id').val();
+                d.site_id = $('select#site_id').val();
+                d.unit_id = $('select#unit_id').val();
                 d.brand_id = $('select#ppr_brand_id').val();
             },
         },
@@ -918,6 +1051,8 @@ $(document).ready(function() {
                     d.variation_id = $('#variation_id').val();
                     d.customer_id = $('select#customer_id').val();
                     d.location_id = $('select#location_id').val();
+                    d.site_id = $('select#site_id').val(); 
+                    d,unit=$('select#unit').val();
                     d.category_id = $('select#psr_filter_category_id').val();
                     d.brand_id = $('select#psr_filter_brand_id').val();
                     d.customer_group_id = $('#psr_customer_group_id').val();
@@ -988,6 +1123,8 @@ $(document).ready(function() {
                 d.variation_id = $('#variation_id').val();
                 d.customer_id = $('select#customer_id').val();
                 d.location_id = $('select#location_id').val();
+                d.business_sites_id = $('select#site_id').val();
+                d.business_units_id = $('select#unit').val();
                 d.category_id = $('select#psr_filter_category_id').val();
                 d.brand_id = $('select#psr_filter_brand_id').val();
                 d.customer_group_id = $('#psr_customer_group_id').val();
@@ -1037,6 +1174,8 @@ $(document).ready(function() {
                 d.variation_id = $('#variation_id').val();
                 d.customer_id = $('select#customer_id').val();
                 d.location_id = $('select#location_id').val();
+                d.business_sites_id = $('select#site_id').val();
+                d.business_units_id = $('select#unit').val();
                 d.category_id = $('select#psr_filter_category_id').val();
                 d.brand_id = $('select#psr_filter_brand_id').val();
                 d.customer_group_id = $('#psr_customer_group_id').val();
@@ -1061,13 +1200,12 @@ $(document).ready(function() {
         },
     });
 
-    $(
-        '#psr_customer_group_id, #psr_filter_category_id, #psr_filter_brand_id, #product_sell_report_form #variation_id, #product_sell_report_form #location_id, #product_sell_report_form #customer_id',
-    ).change(function() {
+    $(document).on('change', '#psr_customer_group_id, #psr_filter_category_id, #psr_filter_brand_id, #product_sell_report_form #variation_id, #product_sell_report_form #location_id, #site_id, #unit_id, #product_sell_report_form #customer_id', function() {
         product_sell_report.ajax.reload();
         product_sell_grouped_report.ajax.reload();
         product_sell_report_with_purchase_table.ajax.reload();
     });
+    
 
     $('#product_sell_report_form #search_product').keyup(function() {
         if (
@@ -1116,6 +1254,9 @@ $(document).ready(function() {
             url: '/reports/lot-report',
             data: function(d) {
                 d.location_id = $('#location_id').val();
+                d.business_sites_id = $('#site_id').val();
+                d.business_units_id = $('#unit_id').val();
+               
                 d.category_id = $('#category_id').val();
                 d.sub_category_id = $('#sub_category_id').val();
                 d.brand_id = $('#brand').val();
@@ -1144,7 +1285,7 @@ $(document).ready(function() {
     });
 
     if ($('table#lot_report').length == 1) {
-        $('#location_id, #category_id, #sub_category_id, #unit, #brand').change(function() {
+        $('#location_id,#site_id,#unit_id, #category_id, #sub_category_id, #unit, #brand').change(function() {
             lot_report.ajax.reload();
         });
     }
@@ -1159,6 +1300,9 @@ $(document).ready(function() {
             data: function(d) {
                 d.supplier_id = $('select#supplier_id').val();
                 d.location_id = $('select#location_id').val();
+
+                d.business_sites_id = $('select#site_id').val();
+                d.business_units_id = $('select#unit_id').val();
                 var start = '';
                 var end = '';
                 if ($('input#ppr_date_filter').val()) {
@@ -1249,7 +1393,7 @@ $(document).ready(function() {
     }
 
     $(
-        '#purchase_payment_report_form #location_id, #purchase_payment_report_form #supplier_id',
+        '#purchase_payment_report_form #location_id,#site_id,#unit_id, #purchase_payment_report_form #supplier_id',
     ).change(function() {
         purchase_payment_report.ajax.reload();
     });
@@ -1264,6 +1408,9 @@ $(document).ready(function() {
             data: function(d) {
                 d.supplier_id = $('select#customer_id').val();
                 d.location_id = $('select#location_id').val();
+
+                d.business_sites_id = $('select#site_id').val();
+                d.business_units_id = $('select#unit_id').val();
                 d.payment_types = $('select#payment_types').val();
                 d.customer_group_id = $('select#customer_group_filter').val();
                 var start = '';
@@ -1355,7 +1502,7 @@ $(document).ready(function() {
         });
     }
 
-    $('#sell_payment_report_form #location_id, #sell_payment_report_form #customer_id, #sell_payment_report_form #payment_types, #sell_payment_report_form #customer_group_filter').change(
+    $('#sell_payment_report_form #location_id,#site_id,#unit_id, #sell_payment_report_form #customer_id, #sell_payment_report_form #payment_types, #sell_payment_report_form #customer_group_filter').change(
         function() {
             sell_payment_report.ajax.reload();
         },
@@ -1424,6 +1571,8 @@ $(document).ready(function() {
                 d.supplier_id = $('select#ir_supplier_id').val();
                 d.customer_id = $('select#ir_customer_id').val();
                 d.location_id = $('select#ir_location_id').val();
+                d.business_sites_id = $('select#ir_site_id').val();
+                d.business_units_id = $('select#ir_unit_id').val();
                 d.only_mfg_products = $('#only_mfg_products').length && $('#only_mfg_products').is(':checked') ? 1 : 0;
             },
         },
@@ -1457,7 +1606,7 @@ $(document).ready(function() {
             __currency_convert_recursively($('#items_report_table'));
         },
     });
-    $(document).on('change', '#ir_supplier_id, #ir_customer_id, #ir_location_id', function() {
+    $(document).on('change', '#ir_supplier_id, #ir_customer_id, #ir_location_id, #ir_site_id, #ir_unit_id', function() {
         items_report_table.ajax.reload();
     });
 
@@ -1471,7 +1620,7 @@ $(document).ready(function() {
         updateTaxReport();
     }
 
-    $('#tax_report_location_id, #tax_report_date_range, #tax_report_contact_id').change(function() {
+    $('#tax_report_location_id, #tax_report_site_id, #tax_report_unit_id, #tax_report_date_range, #tax_report_contact_id').change(function() {
         updateTaxReport();
     });
 });
@@ -1484,6 +1633,8 @@ function updatePurchaseSell() {
         .data('daterangepicker')
         .endDate.format('YYYY-MM-DD');
     var location_id = $('#purchase_sell_location_filter').val();
+    var business_sites_id = $('#purchase_sell_site_filter').val();
+    var business_units_id = $('#purchase_sell_unit_filter').val();
 
     var data = { start_date: start, end_date: end, location_id: location_id };
 
@@ -1533,6 +1684,8 @@ function get_stock_details(rowData) {
         .addClass('loading')
         .text('Loading...');
     var location_id = $('#location_id').val();
+    var business_sites_id = $('#site_id').val();
+    var business_units_id = $('#unit_id').val();
     $.ajax({
         url: '/reports/stock-details?location_id=' + location_id,
         data: {
@@ -1640,6 +1793,8 @@ function salesRepresentativeTotalExpense() {
     var data_expense = {
         expense_for: $('select#sr_id').val(),
         location_id: $('select#sr_business_id').val(),
+        business_sites_id: $('select#sr_site_id').val(),
+        business_units_id: $('select#sr_unit_id').val(),
         start_date: start,
         end_date: end,
     };
@@ -1668,6 +1823,8 @@ function salesRepresentativeTotalSales() {
     var data_expense = {
         created_by: $('select#sr_id').val(),
         location_id: $('select#sr_business_id').val(),
+        business_sites_id: $('select#sr_site_id').val(),
+        business_units_id: $('select#sr_unit_id').val(),
         start_date: start,
         end_date: end,
     };
@@ -1702,6 +1859,9 @@ function salesRepresentativeTotalCommission() {
     var data_sell = {
         commission_agent: $('select#sr_id').val(),
         location_id: $('select#sr_business_id').val(),
+        business_sites_id: $('select#sr_site_id').val(),
+        business_units_id: $('select#sr_unit_id').val(),
+
         start_date: start,
         end_date: end,
     };
@@ -1798,8 +1958,10 @@ function updateTaxReport() {
     var end = $('#tax_report_date_range')
         .data('daterangepicker')
         .endDate.format('YYYY-MM-DD');
-    var location_id = $('#tax_report_location_id').val();
-    var contact_id = $('#tax_report_contact_id').val();
+        var location_id = $('#tax_report_location_id').val();
+        var business_sites_id = $('#tax_report_site_id').val();
+        var business_units_id = $('#tax_report_unit_id').val();
+        var contact_id = $('#tax_report_contact_id').val();
     var data = { start_date: start, end_date: end, location_id: location_id, contact_id: contact_id };
 
     var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
@@ -1815,3 +1977,49 @@ function updateTaxReport() {
         },
     });
 }
+
+$(document).ready(function() {
+
+    $(document).on('change', '#cs_report_location_id', function() {
+        getSites();
+    });
+    
+    $(document).on('change', '#cs_report_site_id', function() {
+        getUnits();
+    });
+    });
+    
+    
+    function getSites() {
+    
+    var data = {
+        entities_id: $("#cs_report_location_id").val()
+    };
+    
+    $.ajax({
+        method: 'GET',
+        url: '/business-entities/get-entities',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            console.log(data, result);
+            $('select#cs_report_site_id').html(result);
+        }
+    });
+    }
+    
+    function getUnits() {
+    var data = {
+        sites_id: $("#cs_report_site_id").val()
+    };
+    
+    $.ajax({
+        method: 'GET',
+        url: '/business-units/get-units',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            $('select#cs_report_unit_id').html(result);
+        }
+    });
+    }

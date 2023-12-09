@@ -9,7 +9,7 @@ $(document).ready(function() {
         initialize_printer();
     }
 
-    //Date picker
+    // Date picker
     $('#transaction_date').datetimepicker({
         format: moment_date_format + ' ' + moment_time_format,
         ignoreReadonly: true,

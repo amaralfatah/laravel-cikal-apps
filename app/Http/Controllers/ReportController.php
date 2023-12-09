@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Brands;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\CashRegister;
 use App\Category;
 use App\Charts\CommonChart;
@@ -63,12 +65,13 @@ class ReportController extends Controller
 		$start_date  = $request->get ( 'start_date' );
 		$end_date    = $request->get ( 'end_date' );
 		$location_id = $request->get ( 'location_id' );
-
+		$business_sites_id = $request->get ( 'business_sites_id' );
+		$business_units_id = $request->get ( 'business_units_id' );
 		$day_before_start_date = \Carbon::createFromFormat ( 'Y-m-d', $start_date )->subDay ()->format ( 'Y-m-d' );
 
-		$opening_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $day_before_start_date, $location_id, true, true );
+		$opening_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $day_before_start_date, $location_id,$business_sites_id,$business_units_id, true, true );
 
-		$closing_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $end_date, $location_id, false, true );
+		$closing_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $end_date, $location_id,$business_sites_id,$business_units_id, false, true );
 
 		return [
 			'opening_stock_by_sp' => $opening_stock_by_sp,
@@ -94,8 +97,10 @@ class ReportController extends Controller
 			$start_date  = $request->get ( 'start_date' );
 			$end_date    = $request->get ( 'end_date' );
 			$location_id = $request->get ( 'location_id' );
+			$business_sites_id = $request->get ( 'business_sites_id' );
+			$business_units_id = $request->get ( 'business_units_id' );
 
-			$data = $this->transactionUtil->getProfitLossDetails ( $business_id, $location_id, $start_date, $end_date );
+			$data = $this->transactionUtil->getProfitLossDetails ( $business_id, $location_id,$business_sites_id,$business_units_id, $start_date, $end_date );
 
 			// $data['closing_stock'] = $data['closing_stock'] - $data['total_sell_return'];
 
@@ -103,8 +108,10 @@ class ReportController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
-		return view ( 'report.profit_loss', compact ( 'business_locations' ) );
+		return view ( 'report.profit_loss', compact ( 'business_locations','businessSites','businessUnits' ) );
 	}
 
 	/**
@@ -126,14 +133,18 @@ class ReportController extends Controller
 			$end_date   = $request->get ( 'end_date' );
 
 			$location_id = $request->get ( 'location_id' );
+			$business_sites_id = $request->get ( 'business_sites_id' );
+			$business_units_id = $request->get ( 'business_units_id' );
 
-			$purchase_details = $this->transactionUtil->getPurchaseTotals ( $business_id, $start_date, $end_date, $location_id );
+			$purchase_details = $this->transactionUtil->getPurchaseTotals ( $business_id, $start_date, $end_date, $location_id ,$business_sites_id,$business_units_id);
 
 			$sell_details = $this->transactionUtil->getSellTotals (
 				$business_id,
 				$start_date,
 				$end_date,
-				$location_id
+				$location_id,
+				$business_sites_id,
+				$business_units_id,
 			);
 
 			$transaction_types = [
@@ -145,7 +156,9 @@ class ReportController extends Controller
 				$transaction_types,
 				$start_date,
 				$end_date,
-				$location_id
+				$location_id,
+				$business_sites_id,
+				$business_units_id
 			);
 
 			$total_purchase_return_inc_tax = $transaction_totals['total_purchase_return_inc_tax'];
@@ -166,9 +179,11 @@ class ReportController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		return view ( 'report.purchase_sell' )
-			->with ( compact ( 'business_locations' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits' ) )
 		;
 	}
 
@@ -215,6 +230,12 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$contacts->whereIn ( 't.location_id', $permitted_locations );
 			}
+			if ($permitted_locations != 'all') {
+				$contacts->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+			if ($permitted_locations != 'all') {
+				$contacts->whereIn ( 't.business_units_id', $permitted_locations );
+			}
 
 			if (!empty( $request->input ( 'customer_group_id' ) )) {
 				$contacts->where ( 'contacts.customer_group_id', $request->input ( 'customer_group_id' ) );
@@ -222,6 +243,11 @@ class ReportController extends Controller
 
 			if (!empty( $request->input ( 'location_id' ) )) {
 				$contacts->where ( 't.location_id', $request->input ( 'location_id' ) );
+			}if (!empty( $request->input ( 'business_sites_id' ) )) {
+				$contacts->where ( 't.business_sites_id', $request->input ( 'business_sites_id' ) );
+			}
+			if (!empty( $request->input ( 'business_units_id' ) )) {
+				$contacts->where ( 't.business_units_id', $request->input ( 'business_units_id' ) );
 			}
 
 			if (!empty( $request->input ( 'contact_id' ) )) {
@@ -310,11 +336,13 @@ class ReportController extends Controller
 		];
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		$contact_dropdown = Contact::contactDropdown ( $business_id, false, false );
 
 		return view ( 'report.contact' )
-			->with ( compact ( 'customer_group', 'types', 'business_locations', 'contact_dropdown' ) )
+			->with ( compact ( 'customer_group', 'types', 'business_locations','businessSites','businessUnits', 'contact_dropdown' ) )
 		;
 	}
 
@@ -348,7 +376,7 @@ class ReportController extends Controller
 		}
 		if ($request->ajax ()) {
 			$filters = request ()->only ( [
-				'location_id', 'category_id', 'sub_category_id', 'brand_id', 'unit_id', 'tax_id', 'type',
+				'location_id','business_sites_id','business_units_id', 'category_id', 'sub_category_id', 'brand_id', 'unit_id', 'tax_id', 'type',
 				'only_mfg_products', 'active_state', 'not_for_selling', 'repair_model_id', 'product_id', 'active_state',
 			] );
 
@@ -491,9 +519,11 @@ class ReportController extends Controller
 		                          ->pluck ( 'short_name', 'id' )
 		;
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		return view ( 'report.stock_report' )
-			->with ( compact ( 'categories', 'brands', 'units', 'business_locations', 'show_manufacturing_data' ) )
+			->with ( compact ( 'categories', 'brands', 'units', 'business_locations','businessSites','businessUnits','show_manufacturing_data' ) )
 		;
 	}
 
@@ -531,6 +561,20 @@ class ReportController extends Controller
 				$query->where ( 'vld.location_id', $location_id );
 
 				$location_filter .= "AND transactions.location_id=$location_id";
+			}
+			if (!empty( $request->input ( 'business_sites_id' ) )) {
+				$business_sites_id = $request->input ( 'business_sites_id' );
+
+				$query->where ( 'vld.business_sites_id', $business_sites_id );
+
+				$location_filter .= "AND transactions.business_sites_id=$business_sites_id";
+			}
+			if (!empty( $request->input ( 'business_units_id' ) )) {
+				$business_units_id = $request->input ( 'business_units_id' );
+
+				$query->where ( 'vld.business_units_id', $business_units_id );
+
+				$location_filter .= "AND transactions.business_units_id=$business_units_id";
 			}
 
 			$product_details = $query->select (
@@ -654,7 +698,18 @@ class ReportController extends Controller
 					$sells->where ( 'transactions.location_id', $location_id );
 				}
 			}
-
+			if (request ()->has ( 'business_sites_id' )) {
+				$business_sites_id = request ()->get ( 'business_sites_id' );
+				if (!empty( $business_sites_id )) {
+					$sells->where ( 'transactions.business_sites_id', $business_sites_id );
+				}
+			}
+			if (request ()->has ( 'business_sites_id' )) {
+				$business_units_id = request ()->get ( 'business_units_id' );
+				if (!empty( $business_units_id )) {
+					$sells->where ( 'transactions.business_units_id', $business_units_id );
+				}
+			}
 			if (request ()->has ( 'contact_id' )) {
 				$contact_id = request ()->get ( 'contact_id' );
 				if (!empty( $contact_id )) {
@@ -812,13 +867,15 @@ class ReportController extends Controller
 			$start_date  = $request->get ( 'start_date' );
 			$end_date    = $request->get ( 'end_date' );
 			$location_id = $request->get ( 'location_id' );
+			$business_sites_id = $request->get ( 'business_sites_id' );
+			$business_units_id = $request->get ( 'business_units_id' );
 			$contact_id  = $request->get ( 'contact_id' );
 
-			$input_tax_details = $this->transactionUtil->getInputTax ( $business_id, $start_date, $end_date, $location_id, $contact_id );
+			$input_tax_details = $this->transactionUtil->getInputTax ( $business_id, $start_date, $end_date, $location_id,$business_sites_id, $business_units_id, $contact_id );
 
-			$output_tax_details = $this->transactionUtil->getOutputTax ( $business_id, $start_date, $end_date, $location_id, $contact_id );
+			$output_tax_details = $this->transactionUtil->getOutputTax ( $business_id, $start_date, $end_date, $location_id,$business_sites_id, $business_units_id, $contact_id );
 
-			$expense_tax_details = $this->transactionUtil->getExpenseTax ( $business_id, $start_date, $end_date, $location_id, $contact_id );
+			$expense_tax_details = $this->transactionUtil->getExpenseTax ( $business_id, $start_date, $end_date, $location_id, $business_sites_id, $business_units_id,$contact_id );
 
 			$module_output_taxes = $this->moduleUtil->getModuleData ( 'getModuleOutputTax', [ 'start_date' => $start_date, 'end_date' => $end_date ] );
 
@@ -837,6 +894,8 @@ class ReportController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		$taxes = TaxRate::forBusiness ( $business_id );
 
@@ -845,7 +904,7 @@ class ReportController extends Controller
 		$contact_dropdown = Contact::contactDropdown ( $business_id, false, false );
 
 		return view ( 'report.tax_report' )
-			->with ( compact ( 'business_locations', 'taxes', 'tax_report_tabs', 'contact_dropdown' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'taxes', 'tax_report_tabs', 'contact_dropdown' ) )
 		;
 	}
 
@@ -862,7 +921,7 @@ class ReportController extends Controller
 
 		$business_id = $request->session ()->get ( 'user.business_id' );
 
-		$filters = request ()->only ( [ 'category', 'sub_category', 'brand', 'unit', 'limit', 'location_id', 'product_type' ] );
+		$filters = request ()->only ( [ 'category', 'sub_category', 'brand', 'unit', 'limit', 'location_id','business_sites_id', 'business_units_id','product_type' ] );
 
 		$date_range = request ()->input ( 'date_range' );
 
@@ -892,9 +951,11 @@ class ReportController extends Controller
 		                          ->pluck ( 'short_name', 'id' )
 		;
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		return view ( 'report.trending_products' )
-			->with ( compact ( 'chart', 'categories', 'brands', 'units', 'business_locations' ) )
+			->with ( compact ( 'chart', 'categories', 'brands', 'units', 'business_locations', 'businessSites','businessUnits' ) )
 		;
 	}
 
@@ -916,6 +977,8 @@ class ReportController extends Controller
 
 		$business_id = $request->session ()->get ( 'user.business_id' );
 		$filters     = $request->only ( [ 'category', 'location_id' ] );
+		$filters     = $request->only ( [ 'category', 'business_sites_id' ] );
+		$filters     = $request->only ( [ 'category', 'business_units_id' ] ); //add business_units_i );
 
 		$date_range = $request->input ( 'date_range' );
 
@@ -949,8 +1012,12 @@ class ReportController extends Controller
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
 
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
+
+
 		return view ( 'report.expense_report' )
-			->with ( compact ( 'chart', 'categories', 'business_locations', 'expenses' ) )
+			->with ( compact ( 'chart', 'categories', 'business_locations','businessSites','businessUnits', 'expenses' ) )
 		;
 	}
 
@@ -978,6 +1045,7 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 'location_id', $permitted_locations );
 			}
+			
 
 			$start_date = $request->get ( 'start_date' );
 			$end_date   = $request->get ( 'end_date' );
@@ -987,6 +1055,14 @@ class ReportController extends Controller
 			$location_id = $request->get ( 'location_id' );
 			if (!empty( $location_id )) {
 				$query->where ( 'location_id', $location_id );
+			}
+			$business_sites_id = $request->get ( 'business_sites_id' );
+			if (!empty( $location_id )) {
+				$query->where ( 'business_sites_id', $location_id );
+			}
+			$business_units_id = $request->get ( 'business_units_id' );
+			if (!empty( $business_units_id )) {
+				$query->where ( 'business_units_id', $business_units_id );
 			}
 
 			$stock_adjustment_details = $query->select (
@@ -999,9 +1075,12 @@ class ReportController extends Controller
 			return $stock_adjustment_details;
 		}
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
+
 
 		return view ( 'report.stock_adjustment_report' )
-			->with ( compact ( 'business_locations' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits' ) )
 		;
 	}
 
@@ -1168,12 +1247,14 @@ class ReportController extends Controller
 
 		$users              = User::allUsersDropdown ( $business_id, false );
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		$business_details = $this->businessUtil->getDetails ( $business_id );
 		$pos_settings     = empty( $business_details->pos_settings ) ? $this->businessUtil->defaultPosSettings () : json_decode ( $business_details->pos_settings, true );
 
 		return view ( 'report.sales_representative' )
-			->with ( compact ( 'users', 'business_locations', 'pos_settings' ) )
+			->with ( compact ( 'users', 'business_locations','businessSites','businessUnits', 'pos_settings' ) )
 		;
 	}
 
@@ -1191,7 +1272,7 @@ class ReportController extends Controller
 		if ($request->ajax ()) {
 			$business_id = $request->session ()->get ( 'user.business_id' );
 
-			$filters = $request->only ( [ 'expense_for', 'location_id', 'start_date', 'end_date' ] );
+			$filters = $request->only ( [ 'expense_for', 'location_id','business_sites_id','business_units_id', 'start_date', 'end_date' ] );
 
 			$total_expense = $this->transactionUtil->getExpenseReport ( $business_id, $filters, 'total' );
 
@@ -1218,9 +1299,11 @@ class ReportController extends Controller
 			$end_date   = $request->get ( 'end_date' );
 
 			$location_id = $request->get ( 'location_id' );
+			$business_sites_id = $request->get ( 'business_sites_id' );
+			$business_units_id = $request->get ( 'business_units_id' );
 			$created_by  = $request->get ( 'created_by' );
 
-			$sell_details = $this->transactionUtil->getSellTotals ( $business_id, $start_date, $end_date, $location_id, $created_by );
+			$sell_details = $this->transactionUtil->getSellTotals ( $business_id, $start_date, $end_date, $location_id,$business_sites_id,$business_units_id, $created_by );
 
 			//Get Sell Return details
 			$transaction_types   = [
@@ -1232,6 +1315,8 @@ class ReportController extends Controller
 				$start_date,
 				$end_date,
 				$location_id,
+				$business_sites_id,
+				$business_units_id,
 				$created_by
 			);
 
@@ -1265,6 +1350,8 @@ class ReportController extends Controller
 			$end_date   = $request->get ( 'end_date' );
 
 			$location_id      = $request->get ( 'location_id' );
+			$business_sites_id      = $request->get ( 'busin$business_sites_id' );
+			$business_units_id      = $request->get ( 'bus$business_units_id' );
 			$commission_agent = $request->get ( 'commission_agent' );
 
 			$business_details = $this->businessUtil->getDetails ( $business_id );
@@ -1275,7 +1362,7 @@ class ReportController extends Controller
 			$commission_percentage = User::find ( $commission_agent )->cmmsn_percent;
 
 			if ($commsn_calculation_type == 'payment_received') {
-				$payment_details = $this->transactionUtil->getTotalPaymentWithCommission ( $business_id, $start_date, $end_date, $location_id, $commission_agent );
+				$payment_details = $this->transactionUtil->getTotalPaymentWithCommission ( $business_id, $start_date, $end_date, $location_id,$business_sites_id,$business_units_id, $commission_agent );
 
 				//Get Commision
 				$total_commission = $commission_percentage * $payment_details['total_payment_with_commission'] / 100;
@@ -1287,7 +1374,7 @@ class ReportController extends Controller
 				];
 			}
 
-			$sell_details = $this->transactionUtil->getTotalSellCommission ( $business_id, $start_date, $end_date, $location_id, $commission_agent );
+			$sell_details = $this->transactionUtil->getTotalSellCommission ( $business_id, $start_date, $end_date, $location_id,$business_sites_id,$business_units_id, $commission_agent );
 
 			//Get Commision
 			$total_commission = $commission_percentage * $sell_details['total_sales_with_commission'] / 100;
@@ -1342,6 +1429,8 @@ class ReportController extends Controller
 				                     'pv.id'
 			                     )
 			                     ->leftjoin ( 'business_locations as l', 't.location_id', '=', 'l.id' )
+			                     ->leftjoin ( 'business_locations_sites as li', 't.business_sites_id', '=', 'li.id' )
+			                     ->leftjoin ( 'business_units as la', 't.business_units_id', '=', 'la.id' )
 			                     ->leftjoin ( 'units as u', 'p.unit_id', '=', 'u.id' )
 			                     ->where ( 't.business_id', $business_id )
 				//->whereNotNull('p.expiry_period')
@@ -1364,6 +1453,27 @@ class ReportController extends Controller
 					  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
 				      ->where ( function ($q) use ($location_id) {
 					      $q->where ( 'pl.location_id', $location_id );
+				      } )
+				;
+			}
+			if (!empty( $request->input ( 'business_sites_id' ) )) {
+				$business_sites_id = $request->input ( 'business_sites_id' );
+				$query->where ( 't.business_sites_id', $business_sites_id )
+					//If filter by location then hide products not available in that location
+					  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
+				      ->where ( function ($q) use ($business_sites_id) {
+					      $q->where ( 'pl.business_sites_id', $business_sites_id );
+				      } )
+				;
+			}
+
+			if (!empty( $request->input ( 'business_units_id' ) )) {
+				$business_units_id = $request->input ( 'business_units_id' );
+				$query->where ( 't.business_units_id', $business_units_id )
+					//If filter by location then hide products not available in that location
+					  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
+				      ->where ( function ($q) use ($business_units_id) {
+					      $q->where ( 'pl.business_units_id', $business_units_id );
 				      } )
 				;
 			}
@@ -1634,6 +1744,14 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 'transactions.location_id', $location_id );
 			}
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 'transactions.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 'transactions.business_units_id', $business_units_id );
+			}
 
 			$start_date = $request->get ( 'start_date' );
 			$end_date   = $request->get ( 'end_date' );
@@ -1653,9 +1771,11 @@ class ReportController extends Controller
 
 		$customer_group     = CustomerGroup::forDropdown ( $business_id, false, true );
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
 
 		return view ( 'report.customer_group' )
-			->with ( compact ( 'customer_group', 'business_locations' ) )
+			->with ( compact ( 'customer_group', 'business_locations', 'businessSites', 'businessUnits' ) )
 		;
 	}
 
@@ -1728,6 +1848,17 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
 			}
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
+			}
+
+			
 
 			$supplier_id = $request->get ( 'supplier_id', null );
 			if (!empty( $supplier_id )) {
@@ -1774,11 +1905,13 @@ class ReportController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id );
+		$businessUnits= BusinessUnits::forDropdown ( $business_id );
 		$suppliers          = Contact::suppliersDropdown ( $business_id );
 		$brands             = Brands::forDropdown ( $business_id );
 
 		return view ( 'report.product_purchase_report' )
-			->with ( compact ( 'business_locations', 'suppliers', 'brands' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'suppliers', 'brands' ) )
 		;
 	}
 
@@ -1871,6 +2004,15 @@ class ReportController extends Controller
 			$location_id = $request->get ( 'location_id', null );
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
+			}
+			
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
 			}
 
 			$customer_id = $request->get ( 'customer_id', null );
@@ -1965,13 +2107,15 @@ class ReportController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id );
+		$businessUnits= BusinessUnits::forDropdown ( $business_id );
 		$customers          = Contact::customersDropdown ( $business_id );
 		$categories         = Category::forDropdown ( $business_id, 'product' );
 		$brands             = Brands::forDropdown ( $business_id );
 		$customer_group     = CustomerGroup::forDropdown ( $business_id, false, true );
 
 		return view ( 'report.product_sell_report' )
-			->with ( compact ( 'business_locations', 'customers', 'categories', 'brands',
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'customers', 'categories', 'brands',
 				'customer_group', 'product_custom_field1', 'product_custom_field2' ) )
 		;
 	}
@@ -2067,6 +2211,14 @@ class ReportController extends Controller
 			$location_id = $request->get ( 'location_id', null );
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
+			}
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
 			}
 
 			$customer_id = $request->get ( 'customer_id', null );
@@ -2170,6 +2322,25 @@ class ReportController extends Controller
 				;
 
 				$location_filter = "LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.location_id=$location_id AND ";
+			}
+			if (!empty( $request->input ( 'business_sites_id' ) )) {
+				$business_sites_id = $request->input ( 'business_sites_id' );
+				$query->where ( 't.business_sites_id', $business_sites_id )
+					//If filter by location then hide products not available in that location
+					  ->ForLocation ( $business_sites_id )
+				;
+
+				$location_filter = "LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.business_sites_id=$business_sites_id AND ";
+			}
+
+			if (!empty( $request->input ( 'business_units_id' ) )) {
+				$business_units_id = $request->input ( 'business_units_id' );
+				$query->where ( 't.business_units_id', $business_units_id )
+					//If filter by location then hide products not available in that location
+					  ->ForLocation ( $business_units_id )
+				;
+
+				$location_filter = "LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.business_units_id=$business_units_id AND ";
 			}
 
 			if (!empty( $request->input ( 'category_id' ) )) {
@@ -2297,6 +2468,8 @@ class ReportController extends Controller
 			$contact_filter2 = !empty( $supplier_id ) ? "AND transactions.contact_id=$supplier_id" : '';
 
 			$location_id = $request->get ( 'location_id', null );
+			$business_sites_id = $request->get ( 'busi$business_sites_id', null );
+			$business_units_id = $request->get ( 'bu$business_units_id', null );
 
 			$parent_payment_query_part = empty( $location_id ) ? 'AND transaction_payments.parent_id IS NULL' : '';
 
@@ -2356,6 +2529,12 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
 			}
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
+			}
 
 			$payment_types = $this->transactionUtil->payment_types ( null, true, $business_id );
 
@@ -2398,10 +2577,12 @@ class ReportController extends Controller
 			;
 		}
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id);
+		$businessUnits = BusinessUnits::forDropdown ( $business_id);
 		$suppliers          = Contact::suppliersDropdown ( $business_id, false );
 
 		return view ( 'report.purchase_payment_report' )
-			->with ( compact ( 'business_locations', 'suppliers' ) )
+			->with ( compact ( 'business_locations', 'businessSites', 'businessUnits', 'suppliers') )
 		;
 	}
 
@@ -2543,11 +2724,13 @@ class ReportController extends Controller
 			;
 		}
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id);
+		$businessUnits = BusinessUnits::forDropdown ( $business_id);
 		$customers          = Contact::customersDropdown ( $business_id, false );
 		$customer_groups    = CustomerGroup::forDropdown ( $business_id, false, true );
 
 		return view ( 'report.sell_payment_report' )
-			->with ( compact ( 'business_locations', 'customers', 'payment_types', 'customer_groups' ) )
+			->with ( compact ( 'business_locations', 'businessSites', 'businessUnits', 'customers', 'payment_types', 'customer_groups' ) )
 		;
 	}
 
@@ -3342,6 +3525,14 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 'purchase.location_id', $location_id );
 			}
+			$business_sites_id = request ()->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 'purchase.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = request ()->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 'purchase.business_units_id', $business_units_id );
+			}
 
 			$only_mfg_products = request ()->get ( 'only_mfg_products', 0 );
 			if (!empty( $only_mfg_products )) {
@@ -3420,8 +3611,9 @@ class ReportController extends Controller
 		$suppliers          = Contact::suppliersDropdown ( $business_id, false );
 		$customers          = Contact::customersDropdown ( $business_id, false );
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
-
-		return view ( 'report.items_report' )->with ( compact ( 'suppliers', 'customers', 'business_locations' ) );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, true );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, true );
+		return view ( 'report.items_report' )->with ( compact ( 'suppliers', 'customers', 'business_locations', 'businessSites', 'businessUnits' ) );
 	}
 
 	/**

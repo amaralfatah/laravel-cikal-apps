@@ -49,12 +49,34 @@
             </div>
             <div class="col-md-3">
                 <div class="form-group">
-                    {!! Form::label('ir_location_id', __('purchase.business_location').':') !!}
+                    {!! Form::label('ir_location_id', __('Business Entities').':') !!}
                     <div class="input-group">
                         <span class="input-group-addon">
                             <i class="fa fa-map-marker"></i>
                         </span>
                         {!! Form::select('ir_location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    {!! Form::label('ir_site_id', __('Business Sites').':') !!}
+                    <div class="input-group">
+                        <span class="input-group-addon">
+                            <i class="fa fa-map-marker"></i>
+                        </span>
+                        {!! Form::select('ir_site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    {!! Form::label('ir_unit_id', __('Business Units').':') !!}
+                    <div class="input-group">
+                        <span class="input-group-addon">
+                            <i class="fa fa-map-marker"></i>
+                        </span>
+                        {!! Form::select('ir_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
                     </div>
                 </div>
             </div>
@@ -127,4 +149,52 @@
 
 @section('javascript')
     <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+    <script type="text/javascript">
+    $(document).ready( function(){
+
+$(document).on('change', '#ir_location_id', function() {
+        getSites();
+    });
+
+    $(document).on('change', '#ir_site_id', function() {
+        getUnits();
+    });
+});
+
+
+function getSites() {
+
+        var data = {
+            entities_id : $("#ir_location_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                console.log(data,result);
+                $('select#ir_site_id').html(result);
+            }
+        });
+    }
+
+    function getUnits() {
+        var data = {
+            sites_id : $("#ir_site_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#ir_unit_id').html(result);
+            }
+        });
+    }
+
+    </script>
 @endsection

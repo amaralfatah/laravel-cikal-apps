@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Business;
+use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessUnits;
 use App\Product;
 use App\Transaction;
 use App\Utils\ProductUtil;
@@ -150,9 +152,42 @@ class ImportOpeningStockController extends Controller
 						$location = BusinessLocation::where ( 'business_id', $business_id )->first ();
 					}
 
+					if (!empty( trim ( $value[1] ) )) {
+						$sites_name = trim ( $value[1] );
+						$location      = BusinessEntities::where ( 'name', $sites_name )
+						                                 ->where ( 'business_id', $business_id )
+						                                 ->first ()
+						;
+						if (empty( $location )) {
+							$is_valid  = false;
+							$error_msg = "Location with name '$sites_name' not found in row no. $row_no";
+							break;
+						}
+					} else {
+						$location = BusinessEntities::where ( 'business_id', $business_id )->first ();
+					}
+
+
+					if (!empty( trim ( $value[1] ) )) {
+						$units_id = trim ( $value[1] );
+						$location      = BusinessUnits::where ( 'name', $units_id )
+						                                 ->where ( 'business_id', $business_id )
+						                                 ->first ()
+						;
+						if (empty( $location )) {
+							$is_valid  = false;
+							$error_msg = "Location with name '$units_id' not found in row no. $row_no";
+							break;
+						}
+					} else {
+						$location = BusinessUnits::where ( 'business_id', $business_id )->first ();
+					}
+
 					$opening_stock = [
 						'quantity'    => trim ( $value[2] ),
 						'location_id' => $location->id,
+						'business_sites_id'=>$location->business_id,
+						'business_units_id'=>$location->business_id,
 						'lot_number'  => trim ( $value[4] ),
 					];
 					if (!empty( trim ( $value[5] ) )) {

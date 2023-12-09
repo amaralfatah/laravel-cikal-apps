@@ -22,8 +22,20 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('sr_business_id',  __('business.business_location') . ':') !!}
+                        {!! Form::label('sr_business_id',  __('Business Entities') . ':') !!}
                         {!! Form::select('sr_business_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        {!! Form::label('sr_site_id',  __('Business Sites') . ':') !!}
+                        {!! Form::select('sr_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        {!! Form::label('sr_unit_id',  __('Business Units') . ':') !!}
+                        {!! Form::select('sr_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
 
@@ -149,4 +161,48 @@
 @section('javascript')
     <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+
+            $(document).on('change', '#sr_business_id', function() {
+                getSites();
+            });
+            $(document).on('change', '#sr_site_id', function() {
+                getUnits();
+            });
+        });
+
+    function getSites() {
+
+        var data = {
+            entities_id: $("#sr_business_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                console.log(data, result);
+                $('select#sr_site_id').html(result);
+            }
+        });
+    }
+
+    function getUnits() {
+        var data = {
+            sites_id: $("#sr_site_id").val()
+        };
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#sr_unit_id').html(result);
+            }
+        });
+    }
+</script>
 @endsection

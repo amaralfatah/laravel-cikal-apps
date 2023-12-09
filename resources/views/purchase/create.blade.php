@@ -79,9 +79,23 @@
 			@endif
 			<div class="col-sm-3">
 				<div class="form-group">
-					{!! Form::label('location_id', __('purchase.business_location').':*') !!}
+					{!! Form::label('location_id', __('Business Entities').':*') !!}
 					@show_tooltip(__('tooltip.purchase_location'))
 					{!! Form::select('location_id', $business_locations, $default_location, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required'], $bl_attributes); !!}
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<div class="form-group">
+					{!! Form::label('sites_id', __('Business Sites').':*') !!}
+					@show_tooltip(__('tooltip.purchase_location'))
+					{!! Form::select('sites_id', $businessSites,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+				</div>
+			</div>
+			<div class="col-sm-3">
+				<div class="form-group">
+					{!! Form::label('units_id', __('Business Units').':*') !!}
+					@show_tooltip(__('tooltip.purchase_location'))
+					{!! Form::select('units_id', $businessUnits,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 				</div>
 			</div>
 
@@ -657,6 +671,60 @@
 				});
 			}
 		}
+
+
+        $(document).ready(function() {
+
+            $(document).on('change', '#location_id', function() {
+              getSites();
+            });
+
+            $(document).on('change', '#sites_id', function() {
+                getUnits();
+            });
+        });
+
+        function getSites() {
+            var data = {
+                entities_id: $("#location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log(result);
+                    $('select#sites_id').html(result);
+                },
+                error: function(error) {
+                    console.error('Error fetching sites:', error);
+                }
+            });
+        }
+
+
+
+        function getUnits() {
+            var data = {
+                sites_id: $("#sites_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#units_id').html(result);
+                }
+            });
+        }
+
+
+		
+
 	</script>
 	@include('purchase.partials.keyboard_shortcuts')
 @endsection
