@@ -121,6 +121,7 @@ class ContactUtil extends Util
 				unset( $input['assigned_to_users'] );
 			}
 
+
 			$contact = Contact::create ( $input );
 
 			//Assigned the user
@@ -248,13 +249,15 @@ class ContactUtil extends Util
 			DB::raw ( "SUM(IF(t.type = 'ledger_discount', final_total, 0)) as total_ledger_discount" ),
 			't.transaction_date',
 		] );
-
+		
 		if (in_array ( $type, [ 'supplier', 'both' ] )) {
+			$query->leftjoin ( 'tax_rates', 'contacts.tax_rates_id', 'tax_rates.id' );
 			$query->addSelect ( [
 				DB::raw ( "SUM(IF(t.type = 'purchase', final_total, 0)) as total_purchase" ),
 				DB::raw ( "SUM(IF(t.type = 'purchase', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as purchase_paid" ),
 				DB::raw ( "SUM(IF(t.type = 'purchase_return', final_total, 0)) as total_purchase_return" ),
 				DB::raw ( "SUM(IF(t.type = 'purchase_return', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as purchase_return_paid" ),
+				'tax_rates.tax_object_desc as tax_desc'
 			] );
 		}
 

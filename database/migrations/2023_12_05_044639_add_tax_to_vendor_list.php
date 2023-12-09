@@ -12,4 +12,11 @@ class AddTaxToVendorList extends Migration
             $table->tinyInteger('tax_id')->after('business_id');
         });
     }
+
+    public function down()
+    {
+        Schema::table('contacts', function (Blueprint $table) {
+            $table->dropColumn('tax_id');
+        });
+    }
 }

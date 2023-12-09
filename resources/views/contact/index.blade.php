@@ -127,6 +127,8 @@
                             <th>@lang('contact.mobile')</th>
                             <th>@lang('contact.total_purchase_due')</th>
                             <th>@lang('lang_v1.total_purchase_return_due')</th>
+                            <th>@lang( 'tax_rate.tax_object_description' )</th>
+                            <th>@lang( 'tax_rate.tax_with_npwp' )</th>
                         @elseif( $type == 'customer')
                             <th>@lang('business.business_name')</th>
                             <th>@lang('user.name')</th>
@@ -188,7 +190,6 @@
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td></td>
                         <td
                             @if($type == 'supplier')
                                 colspan="6"
@@ -198,13 +199,16 @@
                                 @else
                                     colspan="8"
                                 @endif
-                            @endif>
+                            @endif
+                        >
                                 <strong>
                                     @lang('sale.total'):
                                 </strong>
+                                                        
                         </td>
                         <td class="footer_contact_due"></td>
                         <td class="footer_contact_return_due"></td>
+                        <td></td>
                         <td></td>
                         <td></td>
                         <td></td>

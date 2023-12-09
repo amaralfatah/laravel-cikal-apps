@@ -388,6 +388,8 @@ $(document).ready(function() {
             { data: 'mobile', name: 'mobile' },
             { data: 'due', searchable: false, orderable: false },
             { data: 'return_due', searchable: false, orderable: false },
+            { data: 'tax_desc', name: 'tax_desc' },
+            { data: 'is_npwp', name: 'is_npwp' },
             { data: 'custom_field1', name: 'custom_field1' },
             { data: 'custom_field2', name: 'custom_field2' },
             { data: 'custom_field3', name: 'custom_field3' },

@@ -442,6 +442,16 @@ class AdminSidebarMenu
 					[ 'icon' => 'fa fal fa-wallet' ]
 				)->order ( 45 );
 			}
+
+			//Tax Rate menu
+			if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
+				$menu->url (
+					action ( [ \App\Http\Controllers\TaxRateDashboardController::class, 'index' ] ),
+					__ ( 'tax_rate.tax_rates' ),
+					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
+				)->order ( 76 );
+			}
+
 			//Accounts dropdown
 			if (auth ()->user ()->can ( 'account.access' ) && in_array ( 'account', $enabled_modules )) {
 				$menu->dropdown (
@@ -750,13 +760,7 @@ class AdminSidebarMenu
 							);
 						}
 
-						if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
-							$sub->url (
-								action ( [ \App\Http\Controllers\TaxRateController::class, 'index' ] ),
-								__ ( 'tax_rate.tax_rates' ),
-								[ 'icon' => 'fa fal fa-bolt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
-							);
-						}
+						
 
 						if (in_array ( 'tables', $enabled_modules ) && auth ()->user ()->can ( 'access_tables' )) {
 							$sub->url (
