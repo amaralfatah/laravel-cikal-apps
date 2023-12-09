@@ -22,6 +22,8 @@ use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\ContactCreatedOrModified;
+use App\TaxRate;
+use PhpOffice\PhpSpreadsheet\Style\ConditionalFormatting\Wizard\Blanks;
 
 class ContactController extends Controller
 {
@@ -139,6 +141,14 @@ class ContactController extends Controller
 		}
 
 		return Datatables::of ( $contact )
+						->addColumn ( 'is_npwp',function ($row) { 
+							if ($row->is_npwp == 1) {
+								$value = 'yes';
+							}else{ 
+								$value = 'no';
+							}
+							return '<span>'. $value .'</span>' ;
+						})
 		                 ->addColumn ( 'address', '{{implode(", ", array_filter([$address_line_1, $address_line_2, $city, $state, $country, $zip_code]))}}' )
 		                 ->addColumn (
 			                 'due',
@@ -278,7 +288,7 @@ class ContactController extends Controller
 				                 ;
 			                 } );
 		                 } )
-		                 ->rawColumns ( [ 'action', 'opening_balance', 'pay_term', 'due', 'return_due', 'name', 'balance' ] )
+		                 ->rawColumns ( [ 'action', 'opening_balance', 'pay_term', 'due', 'return_due', 'name', 'balance', 'is_npwp' ] )
 		                 ->make ( true )
 		;
 	}
@@ -546,6 +556,7 @@ class ContactController extends Controller
 	 */
 	public function create()
 	{
+		
 		if (!auth ()->user ()->can ( 'supplier.create' ) && !auth ()->user ()->can ( 'customer.create' ) && !auth ()->user ()->can ( 'customer.view_own' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
@@ -575,9 +586,10 @@ class ContactController extends Controller
 
 		//Added check because $users is of no use if enable_contact_assign if false
 		$users = config ( 'constants.enable_contact_assign' ) ? User::forDropdown ( $business_id, false, false, false, true ) : [];
+		$taxRates = TaxRate::forDropdown($business_id);
 
 		return view ( 'contact.create' )
-			->with ( compact ( 'types', 'customer_groups', 'selected_type', 'module_form_parts', 'users' ) )
+			->with ( compact ( 'types', 'customer_groups', 'selected_type', 'module_form_parts', 'users', 'taxRates' ) )
 		;
 	}
 
@@ -589,6 +601,8 @@ class ContactController extends Controller
 	 */
 	public function store(Request $request)
 	{
+		// dd($request->all());
+
 		if (!auth ()->user ()->can ( 'supplier.create' ) && !auth ()->user ()->can ( 'customer.create' ) && !auth ()->user ()->can ( 'customer.view_own' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
@@ -602,7 +616,7 @@ class ContactController extends Controller
 
 			$input = $request->only ( [
 				'type', 'supplier_business_name',
-				'prefix', 'first_name', 'middle_name', 'last_name', 'tax_number', 'pay_term_number', 'pay_term_type', 'mobile', 'landline', 'alternate_number', 'city', 'state', 'country', 'address_line_1', 'address_line_2', 'customer_group_id', 'zip_code', 'contact_id', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'custom_field5', 'custom_field6', 'custom_field7', 'custom_field8', 'custom_field9', 'custom_field10', 'email', 'shipping_address', 'position', 'dob', 'shipping_custom_field_details', 'assigned_to_users',
+				'prefix', 'first_name', 'middle_name', 'last_name', 'tax_number', 'pay_term_number', 'pay_term_type', 'mobile', 'landline', 'alternate_number', 'city', 'state', 'country', 'address_line_1', 'address_line_2', 'customer_group_id', 'zip_code', 'contact_id', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'custom_field5', 'custom_field6', 'custom_field7', 'custom_field8', 'custom_field9', 'custom_field10', 'email', 'shipping_address', 'position', 'dob', 'shipping_custom_field_details', 'assigned_to_users', 'tax_rates_id', 'is_npwp'
 			] );
 
 			$name_array = [];
@@ -774,9 +788,10 @@ class ContactController extends Controller
 
 			//Added check because $users is of no use if enable_contact_assign if false
 			$users = config ( 'constants.enable_contact_assign' ) ? User::forDropdown ( $business_id, false, false, false, true ) : [];
+			$taxRates = TaxRate::forDropdown($business_id);
 
 			return view ( 'contact.edit' )
-				->with ( compact ( 'contact', 'types', 'customer_groups', 'opening_balance', 'users' ) )
+				->with ( compact ( 'contact', 'types', 'customer_groups', 'opening_balance', 'users', 'taxRates' ) )
 			;
 		}
 	}
@@ -798,7 +813,7 @@ class ContactController extends Controller
 			try {
 				$input = $request->only ( [
 					'type', 'supplier_business_name', 'prefix', 'first_name', 'middle_name', 'last_name', 'tax_number', 'pay_term_number', 'pay_term_type', 'mobile', 'address_line_1', 'address_line_2', 'zip_code', 'dob', 'alternate_number', 'city', 'state', 'country', 'landline', 'customer_group_id', 'contact_id', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'custom_field5', 'custom_field6', 'custom_field7', 'custom_field8', 'custom_field9', 'custom_field10', 'email', 'shipping_address', 'position', 'shipping_custom_field_details', 'export_custom_field_1', 'export_custom_field_2', 'export_custom_field_3', 'export_custom_field_4', 'export_custom_field_5',
-					'export_custom_field_6', 'assigned_to_users',
+					'export_custom_field_6', 'assigned_to_users', 'tax_rates_id', 'is_npwp'
 				] );
 
 				$name_array = [];

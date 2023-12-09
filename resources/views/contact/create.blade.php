@@ -271,6 +271,29 @@
                     </div>
                   </div>
                 </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('tax_rates_id', __('tax_rate.tax_object_description') . ':') !!}
+                            {!! Form::select('tax_rates_id', $taxRates, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate_desc')]); !!}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                        <div>
+                            {!! Form::select('is_npwp', [
+                            '1' => 'Yes',
+                            '0' => 'No',
+                            ],
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')]); !!}
+                        </div>
+                    </div>
+                </div>
                 <div class="clearfix"></div>
                 @php
                   $common_settings = session()->get('business.common_settings');
