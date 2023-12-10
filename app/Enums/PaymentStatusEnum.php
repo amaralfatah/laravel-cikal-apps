@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 class PaymentStatusEnum
 {
-    const DOE = 'doe';
+    const DOE = 'due';
     const PARTIAL = 'partial';
-    const COMPLETE = 'completed';
+    const PAID = 'paid';
 }

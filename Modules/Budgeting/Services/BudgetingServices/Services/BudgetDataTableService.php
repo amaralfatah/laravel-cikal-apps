@@ -89,21 +89,14 @@ class BudgetDataTableService
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
-                    $isDoe = collect($status)->contains(PaymentStatusEnum::DOE);
-                    $isPartial = collect($status)->contains(PaymentStatusEnum::PARTIAL);
-                    if($isPartial && $isDoe){
-                        $name = PaymentStatusEnum::COMPLETE;
-                    } else if($isPartial) {
+                    if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                         $name = PaymentStatusEnum::PARTIAL;
-                    } else {
+                    } else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
                         $name = PaymentStatusEnum::DOE;
+                    } else{
+                        $name = PaymentStatusEnum::PAID;
                     }
-                    return '<a data-href="' . action([BudgetingController::class, 'changeStatus'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->status_color . ';" >
-                                    ' . $name . '
-                                </span>
-                            </a>
-                        ';
+                  return (string) view ( 'sell.partials.payment_status', [ 'payment_status' => $name, 'id' => $row->id, 'type' => 'budget' , 'className' => 'edit_budget_status cursor-pointer'] );
                 })
                 ->editColumn('approval_creator', function ($row) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
