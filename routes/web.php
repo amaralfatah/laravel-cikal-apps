@@ -54,6 +54,7 @@ use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\TaxRateController;
+use App\Http\Controllers\TaxRateDashboardController;
 use App\Http\Controllers\TransactionPaymentController;
 use App\Http\Controllers\TypesOfServiceController;
 use App\Http\Controllers\UnitController;
@@ -144,6 +145,7 @@ Route::middleware (
 	Route::resource ( 'payment-account', 'PaymentAccountController' );
 
 	Route::resource ( 'tax-rates', TaxRateController::class );
+	Route::get ( 'tax-rate/dashboard', [ TaxRateDashboardController::class, 'index' ] );
 
 	Route::resource ( 'units', UnitController::class );
 

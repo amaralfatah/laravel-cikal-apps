@@ -1,4 +1,50 @@
-$(document).ready(function() {
+$(document).ready( function(){
+
+    $(document).on('change', '#location_id', function() {
+            getSites();
+        });
+
+        $(document).on('change', '#sites_id', function() {
+            getUnits();
+        });
+});
+
+
+function getSites() {
+    
+            var data = {
+                entities_id : $("#location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log(data,result);
+                    $('select#sites_id').html(result);
+                }
+            });
+        }
+
+        function getUnits() {
+            var data = {
+                sites_id : $("#sites_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#units_id').html(result);
+                }
+            });
+        }
+  
+       $(document).ready(function() {
     //Add products
     if ($('#search_product_for_srock_adjustment').length > 0) {
         //Add Product
@@ -163,6 +209,9 @@ $(document).ready(function() {
 function stock_adjustment_product_row(variation_id) {
     var row_index = parseInt($('#product_row_index').val());
     var location_id = $('select#location_id').val();
+    var business_sites_id = $('select#site_id').val();
+    var business_units_id = $('select#unit_id').val();
+    
     $.ajax({
         method: 'POST',
         url: '/stock-adjustments/get_product_row',

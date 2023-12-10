@@ -12,11 +12,30 @@
 <!-- Main content -->
 <section class="content">
     <div class="row">
-        <div class="col-md-3 col-md-offset-7 col-xs-6">
+        <div class="col-md-3 col-xs-6">
             <div class="input-group">
                 <span class="input-group-addon bg-light-blue"><i class="fa fa-map-marker"></i></span>
                  <select class="form-control select2" id="stock_adjustment_location_filter">
                     @foreach($business_locations as $key => $value)
+                        <option value="{{ $key }}">{{ $value }}{{ __(' Business Entities') }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3 col-xs-6">
+            <div class="input-group">
+                <select class="form-control select2" id="stock_adjustment_site_filter">
+                    @foreach($businessSites as $key => $value)
+                        <option value="{{ $key }}">{{ $value }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3 col-xs-6">
+            <div class="input-group">
+                <select class="form-control select2" id="stock_adjustment_unit_filter">
+
+                    @foreach($businessUnits as $key => $value)
                         <option value="{{ $key }}">{{ $value }}</option>
                     @endforeach
                 </select>
@@ -117,4 +136,53 @@
 @section('javascript')
 <script src="{{ asset('js/stock_adjustment.js?v=' . $asset_v) }}"></script>
 <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+<script type="text/javascript">
+
+$(document).ready( function(){
+
+$(document).on('change', '#stock_adjustment_location_filter', function() {
+        getSites();
+    });
+
+    $(document).on('change', '#stock_adjustment_site_filter', function() {
+        getUnits();
+    });
+});
+
+
+function getSites() {
+
+        var data = {
+            entities_id : $("#stock_adjustment_location_filter").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                console.log(data,result);
+                $('select#stock_adjustment_site_filter').html(result);
+            }
+        });
+    }
+
+    function getUnits() {
+        var data = {
+            sites_id : $("#stock_adjustment_site_filter").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#stock_adjustment_unit_filter').html(result);
+            }
+        });
+    }
+
+</script>
 @endsection

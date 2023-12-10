@@ -56,6 +56,31 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
+                        {!! Form::label('site_id', __('Business Sites').':') !!}
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-map-marker"></i>
+                            </span>
+                            {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('unit_id', __('Business Units') . ':') !!}
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-map-marker"></i>
+                            </span>
+                            {!! Form::select('unit_id', $businessUnits, null, [
+                                'class' => 'form-control select2',
+                                'placeholder' => __('Select Business Sites'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
                         {!! Form::label('category_id', __('product.category') . ':') !!}
                         {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_filter_category_id', 'placeholder' => __('lang_v1.all')]); !!}
                     </div>
@@ -335,5 +360,49 @@
                     }
                 });
             });
+
+        $(document).ready(function() {
+
+            $(document).on('change', '#location_id', function() {
+                getSites();
+            });
+            $(document).on('change', '#site_id', function() {
+                getUnits();
+            });
+        });
+
+
+        function getSites() {
+
+            var data = {
+                entities_id: $("#location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log(data, result);
+                    $('select#site_id').html(result);
+                }
+            });
+        }
+
+        function getUnits() {
+            var data = {
+                sites_id: $("#site_id").val()
+            };
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#unit_id').html(result);
+                }
+            });
+        }
     </script>
 @endsection

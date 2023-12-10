@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\PurchaseLine;
 use App\Transaction;
 use App\Utils\ModuleUtil;
@@ -58,6 +60,18 @@ class StockAdjustmentController extends Controller
 				'=',
 				'BL.id'
 			)
+			->join (
+				'business_locations_sites AS BA',
+				'transactions.business_sites_id',
+				'=',
+				'BA.id'
+			)
+			->join (
+				'business_units AS BI',
+				'transactions.business_units_id',
+				'=',
+				'BI.id'
+			)
 			                                ->leftJoin ( 'users as u', 'transactions.created_by', '=', 'u.id' )
 			                                ->where ( 'transactions.business_id', $business_id )
 			                                ->where ( 'transactions.type', 'stock_adjustment' )
@@ -90,6 +104,14 @@ class StockAdjustmentController extends Controller
 			$location_id = request ()->get ( 'location_id' );
 			if (!empty( $location_id )) {
 				$stock_adjustments->where ( 'transactions.location_id', $location_id );
+			}
+			$business_sites_id = request ()->get ( 'business_sites_id' );
+			if (!empty( $business_sites_id )) {
+				$stock_adjustments->where ( 'transactions.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = request ()->get ( 'business_units_id' );
+			if (!empty( $business_units_id )) {
+				$stock_adjustments->where ( 'transactions.business_units_id', $business_units_id );
 			}
 
 			return Datatables::of ( $stock_adjustments )
@@ -145,6 +167,8 @@ class StockAdjustmentController extends Controller
 		}
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites= BusinessEntities::forDropdown ( $business_id );
+		$businessUnits= BusinessUnits::forDropdown ( $business_id );
 
 		return view ( 'stock_adjustment.create' )
 			->with ( compact ( 'business_locations' ) )

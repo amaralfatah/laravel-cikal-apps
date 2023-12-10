@@ -21,8 +21,20 @@
 			<div class="row">
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('location_id', __('purchase.business_location').':*') !!}
+						{!! Form::label('location_id', __('Business Entities').':*') !!}
 						{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="form-group">
+						{!! Form::label('sites_id', __('Business Sites').':') !!}
+						{!! Form::select('sites_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+					</div>
+				</div>
+				<div class="col-sm-3">
+					<div class="form-group">
+						{!! Form::label('units_id', __('Business Units').':') !!}
+						{!! Form::select('units_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">

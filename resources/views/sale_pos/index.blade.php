@@ -13,6 +13,8 @@
 <section class="content no-print">
     @component('components.filters', ['title' => __('report.filters')])
         @include('sell.partials.sell_list_filters')
+     
+
     @endcomponent
 
     @component('components.widget', ['class' => 'box-primary', 'title' => __( 'sale.list_pos')])
@@ -56,5 +58,7 @@
 
 @section('javascript')
 @include('sale_pos.partials.sale_table_javascript')
+<script src="{{ asset('js/sell_return.js?v=' . $asset_v) }}"></script>
+
 <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
 @endsection

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Brands;
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Category;
 use App\Exports\ProductsExport;
 use App\Media;
@@ -60,300 +62,317 @@ class ProductController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function index()
-	{
-		if (!auth ()->user ()->can ( 'product.view' ) && !auth ()->user ()->can ( 'product.create' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
-		$business_id               = request ()->session ()->get ( 'user.business_id' );
-		$selling_price_group_count = SellingPriceGroup::countSellingPriceGroups ( $business_id );
-		$is_woocommerce            = $this->moduleUtil->isModuleInstalled ( 'Woocommerce' );
+    {
+        if (! auth()->user()->can('product.view') && ! auth()->user()->can('product.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+        $business_id = request()->session()->get('user.business_id');
+        $selling_price_group_count = SellingPriceGroup::countSellingPriceGroups($business_id);
+        $is_woocommerce = $this->moduleUtil->isModuleInstalled('Woocommerce');
 
-		if (request ()->ajax ()) {
-			//Filter by location
-			$location_id         = request ()->get ( 'location_id', null );
-			$permitted_locations = auth ()->user ()->permitted_locations ();
+        if (request()->ajax()) {
+            //Filter by location
+            $location_id = request()->get('location_id', null);
+            $permitted_locations = auth()->user()->permitted_locations();
 
-			$query = Product::with ( [ 'media' ] )
-			                ->leftJoin ( 'brands', 'products.brand_id', '=', 'brands.id' )
-			                ->join ( 'units', 'products.unit_id', '=', 'units.id' )
-			                ->leftJoin ( 'categories as c1', 'products.category_id', '=', 'c1.id' )
-			                ->leftJoin ( 'categories as c2', 'products.sub_category_id', '=', 'c2.id' )
-			                ->leftJoin ( 'tax_rates', 'products.tax', '=', 'tax_rates.id' )
-			                ->join ( 'variations as v', 'v.product_id', '=', 'products.id' )
-			                ->leftJoin ( 'variation_location_details as vld', function ($join) use ($permitted_locations) {
-				                $join->on ( 'vld.variation_id', '=', 'v.id' );
-				                if ($permitted_locations != 'all') {
-					                $join->whereIn ( 'vld.location_id', $permitted_locations );
-				                }
-			                } )
-			                ->whereNull ( 'v.deleted_at' )
-			                ->where ( 'products.business_id', $business_id )
-			                ->where ( 'products.type', '!=', 'modifier' )
-			;
+			$business_sites_id = request()->get('business_sites_id', null);
+            $permitted_locations = auth()->user()->permitted_locations_entities();
 
-			if (!empty( $location_id ) && $location_id != 'none') {
-				if ($permitted_locations == 'all' || in_array ( $location_id, $permitted_locations )) {
-					$query->whereHas ( 'product_locations', function ($query) use ($location_id) {
-						$query->where ( 'product_locations.location_id', '=', $location_id );
-					} );
-				}
-			} elseif ($location_id == 'none') {
-				$query->doesntHave ( 'product_locations' );
-			} else {
-				if ($permitted_locations != 'all') {
-					$query->whereHas ( 'product_locations', function ($query) use ($permitted_locations) {
-						$query->whereIn ( 'product_locations.location_id', $permitted_locations );
-					} );
-				} else {
-					$query->with ( 'product_locations' );
-				}
-			}
 
-			$products = $query->select (
-				'products.id',
-				'products.name as product',
-				'products.type',
-				'c1.name as category',
-				'c2.name as sub_category',
-				'units.actual_name as unit',
-				'brands.name as brand',
-				'tax_rates.name as tax',
-				'products.sku',
-				'products.image',
-				'products.enable_stock',
-				'products.is_inactive',
-				'products.not_for_selling',
-				'products.product_custom_field1', 'products.product_custom_field2', 'products.product_custom_field3', 'products.product_custom_field4', 'products.product_custom_field5', 'products.product_custom_field6',
-				'products.product_custom_field7', 'products.product_custom_field8', 'products.product_custom_field9',
-				'products.product_custom_field10', 'products.product_custom_field11', 'products.product_custom_field12',
-				'products.product_custom_field13', 'products.product_custom_field14', 'products.product_custom_field15',
-				'products.product_custom_field16', 'products.product_custom_field17', 'products.product_custom_field18',
-				'products.product_custom_field19', 'products.product_custom_field20',
-				'products.alert_quantity',
-				DB::raw ( 'SUM(vld.qty_available) as current_stock' ),
-				DB::raw ( 'MAX(v.sell_price_inc_tax) as max_price' ),
-				DB::raw ( 'MIN(v.sell_price_inc_tax) as min_price' ),
-				DB::raw ( 'MAX(v.dpp_inc_tax) as max_purchase_price' ),
-				DB::raw ( 'MIN(v.dpp_inc_tax) as min_purchase_price' )
-			);
+			$business_units_id = request()->get('business_units_id', null);
+            $permitted_locations = auth()->user()->permitted_locations_units();
 
-			//if woocomerce enabled add field to query
-			if ($is_woocommerce) {
-				$products->addSelect ( 'woocommerce_disable_sync' );
-			}
+			
+            $query = Product::with(['media'])
+                ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+                ->join('units', 'products.unit_id', '=', 'units.id')
+                ->leftJoin('categories as c1', 'products.category_id', '=', 'c1.id')
+                ->leftJoin('categories as c2', 'products.sub_category_id', '=', 'c2.id')
+                ->leftJoin('tax_rates', 'products.tax', '=', 'tax_rates.id')
+                ->join('variations as v', 'v.product_id', '=', 'products.id')
+                ->leftJoin('variation_location_details as vld', function ($join) use ($permitted_locations) {
+                    $join->on('vld.variation_id', '=', 'v.id');
+                    if ($permitted_locations != 'all') {
+                        $join->whereIn('vld.location_id', $permitted_locations);
+                    }
+					if ($permitted_locations != 'all') {
+                        $join->whereIn('vld.business_sites_id', $permitted_locations);
+                    }
+					if ($permitted_locations != 'all') {
+                        $join->whereIn('vld.business_units_id', $permitted_locations);
+                    }
+                })
+                ->whereNull('v.deleted_at')
+                ->where('products.business_id', $business_id)
+                ->where('products.type', '!=', 'modifier');
 
-			$products->groupBy ( 'products.id' );
+            if (! empty($location_id) && $location_id != 'none') {
+                if ($permitted_locations == 'all' || in_array($location_id, $permitted_locations)) {
+                    $query->whereHas('product_locations', function ($query) use ($location_id) {
+                        $query->where('product_locations.location_id', '=', $location_id);
+                    });
+                }
+			
+            } elseif ($location_id == 'none'  ||$business_sites_id == 'none' || $business_units_id == 'none') {
+                $query->doesntHave('product_locations');
+            } else {
+                if ($permitted_locations != 'all') {
+                    $query->whereHas('product_locations', function ($query) use ($permitted_locations) {
+                        $query->whereIn('product_locations.location_id', $permitted_locations);
+                        $query->whereIn('product_locations.business_sites_id', $permitted_locations);
+                        $query->whereIn('product_locations.business_units_id', $permitted_locations);
+                    });
+                } else {
+                    $query->with('product_locations');
+                }
+            }
 
-			$type = request ()->get ( 'type', null );
-			if (!empty( $type )) {
-				$products->where ( 'products.type', $type );
-			}
+            $products = $query->select(
+                'products.id',
+                'products.name as product',
+                'products.type',
+                'c1.name as category',
+                'c2.name as sub_category',
+                'units.actual_name as unit',
+                'brands.name as brand',
+                'tax_rates.name as tax',
+                'products.sku',
+                'products.image',
+                'products.enable_stock',
+                'products.is_inactive',
+                'products.not_for_selling',
+                'products.product_custom_field1', 'products.product_custom_field2', 'products.product_custom_field3', 'products.product_custom_field4', 'products.product_custom_field5', 'products.product_custom_field6',
+                'products.product_custom_field7', 'products.product_custom_field8', 'products.product_custom_field9',
+                'products.product_custom_field10', 'products.product_custom_field11', 'products.product_custom_field12',
+                'products.product_custom_field13', 'products.product_custom_field14', 'products.product_custom_field15',
+                'products.product_custom_field16', 'products.product_custom_field17', 'products.product_custom_field18', 
+                'products.product_custom_field19', 'products.product_custom_field20',
+                'products.alert_quantity',
+                DB::raw('SUM(vld.qty_available) as current_stock'),
+                DB::raw('MAX(v.sell_price_inc_tax) as max_price'),
+                DB::raw('MIN(v.sell_price_inc_tax) as min_price'),
+                DB::raw('MAX(v.dpp_inc_tax) as max_purchase_price'),
+                DB::raw('MIN(v.dpp_inc_tax) as min_purchase_price')
+                );
 
-			$category_id = request ()->get ( 'category_id', null );
-			if (!empty( $category_id )) {
-				$products->where ( 'products.category_id', $category_id );
-			}
+            //if woocomerce enabled add field to query
+            if ($is_woocommerce) {
+                $products->addSelect('woocommerce_disable_sync');
+            }
 
-			$brand_id = request ()->get ( 'brand_id', null );
-			if (!empty( $brand_id )) {
-				$products->where ( 'products.brand_id', $brand_id );
-			}
+            $products->groupBy('products.id');
 
-			$unit_id = request ()->get ( 'unit_id', null );
-			if (!empty( $unit_id )) {
-				$products->where ( 'products.unit_id', $unit_id );
-			}
+            $type = request()->get('type', null);
+            if (! empty($type)) {
+                $products->where('products.type', $type);
+            }
 
-			$tax_id = request ()->get ( 'tax_id', null );
-			if (!empty( $tax_id )) {
-				$products->where ( 'products.tax', $tax_id );
-			}
+            $category_id = request()->get('category_id', null);
+            if (! empty($category_id)) {
+                $products->where('products.category_id', $category_id);
+            }
 
-			$active_state = request ()->get ( 'active_state', null );
-			if ($active_state == 'active') {
-				$products->Active ();
-			}
-			if ($active_state == 'inactive') {
-				$products->Inactive ();
-			}
-			$not_for_selling = request ()->get ( 'not_for_selling', null );
-			if ($not_for_selling == 'true') {
-				$products->ProductNotForSales ();
-			}
+            $brand_id = request()->get('brand_id', null);
+            if (! empty($brand_id)) {
+                $products->where('products.brand_id', $brand_id);
+            }
 
-			$woocommerce_enabled = request ()->get ( 'woocommerce_enabled', 0 );
-			if ($woocommerce_enabled == 1) {
-				$products->where ( 'products.woocommerce_disable_sync', 0 );
-			}
+            $unit_id = request()->get('unit_id', null);
+            if (! empty($unit_id)) {
+                $products->where('products.unit_id', $unit_id);
+            }
 
-			if (!empty( request ()->get ( 'repair_model_id' ) )) {
-				$products->where ( 'products.repair_model_id', request ()->get ( 'repair_model_id' ) );
-			}
+            $tax_id = request()->get('tax_id', null);
+            if (! empty($tax_id)) {
+                $products->where('products.tax', $tax_id);
+            }
 
-			return Datatables::of ( $products )
-			                 ->addColumn (
-				                 'product_locations',
-				                 function ($row) {
-					                 return $row->product_locations->implode ( 'name', ', ' );
-				                 }
-			                 )
-			                 ->editColumn ( 'category', '{{$category}} @if(!empty($sub_category))<br/> -- {{$sub_category}}@endif' )
-			                 ->addColumn (
-				                 'action',
-				                 function ($row) use ($selling_price_group_count) {
-					                 $html =
-						                 '<div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false">' . __ ( 'messages.actions' ) . '<span class="caret"></span><span class="sr-only">Toggle Dropdown</span></button><ul class="dropdown-menu dropdown-menu-left" role="menu"><li><a href="' . action ( [ \App\Http\Controllers\LabelsController::class, 'show' ] ) . '?product_id=' . $row->id . '" data-toggle="tooltip" title="' . __ ( 'lang_v1.label_help' ) . '"><i class="fa fa-barcode"></i> ' . __ ( 'barcode.labels' ) . '</a></li>';
+            $active_state = request()->get('active_state', null);
+            if ($active_state == 'active') {
+                $products->Active();
+            }
+            if ($active_state == 'inactive') {
+                $products->Inactive();
+            }
+            $not_for_selling = request()->get('not_for_selling', null);
+            if ($not_for_selling == 'true') {
+                $products->ProductNotForSales();
+            }
 
-					                 if (auth ()->user ()->can ( 'product.view' )) {
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'view' ], [ $row->id ] ) . '" class="view-product"><i class="fa fa-eye"></i> ' . __ ( 'messages.view' ) . '</a></li>';
-					                 }
+            $woocommerce_enabled = request()->get('woocommerce_enabled', 0);
+            if ($woocommerce_enabled == 1) {
+                $products->where('products.woocommerce_disable_sync', 0);
+            }
 
-					                 if (auth ()->user ()->can ( 'product.update' )) {
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'edit' ], [ $row->id ] ) . '"><i class="glyphicon glyphicon-edit"></i> ' . __ ( 'messages.edit' ) . '</a></li>';
-					                 }
+            if (! empty(request()->get('repair_model_id'))) {
+                $products->where('products.repair_model_id', request()->get('repair_model_id'));
+            }
 
-					                 if (auth ()->user ()->can ( 'product.delete' )) {
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'destroy' ], [ $row->id ] ) . '" class="delete-product"><i class="fa fa-trash"></i> ' . __ ( 'messages.delete' ) . '</a></li>';
-					                 }
+            return Datatables::of($products)
+                ->addColumn(
+                    'product_locations',
+                    function ($row) {
+                        return $row->product_locations->implode('name', ', ');
+                    }
+                )
+                ->editColumn('category', '{{$category}} @if(!empty($sub_category))<br/> -- {{$sub_category}}@endif')
+                ->addColumn(
+                    'action',
+                    function ($row) use ($selling_price_group_count) {
+                        $html =
+                        '<div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false">'.__('messages.actions').'<span class="caret"></span><span class="sr-only">Toggle Dropdown</span></button><ul class="dropdown-menu dropdown-menu-left" role="menu"><li><a href="'.action([\App\Http\Controllers\LabelsController::class, 'show']).'?product_id='.$row->id.'" data-toggle="tooltip" title="'.__('lang_v1.label_help').'"><i class="fa fa-barcode"></i> '.__('barcode.labels').'</a></li>';
 
-					                 if ($row->is_inactive == 1) {
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'activate' ], [ $row->id ] ) . '" class="activate-product"><i class="fas fa-check-circle"></i> ' . __ ( 'lang_v1.reactivate' ) . '</a></li>';
-					                 }
+                        if (auth()->user()->can('product.view')) {
+                            $html .=
+                            '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'view'], [$row->id]).'" class="view-product"><i class="fa fa-eye"></i> '.__('messages.view').'</a></li>';
+                        }
 
-					                 $html .= '<li class="divider"></li>';
+                        if (auth()->user()->can('product.update')) {
+                            $html .=
+                            '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'edit'], [$row->id]).'"><i class="glyphicon glyphicon-edit"></i> '.__('messages.edit').'</a></li>';
+                        }
 
-					                 if ($row->enable_stock == 1 && auth ()->user ()->can ( 'product.opening_stock' )) {
-						                 $html .=
-							                 '<li><a href="#" data-href="' . action ( [ \App\Http\Controllers\OpeningStockController::class, 'add' ], [ 'product_id' => $row->id ] ) . '" class="add-opening-stock"><i class="fa fa-database"></i> ' . __ ( 'lang_v1.add_edit_opening_stock' ) . '</a></li>';
-					                 }
+                        if (auth()->user()->can('product.delete')) {
+                            $html .=
+                            '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'destroy'], [$row->id]).'" class="delete-product"><i class="fa fa-trash"></i> '.__('messages.delete').'</a></li>';
+                        }
 
-					                 if (auth ()->user ()->can ( 'product.view' )) {
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'productStockHistory' ], [ $row->id ] ) . '"><i class="fas fa-history"></i> ' . __ ( 'lang_v1.product_stock_history' ) . '</a></li>';
-					                 }
+                        if ($row->is_inactive == 1) {
+                            $html .=
+                            '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'activate'], [$row->id]).'" class="activate-product"><i class="fas fa-check-circle"></i> '.__('lang_v1.reactivate').'</a></li>';
+                        }
 
-					                 if (auth ()->user ()->can ( 'product.create' )) {
-						                 if ($selling_price_group_count > 0) {
-							                 $html .=
-								                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'addSellingPrices' ], [ $row->id ] ) . '"><i class="fas fa-money-bill-alt"></i> ' . __ ( 'lang_v1.add_selling_price_group_prices' ) . '</a></li>';
-						                 }
+                        $html .= '<li class="divider"></li>';
 
-						                 $html .=
-							                 '<li><a href="' . action ( [ \App\Http\Controllers\ProductController::class, 'create' ], [ 'd' => $row->id ] ) . '"><i class="fa fa-copy"></i> ' . __ ( 'lang_v1.duplicate_product' ) . '</a></li>';
-					                 }
+                        if ($row->enable_stock == 1 && auth()->user()->can('product.opening_stock')) {
+                            $html .=
+                            '<li><a href="#" data-href="'.action([\App\Http\Controllers\OpeningStockController::class, 'add'], ['product_id' => $row->id]).'" class="add-opening-stock"><i class="fa fa-database"></i> '.__('lang_v1.add_edit_opening_stock').'</a></li>';
+                        }
 
-					                 if (!empty( $row->media->first () )) {
-						                 $html .=
-							                 '<li><a href="' . $row->media->first ()->display_url . '" download="' . $row->media->first ()->display_name . '"><i class="fas fa-download"></i> ' . __ ( 'lang_v1.product_brochure' ) . '</a></li>';
-					                 }
+                        if (auth()->user()->can('product.view')) {
+                            $html .=
+                            '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'productStockHistory'], [$row->id]).'"><i class="fas fa-history"></i> '.__('lang_v1.product_stock_history').'</a></li>';
+                        }
 
-					                 $html .= '</ul></div>';
+                        if (auth()->user()->can('product.create')) {
+                            if ($selling_price_group_count > 0) {
+                                $html .=
+                                '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'addSellingPrices'], [$row->id]).'"><i class="fas fa-money-bill-alt"></i> '.__('lang_v1.add_selling_price_group_prices').'</a></li>';
+                            }
 
-					                 return $html;
-				                 }
-			                 )
-			                 ->editColumn ( 'product', function ($row) use ($is_woocommerce) {
-				                 $product = $row->is_inactive == 1 ? $row->product . ' <span class="label bg-gray">' . __ ( 'lang_v1.inactive' ) . '</span>' : $row->product;
+                            $html .=
+                                '<li><a href="'.action([\App\Http\Controllers\ProductController::class, 'create'], ['d' => $row->id]).'"><i class="fa fa-copy"></i> '.__('lang_v1.duplicate_product').'</a></li>';
+                        }
 
-				                 $product = $row->not_for_selling == 1 ? $product . ' <span class="label bg-gray">' . __ ( 'lang_v1.not_for_selling' ) .
-					                 '</span>' : $product;
+                        if (! empty($row->media->first())) {
+                            $html .=
+                                '<li><a href="'.$row->media->first()->display_url.'" download="'.$row->media->first()->display_name.'"><i class="fas fa-download"></i> '.__('lang_v1.product_brochure').'</a></li>';
+                        }
 
-				                 if ($is_woocommerce && !$row->woocommerce_disable_sync) {
-					                 $product = $product . '<br><i class="fab fa-wordpress"></i>';
-				                 }
+                        $html .= '</ul></div>';
 
-				                 return $product;
-			                 } )
-			                 ->editColumn ( 'image', function ($row) {
-				                 return '<div style="display: flex;"><img src="' . $row->image_url . '" alt="Product image" class="product-thumbnail-small"></div>';
-			                 } )
-			                 ->editColumn ( 'type', '@lang("lang_v1." . $type)' )
-			                 ->addColumn ( 'mass_delete', function ($row) {
-				                 return '<input type="checkbox" class="row-select" value="' . $row->id . '">';
-			                 } )
-			                 ->editColumn ( 'current_stock', function ($row) {
-				                 if ($row->enable_stock) {
-					                 $stock = $this->productUtil->num_f ( $row->current_stock, false, null, true );
+                        return $html;
+                    }
+                )
+                ->editColumn('product', function ($row) use ($is_woocommerce) {
+                    $product = $row->is_inactive == 1 ? $row->product.' <span class="label bg-gray">'.__('lang_v1.inactive').'</span>' : $row->product;
 
-					                 return $stock . ' ' . $row->unit;
-				                 } else {
-					                 return '--';
-				                 }
-			                 } )
-			                 ->addColumn (
-				                 'purchase_price',
-				                 '<div style="white-space: nowrap;">@format_currency($min_purchase_price) @if($max_purchase_price != $min_purchase_price && $type == "variable") -  @format_currency($max_purchase_price)@endif </div>'
-			                 )
-			                 ->addColumn (
-				                 'selling_price',
-				                 '<div style="white-space: nowrap;">@format_currency($min_price) @if($max_price != $min_price && $type == "variable") -  @format_currency($max_price)@endif </div>'
-			                 )
-			                 ->filterColumn ( 'products.sku', function ($query, $keyword) {
-				                 $query->whereHas ( 'variations', function ($q) use ($keyword) {
-					                 $q->where ( 'sub_sku', 'like', "%{$keyword}%" );
-				                 } )
-				                       ->orWhere ( 'products.sku', 'like', "%{$keyword}%" )
-				                 ;
-			                 } )
-			                 ->setRowAttr ( [
-				                 'data-href' => function ($row) {
-					                 if (auth ()->user ()->can ( 'product.view' )) {
-						                 return action ( [ \App\Http\Controllers\ProductController::class, 'view' ], [ $row->id ] );
-					                 } else {
-						                 return '';
-					                 }
-				                 },
-			                 ] )
-			                 ->rawColumns ( [ 'action', 'image', 'mass_delete', 'product', 'selling_price', 'purchase_price', 'category', 'current_stock' ] )
-			                 ->make ( true )
-			;
-		}
+                    $product = $row->not_for_selling == 1 ? $product.' <span class="label bg-gray">'.__('lang_v1.not_for_selling').
+                        '</span>' : $product;
 
-		$rack_enabled = (request ()->session ()->get ( 'business.enable_racks' ) || request ()->session ()->get ( 'business.enable_row' ) || request ()->session ()->get ( 'business.enable_position' ));
+                    if ($is_woocommerce && ! $row->woocommerce_disable_sync) {
+                        $product = $product.'<br><i class="fab fa-wordpress"></i>';
+                    }
 
-		$categories = Category::forDropdown ( $business_id, 'product' );
+                    return $product;
+                })
+                ->editColumn('image', function ($row) {
+                    return '<div style="display: flex;"><img src="'.$row->image_url.'" alt="Product image" class="product-thumbnail-small"></div>';
+                })
+                ->editColumn('type', '@lang("lang_v1." . $type)')
+                ->addColumn('mass_delete', function ($row) {
+                    return  '<input type="checkbox" class="row-select" value="'.$row->id.'">';
+                })
+                ->editColumn('current_stock', function ($row) {
+                    if ($row->enable_stock) {
+                        $stock = $this->productUtil->num_f($row->current_stock, false, null, true);
 
-		$brands = Brands::forDropdown ( $business_id );
+                        return $stock.' '.$row->unit;
+                    } else {
+                        return '--';
+                    }
+                })
+                ->addColumn(
+                    'purchase_price',
+                    '<div style="white-space: nowrap;">@format_currency($min_purchase_price) @if($max_purchase_price != $min_purchase_price && $type == "variable") -  @format_currency($max_purchase_price)@endif </div>'
+                )
+                ->addColumn(
+                    'selling_price',
+                    '<div style="white-space: nowrap;">@format_currency($min_price) @if($max_price != $min_price && $type == "variable") -  @format_currency($max_price)@endif </div>'
+                )
+                ->filterColumn('products.sku', function ($query, $keyword) {
+                    $query->whereHas('variations', function ($q) use ($keyword) {
+                        $q->where('sub_sku', 'like', "%{$keyword}%");
+                    })
+                    ->orWhere('products.sku', 'like', "%{$keyword}%");
+                })
+                ->setRowAttr([
+                    'data-href' => function ($row) {
+                        if (auth()->user()->can('product.view')) {
+                            return  action([\App\Http\Controllers\ProductController::class, 'view'], [$row->id]);
+                        } else {
+                            return '';
+                        }
+                    }, ])
+                ->rawColumns(['action', 'image', 'mass_delete', 'product', 'selling_price', 'purchase_price', 'category', 'current_stock'])
+                ->make(true);
+        }
 
-		$units = Unit::forDropdown ( $business_id );
+        $rack_enabled = (request()->session()->get('business.enable_racks') || request()->session()->get('business.enable_row') || request()->session()->get('business.enable_position'));
 
-		$tax_dropdown = TaxRate::forBusinessDropdown ( $business_id, false );
-		$taxes        = $tax_dropdown['tax_rates'];
+        $categories = Category::forDropdown($business_id, 'product');
 
-		$business_locations = BusinessLocation::forDropdown ( $business_id );
-		$business_locations->prepend ( __ ( 'lang_v1.none' ), 'none' );
+        $brands = Brands::forDropdown($business_id);
 
-		if ($this->moduleUtil->isModuleInstalled ( 'Manufacturing' ) && (auth ()->user ()->can ( 'superadmin' ) || $this->moduleUtil->hasThePermissionInSubscription ( $business_id, 'manufacturing_module' ))) {
-			$show_manufacturing_data = true;
-		} else {
-			$show_manufacturing_data = false;
-		}
+        $units = Unit::forDropdown($business_id);
 
-		//list product screen filter from module
-		$pos_module_data = $this->moduleUtil->getModuleData ( 'get_filters_for_list_product_screen' );
+        $tax_dropdown = TaxRate::forBusinessDropdown($business_id, false);
+        $taxes = $tax_dropdown['tax_rates'];
 
-		$is_admin = $this->productUtil->is_admin ( auth ()->user () );
+        $business_locations = BusinessLocation::forDropdown($business_id);
+        $business_locations->prepend(__('lang_v1.none'), 'none');
+		$businessSites = BusinessEntities::forDropdown($business_id);
+        $businessSites->prepend(__('lang_v1.none'), 'none');
+		$businessUnits = BusinessUnits::forDropdown($business_id);
+        $businessUnits->prepend(__('lang_v1.none'), 'none');
 
-		return view ( 'product.index' )
-			->with ( compact (
-				'rack_enabled',
-				'categories',
-				'brands',
-				'units',
-				'taxes',
-				'business_locations',
-				'show_manufacturing_data',
-				'pos_module_data',
-				'is_woocommerce',
-				'is_admin'
-			) )
-		;
-	}
+        if ($this->moduleUtil->isModuleInstalled('Manufacturing') && (auth()->user()->can('superadmin') || $this->moduleUtil->hasThePermissionInSubscription($business_id, 'manufacturing_module'))) {
+            $show_manufacturing_data = true;
+        } else {
+            $show_manufacturing_data = false;
+        }
 
+        //list product screen filter from module
+        $pos_module_data = $this->moduleUtil->getModuleData('get_filters_for_list_product_screen');
+
+        $is_admin = $this->productUtil->is_admin(auth()->user());
+
+        return view('product.index')
+            ->with(compact(
+                'rack_enabled',
+                'categories',
+                'brands',
+                'units',
+                'taxes',
+                'business_locations',
+				'businessSites',
+				'businessUnits',
+                'show_manufacturing_data',
+                'pos_module_data',
+                'is_woocommerce',
+                'is_admin'
+            ));
+    }
 	/**
 	 * Show the form for creating a new resource.
 	 *
@@ -390,6 +409,8 @@ class ProductController extends Controller
 
 		//Get all business locations
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id );
 
 		//Duplicate product
 		$duplicate_product = null;
@@ -426,7 +447,7 @@ class ProductController extends Controller
 		$pos_module_data = $this->moduleUtil->getModuleData ( 'get_product_screen_top_view' );
 
 		return view ( 'product.create' )
-			->with ( compact ( 'categories', 'brands', 'units', 'taxes', 'barcode_types', 'default_profit_percent', 'tax_attributes', 'barcode_default', 'business_locations', 'duplicate_product', 'sub_categories', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types', 'common_settings', 'warranties', 'pos_module_data' ) )
+			->with ( compact ( 'categories', 'brands', 'units', 'taxes','businessSites', 'businessUnits',  'barcode_types', 'default_profit_percent', 'tax_attributes', 'barcode_default', 'business_locations', 'duplicate_product', 'sub_categories', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types', 'common_settings', 'warranties', 'pos_module_data' ) )
 		;
 	}
 
@@ -1269,6 +1290,8 @@ class ProductController extends Controller
 		if (request ()->ajax ()) {
 			$search_term     = request ()->input ( 'term', '' );
 			$location_id     = request ()->input ( 'location_id', null );
+			$business_sites_id= request ()->input ( 'business_sites_id',null );
+			$business_units_id= request ()->input ( 'business_units_id',null );
 			$check_qty       = request ()->input ( 'check_qty', false );
 			$price_group_id  = request ()->input ( 'price_group', null );
 			$business_id     = request ()->session ()->get ( 'user.business_id' );
@@ -1281,7 +1304,7 @@ class ProductController extends Controller
 				$search_fields[] = 'sub_sku';
 			}
 
-			$result = $this->productUtil->filterProduct ( $business_id, $search_term, $location_id, $not_for_selling, $price_group_id, $product_types, $search_fields, $check_qty );
+			$result = $this->productUtil->filterProduct ( $business_id, $search_term, $location_id,$business_sites_id,$business_units_id, $not_for_selling, $price_group_id, $product_types, $search_fields, $check_qty );
 
 			return json_encode ( $result );
 		}
@@ -1441,6 +1464,9 @@ class ProductController extends Controller
 		}
 
 		$product_name = !empty( request ()->input ( 'product_name' ) ) ? request ()->input ( 'product_name' ) : '';
+		$location_id = !empty( request ()->input ( 'location_id' ) ) ? request ()->input ( 'location_id' ) : '';
+		$business_sites_id = !empty( request ()->input ( 'business_sites_id' ) ) ? request ()->input ( 'business_sites_id' ) : '';
+		$business_units_id = !empty( request ()->input ( 'business_units_id' ) ) ? request ()->input ( 'business_units_id' ) : '';
 
 		$product_for = !empty( request ()->input ( 'product_for' ) ) ? request ()->input ( 'product_for' ) : null;
 
@@ -1466,12 +1492,14 @@ class ProductController extends Controller
 
 		//Get all business locations
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id );
 
 		$common_settings = session ()->get ( 'business.common_settings' );
 		$warranties      = Warranty::forDropdown ( $business_id );
 
 		return view ( 'product.partials.quick_add_product' )
-			->with ( compact ( 'categories', 'brands', 'units', 'taxes', 'barcode_types', 'default_profit_percent', 'tax_attributes', 'product_name', 'locations', 'product_for', 'enable_expiry', 'enable_lot', 'module_form_parts', 'business_locations', 'common_settings', 'warranties' ) )
+			->with ( compact ( 'categories', 'brands', 'units', 'taxes', 'barcode_types', 'default_profit_percent', 'tax_attributes', 'product_name', 'locations', 'product_for', 'enable_expiry', 'enable_lot', 'module_form_parts', 'business_locations','businessSites', 'businessUnits', 'common_settings', 'warranties' ) )
 		;
 	}
 
@@ -2009,6 +2037,7 @@ class ProductController extends Controller
 			$limit = !empty( request ()->input ( 'limit' ) ) ? request ()->input ( 'limit' ) : 10;
 
 			$location_id = $api_settings->location_id;
+
 
 			$query = Product::where ( 'business_id', $api_settings->business_id )
 			                ->active ()

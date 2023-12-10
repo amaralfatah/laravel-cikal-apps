@@ -30,7 +30,7 @@
             <div style="display: flex; align-items: center;">
                 @if (empty($transaction->location_id))
                     @if (count($business_locations) > 1)
-                        <div style="width: 50%;margin-bottom: 5px;">
+                        <div style="width:50%;margin-bottom: 5px; padding-right: 5px">
                             {!! Form::select(
                                 'select_location_id',
                                 $business_locations, null,
@@ -38,7 +38,7 @@
                                 $bl_attributes,
                             ) !!}
                         </div>
-                        <div style="width: 50%;margin-bottom: 5px;">
+                        <div style="width: 50%;margin-bottom: 5px;padding-right: 5px">
                             {!! Form::select(
                                 'select_business_site',
                                 $businessSites,
@@ -47,7 +47,7 @@
                             ) !!}
                         </div>
 
-                        <div style="width: 50%;margin-bottom: 5px;">
+                        <div style="width: 50%;margin-bottom: 5px;padding-right: 5px">
                             {!! Form::select(
                                 'select_business_unit',
                                 $businessUnits,
@@ -155,55 +155,4 @@
 
 @section('javascript')
 <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
-<script type="text/javascript">
-        $(document).ready(function() {
-            $(document).on('change', '#select_location_id', function() {
-                console.log('clicked select_location_id');
-                getSites();
-            });
-
-            $(document).on('change', '#select_business_site', function() {
-                getUnits();
-            });
-        });
-
-        function getSites() {
-            var data = {
-                entities_id: $("#select_location_id").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-entities/get-entities',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    console.log(result);
-                    $('select#select_business_site').html(result);
-                },
-                error: function(error) {
-                    console.error('Error fetching sites:', error);
-                }
-            });
-        }
-
-        function getUnits() {
-            var data = {
-                sites_id: $("#select_business_site").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-units',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#select_business_unit').html(result);
-                },
-                error: function(error) {
-                    console.error('Error fetching units:', error);
-                }
-            });
-        }
-    </script>
 @endsection

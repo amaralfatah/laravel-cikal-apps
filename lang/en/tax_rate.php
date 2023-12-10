@@ -12,6 +12,8 @@ return [
 	*/
 
 	'tax_rates'                 => 'Tax Rates',
+	'dashboard'                 => 'DASHBOARD',
+	'setting'                   => 'SETTINGS',
 	'manage_your_tax_rates'     => 'Manage your tax rates',
 	'all_your_tax_rates'        => 'All your tax rates',
 	'tax_object_description'    => 'Tax Object Description',
@@ -23,6 +25,7 @@ return [
 	'updated_success'           => 'Tax rate updated successfully',
 	'deleted_success'           => 'Tax rate deleted successfully',
 	'add_tax_rate'              => 'Add Tax Rate',
+	'add_tax_rate_desc'         => 'Add Tax Rate Description',
 	'edit_taxt_rate'            => 'Edit Tax Rate',
 	'add_tax_group'             => 'Add tax group',
 	'tax_group_added_success'   => 'Tax group added successfully',
@@ -30,6 +33,7 @@ return [
 	'tax_groups'                => 'Tax groups',
 	'edit_tax_group'            => 'Edit tax group',
 	'sub_taxes'                 => 'Sub taxes',
+	'tax_with_npwp'             => 'Tax With NPWP',
 	'can_not_be_deleted'        => 'This tax rate belongs to some tax groups',
 
 ];

@@ -65,7 +65,7 @@ class TaxRateController extends Controller
 			;
 		}
 
-		return view ( 'tax_rate.index' );
+		return view ( 'tax_rate.setting' );
 	}
 
 	/**

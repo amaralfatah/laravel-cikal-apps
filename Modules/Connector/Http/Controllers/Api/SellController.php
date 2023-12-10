@@ -4,6 +4,8 @@ namespace Modules\Connector\Http\Controllers\Api;
 
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\Product;
 use App\TaxRate;
@@ -284,7 +286,7 @@ class SellController extends ApiController
             abort(403, 'Unauthorized action.');
         }
 
-        $filters = request()->only(['location_id', 'contact_id', 'payment_status', 'start_date', 'end_date', 'user_id', 'service_staff_id', 'only_subscriptions', 'per_page', 'shipping_status', 'order_by_date', 'source', 'status']);
+        $filters = request()->only(['location_id','business_sites_id','business_sites_id', 'contact_id', 'payment_status', 'start_date', 'end_date', 'user_id', 'service_staff_id', 'only_subscriptions', 'per_page', 'shipping_status', 'order_by_date', 'source', 'status']);
 
         $with = ['sell_lines', 'payment_lines', 'contact'];
         $query = Transaction::where('business_id', $business_id)
@@ -327,6 +329,12 @@ class SellController extends ApiController
 
         if (! empty($filters['location_id'])) {
             $query->where('transactions.location_id', $filters['location_id']);
+        }
+        if (! empty($filters['business_sites_id'])) {
+            $query->where('transactions.business_sites_id', $filters['business_sites_id']);
+        }
+        if (! empty($filters['business_sites_id'])) {
+            $query->where('transactions.business_sites_id', $filters['business_sites_id']);
         }
 
         if (! empty($filters['contact_id'])) {

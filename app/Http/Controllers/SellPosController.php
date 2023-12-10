@@ -763,10 +763,13 @@ class SellPosController extends Controller
 
 		$business_details = $this->businessUtil->getDetails ( $business_id );
 		$location_details = BusinessLocation::find ( $location_id );
+		$sites_details=BusinessEntities::find($business_sites_id);
+		$units_details=BusinessUnits::find($business_units_id);
 
 		if ($from_pos_screen && $location_details->print_receipt_on_invoice != 1) {
 			return $output;
 		}
+	
 		//Check if printing of invoice is enabled or not.
 		//If enabled, get print type.
 		$output['is_enabled'] = true;
@@ -1855,6 +1858,8 @@ class SellPosController extends Controller
 
 		$row_index     = $request->input ( 'row_index' );
 		$location_id   = $request->input ( 'location_id' );
+		$business_sites_id= $request->input ( 'business_sites_id' );
+		$business_units_id= $request->input ( 'business_units_id' );
 		$removable     = true;
 		$payment_types = $this->productUtil->payment_types ( $location_id, true );
 
@@ -3195,9 +3200,11 @@ class SellPosController extends Controller
 	public function showServiceStaffAvailibility()
 	{
 		$location_id = request ()->input ( 'location_id' );
+		$business_sites_id=request()->input('business_sites_id');
+		$business_units_id=request()->input('business_units_id');
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
-		$service_staffs = $this->productUtil->getServiceStaff ( $business_id, $location_id );
+		$service_staffs = $this->productUtil->getServiceStaff ( $business_id, $location_id ,$business_sites_id,$business_units_id);
 
 		return view ( 'sale_pos.partials.service_staff_availability_modal' )
 			->with ( compact ( 'service_staffs' ) )

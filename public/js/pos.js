@@ -30,6 +30,32 @@ $(document).ready(function() {
                 $('#price_group').change();
             }
         }
+        $('select#select_business_site').change(function() {
+            reset_pos_form();
+    
+            var default_price_group = $(this).find(':selected').data('default_price_group');
+            if (default_price_group) {
+                if ($('#price_group option[value=\'' + default_price_group + '\']').length > 0) {
+                    $('#price_group').val(default_price_group);
+                    $('#price_group').change();
+                }
+            }
+            $('select#select_business_unit').change(function() {
+                reset_pos_form();
+        
+                var default_price_group = $(this).find(':selected').data('default_price_group');
+                if (default_price_group) {
+                    if ($('#price_group option[value=\'' + default_price_group + '\']').length > 0) {
+                        $('#price_group').val(default_price_group);
+                        $('#price_group').change();
+                    }
+                }
+
+            });
+
+        });
+
+
 
         //Set default invoice scheme for location
         if ($('#invoice_scheme_id').length) {
@@ -1133,13 +1159,17 @@ $(document).ready(function() {
         $('select#product_category').val(),
         $('select#product_brand').val(),
         $('input#location_id').val(),
+      
         null,
         is_enabled_stock,
         device_model_id,
     );
-    $('select#product_category, select#product_brand, select#select_location_id').on('change', function(e) {
+    $('select#product_category, select#product_brand, select#select_location_id,select#select_business_site,select#select_business_unit').on('change', function(e) {
         $('input#suggestion_page').val(1);
         var location_id = $('input#location_id').val();
+        // var business_sites_id= $('input#business_sites_id').val();
+        // var business_units_id = $('input#business_unit_id').val();
+
         if (location_id != '' || location_id != undefined) {
             get_product_suggestion_list(
                 $('select#product_category').val(),

@@ -190,6 +190,15 @@ class Product extends Model
 		return $this->belongsToMany ( \App\BusinessLocation::class, 'product_locations', 'product_id', 'location_id' );
 	}
 
+	public function product_sites()
+	{
+		return $this->belongsToMany ( \App\BusinessEntities::class, 'product_locations', 'product_id', 'location_id' );
+	}
+	public function product_units()
+	{
+		return $this->belongsToMany ( \App\BusinessUnits::class, 'product_locations', 'product_id', 'location_id' );
+	}
+
 	/**
 	 * Scope a query to only include products available for a location.
 	 *
@@ -204,6 +213,7 @@ class Product extends Model
 			} );
 		} );
 	}
+
 
 	/**
 	 * Get warranty associated with the product.
