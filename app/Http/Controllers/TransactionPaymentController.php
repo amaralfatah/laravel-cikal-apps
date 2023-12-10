@@ -13,6 +13,7 @@ use App\Utils\TransactionUtil;
 use Datatables;
 use DB;
 use Illuminate\Http\Request;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class TransactionPaymentController extends Controller
 {
@@ -56,8 +57,7 @@ class TransactionPaymentController extends Controller
 	 * Store a newly created resource in storage.
 	 *
 	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
-	 */
+     */
 	public function store(Request $request)
 	{
 		try {
@@ -159,6 +159,10 @@ class TransactionPaymentController extends Controller
 			];
 		}
 
+        if($request->ajax()){
+            return $output;
+        }
+
 		return redirect ()->back ()->with ( [ 'status' => $output ] );
 	}
 
@@ -174,26 +178,38 @@ class TransactionPaymentController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 
+
 		if (request ()->ajax ()) {
-			$transaction    = Transaction::where ( 'id', $id )
-			                             ->with ( [ 'contact', 'business', 'transaction_for' ] )
-			                             ->first ()
-			;
-			$payments_query = TransactionPayment::where ( 'transaction_id', $id );
+            if (request ()->type == 'budget'){
 
-			$accounts_enabled = false;
-			if ($this->moduleUtil->isModuleEnabled ( 'account' )) {
-				$accounts_enabled = true;
-				$payments_query->with ( [ 'payment_account' ] );
-			}
+                $budgetRequest    = BudgetRequests::where ( 'id', $id )
+                    ->with ( [ 'transactions', 'category', 'businessUnit', 'businessLocation' ] )
+                    ->first ();
+//                dd($budgetRequest->toArray());
+                return view ( 'transaction_payment.show_budget_payments' )
+                    ->with ( compact (  'budgetRequest') );
+            } else{
+                $transaction    = Transaction::where ( 'id', $id )
+                    ->with ( [ 'contact', 'business', 'transaction_for' ] )
+                    ->first ()
+                ;
+                $payments_query = TransactionPayment::where ( 'transaction_id', $id );
 
-			$payments      = $payments_query->get ();
-			$location_id   = !empty( $transaction->location_id ) ? $transaction->location_id : null;
-			$payment_types = $this->transactionUtil->payment_types ( $location_id, true );
+                $accounts_enabled = false;
+                if ($this->moduleUtil->isModuleEnabled ( 'account' )) {
+                    $accounts_enabled = true;
+                    $payments_query->with ( [ 'payment_account' ] );
+                }
 
-			return view ( 'transaction_payment.show_payments' )
-				->with ( compact ( 'transaction', 'payments', 'payment_types', 'accounts_enabled' ) )
-			;
+                $payments      = $payments_query->get ();
+                $location_id   = !empty( $transaction->location_id ) ? $transaction->location_id : null;
+                $payment_types = $this->transactionUtil->payment_types ( $location_id, true );
+
+
+                return view ( 'transaction_payment.show_payments' )
+                    ->with ( compact ( 'transaction', 'payments', 'payment_types', 'accounts_enabled' ) );
+            }
+
 		}
 	}
 
