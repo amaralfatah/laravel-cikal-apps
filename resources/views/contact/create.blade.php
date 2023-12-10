@@ -276,7 +276,7 @@
                     <div class="form-group">
                         <div>
                             {!! Form::label('tax_rates_id', __('tax_rate.tax_object_description') . ':') !!}
-                            {!! Form::select('tax_rates_id', $taxRates, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate_desc')]); !!}
+                            {!! Form::select('tax_rates_id', ($taxRates??[]), null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate_desc')]); !!}
                         </div>
                     </div>
 
