@@ -18,8 +18,8 @@
         @can('tax_rate.create')
             @slot('tool')
                 <div class="box-tools">
-                    <button type="button" class="btn btn-block btn-primary btn-modal" 
-                            data-href="{{action([\App\Http\Controllers\TaxRateController::class, 'index'])}}" 
+                    <button type="button" class="btn btn-block btn-primary btn-modal"
+                            data-href="{{action([\App\Http\Controllers\TaxRateController::class, 'create'])}}"
                             data-container=".tax_rate_modal">
                             <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>
                 </div>
@@ -50,8 +50,8 @@
         @can('tax_rate.create')
             @slot('tool')
                 <div class="box-tools">
-                    <button type="button" class="btn btn-block btn-primary btn-modal" 
-                    data-href="{{action([\App\Http\Controllers\GroupTaxController::class, 'create'])}}" 
+                    <button type="button" class="btn btn-block btn-primary btn-modal"
+                    data-href="{{action([\App\Http\Controllers\GroupTaxController::class, 'create'])}}"
                     data-container=".tax_group_modal">
                     <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>
                 </div>
@@ -72,14 +72,19 @@
             </div>
         @endcan
     @endcomponent
-    
-    <div class="modal fade tax_rate_modal" tabindex="-1" role="dialog" 
+
+    <div class="modal fade tax_rate_modal" tabindex="-1" role="dialog"
     	aria-labelledby="gridSystemModalLabel">
     </div>
-    <div class="modal fade tax_group_modal" tabindex="-1" role="dialog" 
+    <div class="modal fade tax_group_modal" tabindex="-1" role="dialog"
         aria-labelledby="gridSystemModalLabel">
     </div>
 
 </section>
 <!-- /.content -->
 @endsection
+
+
+
+
+

@@ -2,257 +2,483 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PaymentStatusEnum;
 use App\GroupSubTax;
 use App\TaxRate;
+use App\Transaction;
 use App\Utils\TaxUtil;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Modules\Budgeting\Entities\BudgetRequests;
+use Modules\Budgeting\Http\Controllers\BudgetingController;
+use Modules\Budgeting\Services\BudgetService;
 use Yajra\DataTables\Facades\DataTables;
 
 class TaxRateController extends Controller
 {
-	/**
-	 * All Utils instance.
-	 */
-	protected $taxUtil;
+    /**
+     * All Utils instance.
+     */
+    protected $taxUtil;
 
-	/**
-	 * Constructor
-	 *
-	 * @param TaxUtil $taxUtil
-	 * @return void
-	 */
-	public function __construct(TaxUtil $taxUtil)
-	{
-		$this->taxUtil = $taxUtil;
-	}
+    /**
+     * Constructor
+     *
+     * @param TaxUtil $taxUtil
+     * @return void
+     */
+    public function __construct(TaxUtil $taxUtil)
+    {
+        $this->taxUtil = $taxUtil;
+    }
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
-	public function index()
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.view' ) && !auth ()->user ()->can ( 'tax_rate.create' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        if (!auth()->user()->can('tax_rate.view')) {
+            abort(403, 'Unauthorized action.');
+        }
+        $countTransactionWithTaxId = Transaction::query()->whereNotNull('tax_id')->where('type', 'expense')->distinct('ref_no')->count();
+        $countTransactionWithoutTaxId = Transaction::query()->whereNull('tax_id')->where('type', 'expense')->distinct('ref_no')->count();
+        return view('tax_rate.index', compact('countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
+    }
 
-		if (request ()->ajax ()) {
-			$business_id = request ()->session ()->get ( 'user.business_id' );
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        if (!auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
 
-			$tax_rates = TaxRate::where ( 'business_id', $business_id )
-			                    ->where ( 'is_tax_group', '0' )
-			                    ->select ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'id', 'for_tax_group' ] )
-			;
+        return view('tax_rate.create');
+    }
 
-			return Datatables::of ( $tax_rates )
-			                 ->addColumn (
-				                 'action',
-				                 '@can("tax_rate.update")
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        if (!auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        try {
+            $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name']);
+            $input['business_id'] = $request->session()->get('user.business_id');
+            $input['created_by'] = $request->session()->get('user.id');
+            $input['amount'] = $this->taxUtil->num_uf($input['amount']);
+            $input['amount_non_npwp'] = $this->taxUtil->num_uf($input['amount_non_npwp']);
+            $input['for_tax_group'] = !empty($request->for_tax_group) ? 1 : 0;
+
+            $tax_rate = TaxRate::create($input);
+            $output = [
+                'success' => true,
+                'data' => $tax_rate,
+                'msg' => __('tax_rate.added_success'),
+            ];
+        } catch (\Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ];
+        }
+
+        return $output;
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param int $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param int $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        if (!auth()->user()->can('tax_rate.update')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (request()->ajax()) {
+            $business_id = request()->session()->get('user.business_id');
+            $tax_rate = TaxRate::where('business_id', $business_id)->find($id);
+
+            return view('tax_rate.edit')
+                ->with(compact('tax_rate'));
+        }
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        if (!auth()->user()->can('tax_rate.update')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (request()->ajax()) {
+            try {
+                $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name']);
+                $business_id = $request->session()->get('user.business_id');
+
+                $tax_rate = TaxRate::where('business_id', $business_id)->findOrFail($id);
+                $tax_rate->tax_object_desc = $input['tax_object_desc'];
+                $tax_rate->tax_object_code = $input['tax_object_code'];
+                $tax_rate->amount = $this->taxUtil->num_uf($input['amount']);
+                $tax_rate->amount_non_npwp = $this->taxUtil->num_uf($input['amount_non_npwp']);
+                $tax_rate->name = $input['name'];
+                $tax_rate->for_tax_group = !empty($request->for_tax_group) ? 1 : 0;
+                $tax_rate->save();
+
+                //update group tax amount
+                $group_taxes = GroupSubTax::where('tax_id', $id)
+                    ->get();
+
+                foreach ($group_taxes as $group_tax) {
+                    $this->taxUtil->updateGroupTaxAmount($group_tax->group_tax_id);
+                }
+
+                $output = [
+                    'success' => true,
+                    'msg' => __('tax_rate.updated_success'),
+                ];
+            } catch (\Exception $e) {
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+                $output = [
+                    'success' => false,
+                    'msg' => __('messages.something_went_wrong'),
+                ];
+            }
+
+            return $output;
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param int $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        if (!auth()->user()->can('tax_rate.delete')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (request()->ajax()) {
+            try {
+                //update group tax amount
+                $group_taxes = GroupSubTax::where('tax_id', $id)
+                    ->get();
+                if ($group_taxes->isEmpty()) {
+                    $business_id = request()->user()->business_id;
+
+                    $tax_rate = TaxRate::where('business_id', $business_id)->findOrFail($id);
+                    $tax_rate->delete();
+
+                    $output = [
+                        'success' => true,
+                        'msg' => __('tax_rate.deleted_success'),
+                    ];
+                } else {
+                    $output = [
+                        'success' => false,
+                        'msg' => __('tax_rate.can_not_be_deleted'),
+                    ];
+                }
+            } catch (\Exception $e) {
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+                $output = [
+                    'success' => false,
+                    'msg' => __('messages.something_went_wrong'),
+                ];
+            }
+
+            return $output;
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+    public function setting()
+    {
+        if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (request()->ajax()) {
+            $business_id = request()->session()->get('user.business_id');
+
+            $tax_rates = TaxRate::where('business_id', $business_id)
+                ->where('is_tax_group', '0')
+                ->select(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'id', 'for_tax_group']);
+
+
+            return Datatables::of($tax_rates)
+                ->addColumn(
+                    'action',
+                    '@can("tax_rate.update")
                     <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
                         &nbsp;
                     @endcan
                     @can("tax_rate.delete")
                         <button data-href="{{action(\'App\Http\Controllers\TaxRateController@destroy\', [$id])}}" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i> @lang("messages.delete")</button>
                     @endcan'
-			                 )
-			                 ->editColumn ( 'name', '@if($for_tax_group == 1) {{$name}} <small>(@lang("lang_v1.for_tax_group_only"))</small> @else {{$name}} @endif' )
-			                 ->editColumn ( 'amount', '{{@num_format($amount)}}' )
-			                 ->removeColumn ( 'for_tax_group' )
-			                 ->removeColumn ( 'id' )
-			                 ->rawColumns ( [ 0, 5 ] )
-			                 ->make ( false )
-			;
-		}
+                )
+                ->editColumn('name', '@if($for_tax_group == 1) {{$name}} <small>(@lang("lang_v1.for_tax_group_only"))</small> @else {{$name}} @endif')
+                ->editColumn('amount', '{{@num_format($amount)}}')
+                ->removeColumn('for_tax_group')
+                ->removeColumn('id')
+                ->rawColumns([0, 5])
+                ->make(false);
+        }
 
-		return view ( 'tax_rate.setting' );
-	}
+        return view('tax_rate.setting');
+    }
 
-	/**
-	 * Show the form for creating a new resource.
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
-	public function create()
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.create' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+    public function budgetRequestTable()
+    {
+        if (request()->ajax()) {
 
-		return view ( 'tax_rate.create' );
-	}
+            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
 
-	/**
-	 * Store a newly created resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
-	 */
-	public function store(Request $request)
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.create' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+            $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
-		try {
-			$input                    = $request->only ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name' ] );
-			$input['business_id']     = $request->session ()->get ( 'user.business_id' );
-			$input['created_by']      = $request->session ()->get ( 'user.id' );
-			$input['amount']          = $this->taxUtil->num_uf ( $input['amount'] );
-			$input['amount_non_npwp'] = $this->taxUtil->num_uf ( $input['amount_non_npwp'] );
-			$input['for_tax_group'] = !empty( $request->for_tax_group ) ? 1 : 0;
+            if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+                $query->where(function (Builder $query) use ($entitiesPermitted) {
+                    $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
+                });
+            }
 
-			$tax_rate = TaxRate::create ( $input );
-			$output   = [
-				'success' => true,
-				'data'    => $tax_rate,
-				'msg'     => __ ( 'tax_rate.added_success' ),
-			];
-		}
-		catch ( \Exception $e ) {
-			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
+            if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
+                $user_id = auth()->user()->id;
+                $query->where(function (Builder $query) use ($user_id) {
+                    $query->where('budget_requests.created_by', $user_id);
+                });
+            }
 
-			$output = [
-				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
-			];
-		}
+            return datatables()->eloquent($query)
+                /*->addColumn('action', function ($row) {
+                    $html = '<div class="btn-group">
+                    <button class="btn btn-warning dropdown-toggle btn-xs" type="button" data-toggle="dropdown" aria-expanded="false">
+                        ' . __("messages.action") . '
+                        <span class="caret"></span>
+                        <span class="sr-only">
+                            ' . __("messages.action") . '
+                        </span>
+                    </button>';
 
-		return $output;
-	}
+        $html .= '<ul class="dropdown-menu dropdown-menu-left" role="menu">';
+        $html .= '<li><a href="#" class="edit-option">Edit</a></li>';
+        $html .= '<li><a href="#" class="delete-option">Delete</a></li>';
+        $html .= '<li><a href="#" class="show-option">Show</a></li>';
+        $html .= '</ul></div>';*/
 
-	/**
-	 * Display the specified resource.
-	 *
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function show($id)
-	{
-		//
-	}
 
-	/**
-	 * Show the form for editing the specified resource.
-	 *
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function edit($id)
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.update' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+                // ->editColumn('action', function ($data) {
+                //     $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
 
-		if (request ()->ajax ()) {
-			$business_id = request ()->session ()->get ( 'user.business_id' );
-			$tax_rate    = TaxRate::where ( 'business_id', $business_id )->find ( $id );
+                //     $action .= '<li><a href="' . url('budget/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
 
-			return view ( 'tax_rate.edit' )
-				->with ( compact ( 'tax_rate' ) )
-			;
-		}
-	}
 
-	/**
-	 * Update the specified resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function update(Request $request, $id)
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.update' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+                //     $action .= "</ul></li></div>";
+                //     return $action;
 
-		if (request ()->ajax ()) {
-			try {
-				$input       = $request->only ( [ 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name' ] );
-				$business_id = $request->session ()->get ( 'user.business_id' );
 
-				$tax_rate                   = TaxRate::where ( 'business_id', $business_id )->findOrFail ( $id );
-				$tax_rate->tax_object_desc  = $input['tax_object_desc'];
-				$tax_rate->tax_object_code  = $input['tax_object_code'];
-				$tax_rate->amount           = $this->taxUtil->num_uf ( $input['amount'] );
-				$tax_rate->amount_non_npwp  = $this->taxUtil->num_uf ( $input['amount_non_npwp'] );
-				$tax_rate->name             = $input['name'];
-				$tax_rate->for_tax_group = !empty( $request->for_tax_group ) ? 1 : 0;
-				$tax_rate->save ();
+                // /* if (auth()->user()->can("budgeting.view") || auth()->user()->can("budgeting.create")) {
+                //         $html .= '<li>
+                //             <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'show'], ['budget_request' => $row->id]) . '" class="cursor-pointer"><i class="fa fa-light fa-eye"></i> ' . __("messages.view") . '
+                //             </a>
+                //             </li>';
+                // }*/
 
-				//update group tax amount
-				$group_taxes = GroupSubTax::where ( 'tax_id', $id )
-				                          ->get ()
-				;
 
-				foreach ($group_taxes as $group_tax) {
-					$this->taxUtil->updateGroupTaxAmount ( $group_tax->group_tax_id );
-				}
+                /* $html .='<li>
+                <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'edit'], [ 'budget_request' => $row->id]) . '" target="_blank"><i class="fa fa-light fa-edit"></i> ' . __('messages.print') . '
+                </a>
+            </li>';*/
+                /* $html .='<li>
+                <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'changeStatus'], [ 'id' => $row->id]) . '" ><i class="fa fa-light fa-edit edit_budget_status"></i> ' . __('Change Status') . '
+                </a>
+            </li>';*/
+                //return $html;
+                // })
+                ->editColumn('budget_no', function ($row) {
+                    return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
+                                    ' . $row->budget_no . '
+                            </a>
+                        ';
+                })
+                ->editColumn('status', function ($row) {
+                    $status = collect($row->transactions)->pluck('payment_status')->unique();
+                    if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    } else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        $name = PaymentStatusEnum::DOE;
+                    } else {
+                        $name = PaymentStatusEnum::PAID;
+                    }
+                    return (string)view('sell.partials.payment_status', ['payment_status' => $name, 'id' => $row->id, 'type' => 'budget', 'className' => 'edit_budget_status cursor-pointer']);
+                })
+                ->editColumn('approval_creator', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_creator')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalCreator'], ['id' => $row->id]) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return '<span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>';
+                })
+                ->editColumn('approval_owner', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_owner')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalOwner'], ['id' => $row->id]) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return ' <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>';
+                })
+                ->editColumn('approval_controller', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalController'], ['id' => $row->id]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return '<span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>';
+                })
+                ->editColumn(
+                    'amount',
+                    '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
+                )
+                ->editColumn(
+                    'date',
+                    '{{@format_datetime($date)}}'
+                )->editColumn('tax_rate_name', function ($row) {
+//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+//                        return '<a data-href="' . action([BudgetingController::class, 'changeTaxRate'], ['id' => $row->id ?? 0]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+//                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . $row->tax_rate_name . '" >
+//                                    ' . ($row->tax_rate_code ?? "Seting Tax") . '
+//                                </span>
+//                            </a>
+//                        ';
+//                    }
+                    return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
+                })
+                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->make(true);
+        }
 
-				$output = [
-					'success' => true,
-					'msg'     => __ ( 'tax_rate.updated_success' ),
-				];
-			}
-			catch ( \Exception $e ) {
-				\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
+    }
 
-				$output = [
-					'success' => false,
-					'msg'     => __ ( 'messages.something_went_wrong' ),
-				];
-			}
+    public function showDetails($id)
+    {
 
-			return $output;
-		}
-	}
+        if (request()->ajax()) {
+            $query = BudgetRequests::query()->where('id', $id)
+                ->with([
+                    'category:id,name',
+                    'codeOfAccount:name,id',
+                    'createdBy:first_name,last_name,id',
+                    'businessLocation:id,name',
+                    'businessSite:id,name',
+                    'businessUnit:name,id',
+                    'expenseCategory:name,id',
+                    'taxRate',
+                    'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
+                    'transactions.businessUnit:id,name',
+                    'expenseCategory',
+                ])
+                ->first();
 
-	/**
-	 * Remove the specified resource from storage.
-	 *
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function destroy($id)
-	{
-		if (!auth ()->user ()->can ( 'tax_rate.delete' )) {
-			abort ( 403, 'Unauthorized action.' );
-		}
+            $shareRate = [];
 
-		if (request ()->ajax ()) {
-			try {
-				//update group tax amount
-				$group_taxes = GroupSubTax::where ( 'tax_id', $id )
-				                          ->get ()
-				;
-				if ($group_taxes->isEmpty ()) {
-					$business_id = request ()->user ()->business_id;
+            return view('tax_rate.partials.show_details', compact('query', 'shareRate'));
+        }
+    }
 
-					$tax_rate = TaxRate::where ( 'business_id', $business_id )->findOrFail ( $id );
-					$tax_rate->delete ();
+    public function updateBudget($id, Request $request)
+    {
+        if ($request->ajax()) {
 
-					$output = [
-						'success' => true,
-						'msg'     => __ ( 'tax_rate.deleted_success' ),
-					];
-				} else {
-					$output = [
-						'success' => false,
-						'msg'     => __ ( 'tax_rate.can_not_be_deleted' ),
-					];
-				}
-			}
-			catch ( \Exception $e ) {
-				\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
+            $isHasAccess = true;
+            DB::beginTransaction();
+            $output = ['success' => true,
+                'msg' => __("lang_v1.success")
+            ];
 
-				$output = [
-					'success' => false,
-					'msg'     => __ ( 'messages.something_went_wrong' ),
-				];
-			}
+            try {
+                $finalAmount = array_merge(...$request->final_total ?? []);
+                $budgetRequest = BudgetRequests::where('id', $id)->with('transactions:id,ref_no,business_units_id')->first();
+                $transactionData = collect($budgetRequest->transactions)->map(function ($item) use ($finalAmount) {
+                    return [
+                        'final_total' => $finalAmount["\"$item->business_units_id\""],
+                        "business_units_id" => $item->business_units_id,
+                        "id" => $item->id
+                    ];
+                })->toArray();
 
-			return $output;
-		}
-	}
+                if ($isHasAccess) {
+                    Transaction::upsert($transactionData, ['id']);
+                }
+
+                DB::commit();
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                $output = ['success' => false,
+                    'msg' =>$e->getMessage()// __('messages.something_went_wrong')
+                ];
+            }
+            return $output;
+        }
+    }
 }

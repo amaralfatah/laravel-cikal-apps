@@ -162,7 +162,7 @@ $(document).ready(function() {
     var tax_rates_table = $('#tax_rates_table').DataTable({
         processing: true,
         serverSide: true,
-        ajax: '/tax-rates',
+        ajax: '/tax-rates/setting',
         columnDefs: [
             {
                 targets: 2,
@@ -171,6 +171,26 @@ $(document).ready(function() {
             },
         ],
     });
+
+    $(document).on('click', '.nav_bar_item', function(e) {
+        $.ajax({
+            method: 'GET',
+            url: $(this).attr('action'),
+            beforeSend: function(xhr) {
+                // __disable_submit_button(form.find('button[type="submit"]'));
+            },
+            success: function(result) {
+                if (result.success == true) {
+                    $('div.tax_rate_modal').modal('hide');
+                    toastr.success(result.msg);
+                    tax_rates_table.ajax.reload();
+                } else {
+                    toastr.error(result.msg);
+                }
+            },
+        });
+    });
+
 
     $(document).on('submit', 'form#tax_rate_add_form', function(e) {
         e.preventDefault();

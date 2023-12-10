@@ -54,7 +54,6 @@ use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\TaxRateController;
-use App\Http\Controllers\TaxRateDashboardController;
 use App\Http\Controllers\TransactionPaymentController;
 use App\Http\Controllers\TypesOfServiceController;
 use App\Http\Controllers\UnitController;
@@ -144,8 +143,18 @@ Route::middleware (
 
 	Route::resource ( 'payment-account', 'PaymentAccountController' );
 
-	Route::resource ( 'tax-rates', TaxRateController::class );
-	Route::get ( 'tax-rate/dashboard', [ TaxRateDashboardController::class, 'index' ] );
+    Route::group(['prefix' => '/tax-rates', 'as' => 'tax-rates.'], function () {
+        Route::get('/', [TaxRateController::class, 'index'])->name('tax-rates.index');
+        Route::get('/setting', [TaxRateController::class, 'setting'])->name('tax-rates.setting');
+        Route::get('/create', [TaxRateController::class, 'create'])->name('tax-rates.create');
+        Route::get('/budget-request-table', [TaxRateController::class, 'budgetRequestTable'])->name('tax-rates.budget-request-table');
+        Route::get('/show-detail/{id}', [TaxRateController::class, 'showDetails'])->name('tax-rates.show-detail');
+        Route::put('/update-budget/{id}', [TaxRateController::class, 'updateBudget'])->name('tax-rates.update-budget');
+        Route::post('/store', [TaxRateController::class, 'store'])->name('tax-rates.store');
+        Route::get('/edit/{id}', [TaxRateController::class, 'edit'])->name('tax-rates.edit');
+        Route::post('/update/{id}', [TaxRateController::class, 'update'])->name('tax-rates.update');
+        Route::delete('/destroy/{id}', [TaxRateController::class, 'destroy'])->name('tax-rates.destroy');
+    });
 
 	Route::resource ( 'units', UnitController::class );
 

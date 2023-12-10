@@ -11,7 +11,7 @@
 					<span class="icon-bar"></span>
 					<span class="icon-bar"></span>
 				</button>
-				<a class="navbar-brand" href="{{ url('tax-rate/dashboard') }}">
+				<a class="navbar-brand" href="{{ url('tax-rates') }}">
 					<i class="fas fa-receipt"></i>
 					{{ __('tax_rate.tax_rates') }}
 				</a>
@@ -21,8 +21,8 @@
 			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
 				<ul class="nav navbar-nav">
 
-					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'chart_of_account') class="active" @endif>
-						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'index'])}}">
+					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'setting') class="active" @endif>
+						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'setting'])}}" class="nav_bar_item">
 							@lang('tax_rate.setting')
 						</a>
 					</li>

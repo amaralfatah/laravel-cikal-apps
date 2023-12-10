@@ -446,7 +446,7 @@ class AdminSidebarMenu
 			//Tax Rate menu
 			if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
 				$menu->url (
-					action ( [ \App\Http\Controllers\TaxRateDashboardController::class, 'index' ] ),
+					action ( [ \App\Http\Controllers\TaxRateController::class, 'index' ] ),
 					__ ( 'tax_rate.tax_rates' ),
 					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
 				)->order ( 76 );
