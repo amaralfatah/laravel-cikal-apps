@@ -127,8 +127,8 @@
                         {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                         <div>
                             {!! Form::select('is_npwp', [
-                            '0' => 'Yes',
-                            '1' => 'No',
+                            '1' => 'Yes',
+                            '0' => 'No',
                             ],
                             null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')]); !!}
                         </div>
@@ -202,7 +202,9 @@
 
 
 
+
 @section('javascript')
+    <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
         $(document).ready(function () {
             @if(auth()->user()->can('budgeting.change_status'))
@@ -217,6 +219,11 @@
                     }
                 });
             });
+
+            $(document).on('click', '.view_payment_modal ', function () {
+                $('#status_modal').modal('hide');
+            });
+
             @endif
 
             @if(auth()->user()->can('budgeting.approval_as_creator'))
