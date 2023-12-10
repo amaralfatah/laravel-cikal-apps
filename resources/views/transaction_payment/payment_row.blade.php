@@ -18,9 +18,9 @@
           <div class="well">
             <strong>
             @if(in_array($transaction->type, ['purchase', 'purchase_return']))
-              @lang('purchase.supplier') 
+              @lang('purchase.supplier')
             @elseif(in_array($transaction->type, ['sell', 'sell_return']))
-              @lang('contact.customer') 
+              @lang('contact.customer')
             @endif
             </strong>:{{ $transaction->contact->full_name_with_business }}<br>
             <strong>@lang('business.business'): </strong>{{ $transaction->contact->supplier_business_name }}
@@ -182,7 +182,7 @@
     </div>
 
     <div class="modal-footer">
-      <button type="submit" class="btn btn-primary">@lang( 'messages.save' )</button>
+      <button type="submit" class="btn btn-primary submit_add_payment">@lang( 'messages.save' )</button>
       <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
     </div>
 
