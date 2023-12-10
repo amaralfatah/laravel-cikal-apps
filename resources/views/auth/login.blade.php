@@ -382,8 +382,9 @@ input[type=password]:placeholder {
                 <input type="submit" class="fadeIn fourth" value="MASUK">
             </div>
             <div id="formFooter">
-                <a href="{{ route('password.request') }}">Lupa password?</a></div>
-                        </form>
+
+            </div>
+        </form>
                
    </div>
 </div>
