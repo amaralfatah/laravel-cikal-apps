@@ -139,7 +139,9 @@
                                     <th>@lang('lang_v1.recur_details')</th>
                                     <th>@lang('expense.expense_category')</th>
                                     <th>@lang('product.sub_category')</th>
-                                    <th>@lang('business.location')</th>
+                                    <th>@lang('business.business_entities')</th>
+                                    <th>@lang('business.business_locations')</th>
+                                    <th>@lang('business.business_units')</th>
                                     <th>@lang('sale.payment_status')</th>
                                     <th>@lang('product.tax')</th>
                                     <th>@lang('sale.total_amount')</th>
@@ -152,7 +154,7 @@
                             </thead>
                             <tfoot>
                                 <tr class="bg-gray font-17 text-center footer-total">
-                                    <td colspan="7"><strong>@lang('sale.total'):</strong></td>
+                                    <td colspan="9"><strong>@lang('sale.total'):</strong></td>
                                     <td class="footer_payment_status_count"></td>
                                     <td></td>
                                     <td class="footer_expense_total"></td>
@@ -169,10 +171,10 @@
     </section>
     <!-- /.content -->
     <!-- /.content -->
-    <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+    <div class="modal fade payment_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
 
-    <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+    <div class="modal fade edit_payment_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
 @stop
 

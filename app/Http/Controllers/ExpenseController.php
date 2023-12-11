@@ -40,11 +40,12 @@ class ExpenseController extends Controller
 		$this->cashRegisterUtil = $cashRegisterUtil;
 	}
 
-	/**
-	 * Display a listing of the resource.a
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Display a listing of the resource.a
+     *
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Exception
+     */
 	public function index()
 	{
 		if (!auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' )) {
@@ -54,7 +55,8 @@ class ExpenseController extends Controller
 		if (request ()->ajax ()) {
 			$business_id = request ()->session ()->get ( 'user.business_id' );
 
-			$expenses = Transaction::leftJoin ( 'expense_categories AS ec', 'transactions.expense_category_id', '=', 'ec.id' )
+			$expenses = Transaction::query()
+                                   ->leftJoin ( 'expense_categories AS ec', 'transactions.expense_category_id', '=', 'ec.id' )
 			                       ->leftJoin ( 'expense_categories AS esc', 'transactions.expense_sub_category_id', '=', 'esc.id' )
 			                       ->join (
 				                       'business_locations AS bl',
@@ -109,7 +111,9 @@ class ExpenseController extends Controller
 				                       DB::raw ( "CONCAT(COALESCE(usr.surname, ''),' ',COALESCE(usr.first_name, ''),' ',COALESCE(usr.last_name,'')) as added_by" ),
 				                       'transactions.recur_parent_id',
 				                       'c.name as contact_name',
-				                       'transactions.type'
+				                       'transactions.type',
+                                       'bs.name as sites_name',
+                                       'bu.name as units_name',
 			                       )
 			                       ->with ( [ 'recurring_parent' ] )
 			                       ->groupBy ( 'transactions.id' )
@@ -212,7 +216,7 @@ class ExpenseController extends Controller
 				} );
 			}
 
-			return Datatables::of ( $expenses )
+			return datatables()->eloquent( $expenses )
 			                 ->addColumn (
 				                 'action',
 				                 '<div class="btn-group">
