@@ -364,11 +364,10 @@ class TaxRateController extends Controller
                 //return $html;
                 // })
                 ->editColumn('budget_no', function ($row) {
-                    // return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
-                    //                 ' . $row->budget_no . '
-                    //         </a>
-                    //     ';
-                    return $row->budget_no;
+                    return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
+                                    ' . $row->budget_no . '
+                            </a>
+                        ';
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
