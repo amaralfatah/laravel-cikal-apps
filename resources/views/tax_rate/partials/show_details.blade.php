@@ -210,7 +210,7 @@
 
                                                 <div>
                                                     {!! Form::label('final_total', __('Total') . ':') !!}
-                                                    {!! Form::number('final_total[]["'.$transaction->businessUnit->id.'"]', $transaction->final_total , [ 'step' =>'any',
+                                                    {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', (int)$transaction->final_total , [ 'step' =>'any',
                                                         'class' => 'split-transaction-final-total final-total form-control form-control-icheck',
                                                         'id' => 'final_total[]["'.$transaction->businessUnit->id.'"]',
                                                         'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,'data-unit-id' => $transaction->business_units_id,  'data-id' => $transaction->id]);
@@ -257,6 +257,7 @@
         {!! Form::close() !!}
     </div><!-- /.modal-content -->
     <script>
+
         $(document).ready(function () {
 
             function changeTaxAmount(result) {
@@ -302,6 +303,30 @@
                         }
                     })
                 });
+            });
+
+            function formatNomer(angka){
+                    var number_string = angka.replace(/[^,\d]/g, '').toString(),
+                    split   		= number_string.split(','),
+                    sisa     		= split[0].length % 3,
+                    rupiah     		= split[0].substr(0, sisa),
+                    ribuan     		= split[0].substr(sisa).match(/\d{3}/gi);
+        
+                    // tambahkan titik jika yang di input sudah menjadi angka ribuan
+                    if(ribuan){
+                        separator = sisa ? '.' : '';
+                        rupiah += separator + ribuan.join('.');
+                    }
+        
+                    rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+                    return rupiah;
+                }
+
+            $('.split-transaction-final-total').each(function (i, e) {
+                $(e).keyup(function(){
+                    $(e).val(formatNomer(this.value));
+                });
+                    $(e).val(formatNomer($(e).val()));
             });
 
             $(document).on('submit', 'form#update_calculation_budget_request', function (e) {
@@ -350,17 +375,19 @@
                         splitData[unitId] = {}
                         splitData[unitId]['id'] = id;
                     }
-                    splitData[unitId]['final_total'] = $(e).val()
+                    splitData[unitId]['final_total'] = parseInt($(e).val().split('.').join(""))
                 });
 
                 splitBillUnit.forEach(function (item, i) {
                     data.split_bills.push(splitData[item])
                 })
 
+                // console.log(total , amount , isNpwp , taxAmount , taxAmountNonNpwp);
+                // console.log(data);
                 // Validation
                 $('.split-transaction-final-total').each(function (i, e) {
                     if (!isDecimal) {
-                        const finalAmount = $(e).val() * 1
+                        const finalAmount = parseInt($(e).val().split('.').join("")) * 1
                         total = finalAmount + total;
                         const id = $(e).attr('id')
                         isDecimal = Number.isFinite(finalAmount) && finalAmount % 1 !== 0;
@@ -373,6 +400,8 @@
                     $('#submitted-button').attr('disabled', false);
                     return
                 }
+                // console.log(total);
+                // console.log((amount - (isNpwp ? taxAmount : taxAmountNonNpwp)));
                 if (total != (amount - (isNpwp ? taxAmount : taxAmountNonNpwp))) {
 
                     toastr.error('Total cost is not match ' + (total - (amount - (isNpwp ? taxAmount : taxAmountNonNpwp)) + ' point'));
