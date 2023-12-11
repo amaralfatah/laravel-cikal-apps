@@ -2,7 +2,7 @@
 
 return [
     'connector_module' => 'Connector Module',
-    'connector' => 'Connector',
+    'connector' => 'Rest API',
     'create_client' => 'Create Client',
     'client_secret' => 'Client secret',
     'clients' => 'Clients',
