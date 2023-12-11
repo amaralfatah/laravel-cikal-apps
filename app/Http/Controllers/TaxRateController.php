@@ -373,7 +373,9 @@ class TaxRateController extends Controller
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
                     if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                         $name = PaymentStatusEnum::PARTIAL;
-                    } else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
+                    } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    }else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
                         $name = PaymentStatusEnum::DOE;
                     } else {
                         $name = PaymentStatusEnum::PAID;

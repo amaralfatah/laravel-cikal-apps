@@ -92,7 +92,9 @@ class BudgetDataTableService
                     if($row->tax_rate_id ?? false){
                         if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                             $name = PaymentStatusEnum::PARTIAL;
-                        } else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
+                            $name = PaymentStatusEnum::PARTIAL;
+                        }else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
                             $name = PaymentStatusEnum::DOE;
                         } else{
                             $name = PaymentStatusEnum::PAID;
