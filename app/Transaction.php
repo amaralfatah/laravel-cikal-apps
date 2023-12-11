@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class Transaction extends Model
 {
@@ -130,6 +131,11 @@ class Transaction extends Model
 	{
 		return $this->belongsTo ( \App\TypesOfService::class, 'types_of_service_id' );
 	}
+
+    public function budgetRequest()
+    {
+        return $this->belongsTo ( BudgetRequests::class, 'ref_no','budget_no' );
+    }
 
 	/**
 	 * Retrieves documents path if exists
