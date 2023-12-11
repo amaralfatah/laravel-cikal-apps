@@ -13,6 +13,9 @@ use Modules\Budgeting\Services\BudgetService;
 class BudgetViewDataService
 {
 
+    public BudgetDropdownService  $dropdown;
+    public BudgetDataTableService $table;
+
     public function __construct()
     {
         $this->dropdown = (new BudgetDropdownService());

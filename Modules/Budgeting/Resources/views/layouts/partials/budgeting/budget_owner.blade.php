@@ -574,14 +574,13 @@
 @section('javascript')
     <script>
         $(document).ready(function(){
-            // Your JavaScript code goes here
              $(document).on('change', '#business_entities_id', function() {
                 getSites();
             });
         });
 
          function getSites() {
-                var data = {
+                const data = {
                     entities_id : $("#business_entities_id").val()
                 };
 

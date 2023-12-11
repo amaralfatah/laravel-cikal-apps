@@ -252,7 +252,7 @@ class BudgetService
         }
     }
 
-    public function create(array $input)
+    public function create(array $input): array
     {
         $businessId = auth()->user()->business_id;
         $userPermissions = BudgetUserPermissions::query()
@@ -349,11 +349,13 @@ class BudgetService
             'business_id' => $businessId,
             'type' => 'expense',
             'status' => 'final',
+            'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => $budgetRequest->tax_rate_id ?? null,
-            'expense_for' => $budgetRequest->expense_id ?? null,
+            'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
             'total_before_tax' => $budgetRequest->is_split ? 0 : $budgetRequest->amount,
             'payment_status' => 'due',
             'created_by' => $userId,
+            'transaction_date' => date('Y-m-d H:i:s')
         ];
 
         if ($budgetRequest->is_split) {
@@ -376,7 +378,7 @@ class BudgetService
 
     private function getApproveListData($userPermissions, $isJsonDecode = false): array
     {
-        $combinedData = collect($userPermissions)->reduce(function ($carry, $item) {
+        return collect($userPermissions)->reduce(function ($carry, $item) {
             collect($item)->each(function ($values, $key) use (&$carry) {
                 $carry[$key] = isset($carry[$key])
                     ? collect(array_merge(json_decode($carry[$key], true), json_decode($values, true)))->unique()->toJson()
@@ -388,8 +390,6 @@ class BudgetService
 
             return $carry;
         }, []);
-
-        return $combinedData;
     }
 
 
@@ -489,14 +489,12 @@ class BudgetService
     public function getSplitBill(null|array $splitBusinessUnitIds, string $budgetRequestId): array
     {
         if (!blank($splitBusinessUnitIds)) {
-            $splitBusinessUnit = collect($splitBusinessUnitIds)->map(function ($item) use ($budgetRequestId) {
+            return collect($splitBusinessUnitIds)->map(function ($item) use ($budgetRequestId) {
                 return [
                     'budget_request_id' => $budgetRequestId,
                     'business_unit_id' => $item,
                 ];
             })->toArray();
-
-            return $splitBusinessUnit;
         } else {
             return [];
         }

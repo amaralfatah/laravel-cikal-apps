@@ -6,7 +6,6 @@
             {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_add_form' ]) !!}
             <div class="modal-header">
                 <h5 class="modal-title" id="budgetOwnerLabel">
-                    {{-- {{ trans('accounting::lang.settings') }} --}}
                     {{ __('Create Budget Owner - Requests') }}
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">

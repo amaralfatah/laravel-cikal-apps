@@ -43,7 +43,7 @@ class DataController extends Controller
                             $sub->url(
                                 action([\Modules\Connector\Http\Controllers\ClientController::class, 'index']),
                                __('connector::lang.clients'),
-                                ['icon' => 'fa fas fa-network-wired', 'active' => request()->segment(1) == 'connector' && request()->segment(2) == 'api']
+                                ['icon' => 'fa fal fa-network-wired', 'active' => request()->segment(1) == 'connector' && request()->segment(2) == 'api']
                             );
                         }
                         $sub->url(
@@ -52,7 +52,7 @@ class DataController extends Controller
                             ['icon' => 'fa fas fa-book', 'active' => request()->segment(1) == 'docs']
                         );
                     },
-                    ['icon' => 'fas fa-plug', 'style' => 'background-color: #2dce89 !important;']
+                    ['icon' => 'fa fal fa-plug',]
                 )->order(89);
             });
         }

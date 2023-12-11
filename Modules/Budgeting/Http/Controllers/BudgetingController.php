@@ -30,6 +30,7 @@ use Modules\Budgeting\Notifications\NotifyBudgetOwner;
 use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
+use Throwable;
 
 class BudgetingController extends Controller
 {
@@ -186,6 +187,9 @@ class BudgetingController extends Controller
         return $output;
     }
 
+    /**
+     * @throws Throwable
+     */
     public function store(Request $request)
     {
 

@@ -58,9 +58,21 @@ class ExpenseController extends Controller
 			                       ->leftJoin ( 'expense_categories AS esc', 'transactions.expense_sub_category_id', '=', 'esc.id' )
 			                       ->join (
 				                       'business_locations AS bl',
-				                       'transactions.location_id',
+				                       'transactions.business_entities_id',
 				                       '=',
 				                       'bl.id'
+			                       )
+                                   ->join (
+				                       'business_locations_sites AS bs',
+				                       'transactions.business_sites_id',
+				                       '=',
+				                       'bs.id'
+			                       )
+                                    ->join (
+				                       'business_units AS bu',
+				                       'transactions.business_units_id',
+				                       '=',
+				                       'bu.id'
 			                       )
 							
 			                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
@@ -92,7 +104,7 @@ class ExpenseController extends Controller
 				                       'transactions.subscription_repeat_on',
 				                       'bl.name as location_name',
 				                       DB::raw ( "CONCAT(COALESCE(U.surname, ''),' ',COALESCE(U.first_name, ''),' ',COALESCE(U.last_name,'')) as expense_for" ),
-				                       DB::raw ( "CONCAT(tr.name ,' (', tr.amount ,' )') as tax" ),
+				                       DB::raw ( "CONCAT(tr.tax_object_desc ,' (', tr.amount ,' )') as tax" ),
 				                       DB::raw ( 'SUM(TP.amount) as amount_paid' ),
 				                       DB::raw ( "CONCAT(COALESCE(usr.surname, ''),' ',COALESCE(usr.first_name, ''),' ',COALESCE(usr.last_name,'')) as added_by" ),
 				                       'transactions.recur_parent_id',
