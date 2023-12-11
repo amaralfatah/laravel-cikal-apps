@@ -15,8 +15,12 @@ use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Matrix\Builder;
 use Modules\Budgeting\Entities\BudgetRequests;
+use Throwable;
 
 class TransactionPaymentController extends Controller
 {
@@ -39,7 +43,7 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Display a listing of the resource.
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function index()
 	{
@@ -49,7 +53,7 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function create()
 	{
@@ -59,7 +63,7 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Store a newly created resource in storage.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param  Request  $request
      */
 	public function store(Request $request)
 	{
@@ -180,24 +184,25 @@ class TransactionPaymentController extends Controller
 		if (!(auth ()->user ()->can ( 'sell.payments' ) || auth ()->user ()->can ( 'purchase.payments' ))) {
 			abort ( 403, 'Unauthorized action.' );
 		}
-
-
 		if (request ()->ajax ()) {
             if (request ()->type == 'budget'){
-
                 $budgetRequest    = BudgetRequests::where ( 'id', $id )
                     ->with ( [ 'transactions', 'category', 'businessUnit', 'businessLocation' ] )
                     ->first ();
-//                dd($budgetRequest->toArray());
                 return view ( 'transaction_payment.show_budget_payments' )
                     ->with ( compact (  'budgetRequest') );
             } else {
-                $transaction    = Transaction::where ( 'id', $id )
+                $transaction    = Transaction::where ( 'transactions.id', $id )
+                    ->join('transaction_payments', 'transaction_payments.transaction_id', '=',
+                    'transactions.id')
                     ->with ( [ 'contact', 'business', 'location', 'entities', 'units', 'transaction_for' ] )
-                    ->first ()
-                ;
+                    ->first ();
+                if (!$transaction) {
+                    $transaction    = Transaction::where ( 'transactions.id', $id )
+                    ->with ( [ 'contact', 'business', 'location', 'entities', 'units', 'transaction_for' ] )
+                    ->first ();
+                }
                 $payments_query = TransactionPayment::where ( 'transaction_id', $id );
-
                 $accounts_enabled = false;
                 if ($this->moduleUtil->isModuleEnabled ( 'account' )) {
                     $accounts_enabled = true;
@@ -220,7 +225,7 @@ class TransactionPaymentController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function edit($id)
 	{
@@ -250,13 +255,14 @@ class TransactionPaymentController extends Controller
 		}
 	}
 
-	/**
-	 * Update the specified resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  Request  $request
+     * @param  int  $id
+     * @return RedirectResponse
+     * @throws Throwable
+     */
 	public function update(Request $request, $id)
 	{
 		if (!auth ()->user ()->can ( 'edit_purchase_payment' ) && !auth ()->user ()->can ( 'edit_sell_payment' ) && !auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' )) {
@@ -269,7 +275,7 @@ class TransactionPaymentController extends Controller
 			$inputs            = $request->only ( [
 				'amount', 'method', 'note', 'card_number', 'card_holder_name',
 				'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-				'cheque_number', 'bank_account_number',
+				'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder'
 			] );
 			$inputs['paid_on'] = $this->transactionUtil->uf_date ( $request->input ( 'paid_on' ), true );
 			$inputs['amount']  = $this->transactionUtil->num_uf ( $inputs['amount'] );
@@ -345,13 +351,14 @@ class TransactionPaymentController extends Controller
 		return redirect ()->back ()->with ( [ 'status' => $output ] );
 	}
 
-	/**
-	 * Remove the specified resource from storage.
-	 *
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function destroy($id)
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return array|void
+     * @throws Throwable
+     */
+	public function destroy(int $id)
 	{
 		if (!auth ()->user ()->can ( 'delete_purchase_payment' ) && !auth ()->user ()->can ( 'delete_sell_payment' ) && !auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' )) {
 			abort ( 403, 'Unauthorized action.' );
@@ -415,10 +422,10 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Adds new payment to the given transaction.
 	 *
-	 * @param int $transaction_id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function addPayment($transaction_id)
+	 * @param  int  $transaction_id
+	 * @return false|string|void
+     */
+	public function addPayment(int $transaction_id)
 	{
 		if (!auth ()->user ()->can ( 'purchase.payments' ) && !auth ()->user ()->can ( 'sell.payments' ) && !auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' )) {
 			abort ( 403, 'Unauthorized action.' );
@@ -474,10 +481,10 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Shows contact's payment due modal
 	 *
-	 * @param int $contact_id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function getPayContactDue($contact_id)
+	 * @param  int  $contact_id
+	 * @return Application|Factory|View|void
+     */
+	public function getPayContactDue(int $contact_id)
 	{
 		if (!(auth ()->user ()->can ( 'sell.payments' ) || auth ()->user ()->can ( 'purchase.payments' ))) {
 			abort ( 403, 'Unauthorized action.' );
@@ -578,8 +585,8 @@ class TransactionPaymentController extends Controller
 	/**
 	 * Adds Payments for Contact due
 	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
+	 * @param  Request  $request
+	 * @return Response
 	 */
 	public function postPayContactDue(Request $request)
 	{
@@ -637,7 +644,7 @@ class TransactionPaymentController extends Controller
 	 * view details of single..,
 	 * payment.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param  Request  $request
 	 * @return Application|Factory|View
      */
 	public function viewPayment($payment_id)
@@ -683,8 +690,8 @@ class TransactionPaymentController extends Controller
 	 * Retrieves all the child payments of a parent payments
 	 * payment.
 	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
+	 * @param  Request  $request
+	 * @return Response
 	 */
 	public function showChildPayments($payment_id)
 	{
@@ -719,7 +726,7 @@ class TransactionPaymentController extends Controller
 	 * Retrieves list of all opening balance payments.
 	 *
 	 * @param int $contact_id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function getOpeningBalancePayments($contact_id)
 	{

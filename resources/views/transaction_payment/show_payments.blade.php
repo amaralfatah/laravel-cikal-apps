@@ -6,7 +6,7 @@
                 @lang( 'purchase.view_payments' ) 
                 (
                 @if(in_array($transaction->type, ['purchase', 'expense', 'purchase_return', 'payroll']))    
-                    @lang('purchase.ref_no'): {{ $transaction->ref_no }} 
+                    @lang('purchase.ref_no'): {{ $transaction->ref_no }}
                 @elseif(in_array($transaction->type, ['sell', 'sell_return']))
                     @lang('sale.invoice_no'): {{ $transaction->invoice_no }}
                 @endif
@@ -171,6 +171,11 @@
                           <th>@lang('purchase.ref_no')</th>
                           <th>@lang('purchase.amount')</th>
                           <th>@lang('purchase.payment_method')</th>
+                            @if( $transaction->method == 'bank_transfer')
+                                <th>@lang('lang_v1.bank_account_name')</th>
+                          <th>@lang('lang_v1.bank_account_holder')</th>
+                            @endif
+
                           <th>@lang('purchase.payment_note')</th>
                           @if($accounts_enabled)
                             <th>@lang('lang_v1.payment_account')</th>
@@ -183,6 +188,10 @@
                               <td>{{ $payment->payment_ref_no }}</td>
                               <td><span class="display_currency" data-currency_symbol="true">{{ $payment->amount }}</span></td>
                               <td>{{ $payment_types[$payment->method] ?? '' }}</td>
+                                @if( $transaction->method == 'bank_transfer')
+                                    <td>{{ $payment->bank_account_name }}</td>
+                                    <td>{{ $payment->bank_account_holder }}</td>
+                                @endif
                               <td>@if(!empty($payment->gateway)){{$payment->gateway}} - @endif {{ $payment->note }}</td>
                               @if($accounts_enabled)
                                 <td>{{$payment->payment_account->name ?? ''}}</td>
