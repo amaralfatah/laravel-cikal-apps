@@ -1,6 +1,7 @@
 @lang('business.business'):
 <address>
-    <strong>{{ $transaction->business->name }}</strong>
+    <strong>{{ $transaction->entities->name }}</strong>
+    <strong>{{ $transaction->units->name }}</strong>
     {{ $transaction->location->name ?? '' }}
     @if(!empty($transaction->location->landmark))
         <br>{{$transaction->location->landmark}}

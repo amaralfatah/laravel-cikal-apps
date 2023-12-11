@@ -18,6 +18,10 @@
 	</style>
 @endif
 <style type="text/css">
+    ul.dropdown-menu {
+    margin: auto !important;
+    margin-top: 35px !important;
+}
     /*
 	* Pattern lock css
 	* Pattern direction

@@ -12,6 +12,9 @@ use App\Utils\ModuleUtil;
 use App\Utils\TransactionUtil;
 use Datatables;
 use DB;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Modules\Budgeting\Entities\BudgetRequests;
 
@@ -75,7 +78,7 @@ class TransactionPaymentController extends Controller
 				$inputs                   = $request->only ( [
 					'amount', 'method', 'note', 'card_number', 'card_holder_name',
 					'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-					'cheque_number', 'bank_account_number',
+					'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder'
 				] );
 				$inputs['paid_on']        = $this->transactionUtil->uf_date ( $request->input ( 'paid_on' ), true );
 				$inputs['transaction_id'] = $transaction->id;
@@ -170,8 +173,8 @@ class TransactionPaymentController extends Controller
 	 * Display the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function show($id)
 	{
 		if (!(auth ()->user ()->can ( 'sell.payments' ) || auth ()->user ()->can ( 'purchase.payments' ))) {
@@ -188,9 +191,9 @@ class TransactionPaymentController extends Controller
 //                dd($budgetRequest->toArray());
                 return view ( 'transaction_payment.show_budget_payments' )
                     ->with ( compact (  'budgetRequest') );
-            } else{
+            } else {
                 $transaction    = Transaction::where ( 'id', $id )
-                    ->with ( [ 'contact', 'business', 'transaction_for' ] )
+                    ->with ( [ 'contact', 'business', 'location', 'entities', 'units', 'transaction_for' ] )
                     ->first ()
                 ;
                 $payments_query = TransactionPayment::where ( 'transaction_id', $id );
@@ -425,7 +428,7 @@ class TransactionPaymentController extends Controller
 			$business_id = request ()->session ()->get ( 'user.business_id' );
 
 			$transaction = Transaction::where ( 'business_id', $business_id )
-			                          ->with ( [ 'contact', 'location' ] )
+			                          ->with ( [ 'contact', 'location', 'entities', 'units' ] )
 			                          ->findOrFail ( $transaction_id )
 			;
 			if ($transaction->payment_status != 'paid') {
@@ -635,8 +638,8 @@ class TransactionPaymentController extends Controller
 	 * payment.
 	 *
 	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function viewPayment($payment_id)
 	{
 		if (!(auth ()->user ()->can ( 'sell.payments' ) ||
@@ -656,7 +659,7 @@ class TransactionPaymentController extends Controller
 			$transaction = null;
 			if (!empty( $single_payment_line->transaction_id )) {
 				$transaction = Transaction::where ( 'id', $single_payment_line->transaction_id )
-				                          ->with ( [ 'contact', 'location', 'transaction_for' ] )
+				                          ->with ( [ 'contact', 'location', 'entities', 'units', 'transaction_for' ] )
 				                          ->first ()
 				;
 			} else {

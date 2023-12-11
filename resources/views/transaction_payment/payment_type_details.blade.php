@@ -60,6 +60,20 @@
 			{!! Form::text( "bank_account_number", $payment_line->bank_account_number, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_number')]); !!}
 		</div>
 	</div>
+
+	<div class="col-md-12">
+		<div class="form-group">
+			{!! Form::label("bank_account_name",__('lang_v1.bank_account_name')) !!}
+			{!! Form::text( "bank_account_name", $payment_line->bank_account_name, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_name')]); !!}
+		</div>
+	</div>
+
+	<div class="col-md-12">
+		<div class="form-group">
+			{!! Form::label("bank_account_holder",__('lang_v1.bank_account_holder')) !!}
+			{!! Form::text( "bank_account_holder", $payment_line->bank_account_holder, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_holder')]); !!}
+		</div>
+	</div>
 </div>
 <div class="payment_details_div @if( $payment_line->method !== 'custom_pay_1' ) {{ 'hide' }} @endif" data-type="custom_pay_1" >
 	<div class="col-md-12">

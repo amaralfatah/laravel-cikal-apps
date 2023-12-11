@@ -207,4 +207,4 @@
 {{--            <button type="button" class="btn btn-default no-print" data-dismiss="modal">@lang( 'messages.close' )</button>--}}
 {{--        </div>--}}
     </div><!-- /.modal-content -->
-</div><!-- /.modal-dialog -->
+<!-- /.modal-dialog -->

@@ -3,7 +3,11 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Budgeting\Entities\BudgetRequests;
+use function Termwind\renderUsing;
 
 class Transaction extends Model
 {
@@ -62,38 +66,48 @@ class Transaction extends Model
 		return $this->hasMany ( \App\TransactionPayment::class, 'transaction_id' );
 	}
 
-	public function location()
-	{
+	public function location(): BelongsTo
+    {
 		return $this->belongsTo ( \App\BusinessLocation::class, 'location_id' );
 	}
 
-	public function business()
-	{
+    public function entities(): BelongsTo
+    {
+        return $this->belongsTo(\App\BusinessEntities::class, 'business_sites_id');
+    }
+
+    public function units(): BelongsTo
+    {
+        return $this->belongsTo(\App\BusinessUnits::class, 'business_sites_id');
+    }
+
+	public function business(): BelongsTo
+    {
 		return $this->belongsTo ( \App\Business::class, 'business_id' );
 	}
 
-	public function tax()
-	{
+	public function tax(): BelongsTo
+    {
 		return $this->belongsTo ( \App\TaxRate::class, 'tax_id' );
 	}
 
-	public function stock_adjustment_lines()
-	{
+	public function stock_adjustment_lines(): HasMany
+    {
 		return $this->hasMany ( \App\StockAdjustmentLine::class );
 	}
 
-	public function sales_person()
-	{
+	public function sales_person(): BelongsTo
+    {
 		return $this->belongsTo ( \App\User::class, 'created_by' );
 	}
 
-	public function sale_commission_agent()
-	{
+	public function sale_commission_agent(): BelongsTo
+    {
 		return $this->belongsTo ( \App\User::class, 'commission_agent' );
 	}
 
-	public function return_parent()
-	{
+	public function return_parent(): HasOne
+    {
 		return $this->hasOne ( \App\Transaction::class, 'return_parent_id' );
 	}
 

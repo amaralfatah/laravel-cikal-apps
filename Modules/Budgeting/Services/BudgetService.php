@@ -187,6 +187,9 @@ class BudgetService
         return TaxRate::query()->where('id', $id)->first();
     }
 
+    /**
+     * @throws \Exception
+     */
     public function verifyStoreInput(array $inputs, string $userId, bool $withValidation = false): array
     {
         try {

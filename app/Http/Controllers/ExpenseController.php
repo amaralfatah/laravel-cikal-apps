@@ -16,8 +16,15 @@ use App\Utils\CashRegisterUtil;
 use App\Utils\ModuleUtil;
 use App\Utils\TransactionUtil;
 use DB;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
+use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\ExpenseCreatedOrModified;
 
@@ -106,7 +113,7 @@ class ExpenseController extends Controller
 				                       'transactions.subscription_repeat_on',
 				                       'bl.name as location_name',
 				                       DB::raw ( "CONCAT(COALESCE(U.surname, ''),' ',COALESCE(U.first_name, ''),' ',COALESCE(U.last_name,'')) as expense_for" ),
-				                       DB::raw ( "CONCAT(tr.tax_object_desc ,' (', tr.amount ,' )') as tax" ),
+				                       DB::raw ( "CONCAT(tr.tax_object_desc ,' (',ROUND(tr.amount,2),' )') as tax" ),
 				                       DB::raw ( 'SUM(TP.amount) as amount_paid' ),
 				                       DB::raw ( "CONCAT(COALESCE(usr.surname, ''),' ',COALESCE(usr.first_name, ''),' ',COALESCE(usr.last_name,'')) as added_by" ),
 				                       'transactions.recur_parent_id',
@@ -338,8 +345,8 @@ class ExpenseController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function create()
 	{
 		if (!auth ()->user ()->can ( 'expense.add' )) {
@@ -394,12 +401,13 @@ class ExpenseController extends Controller
 		;
 	}
 
-	/**
-	 * Store a newly created resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  Request  $request
+     * @return Application|array|RedirectResponse|Redirector|string
+     * @throws Throwable
+     */
 	public function store(Request $request)
 	{
 		if (!auth ()->user ()->can ( 'expense.add' )) {
@@ -463,7 +471,7 @@ class ExpenseController extends Controller
 	 * Display the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function show($id)
 	{
@@ -474,7 +482,7 @@ class ExpenseController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function edit($id)
 	{
@@ -528,9 +536,9 @@ class ExpenseController extends Controller
 	/**
 	 * Update the specified resource in storage.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param  Request  $request
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function update(Request $request, $id)
 	{
@@ -578,7 +586,7 @@ class ExpenseController extends Controller
 	 * Remove the specified resource from storage.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function destroy($id)
 	{
