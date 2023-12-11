@@ -241,6 +241,7 @@ class BudgetService
 
             $input['status'] = 2;
             $input['created_by'] = $userId;
+            $input['expense_for'] = $userId;
             if (($input['invoice_type'] ?? false) == 'all') {
                 $input['split_business_units'] = BusinessUnits::query()->where('business_sites_id', $input['business_sites_id'])->pluck('id')->toArray();
             }
