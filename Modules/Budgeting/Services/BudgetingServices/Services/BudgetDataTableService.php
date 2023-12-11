@@ -89,13 +89,18 @@ class BudgetDataTableService
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
-                    if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
-                        $name = PaymentStatusEnum::PARTIAL;
-                    } else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
-                        $name = PaymentStatusEnum::DOE;
+                    if($row->tax_rate_id ?? false){
+                        if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
+                            $name = PaymentStatusEnum::PARTIAL;
+                        } else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
+                            $name = PaymentStatusEnum::DOE;
+                        } else{
+                            $name = PaymentStatusEnum::PAID;
+                        }
                     } else{
-                        $name = PaymentStatusEnum::PAID;
+                        $name = PaymentStatusEnum::WAITING;
                     }
+
                   return (string) view ( 'sell.partials.payment_status', [ 'payment_status' => $name, 'id' => $row->id, 'type' => 'budget' , 'className' => 'edit_budget_status cursor-pointer'] );
                 })
                 ->editColumn('approval_creator', function ($row) {
