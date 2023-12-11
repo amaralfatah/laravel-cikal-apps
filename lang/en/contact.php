@@ -18,7 +18,7 @@ return [
 	'all_your_contact'                     => 'All your :contacts',
 	'add_contact'                          => 'Add a new contact',
 	'contact_type'                         => 'Contact type',
-	'tax_no'                               => 'Tax number',
+	'tax_no'                               => 'Tax number/NIK',
 	'pay_term'                             => 'Pay term',
 	'pay_term_period'                      => 'Pay term period',
 	'mobile'                               => 'Mobile',
