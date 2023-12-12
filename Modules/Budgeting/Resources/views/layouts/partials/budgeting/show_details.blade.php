@@ -1,4 +1,4 @@
-<div class="modal-dialog  modal-lg" role="document">
+<div class="modal-dialog  modal-lg" style="min-width: 80%" role="document">
     <div class="modal-content">
         {!! Form::open(['url' => action('\Modules\Budgeting\Http\Controllers\BudgetingController@updateBudget', [$query->id]), 'method' => 'put', 'id' => 'update_status_form']) !!}
         <div class="modal-header ">
@@ -219,7 +219,7 @@
 
                                         <div class="form-group">
                                             <div>
-                                                {!! Form::label('category_id', __('category.category_name') . ':') !!}
+                                                {!! Form::label('category_id', __('essentials::lang.departments'). ':') !!}
                                                 {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
                                             </div>
                                         </div>
