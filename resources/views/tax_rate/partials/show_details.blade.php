@@ -40,9 +40,10 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
-                                {!! Form::number('amount', $query->amount, ['class' => 'form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('amount',@num_format( $query->amount), ['class' => 'input-number form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'), 'data-amount'=>$query->amount]); !!}
                             </div>
                         </div>
+
 
                         <div class="form-group">
                             <div class="form-group">
@@ -96,25 +97,41 @@
                         </div>
 
 
-
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
-                                {!! Form::select('tax_rate_id', ($query->taxRate ? [ $query->taxRate->id => $query->taxRate->name.' | '. $query->taxRate->tax_object_code.' | '. $query->taxRate->tax_object_desc ] : []), ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
+                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                            <div>
+                                {!! Form::select('is_npwp', [
+                                '1' => 'Yes',
+                                '0' => 'No',
+                                ],
+                                1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::number('tax_amount_npwp', $query->taxRate ? $query->taxRate ->amount * $query->amount : 0 , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('tax_amount_npwp', @num_format($query->taxRate ? $query->taxRate->amount * $query->amount : 0) ,
+                                    ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
+                                    'data-amount' => ($query->taxRate ? $query->taxRate->amount * $query->amount : 0)]);
+                                !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
-                                {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::number('tax_amount_npwp', ($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::label('tax_amount_non_npwp', __('Tax amount non NPWP') . ':') !!}
+                                {!! Form::text('tax_amount_non_npwp',   @num_format($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0),
+                                    ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,
+                                    'data-amount' => ($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0)]);
+                                !!}
                             </div>
                         </div>
 
@@ -164,7 +181,7 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
-                                                    {!! Form::number('total_before_tax', $transaction->total_before_tax, ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                                    {!! Form::number('total_before_tax', $transaction->total_before_tax, ['class' => 'form-control split-transaction-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
                                                 </div>
                                             </div>
                                         </div>
@@ -174,7 +191,7 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('tax_amount', __('Tax') . ':') !!}
-                                                    {!! Form::number('tax_amount', $transaction->tax_amount , ['class' => 'form-control k','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                                    {!! Form::number('tax_amount', $transaction->tax_amount , ['class' => 'form-control split-transaction-tax-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
                                                 </div>
                                             </div>
                                         </div>
@@ -186,18 +203,21 @@
                                                 <div class="checkbox"
                                                      style="position: absolute;right: 0;transform: translate(-29px, -15px);">
 
-                                                    {!!  Form::checkbox('purchase_in_diff_currency', 1, ($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?1:0 ,[ 'class' => 'input-icheck', 'id' =>'purchase_in_diff_currency']); !!}
+                                                    {!!  Form::checkbox('change_final_total', 1, ($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?1:0 ,[ 'class' => 'input-icheck', 'id' =>'change_final_total']); !!}
                                                     {{($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?'Uncheck to update': 'update' }}
                                                 </div>
 
 
                                                 <div>
                                                     {!! Form::label('final_total', __('Total') . ':') !!}
-                                                    {!! Form::number('final_total[]["'.$transaction->businessUnit->id.'"]', $transaction->final_total , [ 'step' =>'any','class' => 'form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                                    {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', (int)$transaction->final_total , [ 'step' =>'any',
+                                                        'class' => 'split-transaction-final-total final-total form-control form-control-icheck',
+                                                        'id' => 'final_total[]["'.$transaction->businessUnit->id.'"]',
+                                                        'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,'data-unit-id' => $transaction->business_units_id,  'data-id' => $transaction->id]);
+                                                    !!}
                                                 </div>
                                             </div>
                                         </div>
-
                                     </div>
                                 @endforeach
                             </div>
@@ -229,15 +249,48 @@
 
 
             <button type="submit" class="btn btn-success ladda-button update_status_button mark-as-incomplete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.save_and_add_parts' )</button> --}}
-            <button type="submit" class="btn btn-primary ladda-button" data-href="">@lang( 'messages.update' )</button>
+            <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
+                    data-href="">@lang( 'messages.update' )</button>
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
         </div>
 
         {!! Form::close() !!}
     </div><!-- /.modal-content -->
     <script>
+
         $(document).ready(function () {
-            $('.input-icheck#purchase_in_diff_currency').each(function (index, el) {
+
+            function changeTaxAmount(result) {
+                const isNpwp = $('select#is_npwp').val() != 0;
+
+                $('.split-transaction-tax-amount').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    $(e).val(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount'])
+                });
+
+                $('.split-transaction-amount').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    $(e).val(result.data[unitId]['amount'])
+                });
+
+                $('.split-transaction-final-total').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    $(e).val(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount'])
+                });
+
+                // $('#status_modal').modal('hide');
+                const amount = $('input#amount').data('amount');
+                const taxAmount = (result['tax_rates']['amount'] * amount);
+                const taxAmountNonNpwp = (result['tax_rates']['amount_non_npwp'] * amount);
+                $('input#tax_amount_npwp').data('amount', taxAmount).attr('data-amount', taxAmount);
+                $('input#tax_amount_non_npwp').data('amount', taxAmountNonNpwp).attr('data-amount', taxAmount);
+
+                __write_number($('input#tax_amount_npwp'), taxAmount);
+                __write_number($('input#tax_amount_non_npwp'), taxAmountNonNpwp);
+
+            }
+
+            $('.input-icheck#change_final_total').each(function (index, el) {
                 $(el).on('click', function (event) {
                     $('.form-control-icheck').each(function (i, el) {
                         if (i == index) {
@@ -252,13 +305,115 @@
                 });
             });
 
+            function formatNomer(angka){
+                    var number_string = angka.replace(/[^,\d]/g, '').toString(),
+                    split   		= number_string.split(','),
+                    sisa     		= split[0].length % 3,
+                    rupiah     		= split[0].substr(0, sisa),
+                    ribuan     		= split[0].substr(sisa).match(/\d{3}/gi);
+        
+                    // tambahkan titik jika yang di input sudah menjadi angka ribuan
+                    if(ribuan){
+                        separator = sisa ? '.' : '';
+                        rupiah += separator + ribuan.join('.');
+                    }
+        
+                    rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+                    return rupiah;
+                }
+
+            $('.split-transaction-final-total').each(function (i, e) {
+                $(e).keyup(function(){
+                    $(e).val(formatNomer(this.value));
+                });
+                    $(e).val(formatNomer($(e).val()));
+            });
+
             $(document).on('submit', 'form#update_calculation_budget_request', function (e) {
                 e.preventDefault();
-                var data = $(this).serialize();
+                let total = 0;
+                let isDecimal = false;
+                const amount = $('input#amount').data('amount');
+                const taxAmount = $('input#tax_amount_npwp').data('amount');
+                const taxAmountNonNpwp = $('input#tax_amount_non_npwp').data('amount');
+                const isNpwp = $('select#is_npwp').val() != 0;
+                const taxId = $('select#tax_rate_id').val();
+                let splitData = {}
+                let splitBillUnit = [];
+                let data = {
+                    'tax_id': taxId,
+                    'is_npwp': isNpwp ? 1 : 0,
+                    'split_bills': []
+                }
+
+
+                $('.split-transaction-tax-amount').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    const id = $(e).data('id')
+                    if (typeof splitData[unitId] == 'undefined') {
+                        splitData[unitId] = {}
+                        splitData[unitId]['id'] = id;
+                        splitBillUnit.push(unitId)
+                    }
+                    splitData[unitId]['tax_amount'] = $(e).val()
+                });
+
+                $('.split-transaction-amount').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    const id = $(e).data('id')
+                    if (typeof splitData[unitId] == 'undefined') {
+                        splitData[unitId] = {}
+                        splitData[unitId]['id'] = id;
+                    }
+                    splitData[unitId]['total_before_tax'] = $(e).val()
+                });
+
+                $('.split-transaction-final-total').each(function (i, e) {
+                    const unitId = $(e).data('unit-id')
+                    const id = $(e).data('id')
+                    if (typeof splitData[unitId] == 'undefined') {
+                        splitData[unitId] = {}
+                        splitData[unitId]['id'] = id;
+                    }
+                    splitData[unitId]['final_total'] = parseInt($(e).val().split('.').join(""))
+                });
+
+                splitBillUnit.forEach(function (item, i) {
+                    data.split_bills.push(splitData[item])
+                })
+
+                // console.log(total , amount , isNpwp , taxAmount , taxAmountNonNpwp);
+                // console.log(data);
+                // Validation
+                $('.split-transaction-final-total').each(function (i, e) {
+                    if (!isDecimal) {
+                        const finalAmount = parseInt($(e).val().split('.').join("")) * 1
+                        total = finalAmount + total;
+                        const id = $(e).attr('id')
+                        isDecimal = Number.isFinite(finalAmount) && finalAmount % 1 !== 0;
+                    }
+
+                });
+
+                if (isDecimal) {
+                    toastr.error('Total cannot be decimal');
+                    $('#submitted-button').attr('disabled', false);
+                    return
+                }
+                // console.log(total);
+                // console.log((amount - (isNpwp ? taxAmount : taxAmountNonNpwp)));
+                if (total != (amount - (isNpwp ? taxAmount : taxAmountNonNpwp))) {
+
+                    toastr.error('Total cost is not match ' + (total - (amount - (isNpwp ? taxAmount : taxAmountNonNpwp)) + ' point'));
+                    $('#submitted-button').attr('disabled', false);
+                    return
+                }
+
+
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
-                    method: $(this).attr("method"),
+                    method: 'PUT',
                     url: $(this).attr("action"),
                     dataType: "json",
                     data: data,
@@ -277,8 +432,31 @@
                 });
             });
 
-        });
+            $('select#tax_rate_id, select#is_npwp').change(function () {
+                // console.log('aaa');
+                const taxRateId = $('select#tax_rate_id').val();
+                const budgetRequestId = $('select#tax_rate_id').data('budget-request-id');
+                $.ajax({
+                    method: 'POST',
+                    url: '/tax-rates/calculate',
+                    dataType: 'json',
+                    data: {
+                        'tax_rate_id': taxRateId,
+                        'budget_request_id': budgetRequestId
+                    },
+                    success: function (result) {
+                        // console.log(result);
+                        if (result.success == true) {
+                            changeTaxAmount(result)
+                            // console.log(result)
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    }
+                });
+            });
 
+        });
 
 
     </script>

@@ -167,6 +167,8 @@ class AppServiceProvider extends ServiceProvider
                 echo 'bg-light-green';
             }elseif ($status == 'overdue') {
                 echo 'bg-red';
+            }elseif ($status == 'waiting') {
+                echo 'bg-red';
             }elseif ($status == 'partial-overdue') {
                 echo 'bg-red';
             }?>";

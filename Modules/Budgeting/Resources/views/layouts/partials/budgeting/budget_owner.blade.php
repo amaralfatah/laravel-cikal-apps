@@ -401,10 +401,11 @@
 				@endslot
 			@endcomponent
 		</div>
-		 <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
+		<div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 		<div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 		<div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-
+		<div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	</section>
 @stop
 
@@ -574,14 +575,13 @@
 @section('javascript')
     <script>
         $(document).ready(function(){
-            // Your JavaScript code goes here
              $(document).on('change', '#business_entities_id', function() {
                 getSites();
             });
         });
 
          function getSites() {
-                var data = {
+                const data = {
                     entities_id : $("#business_entities_id").val()
                 };
 

@@ -147,6 +147,8 @@ Route::middleware (
         Route::get('/', [TaxRateController::class, 'index'])->name('tax-rates.index');
         Route::get('/setting', [TaxRateController::class, 'setting'])->name('tax-rates.setting');
         Route::get('/create', [TaxRateController::class, 'create'])->name('tax-rates.create');
+        Route::get('/show/{id}', [TaxRateController::class, 'show'])->name('tax-rates.show');
+        Route::post('/calculate', [TaxRateController::class, 'calculate'])->name('tax-rates.calculate');
         Route::get('/budget-request-table', [TaxRateController::class, 'budgetRequestTable'])->name('tax-rates.budget-request-table');
         Route::get('/show-detail/{id}', [TaxRateController::class, 'showDetails'])->name('tax-rates.show-detail');
         Route::put('/update-budget/{id}', [TaxRateController::class, 'updateBudget'])->name('tax-rates.update-budget');

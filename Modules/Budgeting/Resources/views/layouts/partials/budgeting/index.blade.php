@@ -407,6 +407,7 @@
 
 					@include('budgeting::budget.modals.budget_settings_modal')
 					@include('budgeting::budget.modals.add_budget_owner_modal')
+
 				@endslot
 			@endcomponent
 		</div>

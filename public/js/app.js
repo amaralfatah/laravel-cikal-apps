@@ -1493,6 +1493,8 @@ $(document).ready(function() {
             { data: 'category', name: 'ec.name' },
             { data: 'sub_category', name: 'esc.name' },
             { data: 'location_name', name: 'bl.name' },
+            { data: 'sites_name', name: 'bs.name' },
+            { data: 'units_name', name: 'bu.name' },
             { data: 'payment_status', name: 'payment_status', orderable: false },
             { data: 'tax', name: 'tr.name' },
             { data: 'final_total', name: 'final_total' },
@@ -1515,7 +1517,7 @@ $(document).ready(function() {
         },
         createdRow: function(row, data, dataIndex) {
             $(row)
-                .find('td:eq(4)')
+                .find('td:eq(12)')
                 .attr('class', 'clickable_td');
         },
     });

@@ -10,8 +10,11 @@ use App\Utils\TaxUtil;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Modules\Budgeting\Entities\BudgetRequests;
+use Modules\Budgeting\Entities\ShareBillRate;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
+use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -43,8 +46,18 @@ class TaxRateController extends Controller
         if (!auth()->user()->can('tax_rate.view')) {
             abort(403, 'Unauthorized action.');
         }
-        $countTransactionWithTaxId = Transaction::query()->whereNotNull('tax_id')->where('type', 'expense')->distinct('ref_no')->count();
-        $countTransactionWithoutTaxId = Transaction::query()->whereNull('tax_id')->where('type', 'expense')->distinct('ref_no')->count();
+        $countTransactionWithTaxId = Transaction::query()
+            ->whereNotNull('tax_id')
+            ->where('type', 'expense')
+            ->whereHas('budgetRequest')
+            ->distinct('ref_no')
+            ->count();
+        $countTransactionWithoutTaxId = Transaction::query()
+            ->whereNull('tax_id')
+            ->where('type', 'expense')
+            ->whereHas('budgetRequest')
+            ->distinct('ref_no')
+            ->count();
         return view('tax_rate.index', compact('countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
     }
 
@@ -108,7 +121,18 @@ class TaxRateController extends Controller
      */
     public function show($id)
     {
-        //
+        if (!auth()->user()->can('tax_rate.update')) {
+            abort(403, 'Unauthorized action.');
+        }
+        if (request()->ajax()) {
+            $business_id = request()->session()->get('user.business_id');
+            $taxRate = TaxRate::where('business_id', $business_id)->find($id);
+
+            return[
+                'success' => true,
+                'data' => $taxRate
+            ];
+        }
     }
 
     /**
@@ -349,12 +373,14 @@ class TaxRateController extends Controller
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
                     if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                         $name = PaymentStatusEnum::PARTIAL;
-                    } else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
+                    } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    }else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
                         $name = PaymentStatusEnum::DOE;
                     } else {
                         $name = PaymentStatusEnum::PAID;
                     }
-                    return (string)view('sell.partials.payment_status', ['payment_status' => $name, 'id' => $row->id, 'type' => 'budget', 'className' => 'edit_budget_status cursor-pointer']);
+                    return (string)view('sell.partials.payment_status', ['payment_status' => $name, 'id' => $row->id, 'withoutAction' =>true, 'type' => 'budget', 'className' => 'edit_budget_status cursor-pointer']);
                 })
                 ->editColumn('approval_creator', function ($row) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
@@ -422,7 +448,10 @@ class TaxRateController extends Controller
     public function showDetails($id)
     {
 
+        $businessId = auth()->user()->business_id;
         if (request()->ajax()) {
+
+            $budgetRequest = BudgetRequests::where('id', $id)->first();
             $query = BudgetRequests::query()->where('id', $id)
                 ->with([
                     'category:id,name',
@@ -435,13 +464,17 @@ class TaxRateController extends Controller
                     'taxRate',
                     'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
                     'transactions.businessUnit:id,name',
+                    'transactions.businessUnit.shareBillRate' => function($query) use ($budgetRequest) {
+                        return $query->where('category_id',$budgetRequest->category_id);
+                    },
                     'expenseCategory',
                 ])
                 ->first();
 
-            $shareRate = [];
+            $taxRates = TaxRate::forDropdown($businessId);
 
-            return view('tax_rate.partials.show_details', compact('query', 'shareRate'));
+
+            return view('tax_rate.partials.show_details', compact('query', 'taxRates'));
         }
     }
 
@@ -450,24 +483,38 @@ class TaxRateController extends Controller
         if ($request->ajax()) {
 
             $isHasAccess = true;
+
             DB::beginTransaction();
+
             $output = ['success' => true,
                 'msg' => __("lang_v1.success")
             ];
 
+
             try {
-                $finalAmount = array_merge(...$request->final_total ?? []);
-                $budgetRequest = BudgetRequests::where('id', $id)->with('transactions:id,ref_no,business_units_id')->first();
-                $transactionData = collect($budgetRequest->transactions)->map(function ($item) use ($finalAmount) {
-                    return [
-                        'final_total' => $finalAmount["\"$item->business_units_id\""],
-                        "business_units_id" => $item->business_units_id,
-                        "id" => $item->id
-                    ];
+                $payload = Validator::make($request->only('tax_id','is_npwp','split_bills'),[
+                    'tax_id' => 'required|string',
+                    'is_npwp' => 'required|numeric|min:0|max:1',
+                    'split_bills' => 'required|array',
+                    'split_bills.*.id' => 'required|string',
+                    'split_bills.*.tax_amount' => 'required|numeric',
+                    'split_bills.*.total_before_tax' => 'required|numeric',
+                    'split_bills.*.final_total' => 'required|numeric|integer',
+
+                ])->validate();
+                $budgetRequest = BudgetRequests::where('id', $id)->update(['tax_rate_id' => $payload['tax_id']]);
+
+                $transactions = Transaction::whereIn('id', collect($payload['split_bills'])->pluck('id')->toArray())->get()->toArray();
+                $transactionData = collect($transactions)->map(function($item) use ($payload) {
+                    $payloadData = collect($payload['split_bills'])->where('id', $item['id'])->first();
+                    $item['tax_amount'] = $payloadData['tax_amount'];
+                    $item['total_before_tax'] = $payloadData['total_before_tax'];
+                    $item['final_total'] = $payloadData['final_total'];
+                    return $item;
                 })->toArray();
 
                 if ($isHasAccess) {
-                    Transaction::upsert($transactionData, ['id']);
+                    Transaction::upsert($transactionData, ['id'], ['tax_amount','total_before_tax','final_total']);
                 }
 
                 DB::commit();
@@ -480,5 +527,63 @@ class TaxRateController extends Controller
             }
             return $output;
         }
+    }
+
+    public function calculate(Request $request)
+    {
+        if (!auth()->user()->can('tax_rate.update')) {
+            abort(403, 'Unauthorized action.');
+        }
+        if (request()->ajax()) {
+
+            $business_id = request()->session()->get('user.business_id');
+            $taxRate = TaxRate::where('business_id', $business_id)->find($request->tax_rate_id);
+            $budgetRequest = BudgetRequests::where('id', $request->budget_request_id)->with([ 'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id'])->first();
+
+            $splitBusinessUnits = collect($budgetRequest->transactions)->pluck('business_units_id');
+
+            $shareBillRate = ShareBillRate::query()->whereIn('business_unit_id', $splitBusinessUnits)
+                ->where('category_id', $budgetRequest->category_id)
+                ->get();
+            $budgetSplitBills = [];
+            foreach ($splitBusinessUnits ?? [] as $id) {
+                $tax = collect($shareBillRate)->where('business_unit_id', $id)->first();
+                $budgetSplitBills[$id] = $tax->share_rate ?? 0;
+            }
+            $shareAmount = $this->calculateShares(
+                $budgetSplitBills, $budgetRequest->amount ,
+                ($budgetRequest->amount - ($budgetRequest->amount * $taxRate->amount)),
+                ($budgetRequest->amount -($budgetRequest->amount * $taxRate->amount_non_npwp)));
+            return[
+                'success' => true,
+                'data' => $shareAmount,
+                'tax_rates' => $taxRate
+            ];
+        }
+    }
+
+    private function calculateShares($percentages, $amount, $amountNpwp,$amountNonNpwp){
+        // Normalize percentages to ensure the sum is 100%
+        $totalPercentage = array_sum($percentages);
+        $totalPercentage = $totalPercentage == 0 ? 100 : $totalPercentage;
+        $adjustment = 100 / $totalPercentage;
+        // Calculate the shares
+        $shares = [];
+        foreach ($percentages as $friend => $percentage) {
+            $normalizedPercentage = $percentage * $adjustment;
+//            $normalizedPercentage = $normalizedPercentage ?? 100;
+            $shareAmount = ($normalizedPercentage / 100) * $amount;
+            $shareAmountNonNpwp = ($normalizedPercentage / 100) * $amountNonNpwp;
+            $shareAmountNpwp = ($normalizedPercentage / 100) * $amountNpwp;
+            $shares[$friend] = [
+                'amount' => $shareAmount,
+                'npwp_amount' => $shareAmountNpwp ,
+                'non_npwp_amount' => $shareAmountNonNpwp,
+                'tax' => ($normalizedPercentage / 100),
+                'details' => [$amount, $amountNonNpwp, $amountNpwp]
+            ];
+        }
+
+        return $shares;
     }
 }

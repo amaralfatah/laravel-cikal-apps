@@ -286,6 +286,73 @@
                 });
             });
 
+            // @if(auth()->user()->can('budgeting.approval_as_creator'))
+            // $(document).on('click', '.edit_budget_status_creator', function () {
+            //     var url = $(this).data('href');
+            //     $.ajax({
+            //         method: 'GET',
+            //         url: url,
+            //         dataType: 'html',
+            //         success: function (result) {
+            //             $('#status_modal').html(result).modal('show');
+            //         }
+            //     });
+            // });
+            // @endif
+
+            // @if(auth()->user()->can('budgeting.approval_as_owner'))
+            // $(document).on('click', '.edit_budget_status_owner', function () {
+            //     var url = $(this).data('href');
+            //     $.ajax({
+            //         method: 'GET',
+            //         url: url,
+            //         dataType: 'html',
+            //         success: function (result) {
+            //             $('#status_modal').html(result).modal('show');
+            //         }
+            //     });
+            // });
+            // @endif
+
+            // @if(auth()->user()->can('budgeting.approval_as_controller'))
+            // $(document).on('click', '.edit_budget_status_controller', function () {
+            //     var url = $(this).data('href');
+            //     $.ajax({
+            //         method: 'GET',
+            //         url: url,
+            //         dataType: 'html',
+            //         success: function (result) {
+            //             $('#status_modal').html(result).modal('show');
+            //         }
+            //     });
+            // });
+            // @endif
+
+            $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
+                e.preventDefault();
+                var data = $(this).serialize();
+                var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                ladda.start();
+                $.ajax({
+                    method: $(this).attr("method"),
+                    url: $(this).attr("action"),
+                    dataType: "json",
+                    data: data,
+                    success: function (result) {
+                        ladda.stop();
+                        if (result.success == true) {
+                            $('#status_modal').modal('hide');
+                            if (result.msg) {
+                                toastr.success(result.msg);
+                            }
+                            budget_table.ajax.reload();
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    }
+                });
+            });
+
         });
     </script>
 @endsection

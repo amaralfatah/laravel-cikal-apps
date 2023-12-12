@@ -20,14 +20,20 @@
 			<!-- Collect the nav links, forms, and other content for toggling -->
 			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
 				<ul class="nav navbar-nav">
+					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == null) class="active" @endif>
+						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'index'])}}" class="nav_bar_item">
+							@lang('tax_rate.dashboard')
+						</a>
+					</li>
+				</ul>
 
+				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'setting') class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'setting'])}}" class="nav_bar_item">
 							@lang('tax_rate.setting')
 						</a>
 					</li>
 				</ul>
-
 			</div><!-- /.navbar-collapse -->
 		</div><!-- /.container-fluid -->
 	</nav>

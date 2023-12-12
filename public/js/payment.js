@@ -2,7 +2,9 @@
 $(document).ready(function() {
     $(document).on('click', '.add_payment_modal', function(e) {
         e.preventDefault();
+        console.log('aaaa')
         var container = $('.payment_modal');
+        $('.modal').modal('hide');
 
         $.ajax({
             url: $(this).attr('href'),
@@ -162,7 +164,7 @@ $(document).ready(function() {
         var payment_type = $('#transaction_payment_add_form .payment_types_dropdown').val();
         account_dropdown = $('#transaction_payment_add_form #account_id');
         if (payment_type == 'advance') {
-            if (account_dropdown) {
+        if (account_dropdown) {
                 account_dropdown.prop('disabled', true);
                 account_dropdown.closest('.form-group').addClass('hide');
             }

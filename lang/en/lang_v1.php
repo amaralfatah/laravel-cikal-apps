@@ -144,6 +144,8 @@ return [
 	'security_code'                                => 'Security Code',
 	'cheque_no'                                    => 'Cheque Number',
 	'bank_account_number'                          => 'Bank Account No',
+	'bank_account_name'                            => 'Bank Name',
+	'bank_account_holder'                            => 'Bank Holder Name',
 	'paid'                                         => 'Paid',
 	'due'                                          => 'Due',
 	'partial'                                      => 'Partial',

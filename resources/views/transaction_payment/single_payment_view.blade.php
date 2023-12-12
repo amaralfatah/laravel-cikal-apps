@@ -35,7 +35,7 @@
                 @endif
               </address>
             </div>
-            <div class="col-xs-6">
+            {{--<div class="col-xs-6">
               @lang('business.business'):
               <address>
                 <strong>{{ $transaction->business->name }}</strong>
@@ -67,7 +67,7 @@
                   @endif
                 @endif
               </address>
-            </div>
+            </div>--}}
         @else
           <div class="col-xs-6">
             @if($transaction->type != 'payroll' && !empty($transaction->contact))
@@ -88,7 +88,24 @@
               </address>
             @else
             @if(!empty($transaction->transaction_for))
-              @lang('essentials::lang.payroll_for'):
+
+                @if( $transaction->type == 'expense' )
+                    {{ __('Expense For:') }}
+                    <address>
+                  <strong>{{ $transaction->transaction_for->user_full_name }}</strong>
+                  @if(!empty($transaction->transaction_for->address))
+                      <br>{{$transaction->transaction_for->address}}
+                  @endif
+                  @if(!empty($transaction->transaction_for->contact_number))
+                      <br>@lang('contact.mobile'): {{$transaction->transaction_for->contact_number}}
+                  @endif
+                  @if(!empty($transaction->transaction_for->email))
+                      <br>@lang('business.email'): {{$transaction->transaction_for->email}}
+                  @endif
+              </address>
+                @endif
+                  @else
+                @lang('essentials::lang.payroll_for'):
               <address>
                   <strong>{{ $transaction->transaction_for->user_full_name }}</strong>
                   @if(!empty($transaction->transaction_for->address))
@@ -104,7 +121,7 @@
             @endif
             @endif
           </div>
-          <div class="col-xs-6">
+          {{--<div class="col-xs-6">
             @lang('business.business'):
             <address>
               <strong>{{ $transaction->business->name }}</strong>
@@ -135,7 +152,7 @@
                 @endif
               @endif
             </address>
-          </div>
+          </div>--}}
         @endif
       </div>
       @endif
@@ -158,7 +175,6 @@
               <strong>@lang('lang_v1.cheque_number') :</strong>
               {{ $single_payment_line->cheque_number }}
             @elseif($single_payment_line->method == "bank_transfer")
-
             @elseif($single_payment_line->method == "custom_pay_1")
 
               <strong>@lang('lang_v1.transaction_number') :</strong>
@@ -172,9 +188,22 @@
               <strong> @lang('lang_v1.transaction_number'):</strong>
               {{ $single_payment_line->transaction_no }}
             @endif
+
             <strong>@lang('purchase.payment_note') :</strong>
               {{ $single_payment_line->note }}
           </div>
+          @if($single_payment_line->method == 'bank_transfer')
+               <div class="col-xs-6">
+               <strong>@lang('lang_v1.bank_account_name') :</strong>
+              {{ $single_payment_line->bank_account_name }}
+          </div>
+
+          <div class="col-xs-6">
+               <strong>@lang('lang_v1.bank_account_holder') :</strong>
+              {{ $single_payment_line->bank_account_holder }}
+          </div>
+          @endif
+
           <div class="col-xs-6">
             <b>@lang('purchase.ref_no'):</b> 
               @if(!empty($single_payment_line->payment_ref_no))
