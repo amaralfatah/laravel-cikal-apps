@@ -1745,4 +1745,20 @@ class ContactController extends Controller
 			'msg'              => __ ( 'lang_v1.mobile_already_registered', [ 'contacts' => implode ( ', ', $contacts ), 'mobile' => $mobile_number ] ),
 		];
 	}
+	public function checkNpwp(Request $request)
+	{
+		$business_id = $request->session ()->get ( 'user.business_id' );
+
+		$contact_id = $request->input ( 'contact_id' );
+
+		$query = Contact::where ( 'business_id', $business_id )
+		                ->where ( 'id', $contact_id )
+		;
+
+		$is_npwp = $query->pluck ( 'is_npwp' )->first ();
+
+		return [
+			'is_npwp' => $is_npwp ? '1' : '0',
+		];
+	}
 }
