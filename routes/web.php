@@ -149,6 +149,7 @@ Route::middleware (
         Route::get('/create', [TaxRateController::class, 'create'])->name('tax-rates.create');
         Route::get('/show/{id}', [TaxRateController::class, 'show'])->name('tax-rates.show');
         Route::post('/calculate', [TaxRateController::class, 'calculate'])->name('tax-rates.calculate');
+		// Route::post('/is_npwp', [TaxRateController::class, 'i'])->name('tax-rates.calculate');
         Route::get('/budget-request-table', [TaxRateController::class, 'budgetRequestTable'])->name('tax-rates.budget-request-table');
         Route::get('/show-detail/{id}', [TaxRateController::class, 'showDetails'])->name('tax-rates.show-detail');
         Route::put('/update-budget/{id}', [TaxRateController::class, 'updateBudget'])->name('tax-rates.update-budget');
@@ -156,6 +157,8 @@ Route::middleware (
         Route::get('/edit/{id}', [TaxRateController::class, 'edit'])->name('tax-rates.edit');
         Route::post('/update/{id}', [TaxRateController::class, 'update'])->name('tax-rates.update');
         Route::delete('/destroy/{id}', [TaxRateController::class, 'destroy'])->name('tax-rates.destroy');
+		Route::get('/report', [TaxRateController::class, 'reportTax'])->name('tax-rates.report-tax');
+		Route::get('/list-report-budget-request', [TaxRateController::class, 'listReportBudgetRequest'])->name('tax-rates.list-report-budget-request');
     });
 
 	Route::resource ( 'units', UnitController::class );
@@ -163,6 +166,7 @@ Route::middleware (
 	Route::resource ( 'ledger-discount', LedgerDiscountController::class )->only ( 'edit', 'destroy', 'store', 'update' );
 
 	Route::post ( 'check-mobile', [ ContactController::class, 'checkMobile' ] );
+	Route::post ( 'check-is-npwp', [ ContactController::class, 'checkNpwp' ] );
 	Route::get ( '/get-contact-due/{contact_id}', [ ContactController::class, 'getContactDue' ] );
 	Route::get ( '/contacts/payments/{contact_id}', [ ContactController::class, 'getContactPayments' ] );
 	Route::get ( '/contacts/map', [ ContactController::class, 'contactMap' ] );

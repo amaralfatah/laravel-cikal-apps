@@ -13,6 +13,9 @@ return [
 
 	'tax_rates'                 => 'Tax Rates',
 	'dashboard'                 => 'DASHBOARD',
+	'report_tax'                => 'Report Tax',
+	'vendor'                    => 'Vendor',
+	'add_vendor'                => 'Add Vendor',
 	'setting'                   => 'SETTINGS',
 	'manage_your_tax_rates'     => 'Manage your tax rates',
 	'all_your_tax_rates'        => 'All your tax rates',
