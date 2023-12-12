@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Accounting\Entities\TransactionPayment;
 use Modules\Budgeting\Entities\BudgetRequests;
 use function Termwind\renderUsing;
 
@@ -438,4 +439,9 @@ class Transaction extends Model
 	{
 		return $this->hasMany ( \Modules\Hms\Entities\HmsBookingExtra::class );
 	}
+
+    public function TransactionPayments(): HasMany
+    {
+        return $this->hasMany ( TransactionPayment::class,);
+    }
 }
