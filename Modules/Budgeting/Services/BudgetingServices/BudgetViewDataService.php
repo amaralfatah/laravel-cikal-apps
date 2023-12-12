@@ -3,6 +3,7 @@
 namespace Modules\Budgeting\Services\BudgetingServices;
 
 use App\Business;
+use App\Utils\TransactionUtil;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDataTableService;
@@ -79,12 +80,14 @@ class BudgetViewDataService
                 'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
                 'transactions.businessUnit:id,name',
                 'expenseCategory',
+                'transactions.transactionPayments'
             ])
             ->first();
 
+        $paymentTypes = (new TransactionUtil())->payment_types ( false, true );
         $shareRate = [];
 
-        return compact('query', 'shareRate');
+        return compact('query', 'shareRate', 'paymentTypes');
 
     }
 

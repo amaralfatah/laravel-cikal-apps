@@ -200,8 +200,18 @@ class BudgetingController extends Controller
         DB::beginTransaction();
         try {
             // create budget
-            $input = $this->budgetService->verifyStoreInput(inputs: $request->all(), userId: auth()->user()->id, withValidation: true);
-            $output = $this->budgetService->create(input: $input);
+            $input = $this->budgetService->verifyStoreInput(
+                inputs: $request->all(),
+                userId: auth()->user()->id,
+                withValidation: true
+            );
+
+            $output = $this->budgetService->create(
+                input: $input,
+                businessId : auth()->user()->business_id,
+                userId:auth()->user()->id
+            );
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -272,6 +282,7 @@ class BudgetingController extends Controller
     public function showDetails($id)
     {
         if (request()->ajax()) {
+
             $data = $this->budgetService->viewData->showDetails($id);
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }

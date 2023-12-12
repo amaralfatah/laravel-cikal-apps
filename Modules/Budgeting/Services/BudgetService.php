@@ -245,40 +245,38 @@ class BudgetService
             $input['status'] = 2;
             $input['created_by'] = $userId;
             $input['expense_for'] = $userId;
-            if (($input['invoice_type'] ?? false) == 'all') {
-                $input['split_business_units'] = BusinessUnits::query()->where('business_sites_id', $input['business_sites_id'])->pluck('id')->toArray();
-            }
-            $input['is_split'] = count($input['split_business_units'] ?? [1]) <= 1 ? 0 : 1;
+            $input['is_split'] = (count($input['split_business_units'] ?? []) <= 1) ? 0 : 1;
+
+            $userPermissions = BudgetUserPermissions::query()
+                ->select(['owner', 'creator', 'requester'])
+                ->where('business_entities_id', $input['business_entities_id'])
+                ->where('business_sites_id', $input['business_sites_id'])
+                ->whereIn('business_units_id', $input['split_business_units'] ?? [$input['business_units_id']])
+                ->get();
+
+
+            $approveList = $this->getApproveListData($userPermissions, true);
+            $input['is_has_permission'] = !blank($userPermissions);
+            $input['recipient'] = $approveList['creator'] ?? null;
+            $input['recipient_owner'] = $approveList['owner'] ?? null;
+            $input['recipient_controller'] = $approveList['requester'] ?? null;
+
             return $input;
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function create(array $input): array
+    public function create(array $input, string $businessId, string $userId): array
     {
-        $businessId = auth()->user()->business_id;
-        $userPermissions = BudgetUserPermissions::query()
-            ->select(['owner', 'creator', 'requester'])
-            ->where('business_entities_id', $input['business_entities_id'])
-            ->where('business_sites_id', $input['business_sites_id'])
-            ->whereIn('business_units_id', $input['split_business_units'] ?? [$input['business_units_id']])
-            ->get();
 
-
-        $approveList = $this->getApproveListData($userPermissions, true);
-        $input['recipient'] = $approveList['creator'] ?? null;
-        $input['recipient_owner'] = $approveList['owner'] ?? null;
-        $input['recipient_controller'] = $approveList['requester'] ?? null;
         $saveBudgetRequest = BudgetRequests::create($input);
-
         // create budget split bill
-
         if ($input['tax_rate_id'] ?? false) {
             $tax = $this->findTaxRate($input['tax_rate_id']);
             $taxRate = ($input['is_npwp'] ?? false) ? $tax->amount : $tax->amount_non_npwp;
         } else {
-            $taxRate = 1;
+            $taxRate = 0;
         }
 
 
@@ -297,7 +295,7 @@ class BudgetService
         }
 
         $this->createTransaction(
-            userId: auth()->user()->id,
+            userId: $userId,
             budgetSplitBills: $input['split_business_units'] ?? [],
             businessId: $businessId,
             budgetRequest: $saveBudgetRequest,
@@ -319,7 +317,7 @@ class BudgetService
         ];
         Notification::send($creator, new NotifyUserRequests($notification));
 
-        if ($userPermissions) {
+        if ($input['is_has_permission']) {
             // --creator
             $recipients = User::whereIn('id', json_decode($approveList['creator'] ?? '[]'))->get();
             Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
@@ -364,8 +362,8 @@ class BudgetService
         if ($budgetRequest->is_split) {
             $transactionData = collect($budgetSplitBills)->map(function ($item) use ($budgetRequest, $commonData, $shareBillAmount, $taxRate) {
                 return array_merge($commonData, [
-                    'tax_amount' => $budgetRequest->tax_rate_id ? $shareBillAmount[$item] * $taxRate : 0,
-                    'final_total' => $budgetRequest->amount - $shareBillAmount[$item] * $taxRate,
+                    'tax_amount' => $budgetRequest->tax_rate_id ? ($shareBillAmount[$item] * $taxRate) : 0,
+                    'final_total' => $budgetRequest->amount - ($shareBillAmount[$item] * $taxRate),
                     'business_units_id' => $item
                 ]);
             })->toArray();
@@ -378,7 +376,9 @@ class BudgetService
 
         Transaction::insert($transactionData);
     }
+    private function createBudgetApproval(){
 
+    }
     private function getApproveListData($userPermissions, $isJsonDecode = false): array
     {
         return collect($userPermissions)->reduce(function ($carry, $item) {
