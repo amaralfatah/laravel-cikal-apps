@@ -109,7 +109,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
-                                {!! Form::text('amount', @num_format($query->amount), ['class' => 'form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('amount', number_format($query->amount, 0, ",", "."), ['class' => 'form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                             </div>
                         </div>
                     </div>
@@ -179,7 +179,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp', @num_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0)) , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('tax_amount_npwp', number_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0), 0, ",", ".") , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                             </div>
                         </div>
                         @endif
@@ -188,7 +188,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp', @num_format($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('tax_amount_npwp',  number_format(($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                             </div>
                         </div>
                         @endif
@@ -232,7 +232,7 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
-                                        {!! Form::text('total_before_tax', number_format($transaction->total_before_tax,2,), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                        {!! Form::text('total_before_tax', number_format($transaction->total_before_tax, 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                                     </div>
                                 </div>
 
@@ -240,7 +240,7 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('tax_amount', __('Tax') . ':') !!}
-                                        {!! Form::text('tax_amount', number_format($transaction->tax_amount,2) , ['class' => 'form-control k','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                        {!! Form::text('tax_amount', number_format($transaction->tax_amount, 0, ",", ".") , ['class' => 'form-control k','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                                     </div>
                                 </div>
 
@@ -248,7 +248,7 @@
 
                                     <div>
                                         {!! Form::label('final_total', __('Total') . ':') !!}
-                                        {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', @num_format($transaction->final_total) , [ 'step' =>'any','class' => 'form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                        {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', number_format($transaction->final_total, 0, ",", ".") , [ 'step' =>'any','class' => 'form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
                                     </div>
 
                                 </div>
@@ -286,7 +286,7 @@
 
                                             <td>{{$transactionPayment->paid_on}}</td>
                                             <td>{{$transactionPayment->payment_ref_no}}</td>
-                                            <td>{{$transactionPayment->amount}}</td>
+                                            <td>@format_currency($transactionPayment->amount)</td>
                                             <td>
                                                 {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
                                             </td>
