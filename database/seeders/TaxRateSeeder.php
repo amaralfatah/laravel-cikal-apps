@@ -21,6 +21,13 @@ class TaxRateSeeder extends Seeder
         $data =
             [
                 [
+                    "tax_object_desc" => "Tanpa Pajak",
+                    "tax_object_code" => "0-0-0",
+                    "amount" => 0,
+                    "amount_non_npwp" => 0,
+                    "name" => "Tanpa Pajak"
+                ],
+                [
                     "tax_object_desc" => "Dividen",
                     "tax_object_code" => "24-101-01",
                     "amount" => 0.15,
