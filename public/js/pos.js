@@ -20,7 +20,7 @@ $(document).ready(function() {
         initialize_printer();
     }
 
-    $('select#select_location_id').change(function() {
+    $('select#select_location_id,select#select_site_id,select#select_unit_id').change(function() {
         reset_pos_form();
 
         var default_price_group = $(this).find(':selected').data('default_price_group');
@@ -1159,25 +1159,35 @@ $(document).ready(function() {
         $('select#product_category').val(),
         $('select#product_brand').val(),
         $('input#location_id').val(),
+       
       
         null,
         is_enabled_stock,
         device_model_id,
     );
-    $('select#product_category, select#product_brand, select#select_location_id,select#select_business_site,select#select_business_unit').on('change', function(e) {
+    $('select#product_category, select#product_brand, select#select_location_id, select#select_business_site, select#select_business_unit').on('change', function(e) {
         $('input#suggestion_page').val(1);
+        console.log('aaaaa');
         var location_id = $('input#location_id').val();
-        // var business_sites_id= $('input#business_sites_id').val();
-        // var business_units_id = $('input#business_unit_id').val();
+        var business_sites_id = $('select#select_business_site').val();
+        var business_units_id = $('select#select_business_unit').val();
 
-        if (location_id != '' || location_id != undefined) {
+        // console.log($('select#select_business_site').val());
+        // console.log(location_id,business_sites_id,business_units_id);
+    
+        if (location_id !== '' || location_id !== undefined || business_sites_id !== '' || business_sites_id !== undefined || business_units_id !== '' || business_units_id !== undefined  ) {
             get_product_suggestion_list(
                 $('select#product_category').val(),
                 $('select#product_brand').val(),
                 $('input#location_id').val(),
-                null,
+                business_sites_id,
+                business_units_id,
+                
+                null
             );
         }
+    
+        
 
         get_featured_products();
     });
@@ -1200,7 +1210,9 @@ $(document).ready(function() {
 
     //Press enter on search product to jump into last quantty and vice-versa
     $('#search_product').keydown(function(e) {
+        console.log('aaa');
         var key = e.which;
+        console.log(key)
         if (key == 9) {
             // the tab key code
             e.preventDefault();
@@ -1467,7 +1479,7 @@ function get_featured_products() {
     }
 }
 
-function get_product_suggestion_list(category_id, brand_id, location_id, url = null, is_enabled_stock = null, repair_model_id = null) {
+function get_product_suggestion_list(category_id, brand_id, location_id, business_sites_id, business_units_id,url = null, is_enabled_stock = null, repair_model_id = null) {
     if ($('div#product_list_body').length == 0) {
         return false;
     }
@@ -1491,6 +1503,8 @@ function get_product_suggestion_list(category_id, brand_id, location_id, url = n
             category_id: category_id,
             brand_id: brand_id,
             location_id: location_id,
+            business_sites_id:business_sites_id,
+            business_units_id:business_units_id,
             page: page,
             is_enabled_stock: is_enabled_stock,
             repair_model_id: repair_model_id,
@@ -2062,30 +2076,30 @@ function set_default_customer() {
 
 //Set the location and initialize printer
 function set_location() {
-    if ($('select#select_location_id').length == 1) {
-        $('input#location_id').val($('select#select_location_id').val());
-        $('input#location_id').data(
+    if ($('select#select_location_id,select#select_site_id,select#select_unit_id').length == 1) {
+        $('input#location_id,input#business_sites_id,input#business_units_id').val($('select#select_location_id,select#select_site_id,select#select_unit_id').val());
+        $('input#location_id,input#business_sites_id,input#business_units_id').data(
             'receipt_printer_type',
-            $('select#select_location_id')
+            $('select#select_location_id,select#select_site_id,select#select_unit_id')
                 .find(':selected')
                 .data('receipt_printer_type'),
         );
-        $('input#location_id').data(
+        $('input#location_id,input#business_sites_id,input#business_units_id').data(
             'default_payment_accounts',
-            $('select#select_location_id')
+            $('select#select_location_id,select#select_site_id,select#select_unit_id')
                 .find(':selected')
                 .data('default_payment_accounts'),
         );
 
-        $('input#location_id').attr(
+        $('input#location_id,input#business_sites_id,input#business_units_id').attr(
             'data-default_price_group',
-            $('select#select_location_id')
+            $('select#select_location_id,select#select_site_id,select#select_unit_id')
                 .find(':selected')
                 .data('default_price_group'),
         );
     }
 
-    if ($('input#location_id').val()) {
+    if ($('input#location_id,input#business_sites_id,input#business_units_id').val()) {
         $('input#search_product')
             .prop('disabled', false)
             .focus();

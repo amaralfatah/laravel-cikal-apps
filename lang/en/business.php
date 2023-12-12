@@ -88,7 +88,10 @@ return [
 	'edit_business_location'              => 'Edit business location',
 	'edit_business_units'              => 'Edit business units',
 	'business_location_updated_success'   => 'Business location updated successfully',
-	'location'                            => 'Location',
+	'location'                            => 'Entities',
+	'site'                               => 'Sites',
+	'unit'                               => 'Units',
+
 	'already_registered'                  => 'Already registered?',
 	'sign_in'                             => 'Sign In',
 	'not_yet_registered'                  => 'Not yet registered?',

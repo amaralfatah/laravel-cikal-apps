@@ -183,6 +183,15 @@ class BusinessController extends Controller
 				'website', 'mobile', 'alternate_number',
 			] );
 
+			$business_site = $request->only ( [
+				'name', 'country', 'state', 'city', 'zip_code', 'landmark',
+				'website', 'mobile', 'alternate_number',
+			] );
+			$business_unit = $request->only ( [
+				'name', 'country', 'state', 'city', 'zip_code', 'landmark',
+				'website', 'mobile', 'alternate_number',
+			] );
+
 			//Create the business
 			$business_details['owner_id'] = $user->id;
 			if (!empty( $business_details['start_date'] )) {
@@ -206,9 +215,13 @@ class BusinessController extends Controller
 
 			$this->businessUtil->newBusinessDefaultResources ( $business->id, $user->id );
 			$new_location = $this->businessUtil->addLocation ( $business->id, $business_location );
+			$new_unit = $this->businessUtil->addLocation ( $business->id, $business_unit );
+			$new_site = $this->businessUtil->addLocation ( $business->id, $business_site );
 
 			//create new permission with the new location
 			Permission::create ( [ 'name' => 'location.' . $new_location->id ] );
+			Permission::create ( [ 'name' => 'site.' . $new_site->id ] );
+			Permission::create ( [ 'name' => 'unit.' . $new_unit->id ] );
 
 			DB::commit ();
 

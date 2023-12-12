@@ -4,6 +4,8 @@
       <table class="table table-condensed bg-gray">
         <tr>
           <th>@lang('business.location')</th>
+          {{-- <th>@lang('business.sites')</th>
+          <th>@lang('business.units')</th> --}}
           <th>@lang('lang_v1.rack')</th>
           <th>@lang('lang_v1.row')</th>
           <th>@lang('lang_v1.position')</th>

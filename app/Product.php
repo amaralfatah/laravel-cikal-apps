@@ -192,11 +192,11 @@ class Product extends Model
 
 	public function product_sites()
 	{
-		return $this->belongsToMany ( \App\BusinessEntities::class, 'product_locations', 'product_id', 'location_id' );
+		return $this->belongsToMany ( \App\BusinessEntities::class, 'product_sites', 'product_id', 'business_sites_id' );
 	}
 	public function product_units()
 	{
-		return $this->belongsToMany ( \App\BusinessUnits::class, 'product_locations', 'product_id', 'location_id' );
+		return $this->belongsToMany ( \App\BusinessUnits::class, 'product_units', 'product_id', 'business_units_id' );
 	}
 
 	/**
@@ -206,6 +206,24 @@ class Product extends Model
 	 * @return \Illuminate\Database\Eloquent\Builder
 	 */
 	public function scopeForLocation($query, $location_id)
+	{
+		return $query->where ( function ($q) use ($location_id) {
+			$q->whereHas ( 'product_locations', function ($query) use ($location_id) {
+				$query->where ( 'product_locations.location_id', $location_id );
+			} );
+		} );
+	}
+
+	public function scopeForSites($query, $location_id)
+	{
+		return $query->where ( function ($q) use ($location_id) {
+			$q->whereHas ( 'product_locations', function ($query) use ($location_id) {
+				$query->where ( 'product_locations.location_id', $location_id );
+			} );
+		} );
+	}
+
+	public function scopeForUnits($query, $location_id)
 	{
 		return $query->where ( function ($q) use ($location_id) {
 			$q->whereHas ( 'product_locations', function ($query) use ($location_id) {

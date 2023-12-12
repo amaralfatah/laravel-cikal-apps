@@ -65,57 +65,49 @@
                     <th>@lang('lang_v1.col_no')</th>
                     <th>@lang('lang_v1.col_name')</th>
                     <th>@lang('lang_v1.instruction')</th>
-                    <th>@lang('lang_v1.col_entities')</th>
-                    <th>@lang('lang_v1.col_sites')</th>
-                    <th>@lang('lang_v1.col_units')</th>
                 </tr>
                 <tr>
                     <td>1</td>
                     <td>@lang('product.sku')<small class="text-muted">(@lang('lang_v1.required'))</small></td>
-                    <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
-                    <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
-                    <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                 </tr>
                 <tr>
                     <td>2</td>
                     <td>@lang('business.location') <small class="text-muted">(@lang('lang_v1.optional')) <br>@lang('lang_v1.location_ins')</small></td>
                     <td>@lang('lang_v1.location_ins1')<br>
                     </td>
-                    <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
-                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
-                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                 </tr>
                 <tr>
                     <td>3</td>
+                    <td>@lang('business.site') <small class="text-muted">(@lang('lang_v1.optional')) <br>@lang('lang_v1.site_ins')</small></td>
+                    <td>@lang('lang_v1.site_ins1')<br>
+                    </td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>@lang('business.unit') <small class="text-muted">(@lang('lang_v1.optional')) <br>@lang('lang_v1.unit_ins')</small></td>
+                    <td>@lang('lang_v1.unit_ins1')<br>
+                    </td>
+                </tr>
+                <tr>
+                    <td>5</td>
                     <td>@lang('lang_v1.quantity') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
-                    <td></td>
-                    <td></td>
                     <td></td>
                       
                 </tr>
                 <tr>
-                    <td>4</td>
+                    <td>6</td>
                     <td>@lang('purchase.unit_cost_before_tax') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
                     <td></td>
                     <td></td>   
-                    <td></td>
-                    <td></td>
-                    <td></td>          
                  </tr>
                 <tr>
-                    <td>5</td>
+                    <td>7</td>
                     <td>@lang('lang_v1.lot_number') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>                
                 </tr>
                 <tr>
-                    <td>6</td>
+                    <td>8</td>
                     <td>@lang('lang_v1.expiry_date') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     <td>{!! __('lang_v1.expiry_date_in_business_date_format') !!} <br/> <b>{{$date_format}}</b>, @lang('lang_v1.type'): <b>text</b>, @lang('lang_v1.example'): <b>{{@format_date('today')}}</b></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
                 </tr>
             </table>
         @endcomponent

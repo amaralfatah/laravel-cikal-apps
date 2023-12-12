@@ -28,13 +28,13 @@
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('sites_id', __('Business Sites').':') !!}
-						{!! Form::select('sites_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+						{!! Form::select('sites_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('units_id', __('Business Units').':') !!}
-						{!! Form::select('units_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+						{!! Form::select('units_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">

@@ -508,6 +508,12 @@ $(document).ready(function() {
                 if ($('#purchase_list_filter_location_id').length) {
                     d.location_id = $('#purchase_list_filter_location_id').val();
                 }
+                if ($('#purchase_list_filter_location_id').length) {
+                    d.location_id = $('#purchase_list_filter_site_id').val();
+                }
+                if ($('#purchase_list_filter_location_id').length) {
+                    d.location_id = $('#purchase_list_filter_unit_id').val();
+                }
                 if ($('#purchase_list_filter_supplier_id').length) {
                     d.supplier_id = $('#purchase_list_filter_supplier_id').val();
                 }
@@ -541,6 +547,8 @@ $(document).ready(function() {
             { data: 'transaction_date', name: 'transaction_date' },
             { data: 'ref_no', name: 'ref_no' },
             { data: 'location_name', name: 'BS.name' },
+            // { data: 'location_name', name: 'BS.name' },
+            // { data: 'location_name', name: 'BS.name' },            
             { data: 'name', name: 'contacts.name' },
             { data: 'status', name: 'status' },
             { data: 'payment_status', name: 'payment_status' },
@@ -581,7 +589,7 @@ $(document).ready(function() {
 
     $(document).on(
         'change',
-        '#purchase_list_filter_location_id, \
+        '#purchase_list_filter_location_id, purchase_list_filter__id,purchase_list_filter_unit_id\
                     #purchase_list_filter_supplier_id, #purchase_list_filter_payment_status,\
                      #purchase_list_filter_status',
         function() {

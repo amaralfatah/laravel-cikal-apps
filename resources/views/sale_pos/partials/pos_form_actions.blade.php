@@ -3,9 +3,9 @@
 @endphp
 <div class="row">
 	<div class="pos-form-actions">
-		<div class="col-md-12">
+		<div class="col-md-11">
 			@if($is_mobile)
-				<div class="col-md-12 text-right">
+				<div class="col-md-10 text-right">
 					<b>@lang('sale.total_payable'):</b>
 					<input type="hidden" name="final_total" 
 												id="final_total_input" value=0>

@@ -10,6 +10,8 @@
             <th>@lang('messages.action')</th>
             <th>@lang('sale.product')</th>
             <th>@lang('purchase.business_location') @show_tooltip(__('lang_v1.product_business_location_tooltip'))</th>
+            <th>@lang('purchase.business_sites') @show_tooltip(__('lang_v1.product_business_site_tooltip'))</th>
+            <th>@lang('purchase.business_units') @show_tooltip(__('lang_v1.product_business_unit_tooltip'))</th>
             @can('view_purchase_price')
                 @php 
                     $colspan++;
@@ -35,6 +37,7 @@
             <th id="cf_5">{{ $custom_labels['product']['custom_field_5'] ?? '' }}</th>
             <th id="cf_6">{{ $custom_labels['product']['custom_field_6'] ?? '' }}</th>
             <th id="cf_7">{{ $custom_labels['product']['custom_field_7'] ?? '' }}</th>
+    
         </tr>
     </thead>
     <tfoot>

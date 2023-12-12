@@ -65,6 +65,14 @@ class Transaction extends Model
 	{
 		return $this->belongsTo ( \App\BusinessLocation::class, 'location_id' );
 	}
+	public function site()
+	{
+		return $this->belongsTo ( \App\BusisinessEntities::class, 'business_sites_id' );
+	}
+	public function unit()
+	{
+		return $this->belongsTo ( \App\BusinessUnits::class, 'business_units_id' );
+	}
 
 	public function business()
 	{

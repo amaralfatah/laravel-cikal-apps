@@ -821,6 +821,8 @@ class ImportProductsController extends Controller
 				'transaction_date'         => $transaction_date,
 				'total_before_tax'         => $total_before_tax,
 				'location_id'              => $opening_stock['location_id'],
+				'business_sites_id'              => $opening_stock['business_sites_id'],
+				'business_units_id'              => $opening_stock['business_units_id'],
 				'final_total'              => $total_before_tax,
 				'payment_status'           => 'paid',
 				'created_by'               => $user_id,
@@ -846,9 +848,14 @@ class ImportProductsController extends Controller
 		]);
 		//Update variation location details
 		$this->productUtil->updateProductQuantity($opening_stock['location_id'], $product->id, $variation->id, $opening_stock['quantity']);
+		$this->productUtil->updateProductQuantity($opening_stock['business_sites_id'], $product->id, $variation->id, $opening_stock['quantity']);
+		$this->productUtil->updateProductQuantity($opening_stock['business_units_id'], $product->id, $variation->id, $opening_stock['quantity']);
 
 		//Add product location
 		$this->__addProductLocation($product, $opening_stock['location_id']);
+		$this->__addProductSites($product, $opening_stock['business_sites_id']);
+		$this->__addProductUnits($product, $opening_stock['business_units_id']);
+		
 	}
 
 	private function __addProductLocation($product, $location_id)
@@ -860,6 +867,32 @@ class ImportProductsController extends Controller
 			DB::table('product_locations')->insert([
 				'product_id'  => $product->id,
 				'location_id' => $location_id,
+			]);
+		}
+	}
+
+	private function __addProductSites($product, $business_sites_id)
+	{
+		$count = DB::table('product_sites')->where('product_id', $product->id)
+			->where('business_sites_id', $business_sites_id)
+			->count();
+		if ($count == 0) {
+			DB::table('product_locations')->insert([
+				'product_id'  => $product->id,
+				'business_sites_id' => $business_sites_id,
+			]);
+		}
+	}
+
+	private function __addProductUnits($product, $business_units_id)
+	{
+		$count = DB::table('product_sites')->where('product_id', $product->id)
+			->where('business_units_id', $business_units_id)
+			->count();
+		if ($count == 0) {
+			DB::table('product_locations')->insert([
+				'product_id'  => $product->id,
+				'business_units_id' => $business_units_id,
 			]);
 		}
 	}
@@ -884,6 +917,7 @@ class ImportProductsController extends Controller
 					'transaction_date'         => $transaction_date,
 					'total_before_tax'         => $total_before_tax,
 					'location_id'              => $location_id,
+
 					'final_total'              => $total_before_tax,
 					'payment_status'           => 'paid',
 					'created_by'               => $user_id,

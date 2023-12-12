@@ -112,18 +112,41 @@ class ProductController extends Controller
                         $query->where('product_locations.location_id', '=', $location_id);
                     });
                 }
+			} if (! empty($business_sites_id) && $business_sites_id != 'none') {
+                if ($permitted_locations == 'all' || in_array($business_sites_id, $permitted_locations)) {
+                    $query->whereHas('product_sites', function ($query) use ($business_sites_id) {
+                        $query->where('product_sites.business_sites_id', '=', $business_sites_id);
+                    });
+                }
+			}if (! empty($business_units_id) && $business_units_id != 'none') {
+                if ($permitted_locations == 'all' || in_array($business_units_id, $permitted_locations)) {
+                    $query->whereHas('product_units', function ($query) use ($business_units_id) {
+                        $query->where('product_units.business_units_id', '=', $business_units_id);
+                    });
+                }
 			
             } elseif ($location_id == 'none'  ||$business_sites_id == 'none' || $business_units_id == 'none') {
                 $query->doesntHave('product_locations');
+                $query->doesntHave('product_sites');
+                $query->doesntHave('product_units');
+				
             } else {
                 if ($permitted_locations != 'all') {
                     $query->whereHas('product_locations', function ($query) use ($permitted_locations) {
                         $query->whereIn('product_locations.location_id', $permitted_locations);
-                        $query->whereIn('product_locations.business_sites_id', $permitted_locations);
-                        $query->whereIn('product_locations.business_units_id', $permitted_locations);
                     });
+					$query->whereHas('product_sites', function ($query) use ($permitted_locations) {
+                        $query->whereIn('product_sites.location_id', $permitted_locations);
+                    });
+					$query->whereHas('product_units', function ($query) use ($permitted_locations) {
+                        $query->whereIn('product_units.location_id', $permitted_locations);
+                    });
+
                 } else {
                     $query->with('product_locations');
+					$query->with('product_sites');
+                    $query->with('product_units');
+
                 }
             }
 
@@ -213,6 +236,18 @@ class ProductController extends Controller
                     'product_locations',
                     function ($row) {
                         return $row->product_locations->implode('name', ', ');
+                    }
+                )
+				->addColumn(
+                    'product_sites',
+                    function ($row) {
+                        return $row->product_sites->implode('name', ', ');
+                    }
+                )
+				->addColumn(
+                    'product_units',
+                    function ($row) {
+                        return $row->product_units->implode('name', ', ');
                     }
                 )
                 ->editColumn('category', '{{$category}} @if(!empty($sub_category))<br/> -- {{$sub_category}}@endif')
@@ -538,6 +573,17 @@ class ProductController extends Controller
 				$product->product_locations ()->sync ( $product_locations );
 			}
 
+			//Add product sites
+			$product_sites = $request->input ( 'product_sites' );
+			if (!empty( $product_sites )) {
+				$product->product_sites ()->sync ( $product_sites );
+			}
+			//Add product units
+			$product_units = $request->input ( 'product_units' );
+			if (!empty( $product_units )) {
+				$product->product_units ()->sync ( $product_units );
+			}
+
 			if ($product->type == 'single') {
 				$this->productUtil->createSingleProductVariation ( $product->id, $product->sku, $request->input ( 'single_dpp' ), $request->input ( 'single_dpp_inc_tax' ), $request->input ( 'profit_percent' ), $request->input ( 'single_dsp' ), $request->input ( 'single_dsp_inc_tax' ) );
 			} elseif ($product->type == 'variable') {
@@ -659,6 +705,19 @@ class ProductController extends Controller
 		                  ->firstOrFail ()
 		;
 
+
+		$product = Product::where ( 'business_id', $business_id )
+		                  ->with ( [ 'product_sites' ] )
+		                  ->where ( 'id', $id )
+		                  ->firstOrFail ()
+		;
+
+		$product = Product::where ( 'business_id', $business_id )
+		                  ->with ( [ 'product_units' ] )
+		                  ->where ( 'id', $id )
+		                  ->firstOrFail ()
+		;
+
 		//Sub-category
 		$sub_categories = [];
 		$sub_categories = Category::where ( 'business_id', $business_id )
@@ -676,6 +735,9 @@ class ProductController extends Controller
 
 		//Get all business locations
 		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$businessSites = BusinessEntities::forDropdown ( $business_id );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id );
+		
 		//Rack details
 		$rack_details = $this->productUtil->getRackDetails ( $business_id, $id );
 
@@ -692,7 +754,7 @@ class ProductController extends Controller
 		$alert_quantity = !is_null ( $product->alert_quantity ) ? $this->productUtil->num_f ( $product->alert_quantity, false, null, true ) : null;
 
 		return view ( 'product.edit' )
-			->with ( compact ( 'categories', 'brands', 'units', 'sub_units', 'taxes', 'tax_attributes', 'barcode_types', 'product', 'sub_categories', 'default_profit_percent', 'business_locations', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types', 'common_settings', 'warranties', 'pos_module_data', 'alert_quantity' ) )
+			->with ( compact ( 'categories', 'brands', 'units', 'sub_units', 'taxes', 'tax_attributes', 'barcode_types', 'product', 'sub_categories', 'default_profit_percent', 'business_locations', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types', 'common_settings', 'warranties', 'pos_module_data', 'alert_quantity','businessSites','businessUnits' ) )
 		;
 	}
 
@@ -832,8 +894,38 @@ class ProductController extends Controller
 					}
 				}
 			}
-
 			$product->product_locations ()->sync ( $product_locations );
+
+
+			$product_sites = !empty( $request->input ( 'product_sites' ) ) ?
+				$request->input ( 'product_sites' ) : [];
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			//If not assigned location exists don't remove it
+			if ($permitted_locations != 'all') {
+				$existing_product_sites = $product->product_sites ()->pluck ( 'id' );
+
+				foreach ($existing_product_sites as $pl) {
+					if (!in_array ( $pl, $permitted_locations )) {
+						$product_sites[] = $pl;
+					}
+				}
+			}
+			$product->product_sites ()->sync ( $product_sites );
+
+			$product_units = !empty( $request->input ( 'product_units' ) ) ?
+				$request->input ( 'product_units' ) : [];
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			//If not assigned location exists don't remove it
+			if ($permitted_locations != 'all') {
+				$existing_product_units = $product->product_units ()->pluck ( 'id' );
+
+				foreach ($existing_product_units as $pl) {
+					if (!in_array ( $pl, $permitted_locations )) {
+						$product_units[] = $pl;
+					}
+				}
+			}
+			$product->product_units ()->sync ( $product_units );
 
 			if ($product->type == 'single') {
 				$single_data = $request->only ( [ 'single_variation_id', 'single_dpp', 'single_dpp_inc_tax', 'single_dsp_inc_tax', 'profit_percent', 'single_dsp' ] );
@@ -1300,12 +1392,12 @@ class ProductController extends Controller
 			$product_types   = request ()->get ( 'product_types', [] );
 
 			$search_fields = request ()->get ( 'search_fields', [ 'name', 'sku' ] );
+			
 			if (in_array ( 'sku', $search_fields )) {
 				$search_fields[] = 'sub_sku';
 			}
 
 			$result = $this->productUtil->filterProduct ( $business_id, $search_term, $location_id,$business_sites_id,$business_units_id, $not_for_selling, $price_group_id, $product_types, $search_fields, $check_qty );
-
 			return json_encode ( $result );
 		}
 	}
@@ -1598,6 +1690,14 @@ class ProductController extends Controller
 			if (!empty( $product_locations )) {
 				$product->product_locations ()->sync ( $product_locations );
 			}
+			$product_sites = $request->input ( 'product_sites' );
+			if (!empty( $product_sites )) {
+				$product->product_sites ()->sync ( $product_sites );
+			}
+			$product_units = $request->input ( 'product_units' );
+			if (!empty( $product_units )) {
+				$product->product_units ()->sync ( $product_units );
+			}
 
 			DB::commit ();
 
@@ -1607,6 +1707,8 @@ class ProductController extends Controller
 				'product'   => $product,
 				'variation' => $product->variations->first (),
 				'locations' => $product_locations,
+				'sites'     => $product_sites,
+				'units'     => $product_units,
 			];
 		}
 		catch ( \Exception $e ) {
@@ -1638,7 +1740,7 @@ class ProductController extends Controller
 			$business_id = request ()->session ()->get ( 'user.business_id' );
 
 			$product = Product::where ( 'business_id', $business_id )
-			                  ->with ( [ 'brand', 'unit', 'category', 'sub_category', 'product_tax', 'variations', 'variations.product_variation', 'variations.group_prices', 'variations.media', 'product_locations', 'warranty', 'media' ] )
+			                  ->with ( [ 'brand', 'unit', 'category', 'sub_category', 'product_tax', 'variations', 'variations.product_variation', 'variations.group_prices', 'variations.media', 'product_locations','product_sites','product_units', 'warranty', 'media' ] )
 			                  ->findOrFail ( $id )
 			;
 
@@ -2144,7 +2246,7 @@ class ProductController extends Controller
 
 			$products = Product::where ( 'business_id', $business_id )
 			                   ->whereIn ( 'id', $selected_products )
-			                   ->with ( [ 'variations', 'variations.product_variation', 'variations.group_prices', 'product_locations' ] )
+			                   ->with ( [ 'variations', 'variations.product_variation', 'variations.group_prices', 'product_locations','product_sites','product_units' ] )
 			                   ->get ()
 			;
 
@@ -2220,6 +2322,14 @@ class ProductController extends Controller
 				$product_locations = !empty( $product_data['product_locations'] ) ?
 					$product_data['product_locations'] : [];
 				$product->product_locations ()->sync ( $product_locations );
+
+				$product_sites = !empty( $product_data['product_sites'] ) ?
+					$product_data['product_sites'] : [];
+				$product->product_sites ()->sync ( $product_sites );
+
+				$product_units = !empty( $product_data['product_units'] ) ?
+					$product_data['product_units'] : [];
+				$product->product_units ()->sync ( $product_units );
 
 				$variations_data = [];
 
@@ -2361,6 +2471,19 @@ class ProductController extends Controller
 			                   ->with ( [ 'product_locations' ] )
 			                   ->get ()
 			;
+
+			$products = Product::where ( 'business_id', $business_id )
+			                   ->whereIn ( 'id', $product_ids )
+			                   ->with ( [ 'product_sites' ] )
+			                   ->get ()
+			;
+
+			$products = Product::where ( 'business_id', $business_id )
+			                   ->whereIn ( 'id', $product_ids )
+			                   ->with ( [ 'product_units' ] )
+			                   ->get ()
+			;
+
 			DB::beginTransaction ();
 			foreach ($products as $product) {
 				$product_locations = $product->product_locations->pluck ( 'id' )->toArray ();
@@ -2375,6 +2498,38 @@ class ProductController extends Controller
 						}
 					}
 					$product->product_locations ()->sync ( $product_locations );
+				}
+			}
+
+			foreach ($products as $product) {
+				$product_sites = $product->product_sites->pluck ( 'id' )->toArray ();
+
+				if ($update_type == 'add') {
+					$product_sites = array_unique ( array_merge ( $location_ids, $product_sites ) );
+					$product->product_sites ()->sync ( $product_sites );
+				} elseif ($update_type == 'remove') {
+					foreach ($product_sites as $key => $value) {
+						if (in_array ( $value, $location_ids )) {
+							unset( $product_sites[$key] );
+						}
+					}
+					$product->product_sites ()->sync ( $product_sites );
+				}
+			}
+
+			foreach ($products as $product) {
+				$product_units = $product->product_units->pluck ( 'id' )->toArray ();
+
+				if ($update_type == 'add') {
+					$product_units = array_unique ( array_merge ( $location_ids, $product_units ) );
+					$product->product_units ()->sync ( $product_units );
+				} elseif ($update_type == 'remove') {
+					foreach ($product_units as $key => $value) {
+						if (in_array ( $value, $location_ids )) {
+							unset( $product_units[$key] );
+						}
+					}
+					$product->product_units ()->sync ( $product_units );
 				}
 			}
 			DB::commit ();

@@ -47,6 +47,35 @@
 			</div>
 		</div>
 	</div>
+
+	<div class="col-sm-3">
+		<div class="form-group">
+			<div class="input-group">
+				<span class="input-group-addon">
+					<i class="fa fa-map-marker"></i>
+				</span>
+			{!! Form::select('select_site_id', $businessSites, null, ['class' => 'form-control input-sm',
+			'id' => 'select_site_id', 
+			'required', 'autofocus'], $bl_attributes); !!}
+			
+			</div>
+		</div>
+	</div>
+
+	<div class="col-sm-3">
+		<div class="form-group">
+			<div class="input-group">
+				<span class="input-group-addon">
+					<i class="fa fa-map-marker"></i>
+				</span>
+			{!! Form::select('select_unit_id', $businessUnits,null, ['class' => 'form-control input-sm',
+			'id' => 'select_unit_id', 
+			'required', 'autofocus'], $bl_attributes); !!}
+			
+			</div>
+		</div>
+	</div>
+
 </div>
 @endif
 
@@ -990,5 +1019,55 @@
 			}
 
     	});
+
+
+		$(document).ready(function() {
+
+$(document).on('change', '#select_location_id', function() {
+
+	getSites();
+});
+
+$(document).on('change', '#select_site_id', function() {
+	getUnits();
+});
+});
+
+function getSites() {
+var data = {
+	entities_id: $("#select_location_id").val()
+};
+
+$.ajax({
+	method: 'GET',
+	url: '/business-entities/get-entities',
+	dataType: 'html',
+	data: data,
+	success: function(result) {
+		console.log(result);
+		$('select#select_site_id').html(result);
+	},
+	error: function(error) {
+		console.error('Error fetching sites:', error);
+	}
+});
+}
+
+function getUnits() {
+	var data = {
+		sites_id: $("#select_site_id").val()
+	};
+
+	$.ajax({
+		method: 'GET',
+		url: '/business-units/get-units',
+		dataType: 'html',
+		data: data,
+		success: function(result) {
+			$('select#select_unit_id').html(result);
+		}
+	});
+}
+
     </script>
 @endsection
