@@ -1,7 +1,9 @@
 $(document).ready(function() {
     $(document).on('click', '.add_payment_modal', function(e) {
         e.preventDefault();
+        console.log('aaaa')
         var container = $('.payment_modal');
+        $('.modal').modal('hide');
 
         $.ajax({
             url: $(this).attr('href'),
