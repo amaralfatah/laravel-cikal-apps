@@ -423,7 +423,7 @@
                     });
                 }
             }
-
+            
             $('#shipping_documents').fileinput({
                 showUpload: false,
                 showPreview: false,
