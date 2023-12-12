@@ -214,17 +214,18 @@ class TransactionPaymentController extends Controller
                 ->with(['contact', 'business', 'location', 'entities', 'units', 'transaction_for'])
                 ->first();
 
-            $differentTransactionId = $transaction->id != $checkTransaction->id;
-
-            if ($differentTransactionId) {
-                $transaction = $checkTransaction;
-            }
-
             if (!$transaction) {
                 $transaction = Transaction::where('transactions.id', $id)
                     ->with(['contact', 'business', 'location', 'entities', 'units', 'transaction_for'])
                     ->first();
+            } else{
+                $differentTransactionId = $transaction->id != $checkTransaction->id;
+
+                if ($differentTransactionId) {
+                    $transaction = $checkTransaction;
+                }
             }
+
             $payments_query = TransactionPayment::where('transaction_id', $id);
             $accounts_enabled = false;
             if ($this->moduleUtil->isModuleEnabled('account')) {
