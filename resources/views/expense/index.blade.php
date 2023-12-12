@@ -140,6 +140,8 @@
                                     <th>@lang('expense.expense_category')</th>
                                     <th>@lang('product.sub_category')</th>
                                     <th>@lang('business.location')</th>
+                                    {{-- <th>@lang('business.site')</th>
+                                    <th>@lang('business.unit')</th>    --}}
                                     <th>@lang('sale.payment_status')</th>
                                     <th>@lang('product.tax')</th>
                                     <th>@lang('sale.total_amount')</th>
@@ -175,6 +177,15 @@
     <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
 @stop
+
+<div class="modal fade payment_modal" tabindex="-1" role="dialog" 
+    aria-labelledby="gridSystemModalLabel">
+</div>
+
+<div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" 
+    aria-labelledby="gridSystemModalLabel">
+</div>
+
 
 
 @section('javascript')
