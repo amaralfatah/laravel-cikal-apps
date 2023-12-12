@@ -90,7 +90,7 @@
 
                         <div class="form-group">
                             <div>
-                                {!! Form::label('category_id', __('category.category_name') . ':') !!}
+                                {!! Form::label('category_id', __('essentials::lang.departments') . ':') !!}
                                 {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
                             </div>
                         </div>
@@ -153,7 +153,7 @@
                                         <div class="col-md-2">
                                             <div class="form-group">
                                                 <div>
-                                                    {!! Form::label('category_id', __('category.category_name') . ':') !!}
+                                                    {!! Form::label('category_id', __('essentials::lang.departments') . ':') !!}
                                                     {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
                                                 </div>
                                             </div>
