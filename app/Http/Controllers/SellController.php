@@ -78,11 +78,14 @@ class SellController extends Controller
 	 */
 	public function index()
 	{
+		
 		$is_admin = $this->businessUtil->is_admin ( auth ()->user () );
 
 		if (!$is_admin && !auth ()->user ()->hasAnyPermission ( [ 'sell.view', 'sell.create', 'direct_sell.access', 'direct_sell.view', 'view_own_sell_only', 'view_commission_agent_sell', 'access_shipping', 'access_own_shipping', 'access_commission_agent_shipping', 'so.view_all', 'so.view_own' ] )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
+
+		
 
 		$business_id              = request ()->session ()->get ( 'user.business_id' );
 		$is_woocommerce           = $this->moduleUtil->isModuleInstalled ( 'Woocommerce' );
@@ -359,11 +362,15 @@ class SellController extends Controller
 				$sells->with ( $with );
 			}
 
+
+			
 			//$business_details = $this->businessUtil->getDetails($business_id);
 			if ($this->businessUtil->isModuleEnabled ( 'subscription' )) {
 				$sells->addSelect ( 'transactions.is_recurring', 'transactions.recur_parent_id' );
 			}
 			$sales_order_statuses = Transaction::sales_order_statuses ();
+
+			// dd(collect($sells->get())->toArray());
 			$datatable            = Datatables::of ( $sells )
 			                                  ->addColumn (
 				                                  'action',
@@ -617,6 +624,8 @@ class SellController extends Controller
 
 			$rawColumns = [ 'final_total', 'action', 'total_paid', 'total_remaining', 'payment_status', 'invoice_no', 'discount_amount', 'tax_amount', 'total_before_tax', 'shipping_status', 'types_of_service_name', 'payment_methods', 'return_due', 'conatct_name', 'status' ];
 
+			
+			
 			return $datatable->rawColumns ( $rawColumns )
 			                 ->make ( true )
 			;
@@ -691,7 +700,8 @@ class SellController extends Controller
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 		$businessSites = BusinessEntities::forDropdown($business_id, false, true);
-		
+		$bl_attributes      = $businessSites['attributes'];
+		$businessSites = $businessSites['locations'];
         $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
 
 		$default_location = null;
@@ -699,6 +709,21 @@ class SellController extends Controller
 			$default_location = BusinessLocation::findOrFail ( $id );
 			break;
 		}
+
+		// $default_location = null;
+		// foreach ($businessSites as $id => $name) {
+		// 	$default_location = BusinessEntities::findOrFail ( $id );
+		// 	break;
+		// }
+		
+		// $default_location = null;
+		// foreach ($businessUnits as $id => $name) {
+		// 	$default_location = BusinessUnits::findOrFail ( $id );
+		// 	break;
+		// }
+		
+
+		
 
 		$commsn_agnt_setting = $business_details->sales_cmsn_agnt;
 		$commission_agent    = [];
@@ -789,6 +814,8 @@ class SellController extends Controller
 				'businessUnits',
 				'bl_attributes',
 				'default_location',
+				// 'default_site',
+				// 'default_unit',
 				'commission_agent',
 				'types',
 				'customer_groups',
@@ -994,6 +1021,7 @@ class SellController extends Controller
 			                                        ->where ( 'vld.location_id', '=', $location_id )
 			                                   ;
 		                                   } )
+										   
 		                                   ->leftjoin ( 'units', 'units.id', '=', 'p.unit_id' )
 		                                   ->leftjoin ( 'units as u', 'p.secondary_unit_id', '=', 'u.id' )
 		                                   ->where ( 'transaction_sell_lines.transaction_id', $id )
@@ -1252,12 +1280,14 @@ class SellController extends Controller
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, false );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, false );
 		$customers          = Contact::customersDropdown ( $business_id, false );
 
 		$sales_representative = User::forDropdown ( $business_id, false, false, true );
 
 		return view ( 'sale_pos.draft' )
-			->with ( compact ( 'business_locations', 'customers', 'sales_representative' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'customers', 'sales_representative' ) )
 		;
 	}
 
@@ -1275,12 +1305,15 @@ class SellController extends Controller
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown ( $business_id, false );
+		$businessUnits = BusinessUnits::forDropdown ( $business_id, false );
+
 		$customers          = Contact::customersDropdown ( $business_id, false );
 
 		$sales_representative = User::forDropdown ( $business_id, false, false, true );
 
 		return view ( 'sale_pos.quotations' )
-			->with ( compact ( 'business_locations', 'customers', 'sales_representative' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits', 'customers', 'sales_representative' ) )
 		;
 	}
 
@@ -1333,6 +1366,8 @@ class SellController extends Controller
 				                    'contacts.mobile',
 				                    'contacts.supplier_business_name',
 				                    'bl.name as business_location',
+				                    'ba.name as business_site',
+				                    'bi.name as business_unit',
 				                    'is_direct_sale',
 				                    'sub_status',
 				                    DB::raw ( 'COUNT( DISTINCT tsl.id) as total_items' ),
@@ -1342,6 +1377,7 @@ class SellController extends Controller
 			                    )
 			;
 
+			
 			if ($is_quotation == 1) {
 				$sells->where ( 'transactions.sub_status', 'quotation' );
 
@@ -1385,16 +1421,16 @@ class SellController extends Controller
 					$sells->where ( 'transactions.location_id', $location_id );
 				}
 			}
-			if (request ()->has ( 'businessSites' )) {
-				$businessSites = request ()->get ( 'businessSites' );
+			if (request ()->has ( 'business_sites_id' )) {
+				$businessSites = request ()->get ( 'business_sites_id' );
 				if (!empty( $location_id )) {
-					$sells->where ( 'transactions.businessSites', $location_id );
+					$sells->where ( 'transactions.business_sites_id', $location_id );
 				}
 			}
-			if (request ()->has ( 'buseinessUnits' )) {
-				$location_id = request ()->get ( 'buseinessUnits' );
+			if (request ()->has ( 'business_units_id' )) {
+				$location_id = request ()->get ( 'business_units_id' );
 				if (!empty( $location_id )) {
-					$sells->where ( 'transactions.buseinessUnits', $location_id );
+					$sells->where ( 'transactions.business_units_id', $location_id );
 				}
 			}
 			if (request ()->has ( 'created_by' )) {

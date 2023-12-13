@@ -1612,30 +1612,39 @@ class ProductUtil extends Util
 	 * @param string $search_type (like or exact)
 	 * @return object
 	 */
-	public function filterProduct($business_id, $search_term, $location_id = null, $not_for_selling = null, $price_group_id = null, $product_types = [], $search_fields = [], $check_qty = false, $search_type = 'like')
+	public function filterProduct($business_id, $search_term, $location_id = null, $business_sites_id =null, $business_units_id=null, $not_for_selling = null, $price_group_id = null, $product_types = [], $search_fields = [], $check_qty = false, $search_type = 'like')
 	{
+		
+		
 		$query = Product::join ( 'variations', 'products.id', '=', 'variations.product_id' )
 		                ->active ()
+		                // ->where ( 'products.business_id', $business_id )
 		                ->whereNull ( 'variations.deleted_at' )
 		                ->leftjoin ( 'units as U', 'products.unit_id', '=', 'U.id' )
 		                ->leftjoin (
 			                'variation_location_details AS VLD',
-			                function ($join) use ($location_id) {
+			                function ($join) use ($location_id, $business_sites_id,$business_units_id) {
 				                $join->on ( 'variations.id', '=', 'VLD.variation_id' );
 
 				                //Include Location
 				                if (!empty( $location_id )) {
-					                $join->where ( function ($query) use ($location_id) {
-						                $query->where ( 'VLD.location_id', '=', $location_id );
+					                $join->where ( function ($query) use ($location_id, $business_sites_id, $business_units_id) {
+						                $query->where ( 'VLD.location_id', '=', $location_id )
+										->when($business_sites_id, function ($query) use ($business_sites_id) {
+											return $query->where ( 'VLD.business_sites_id', '=', $business_sites_id );
+										})->when($business_units_id, function ($query) use ($business_units_id) {
+											return $query->where ( 'VLD.business_units_id', '=', $business_units_id );
+										});
 						                //Check null to show products even if no quantity is available in a location.
 						                //TODO: Maybe add a settings to show product not available at a location or not.
 						                $query->orWhereNull ( 'VLD.location_id' );
-					                } );
+					                });
 				                }
 			                }
 		                )
 		;
 
+		
 		if (!is_null ( $not_for_selling )) {
 			$query->where ( 'products.not_for_selling', $not_for_selling );
 		}
@@ -1659,10 +1668,11 @@ class ProductUtil extends Util
 			$query->whereIn ( 'products.type', $product_types );
 		}
 
-		if (in_array ( 'lot', $search_fields )) {
+		
+		if (in_array ( 'lot', $search_fields ?? [] )) {
 			$query->leftjoin ( 'purchase_lines as pl', 'variations.id', '=', 'pl.variation_id' );
 		}
-
+		
 		//Include search
 		if (!empty( $search_term )) {
 

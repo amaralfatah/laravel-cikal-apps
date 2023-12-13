@@ -94,6 +94,15 @@ class StockAdjustmentController extends Controller
 				$stock_adjustments->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$stock_adjustments->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$stock_adjustments->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
+
 			$hide       = '';
 			$start_date = request ()->get ( 'start_date' );
 			$end_date   = request ()->get ( 'end_date' );
@@ -171,7 +180,7 @@ class StockAdjustmentController extends Controller
 		$businessUnits= BusinessUnits::forDropdown ( $business_id );
 
 		return view ( 'stock_adjustment.create' )
-			->with ( compact ( 'business_locations' ) )
+			->with ( compact ( 'business_locations','businessSites','businessUnits' ) )
 		;
 	}
 
@@ -190,7 +199,7 @@ class StockAdjustmentController extends Controller
 		try {
 			DB::beginTransaction ();
 
-			$input_data  = $request->only ( [ 'location_id', 'transaction_date', 'adjustment_type', 'additional_notes', 'total_amount_recovered', 'final_total', 'ref_no' ] );
+			$input_data  = $request->only ( [ 'location_id','business_sites_id','business_units_id', 'transaction_date', 'adjustment_type', 'additional_notes', 'total_amount_recovered', 'final_total', 'ref_no' ] );
 			$business_id = $request->session ()->get ( 'user.business_id' );
 
 			//Check if subscribed or not
@@ -236,6 +245,8 @@ class StockAdjustmentController extends Controller
 						$product['product_id'],
 						$product['variation_id'],
 						$input_data['location_id'],
+						$input_data['business_sites_id'],
+						$input_data['business_units_id'],
 						$this->productUtil->num_uf ( $product['quantity'] )
 					);
 				}
@@ -248,6 +259,8 @@ class StockAdjustmentController extends Controller
 					'id'                => $business_id,
 					'accounting_method' => $request->session ()->get ( 'business.accounting_method' ),
 					'location_id'       => $input_data['location_id'],
+					'business_sites_id' => $input_data['business_sites_id'],
+					'business_units_id' => $input_data['business_units_id'],
 				];
 				$this->transactionUtil->mapPurchaseSell ( $business, $stock_adjustment->stock_adjustment_lines, 'stock_adjustment' );
 

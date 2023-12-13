@@ -90,14 +90,15 @@ class PurchaseOrderController extends Controller
 				                              '=',
 				                              'BS.id'
 			                              )
+										 
 										  ->leftjoin (
-											'business_locations_sites as li',
+											'business_locations_sites as BA',
 											'transactions.business_sites_id',
 											'=',
 											'BA.id'
 										)
 										->leftjoin (
-											'business_units as la',
+											'business_units as BI',
 											'transactions.business_units_id',
 											'=',
 											'BI.id'
@@ -116,6 +117,8 @@ class PurchaseOrderController extends Controller
 				                              'contacts.supplier_business_name',
 				                              'transactions.final_total',
 				                              'BS.name as location_name',
+											  'BA.name as site_name',
+											  'BI.name as unit_name',											  
 				                              'transactions.pay_term_number',
 				                              'transactions.pay_term_type',
 				                              'transactions.shipping_status',
@@ -129,12 +132,26 @@ class PurchaseOrderController extends Controller
 			if ($permitted_locations != 'all') {
 				$purchase_orders->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$purchase_orders->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$purchase_orders->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
 
 			if (!empty( request ()->supplier_id )) {
 				$purchase_orders->where ( 'contacts.id', request ()->supplier_id );
 			}
+			if (!empty( request ()->business_sites_id )) {
+				$purchase_orders->where ( 'transactions.business_sites_id', request ()->business_sites_id );
+			}
 			if (!empty( request ()->location_id )) {
 				$purchase_orders->where ( 'transactions.location_id', request ()->location_id );
+			}
+			if (!empty( request ()->business_units_id )) {
+				$purchase_orders->where ( 'transactions.business_units_id', request ()->business_units_id );
 			}
 
 			if (!empty( request ()->status )) {

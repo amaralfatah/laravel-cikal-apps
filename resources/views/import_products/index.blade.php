@@ -285,9 +285,9 @@
                         <td><strong>1 = @lang('messages.yes')<br>
                             0 = @lang('messages.no')</strong><br>
                         </td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
+                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
+                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     </tr>
                     <tr>
                         <td>26</td>
@@ -346,27 +346,33 @@
                         <td></td>
                         <td></td>
                         <td></td>
+                       
                     </tr>
                     <tr>
                         <td>33</td>
                         <td>@lang('lang_v1.product_custom_field2') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                         <td></td>
-                        <td></td>
-                        <td></td>
+
+                        <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
+                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
+                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     </tr>
                     <tr>
                         <td>34</td>
                         <td>@lang('lang_v1.product_custom_field3') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                         <td></td>
-                        <td></td>
-                        <td></td>
+                        <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
+                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
+                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     </tr>
                     <tr>
                         <td>35</td>
                         <td>@lang('lang_v1.product_custom_field4') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                         <td></td>
-                        <td></td>
-                        <td></td>
+
+                        <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
+                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
+                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     </tr>
                     <tr>
                         <td>36</td>
@@ -374,8 +380,9 @@
                         <td><strong>1 = @lang('messages.yes')<br>
                             0 = @lang('messages.no')</strong><br>
                         </td>
-                        <td></td>
-                        <td></td>
+                        <td>@lang('product.entities') <small class="text-muted">(@lang('lang_v1.required'))</small></td>
+                        <td>@lang('product.sites') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
+                        <td>@lang('product.units') <small class="text-muted">(@lang('lang_v1.optional'))</small></td>
                     </tr>
                     <tr>
                         <td>37</td>

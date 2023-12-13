@@ -288,6 +288,14 @@
                         data: 'product_locations',
                         name: 'product_locations'
                     },
+                    {
+                        data: 'product_sites',
+                        name: 'product_sites'
+                    },
+                    {
+                        data: 'product_units',
+                        name: 'product_units'
+                    },
                     @can('view_purchase_price')
                         {
                             data: 'purchase_price',
@@ -730,7 +738,7 @@
                             data: function(d) {
                                 d.location_id = $('#location_id').val();
                                 d.business_sites_id = $('#sites').val();
-                                d.business_units_id = $('#sites').val();
+                                d.business_units_id = $('#units').val();
                                 d.category_id = $('#product_list_filter_category_id').val();
                                 d.brand_id = $('#product_list_filter_brand_id').val();
                                 d.unit_id = $('#product_list_filter_unit_id').val();

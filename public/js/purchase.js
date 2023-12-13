@@ -563,6 +563,8 @@ $(document).ready(function() {
             { data: 'transaction_date', name: 'transaction_date' },
             { data: 'ref_no', name: 'ref_no' },
             { data: 'location_name', name: 'BS.name' },
+            // { data: 'site_name', name: 'BA.name' },
+            // { data: 'unit_name', name: 'BI.name' },
             { data: 'name', name: 'contacts.name' },
             { data: 'status', name: 'status' },
             { data: 'payment_status', name: 'payment_status' },
@@ -734,12 +736,16 @@ function get_purchase_entry_row(product_id, variation_id) {
     if (product_id) {
         var row_count = $('#row_count').val();
         var location_id = $('#location_id').val();
+        var business_sites_id=$('#business_sites_id');
+        var business_units_id=$('#business_units_id');
         var supplier_id = $('#supplier_id').val();
         var data = {
             product_id: product_id,
             row_count: row_count,
             variation_id: variation_id,
             location_id: location_id,
+            business_sites_id:business_sites_id,
+            business_units_id:business_units_id,
             supplier_id: supplier_id,
         };
 

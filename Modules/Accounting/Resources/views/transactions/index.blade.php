@@ -70,6 +70,8 @@
                     d.is_direct_sale = 1;
 
                     d.location_id = $('#sell_list_filter_location_id').val();
+                    d.business_sites_id = $('#sell_list_filter_site_id').val();
+                    d.business_units_id = $('#sell_list_filter_unit_id').val();
                     d.customer_id = $('#sell_list_filter_customer_id').val();
                     d.payment_status = $('#sell_list_filter_payment_status').val();
                     d.created_by = $('#created_by').val();
@@ -194,6 +196,10 @@
                 data: function(d) {
                     if ($('#purchase_list_filter_location_id').length) {
                         d.location_id = $('#purchase_list_filter_location_id').val();
+                    }  if ($('#purchase_list_filter_site_id').length) {
+                        d.business_sites_id = $('#purchase_list_filter_site_id').val();
+                    }  if ($('#purchase_list_filter_unit_id').length) {
+                        d.business_units_id = $('#purchase_list_filter_unit_id').val();
                     }
                     if ($('#purchase_list_filter_supplier_id').length) {
                         d.supplier_id = $('#purchase_list_filter_supplier_id').val();

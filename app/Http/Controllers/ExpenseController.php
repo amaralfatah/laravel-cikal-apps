@@ -71,6 +71,19 @@ class ExpenseController extends Controller
 				                       '=',
 				                       'bl.id'
 			                       )
+<<<<<<< HEAD
+								   ->join (
+									'business_locations_sites AS ba',
+									'transactions.business_sites_id',
+									'=',
+									'ba.id'
+								)
+								  ->join (
+				                       'business_units AS bi',
+				                       'transactions.business_units_id',
+				                       '=',
+				                       'bi.id'
+=======
                                    ->join (
 				                       'business_locations_sites AS bs',
 				                       'transactions.business_sites_id',
@@ -82,6 +95,7 @@ class ExpenseController extends Controller
 				                       'transactions.business_units_id',
 				                       '=',
 				                       'bu.id'
+>>>>>>> 2ef2ae8c95b69ad370833da0639310695e813d5d
 			                       )
 							
 			                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
@@ -112,6 +126,8 @@ class ExpenseController extends Controller
 				                       'transactions.recur_repetitions',
 				                       'transactions.subscription_repeat_on',
 				                       'bl.name as location_name',
+									   'ba.name as site_name',
+				                       'bi.name as unit_name',
 				                       DB::raw ( "CONCAT(COALESCE(U.surname, ''),' ',COALESCE(U.first_name, ''),' ',COALESCE(U.last_name,'')) as expense_for" ),
 				                       DB::raw ( "CONCAT(tr.tax_object_desc ,' (',ROUND(tr.amount,2),' )') as tax" ),
 				                       DB::raw ( 'SUM(TP.amount) as amount_paid' ),
@@ -367,9 +383,9 @@ class ExpenseController extends Controller
 		
 		$businessSites      = BusinessEntities::forDropdown($business_id,false,true);
 		$bl_attributes      = $businessSites['attributes'];
-		$businessSites= $businessSites['locations'];
-        $businessUnits      = BusinessUnits::forDropdown($business_id);
 		
+        $businessUnits      = BusinessUnits::forDropdown($business_id);
+
 		$expense_categories = ExpenseCategory::where ( 'business_id', $business_id )
 		                                     ->whereNull ( 'parent_id' )
 		                                     ->pluck ( 'name', 'id' )
@@ -529,7 +545,7 @@ class ExpenseController extends Controller
 		}
 
 		return view ( 'expense.edit' )
-			->with ( compact ( 'expense', 'expense_categories', 'business_locations', 'users', 'taxes', 'contacts', 'sub_categories' ) )
+			->with ( compact ( 'expense', 'expense_categories', 'business_locations','businessSites','businessUnits', 'users', 'taxes', 'contacts', 'sub_categories' ) )
 		;
 	}
 

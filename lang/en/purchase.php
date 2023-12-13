@@ -13,7 +13,9 @@ return [
 
 	'supplier'                          => 'Supplier',
 	'ref_no'                            => 'Reference No',
-	'business_location'                 => 'Business Location',
+	'business_location'                 => 'Business Entities',
+	'business_sites'                 => 'Business Sites',
+	'business_units'                 => 'Business Units',
 	'purchases'                         => 'Purchases',
 	'add_payment'                       => 'Add payment',
 	'edit_payment'                      => 'Edit payment',

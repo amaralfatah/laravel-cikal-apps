@@ -1168,6 +1168,7 @@ class PurchaseController extends Controller
 		$query = PurchaseLine::join ( 'transactions as t', 'purchase_lines.transaction_id',
 			'=', 't.id' )
 		                     ->where ( 't.location_id', $location_id )
+							 
 		                     ->where ( 't.type', 'purchase' )
 		                     ->where ( 't.status', 'received' )
 		                     ->where ( 'purchase_lines.variation_id', $variation_id )

@@ -40,6 +40,25 @@
 						@else
 							@lang('lang_v1.none')
 						@endif
+
+						
+
+						<strong>@lang('Available in Sites'):</strong>
+						@if(count($product->product_sites) > 0)
+							{{implode(', ', $product->product_sites->pluck('name')->toArray())}}
+						@else
+							@lang('lang_v1.none')
+						@endif
+
+
+						<strong>@lang('Available in units'):</strong>
+						@if(count($product->product_units) > 0)
+							{{implode(', ', $product->product_units->pluck('name')->toArray())}}
+						@else
+							@lang('lang_v1.none')
+						@endif
+
+
 						@if(!empty($product->media->first())) <br>
 							<strong>@lang('lang_v1.product_brochure'):</strong>
 							<a href="{{$product->media->first()->display_url}}" download="{{$product->media->first()->display_name}}">

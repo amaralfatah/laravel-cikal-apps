@@ -111,8 +111,20 @@
 
             <div class="col-sm-4">
               <div class="form-group">
-                {!! Form::label('product_locations', __('business.business_locations') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
+                {!! Form::label('product_locations', __('Business Entities') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
                   {!! Form::select('product_locations[]', $business_locations, $product->product_locations->pluck('id'), ['class' => 'form-control select2', 'multiple', 'id' => 'product_locations']); !!}
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                {!! Form::label('product_sites', __('Business Sites') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
+                  {!! Form::select('product_sites[]', $businessSites, $product->product_sites->pluck('id'), ['class' => 'form-control select2', 'multiple', 'id' => 'product_sites']); !!}
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                {!! Form::label('product_units', __('Business Units') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
+                  {!! Form::select('product_units[]', $businessUnits, $product->product_units->pluck('id'), ['class' => 'form-control select2', 'multiple', 'id' => 'product_units']); !!}
               </div>
             </div>
 
@@ -386,5 +398,54 @@
     $(document).ready( function(){
       __page_leave_confirmation('#product_add_form');
     });
+
+    $(document).ready(function() {
+
+$(document).on('change', '#product_locations', function() {
+
+    getSites();
+});
+
+$(document).on('change', '#product_sites', function() {
+    getUnits();
+});
+});
+
+function getSites() {
+var data = {
+    entities_id: $("#product_locations").val()
+};
+
+$.ajax({
+    method: 'GET',
+    url: '/business-entities/get-entities',
+    dataType: 'html',
+    data: data,
+    success: function(result) {
+        console.log(result);
+        $('select#product_sites').html(result);
+    },
+    error: function(error) {
+        console.error('Error fetching sites:', error);
+    }
+});
+}
+
+function getUnits() {
+    var data = {
+        sites_id: $("#product_sites").val()
+    };
+
+    $.ajax({
+        method: 'GET',
+        url: '/business-units/get-units',
+        dataType: 'html',
+        data: data,
+        success: function(result) {
+            $('select#product_units').html(result);
+        }
+    });
+}
+
   </script>
 @endsection

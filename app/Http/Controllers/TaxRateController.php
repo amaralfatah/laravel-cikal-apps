@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\PaymentStatusEnum;
 use App\GroupSubTax;
 use App\TaxRate;
+use App\Contact;
 use App\Transaction;
 use App\Utils\TaxUtil;
+use App\Utils\ContactUtil;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +26,7 @@ class TaxRateController extends Controller
      * All Utils instance.
      */
     protected $taxUtil;
+    protected $contactUtil;
 
     /**
      * Constructor
@@ -31,9 +34,13 @@ class TaxRateController extends Controller
      * @param TaxUtil $taxUtil
      * @return void
      */
-    public function __construct(TaxUtil $taxUtil)
+    public function __construct(
+        TaxUtil $taxUtil,
+        ContactUtil $contactUtil
+    )
     {
         $this->taxUtil = $taxUtil;
+        $this->contactUtil = $contactUtil;
     }
 
     /**
@@ -450,7 +457,7 @@ class TaxRateController extends Controller
 
         $businessId = auth()->user()->business_id;
         if (request()->ajax()) {
-
+            $business_id = request()->session()->get('user.business_id');
             $budgetRequest = BudgetRequests::where('id', $id)->first();
             $query = BudgetRequests::query()->where('id', $id)
                 ->with([
@@ -462,7 +469,7 @@ class TaxRateController extends Controller
                     'businessUnit:name,id',
                     'expenseCategory:name,id',
                     'taxRate',
-                    'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
+                    'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id,contact_id',
                     'transactions.businessUnit:id,name',
                     'transactions.businessUnit.shareBillRate' => function($query) use ($budgetRequest) {
                         return $query->where('category_id',$budgetRequest->category_id);
@@ -470,11 +477,21 @@ class TaxRateController extends Controller
                     'expenseCategory',
                 ])
                 ->first();
+            
+            
+            $contact = DB::table('contacts')
+            ->where('type', '=', 'supplier')
+            ->get();
 
+            $contact = $contact->pluck ( 'name', 'id' );
+            // dd($contact);
+            
             $taxRates = TaxRate::forDropdown($businessId);
 
+            // dd($taxRates);
 
-            return view('tax_rate.partials.show_details', compact('query', 'taxRates'));
+
+            return view('tax_rate.partials.show_details', compact('query', 'taxRates', 'contact'));
         }
     }
 
@@ -585,5 +602,133 @@ class TaxRateController extends Controller
         }
 
         return $shares;
+    }
+
+    public function reportTax()
+    {
+        if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+        
+        
+        return view('tax_rate.report');
+    }
+
+    public function listReportBudgetRequest()
+    {
+        if (request()->ajax()) {
+
+            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
+
+            $entitiesPermitted = auth()->user()->permitted_locations_entities();
+
+            if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+                $query->where(function (Builder $query) use ($entitiesPermitted) {
+                    $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
+                });
+            }
+
+            if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
+                $user_id = auth()->user()->id;
+                $query->where(function (Builder $query) use ($user_id) {
+                    $query->where('budget_requests.created_by', $user_id);
+                });
+            }
+
+            return datatables()->eloquent($query)
+                ->addColumn('action', function ($row) {
+                    $html = '<div class="btn-group">
+                    <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                        data-toggle="dropdown" aria-expanded="false">' .
+					                 __ ( 'messages.actions' ) .
+					                 '<span class="caret"></span><span class="sr-only">Toggle Dropdown
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-left" role="menu">';
+
+                    $html .= '<li><a href="' . action([TaxRateController::class, 'setting'], [ $row->id ] ) . '"><i class="fas fa-file-excel" aria-hidden="true"></i>Download Report Tax</a></li>';
+                    $html .= '</ul></div>';
+				    return $html;
+                })
+                ->editColumn('budget_no', function ($row) {
+                    return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
+                                    ' . $row->budget_no . '
+                            </a>
+                        ';
+                })
+                ->editColumn('status', function ($row) {
+                    $status = collect($row->transactions)->pluck('payment_status')->unique();
+                    if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
+                        $name = PaymentStatusEnum::PARTIAL;
+                    }else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        $name = PaymentStatusEnum::DOE;
+                    } else {
+                        $name = PaymentStatusEnum::PAID;
+                    }
+                    return (string)view('sell.partials.payment_status', ['payment_status' => $name, 'id' => $row->id, 'withoutAction' =>true, 'type' => 'budget', 'className' => 'edit_budget_status cursor-pointer']);
+                })
+                ->editColumn('approval_creator', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_creator')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalCreator'], ['id' => $row->id]) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return '<span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                    ' . $row->approval_name_creator . '
+                                </span>';
+                })
+                ->editColumn('approval_owner', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_owner')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalOwner'], ['id' => $row->id]) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return ' <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                    ' . $row->approval_name_owner . '
+                                </span>';
+                })
+                ->editColumn('approval_controller', function ($row) {
+                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+                        return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalController'], ['id' => $row->id]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>
+                            </a>
+                        ';
+                    }
+                    return '<span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                    ' . $row->approval_name_controller . '
+                                </span>';
+                })
+                ->editColumn(
+                    'amount',
+                    '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
+                )
+                ->editColumn(
+                    'date',
+                    '{{@format_datetime($date)}}'
+                )->editColumn('tax_rate_name', function ($row) {
+//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+//                        return '<a data-href="' . action([BudgetingController::class, 'changeTaxRate'], ['id' => $row->id ?? 0]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+//                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . $row->tax_rate_name . '" >
+//                                    ' . ($row->tax_rate_code ?? "Seting Tax") . '
+//                                </span>
+//                            </a>
+//                        ';
+//                    }
+                    return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
+                })
+                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->make(true);
+        }
+
     }
 }

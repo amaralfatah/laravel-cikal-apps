@@ -884,6 +884,17 @@ class SellPosController extends Controller
 		$business_location     = BusinessLocation::find ( $location_id );
 		$payment_types         = $this->productUtil->payment_types ( $business_location, true );
 		$location_printer_type = $business_location->receipt_printer_type;
+
+		$business_sites_id           = $transaction->business_sites_id;
+		$businessSites     = BusinessEntities::find ( $business_sites_id );
+		$payment_types         = $this->productUtil->payment_types ( $businessSites, true );
+		$location_printer_type = $businessSites->receipt_printer_type;
+
+		$business_units_id           = $transaction->business_units_id;
+		$businessUnits     = BusinessUnits::find ( $business_units_id );
+		$payment_types         = $this->productUtil->payment_types ( $businessUnits, true );
+		$location_printer_type = $businessUnits->receipt_printer_type;
+
 		$sell_details          = TransactionSellLine::join (
 			'products AS p',
 			'transaction_sell_lines.product_id',
@@ -905,6 +916,18 @@ class SellPosController extends Controller
 		                                            ->leftjoin ( 'variation_location_details AS vld', function ($join) use ($location_id) {
 			                                            $join->on ( 'variations.id', '=', 'vld.variation_id' )
 			                                                 ->where ( 'vld.location_id', '=', $location_id )
+			                                            ;
+		                                            } )
+
+													->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_sites_id) {
+			                                            $join->on ( 'variations.id', '=', 'vld.variation_id' )
+			                                                 ->where ( 'vld.business_sites_id', '=', $business_sites_id )
+			                                            ;
+		                                            } )
+
+													->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_units_id) {
+			                                            $join->on ( 'variations.id', '=', 'vld.variation_id' )
+			                                                 ->where ( 'vld.business_units_id', '=', $business_units_id )
 			                                            ;
 		                                            } )
 		                                            ->leftjoin ( 'units', 'units.id', '=', 'p.unit_id' )
@@ -1044,6 +1067,9 @@ class SellPosController extends Controller
 		}
 
 		$featured_products = $business_location->getFeaturedProducts ();
+		$featured_products = $businessSites->getFeaturedProducts ();
+		$featured_products = $businessUnits->getFeaturedProducts ();
+		
 
 		$payment_lines = $this->transactionUtil->getPaymentDetails ( $id );
 		//If no payment lines found then add dummy payment line.
@@ -2003,41 +2029,69 @@ class SellPosController extends Controller
 			$category_id = $request->get ( 'category_id' );
 			$brand_id    = $request->get ( 'brand_id' );
 			$location_id = $request->get ( 'location_id' );
+			$businessSites = $request->get ( 'business_sites_id' );
+			$businessUnits = $request->get ( 'business_units_id' );
 			$term        = $request->get ( 'term' );
-
 			$check_qty    = false;
 			$business_id  = $request->session ()->get ( 'user.business_id' );
 			$business     = $request->session ()->get ( 'business' );
 			$pos_settings = empty( $business->pos_settings ) ? $this->businessUtil->defaultPosSettings () : json_decode ( $business->pos_settings, true );
 
-			$products = Variation::join ( 'products as p', 'variations.product_id', '=', 'p.id' )
-			                     ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
-			                     ->leftjoin (
-				                     'variation_location_details AS VLD',
-				                     function ($join) use ($location_id) {
-					                     $join->on ( 'variations.id', '=', 'VLD.variation_id' );
-
-					                     //Include Location
-					                     if (!empty( $location_id )) {
-						                     $join->where ( function ($query) use ($location_id) {
-							                     $query->where ( 'VLD.location_id', '=', $location_id );
-							                     //Check null to show products even if no quantity is available in a location.
-							                     //TODO: Maybe add a settings to show product not available at a location or not.
-							                     $query->orWhereNull ( 'VLD.location_id' );
-						                     } );
-					                     }
-				                     }
-			                     )
-			                     ->where ( 'p.business_id', $business_id )
-			                     ->where ( 'p.type', '!=', 'modifier' )
-			                     ->where ( 'p.is_inactive', 0 )
-			                     ->where ( 'p.not_for_selling', 0 )
-				//Hide products not available in the selected location
-				                 ->where ( function ($q) use ($location_id) {
-					$q->where ( 'pl.location_id', $location_id );
-				} )
-			;
-
+			// dd($location_id,$businessSites,$businessUnits);
+			$products = Variation::join('products as p', 'variations.product_id', '=', 'p.id')
+			->join('product_locations as pl', 'pl.product_id', '=', 'p.id')
+			->leftJoin(
+				'variation_location_details AS VLD',
+				function ($join) use ($location_id, $businessSites, $businessUnits) {
+					$join->on('variations.id', '=', 'VLD.variation_id');
+		
+					// Include Location
+					if (!empty($location_id)) {
+						$join->where(function ($query) use ($location_id) {
+							$query->where('VLD.location_id', '=', $location_id);
+							$query->orWhereNull('VLD.location_id');
+						});
+					}
+		
+					// Include business_sites_id and business_units_id
+					if (!empty($businessSites)) {
+						$join->where('VLD.business_sites_id', '=', $businessSites);
+					}
+		
+					if (!empty($businessUnits)) {
+						$join->where('VLD.business_units_id', '=', $businessUnits);
+					}
+				}
+			)
+			->where('p.business_id', $business_id)
+			->where('p.type', '!=', 'modifier')
+			->where('p.is_inactive', 0)
+			->where('p.not_for_selling', 0)
+			->where(function ($q) use ($location_id, $businessUnits, $businessSites) {
+				$q->where('pl.location_id', $location_id);
+			
+		
+				if (!empty($businessSites)) {
+					$q->whereExists(function ($query) use ($businessSites) {
+						$query->select(DB::raw(1))
+							->from('product_sites')
+							->whereRaw('product_sites.product_id = p.id')
+							->where('product_sites.business_sites_id', '=', $businessSites);
+					});
+				}
+		
+				if (!empty($businessUnits)) {
+					$q->whereExists(function ($query) use ($businessUnits) {
+						$query->select(DB::raw(1))
+							->from('product_units')
+							->whereRaw('product_units.product_id = p.id')
+							->where('product_units.business_units_id', '=', $businessUnits);
+					});
+				}
+			});
+			// dd($products->toSql());
+			// ->get();
+		
 			//Include search
 			if (!empty( $term )) {
 				$products->where ( function ($query) use ($term) {
@@ -2107,6 +2161,7 @@ class SellPosController extends Controller
 				->with ( compact ( 'products', 'allowed_group_prices', 'show_prices' ) )
 			;
 		}
+
 	}
 
 	/**
@@ -2294,7 +2349,6 @@ class SellPosController extends Controller
 				'msg'     => __ ( 'messages.something_went_wrong' ),
 			];
 		}
-
 		return redirect ( $payment_link )->with ( 'status', $output );
 	}
 
@@ -2345,6 +2399,8 @@ class SellPosController extends Controller
 				                    'contacts.name',
 				                    'transactions.subscription_no',
 				                    'bl.name as business_location',
+									'ba.name as business_site',
+									'bi.name as business_unit',
 				                    'transactions.recur_parent_id',
 				                    'transactions.recur_stopped_on',
 				                    'transactions.is_recurring',
@@ -2359,6 +2415,17 @@ class SellPosController extends Controller
 			if ($permitted_locations != 'all') {
 				$sells->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
+
 
 			if (!empty( request ()->start_date ) && !empty( request ()->end_date )) {
 				$start = request ()->start_date;

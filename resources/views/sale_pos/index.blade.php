@@ -58,7 +58,7 @@
 
 @section('javascript')
 @include('sale_pos.partials.sale_table_javascript')
-<script src="{{ asset('js/sell_return.js?v=' . $asset_v) }}"></script>
+        <script src="{{ asset('js/sell_return.js?v=' . $asset_v) }}"></script>
 
 <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
 @endsection

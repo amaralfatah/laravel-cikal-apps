@@ -58,11 +58,20 @@
                                 {!! Form::select('coa', [$query->codeOfAccount->id => $query->codeOfAccount->name], $query->codeOfAccount->id,  ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
                             </div>
                         </div>
+
+                        <div class="form-group">
+                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                            <div>
+                                {!! Form::select('invoice_type', [
+                                'all' => 'All',
+                                'split' => 'Split Bill',
+                                ],
+                                $query->invoice_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-md-6">
-
-
                         <div class="form-group">
                             {!! Form::label('budget_type', __('Budget Type') . ':') !!}
                             <div>
@@ -117,6 +126,13 @@
 
                         <div class="form-group">
                             <div>
+                                {!! Form::label('vendor', __('tax_rate.vendor') . ':') !!}
+                                {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
                                 {!! Form::text('tax_amount_npwp', @num_format($query->taxRate ? $query->taxRate->amount * $query->amount : 0) ,
                                     ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
@@ -134,26 +150,13 @@
                                 !!}
                             </div>
                         </div>
-
                     </div>
 
 
-                    <!-- Invoice Type -->
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-                            <div>
-                                {!! Form::select('invoice_type', [
-                                'all' => 'All',
-                                'split' => 'Split Bill',
-                                ],
-                                $query->invoice_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
-                            </div>
-                        </div>
-                    </div>
+                    
 
 
-                    <div class="col-md-12" style="    margin-bottom: 20px; margin-top: 20px;">
+                    <div class="col-md-12" style="margin-bottom: 20px; margin-top: 20px;">
                         <div class="form-group">
                             <div class="qlok-form" id="split_business_units_checkbox">
                                 @foreach($query->transactions as  $transaction)
@@ -181,7 +184,7 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
-                                                    {!! Form::number('total_before_tax', $transaction->total_before_tax, ['class' => 'form-control split-transaction-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
+                                                    {!! Form::text('total_before_tax', (int)$transaction->total_before_tax, ['class' => 'form-control split-transaction-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
                                                 </div>
                                             </div>
                                         </div>
@@ -191,7 +194,7 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('tax_amount', __('Tax') . ':') !!}
-                                                    {!! Form::number('tax_amount', $transaction->tax_amount , ['class' => 'form-control split-transaction-tax-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
+                                                    {!! Form::text('tax_amount', (int)$transaction->tax_amount , ['class' => 'form-control split-transaction-tax-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
                                                 </div>
                                             </div>
                                         </div>
@@ -258,6 +261,22 @@
     </div><!-- /.modal-content -->
     <script>
 
+        function numFormat(angka){
+                            var number_string = angka.replace(/[^,\d]/g, '').toString(),
+                            split   		= number_string.split(','),
+                            sisa     		= split[0].length % 3,
+                            rupiah     		= split[0].substr(0, sisa),
+                            ribuan     		= split[0].substr(sisa).match(/\d{3}/gi);
+                
+                            // tambahkan titik jika yang di input sudah menjadi angka ribuan
+                            if(ribuan){
+                                separator = sisa ? '.' : '';
+                                rupiah += separator + ribuan.join('.');
+                            }
+                
+                            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
+                            return rupiah;
+        }
         $(document).ready(function () {
 
             function changeTaxAmount(result) {
@@ -265,17 +284,20 @@
 
                 $('.split-transaction-tax-amount').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
-                    $(e).val(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount'])
+                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
+                    $(e).val(numFormat($(e).val()));
                 });
 
                 $('.split-transaction-amount').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
-                    $(e).val(result.data[unitId]['amount'])
+                    $(e).val(parseInt(result.data[unitId]['amount']))
+                    $(e).val(numFormat($(e).val()));
                 });
 
                 $('.split-transaction-final-total').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
-                    $(e).val(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount'])
+                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
+                    $(e).val(numFormat($(e).val()));
                 });
 
                 // $('#status_modal').modal('hide');
@@ -305,28 +327,27 @@
                 });
             });
 
-            function formatNomer(angka){
-                    var number_string = angka.replace(/[^,\d]/g, '').toString(),
-                    split   		= number_string.split(','),
-                    sisa     		= split[0].length % 3,
-                    rupiah     		= split[0].substr(0, sisa),
-                    ribuan     		= split[0].substr(sisa).match(/\d{3}/gi);
-        
-                    // tambahkan titik jika yang di input sudah menjadi angka ribuan
-                    if(ribuan){
-                        separator = sisa ? '.' : '';
-                        rupiah += separator + ribuan.join('.');
-                    }
-        
-                    rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
-                    return rupiah;
-                }
+            
+            
+            $('.split-transaction-tax-amount').each(function (i, e) {
+                $(e).keyup(function(){
+                    $(e).val(numFormat(this.value));
+                });
+                    $(e).val(numFormat($(e).val()));
+            });
+
+            $('.split-transaction-amount').each(function (i, e) {
+                $(e).keyup(function(){
+                    $(e).val(numFormat(this.value));
+                });
+                    $(e).val(numFormat($(e).val()));
+            });
 
             $('.split-transaction-final-total').each(function (i, e) {
                 $(e).keyup(function(){
-                    $(e).val(formatNomer(this.value));
+                    $(e).val(numFormat(this.value));
                 });
-                    $(e).val(formatNomer($(e).val()));
+                    $(e).val(numFormat($(e).val()));
             });
 
             $(document).on('submit', 'form#update_calculation_budget_request', function (e) {
@@ -355,7 +376,7 @@
                         splitData[unitId]['id'] = id;
                         splitBillUnit.push(unitId)
                     }
-                    splitData[unitId]['tax_amount'] = $(e).val()
+                    splitData[unitId]['tax_amount'] = parseInt($(e).val().split('.').join(""))
                 });
 
                 $('.split-transaction-amount').each(function (i, e) {
@@ -365,7 +386,7 @@
                         splitData[unitId] = {}
                         splitData[unitId]['id'] = id;
                     }
-                    splitData[unitId]['total_before_tax'] = $(e).val()
+                    splitData[unitId]['total_before_tax'] = parseInt($(e).val().split('.').join(""))
                 });
 
                 $('.split-transaction-final-total').each(function (i, e) {
@@ -382,7 +403,7 @@
                     data.split_bills.push(splitData[item])
                 })
 
-                // console.log(total , amount , isNpwp , taxAmount , taxAmountNonNpwp);
+                //  console.log(total , amount , isNpwp , taxAmount , taxAmountNonNpwp);
                 // console.log(data);
                 // Validation
                 $('.split-transaction-final-total').each(function (i, e) {
@@ -433,7 +454,7 @@
             });
 
             $('select#tax_rate_id, select#is_npwp').change(function () {
-                // console.log('aaa');
+                // console.log('select tax rate id');
                 const taxRateId = $('select#tax_rate_id').val();
                 const budgetRequestId = $('select#tax_rate_id').data('budget-request-id');
                 $.ajax({
@@ -454,6 +475,26 @@
                         }
                     }
                 });
+            });
+
+            $('select#vendor').change(function () {
+                $.ajax({
+                    method: 'POST',
+                    url: '/check-is-npwp',
+                    dataType: 'json',
+                    data: {
+                        'contact_id': this.value
+                    },
+                    success: function (result) {
+                        // console.log(result.is_npwp);
+                        $('select#is_npwp').val(result.is_npwp)
+                        $('select#is_npwp').prop('disabled', true)
+
+                    }
+                });
+                
+                
+
             });
 
         });
