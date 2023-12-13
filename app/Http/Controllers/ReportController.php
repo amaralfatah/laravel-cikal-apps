@@ -70,7 +70,6 @@ class ReportController extends Controller
 		$day_before_start_date = \Carbon::createFromFormat ( 'Y-m-d', $start_date )->subDay ()->format ( 'Y-m-d' );
 
 		$opening_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $day_before_start_date, $location_id,$business_sites_id,$business_units_id, true, true );
-
 		$closing_stock_by_sp = $this->transactionUtil->getOpeningClosingStock ( $business_id, $end_date, $location_id,$business_sites_id,$business_units_id, false, true );
 
 		return [
@@ -692,6 +691,15 @@ class ReportController extends Controller
 				$sells->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_entities ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_units ();
+			if ($permitted_locations != 'all') {
+				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+
 			if (request ()->has ( 'location_id' )) {
 				$location_id = request ()->get ( 'location_id' );
 				if (!empty( $location_id )) {
@@ -1058,7 +1066,7 @@ class ReportController extends Controller
 			}
 			$business_sites_id = $request->get ( 'business_sites_id' );
 			if (!empty( $location_id )) {
-				$query->where ( 'business_sites_id', $location_id );
+				$query->where ( 'business_sites_id', $business_sites_id );
 			}
 			$business_units_id = $request->get ( 'business_units_id' );
 			if (!empty( $business_units_id )) {
@@ -1350,8 +1358,8 @@ class ReportController extends Controller
 			$end_date   = $request->get ( 'end_date' );
 
 			$location_id      = $request->get ( 'location_id' );
-			$business_sites_id      = $request->get ( 'busin$business_sites_id' );
-			$business_units_id      = $request->get ( 'bus$business_units_id' );
+			$business_sites_id      = $request->get ( 'business_sites_id' );
+			$business_units_id      = $request->get ( 'business_units_id' );
 			$commission_agent = $request->get ( 'commission_agent' );
 
 			$business_details = $this->businessUtil->getDetails ( $business_id );
@@ -1446,6 +1454,19 @@ class ReportController extends Controller
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+
+
+
 			if (!empty( $request->input ( 'location_id' ) )) {
 				$location_id = $request->input ( 'location_id' );
 				$query->where ( 't.location_id', $location_id )
@@ -1459,8 +1480,7 @@ class ReportController extends Controller
 			if (!empty( $request->input ( 'business_sites_id' ) )) {
 				$business_sites_id = $request->input ( 'business_sites_id' );
 				$query->where ( 't.business_sites_id', $business_sites_id )
-					//If filter by location then hide products not available in that location
-					  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
+					  ->join ( 'product_sites as pl', 'pl.product_id', '=', 'p.id' )
 				      ->where ( function ($q) use ($business_sites_id) {
 					      $q->where ( 'pl.business_sites_id', $business_sites_id );
 				      } )
@@ -1470,8 +1490,7 @@ class ReportController extends Controller
 			if (!empty( $request->input ( 'business_units_id' ) )) {
 				$business_units_id = $request->input ( 'business_units_id' );
 				$query->where ( 't.business_units_id', $business_units_id )
-					//If filter by location then hide products not available in that location
-					  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'p.id' )
+					  ->join ( 'product_units as pl', 'pl.product_id', '=', 'p.id' )
 				      ->where ( function ($q) use ($business_units_id) {
 					      $q->where ( 'pl.business_units_id', $business_units_id );
 				      } )
@@ -1740,6 +1759,14 @@ class ReportController extends Controller
 				$query->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+			}
 			$location_id = $request->get ( 'location_id', null );
 			if (!empty( $location_id )) {
 				$query->where ( 'transactions.location_id', $location_id );
@@ -1842,6 +1869,15 @@ class ReportController extends Controller
 			$permitted_locations = auth ()->user ()->permitted_locations ();
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 't.location_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
 			}
 
 			$location_id = $request->get ( 'location_id', null );
@@ -2000,6 +2036,18 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
+			}
+
+			
 
 			$location_id = $request->get ( 'location_id', null );
 			if (!empty( $location_id )) {
@@ -2208,6 +2256,18 @@ class ReportController extends Controller
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
 
+			// $permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			// if ($permitted_locations != 'all') {
+			// 	$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			// }
+			
+			// $permitted_locations = auth ()->user ()->permitted_locations_units ();
+			// if ($permitted_locations != 'all') {
+			// 	$query->whereIn ( 't.business_units_id', $permitted_locations );
+			// }
+
+
+
 			$location_id = $request->get ( 'location_id', null );
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
@@ -2317,7 +2377,6 @@ class ReportController extends Controller
 			if (!empty( $request->input ( 'location_id' ) )) {
 				$location_id = $request->input ( 'location_id' );
 				$query->where ( 't.location_id', $location_id )
-					//If filter by location then hide products not available in that location
 					  ->ForLocation ( $location_id )
 				;
 
@@ -2326,7 +2385,6 @@ class ReportController extends Controller
 			if (!empty( $request->input ( 'business_sites_id' ) )) {
 				$business_sites_id = $request->input ( 'business_sites_id' );
 				$query->where ( 't.business_sites_id', $business_sites_id )
-					//If filter by location then hide products not available in that location
 					  ->ForLocation ( $business_sites_id )
 				;
 
@@ -2468,8 +2526,8 @@ class ReportController extends Controller
 			$contact_filter2 = !empty( $supplier_id ) ? "AND transactions.contact_id=$supplier_id" : '';
 
 			$location_id = $request->get ( 'location_id', null );
-			$business_sites_id = $request->get ( 'busi$business_sites_id', null );
-			$business_units_id = $request->get ( 'bu$business_units_id', null );
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			$business_units_id = $request->get ( 'business_units_id', null );
 
 			$parent_payment_query_part = empty( $location_id ) ? 'AND transaction_payments.parent_id IS NULL' : '';
 
@@ -2525,6 +2583,17 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
+			}
+
+			
 
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
@@ -2664,6 +2733,15 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
+			}
 
 			if (!empty( $request->get ( 'customer_group_id' ) )) {
 				$query->where ( 'CG.id', $request->get ( 'customer_group_id' ) );
@@ -2672,6 +2750,15 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
 			}
+
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
+			}
+
+
 			if (!empty( $request->has ( 'commission_agent' ) )) {
 				$query->where ( 't.commission_agent', $request->get ( 'commission_agent' ) );
 			}
@@ -2761,6 +2848,17 @@ class ReportController extends Controller
 				$query->where ( 'T.location_id', $location_id );
 			}
 
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 'T.business_sites_id', $business_sites_id );
+			}
+
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 'T.business_units_id', $business_units_id );
+			}
+
+
 			$start_date = $request->get ( 'start_date' );
 			$end_date   = $request->get ( 'end_date' );
 
@@ -2819,10 +2917,22 @@ class ReportController extends Controller
 
 		$business_id = $request->session ()->get ( 'user.business_id' );
 		$location_id = $request->get ( 'location_id', null );
+		$business_sites_id = $request->get ( 'business_sites_id', null );
+		$business_units_id = $request->get ( 'business_units_id', null );
 
 		$vld_str = '';
 		if (!empty( $location_id )) {
 			$vld_str = "AND vld.location_id=$location_id";
+		}
+
+		$vld_str = '';
+		if (!empty( $business_sites_id )) {
+			$vld_str = "AND vld.business_sites_id=$business_sites_id";
+		}
+
+		$vld_str = '';
+		if (!empty( $business_units_id )) {
+			$vld_str = "AND vld.business_units_id=$business_units_id";
 		}
 
 		if ($request->ajax ()) {
@@ -2881,8 +2991,24 @@ class ReportController extends Controller
 				$query->whereIn ( 't.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
+			}
+
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
+			}
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
 			}
 
 			$customer_id = $request->get ( 'customer_id', null );
@@ -2953,11 +3079,24 @@ class ReportController extends Controller
 
 		$business_id = $request->session ()->get ( 'user.business_id' );
 		$location_id = $request->get ( 'location_id', null );
+		$business_sites_id = $request->get ( 'business_sites_id', null );
+		$business_units_id = $request->get ( 'business_units_id', null );
 		$group_by    = $request->get ( 'group_by', null );
+
+
 
 		$vld_str = '';
 		if (!empty( $location_id )) {
 			$vld_str = "AND vld.location_id=$location_id";
+		}
+
+		$vld_str = '';
+		if (!empty( $business_sites_id )) {
+			$vld_str = "AND vld.business_sites_id=$business_sites_id";
+		}
+		$vld_str = '';
+		if (!empty( $business_units_id )) {
+			$vld_str = "AND vld.business_units_id=$business_units_id";
 		}
 
 		if ($request->ajax ()) {
@@ -3005,6 +3144,24 @@ class ReportController extends Controller
 			$permitted_locations = auth ()->user ()->permitted_locations ();
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 't.location_id', $permitted_locations );
+			}
+
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_locations );
+			}
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_locations );
+			}
+
+
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
 			}
 
 			if (!empty( $location_id )) {
@@ -3101,11 +3258,13 @@ class ReportController extends Controller
 		}
 
 		if (!empty( request ()->input ( 'variation_id' ) )
-			&& !empty( request ()->input ( 'location_id' ) )
-			&& request ()->has ( 'stock' )) {
+		&& !empty( request ()->input ( 'location_id' ) )
+		&& !empty( request ()->input ( 'business_sites_id' ) )
+		&& !empty( request ()->input ( 'business_units_id' ) )
+		&& request ()->has ( 'stock' )) {
 			$business_id = request ()->session ()->get ( 'user.business_id' );
 
-			$this->productUtil->fixVariationStockMisMatch ( $business_id, request ()->input ( 'variation_id' ), request ()->input ( 'location_id' ), request ()->input ( 'stock' ) );
+			$this->productUtil->fixVariationStockMisMatch ( $business_id, request ()->input ( 'variation_id' ), request ()->input ( 'location_id' ),request ()->input ( 'business_sites_id' ),request ()->input ( 'business_units_id' ), request ()->input ( 'stock' ) );
 		}
 
 		return redirect ()->back ()->with ( [
@@ -3137,6 +3296,18 @@ class ReportController extends Controller
 			                            '=',
 			                            'bl.id'
 		                            )
+									->leftjoin (
+			                            'business_locations_sites AS ba',
+			                            't.business_sites_id',
+			                            '=',
+			                            'ba.id'
+		                            )
+									->leftjoin (
+			                            'business_units AS bi',
+			                            't.business_units_id',
+			                            '=',
+			                            'bi.id'
+		                            )
 		                            ->where ( 't.business_id', $business_id )
 		                            ->where ( 't.type', 'sell' )
 		                            ->where ( 't.status', 'final' )
@@ -3151,6 +3322,18 @@ class ReportController extends Controller
 			$location_id = request ()->get ( 'location_id' );
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
+			}
+		}
+		if (request ()->has ( 'business_sites_id' )) {
+			$business_sites_id = request ()->get ( 'business_sites_id' );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+		}
+		if (request ()->has ( 'business_units_id' )) {
+			$business_units_id = request ()->get ( 'business_units_id' );
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
 			}
 		}
 
@@ -3269,9 +3452,23 @@ class ReportController extends Controller
 		if ($permitted_locations != 'all') {
 			$query->whereIn ( 'sale.location_id', $permitted_locations );
 		}
+		$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'sale.business_sites_id', $permitted_locations );
+		}
+		$permitted_locations = auth ()->user ()->permitted_locations_units ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'sale.business_units_id', $permitted_locations );
+		}
 
 		if (!empty( request ()->location_id )) {
 			$query->where ( 'sale.location_id', request ()->location_id );
+		}
+		if (!empty( request ()->business_sites_id )) {
+			$query->where ( 'sale.business_sites_id', request ()->business_sites_id );
+		}
+		if (!empty( request ()->business_units_id )) {
+			$query->where ( 'sale.business_units_id', request ()->business_units_id );
 		}
 
 		if (!empty( request ()->start_date ) && !empty( request ()->end_date )) {
@@ -3312,6 +3509,21 @@ class ReportController extends Controller
 			      ->groupBy ( 'L.id' )
 			;
 		}
+		if ($by == 'site') {
+			$query->join ( 'business_locations_sites as L', 'sale.business_sites_id', '=', 'A.id' )
+			      ->addSelect ( 'A.name as site' )
+			      ->groupBy ( 'A.id' )
+			;
+		}
+
+		if ($by == 'unit') {
+			$query->join ( 'business_units as I', 'V.business_units_id', '=', 'I.id' )
+			      ->addSelect ( 'I.name as unit' )
+			      ->groupBy ( 'I.id' )
+			;
+		}
+
+
 
 		if ($by == 'invoice') {
 			$query->addSelect (
@@ -3438,6 +3650,8 @@ class ReportController extends Controller
 			                                          ->join ( 'purchase_lines as PL', 'PL.id', '=', 'transaction_sell_lines_purchase_lines.purchase_line_id' )
 			                                          ->join ( 'transactions as purchase', 'PL.transaction_id', '=', 'purchase.id' )
 			                                          ->join ( 'business_locations as bl', 'purchase.location_id', '=', 'bl.id' )
+			                                          ->join ( 'business_locations_sites as ba', 'purchase.business_sites_id', '=', 'ba.id' )
+			                                          ->join ( 'business_units as bi', 'purchase.business_sites_id', '=', 'bi.id' )
 			                                          ->join (
 				                                          'variations as v',
 				                                          'PL.variation_id',
@@ -3478,6 +3692,8 @@ class ReportController extends Controller
 				                                          'transaction_sell_lines_purchase_lines.purchase_line_id',
 				                                          'transaction_sell_lines_purchase_lines.qty_returned',
 				                                          'bl.name as location',
+				                                          'ba.name as site',
+				                                          'bi.name as business_unit',
 				                                          'SL.sell_line_note',
 				                                          'PL.lot_number'
 			                                          )
@@ -3487,6 +3703,7 @@ class ReportController extends Controller
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 'purchase.location_id', $permitted_locations );
 			}
+
 
 			if (!empty( request ()->purchase_start ) && !empty( request ()->purchase_end )) {
 				$start = request ()->purchase_start;
@@ -3636,6 +3853,18 @@ class ReportController extends Controller
 				                            '=',
 				                            'BS.id'
 			                            )
+										->join (
+				                            'business_locations_sites AS BA',
+				                            'transactions.business_sites_id',
+				                            '=',
+				                            'BA.id'
+			                            )
+										->join (
+				                            'business_units AS BI',
+				                            'transactions.business_units_id',
+				                            '=',
+				                            'BI.id'
+			                            )
 			                            ->leftJoin (
 				                            'transaction_payments AS TP',
 				                            'transactions.id',
@@ -3671,6 +3900,12 @@ class ReportController extends Controller
 			}
 			if (!empty( request ()->location_id )) {
 				$purchases->where ( 'transactions.location_id', request ()->location_id );
+			}
+			if (!empty( request ()->business_sitess_id )) {
+				$purchases->where ( 'transactions.business_sitess_id', request ()->business_sitess_id );
+			}
+			if (!empty( request ()->business_units_id )) {
+				$purchases->where ( 'transactions.business_units_id', request ()->business_units_id );
 			}
 			if (!empty( request ()->input ( 'payment_status' ) ) && request ()->input ( 'payment_status' ) != 'overdue') {
 				$purchases->where ( 'transactions.payment_status', request ()->input ( 'payment_status' ) );
@@ -3807,12 +4042,16 @@ class ReportController extends Controller
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 		$end_date    = \Carbon::now ()->format ( 'Y-m-d' );
 		$location_id = request ()->input ( 'location_id' );
+		$business_sites_id = request ()->input ( 'business_sites_id' );
+		$business_units_id = request ()->input ( 'business_units_id' );
 		$filters     = request ()->only ( [ 'category_id', 'sub_category_id', 'brand_id', 'unit_id' ] );
 		//Get Closing stock
 		$closing_stock_by_pp = $this->transactionUtil->getOpeningClosingStock (
 			$business_id,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			false,
 			false,
 			$filters
@@ -3821,6 +4060,8 @@ class ReportController extends Controller
 			$business_id,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			false,
 			true,
 			$filters
@@ -4041,6 +4282,14 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
 			}
+			$business_sites_id = $request->get ( 'business_sites_id', null );
+			if (!empty( $business_sites_id )) {
+				$query->where ( 't.business_sites_id', $business_sites_id );
+			}
+			$business_units_id = $request->get ( 'business_units_id', null );
+			if (!empty( $business_units_id )) {
+				$query->where ( 't.business_units_id', $business_units_id );
+			}
 
 			$customer_id = $request->get ( 'customer_id', null );
 			if (!empty( $customer_id )) {
@@ -4192,6 +4441,7 @@ class ReportController extends Controller
 			if (!empty( $location_id )) {
 				$query->where ( 't.location_id', $location_id );
 			}
+			
 
 			$supplier_id = $request->get ( 'supplier_id', null );
 			if (!empty( $supplier_id )) {

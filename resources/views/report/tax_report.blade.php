@@ -539,51 +539,6 @@
                 });
         });
 
-        $(document).ready(function() {
-
-            $(document).on('change', '#tax_report_location_id', function() {
-                getSites();
-            });
-
-            $(document).on('change', '#tax_report_site_id', function() {
-                getUnits();
-            });
-        });
-
-
-        function getSites() {
-
-            var data = {
-                entities_id: $("#tax_report_location_id").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-entities/get-entities',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    console.log(data, result);
-                    $('select#tax_report_site_id').html(result);
-                }
-            });
-        }
-
-        function getUnits() {
-            var data = {
-                sites_id: $("#tax_report_site_id").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-units',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#tax_report_unit_id').html(result);
-                }
-            });
-        }
     </script>
     @if (!empty($tax_report_tabs))
         @foreach ($tax_report_tabs as $key => $tabs)

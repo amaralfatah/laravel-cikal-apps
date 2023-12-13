@@ -1636,7 +1636,7 @@ function updatePurchaseSell() {
     var business_sites_id = $('#purchase_sell_site_filter').val();
     var business_units_id = $('#purchase_sell_unit_filter').val();
 
-    var data = { start_date: start, end_date: end, location_id: location_id };
+    var data = { start_date: start, end_date: end, location_id: location_id ,business_sites_id: business_sites_id, business_units_id: business_units_id };
 
     var loader = __fa_awesome();
     $('.total_purchase').html(loader);
@@ -1703,6 +1703,8 @@ function get_stock_details(rowData) {
 
 function updateStockAdjustmentReport() {
     var location_id = $('#stock_adjustment_location_filter').val();
+    var business_sites_id = $('#stock_adjustment_site_filter').val();
+    var business_units_id = $('#stock_adjustment_unit_filter').val();
     var start = $('#stock_adjustment_date_filter')
         .data('daterangepicker')
         .startDate.format('YYYY-MM-DD');
@@ -1710,7 +1712,7 @@ function updateStockAdjustmentReport() {
         .data('daterangepicker')
         .endDate.format('YYYY-MM-DD');
 
-    var data = { start_date: start, end_date: end, location_id: location_id };
+    var data = { start_date: start, end_date: end, location_id: location_id ,business_sites_id: business_sites_id, business_units_id: business_units_id };
 
     var loader = __fa_awesome();
     $('.total_amount').html(loader);
@@ -1934,6 +1936,8 @@ function get_stock_value() {
     $('#profit_margin').html(loader);
     var data = {
         location_id: $('#location_id').val(),
+        business_sites_id: $('#site_id').val(),
+        business_units_id: $('#unit_id').val(),
         category_id: $('#category_id').val(),
         sub_category_id: $('#sub_category_id').val(),
         brand_id: $('#brand').val(),
@@ -1962,7 +1966,7 @@ function updateTaxReport() {
         var business_sites_id = $('#tax_report_site_id').val();
         var business_units_id = $('#tax_report_unit_id').val();
         var contact_id = $('#tax_report_contact_id').val();
-    var data = { start_date: start, end_date: end, location_id: location_id, contact_id: contact_id };
+    var data = { start_date: start, end_date: end, location_id: location_id,business_sites_id: business_sites_id, business_units_id: business_units_id , contact_id: contact_id };
 
     var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
     $('.tax_diff').html(loader);

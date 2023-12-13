@@ -71,7 +71,6 @@ class ExpenseController extends Controller
 				                       '=',
 				                       'bl.id'
 			                       )
-<<<<<<< HEAD
 								   ->join (
 									'business_locations_sites AS ba',
 									'transactions.business_sites_id',
@@ -83,7 +82,7 @@ class ExpenseController extends Controller
 				                       'transactions.business_units_id',
 				                       '=',
 				                       'bi.id'
-=======
+								  )
                                    ->join (
 				                       'business_locations_sites AS bs',
 				                       'transactions.business_sites_id',
@@ -95,8 +94,7 @@ class ExpenseController extends Controller
 				                       'transactions.business_units_id',
 				                       '=',
 				                       'bu.id'
->>>>>>> 2ef2ae8c95b69ad370833da0639310695e813d5d
-			                       )
+								   )               
 							
 			                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
 			                       ->leftJoin ( 'users AS U', 'transactions.expense_for', '=', 'U.id' )

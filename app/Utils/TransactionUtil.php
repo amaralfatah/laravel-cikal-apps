@@ -3870,7 +3870,7 @@ class TransactionUtil extends Util
 	 * @param bool $is_opening = false
 	 * @return float
 	 */
-	public function getOpeningClosingStock($business_id, $date, $location_id, $is_opening = false, $by_sale_price = false, $filters = [])
+	public function getOpeningClosingStock($business_id, $date, $location_id,$business_sites_id,$business_units_id, $is_opening = false, $by_sale_price = false, $filters = [])
 	{
 		$query = PurchaseLine::join (
 			'transactions as purchase',
@@ -3940,9 +3940,23 @@ class TransactionUtil extends Util
 		if ($permitted_locations != 'all') {
 			$query->whereIn ( 'purchase.location_id', $permitted_locations );
 		}
+		$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'purchase.business_sites_id', $permitted_locations );
+		}
+		$permitted_locations = auth ()->user ()->permitted_locations_units ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'purchase.business_units_id', $permitted_locations );
+		}
 
 		if (!empty( $location_id )) {
 			$query->where ( 'purchase.location_id', $location_id );
+		}
+		if (!empty( $business_sites_id )) {
+			$query->where ( 'purchase.business_sites_id', $business_sites_id );
+		}
+		if (!empty( $business_units_id )) {
+			$query->where ( 'purchase.business_units_id', $business_units_id );
 		}
 
 		$details = $query->first ();
@@ -5585,20 +5599,22 @@ class TransactionUtil extends Util
 		return $query;
 	}
 
-	public function getProfitLossDetails($business_id, $location_id, $start_date, $end_date, $user_id = null)
+	public function getProfitLossDetails($business_id, $location_id, $business_sites_id,$business_units_id,$start_date, $end_date, $user_id = null)
 	{
 		//For Opening stock date should be 1 day before
 		$day_before_start_date = \Carbon::createFromFormat ( 'Y-m-d', $start_date )->subDay ()->format ( 'Y-m-d' );
 
 		$filters = [ 'user_id' => $user_id ];
 		//Get Opening stock
-		$opening_stock = $this->getOpeningClosingStock ( $business_id, $day_before_start_date, $location_id, true, false, $filters );
+		$opening_stock = $this->getOpeningClosingStock ( $business_id, $day_before_start_date, $location_id,$business_sites_id,$business_units_id, true, false, $filters );
 
 		//Get Closing stock
 		$closing_stock = $this->getOpeningClosingStock (
 			$business_id,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			false,
 			false,
 			$filters
@@ -5610,6 +5626,8 @@ class TransactionUtil extends Util
 			$start_date,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			$user_id
 		);
 
@@ -5619,6 +5637,8 @@ class TransactionUtil extends Util
 			$start_date,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			$user_id
 		);
 
@@ -5632,6 +5652,8 @@ class TransactionUtil extends Util
 			$start_date,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			$user_id
 		);
 
@@ -5640,6 +5662,8 @@ class TransactionUtil extends Util
 			$start_date,
 			$end_date,
 			$location_id,
+			$business_sites_id,
+			$business_units_id,
 			$user_id
 		);
 
@@ -5692,6 +5716,8 @@ class TransactionUtil extends Util
 			'start_date'  => $start_date,
 			'end_date'    => $end_date,
 			'location_id' => $location_id,
+			'business_sites_id' => $business_sites_id,
+			'business_units_id' => $business_units_id,
 			'user_id'     => $user_id,
 		];
 		$modules_data      = $moduleUtil->getModuleData ( 'profitLossReportData', $module_parameters );
@@ -5746,6 +5772,8 @@ class TransactionUtil extends Util
 			'start_date'  => $start_date,
 			'end_date'    => $end_date,
 			'location_id' => $location_id,
+			'business_sites_id' => $business_sites_id,
+			'business_units_id' => $business_units_id,
 		];
 		$project_module_data = $moduleUtil->getModuleData ( 'grossProfit', $module_parameters );
 
