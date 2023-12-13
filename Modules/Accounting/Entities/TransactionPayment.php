@@ -5,6 +5,7 @@ namespace Modules\Accounting\Entities;
 use Illuminate\Database\Eloquent\Model;
 use App\Events\TransactionPaymentDeleted;
 use App\Events\TransactionPaymentUpdated;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionPayment extends Model
 {
@@ -14,6 +15,7 @@ class TransactionPayment extends Model
 	 * @var array
 	 */
 	protected $guarded = [ 'id' ];
+	protected $appends = [ 'document_url' ];
 
 	/**
 	 * Get the phone record associated with the user.
@@ -108,4 +110,9 @@ class TransactionPayment extends Model
 		//Add event to delete account transaction
 		event ( new TransactionPaymentDeleted( $payment ) );
 	}
+
+    public function getDocumentUrlAttribute()
+    {
+        return $this->document ? Storage::disk('public-normal')->url('/uploads/documents/'.$this->document) : null;
+    }
 }
