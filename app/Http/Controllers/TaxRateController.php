@@ -479,12 +479,7 @@ class TaxRateController extends Controller
                 ->first();
             
             
-            $contact = DB::table('contacts')
-            ->where('type', '=', 'supplier')
-            ->get();
-
-            $contact = $contact->pluck ( 'name', 'id' );
-            // dd($contact);
+            $contact = Contact::suppliersDropdown($business_id);
             
             $taxRates = TaxRate::forDropdown($businessId);
 
