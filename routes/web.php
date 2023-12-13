@@ -62,6 +62,7 @@ use App\Http\Controllers\VariationTemplateController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\BusinessEntitiesController;
 use App\Http\Controllers\BusinessUnitController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 
@@ -451,6 +452,9 @@ Route::middleware (
 		Route::post ( '/link-account', [ AccountReportsController::class, 'postLinkAccount' ] );
 		Route::get ( '/cash-flow', [ AccountController::class, 'cashFlow' ] );
 	} );
+
+	Route::get ( '/payment-dashboard', [ PaymentController::class, 'index' ] );
+	Route::get ( '/payment-dashboard/list-budget-request', [ PaymentController::class, 'listBudgetRequest' ] );
 
 	Route::resource ( 'account-types', AccountTypeController::class );
 

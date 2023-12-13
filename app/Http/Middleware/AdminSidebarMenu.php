@@ -452,6 +452,15 @@ class AdminSidebarMenu
 				)->order ( 76 );
 			}
 
+			//Payment Dashboard
+			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' )) {
+				$menu->url (
+					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
+					__ ( 'lang_v1.payment_dashboard' ),
+					[ 'icon' => 'fa fal fa-money', 'active' => request ()->segment ( 1 ) == 'payment-dashboard' ]
+				)->order ( 77 );
+			}
+
 			//Accounts dropdown
 			if (auth ()->user ()->can ( 'account.access' ) && in_array ( 'account', $enabled_modules )) {
 				$menu->dropdown (

@@ -1553,5 +1553,6 @@ return [
 	'dropdown'                                     => 'Dropdown',
 	'enter_dropdown_values'                        => 'Enter dropdown options, one option per line',
 	'today_is'                                     => 'Today',
-	'site_locations'                                     => 'Site Locations'
+	'site_locations'                               => 'Site Locations',
+	'payment_dashboard'                                      => 'Payment Dashboard'
 ];
