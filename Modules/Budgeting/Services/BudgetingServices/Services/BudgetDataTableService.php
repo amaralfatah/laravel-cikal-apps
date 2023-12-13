@@ -21,10 +21,17 @@ class BudgetDataTableService
     public function owner($query){
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
+            $unitsPermitted = auth()->user()->permitted_locations_units();
 
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
                 $query->where(function (Builder $query) use ($entitiesPermitted) {
                     $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
+                });
+            }
+
+            if ($unitsPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+                $query->where(function (Builder $query) use ($unitsPermitted) {
+                    $query->whereIn('budget_requests.business_units_id', $unitsPermitted);
                 });
             }
 
@@ -34,6 +41,7 @@ class BudgetDataTableService
                     $query->where('budget_requests.created_by', $user_id);
                 });
             }
+
 
             return datatables()->eloquent($query)
                 /*->addColumn('action', function ($row) {
