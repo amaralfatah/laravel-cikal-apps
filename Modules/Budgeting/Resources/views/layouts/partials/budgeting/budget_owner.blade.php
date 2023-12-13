@@ -61,16 +61,16 @@
 													BUDGET DASHBOARD
 												</a>
 											</li>
-											{{--<li role="presentation">
+											<li role="presentation">
 												<a href="#document" data-toggle="tab" role="tab">
 													DOCUMENT
 												</a>
 											</li>
 											<li role="presentation">
 												<a href="#report" data-toggle="tab" role="tab">
-													REPORT
+												HISTORY
 												</a>
-											</li>--}}
+											</li>
 
 										</ul>
 										<div id="my_side_tabs" class="tab-content side-tabs side-tabs-left">

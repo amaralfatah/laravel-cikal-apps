@@ -113,7 +113,7 @@ class AccountingTransactionController extends Controller
 			DB::beginTransaction ();
 
 			$business           = Business::where ( 'id', session ( 'business.id' ) )->select ( 'currency_id' )->firstOrFail ();
-			$transaction        = Transaction::where ( 'id', $request->transaction_id )->select ( 'location_id', 'final_total' )->firstOrFail ();
+			$transaction        = Transaction::where ( 'id', $request->transaction_id )->select (  'business_units_id', 'business_sites_id', 'business_entities_id', 'location_id', 'final_total' )->firstOrFail ();
 			$transaction_number = get_uniqid ();
 			$transaction_type   = "map_{$request->mapping_for}_transaction_to_journal_entry";
 
@@ -133,7 +133,9 @@ class AccountingTransactionController extends Controller
 			$journal_entry->created_by_id       = Auth::id ();
 			$journal_entry->transaction_number  = $transaction_number;
 			$journal_entry->payment_detail_id   = $payment_detail->id;
-			$journal_entry->location_id         = $transaction->location_id;
+			$journal_entry->location_id         = $transaction->business_entities_id ?? $transaction->location_id;
+			$journal_entry->business_sites_id         = $transaction->business_sites_id;
+			$journal_entry->business_units_id         = $transaction->business_units_id;
 			$journal_entry->currency_id         = $business->currency_id;
 			$journal_entry->chart_of_account_id = $request->chart_of_account_id;
 			$journal_entry->transaction_type    = $transaction_type;

@@ -25,6 +25,32 @@
 								</div>
 							</div>
 
+						<div class="col-md-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_sites_id', __('Business Site') . ':') !!}
+                                    {!! Form::select('business_sites_id', $businessSites, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('messages.please_select'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_units_id', __('Business Unit') . ':') !!}
+                                    {!! Form::select('business_units_id', $businessUnits, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('messages.please_select'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
 							<div class="col-sm-3">
 								<div class="form-group">
 									{!! Form::label('expense_for', __('expense.expense_for') . ':') !!}
@@ -67,7 +93,9 @@
 								<th>@lang('purchase.ref_no')</th>
 								<th>@lang('lang_v1.recur_details')</th>
 								<th>@lang('expense.expense_category')</th>
-								<th>@lang('business.location')</th>
+								<th>@lang('business.business_entities')</th>
+								<th>@lang('business.business_locations')</th>
+								<th>@lang('business.business_units')</th>
 								<th>@lang('sale.payment_status')</th>
 								<th class="d-none">@lang('product.tax')</th>
 								<th>@lang('sale.total_amount')</th>
@@ -79,15 +107,15 @@
 							</tr>
 							</thead>
 							<tfoot>
-							<tr class="bg-gray font-17 text-center footer-total">
-								<td colspan="7"><strong>@lang('sale.total'):</strong></td>
-								<td class="footer_payment_status_count"></td>
-								<td></td>
-								<td class="footer_expense_total"></td>
-								<td class="footer_total_due"></td>
-								<td colspan="4"></td>
-							</tr>
-							</tfoot>
+                                <tr class="bg-gray font-17 text-center footer-total">
+                                    <td colspan="9"><strong>@lang('sale.total'):</strong></td>
+                                    <td class="footer_payment_status_count"></td>
+                                    <td></td>
+                                    <td class="footer_expense_total"></td>
+                                    <td class="footer_total_due"></td>
+                                    <td colspan="4"></td>
+                                </tr>
+                            </tfoot>
 						</table>
 					</div>
 				@endcomponent
@@ -108,6 +136,59 @@
 	{{-- For the mapping_modal --}}
 	<script src="{{ Module::asset('accounting:js/accounting_transactions.js') }}"></script>
 	{{-- For Datatable --}}
-	<script src="{{ Module::asset('accounting:js/expense_transactions.js') }}"></script>
+	<script src="{{ Module::asset('accounting:js/expense_transactions.js').'?v='.rand(1,9) }}"></script>
 	<script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
+	<script type="text/javascript">
+        $(document).ready(function() {
+
+            $(document).on('change', '#location_id', function() {
+                console.log('clicked business_entities')
+
+                getSites();
+            });
+
+            $(document).on('change', '#business_sites_id', function() {
+                getUnits();
+            });
+        });
+
+        function getSites() {
+            var data = {
+                entities_id: $("#location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log(result);
+                    $('select#business_sites_id').html(result);
+                },
+                error: function(error) {
+                    console.error('Error fetching sites:', error);
+                }
+            });
+        }
+
+
+
+        function getUnits() {
+            var data = {
+                sites_id: $("#business_sites_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#business_units_id').html(result);
+                }
+            });
+        }
+    </script>
 @endsection
+
