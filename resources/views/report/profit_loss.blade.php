@@ -174,6 +174,8 @@
                             .data('daterangepicker')
                             .endDate.format('YYYY-MM-DD');
                         d.location_id = $('#profit_loss_location_filter').val();
+                        d.bunisess_sites_id = $('#profit_loss_site_filter').val();
+                        d.bunisess_units_id = $('#profit_loss_unit_filter').val();
                     }
                 },
                 columns: [{

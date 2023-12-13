@@ -174,5 +174,55 @@
 @stop
 @section('javascript')
 <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+
+$(document).on('change', '#purchase_sell_location_filter', function() {
+    getSites();
+});
+
+$(document).on('change', '#purchase_sell_site_filter', function() {
+    getUnits();
+});
+});
+
+
+function getSites() {
+
+var data = {
+    entities_id: $("#purchase_sell_location_filter").val()
+};
+
+$.ajax({
+    method: 'GET',
+    url: '/business-entities/get-entities',
+    dataType: 'html',
+    data: data,
+    success: function(result) {
+        console.log(data, result);
+        $('select#purchase_sell_site_filter').html(result);
+    }
+});
+}
+
+function getUnits() {
+var data = {
+    sites_id: $("#purchase_sell_site_filter").val()
+};
+
+$.ajax({
+    method: 'GET',
+    url: '/business-units/get-units',
+    dataType: 'html',
+    data: data,
+    success: function(result) {
+        $('select#purchase_sell_unit_filter').html(result);
+    }
+});
+}
+
+
+
+</script>
 
 @endsection

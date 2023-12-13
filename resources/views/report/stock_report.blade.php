@@ -152,60 +152,63 @@
 @section('javascript')
 <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
 
+<script type="text/javascript">
+    $(document).ready(function() {
+   getSites();
 
-    <script type="text/javascript">
-     $(document).ready(function() {
-    getSites();
+   $(document).on('change', '#location_id', function() {
+       getSites();
+   });
 
-    $(document).on('change', '#location_id', function() {
-        getSites();
-    });
-
-    $(document).on('change', '#site_id', function() {
-        getUnits();
-    });
+   $(document).on('change', '#site_id', function() {
+       getUnits();
+   });
 });
 
 
 
 function getSites() {
-    var data = {
-        entities_id: $("#location_id").val()
-    };
+   var data = {
+       entities_id: $("#location_id").val()
+   };
 
-    $.ajax({
-        method: 'GET',
-        url: '/business-entities/get-entities',
-        dataType: 'html',
-        data: data,
-        success: function(result) {
-            console.log("Data dari server:", result);
-            $('select#site_id').html(result);
-        },
-        error: function(xhr, status, error) {
-            console.error("Kesalahan AJAX:", status, error);
-        }
-    });
+   $.ajax({
+       dd('aa');
+       method: 'GET',
+       url: '/business-entities/get-entities',
+       dataType: 'html',
+       data: data,
+       success: function(result) {
+           console.log("Data dari server:", result);
+           $('select#site_id').html(result);
+       },
+       error: function(xhr, status, error) {
+           console.error("Kesalahan AJAX:", status, error);
+       }
+   });
 }
 
 function getUnits() {
-    var data = {
-        sites_id: $("#site_id").val()
-    };
+   var data = {
+       sites_id: $("#site_id").val()
+   };
 
-    $.ajax({
-        method: 'GET',
-        url: '/business-units/get-units',
-        dataType: 'html',
-        data: data,
-        success: function(result) {
-            console.log("Data dari server:", result);
-            $('select#unit_id').html(result);
-        },
-        error: function(xhr, status, error) {
-            console.error("Kesalahan AJAX:", status, error);
-        }
-    });
+   $.ajax({
+       method: 'GET',
+       url: '/business-units/get-units',
+       dataType: 'html',
+       data: data,
+       success: function(result) {
+           console.log("Data dari server:", result);
+           $('select#unit_id').html(result);
+       },
+       error: function(xhr, status, error) {
+           console.error("Kesalahan AJAX:", status, error);
+       }
+   });
 }
-    </script>
+
+   </script>
+   
+
 @endsection
