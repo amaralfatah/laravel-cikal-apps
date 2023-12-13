@@ -2,12 +2,15 @@
 
 namespace Modules\Budgeting\Services;
 
+use App\Business;
 use App\BusinessUnits;
 use App\Transaction;
 use App\User;
 use DB;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Notification;
+use Modules\Accounting\Entities\JournalEntry;
+use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Entities\TaxRate;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetRequests;
@@ -439,7 +442,7 @@ class BudgetService
         }
     }
 
-    public function createOrUpdateSetting(array $input)
+    public function createOrUpdateSetting(array $input): array
     {
         $userPermissions = BudgetUserPermissions::query()
             ->select(['owner', 'creator', 'requester'])
@@ -573,5 +576,62 @@ class BudgetService
         ];
     }
 
+    public function mappingToAccounting($request): void
+    {
+        try {
+			DB::beginTransaction ();
+			$business           = Business::where ( 'id', session ( 'business.id' ) )->select ( 'currency_id' )->firstOrFail ();
+            $map_type           = 'debit';
+            $transaction_number = get_uniqid ();
+			$transaction_type   = "map_expense_budget_request_transaction_to_journal_entry";
+            $budget             = BudgetRequests::where('budget_no', $request->ref_no)->first();
+			$payment_detail                   = new PaymentDetail();
+			$payment_detail->created_by_id    = $request->created_by;
+			$payment_detail->payment_type_id  = 1; //cash
+			$payment_detail->transaction_type = $transaction_type;
+			$payment_detail->cheque_number    = null;
+			$payment_detail->receipt          = null;
+			$payment_detail->account_number   = null;
+			$payment_detail->bank_name        = null;
+			$payment_detail->routing_code     = null;
+			$payment_detail->save ();
 
+			$today                              = date ( 'Y-m-d' );
+			$journal_entry                      = new JournalEntry();
+			$journal_entry->created_by_id       = $request->created_by;
+			$journal_entry->transaction_number  = $transaction_number;
+			$journal_entry->payment_detail_id   = $payment_detail->id;
+			$journal_entry->location_id         = $request->business_entities_id ?? $request->location_id;
+			$journal_entry->business_sites_id         = $request->business_sites_id;
+			$journal_entry->business_units_id         = $request->business_units_id;
+			$journal_entry->currency_id         = $business->currency_id;
+			$journal_entry->chart_of_account_id = $budget->coa;
+			$journal_entry->transaction_type    = $transaction_type;
+			$journal_entry->date                = $today;
+			$date                               = explode ( '-', $today );
+			$journal_entry->month               = $date[1];
+			$journal_entry->year                = $date[0];
+			$map_type == 'credit' ?
+				$journal_entry->credit = $request->final_total :
+				$journal_entry->debit = $request->final_total;
+			$journal_entry->manual_entry = 0;
+			$journal_entry->notes        = $request->additional_notes;
+			$journal_entry->save ();
+
+			Transaction::findOrFail ( $request->id )->update ( [ 'journal_entry_id' => $journal_entry->id ] );
+
+			activity ()
+				->on ( $journal_entry )
+				->withProperties ( [ 'id' => $journal_entry->id ] )
+				->log ( "Map expense budget request transaction to journal entry" )
+			;
+
+			DB::commit ();
+		}
+		catch ( \Exception $e ) {
+			DB::rollBack ();
+		} catch (\Throwable $e) {
+
+        }
+    }
 }

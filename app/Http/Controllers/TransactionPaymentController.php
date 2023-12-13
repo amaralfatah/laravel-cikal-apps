@@ -21,6 +21,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Matrix\Builder;
 use Modules\Budgeting\Entities\BudgetRequests;
+use Modules\Budgeting\Services\BudgetService;
 use Throwable;
 
 class TransactionPaymentController extends Controller
@@ -29,16 +30,20 @@ class TransactionPaymentController extends Controller
 
     protected $moduleUtil;
 
+    public BudgetService $budgetService;
+
     /**
      * Constructor
      *
-     * @param TransactionUtil $transactionUtil
-     * @return void
+     * @param  TransactionUtil  $transactionUtil
+     * @param  ModuleUtil  $moduleUtil
+     * @param  BudgetService  $budgetService
      */
-    public function __construct(TransactionUtil $transactionUtil, ModuleUtil $moduleUtil)
+    public function __construct(TransactionUtil $transactionUtil, ModuleUtil $moduleUtil, budgetService $budgetService)
     {
         $this->transactionUtil = $transactionUtil;
         $this->moduleUtil = $moduleUtil;
+        $this->budgetService = $budgetService;
     }
 
     /**
@@ -141,6 +146,11 @@ class TransactionPaymentController extends Controller
                 $payment_status = $this->transactionUtil->updatePaymentStatus($transaction_id, $transaction->final_total);
                 $transaction->payment_status = $payment_status;
 
+                // -- create journal entry & coa
+                if (str_contains($transaction->ref_no, 'BDT')) {
+                    $this->budgetService->mappingToAccounting($transaction);
+                }
+
                 $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
 
                 DB::commit();
@@ -148,7 +158,7 @@ class TransactionPaymentController extends Controller
 
             $output = [
                 'success' => true,
-                'msg' => __('purchase.payment_added_success'),
+                'msg' => $transaction->ref_no //__('purchase.payment_added_success'),
             ];
         } catch (\Exception $e) {
             DB::rollBack();
