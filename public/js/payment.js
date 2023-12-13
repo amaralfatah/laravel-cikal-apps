@@ -204,12 +204,28 @@ $(document).ready(function() {
         var data = form.serialize();
         var url = $(this).attr('action');
 
+        // Use form data
+        var formData = new FormData(form[0]);  // Create FormData object from the form
+
+        // Additional data can be appended to formData if needed
+        // formData.append('key', 'value');
+
+        // Access the file input element
+        var inputFile = form.find('input[type="file"]')[0];
+
+        // Check if a file is selected
+        if (inputFile.files.length > 0) {
+            formData.append('document', inputFile.files[0]);  // 'document' should match the name attribute of your file input
+        }
+
 
         $.ajax({
             method: 'POST',
             url: $(this).attr('action'),
             dataType: 'json',
-            data: data,
+            data: formData,
+            contentType: false,
+            processData: false,
             beforeSend: function(xhr) {
                 __disable_submit_button(form.find('button[type="submit"]'));
             },

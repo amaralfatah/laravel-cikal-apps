@@ -18,6 +18,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Validator;
 use Matrix\Builder;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Throwable;
@@ -82,7 +83,7 @@ class TransactionPaymentController extends Controller
                 $inputs = $request->only([
                     'amount', 'method', 'note', 'card_number', 'card_holder_name',
                     'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                    'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder'
+                    'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder','document'
                 ]);
                 $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
                 $inputs['transaction_id'] = $transaction->id;
