@@ -160,6 +160,7 @@ Route::middleware (
         Route::delete('/destroy/{id}', [TaxRateController::class, 'destroy'])->name('tax-rates.destroy');
 		Route::get('/report', [TaxRateController::class, 'reportTax'])->name('tax-rates.report-tax');
 		Route::get('/list-report-budget-request', [TaxRateController::class, 'listReportBudgetRequest'])->name('tax-rates.list-report-budget-request');
+		Route::get ( '/download-excel', [ TaxRateController::class, 'downloadExcel' ] )->name('tax-rates.download-excel');
     });
 
 	Route::resource ( 'units', UnitController::class );

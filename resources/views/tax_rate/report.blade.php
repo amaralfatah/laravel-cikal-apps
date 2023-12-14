@@ -46,6 +46,12 @@
                                                 <h3>LIST</h3>
                                             </div>
                                         </div>
+                                        <div class="tab-pane active" id="product_list_tab">
+                                            <a class="btn btn-success pull-right"
+                                                href="{{ action([\App\Http\Controllers\TaxRateController::class, 'downloadExcel']) }}"><i
+                                                    class="fa fa-download"></i> @lang('lang_v1.download_excel')</a>
+                                                <br><br>
+                                        </div>
                                         <br>
                                         <div class="row">
                                             <div class="table-responsive tbl-own">
@@ -203,6 +209,7 @@
                     </div>
                 </div>
             </div>
+        </div>
     </section>
 
     <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
