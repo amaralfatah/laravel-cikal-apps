@@ -296,7 +296,8 @@
 
                 $('.split-transaction-final-total').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
-                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
+                    // $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
+                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'final_npwp' : 'final_non_npwp']))
                     $(e).val(numFormat($(e).val()));
                 });
 

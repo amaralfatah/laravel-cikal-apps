@@ -564,13 +564,16 @@ class TaxRateController extends Controller
             }
             $shareAmount = $this->calculateShares(
                 $budgetSplitBills, $budgetRequest->amount ,
-                ($budgetRequest->amount - ($budgetRequest->amount * $taxRate->amount)),
-                ($budgetRequest->amount -($budgetRequest->amount * $taxRate->amount_non_npwp)));
+                 ($budgetRequest->amount * $taxRate->amount),
+                ($budgetRequest->amount * $taxRate->amount_non_npwp));
+
             return[
                 'success' => true,
                 'data' => $shareAmount,
                 'tax_rates' => $taxRate
             ];
+
+
         }
     }
 
@@ -589,6 +592,8 @@ class TaxRateController extends Controller
             $shareAmountNpwp = ($normalizedPercentage / 100) * $amountNpwp;
             $shares[$friend] = [
                 'amount' => $shareAmount,
+                'final_npwp' => $shareAmount - $shareAmountNpwp,
+                'final_non_npwp' => $shareAmount - $shareAmountNonNpwp,
                 'npwp_amount' => $shareAmountNpwp ,
                 'non_npwp_amount' => $shareAmountNonNpwp,
                 'tax' => ($normalizedPercentage / 100),
