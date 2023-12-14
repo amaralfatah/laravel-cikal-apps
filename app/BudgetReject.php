@@ -8,5 +8,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BudgetReject extends Model
 {
+    protected $guarded = [];
     use HasFactory,SoftDeletes;
 }

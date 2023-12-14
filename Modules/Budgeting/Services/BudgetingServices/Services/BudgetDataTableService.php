@@ -5,6 +5,7 @@ namespace Modules\Budgeting\Services\BudgetingServices\Services;
 use App\Enums\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
+use Modules\Essentials\Entities\Document;
 use function action;
 use function auth;
 use function datatables;
@@ -160,15 +161,22 @@ class BudgetDataTableService
                     'date',
                     '{{@format_datetime($date)}}'
                 )->editColumn('tax_rate_name', function ($row) {
-//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
-//                        return '<a data-href="' . action([BudgetingController::class, 'changeTaxRate'], ['id' => $row->id ?? 0]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-//                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . $row->tax_rate_name . '" >
-//                                    ' . ($row->tax_rate_code ?? "Seting Tax") . '
-//                                </span>
-//                            </a>
-//                        ';
-//                    }
-                    return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
+
+                    if(blank($row->attachments??[])){
+                        return '<a data-href="'
+                            . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:'
+                            . $row->approval_color_controller . ';"  title="' . "" . '" >
+                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Has document") . '
+                                </span>
+                            </a>
+                        ';
+                    } else{
+                        return '<span title="' . "" . '">' . 'Has Document' . '<span>';
+                    }
+
                 })
                 ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
                 ->make(true);

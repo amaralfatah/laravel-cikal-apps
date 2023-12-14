@@ -5,12 +5,12 @@
     		{!! Form::select('status_id', $status, $query->approval_controller, ['data-rejected-id' => ($rejectedStatus->id ?? 0),'class' => 'form-control select2', 'required', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'status_id']); !!}
 		</div>
 
-		<div class="form-group" id ="note_box" {{($query->approval_creator??false) &&( ($rejectedStatus->id ?? false) == ($query->approval_creator??false)) ? 'block':'hidden'}}>
+		<div class="form-group" id ="note_box" {{$query->budgetReject ? 'block':'hidden'}}>
 			{!! Form::label('note',  __('Note') . ':*') !!}
 			{!!
                       Form::textarea('note',
-                      ($query->note ?? ''),
-                      [($query->approval_creator??false) &&( ($rejectedStatus->id ?? false) == ($query->approval_creator??false)) ? 'block':'hidden',
+                      ($query->budgetReject ? $query->budgetReject->note :  ''),
+                      [$query->budgetReject ? 'block':'hidden',
                       'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
                       'cols' => 50, 'rows' =>10]);
             !!}

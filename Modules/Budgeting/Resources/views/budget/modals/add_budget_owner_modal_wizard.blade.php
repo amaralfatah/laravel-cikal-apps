@@ -305,6 +305,57 @@
             });
             @endif
 
+            $(document).on('submit', 'form#upload_attachments', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var data = form.serialize();
+                var url = $(this).attr('action');
+
+                // Use form data
+                var formData = new FormData(form[0]);  // Create FormData object from the form
+
+                // Additional data can be appended to formData if needed
+                // formData.append('key', 'value');
+
+                // Access the file input element
+                var inputFile = form.find('input[type="file"]')[0];
+
+                // Check if a file is selected
+                if (inputFile.files.length > 0) {
+                    formData.append('document', inputFile.files[0]);  // 'document' should match the name attribute of your file input
+                }
+
+
+                $.ajax({
+                    method: 'POST',
+                    url: $(this).attr('action'),
+                    dataType: 'json',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    beforeSend: function(xhr) {
+                        __disable_submit_button(form.find('button[type="submit"]'));
+                    },
+                    success: function(result ) {
+                        if (result.success == true) {
+                            $('div.payment_modal').modal('hide');
+                            $('div.edit_payment_modal').modal('hide');
+                            $('div.brands_modal').modal('hide');
+                            toastr.success(result.msg);
+                            reloadDataTable()
+                            var evt = new CustomEvent('brandAdded', { detail: result.data });
+                            window.dispatchEvent(evt);
+                            //event can be listened as
+                            //window.addEventListener("brandAdded", function(evt) {}
+
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    }
+                });
+                $('#status_modal').modal('hide');
+                console.log(url);
+            })
             $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
                 e.preventDefault();
                 var data = $(this).serialize();

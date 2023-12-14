@@ -2,9 +2,11 @@
 
 namespace Modules\Budgeting\Http\Controllers;
 
+use App\BudgetReject;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\User;
 use Illuminate\Contracts\Support\Renderable;
@@ -106,7 +108,7 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with( 'transactions:id,ref_no,payment_status');
+            $query = $this->budgetService->getDetailBudgetRequest()->with( ['transactions:id,ref_no,payment_status','attachments']);
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -199,12 +201,30 @@ class BudgetingController extends Controller
 
         DB::beginTransaction();
         try {
+
             // create budget
             $input = $this->budgetService->verifyStoreInput(
                 inputs: $request->all(),
                 userId: auth()->user()->id,
                 withValidation: true
             );
+
+            $isExistBudgetRequests = BudgetRequests::where('business_units_id', $input['business_units_id'])->exists();
+            if($isExistBudgetRequests){
+                $emptyAttachment = BudgetRequests::query()
+                    ->doesntHave('attachments')
+                    ->with('createdBy')
+                    ->where('business_units_id', $input['business_units_id'])
+                    ->first();
+
+                if ($emptyAttachment){
+                    return  [
+                        'success' => false,
+                        'errors' => null,
+                        'msg' => 'Budget request cannot be create because '. $emptyAttachment->createdBy->first_name .' '.  $emptyAttachment->createdBy->last_name.' not upload document on Budget Request '.$emptyAttachment->budget_no,
+                    ];
+                }
+            }
 
             $output = $this->budgetService->create(
                 input: $input,
@@ -291,9 +311,15 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()->with([
+                'budgetReject' => function ($query)
+                {
+                    return $query->where('reject_by' , 'creator');
+                }
+            ])->findOrFail($id);
+
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            $rejectedStatus = $this->budgetService->getRejectedStatus();
             return view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status', 'rejectedStatus'));
         }
     }
@@ -302,9 +328,14 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()->with([
+                'budgetReject' => function ($query)
+                {
+                    return $query->where('reject_by' , 'owner');
+                }
+            ])->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            $rejectedStatus = $this->budgetService->getRejectedStatus();
             return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status', 'rejectedStatus'));
         }
     }
@@ -313,9 +344,14 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()->with([
+                'budgetReject' => function ($query)
+                {
+                    return $query->where('reject_by' , 'controller');
+                }
+            ])->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            $rejectedStatus = $this->budgetService->getRejectedStatus();
             return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status','rejectedStatus'));
         }
     }
@@ -332,6 +368,52 @@ class BudgetingController extends Controller
             return view('budgeting::layouts.partials.budgeting.change_tax_rate', compact('query', 'status', 'budgetRequestId'));
         }
     }
+
+    public function uploadAttachments($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $budgetRequest = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+            $budgetRequestId = $budgetRequest->id;
+
+            $query = $this->budgetService->findTaxRate($budgetRequest->tax_rate_id ?? null) ?? null;
+            $status = $this->budgetService->viewData->dropdown->taxRates($business_id);
+            return view('budgeting::layouts.partials.budgeting.upload_attachments', compact('query', 'status', 'budgetRequestId'));
+        }
+    }
+
+    public function saveAttachments($id, Request $request)
+    {
+        $budgetRequest = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+
+        try {
+            DB::beginTransaction();
+            $budgetRequest = BudgetRequests::findOrFail($id);
+            (new AttachmentService())->storeMultiple(
+                files: $request->attachments,
+                path: '/uploads/documents/',
+                disk: 'public-normal',
+                transactional: $budgetRequest,
+                type: 'lpj');
+
+            $output = [
+                'success' => true,
+                'msg' => __("lang_v1.success")
+            ];
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $output = [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong')
+            ];
+        }
+
+        return $output;
+    }
+
+
 
     public function updateStatus($id, Request $request)
     {
@@ -363,6 +445,12 @@ class BudgetingController extends Controller
                 $budgetRequest->approval_by_budget_creator = $request->status_id;
                 if ($budgetRequest->save()) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
+                        $this->budgetService->createRejectBudget(
+                            statusId: $request->status_id,
+                            budgetRequestId: $id ,
+                            type: 'creator',
+                            note: $request->note
+                        );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
                         $notification = [
                             'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
@@ -391,6 +479,12 @@ class BudgetingController extends Controller
                 $budgetRequest->approval_by_budget_owner = $request->status_id;
                 if ($budgetRequest->save()) {
                     if (auth()->user()->can('budgeting.approval_as_owner')) {
+                        $this->budgetService->createRejectBudget(
+                            statusId: $request->status_id,
+                            budgetRequestId: $id ,
+                            type: 'owner',
+                            note: $request->note
+                        );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
                         $notification = [
                             'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_owner . '.'
@@ -419,6 +513,13 @@ class BudgetingController extends Controller
                 $budgetRequest->approval_by_budget_controller = $request->status_id;
                 if ($budgetRequest->save()) {
                     if (auth()->user()->can('budgeting.approval_as_controller')) {
+                        $this->budgetService->createRejectBudget(
+                            statusId: $request->status_id,
+                            budgetRequestId: $id ,
+                            type: 'controller',
+                            note: $request->note
+                        );
+
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
                         $notification = [
                             'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_controller . '.'

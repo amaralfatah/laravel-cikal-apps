@@ -2,12 +2,15 @@
 
 namespace Modules\Budgeting\Entities;
 
+use App\Attachment;
+use App\BudgetReject;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Modules\Accounting\Entities\BusinessLocation;
@@ -88,6 +91,21 @@ class BudgetRequests extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
+    }
+
+    public function budgetRejects(): HasMany
+    {
+        return $this->hasMany(BudgetReject::class, 'budget_id', 'id');
+    }
+
+    public function budgetReject(): HasOne
+    {
+        return $this->hasOne(BudgetReject::class, 'budget_id', 'id');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class, 'transactional_id', 'id');
     }
 
     public static function recipient($ids)
