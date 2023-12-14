@@ -116,7 +116,13 @@
 													{{ trans_choice('accounting::lang.entry', 1) }} {{ trans_choice('accounting::lang.id', 1) }}
 												</th>
 												<th>
-													{{ trans_choice('accounting::lang.business_location', 1) }}
+													{{ trans_choice('business.business_entities', 1) }}
+												</th>
+												<th>
+													{{ trans_choice('business.business_locations', 1) }}
+												</th>
+												<th>
+													{{ trans_choice('business.business_units', 1) }}
 												</th>
 												<th>
 													{{ trans_choice('accounting::lang.transaction', 1) }}
@@ -176,10 +182,19 @@
 														</a>
 													</td>
 													<td>
-														<a href="{{ url('business_location/' . $key->location_id . '/show') }}">
-															<span>{{ $key->business_location }}</span> <i
-																	class="fas fa-external-link-alt"></i>
-														</a>
+														<span>
+															{{ $key->business_location }}
+														</span>
+													</td>
+													<td>
+														<span>
+															{{ $key->entities_name }}
+														</span>
+													</td>
+													<td>
+														<span>
+															{{ $key->units_name }}
+														</span>
 													</td>
 													<td>
 														<span>{{ $key->date }}</span>
@@ -198,6 +213,14 @@
 															<span>{{ trans_choice('accounting::general.liability', 1) }}</span>
 														@elseif ($key->account_type == 'income')
 															<span>{{ trans_choice('accounting::general.income', 1) }}</span>
+														@elseif ($key->account_type == 'revenue')
+															<span>{{ trans_choice('Revenue', 1) }}</span>
+														@elseif ($key->account_type == 'cost_of_revenue')
+															<span>{{ trans_choice('Cost of Revenue', 1) }}</span>
+														@elseif ($key->account_type == 'other_incomes')
+															<span>{{ trans_choice('Other Income', 1) }}</span>
+														@elseif ($key->account_type == 'other_expense')
+															<span>{{ trans_choice('Other Expenses', 1) }}</span>
 														@endif
 													</td>
 													<td>
