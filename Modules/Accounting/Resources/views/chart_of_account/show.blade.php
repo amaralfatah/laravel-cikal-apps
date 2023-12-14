@@ -37,7 +37,7 @@
 											<div class="small-box bg-green">
 												<div class="inner">
 													<h4>
-														<strong>
+														<strong class='text-white'>
 															<span>&nbsp;</span>
 															{{ number_format($chart_of_account->opening_balance, 2) }}
 														</strong>
@@ -53,7 +53,7 @@
 											<div class="small-box bg-green">
 												<div class="inner">
 													<h4>
-														<strong>
+														<strong class='text-white'>
 															<span>&nbsp;</span>
 															{{ number_format($chart_of_account->current_balance, 2) }}
 														</strong>
@@ -73,10 +73,10 @@
 									<div class="card">
 										<div class="card-body">
 											<table class="table">
-												<tr>
+												{{--<tr>
 													<td>{{ trans_choice('accounting::lang.currency', 1) }}</td>
 													<td>{{ $chart_of_account->currency->name }}</td>
-												</tr>
+												</tr>--}}
 												<tr>
 													<td>{{ trans_choice('accounting::general.gl_code', 2) }}</td>
 													<td>{{ $chart_of_account->gl_code }}</td>

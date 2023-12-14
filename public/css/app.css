@@ -14,6 +14,37 @@
     font-size: 16px;
     color: #0B0B45;
 }
+.btn-success{
+    background:navy;
+    border-color:navy;
+}
+.btn-success:hover{
+    background-color: #777;
+    border-color: #777;
+}
+
+.btn-danger{
+    background-color: navy;
+    border-color: navy;
+}
+
+.btn-danger:hover {
+    background: #777;
+    border-color: #777;
+}
+
+.edit_budget_status_creator.cursor-pointer {
+    background-color: #fff;
+}
+
+
+.bg-green{
+    background-color: navy;
+}
+
+/* .edit_budget_status_creator.cursor-pointer{
+    background-color: navy;
+} */
 
 
 .btn {

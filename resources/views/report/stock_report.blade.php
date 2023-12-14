@@ -13,7 +13,6 @@
         <div class="row">
             <div class="col-md-12">
                 @component('components.filters', ['title' => __('report.filters')])
-
                     {!! Form::open([
                         'url' => action([\App\Http\Controllers\ReportController::class, 'getStockReport']),
                         'method' => 'get',
@@ -150,65 +149,62 @@
 @endsection
 
 @section('javascript')
-<script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/laravel.js') }}"></script>
+        <script type="text/javascript">
+        $(document).ready(function() {
+            getSites();
 
-<script type="text/javascript">
-    $(document).ready(function() {
-   getSites();
+            $(document).on('change', '#location_id', function() {
+                getSites();
+            });
 
-   $(document).on('change', '#location_id', function() {
-       getSites();
-   });
+            $(document).on('change', '#site_id', function() {
+                getUnits();
+            });
+        });
 
-   $(document).on('change', '#site_id', function() {
-       getUnits();
-   });
-});
+        function getSites() {
+            var data = {
+                entities_id: $("#location_id").val()
+            };
 
+            $.ajax({
+                dd('aa');
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log("Data dari server:", result);
+                    $('select#site_id').html(result);
+                },
+                error: function(xhr, status, error) {
+                    console.error("Kesalahan AJAX:", status, error);
+                }
+            });
+        }
 
+        function getUnits() {
+            var data = {
+                sites_id: $("#site_id").val()
+            };
 
-function getSites() {
-   var data = {
-       entities_id: $("#location_id").val()
-   };
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    console.log("Data dari server:", result);
+                    $('select#unit_id').html(result);
+                },
+                error: function(xhr, status, error) {
+                    console.error("Kesalahan AJAX:", status, error);
+                }
+            });
+        }
+    </script>
 
-   $.ajax({
-       dd('aa');
-       method: 'GET',
-       url: '/business-entities/get-entities',
-       dataType: 'html',
-       data: data,
-       success: function(result) {
-           console.log("Data dari server:", result);
-           $('select#site_id').html(result);
-       },
-       error: function(xhr, status, error) {
-           console.error("Kesalahan AJAX:", status, error);
-       }
-   });
-}
-
-function getUnits() {
-   var data = {
-       sites_id: $("#site_id").val()
-   };
-
-   $.ajax({
-       method: 'GET',
-       url: '/business-units/get-units',
-       dataType: 'html',
-       data: data,
-       success: function(result) {
-           console.log("Data dari server:", result);
-           $('select#unit_id').html(result);
-       },
-       error: function(xhr, status, error) {
-           console.error("Kesalahan AJAX:", status, error);
-       }
-   });
-}
-
-   </script>
-   
 
 @endsection

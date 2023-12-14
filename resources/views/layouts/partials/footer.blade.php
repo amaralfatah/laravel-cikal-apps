@@ -5,7 +5,7 @@
 	  Anything you want
 	</div> -->
 	<!-- Default to the left -->
-	<small>
+	{{--<small>
 		{{ config('app.name', 'QAZIR App') }} &copy; {{ date('Y') }}
-	</small>
+	</small>--}}
 </footer>
