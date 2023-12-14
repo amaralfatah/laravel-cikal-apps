@@ -34,7 +34,8 @@ class BusinessEntities extends Model
 		$query = BusinessEntities::where ( 'business_id', $business_id )->Active ();
 
 		if ($check_permission) {
-			$permitted_locations = auth ()->user ()->permitted_locations ();
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 'id', $permitted_locations );
 			}
