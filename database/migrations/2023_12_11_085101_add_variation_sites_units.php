@@ -27,7 +27,7 @@ return new class extends Migration
                 $table->foreign('business_units_id')->references('id')->on('business_units');
             });
         }
-
+        
         DB::table('variation_location_details')->whereNull('business_sites_id')->update(['business_sites_id' => null]);
         DB::table('variation_location_details')->whereNull('business_units_id')->update(['business_units_id' => null]);
     }
