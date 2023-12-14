@@ -209,11 +209,12 @@ class BudgetingController extends Controller
                 withValidation: true
             );
 
-            $isExistBudgetRequests = BudgetRequests::where('business_units_id', $input['business_units_id'])->exists();
+            $isExistBudgetRequests = BudgetRequests::where('business_units_id', $input['business_units_id'])->whereNull('deleted_at')->first();
             if($isExistBudgetRequests){
                 $emptyAttachment = BudgetRequests::query()
                     ->doesntHave('attachments')
                     ->with('createdBy')
+                    ->whereNull('deleted_at')
                     ->where('business_units_id', $input['business_units_id'])
                     ->first();
 

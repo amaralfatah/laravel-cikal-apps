@@ -169,6 +169,7 @@ class BudgetService
     public function getDetailBudgetRequest(): Builder
     {
         return BudgetRequests::query()
+            ->whereNull('budget_requests.deleted_at')
             ->with(['approval'])
             ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
                 'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa',

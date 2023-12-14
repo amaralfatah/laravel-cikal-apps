@@ -354,6 +354,7 @@
                     }
                 });
                 $('#status_modal').modal('hide');
+                budget_table.ajax.reload();
                 console.log(url);
             })
             $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
