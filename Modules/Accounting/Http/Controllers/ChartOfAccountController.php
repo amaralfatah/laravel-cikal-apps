@@ -232,7 +232,7 @@ class ChartOfAccountController extends Controller
 		$payment_detail->routing_code     = $request->routing_code;
 		$payment_detail->save ();
 
-		//credit account
+		//credit account≤
 		$journal_entry                      = new JournalEntry();
 		$journal_entry->created_by_id       = Auth::id ();
 		$journal_entry->transaction_number  = $transaction_number;

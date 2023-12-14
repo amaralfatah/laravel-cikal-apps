@@ -1,5 +1,3 @@
-ini tax rate controller
-
 <?php
 
 namespace App\Http\Controllers;
