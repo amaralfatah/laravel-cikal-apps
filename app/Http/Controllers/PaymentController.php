@@ -24,9 +24,9 @@ class PaymentController extends Controller
 {
     public function index()
     {
-        if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
+       /* if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
             abort(403, 'Unauthorized action.');
-        }
+        }*/
 
         $countPaymentDue = Transaction::query()
             ->where('payment_status', 'due')
