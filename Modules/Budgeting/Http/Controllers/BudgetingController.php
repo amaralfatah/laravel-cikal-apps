@@ -118,9 +118,9 @@ class BudgetingController extends Controller
     public function create()
     {
         $business_id = auth()->user()->business_id;
-        $businessEntities = BusinessLocation::forDropdown($business_id);
-        $businessSites = BusinessEntities::forDropdown($business_id);
-        $businessUnits = BusinessUnits::forDropdown($business_id);
+        $businessEntities = BusinessLocation::forDropdown($business_id, false);
+        $businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
         $coa = ChartOfAccount::forDropdown($business_id);
         $budgetOwner = User::forDropdown($business_id);
         return view(
@@ -282,7 +282,6 @@ class BudgetingController extends Controller
     public function showDetails($id)
     {
         if (request()->ajax()) {
-
             $data = $this->budgetService->viewData->showDetails($id);
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }
@@ -294,7 +293,8 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            return view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status'));
+            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            return view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status', 'rejectedStatus'));
         }
     }
 
@@ -304,7 +304,8 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status'));
+            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status', 'rejectedStatus'));
         }
     }
 
@@ -314,7 +315,8 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status'));
+            $rejectedStatus = BudgetApprovalStatus::where('name', 'Rejected')->first();
+            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status','rejectedStatus'));
         }
     }
 

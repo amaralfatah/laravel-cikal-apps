@@ -44,7 +44,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                                {!! Form::select('business_entities_id', [$query->businessSite->id => $query->businessSite->name], $query->businessSite->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;','disabled', 'placeholder' => __('business.business_entities')]); !!}
+                                {!! Form::select('business_entities_id', [$query->businessSite->id => $query->businessSite->name], $query->businessSite->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                     </div>
@@ -52,7 +52,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                                {!! Form::select('business_sites_id',  [$query->businessLocation->id => $query->businessLocation->name], $query->businessLocation->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                {!! Form::select('business_sites_id',  [$query->businessLocation->id => $query->businessLocation->name], $query->businessLocation->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                     </div>
@@ -60,7 +60,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                {!! Form::select('business_units_id',[$query->businessUnit->id => $query->businessUnit->name], $query->businessUnit->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                {!! Form::select('business_units_id',[$query->businessUnit->id => $query->businessUnit->name], $query->businessUnit->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                     </div>
@@ -73,7 +73,11 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('category_id', __('category.category_name') . ':') !!}
-                                {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
+                                {!! Form::select('category_id',
+                                    ($query->category_id ? [$query->category->id => $query->category->name] : []),
+                                     $query->category_id ? $query->category->id : null,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]);
+                                !!}
                             </div>
                         </div>
                     </div>
@@ -81,7 +85,11 @@
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category').':') !!}
-                                {!! Form::select('expense_id',[$query->expenseCategory->id => $query->expenseCategory->name], $query->expenseCategory->id, ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;',  'placeholder' => __('messages.please_select')]); !!}
+                                {!! Form::select('expense_id',
+                                    ($query->expenseCategory ? [$query->expenseCategory->id => $query->expenseCategory->name]: []),
+                                    ($query->expenseCategory->id ?? null),
+                                    ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;',  'placeholder' => __('-')]);
+                                !!}
                             </div>
                         </div>
                     </div>
@@ -158,7 +166,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
-                                {!! Form::select('tax_rate_id', ($query->taxRate ? [ $query->taxRate->id => $query->taxRate->name.' | '. $query->taxRate->tax_object_code.' | '. $query->taxRate->tax_object_desc ] : []), ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate')]); !!}
+                                {!! Form::select('tax_rate_id', ($query->taxRate ? [ $query->taxRate->id => $query->taxRate->name.' | '. $query->taxRate->tax_object_code.' | '. $query->taxRate->tax_object_desc ] : []), ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
 
@@ -170,7 +178,7 @@
                                     '1' => 'Yes',
                                     '0' => 'No',
                                     ],
-                                    collect($quety->transactions ?? [])->first()->is_npwp ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('Select NPWP')]); !!}
+                                    collect($quety->transactions ?? [])->first()->is_npwp ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('No')]); !!}
                                 </div>
                             </div>
                         @endif
@@ -179,7 +187,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp', number_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0), 0, ",", ".") , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('tax_amount_npwp', number_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0), 0, ",", ".") , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                         @endif
@@ -188,7 +196,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp',  number_format(($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('tax_amount_npwp',  number_format(($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                         @endif

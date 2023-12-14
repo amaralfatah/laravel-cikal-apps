@@ -90,7 +90,7 @@ class BudgetDataTableService
                 //return $html;
                 // })
                 ->editColumn('budget_no', function ($row) {
-                    return '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
+                    return '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '
                             </a>
                         ';

@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('attachments', function (Blueprint $table) {
+            $table->id()->primary();
+            $table->string('transactional_id')->nullable();
+            $table->string('transactional_type')->nullable();
+            $table->string('type')->nullable();
+            $table->text('path')->nullable();
+            $table->text('file_name')->nullable();
+            $table->string('mime_type')->nullable();
+            $table->string('extension')->nullable();
+            $table->string('size')->nullable();
+            $table->string('disk')->default('public')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('attachments');
+    }
+};

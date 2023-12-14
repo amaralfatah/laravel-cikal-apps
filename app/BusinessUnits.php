@@ -182,7 +182,7 @@ class BusinessUnits extends Model
 		$query = BusinessUnits::where ( 'business_id', $business_id );
 
 		if ($check_permission) {
-			$permitted_locations = auth ()->user ()->permitted_locations ();
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
 			if ($permitted_locations != 'all') {
 				$query->whereIn ( 'id', $permitted_locations );
 			}

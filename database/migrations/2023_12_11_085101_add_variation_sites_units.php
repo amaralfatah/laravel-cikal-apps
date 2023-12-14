@@ -15,6 +15,7 @@ return new class extends Migration
     {
         if (!Schema::hasColumn('variation_location_details', 'business_sites_id')) {
             Schema::table('variation_location_details', function (Blueprint $table) {
+                $table->dropColumn('business_sites_id');
                 $table->integer('business_sites_id')->unsigned()->after('location_id');
                 $table->foreign('business_sites_id')->references('id')->on('business_locations_sites');
             });

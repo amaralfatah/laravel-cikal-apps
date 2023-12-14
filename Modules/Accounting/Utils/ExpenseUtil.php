@@ -2,6 +2,8 @@
 
 namespace Modules\Accounting\Utils;
 
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Contact;
 use App\ExpenseCategory;
@@ -36,10 +38,12 @@ class ExpenseUtil
 		$users = User::forDropdown ( $business_id, false, true, true );
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+        $businessSites      =   BusinessEntities::forDropdown($business_id,true);
+		$businessUnits      =   BusinessUnits::forDropdown($business_id,true);
 
 		$contacts = Contact::contactDropdown ( $business_id, false, false );
 
-		return compact ( 'categories', 'business_locations', 'users', 'contacts' );
+		return compact ( 'categories', 'business_locations', 'users', 'contacts', 'businessSites', $businessUnits );
 	}
 
 	public function getDataTables()
@@ -257,14 +261,38 @@ class ExpenseUtil
 	{
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
-		$expenses = Transaction::with ( 'journal_entry' )
+		$expenses = Transaction::query()->with ( 'journal_entry' )
 		                       ->leftJoin ( 'expense_categories AS ec', 'transactions.expense_category_id', '=', 'ec.id' )
 		                       ->join (
-			                       'business_locations AS bl',
-			                       'transactions.location_id',
-			                       '=',
-			                       'bl.id'
-		                       )
+				                       'business_locations AS bl',
+				                       'transactions.business_entities_id',
+				                       '=',
+				                       'bl.id'
+			                       )
+								   ->join (
+									'business_locations_sites AS ba',
+									'transactions.business_sites_id',
+									'=',
+									'ba.id'
+								)
+								  ->join (
+				                       'business_units AS bi',
+				                       'transactions.business_units_id',
+				                       '=',
+				                       'bi.id'
+								  )
+                                   ->join (
+				                       'business_locations_sites AS bs',
+				                       'transactions.business_sites_id',
+				                       '=',
+				                       'bs.id'
+			                       )
+                                    ->join (
+				                       'business_units AS bu',
+				                       'transactions.business_units_id',
+				                       '=',
+				                       'bu.id'
+								   )
 		                       ->leftJoin ( 'tax_rates as tr', 'transactions.tax_id', '=', 'tr.id' )
 		                       ->leftJoin ( 'users AS U', 'transactions.expense_for', '=', 'U.id' )
 		                       ->leftJoin ( 'users AS usr', 'transactions.created_by', '=', 'usr.id' )
@@ -299,7 +327,9 @@ class ExpenseUtil
 			                       DB::raw ( "CONCAT(COALESCE(usr.surname, ''),' ',COALESCE(usr.first_name, ''),' ',COALESCE(usr.last_name,'')) as added_by" ),
 			                       'transactions.recur_parent_id',
 			                       'c.name as contact_name',
-			                       'transactions.type'
+			                       'transactions.type',
+                                   'bs.name as sites_name',
+                                   'bu.name as units_name',
 		                       )
 		                       ->with ( [ 'recurring_parent' ] )
 		                       ->groupBy ( 'transactions.id' )
@@ -328,6 +358,20 @@ class ExpenseUtil
 			}
 		}
 
+        if (request ()->has ( 'business_sites_id' )) {
+				$business_sites_id = request ()->get ( 'business_sites_id' );
+				if (!empty( $business_sites_id )) {
+					$expenses->where ( 'transactions.business_sites_id', $business_sites_id );
+				}
+			}
+
+			if (request ()->has ( 'business_units_id' )) {
+				$business_units_id = request ()->get ( 'business_units_id' );
+				if (!empty( $business_units_id )) {
+					$expenses->where ( 'transactions.business_units_id', $business_units_id );
+				}
+			}
+
 		//Add condition for expense category, used in list of expense,
 		if (request ()->has ( 'expense_category_id' )) {
 			$expense_category_id = request ()->get ( 'expense_category_id' );
@@ -353,10 +397,19 @@ class ExpenseUtil
 			}
 		}
 
-		$permitted_locations = auth ()->user ()->permitted_locations ();
-		if ($permitted_locations != 'all') {
-			$expenses->whereIn ( 'transactions.location_id', $permitted_locations );
-		}
+		    $permitted_locations = auth()->user()->permitted_locations();
+			if ($permitted_locations != 'all') {
+				$expenses->whereIn ( 'transactions.location_id', $permitted_locations );
+			}
+
+			$permitted_sites = auth ()->user()->permitted_locations_entities ();
+			if ($permitted_sites != 'all') {
+				$expenses->whereIn ( 'transactions.business_sites_id', $permitted_sites );
+			}
+			$permitted_units = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_units!= 'all') {
+				$expenses->whereIn ( 'transactions.business_units_id', $permitted_units );
+			}
 
 		//Add condition for payment status for the list of expense
 		if (request ()->has ( 'payment_status' )) {
@@ -375,9 +428,7 @@ class ExpenseUtil
 				;
 			} );
 		}
-
-        /** @var TYPE_NAME $id */
-        return DataTables::of ( $expenses )
+        return datatables()->eloquent( $expenses )
                          ->addColumn ( 'mapping', function ($row) {
 			                 if (!empty( $row->journal_entry_id )) {
 				                 return '<span class="label label-success">' . trans ( 'accounting::general.has_been_mapped' ) . '</span>';
@@ -402,11 +453,11 @@ class ExpenseUtil
 			                 '<span class="display_currency final-total" data-currency_symbol="true" data-orig-value="@if($type=="expense_refund"){{-1 * $final_total}}@else{{$final_total}}@endif">@if($type=="expense_refund") - @endif @format_currency($final_total)</span>'
 		                 )
 		                 ->editColumn ( 'transaction_date', '{{@format_datetime($transaction_date)}}' )
-		                 ->editColumn (
-			                 'payment_status',
-			                 '<a href="'.action([ \App\Http\Controllers\TransactionPaymentController::class,'show'], ['$id'] ).'" class="view_payment_modal payment-status" data-orig-value="{{$payment_status}}" data-status-name="{{__(\'lang_v1.\' . $payment_status)}}"><span class="label @payment_status($payment_status)">{{__(\'lang_v1.\' . $payment_status)}}
+		                   ->editColumn (
+				                 'payment_status',
+				                 '<a href="{{ action([\App\Http\Controllers\TransactionPaymentController::class, \'show\'], [$id])}}" class="view_payment_modal payment-status" data-orig-value="{{$payment_status}}" data-status-name="{{__(\'lang_v1.\' . $payment_status)}}"><span class="label @payment_status($payment_status)">{{__(\'lang_v1.\' . $payment_status)}}
                         </span></a>'
-		                 )
+			                 )
 		                 ->addColumn ( 'payment_due', function ($row) {
 			                 $due = $row->final_total - $row->amount_paid;
 
