@@ -16,7 +16,7 @@
 
 	<!-- Main content -->
 
-	<section class="content no-print" id="vue-app">
+	{{-- <section class="content no-print" id="vue-app"> --}}
 		{{--<div class="col-md-12">
 			<form action="{{ Request::url() }}" id="financial_year_form">
 				<input type="hidden" name="view" value="{{ Request::get('view') }}">
@@ -50,7 +50,7 @@
 
 					<div class="row">
 						<div class="col-sm-12">
-							<div class="box box-warning">
+							{{-- <div class="box box-warning"> --}}
 
 								<div class="box-body">
 
