@@ -15,19 +15,19 @@
     <div class="row">
         <div class="col-md-12">
         @component('components.widget', ['class' => 'box-primary'])
-            <div class="col-md-2">
+           {{-- <div class="col-md-2">
                 <div class="form-group">
                   {!! Form::label('surname', __( 'business.prefix' ) . ':') !!}
                     {!! Form::text('surname', $user->surname, ['class' => 'form-control', 'placeholder' => __( 'business.prefix_placeholder' ) ]); !!}
                 </div>
-            </div>
-            <div class="col-md-5">
+            </div>--}}
+            <div class="col-md-6">
                 <div class="form-group">
                   {!! Form::label('first_name', __( 'business.first_name' ) . ':*') !!}
                     {!! Form::text('first_name', $user->first_name, ['class' => 'form-control', 'required', 'placeholder' => __( 'business.first_name' ) ]); !!}
                 </div>
             </div>
-            <div class="col-md-5">
+            <div class="col-md-6">
                 <div class="form-group">
                   {!! Form::label('last_name', __( 'business.last_name' ) . ':') !!}
                     {!! Form::text('last_name', $user->last_name, ['class' => 'form-control', 'placeholder' => __( 'business.last_name' ) ]); !!}
@@ -99,13 +99,12 @@
                   
                 </div>
             </div>
-            </div>
-            <div class="clearfix"></div>
-            <div class="col-md-6">
+                 <div class="col-md-4">
                 <div class="form-group">
                   {!! Form::label('role', __( 'user.role' ) . ':*') !!} @show_tooltip(__('lang_v1.admin_role_location_permission_help'))
                     {!! Form::select('role', $roles, !empty($user->roles->first()->id) ? $user->roles->first()->id : null, ['class' => 'form-control select2', 'style' => 'width: 100%;']); !!}
                 </div>
+            </div>
             </div>
             <div class="clearfix"></div>
             <div class="col-md-3">
@@ -113,77 +112,65 @@
             </div>
             <div class="col-md-9">
                 <div class="col-md-12">
-                    <div class="checkbox">
-                        <label>
-                          {!! Form::checkbox('access_all_locations', 'access_all_locations', !is_array($permitted_locations) && $permitted_locations == 'all', 
-                        [ 'class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }} 
-                        </label>
-                        @show_tooltip(__('tooltip.all_location_permission'))
-                    </div>
+
                   </div>
-              @foreach($locations as $location)
-                <div class="col-md-12">
-                    <div class="checkbox">
-                      <label>
-                        {!! Form::checkbox('location_permissions[]', 'location.' . $location->id, is_array($permitted_locations) && in_array($location->id, $permitted_locations), 
-                        [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->location_id))({{ $location->location_id}}) @endif
-                      <input type="hidden" name="entities_id[]" value='{{$location->id}}'>
-                      </label>
-                    </div>
-                </div>
-              @endforeach
+                @php
+                    $modifiedOptionsLocation = array_combine(
+                        array_map(fn($value) => 'location.' . $value, $locations->keys()->all()),
+                        $locations->all()
+                    );
+                    $modifiedOptionsPermittedLocation = array_combine(
+                        array_keys($permitted_locations),
+                        array_map(fn($label) => 'location.' . $label, $permitted_locations)
+                    );
+                @endphp
+
+                {!! Form::select('location_permissions[]', $modifiedOptionsLocation ,
+                $modifiedOptionsPermittedLocation, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
+                'id' => 'location_permissions[]']); !!}
             </div>
 
                 <div class="clearfix"></div>
+                <br>
             <div class="col-md-3">
                 <h4>@lang( 'role.access_locations_sites' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
             </div>
             <div class="col-md-9">
-                <div class="col-md-12">
-                    <div class="checkbox">
-                        <label>
-                          {!! Form::checkbox('access_all_locations_entities', 'access_all_locations', !is_array($permitted_locations) && $permitted_locations == 'all',
-                        [ 'class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
-                        </label>
-                        @show_tooltip(__('tooltip.all_location_permission'))
-                    </div>
-                  </div>
-              @foreach($locationsEntities as $location)
-                <div class="col-md-12">
-                    <div class="checkbox">
-                      <label>
-                        {!! Form::checkbox('location_entities_permissions[]', 'location_entities.' . $location->id, is_array($permitted_locations_entities) && in_array($location->id, $permitted_locations_entities),
-                        [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
-                      <input type="hidden" name="sites_id[]" value='{{$location->id}}'>
-                      </label>
-                    </div>
-                </div>
-              @endforeach
-            </div>  <div class="clearfix"></div>
+
+                @php
+                    $modifiedOptionsEntities = array_combine(
+                        array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()),
+                        $locationsEntities->all()
+                    );
+                    $modifiedOptionsPermittedEntities = array_combine(
+                        array_keys($permitted_locations_entities),
+                        array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities)
+                    );
+                @endphp
+                {!! Form::select('location_entities_permissions[]', $modifiedOptionsEntities ,
+                $modifiedOptionsPermittedEntities, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
+                'id' => 'location_entities_permissions[]']); !!}
+            </div>
+
+                <div class="clearfix"></div>
+                <br>
             <div class="col-md-3">
                 <h4>@lang( 'role.access_locations_units' ) @show_tooltip(__('tooltip.access_locations_permission'))</h4>
             </div>
             <div class="col-md-9">
-                <div class="col-md-12">
-                    <div class="checkbox">
-                        <label>
-                          {!! Form::checkbox('access_all_locations_units', 'access_all_locations_units', !is_array($permitted_locations) && $permitted_locations == 'all',
-                        [ 'class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
-                        </label>
-                        @show_tooltip(__('tooltip.all_location_permission'))
-                    </div>
-                  </div>
-              @foreach($locationsUnits as $location)
-                <div class="col-md-12">
-                    <div class="checkbox">
-                      <label>
-                        {!! Form::checkbox('location_units_permissions[]', 'location_units.' . $location->id, is_array($permitted_locations_units) && in_array($location->id, $permitted_locations_units),
-                        [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if(!empty($location->id))({{ $location->alias}}) @endif
-                          <input type="hidden" name="units_id[]" value='{{$location->id}}'>
-                      </label>
-                    </div>
-                </div>
-              @endforeach
+                 @php
+                    $modifiedOptionsUnits = array_combine(
+                        array_map(fn($value) => 'location_unit.' . $value, $locationsUnits->keys()->all()),
+                        $locationsUnits->all()
+                    );
+                    $modifiedOptionsPermittedUnits = array_combine(
+                        array_keys($permitted_locations_units),
+                        array_map(fn($label) => 'location_unit.' . $label, $permitted_locations_units)
+                    );
+                @endphp
+                {!! Form::select('location_units_permissions[]', $modifiedOptionsUnits ,
+                $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
+                'id' => 'location_units_permissions[]']); !!}
             </div>
         @endcomponent
         </div>

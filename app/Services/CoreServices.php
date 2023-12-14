@@ -6,6 +6,8 @@ use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
 use App\User;
+use DB;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
@@ -91,4 +93,80 @@ class CoreServices {
                         ->with(compact('units'))
                         ->render();
     }
+
+    /**
+     * Return list of locations for a business
+     *
+     * @param  int  $business_id
+     * @param  bool  $show_all  = false
+     * @param  bool  $append_id
+     * @return Collection
+     */
+	public function entitiesForDropdown($business_id, $show_all = false, $append_id = true): Collection
+    {
+		$query = BusinessLocation::where ( 'business_id', $business_id )->Active ();
+		if ($append_id) {
+			$query->select (
+				DB::raw ( "IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS name" ),
+				'id'
+			);
+		}
+		$result = $query->get ();
+		$locations = $result->pluck ( 'name', 'id' );
+		if ($show_all) {
+			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations' );
+		}
+		return $locations;
+	}
+
+    /**
+     * Return list of locations for a business
+     *
+     * @param  int  $business_id
+     * @param  bool  $show_all  = false
+     * @param  bool  $append_id
+     * @return Collection
+     */
+	public function sitesForDropdown($business_id, $show_all = false, $append_id = true): Collection
+    {
+		$query = BusinessEntities::where ( 'business_id', $business_id )->Active ();
+		if ($append_id) {
+			$query->select (
+				DB::raw ( "IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
+				'id'
+			);
+		}
+		$result = $query->get ();
+		$locations = $result->pluck ( 'name', 'id' );
+		if ($show_all) {
+			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations_entities' );
+		}
+		return $locations;
+	}
+
+    /**
+     * Return list of locations for a business
+     *
+     * @param  int  $business_id
+     * @param  bool  $show_all  = false
+     * @param  bool  $append_id
+     * @return Collection
+     */
+	public function unitsForDropdown(int $business_id, bool $show_all = false, bool $append_id = true): Collection
+    {
+		$query = BusinessUnits::where ( 'business_id', $business_id );
+		if ($append_id) {
+			$query->select (
+				DB::raw ( "IF(business_units_id IS NULL OR business_units_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
+				'id',
+			);
+		}
+		$result = $query->get ();
+		$locations = $result->pluck ( 'name', 'id' );
+		if ($show_all) {
+			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations_units' );
+		}
+		return $locations;
+	}
+
 }
