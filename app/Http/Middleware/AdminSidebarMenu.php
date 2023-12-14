@@ -453,7 +453,7 @@ class AdminSidebarMenu
 			}
 
 			//Payment Dashboard
-			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' )) {
+			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
 				$menu->url (
 					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
 					__ ( 'lang_v1.payment_dashboard' ),
