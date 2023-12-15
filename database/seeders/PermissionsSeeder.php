@@ -13,6 +13,7 @@ class PermissionsSeeder extends Seeder
             'access_all_locations_entities',
             'access_all_locations_units',
             'payment.view',
+            'payment.edit.modal'
          ];
 
          foreach ($permissions as $permission) {
