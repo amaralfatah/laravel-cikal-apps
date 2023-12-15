@@ -37,13 +37,13 @@ class ExpenseUtil
 
 		$users = User::forDropdown ( $business_id, false, true, true );
 
-		$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+		$business_locations =   BusinessLocation::forDropdown ( $business_id, true );
         $businessSites      =   BusinessEntities::forDropdown($business_id,true);
 		$businessUnits      =   BusinessUnits::forDropdown($business_id,true);
 
 		$contacts = Contact::contactDropdown ( $business_id, false, false );
 
-		return compact ( 'categories', 'business_locations', 'users', 'contacts', 'businessSites', $businessUnits );
+		return compact ( 'categories', 'business_locations', 'users', 'contacts', 'businessSites', 'businessUnits' );
 	}
 
 	public function getDataTables()

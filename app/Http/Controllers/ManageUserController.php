@@ -258,7 +258,7 @@ class ManageUserController extends Controller
      */
 	public function update(Request $request, $id)
 	{
-        dd($request);
+        //dd($request);
 		//Disable in demo
 		$notAllowed = $this->moduleUtil->notAllowedInDemo ();
 		if (!empty( $notAllowed )) {

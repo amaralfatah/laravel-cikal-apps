@@ -59,10 +59,10 @@ class ExpenseController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 
-		if (request ()->ajax ()) {
-			$business_id = request ()->session ()->get ( 'user.business_id' );
+        $business_id = request ()->session ()->get ( 'user.business_id' );
+        if (request ()->ajax ()) {
 
-			$expenses = Transaction::query()
+            $expenses = Transaction::query()
                                    ->leftJoin ( 'expense_categories AS ec', 'transactions.expense_category_id', '=', 'ec.id' )
 			                       ->leftJoin ( 'expense_categories AS esc', 'transactions.expense_sub_category_id', '=', 'esc.id' )
 			                       ->join (
@@ -272,7 +272,7 @@ class ExpenseController extends Controller
 				                 'final_total',
 				                 '<span class="display_currency final-total" data-currency_symbol="true" data-orig-value="@if($type=="expense_refund"){{-1 * $final_total}}@else{{$final_total}}@endif">@if($type=="expense_refund") - @endif @format_currency($final_total)</span>'
 			                 )
-			                 ->editColumn ( 'transaction_date', '{{@format_datetime($transaction_date)}}' )
+			                 ->editColumn ( 'transaction_date', '{{@format_date($transaction_date)}}' )
 			                 ->editColumn (
 				                 'payment_status',
 				                 '<a href="{{ action([\App\Http\Controllers\TransactionPaymentController::class, \'show\'], [$id])}}" class="view_payment_modal payment-status" data-orig-value="{{$payment_status}}" data-status-name="{{__(\'lang_v1.\' . $payment_status)}}"><span class="label @payment_status($payment_status)">{{__(\'lang_v1.\' . $payment_status)}}
@@ -329,9 +329,7 @@ class ExpenseController extends Controller
 			;
 		}
 
-		$business_id = request ()->session ()->get ( 'user.business_id' );
-
-		$categories = ExpenseCategory::where ( 'business_id', $business_id )
+        $categories = ExpenseCategory::where ( 'business_id', $business_id )
 		                             ->whereNull ( 'parent_id' )
 		                             ->pluck ( 'name', 'id' )
 		;
