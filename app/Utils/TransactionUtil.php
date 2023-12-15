@@ -5127,6 +5127,18 @@ class TransactionUtil extends Util
 			                    '=',
 			                    'bl.id'
 		                    )
+							->join (
+			                    'business_locations_sites AS ba',
+			                    'transactions.business_sites_id',
+			                    '=',
+			                    'ba.id'
+		                    )
+							->join (
+			                    'business_units AS bi',
+			                    'transactions.business_units_id',
+			                    '=',
+			                    'bi.id'
+		                    )
 		                    ->leftJoin (
 			                    'transactions AS SR',
 			                    'transactions.id',
@@ -5179,6 +5191,8 @@ class TransactionUtil extends Util
 			                    'transactions.custom_field_2',
 			                    'transactions.custom_field_3',
 			                    'transactions.custom_field_4',
+								'ba.name as business_site',
+								'bi.name as business_unit',
 			                    DB::raw ( 'DATE_FORMAT(transactions.transaction_date, "%Y/%m/%d") as sale_date' ),
 			                    DB::raw ( "CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by" ),
 			                    DB::raw ( '(SELECT SUM(IF(TP.is_return = 1,-1*TP.amount,TP.amount)) FROM transaction_payments AS TP WHERE

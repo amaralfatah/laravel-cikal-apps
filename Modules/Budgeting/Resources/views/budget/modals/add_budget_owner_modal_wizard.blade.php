@@ -32,31 +32,12 @@
             </div>
 
             @endif--}}
-
-            @php
-            $selectValueIfSInggle = function($selectionList){
-                if(blank($selectionList)){
-                             return null;
-                         } else {
-                                $collection = collect($selectionList);
-                              if ($collection->count() === 1) {
-                                    // Return the key of the single element
-                                    return $collection->keys()->first();
-                                } else {
-                                    // Return null if there is more than one element
-                                    return null;
-                                }
-                         }
-            }
-
-            @endphp
-
             <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                            {!! Form::select('business_entities_id', $businessEntities, $selectValueIfSInggle($businessEntities), ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                            {!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
                         </div>
                     </div>
                 </div>
@@ -64,7 +45,7 @@
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                            {!! Form::select('business_sites_id', $businessSites, $selectValueIfSInggle($businessSites), ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                            {!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                         </div>
                     </div>
 
@@ -73,7 +54,7 @@
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                            {!! Form::select('business_units_id', $businessSites, $selectValueIfSInggle($businessSites), ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                            {!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                         </div>
                     </div>
 
@@ -227,23 +208,7 @@
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
-
-
         $(document).ready(function () {
-
-            $(document).on('click', '.show_detail_budget', function () {
-                console.log('aa');
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
-                });
-            });
-
             @if(auth()->user()->can('budgeting.change_status'))
             $(document).on('click', '.edit_budget_status', function () {
                 var url = $(this).data('href');
@@ -543,7 +508,6 @@
 
             return jsonData;
         }
-
     </script>
 @endsection
 

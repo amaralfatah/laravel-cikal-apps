@@ -396,7 +396,7 @@ class ImportSalesController extends Controller
 
 			$transaction = $this->transactionUtil->createSellTransaction ( $business_id, $sale_data, $invoice_total, auth ()->user ()->id, false );
 
-			$this->transactionUtil->createOrUpdateSellLines ( $transaction, $sell_lines, $location_id,$business_units_id,$business_units_id, false, null, [], false );
+			$this->transactionUtil->createOrUpdateSellLines ( $transaction, $sell_lines, $location_id,$business_sites_id,$business_units_id, false, null, [], false );
 
 			foreach ($sell_lines as $line) {
 				if ($line['enable_stock']) {
@@ -488,9 +488,9 @@ class ImportSalesController extends Controller
 		$service_custom_field2_key = array_search ( 'service_custom_field2', $import_fields );
 		$service_custom_field3_key = array_search ( 'service_custom_field3', $import_fields );
 		$service_custom_field4_key = array_search ( 'service_custom_field4', $import_fields );
-		$business_entities_key = array_search('business_entities', $import_fields);
-		$business_sites_key = array_search('business_sites', $import_fields);
-		$business_units_key = array_search('business_units', $import_fields);
+		$business_entities_key     = array_search('business_entities', $import_fields);
+		$business_sites_key        = array_search('business_sites', $import_fields);
+		$business_units_key        = array_search('business_units', $import_fields);
 		
 
 		$row_index = 2;
@@ -564,9 +564,9 @@ class ImportSalesController extends Controller
 			'item_discount'         => [ 'label' => __ ( 'lang_v1.item_discount' ) ],
 			'item_description'      => [ 'label' => __ ( 'lang_v1.item_description' ) ],
 			'order_total'           => [ 'label' => __ ( 'lang_v1.order_total' ) ],
-			'business_entities'     => ['label' => __('Business Entities')],
-			'business_sites'        => ['label' => __('Business Sites')],
-			'business_units'        => ['label' => __('Business Units')],
+			'business_entities'     => ['label'  => __('Business Entities')],
+			'business_sites'        => ['label'  => __('Business Sites')],
+			'business_units'        => ['label'  => __('Business Units')],
 			
 		];
 
