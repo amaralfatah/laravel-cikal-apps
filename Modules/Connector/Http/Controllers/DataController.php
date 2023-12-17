@@ -34,7 +34,7 @@ class DataController extends Controller
             $business_id = session()->get('user.business_id');
             $is_connector_enabled = (bool) $module_util->hasThePermissionInSubscription($business_id, 'connector_module', 'superadmin_package');
         }
-        if ($is_connector_enabled) {
+        if ($is_connector_enabled && auth()->user()->can('superadmin')) {
             Menu::modify('admin-sidebar-menu', function ($menu) {
                 $menu->dropdown(
                     __('connector::lang.connector'),

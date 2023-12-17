@@ -164,7 +164,7 @@ class CoreServices {
 		$result = $query->get ();
 		$locations = $result->pluck ( 'name', 'id' );
 		if ($show_all) {
-			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations_units' );
+			$locations->prepend ( __ ( 'report.all_locations' ), '' );
 		}
 		return $locations;
 	}

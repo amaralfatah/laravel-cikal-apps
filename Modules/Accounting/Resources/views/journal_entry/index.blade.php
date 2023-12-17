@@ -155,7 +155,7 @@
 												</th>
 											</tr>
 											</thead>
-											<tbody>
+											{{--<tbody>
 											@foreach ($data as $key)
 												<tr>
 													<td>
@@ -246,7 +246,7 @@
 													</td>
 												</tr>
 											@endforeach
-											</tbody>
+											</tbody>--}}
 										</table>
 									</div>
 								</div>
@@ -264,21 +264,49 @@
 @section('javascript')
 	<script>
         $(document).ready(function() {
-            $('#data-table').DataTable();
+            const journal_table = $('#data-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '/accounting/journal_entry',
+                    data: function(d) {
+                    },
+                },
+                columns: [
+                    { data: 'action', name: 'action' },
+                    { data: 'entry', name: 'entry' },
+                    { data: 'business_location', name: 'business_location' },
+                    { data: 'entities_name', name: 'entities_name' },
+                    { data: 'units_name', name: 'units_name' },
+                    { data: 'date', name: 'date' },
+                    { data: 'transaction_number', name: 'transaction_number' },
+                    { data: 'accounts', name: 'accounts' },
+                    { data: 'account_name', name: 'account_name' },
+                    { data: 'account_subtype', name: 'account_subtype' },
+                    { data: 'account_detail_type', name: 'account_detail_type' },
+                    { data: 'debit', name: 'debit' },
+                    { data: 'credit', name: 'credit' },
+                    { data: 'created_by', name: 'created_by' },
+                ],
+	            createdRow: function (row) {
+		            $('td', row).eq(11).attr('style', 'text-align: right;');
+		            $('td', row).eq(12).attr('style', 'text-align: right;');
+		        }
+            });
         });
 	</script>
 
 	<script>
-        var app = new Vue({
+       /* var app = new Vue({
             el: '#vue-app',
             data: {
-                records: {!! json_encode($data) !!},
+                records: {{--{!! json_encode($data) !!}--}},
                 selectAll: false,
                 selectedRecords: [],
-                chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                chart_of_account_id: "{{ Request::get('chart_of_account_id') }}",
-                start_date: "{{ Request::get('start_date') }}",
-                end_date: "{{ Request::get('end_date') }}",
+                chart_of_accounts: {{--{!! json_encode($chart_of_accounts) !!}--}},
+                chart_of_account_id: "{{--{{ Request::get('chart_of_account_id') }}--}}",
+                start_date: "{{--{{ Request::get('start_date') }}--}}",
+                end_date: "{{--{{ Request::get('end_date') }}--}}",
             },
             methods: {
                 selectAllRecords() {
@@ -310,6 +338,6 @@
             },
         });
 
-        $('.select2').select2();
+        $('.select2').select2();*/
 	</script>
 @endsection

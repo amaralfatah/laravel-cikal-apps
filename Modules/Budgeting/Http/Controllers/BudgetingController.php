@@ -222,7 +222,7 @@ class BudgetingController extends Controller
                     return  [
                         'success' => false,
                         'errors' => null,
-                        'msg' => 'Budget request cannot be create because '. $emptyAttachment->createdBy->first_name .' '.  $emptyAttachment->createdBy->last_name.' not upload document on Budget Request '.$emptyAttachment->budget_no,
+                        'msg' => 'Budget request cannot be create because '. $emptyAttachment->createdBy->first_name ?? 'user_first_name' .' '.  $emptyAttachment->createdBy->last_name ?? 'user_last_name'.' not upload document on Budget Request '.$emptyAttachment->budget_no ?? '-',
                     ];
                 }
             }
@@ -240,7 +240,7 @@ class BudgetingController extends Controller
             $output = [
                 'success' => false,
                 'errors' => $e->getPrevious(),
-                'msg' => $e->getMessage() . $e->getLine() // __ ( 'messages.something_went_wrong' ),
+                'msg' => $e->getMessage() . $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
             ];
         }
 

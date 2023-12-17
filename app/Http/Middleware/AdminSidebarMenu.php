@@ -718,8 +718,6 @@ class AdminSidebarMenu
 			if (auth ()->user ()->can ( 'business_settings.access' ) ||
 				auth ()->user ()->can ( 'barcode_settings.access' ) ||
 				auth ()->user ()->can ( 'invoice_settings.access' ) ||
-				auth ()->user ()->can ( 'tax_rate.view' ) ||
-				auth ()->user ()->can ( 'tax_rate.create' ) ||
 				auth ()->user ()->can ( 'access_package_subscriptions' )) {
 				$menu->dropdown (
 					__ ( 'business.settings' ),

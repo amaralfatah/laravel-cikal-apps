@@ -176,7 +176,7 @@ class RoleController extends Controller
 
 			$output = [
 				'success' => 0,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () //__ ( 'messages.something_went_wrong' ),
 			];
 		}
 

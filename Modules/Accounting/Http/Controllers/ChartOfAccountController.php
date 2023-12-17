@@ -2,6 +2,11 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
@@ -15,7 +20,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Modules\Accounting\Entities\ChartOfAccount;
-use Yajra\DataTables\Facades\DataTables;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountDetailType;
 use Modules\Accounting\Entities\AccountSubtype;
@@ -23,24 +27,34 @@ use Modules\Accounting\Entities\AccountType;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
 use PDF;
+use Modules\Accounting\Services\AccountingService;
+use Modules\Accounting\Services\Datatables\CoaDataTablesServices;
 
 class ChartOfAccountController extends Controller
 {
-	private $commonUtil;
+	private                   $commonUtil;
+    public AccountingService $accountingService;
+    public CoaDataTablesServices $coaDataTablesServices;
 
-	public function __construct(Util $commonUtil)
+	public function __construct(Util $commonUtil, AccountingService $accountingService, CoaDataTablesServices $coaDataTablesServices)
 	{
 		$this->commonUtil = $commonUtil;
+        $this->accountingService = $accountingService;
+        $this->coaDataTablesServices = $coaDataTablesServices;
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 * @return Response
-	 */
+    /**
+     * Display a listing of the resource.
+     * @return Application|Factory|View|JsonResponse
+     * @throws Exception
+     */
 	public function index(Request $request)
 	{
-		$data = $this->get_account_chart_data ( $request );
-		return view ( 'accounting::chart_of_account.index', compact ( 'data' ) );
+        if ($request->ajax()) {
+            $query = $this->accountingService->coaData();
+            return $this->coaDataTablesServices->dataTableCoa($query);
+        }
+		return view ( 'accounting::chart_of_account.index');
 	}
 
 	private function get_account_chart_data(Request $request)
@@ -93,10 +107,13 @@ class ChartOfAccountController extends Controller
 		}
 	}
 
-	public function get_chart_of_accounts()
+    /**
+     * @throws Exception
+     */
+    public function get_chart_of_accounts()
 	{
 		$query = ChartOfAccount::forBusiness ( session ( 'business.id' ) )->where ( 'active', 1 )->orderBy ( 'gl_code' );
-		return DataTables::of ( $query )->editColumn ( 'user', function ($data) {
+		return datatables()->of ( $query )->editColumn ( 'user', function ($data) {
 			return $data->first_name . ' ' . $data->last_name;
 		} )->editColumn ( 'action', function ($data) {
 			$action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
@@ -162,11 +179,12 @@ class ChartOfAccountController extends Controller
 		return view ( 'accounting::chart_of_account.create', compact ( 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts' ) );
 	}
 
-	/**
-	 * Store a newly created resource in storage.
-	 * @param Request $request
-	 * @return Response
-	 */
+    /**
+     * Store a newly created resource in storage.
+     * @param  Request  $request
+     * @return Response
+     * @throws \Throwable
+     */
 	public function store(Request $request)
 	{
 		$request->validate ( [
@@ -208,7 +226,7 @@ class ChartOfAccountController extends Controller
 				;
 			} );
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			throw $e;
 			return (new FlashService())->onException ( $e )->redirectBackWithInput ();
 		}

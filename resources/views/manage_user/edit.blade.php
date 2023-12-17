@@ -15,12 +15,6 @@
     <div class="row">
         <div class="col-md-12">
         @component('components.widget', ['class' => 'box-primary'])
-           {{-- <div class="col-md-2">
-                <div class="form-group">
-                  {!! Form::label('surname', __( 'business.prefix' ) . ':') !!}
-                    {!! Form::text('surname', $user->surname, ['class' => 'form-control', 'placeholder' => __( 'business.prefix_placeholder' ) ]); !!}
-                </div>
-            </div>--}}
             <div class="col-md-6">
                 <div class="form-group">
                   {!! Form::label('first_name', __( 'business.first_name' ) . ':*') !!}
@@ -115,29 +109,28 @@
 
                   </div>
                 @php
-                    if (is_array($locations) && is_array($permitted_locations)) {
-                        $modifiedOptionsLocation = array_combine(
-                        array_map(fn($value) => 'location.' . $value, $locations->keys()->all()),
-                        $locations->all()
-                        );
+                   $modifiedOptionsLocation = [];
+                    if ($locations instanceof \Illuminate\Support\Collection) {
+                        if ($locations->isNotEmpty()) {
+                            $modifiedOptionsLocation = array_combine(
+                                array_map(fn($value) => 'location.' . $value, $locations->keys()->all()),
+                                $locations->all()
+                            );
+                        }
+                    }
+                    $modifiedOptionsPermittedLocation = [];
+                    if (is_array($permitted_locations) && !empty($permitted_locations)) {
                         $modifiedOptionsPermittedLocation = array_combine(
                             array_keys($permitted_locations),
                             array_map(fn($label) => 'location.' . $label, $permitted_locations)
                         );
-                    } else {
-                         $modifiedOptionsLocation = array_combine(
-                            array_map(fn($value) => 'location.' . $value, $locations->keys()->all()),
-                            $locations->all()
-                            );
-                            $modifiedOptionsPermittedLocation = array_combine(
-                                array_keys($permitted_locations),
-                                array_map(fn($label) => 'location.' . $label, $permitted_locations)
-                            );
                     }
+                    $modifiedOptionsLocationArray = $modifiedOptionsLocation;
+                    $modifiedOptionsPermittedLocationArray = $modifiedOptionsPermittedLocation;
                 @endphp
 
-                {!! Form::select('location_permissions[]', $modifiedOptionsLocation ,
-                $modifiedOptionsPermittedLocation, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
+                {!! Form::select('location_permissions[]', (array)$modifiedOptionsLocationArray ,
+                $modifiedOptionsPermittedLocationArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
                 'id' => 'location_permissions[]']); !!}
             </div>
 
@@ -149,28 +142,27 @@
             <div class="col-md-9">
 
                 @php
-                    if (is_array($locationsEntities) && is_array($permitted_locations_entities)) {
-                        $modifiedOptionsEntities = array_combine(
-                        array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()),
-                        $locationsEntities->all()
-                        );
-                        $modifiedOptionsPermittedEntities = array_combine(
-                            array_keys($permitted_locations_entities),
-                            array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities)
-                        );
-                    } else {
-                        $modifiedOptionsEntities = array_combine(
-                        array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()),
-                        $locationsEntities->all()
-                    );
+                   $modifiedOptionsEntities = [];
+                    if ($locationsEntities instanceof \Illuminate\Support\Collection) {
+                        if ($locationsEntities->isNotEmpty()) {
+                            $modifiedOptionsEntities = array_combine(
+                                array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()),
+                                $locationsEntities->all()
+                            );
+                        }
+                    }
+                    $modifiedOptionsPermittedEntities = [];
+                    if (is_array($permitted_locations_entities) && !empty($permitted_locations_entities)) {
                         $modifiedOptionsPermittedEntities = array_combine(
                             array_keys($permitted_locations_entities),
                             array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities)
                         );
                     }
+                    $modifiedOptionsEntitiesArray = $modifiedOptionsEntities;
+                    $modifiedOptionsPermittedEntitiesArray = $modifiedOptionsPermittedEntities;
                 @endphp
-                {!! Form::select('location_entities_permissions[]', $modifiedOptionsEntities ,
-                $modifiedOptionsPermittedEntities, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
+                {!! Form::select('location_entities_permissions[]', (array)$modifiedOptionsEntitiesArray ,
+                $modifiedOptionsPermittedEntitiesArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
                 'id' => 'location_entities_permissions[]']); !!}
             </div>
 
@@ -181,27 +173,28 @@
             </div>
             <div class="col-md-9">
                  @php
-                    if (is_array($locationsUnits) && is_array($permitted_locations_units)) {
-                        $modifiedOptionsUnits = array_combine(
-                        array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()),
-                        $locationsUnits->all()
-                        );
-                        $modifiedOptionsPermittedUnits = array_combine(
-                            array_keys($permitted_locations_units),
-                            array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units)
-                        );
-                    } else {
-                        $modifiedOptionsUnits = array_combine(
-                        array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()),
-                        $locationsUnits->all()
-                    );
-                        $modifiedOptionsPermittedUnits = array_combine(
-                            array_keys($permitted_locations_units),
-                            array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units)
-                        );
+                    $modifiedOptionsUnits = [];
+                    if ($locationsUnits instanceof \Illuminate\Support\Collection) {
+                        if ($locationsUnits->isNotEmpty()) {
+                            $modifiedOptionsUnits = array_combine(
+                                array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()),
+                                $locationsUnits->all()
+                            );
+                        }
                     }
+                    $modifiedOptionsPermittedUnits = [];
+                    if (is_array($permitted_locations_units) || is_string($permitted_locations_units)) {
+                    $permitted_locations_units = is_array($permitted_locations_units) ? $permitted_locations_units : [$permitted_locations_units];
+
+                    $modifiedOptionsPermittedUnits = array_combine(
+                        array_keys($permitted_locations_units),
+                        array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units)
+                    );
+                }
+                    $modifiedOptionsUnitsArray = $modifiedOptionsUnits;
+                    $modifiedOptionsPermittedUnitsArray = $modifiedOptionsPermittedUnits;
                 @endphp
-                {!! Form::select('location_units_permissions[]', $modifiedOptionsUnits ,
+                {!! Form::select('location_units_permissions[]', $modifiedOptionsUnitsArray ,
                 $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple',
                 'id' => 'location_units_permissions[]']); !!}
             </div>

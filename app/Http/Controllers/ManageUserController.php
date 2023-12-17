@@ -225,6 +225,7 @@ class ManageUserController extends Controller
 
 		$contact_access = $user->contactAccess->pluck ( 'name', 'id' )->toArray ();
 
+
 		if ($user->status == 'active') {
 			$is_checked_checkbox = true;
 		} else {
@@ -233,7 +234,7 @@ class ManageUserController extends Controller
 
 		$locations              = $this->coreService->entitiesForDropdown($business_id);
 		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
-		$locationsUnits         = $this->coreService->unitsForDropdown($business_id);
+		$locationsUnits         = $this->coreService->unitsForDropdown($business_id, true);
 
 		$permitted_locations = $user->permitted_locations ();
 		$permitted_locations_entities = $user->permitted_locations_entities();
