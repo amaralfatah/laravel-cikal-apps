@@ -4,7 +4,19 @@
         <div class="modal-header ">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                         aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title">{{ __('Budget Details ') }}</h4>
+            <div class="row">
+                <h4 class="modal-title">{{ __('Budget Request ') }}</h4>
+                <hr>
+
+                <div class="col-md-12">
+                    {{ Form::tabNav('first_name', [
+                            ['name' => 'Budget Details' , 'id' => 'budget_details'],
+                            ['name' => 'Bill Details' , 'id' => 'bill_details'],
+                            ['name' => 'Approve Details', 'id' => 'approve_details']
+                           ])
+                     }}
+                </div>
+            </div>
         </div>
 
         @php
@@ -35,9 +47,10 @@
             };
         @endphp
 
-        <div class="modal-body">
-            <div class="row">
+        <div class="modal-body tab-item-detail">
+            <div class="row" id="budget_details">
                 <br>
+
 
                 <div class="row">
                     <div class="col-md-4">
@@ -204,117 +217,7 @@
                     </div>
 
                 </div>
-
-
                 <hr>
-                <h3 class="modal-title">{{ __('Bill Details ') }}</h3>
-                <hr>
-                    @foreach($query->transactions as  $transaction)
-                    <div class="border padding-10 margin-bottom-20" style="border: 1px solid lightgray; border-radius: 10px" >
-                        <div class="row">
-                            <!-- Invoice Type -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <div id="split_business_units_checkbox">
-
-
-                                        <div class="form-group">
-                                            <div>
-                                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                                {!! Form::select('business_units_id',[$transaction->businessUnit->id => $transaction->businessUnit->name], $transaction->businessUnit->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group">
-                                            <div>
-                                                {!! Form::label('category_id', __('essentials::lang.departments'). ':') !!}
-                                                {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
-                                            </div>
-                                        </div>
-
-
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
-                                        {!! Form::text('total_before_tax', number_format($transaction->total_before_tax, 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
-                                    </div>
-                                </div>
-
-
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::label('tax_amount', __('Tax') . ':') !!}
-                                        {!! Form::text('tax_amount', number_format($transaction->tax_amount, 0, ",", ".") , ['class' => 'form-control k','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-
-                                    <div>
-                                        {!! Form::label('final_total', __('Total') . ':') !!}
-                                        {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', number_format($transaction->final_total, 0, ",", ".") , [ 'step' =>'any','class' => 'form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        @if(!blank($transaction->transactionPayments?? []) )
-                            <br>
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                    <tr>
-                                        <th>
-                                            @lang('Date')
-                                        </th>
-                                        <th>
-                                            @lang('REFERENCE NO')
-                                        </th>
-                                        <th>
-                                            @lang('AMOUNT')
-                                        </th>
-                                        <th>
-                                            @lang('PAYMENT METHOD')
-                                        </th>
-                                        <th>
-                                            @lang('PAYMENT NOTE')
-                                        </th>
-
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach($transaction->transactionPayments as  $transactionPayment)
-
-                                        <tr>
-
-                                            <td>{{$transactionPayment->paid_on}}</td>
-                                            <td>{{$transactionPayment->payment_ref_no}}</td>
-                                            <td>@format_currency($transactionPayment->amount)</td>
-                                            <td>
-                                                {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
-                                            </td>
-                                            <td>{{$transactionPayment->note}}</td>
-                                        </tr>
-                                    @endforeach
-                                    </tbody>
-                                    <tfoot>
-
-                                    </tfoot>
-                                </table>
-                            </div>
-                        @endif
-{{--                        <br>--}}
-                        <br>
-                    </div>
-                    @endforeach
-
-
-
                 <div class="row">
                     <div class="col-md-12">
 
@@ -330,6 +233,111 @@
             </div>
 
 
+        </div>
+        <div class="modal-body tab-item-detail hidden">
+            @foreach($query->transactions as  $transaction)
+                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_details">
+                    <div class="row">
+                        <!-- Invoice Type -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div id="split_business_units_checkbox">
+
+
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                            {!! Form::select('business_units_id',[$transaction->businessUnit->id => $transaction->businessUnit->name], $transaction->businessUnit->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('category_id', __('essentials::lang.departments'). ':') !!}
+                                            {!! Form::select('category_id',[$query->category->id => $query->category->name], $query->category->id, ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
+                                    {!! Form::text('total_before_tax', number_format($transaction->total_before_tax, 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('tax_amount', __('Tax') . ':') !!}
+                                    {!! Form::text('tax_amount', number_format($transaction->tax_amount, 0, ",", ".") , ['class' => 'form-control k','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+
+                                <div>
+                                    {!! Form::label('final_total', __('Total') . ':') !!}
+                                    {!! Form::text('final_total[]["'.$transaction->businessUnit->id.'"]', number_format($transaction->final_total, 0, ",", ".") , [ 'step' =>'any','class' => 'form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(!blank($transaction->transactionPayments?? []) )
+                        <br>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th>
+                                        @lang('Date')
+                                    </th>
+                                    <th>
+                                        @lang('REFERENCE NO')
+                                    </th>
+                                    <th>
+                                        @lang('AMOUNT')
+                                    </th>
+                                    <th>
+                                        @lang('PAYMENT METHOD')
+                                    </th>
+                                    <th>
+                                        @lang('PAYMENT NOTE')
+                                    </th>
+
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($transaction->transactionPayments as  $transactionPayment)
+
+                                    <tr>
+
+                                        <td>{{$transactionPayment->paid_on}}</td>
+                                        <td>{{$transactionPayment->payment_ref_no}}</td>
+                                        <td>@format_currency($transactionPayment->amount)</td>
+                                        <td>
+                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
+                                        </td>
+                                        <td>{{$transactionPayment->note}}</td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                                <tfoot>
+
+                                </tfoot>
+                            </table>
+                        </div>
+                    @endif
+                    {{--                        <br>--}}
+                    <br>
+                </div>
+            @endforeach
         </div>
         <div class="modal-footer">
             {{-- @if($job_sheet->status->is_completed_status != 1)
