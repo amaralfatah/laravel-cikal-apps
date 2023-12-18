@@ -40,6 +40,7 @@ class TransactionUtil extends Util
 	 */
 	public function createSellTransaction($business_id, $input, $invoice_total, $user_id, $uf_data = true)
 	{
+		// dd($input);
 		$sale_type         = !empty( $input['type'] ) ? $input['type'] : 'sell';
 		$invoice_scheme_id = !empty( $input['invoice_scheme_id'] ) ? $input['invoice_scheme_id'] : null;
 		$invoice_no        = !empty( $input['invoice_no'] ) ? $input['invoice_no'] : $this->getInvoiceNumber ( $business_id, $input['status'], $input['location_id'], $invoice_scheme_id, $sale_type );
@@ -58,6 +59,8 @@ class TransactionUtil extends Util
 		$transaction = Transaction::create ( [
 			'business_id'                => $business_id,
 			'location_id'                => $input['location_id'],
+			'business_sites_id'          => $input['business_sites_id'],
+			'business_units_id'			 => $input['business_units_id'],
 			'type'                       => $sale_type,
 			'status'                     => $input['status'],
 			'sub_status'                 => !empty( $input['sub_status'] ) ? $input['sub_status'] : null,
@@ -96,7 +99,7 @@ class TransactionUtil extends Util
 			'shipping_custom_field_4'    => !empty( $input['shipping_custom_field_4'] ) ? $input['shipping_custom_field_4'] : null,
 			'shipping_custom_field_5'    => !empty( $input['shipping_custom_field_5'] ) ? $input['shipping_custom_field_5'] : null,
 			'exchange_rate'              => !empty( $input['exchange_rate'] ) ?
-				$uf_data ? $this->num_uf ( $input['exchange_rate'] ) : $input['exchange_rate'] : 1,
+			$uf_data ? $this->num_uf ( $input['exchange_rate'] ) : $input['exchange_rate'] : 1,
 			'selling_price_group_id'     => isset( $input['selling_price_group_id'] ) ? $input['selling_price_group_id'] : null,
 			'pay_term_number'            => $pay_term_number,
 			'pay_term_type'              => $pay_term_type,
@@ -2407,7 +2410,7 @@ class TransactionUtil extends Util
 	 * @param int $transaction_id
 	 * @return array
 	 */
-	public function getPurchaseTotals($business_id, $start_date = null, $end_date = null, $location_id = null, $user_id = null)
+	public function getPurchaseTotals($business_id, $start_date = null, $end_date = null, $location_id = null,$business_sites_id=null, $business_units_id=null, $user_id = null)
 	{
 		$query = Transaction::where ( 'business_id', $business_id )
 		                    ->where ( 'type', 'purchase' )
@@ -2426,6 +2429,14 @@ class TransactionUtil extends Util
 		if ($permitted_locations != 'all') {
 			$query->whereIn ( 'transactions.location_id', $permitted_locations );
 		}
+		$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+		}
+		$permitted_locations = auth ()->user ()->permitted_locations ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+		}
 
 		if (!empty( $start_date ) && !empty( $end_date )) {
 			$query->whereDate ( 'transaction_date', '>=', $start_date )
@@ -2441,6 +2452,13 @@ class TransactionUtil extends Util
 		if (!empty( $location_id )) {
 			$query->where ( 'transactions.location_id', $location_id );
 		}
+		if (!empty( $business_sites_id )) {
+			$query->where ( 'transactions.business_sites_id', $business_sites_id );
+		}
+		if (!empty( $business_units_id )) {
+			$query->where ( 'transactions.business_units_id', $business_units_id );
+		}
+		
 
 		//Filter by the location
 		if (!empty( $user_id )) {
@@ -2544,7 +2562,7 @@ class TransactionUtil extends Util
 	 * @param int $transaction_id
 	 * @return array
 	 */
-	public function getSellTotals($business_id, $start_date = null, $end_date = null, $location_id = null, $created_by = null)
+	public function getSellTotals($business_id, $start_date = null, $end_date = null, $location_id = null,$business_sites_id=null,$business_units_id=null, $created_by = null)
 	{
 		$query = Transaction::where ( 'transactions.business_id', $business_id )
 		                    ->where ( 'transactions.type', 'sell' )
@@ -2564,6 +2582,14 @@ class TransactionUtil extends Util
 		if ($permitted_locations != 'all') {
 			$query->whereIn ( 'transactions.location_id', $permitted_locations );
 		}
+		$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+		}
+		$permitted_locations = auth ()->user ()->permitted_locations ();
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+		}
 
 		if (!empty( $start_date ) && !empty( $end_date )) {
 			$query->whereDate ( 'transactions.transaction_date', '>=', $start_date )
@@ -2578,6 +2604,12 @@ class TransactionUtil extends Util
 		//Filter by the location
 		if (!empty( $location_id )) {
 			$query->where ( 'transactions.location_id', $location_id );
+		}
+		if (!empty( $business_sites_id )) {
+			$query->where ( 'transactions.business_sites_id', $business_sites_id );
+		}
+		if (!empty( $business_units_id )) {
+			$query->where ( 'transactions.business_units_id', $business_units_id );
 		}
 
 		if (!empty( $created_by )) {
@@ -4060,6 +4092,8 @@ class TransactionUtil extends Util
 		$transaction = Transaction::create ( [
 			'business_id'       => $business_id,
 			'location_id'       => $input['location_id'],
+			'business_sites_id' =>$input['business_sites_id'],
+			'business_units_id' =>$input['business_units_id'],
 			'type'              => 'sell_return',
 			'status'            => 'final',
 			'contact_id'        => $input['contact_id'],
@@ -4510,6 +4544,8 @@ class TransactionUtil extends Util
 		$start_date = null,
 		$end_date = null,
 		$location_id = null,
+		$business_sites_id=null,
+		$business_units_id=null,
 		$created_by = null
 	)
 	{
@@ -4521,12 +4557,15 @@ class TransactionUtil extends Util
 			//if payroll check employees's work location
 			if (in_array ( 'payroll', $transaction_types )) {
 				$query->leftjoin ( 'users as u1', 'u1.id', '=', 'transactions.expense_for' )
-				      ->whereIn ( 'u1.location_id', $permitted_locations )
+				->whereIn ( 'u1.location_id', $permitted_locations )
+				
 				;
 			} else {
 				$query->whereIn ( 'transactions.location_id', $permitted_locations );
+
 			}
 		}
+
 
 		if (!empty( $start_date ) && !empty( $end_date )) {
 			$query->whereDate ( 'transactions.transaction_date', '>=', $start_date )
@@ -4547,6 +4586,25 @@ class TransactionUtil extends Util
 				;
 			} else {
 				$query->where ( 'transactions.location_id', $location_id );
+			}
+		}
+		if (!empty( $business_sites_id )) {
+			//if payroll check employees's work location
+			if (in_array ( 'payroll', $transaction_types )) {
+				$query->leftjoin ( 'users as u', 'u.id', '=', 'transactions.expense_for' )
+				      ->where ( 'u.business_sites_id', $business_sites_id )
+				;
+			} else {
+				$query->where ( 'transactions.business_sites_id', $business_sites_id );
+			}
+		}
+		if (!empty( $business_units_id )) {
+			if (in_array ( 'payroll', $transaction_types )) {
+				$query->leftjoin ( 'users as u', 'u.id', '=', 'transactions.expense_for' )
+				      ->where ( 'u.business_units_id', $business_units_id )
+				;
+			} else {
+				$query->where ( 'transactions.business_units_id', $business_units_id );
 			}
 		}
 
@@ -4693,7 +4751,7 @@ class TransactionUtil extends Util
 		return $output;
 	}
 
-	public function getGrossProfit($business_id, $start_date = null, $end_date = null, $location_id = null, $user_id = null)
+	public function getGrossProfit($business_id, $start_date = null, $end_date = null, $location_id = null,$business_sites_id=null,$business_units_id=null, $user_id = null)
 	{
 		$query = TransactionSellLine::join ( 'transactions as sale', 'transaction_sell_lines.transaction_id', '=', 'sale.id' )
 		                            ->leftjoin ( 'transaction_sell_lines_purchase_lines as TSPL', 'transaction_sell_lines.id', '=', 'TSPL.sell_line_id' )
@@ -4734,11 +4792,27 @@ class TransactionUtil extends Util
 		if ($permitted_locations != 'all') {
 			$query->whereIn ( 'sale.location_id', $permitted_locations );
 		}
+		$permitted_locations = auth ()->user ()->permitted_locations_entities ();
 
-		//Filter by the location
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'sale.business_sites_id', $permitted_locations );
+		}
+		$permitted_locations = auth ()->user ()->permitted_locations_units ();
+
+		if ($permitted_locations != 'all') {
+			$query->whereIn ( 'sale.business_units_id', $permitted_locations );
+		}
+
 		if (!empty( $location_id )) {
 			$query->where ( 'sale.location_id', $location_id );
 		}
+		if (!empty( $business_sites_id )) {
+			$query->where ( 'sale.business_sites_id', $business_sites_id );
+		}
+		if (!empty( $business_units_id )) {
+			$query->where ( 'sale.business_units_id', $business_units_id );
+		}
+		
 
 		if (!empty( $user_id )) {
 			$query->where ( 'sale.created_by', $user_id );
@@ -5000,6 +5074,21 @@ class TransactionUtil extends Util
 			                        '=',
 			                        'BS.id'
 		                        )
+								// ->join (
+			                    //     'business_locations_sites AS BA',
+			                    //     'transactions.location_id',
+			                    //     '=',
+			                    //     'BA.id'
+		                        // )
+								
+								// ->join (
+			                    //     'business_units AS BI',
+			                    //     'transactions.location_id',
+			                    //     '=',
+			                    //     'BI.id'
+		                        // )
+								
+								
 		                        ->leftJoin (
 			                        'transaction_payments AS TP',
 			                        'transactions.id',
@@ -5026,6 +5115,8 @@ class TransactionUtil extends Util
 			                        'transactions.payment_status',
 			                        'transactions.final_total',
 			                        'BS.name as location_name',
+									// 'BA.name as site_name',
+									// 'BI.name as unit_name',
 			                        'transactions.pay_term_number',
 			                        'transactions.pay_term_type',
 			                        'PR.id as return_transaction_id',

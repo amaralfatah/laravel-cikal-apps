@@ -92,6 +92,8 @@
 		<div class="col-md-12 col-sm-12">
 			@component('components.widget', ['class' => 'box-solid'])
 				{!! Form::hidden('location_id', !empty($default_location) ? $default_location->id : null , ['id' => 'location_id', 'data-receipt_printer_type' => !empty($default_location->receipt_printer_type) ? $default_location->receipt_printer_type : 'browser', 'data-default_payment_accounts' => !empty($default_location) ? $default_location->default_payment_accounts : '']); !!}
+				{!! Form::hidden('business_sites_id', !empty($default_site) ? $default_site->id : null , ['id' => 'business_sites_id', 'data-receipt_printer_type' => !empty($default_site->receipt_printer_type) ? $default_site->receipt_printer_type : 'browser', 'data-default_payment_accounts' => !empty($default_site) ? $default_site->default_payment_accounts : '']); !!}
+				{!! Form::hidden('business_units_id', !empty($default_unit) ? $default_unit->id : null , ['id' => 'business_units_id', 'data-receipt_printer_type' => !empty($default_unit->receipt_printer_type) ? $default_unit->receipt_printer_type : 'browser', 'data-default_payment_accounts' => !empty($default_unit) ? $default_unit->default_payment_accounts : '']); !!}
 
 				@if(!empty($price_groups))
 					@if(count($price_groups) > 1)

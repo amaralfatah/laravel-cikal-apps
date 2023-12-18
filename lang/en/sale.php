@@ -61,6 +61,8 @@ return [
 	'draft_updated'          => 'Draft updated successfully',
 	'pos_sale_updated'       => 'Sale updated successfully',
 	'location'               => 'Location',
+    'location_sites' => 'Location Sites',
+    'location_units' => 'Location Units',
 	'add_payment_row'        => 'Add Payment Row',
 	'finalize_payment'       => 'Finalize Payment',
 	'sale_date'              => 'Sale Date',

@@ -2365,6 +2365,9 @@ class ReportController extends Controller
 			;
 
 			$permitted_locations = auth ()->user ()->permitted_locations ();
+			$permitted_sites = auth ()->user ()->permitted_locations_entities ();
+			$permitted_units = auth ()->user ()->permitted_locations_units ();
+
 			$location_filter     = 'WHERE ';
 
 			if ($permitted_locations != 'all') {
@@ -2372,6 +2375,18 @@ class ReportController extends Controller
 
 				$locations_imploded = implode ( ', ', $permitted_locations );
 				$location_filter    = " LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.location_id IN ($locations_imploded) AND ";
+			}
+			if ($permitted_sites != 'all') {
+				$query->whereIn ( 't.business_sites_id', $permitted_sites );
+
+				$sites_imploded = implode ( ', ', $permitted_sites );
+				$location_filter    = " LEFT JOIN transactions as t3 on pls.transaction_id=t3.id WHERE t3.business_sites_id IN ($sites_imploded) AND ";
+			}
+			if ($permitted_units != 'all') {
+				$query->whereIn ( 't.business_units_id', $permitted_units );
+
+				$units_imploded = implode ( ', ', $permitted_units );
+				$location_filter    = " LEFT JOIN transactions as t4 on pls.transaction_id=t4.id WHERE t4.business_units_id IN ($units_imploded) AND ";
 			}
 
 			if (!empty( $request->input ( 'location_id' ) )) {
@@ -2388,17 +2403,16 @@ class ReportController extends Controller
 					  ->ForLocation ( $business_sites_id )
 				;
 
-				$location_filter = "LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.business_sites_id=$business_sites_id AND ";
+				$location_filter = "LEFT JOIN transactions as t3 on pls.transaction_id=t3.id WHERE t3.business_sites_id=$business_sites_id AND ";
 			}
 
 			if (!empty( $request->input ( 'business_units_id' ) )) {
 				$business_units_id = $request->input ( 'business_units_id' );
 				$query->where ( 't.business_units_id', $business_units_id )
-					//If filter by location then hide products not available in that location
 					  ->ForLocation ( $business_units_id )
 				;
 
-				$location_filter = "LEFT JOIN transactions as t2 on pls.transaction_id=t2.id WHERE t2.business_units_id=$business_units_id AND ";
+				$location_filter = "LEFT JOIN transactions as t4 on pls.transaction_id=t4.id WHERE t4.business_units_id=$business_units_id AND ";
 			}
 
 			if (!empty( $request->input ( 'category_id' ) )) {

@@ -170,7 +170,6 @@
             };
 
             $.ajax({
-                dd('aa');
                 method: 'GET',
                 url: '/business-entities/get-entities',
                 dataType: 'html',

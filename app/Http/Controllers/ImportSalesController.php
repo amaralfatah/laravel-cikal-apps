@@ -142,6 +142,7 @@ class ImportSalesController extends Controller
 
 	public function __parseData($file_name)
 	{
+
 		$array = Excel::toArray ( [], public_path ( 'uploads/temp/' . $file_name ) )[0];
 
 		//remove blank columns from headers
@@ -170,6 +171,7 @@ class ImportSalesController extends Controller
 	 */
 	public function import(Request $request)
 	{
+		
 		if (!auth ()->user ()->can ( 'sell.create' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
@@ -177,19 +179,24 @@ class ImportSalesController extends Controller
 		try {
 			DB::beginTransaction ();
 
+
 			$file_name     = $request->input ( 'file_name' );
 			$import_fields = $request->input ( 'import_fields' );
 			$group_by      = $request->input ( 'group_by' );
 			$location_id   = $request->input ( 'location_id' );
-			$business_sites_id = $request->input ( 'business_sites_id' );
-			$business_units_id= $request->input ( 'business_units_id' );
+			$business_sites_id = $request->input ( 'sites_id' );
+			$business_units_id= $request->input ( 'units_id' );
 			$business_id   = $request->session ()->get ( 'user.business_id' );
+
 
 			$file_path    = public_path ( 'uploads/temp/' . $file_name );
 			$parsed_array = $this->__parseData ( $file_name );
+
 			//Remove header row
+			// if (is_array($formatted_sales_data) || is_object($formatted_sales_data)) {
 			unset( $parsed_array[0] );
 			$formatted_sales_data = $this->__formatSaleData ( $parsed_array, $import_fields, $group_by );
+			// dd($formatted_sales_data);
 			//Set maximum php execution time
 			ini_set ( 'max_execution_time', 0 );
 			ini_set ( 'memory_limit', -1 );
@@ -219,6 +226,8 @@ class ImportSalesController extends Controller
 
 		@unlink ( $file_path );
 
+	
+
 		return redirect ( 'import-sales' )->with ( 'status', $output );
 	}
 
@@ -233,8 +242,10 @@ class ImportSalesController extends Controller
 			$import_batch = $import_batch + 1;
 		}
 
+
 		$now       = \Carbon::now ()->toDateTimeString ();
 		$row_index = 2;
+		
 		foreach ($formated_data as $data) {
 			$order_total = 0;
 			$sell_lines  = [];
@@ -251,6 +262,7 @@ class ImportSalesController extends Controller
 					;
 					$variation = !empty( $product ) ? $product->variations->first () : null;
 				}
+				
 
 				if (empty( $variation )) {
 					throw new \Exception( __ ( 'lang_v1.import_sale_product_not_found', [ 'row' => $row_index, 'product_name' => $line_data['product'], 'sku' => $line_data['sku'] ] ) );
@@ -331,6 +343,7 @@ class ImportSalesController extends Controller
 				$row_index++;
 			}
 
+			
 			$first_sell_line = $data[0];
 			//get contact
 			if (!empty( $first_sell_line['customer_phone_number'] )) {
@@ -394,9 +407,10 @@ class ImportSalesController extends Controller
 				'tax'              => 0,
 			];
 
+			
 			$transaction = $this->transactionUtil->createSellTransaction ( $business_id, $sale_data, $invoice_total, auth ()->user ()->id, false );
 
-			$this->transactionUtil->createOrUpdateSellLines ( $transaction, $sell_lines, $location_id,$business_sites_id,$business_units_id, false, null, [], false );
+			$this->transactionUtil->createOrUpdateSellLines ($transaction, $sell_lines, $location_id, false, null, [], false );
 
 			foreach ($sell_lines as $line) {
 				if ($line['enable_stock']) {
@@ -448,6 +462,7 @@ class ImportSalesController extends Controller
 				}
 			}
 
+			
 			//Update payment status
 			$this->transactionUtil->updatePaymentStatus ( $transaction->id, $transaction->final_total );
 
@@ -466,8 +481,13 @@ class ImportSalesController extends Controller
 		}
 	}
 
-	private function __formatSaleData($imported_data, $import_fields, $group_by)
+	private function __formatSaleData( $imported_data, $import_fields, $group_by)
 	{
+		if(!blank($group_by)){
+			$imported_data = collect($imported_data)->whereNotNull($group_by)->toArray();
+		}
+		
+
 		$formatted_array           = [];
 		$invoice_number_key        = array_search ( 'invoice_no', $import_fields );
 		$customer_name_key         = array_search ( 'customer_name', $import_fields );
@@ -491,43 +511,46 @@ class ImportSalesController extends Controller
 		$business_entities_key     = array_search('business_entities', $import_fields);
 		$business_sites_key        = array_search('business_sites', $import_fields);
 		$business_units_key        = array_search('business_units', $import_fields);
-		
-
+		$group_by_key   = !blank($group_by) ? ($import_fields[$group_by] ?? null) : null;
 		$row_index = 2;
 		foreach ($imported_data as $key => $value) {
-			$formatted_array[$key]['invoice_no']            = $invoice_number_key !== false ? $value[$invoice_number_key] : null;
-			$formatted_array[$key]['customer_name']         = $customer_name_key !== false ? $value[$customer_name_key] : null;
-			$formatted_array[$key]['customer_phone_number'] = $customer_phone_key !== false ? $value[$customer_phone_key] : null;
-			$formatted_array[$key]['customer_email']        = $customer_email_key !== false ? $value[$customer_email_key] : null;
-			$formatted_array[$key]['date']                  = $date_key !== false ? $value[$date_key] : null;
-			$formatted_array[$key]['product']               = $product_key !== false ? $value[$product_key] : null;
-			$formatted_array[$key]['sku']                   = $sku_key !== false ? $value[$sku_key] : null;
-			$formatted_array[$key]['quantity']              = $quantity_key !== false ? $value[$quantity_key] : null;
-			$formatted_array[$key]['unit_price']            = $unit_price_key !== false ? $value[$unit_price_key] : null;
-			$formatted_array[$key]['item_tax']              = $item_tax_key !== false ? $value[$item_tax_key] : null;
-			$formatted_array[$key]['item_discount']         = $item_discount_key !== false ? $value[$item_discount_key] : null;
-			$formatted_array[$key]['item_description']      = $item_description_key !== false ? $value[$item_description_key] : null;
-			$formatted_array[$key]['order_total']           = $order_total_key !== false ? $value[$order_total_key] : null;
-			$formatted_array[$key]['unit']                  = $unit_key !== false ? $value[$unit_key] : null;
-			$formatted_array[$key]['types_of_service']      = $tos_key !== false ? $value[$tos_key] : null;
-			$formatted_array[$key]['service_custom_field1'] = $service_custom_field1_key !== false ? $value[$service_custom_field1_key] : null;
-			$formatted_array[$key]['service_custom_field2'] = $service_custom_field2_key !== false ? $value[$service_custom_field2_key] : null;
-			$formatted_array[$key]['service_custom_field3'] = $service_custom_field3_key !== false ? $value[$service_custom_field3_key] : null;
-			$formatted_array[$key]['service_custom_field4'] = $service_custom_field4_key !== false ? $value[$service_custom_field4_key] : null;
-			$formatted_array[$key]['group_by']              = $value[$group_by];
-			$formatted_array[$key]['business_entities']     = $business_entities_key !== false ? $value[$business_entities_key] : null;
-			$formatted_array[$key]['business_sites']        = $business_sites_key !== false ? $value[$business_sites_key] : null;
-			$formatted_array[$key]['business_units']        = $business_units_key !== false ? $value[$business_units_key] : null;
-			
+				$formatted_array[$key]['invoice_no']            = $invoice_number_key !== false ? $value[$invoice_number_key] : null;
+				$formatted_array[$key]['customer_name']         = $customer_name_key !== false ? $value[$customer_name_key] : null;
+				$formatted_array[$key]['customer_phone_number'] = $customer_phone_key !== false ? $value[$customer_phone_key] : null;
+				$formatted_array[$key]['customer_email']        = $customer_email_key !== false ? $value[$customer_email_key] : null;
+				$formatted_array[$key]['date']                  = $date_key !== false ? $value[$date_key] : null;
+				$formatted_array[$key]['product']               = $product_key !== false ? $value[$product_key] : null;
+				$formatted_array[$key]['sku']                   = $sku_key !== false ? $value[$sku_key] : null;
+				$formatted_array[$key]['quantity']              = $quantity_key !== false ? $value[$quantity_key] : null;
+				$formatted_array[$key]['unit_price']            = $unit_price_key !== false ? $value[$unit_price_key] : null;
+				$formatted_array[$key]['item_tax']              = $item_tax_key !== false ? $value[$item_tax_key] : null;
+				$formatted_array[$key]['item_discount']         = $item_discount_key !== false ? $value[$item_discount_key] : null;
+				$formatted_array[$key]['item_description']      = $item_description_key !== false ? $value[$item_description_key] : null;
+				$formatted_array[$key]['order_total']           = $order_total_key !== false ? $value[$order_total_key] : null;
+				$formatted_array[$key]['unit']                  = $unit_key !== false ? $value[$unit_key] : null;
+				$formatted_array[$key]['types_of_service']      = $tos_key !== false ? $value[$tos_key] : null;
+				$formatted_array[$key]['service_custom_field1'] = $service_custom_field1_key !== false ? $value[$service_custom_field1_key] : null;
+				$formatted_array[$key]['service_custom_field2'] = $service_custom_field2_key !== false ? $value[$service_custom_field2_key] : null;
+				$formatted_array[$key]['service_custom_field3'] = $service_custom_field3_key !== false ? $value[$service_custom_field3_key] : null;
+				$formatted_array[$key]['service_custom_field4'] = $service_custom_field4_key !== false ? $value[$service_custom_field4_key] : null;	
+				$formatted_array[$key]['group_by']              = $value[$group_by] ?? null;
+				$formatted_array[$key]['business_entities']     = $business_entities_key !== false ? $value[$business_entities_key] : null;
+				$formatted_array[$key]['business_sites']        = $business_sites_key !== false ? $value[$business_sites_key] : null;
+				$formatted_array[$key]['business_units']        = $business_units_key !== false ? $value[$business_units_key] : null;
+				
+				//check empty
 
-
-
-			//check empty
 			if (empty( $formatted_array[$key]['customer_phone_number'] ) && empty( $formatted_array[$key]['customer_email'] )) {
 				throw new \Exception( __ ( 'lang_v1.email_or_phone_cannot_be_empty_in_row', [ 'row' => $row_index ] ) );
 			}
+
+			// if ((!is_numeric($formatted_array[$key]['customer_phone_number']) || empty($formatted_array[$key]['customer_phone_number'])) && empty($formatted_array[$key]['customer_email'])) {
+			// 	throw new \Exception(__('lang_v1.email_or_phone_cannot_be_empty_in_row', ['row' => $row_index]));
+			// }
+			
 			if (empty( $formatted_array[$key]['product'] ) && empty( $formatted_array[$key]['sku'] )) {
 				throw new \Exception( __ ( 'lang_v1.product_cannot_be_empty_in_row', [ 'row' => $row_index ] ) );
+				dd($formatted_array[$key]);
 			}
 			if (empty( $formatted_array[$key]['quantity'] )) {
 				throw new \Exception( __ ( 'lang_v1.quantity_cannot_be_empty_in_row', [ 'row' => $row_index ] ) );
@@ -537,13 +560,19 @@ class ImportSalesController extends Controller
 			}
 
 			$row_index++;
-		}
-		$group_by_key   = $import_fields[$group_by];
+		
+		
+
 		$formatted_data = [];
-		foreach ($formatted_array as $array) {
-			$formatted_data[$array['group_by']][] = $array;
+		$group_by_key   = !blank($group_by) ? ($import_fields[$group_by] ?? null) : null;
+
+		if(is_array($formatted_array)|| is_object($formatted_array)){
+			foreach ($formatted_array as $array) {
+				$formatted_data[$array['group_by']][] = $array;
+			}
 		}
 
+		}
 		return $formatted_data;
 	}
 

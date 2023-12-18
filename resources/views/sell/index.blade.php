@@ -44,10 +44,10 @@
                         <th>@lang('messages.date')</th>
                         <th>@lang('sale.invoice_no')</th>
                         <th>@lang('sale.customer_name')</th>
-                        <th>@lang('lang_v1.contact_no')</th>
-                        <th>@lang('sale.location')</th>
+                        <th>@lang('lang_v1.contact_no')</th>  
+                        <th>@lang('ENTITIES')</th>
                         <th>@lang('SITES')</th>
-                        <th>@lang('UNITS')</th>                        
+                        <th>@lang('UNITS')</th>                      
                         <th>@lang('sale.payment_status')</th>
                         <th>@lang('lang_v1.payment_method')</th>
                         <th>@lang('sale.total_amount')</th>
@@ -68,6 +68,7 @@
                         <th>@lang('sale.shipping_details')</th>
                         <th>@lang('restaurant.table')</th>
                         <th>@lang('restaurant.service_staff')</th>
+                        
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -171,7 +172,7 @@ $(document).ready( function(){
             { data: 'conatct_name', name: 'conatct_name'},
             { data: 'mobile', name: 'contacts.mobile'},
             { data: 'business_location', name: 'bl.name'},
-            { data: 'business_site', name: 'ba.name'},
+           { data: 'business_site', name: 'ba.name'},
             { data: 'business_unit', name: 'bi.name'},
             { data: 'payment_status', name: 'payment_status'},
             { data: 'payment_methods', orderable: false, "searchable": false},
@@ -193,6 +194,7 @@ $(document).ready( function(){
             { data: 'shipping_details', name: 'shipping_details'},
             { data: 'table_name', name: 'tables.name', @if(empty($is_tables_enabled)) visible: false @endif },
             { data: 'waiter', name: 'ss.first_name', @if(empty($is_service_staff_enabled)) visible: false @endif },
+            
         ],
         "fnDrawCallback": function (oSettings) {
             __currency_convert_recursively($('#sell_table'));

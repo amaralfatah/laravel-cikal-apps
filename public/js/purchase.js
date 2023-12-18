@@ -563,10 +563,9 @@ $(document).ready(function() {
             { data: 'transaction_date', name: 'transaction_date' },
             { data: 'ref_no', name: 'ref_no' },
             { data: 'location_name', name: 'BS.name' },
-            { data: 'site_name', name: 'BA.name' },
-            { data: 'unit_name', name: 'BI.name' },
-            // {data: 'sites_name', name: 'sites_name'},
-            // {data: 'units_name', name: 'units_name'},
+            // { data: 'site_name', name: 'BA.name' },
+            // { data: 'unit_name', name: 'BI.name' },
+        
             { data: 'name', name: 'contacts.name' },
             { data: 'status', name: 'status' },
             { data: 'payment_status', name: 'payment_status' },
