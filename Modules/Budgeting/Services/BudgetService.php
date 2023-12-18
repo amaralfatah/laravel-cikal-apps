@@ -2,7 +2,7 @@
 
 namespace Modules\Budgeting\Services;
 
-use App\BudgetReject;
+use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessUnits;
 use App\Transaction;
@@ -63,18 +63,15 @@ class BudgetService
         return  BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
 
-    public function createRejectBudget(string $statusId, string $budgetRequestId, string $type, string|null $note){
-        $rejectedStatus = $this->getRejectedStatus();
-        BudgetReject::where('budget_id', $budgetRequestId)->delete();
-        if(($rejectedStatus->id ?? false) && ($statusId == ($rejectedStatus->id ?? false))){
-            BudgetReject::create([
-                'budget_id' => $budgetRequestId,
-                'approval_type' => 'budget_request',
-                'reject_by' => $type,
-                'reject_id' => $statusId,
-                'note' => $note ?? '',
-            ]);
-        }
+    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note){
+        BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
+        $budgetApprovalHistory = collect($budgetApproval)
+            ->put('note', $note ?? null)
+            ->put('change_by', $changeBy ?? null)
+            ->put('budget_approval_id', $budgetApproval->id ?? null)
+            ->except(['id'])
+            ->toArray();
+            BudgetApprovalHistory::create($budgetApprovalHistory);
     }
 
     public function getMonths(): \Illuminate\Support\Collection
@@ -329,7 +326,12 @@ class BudgetService
 
         // -- budgeting multi levels
         $approvals = $this->getBudgetApproval(budgetRequestId: $saveBudgetRequest->id);
-        BudgetApprovals::create($approvals);
+        $budgetApproval = BudgetApprovals::create($approvals);
+        $this->createBudgetApprovalHistory(
+            budgetApproval: $budgetApproval,
+            changeBy : null,
+            note: null
+        );
 
 
         // -- step 1 if user requester request budget has choose creator

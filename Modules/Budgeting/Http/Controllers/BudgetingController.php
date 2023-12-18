@@ -2,7 +2,6 @@
 
 namespace Modules\Budgeting\Http\Controllers;
 
-use App\BudgetReject;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
@@ -312,12 +311,9 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with([
-                'budgetReject' => function ($query)
-                {
-                    return $query->where('reject_by' , 'creator');
-                }
-            ])->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()
+                ->getBudgetReject('approval_by_budget_creator')
+                ->findOrFail($id);
 
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
             $rejectedStatus = $this->budgetService->getRejectedStatus();
@@ -329,12 +325,9 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with([
-                'budgetReject' => function ($query)
-                {
-                    return $query->where('reject_by' , 'owner');
-                }
-            ])->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()
+                ->getBudgetReject('approval_by_budget_owner')
+                ->findOrFail($id);
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
             $rejectedStatus = $this->budgetService->getRejectedStatus();
             return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status', 'rejectedStatus'));
@@ -345,12 +338,10 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with([
-                'budgetReject' => function ($query)
-                {
-                    return $query->where('reject_by' , 'controller');
-                }
-            ])->findOrFail($id);
+            $query = $this->budgetService->getDetailBudgetRequest()
+                ->getBudgetReject('approval_by_budget_controller')
+                ->findOrFail($id);
+
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
             $rejectedStatus = $this->budgetService->getRejectedStatus();
             return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status','rejectedStatus'));
@@ -442,14 +433,13 @@ class BudgetingController extends Controller
     {
         if ($request->ajax()) {
             try {
-                $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
-                $budgetRequest->approval_by_budget_creator = $request->status_id;
-                if ($budgetRequest->save()) {
+                $budgetApproval = BudgetApprovals::where('budget_id', $id)->first();
+                $budgetApproval->approval_by_budget_creator = $request->status_id;
+                if ($budgetApproval->save()) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
-                        $this->budgetService->createRejectBudget(
-                            statusId: $request->status_id,
-                            budgetRequestId: $id ,
-                            type: 'creator',
+                        $this->budgetService->createBudgetApprovalHistory(
+                            budgetApproval: $budgetApproval,
+                            changeBy : 'creator',
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
@@ -476,14 +466,13 @@ class BudgetingController extends Controller
     {
         if ($request->ajax()) {
             try {
-                $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
-                $budgetRequest->approval_by_budget_owner = $request->status_id;
-                if ($budgetRequest->save()) {
+                $budgetApproval = BudgetApprovals::where('budget_id', $id)->first();
+                $budgetApproval->approval_by_budget_owner = $request->status_id;
+                if ($budgetApproval->save()) {
                     if (auth()->user()->can('budgeting.approval_as_owner')) {
-                        $this->budgetService->createRejectBudget(
-                            statusId: $request->status_id,
-                            budgetRequestId: $id ,
-                            type: 'owner',
+                        $this->budgetService->createBudgetApprovalHistory(
+                            budgetApproval: $budgetApproval,
+                            changeBy : 'owner',
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
@@ -510,14 +499,13 @@ class BudgetingController extends Controller
     {
         if ($request->ajax()) {
             try {
-                $budgetRequest = BudgetApprovals::where('budget_id', $id)->first();
-                $budgetRequest->approval_by_budget_controller = $request->status_id;
-                if ($budgetRequest->save()) {
+                $budgetApproval = BudgetApprovals::where('budget_id', $id)->first();
+                $budgetApproval->approval_by_budget_controller = $request->status_id;
+                if ($budgetApproval->save()) {
                     if (auth()->user()->can('budgeting.approval_as_controller')) {
-                        $this->budgetService->createRejectBudget(
-                            statusId: $request->status_id,
-                            budgetRequestId: $id ,
-                            type: 'controller',
+                        $this->budgetService->createBudgetApprovalHistory(
+                            budgetApproval: $budgetApproval,
+                            changeBy : 'controller',
                             note: $request->note
                         );
 

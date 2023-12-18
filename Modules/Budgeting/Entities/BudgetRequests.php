@@ -3,9 +3,10 @@
 namespace Modules\Budgeting\Entities;
 
 use App\Attachment;
-use App\BudgetReject;
+use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -93,20 +94,28 @@ class BudgetRequests extends Model
         return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
     }
 
-    public function budgetRejects(): HasMany
+    public function budgetApproval(): HasOne
     {
-        return $this->hasMany(BudgetReject::class, 'budget_id', 'id');
+        return $this->hasOne(BudgetApprovals::class, 'budget_id', 'id');
     }
 
     public function budgetReject(): HasOne
     {
-        return $this->hasOne(BudgetReject::class, 'budget_id', 'id');
+        return $this->hasOne(BudgetApprovalHistory::class, 'budget_id', 'id');
+    }
+
+    public function scopeGetBudgetReject(Builder $builder, $column)
+    {
+        return $builder->with(['budgetReject' =>function ($query) use ($column) {
+            return $query->where($column, 4);
+        }]);
     }
 
     public function attachments(): HasMany
     {
         return $this->hasMany(Attachment::class, 'transactional_id', 'id');
     }
+
 
     public static function recipient($ids)
     {

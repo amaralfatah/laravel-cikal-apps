@@ -10,9 +10,9 @@
 
                 <div class="col-md-12">
                     {{ Form::tabNav('first_name', [
-                            ['name' => 'Budget Details' , 'id' => 'budget_details'],
-                            ['name' => 'Bill Details' , 'id' => 'bill_details'],
-                            ['name' => 'Approve Details', 'id' => 'approve_details']
+                            ['name' => 'Budget Details' , 'id' => 'budget_detail'],
+                            ['name' => 'Bill Details' , 'id' => 'bill_detail'],
+                            ['name' => 'Approve Details', 'id' => 'approve_detail']
                            ])
                      }}
                 </div>
@@ -47,8 +47,9 @@
             };
         @endphp
 
+        <!-- Budget Detail-->
         <div class="modal-body tab-item-detail">
-            <div class="row" id="budget_details">
+            <div class="row" id="budget_detail">
                 <br>
 
 
@@ -234,9 +235,10 @@
 
 
         </div>
+        <!-- Bill Detail-->
         <div class="modal-body tab-item-detail hidden">
             @foreach($query->transactions as  $transaction)
-                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_details">
+                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
                     <div class="row">
                         <!-- Invoice Type -->
                         <div class="col-md-6">
@@ -296,7 +298,7 @@
                                 <thead>
                                 <tr>
                                     <th>
-                                        @lang('Date')
+                                        @lang('DATE PAID')
                                     </th>
                                     <th>
                                         @lang('REFERENCE NO')
@@ -309,6 +311,9 @@
                                     </th>
                                     <th>
                                         @lang('PAYMENT NOTE')
+                                    </th>
+                                    <th>
+                                        @lang('DOCUMENT')
                                     </th>
 
                                 </tr>
@@ -325,6 +330,11 @@
                                             {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
                                         </td>
                                         <td>{{$transactionPayment->note}}</td>
+                                        <td>
+                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >
+                                                {{$transactionPayment->document_url ? 'Document' : '-'}}
+                                            </a>
+                                        </td>
                                     </tr>
                                 @endforeach
                                 </tbody>
@@ -335,6 +345,70 @@
                         </div>
                     @endif
                     {{--                        <br>--}}
+                    <br>
+                </div>
+            @endforeach
+        </div>
+        <!-- Approve Detail-->
+        <div class="modal-body tab-item-detail hidden">
+            @foreach($query->transactions as  $transaction)
+                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
+                    <div class="row">
+                        <!-- Invoice Type -->
+
+                    </div>
+
+                    @if(!blank($transaction->transactionPayments?? []) )
+                        <br>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th>
+                                        @lang('DATE PAID')
+                                    </th>
+                                    <th>
+                                        @lang('REFERENCE NO')
+                                    </th>
+                                    <th>
+                                        @lang('AMOUNT')
+                                    </th>
+                                    <th>
+                                        @lang('PAYMENT METHOD')
+                                    </th>
+                                    <th>
+                                        @lang('PAYMENT NOTE')
+                                    </th>
+                                    <th>
+                                        @lang('DOCUMENT')
+                                    </th>
+
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($transaction->transactionPayments as  $transactionPayment)
+                                    <tr>
+                                        <td>{{$transactionPayment->paid_on}}</td>
+                                        <td>{{$transactionPayment->payment_ref_no}}</td>
+                                        <td> {@format_currency($transactionPayment->amount)} </td>
+                                        <td>
+                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
+                                        </td>
+                                        <td>{{$transactionPayment->note}}</td>
+                                        <td>
+                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >
+                                                {{$transactionPayment->document_url ? 'Document' : '-'}}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                                <tfoot>
+
+                                </tfoot>
+                            </table>
+                        </div>
+                    @endif
                     <br>
                 </div>
             @endforeach

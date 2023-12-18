@@ -172,7 +172,7 @@
                                 <td>{{ $transaction->businessUnit->name }}</td>
                                 <td>{{ $budgetRequest->category->name }}</td>
                                 <td><span class="display_currency"
-                                          data-currency_symbol="true">{{ $transaction->final_total }}</span></td>
+                                          data-currency_symbol="true">{{ @num_format($transaction->final_total) }}</span></td>
                                 <td>{{ $transaction->payment_status }}</td>
                                 <td>
                                     <a href="{{ action([\App\Http\Controllers\TransactionPaymentController::class, 'show'], [$transaction->id]) }}"
