@@ -28,7 +28,7 @@
 				</ul>
 
 				<ul class="nav navbar-nav">
-					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'reportTax') class="active" @endif>
+					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'report') class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'reportTax'])}}" class="nav_bar_item">
 							@lang('tax_rate.report_tax')
 						</a>
