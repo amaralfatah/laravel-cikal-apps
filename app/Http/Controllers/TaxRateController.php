@@ -430,6 +430,22 @@ class TaxRateController extends Controller
                                     ' . $row->approval_name_controller . '
                                 </span>';
                 })
+                ->editColumn('report_documents', function ($row) {
+                    if(blank($row->attachments??[])){
+                        return '<a data-href="'
+                            . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:'
+                            . $row->approval_color_controller . ';"  title="' . "" . '" >
+                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Has document") . '
+                                </span>
+                            </a>
+                        ';
+                    } else{
+                        return '<span title="' . "" . '">' . 'Has Document' . '<span>';
+                    }
+                })
                 ->editColumn(
                     'amount',
                     '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
@@ -448,7 +464,7 @@ class TaxRateController extends Controller
 //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
                 })
-                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
         }
 
@@ -638,20 +654,20 @@ class TaxRateController extends Controller
             }
 
             return datatables()->eloquent($query)
-                ->addColumn('action', function ($row) {
-                    $html = '<div class="btn-group">
-                    <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
-                        data-toggle="dropdown" aria-expanded="false">' .
-					                 __ ( 'messages.actions' ) .
-					                 '<span class="caret"></span><span class="sr-only">Toggle Dropdown
-                        </span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-left" role="menu">';
+                // ->addColumn('action', function ($row) {
+                //     $html = '<div class="btn-group">
+                //     <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                //         data-toggle="dropdown" aria-expanded="false">' .
+				// 	                 __ ( 'messages.actions' ) .
+				// 	                 '<span class="caret"></span><span class="sr-only">Toggle Dropdown
+                //         </span>
+                //     </button>
+                //     <ul class="dropdown-menu dropdown-menu-left" role="menu">';
 
-                    $html .= '<li><a href="' . action([TaxRateController::class, 'downloadExcel'], [ $row->id ] ) . '"><i class="fas fa-file-excel" aria-hidden="true"></i>Download Report Tax</a></li>';
-                    $html .= '</ul></div>';
-				    return $html;
-                })
+                //     $html .= '<li><a href="' . action([TaxRateController::class, 'downloadExcel'], [ $row->id ] ) . '"><i class="fas fa-file-excel" aria-hidden="true"></i>Download Report Tax</a></li>';
+                //     $html .= '</ul></div>';
+				//     return $html;
+                // })
                 ->editColumn('budget_no', function ($row) {
                     return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '
@@ -710,6 +726,24 @@ class TaxRateController extends Controller
                                     ' . $row->approval_name_controller . '
                                 </span>';
                 })
+                ->editColumn('report_documents', function ($row) {
+
+                    if(blank($row->attachments??[])){
+                        return '<a data-href="'
+                            . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:'
+                            . $row->approval_color_controller . ';"  title="' . "" . '" >
+                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Has document") . '
+                                </span>
+                            </a>
+                        ';
+                    } else{
+                        return '<span title="' . "" . '">' . 'Has Document' . '<span>';
+                    }
+
+                })
                 ->editColumn(
                     'amount',
                     '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
@@ -728,7 +762,7 @@ class TaxRateController extends Controller
 //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
                 })
-                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->rawColumns(['budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
         }
     }
