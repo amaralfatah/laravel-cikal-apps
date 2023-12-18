@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Services;
 
+use App\BudgetReject;
 use App\Business;
 use App\BusinessUnits;
 use App\Transaction;
@@ -13,6 +14,7 @@ use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Entities\TaxRate;
 use Modules\Budgeting\Entities\BudgetApprovals;
+use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Entities\ShareBillRate;
@@ -55,6 +57,24 @@ class BudgetService
     {
         $this->starting_month = $starting_month;
         return $this;
+    }
+
+    public function getRejectedStatus(){
+        return  BudgetApprovalStatus::where('name', 'Rejected')->first();
+    }
+
+    public function createRejectBudget(string $statusId, string $budgetRequestId, string $type, string|null $note){
+        $rejectedStatus = $this->getRejectedStatus();
+        BudgetReject::where('budget_id', $budgetRequestId)->delete();
+        if(($rejectedStatus->id ?? false) && ($statusId == ($rejectedStatus->id ?? false))){
+            BudgetReject::create([
+                'budget_id' => $budgetRequestId,
+                'approval_type' => 'budget_request',
+                'reject_by' => $type,
+                'reject_id' => $statusId,
+                'note' => $note ?? '',
+            ]);
+        }
     }
 
     public function getMonths(): \Illuminate\Support\Collection
@@ -149,6 +169,7 @@ class BudgetService
     public function getDetailBudgetRequest(): Builder
     {
         return BudgetRequests::query()
+            ->whereNull('budget_requests.deleted_at')
             ->with(['approval'])
             ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
                 'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa',

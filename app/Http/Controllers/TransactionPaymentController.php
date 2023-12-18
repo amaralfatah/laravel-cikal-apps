@@ -146,14 +146,16 @@ class TransactionPaymentController extends Controller
                 $payment_status = $this->transactionUtil->updatePaymentStatus($transaction_id, $transaction->final_total);
                 $transaction->payment_status = $payment_status;
 
+                $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
+
+                DB::commit();
+            }
+
+            if ($transaction->payment_status == 'paid') {
                 // -- create journal entry & coa
                 if (str_contains($transaction->ref_no, 'BDT')) {
                     $this->budgetService->mappingToAccounting($transaction);
                 }
-
-                $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
-
-                DB::commit();
             }
 
             $output = [

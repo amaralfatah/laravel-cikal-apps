@@ -453,7 +453,7 @@ class AdminSidebarMenu
 			}
 
 			//Payment Dashboard
-			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' )) {
+			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
 				$menu->url (
 					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
 					__ ( 'lang_v1.payment_dashboard' ),
@@ -718,8 +718,6 @@ class AdminSidebarMenu
 			if (auth ()->user ()->can ( 'business_settings.access' ) ||
 				auth ()->user ()->can ( 'barcode_settings.access' ) ||
 				auth ()->user ()->can ( 'invoice_settings.access' ) ||
-				auth ()->user ()->can ( 'tax_rate.view' ) ||
-				auth ()->user ()->can ( 'tax_rate.create' ) ||
 				auth ()->user ()->can ( 'access_package_subscriptions' )) {
 				$menu->dropdown (
 					__ ( 'business.settings' ),

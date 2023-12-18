@@ -2,6 +2,10 @@
 
 namespace Modules\Accounting\Entities;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
 use DB;
@@ -30,10 +34,10 @@ class ChartOfAccount extends Model
 	/**
 	 * Get all of the journal_entries for the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\HasMany
+	 * @return HasMany
 	 */
-	public function journal_entries()
-	{
+	public function journal_entries(): HasMany
+    {
 		return $this->hasMany ( JournalEntry::class );
 	}
 
@@ -45,10 +49,10 @@ class ChartOfAccount extends Model
 	/**
 	 * Get all of the budget for the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\HasMany
+	 * @return HasOne
 	 */
-	public function budget()
-	{
+	public function budget(): HasOne
+    {
 		$default_budget = [ 'quarterly' => array_fill ( 0, 4, 0 ), 'yearly' => 0 ];
 		for ($i = 1; $i <= 12; $i++) {
 			$default_budget["month_$i"] = 0;
@@ -59,10 +63,10 @@ class ChartOfAccount extends Model
 	/**
 	 * Get the parent that owns the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 * @return BelongsTo
 	 */
-	public function parent()
-	{
+	public function parent(): BelongsTo
+    {
 		return $this->belongsTo ( ChartOfAccount::class, 'parent_id' )->withDefault ( [
 			'name' => trans ( 'accounting::lang.none' )
 		] );
@@ -71,30 +75,30 @@ class ChartOfAccount extends Model
 	/**
 	 * Get the currency that owns the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 * @return BelongsTo
 	 */
-	public function currency()
-	{
+	public function currency(): BelongsTo
+    {
 		return $this->belongsTo ( Currency::class )->withDefault ();
 	}
 
 	/**
 	 * Get the account_subtype associated with the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 * @return BelongsTo
 	 */
-	public function account_subtype()
-	{
+	public function account_subtype(): BelongsTo
+    {
 		return $this->belongsTo ( AccountSubtype::class )->withDefault ();
 	}
 
 	/**
 	 * Get the account_detail_type associated with the ChartOfAccount
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 * @return BelongsTo
 	 */
-	public function account_detail_type()
-	{
+	public function account_detail_type(): BelongsTo
+    {
 		return $this->belongsTo ( AccountDetailType::class, 'detail_type_id' )->withDefault ();
 	}
 
@@ -103,8 +107,8 @@ class ChartOfAccount extends Model
 		return $this->journal_entries_not_reversed->sum ( 'credit' ) - $this->journal_entries_not_reversed->sum ( 'debit' );
 	}
 
-	public function getNameWithSubtypeAttribute()
-	{
+	public function getNameWithSubtypeAttribute(): string
+    {
 		return $this->name . ' (' . $this->account_subtype->name . ')';
 	}
 
@@ -124,8 +128,8 @@ class ChartOfAccount extends Model
 		return !empty( $journal_entry ) ? $journal_entry->id : null;
 	}
 
-	public static function getAccountTypes()
-	{
+	public static function getAccountTypes(): Collection
+    {
 		return ChartOfAccount::select ( 'account_type' )->distinct ( 'account_type' )->get ()->pluck ( 'account_type' );
 	}
 
@@ -134,8 +138,8 @@ class ChartOfAccount extends Model
 		return $query->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) );
 	}
 
-    public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
-	{
+    public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true): Collection
+    {
         $business_id = auth()->user()->business_id;
 		$query = ChartOfAccount::where ( 'business_id', $business_id );
 

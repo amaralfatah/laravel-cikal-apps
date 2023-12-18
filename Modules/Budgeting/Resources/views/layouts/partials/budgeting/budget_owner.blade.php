@@ -107,7 +107,7 @@
 																	<th>{{ __('Approve by creator') }}</th>
 																	<th>{{ __('Approve by owner') }}</th>
 																	<th>{{ __('Approve by controller') }}</th>
-																	<th>{{ __('Tax Selection') }}</th>
+																	<th>{{ __('Reported Documents') }}</th>
 																	<th>{{ __('Payment status')}}</th>
 																	<th>Business Entities</th>
 																	<th>Business Sites</th>

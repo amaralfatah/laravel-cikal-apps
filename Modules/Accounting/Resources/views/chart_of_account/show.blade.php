@@ -37,9 +37,9 @@
 											<div class="small-box bg-green">
 												<div class="inner">
 													<h4>
-														<strong>
+														<strong class='text-white'>
 															<span>&nbsp;</span>
-															{{ number_format($chart_of_account->opening_balance, 2) }}
+															{{ format_currency($chart_of_account->opening_balance) }}
 														</strong>
 													</h4>
 													<p>
@@ -53,9 +53,9 @@
 											<div class="small-box bg-green">
 												<div class="inner">
 													<h4>
-														<strong>
+														<strong class='text-white'>
 															<span>&nbsp;</span>
-															{{ number_format($chart_of_account->current_balance, 2) }}
+															{{ format_currency($chart_of_account->current_balance) }}
 														</strong>
 													</h4>
 													<p>
@@ -73,10 +73,10 @@
 									<div class="card">
 										<div class="card-body">
 											<table class="table">
-												<tr>
+												{{--<tr>
 													<td>{{ trans_choice('accounting::lang.currency', 1) }}</td>
 													<td>{{ $chart_of_account->currency->name }}</td>
-												</tr>
+												</tr>--}}
 												<tr>
 													<td>{{ trans_choice('accounting::general.gl_code', 2) }}</td>
 													<td>{{ $chart_of_account->gl_code }}</td>
@@ -183,13 +183,13 @@
 													<tr>
 														<td>{{ $chart_of_account->gl_code }}</td>
 														<td style="text-align:right">
-															{{ number_format($key->debit, 2) }}
+															{{ format_currency($key->debit) }}
 														</td>
 														<td style="text-align:right">
-															{{ number_format($key->credit, 2) }}
+															{{ format_currency($key->credit) }}
 														</td>
 														<td style="text-align:right">
-															{{ number_format($total_credit - $total_debit, 2) }}
+															{{ format_currency($total_credit - $total_debit) }}
 														</td>
 													</tr>
 												@endforeach
@@ -198,11 +198,11 @@
 												<tr>
 													<td><b>{{ trans_choice('accounting::lang.total', 1) }}</b></td>
 													<td style="text-align:right">
-														<b>{{ number_format($total_debit, 2) }}</b></td>
+														<b>{{ format_currency($total_debit) }}</b></td>
 													<td style="text-align:right">
-														<b>{{ number_format($total_credit, 2) }}</b></td>
+														<b>{{ format_currency($total_credit) }}</b></td>
 													<td style="text-align:right">
-														<b>{{ number_format($total_credit - $total_debit, 2) }}</b></td>
+														<b>{{ format_currency($total_credit - $total_debit) }}</b></td>
 												</tr>
 												</tfoot>
 											</table>

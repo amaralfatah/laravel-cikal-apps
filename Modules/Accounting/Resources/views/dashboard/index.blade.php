@@ -20,7 +20,7 @@
 				<!-- small box -->
 				<div class="small-box bg-red">
 					<div class="inner">
-						<h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
+						<h4><strong class='text-white'><span class="no_charts_of_account">&nbsp;</span></strong></h4>
 						<p>{{ __('accounting::lang.charts_of_accounts') }}</p>
 					</div>
 					<div class="icon">
@@ -37,7 +37,7 @@
 				<!-- small box -->
 				<div class="small-box bg-aqua">
 					<div class="inner">
-						<h4><strong><span class="no_journal_entries">&nbsp;</span></strong></h4>
+						<h4><strong class='text-white'><span class="no_journal_entries">&nbsp;</span></strong></h4>
 						<p>{{ __('accounting::lang.journal_of_entries') }}</p>
 					</div>
 					<div class="icon">
@@ -59,7 +59,7 @@
 				<div class="col-lg-4 col-xs-6">
 					<div class="small-box bg-green">
 						<div class="inner">
-							<h4><strong><span class="all_transactions">&nbsp;</span></strong></h4>
+							<h4><strong class='text-white'><span class="all_transactions">&nbsp;</span></strong></h4>
 							<p>{{ __('accounting::lang.list_of_all_transactions') }}</p>
 						</div>
 						<div class="icon">
@@ -242,7 +242,7 @@
         const data = {
             labels: {!! $balance_summary_chart->labels !!},
             datasets: [{
-                label: 'My First Dataset',
+                label: '-',
                 data: {!! $balance_summary_chart->values !!},
                 backgroundColor: [
                     'rgb(255, 99, 132)',
@@ -250,6 +250,10 @@
                     'rgb(255, 205, 86)',
                     '#00a65a',
                     '#605ca8',
+                    '#28b0b0',
+                    '#3ca241',
+                    '#4431ee',
+                    '#830e39',
                 ],
                 hoverOffset: 4,
             }],

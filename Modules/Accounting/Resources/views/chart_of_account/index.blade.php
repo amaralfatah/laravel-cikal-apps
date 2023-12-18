@@ -81,7 +81,7 @@
 												</th>
 											</tr>
 											</thead>
-											<tbody>
+											{{--<tbody>
 											@foreach ($data as $key)
 												<tr>
 													<td>
@@ -193,7 +193,7 @@
 
 												</tr>
 											@endforeach
-											</tbody>
+											</tbody>--}}
 										</table>
 									</div>
 								</div>
@@ -210,15 +210,37 @@
 @section('javascript')
 	<script>
         $(document).ready(function() {
-            $('#data-table').DataTable();
+            const coa_table = $('#data-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '/accounting/chart_of_account',
+                    data: function(d) {
+                    },
+                },
+                columns: [
+                    { data: 'action', name: 'action' },
+                    { data: 'name', name: 'name' },
+                    { data: 'gl_code', name: 'gl_code' },
+                    { data: 'parent_name', name: 'parent_name' },
+                    { data: 'accounts', name: 'accounts' },
+                    { data: 'subtype_account_name', name: 'subtype_account_name' },
+                    { data: 'account_detail_name', name: 'account_detail_name' },
+                    { data: 'active', name: 'active' },
+                    { data: 'manual', name: 'manual' },
+                    { data: 'currency_code', name: 'currency_code' },
+                    { data: 'opening_balance', name: 'opening_balance' },
+                    { data: 'current_balance', name: 'current_balance' }
+                ],
+            });
         });
 	</script>
 
 	<script>
-        var app = new Vue({
+        /*var app = new Vue({
             el: '#vue-app',
             data: {
-                records: {!! json_encode($data) !!},
+                records: {{--{!! json_encode($data) !!}--}},
                 selectAll: false,
                 selectedRecords: [],
             },
@@ -232,6 +254,6 @@
                 //     }
                 // },
             },
-        });
+        });*/
 	</script>
 @endsection

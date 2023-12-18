@@ -105,11 +105,17 @@
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('tax_rate_id', __('tax_rate.contact_type') . ':') !!}
+                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                            </div>
+                        </div>
 
                         <div class="form-group">
                             <div>
-                                {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
-                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::label('vendor', __('tax_rate.vendor') . ':') !!}
+                                {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
@@ -128,6 +134,15 @@
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') . ':') !!}
                                 {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                            </div>
+                        </div>
+
+                        
+
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
+                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 

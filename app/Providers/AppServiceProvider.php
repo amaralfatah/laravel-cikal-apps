@@ -70,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
 			);
 		} );
 
+         \Form::component('tabNav', 'components.tabs.tab', ['name','lists', 'value', 'attributes']);
 
 		$asset_v = config ( 'constants.asset_version', 1 );
 		View::share ( 'asset_v', $asset_v );

@@ -13,20 +13,23 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('attachments', function (Blueprint $table) {
-            $table->id()->primary();
-            $table->string('transactional_id')->nullable();
-            $table->string('transactional_type')->nullable();
-            $table->string('type')->nullable();
-            $table->text('path')->nullable();
-            $table->text('file_name')->nullable();
-            $table->string('mime_type')->nullable();
-            $table->string('extension')->nullable();
-            $table->string('size')->nullable();
-            $table->string('disk')->default('public')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        if (!Schema::hasTable('attachments')) {
+            Schema::create('attachments', function (Blueprint $table) {
+
+                $table->id();
+                $table->string('transactional_id')->nullable();
+                $table->string('transactional_type')->nullable();
+                $table->string('type')->nullable();
+                $table->text('path')->nullable();
+                $table->text('file_name')->nullable();
+                $table->string('mime_type')->nullable();
+                $table->string('extension')->nullable();
+                $table->string('size')->nullable();
+                $table->string('disk')->default('public')->nullable();
+                $table->timestamps();
+                $table->softDeletes();
+            });
+        }
     }
 
     /**

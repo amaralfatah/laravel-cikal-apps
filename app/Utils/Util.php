@@ -1672,6 +1672,14 @@ class Util
 			$role->revokePermissionTo ( 'access_all_locations' );
 		}
 
+        if ($role->hasPermissionTo ( 'access_all_locations_units' )) {
+			$role->revokePermissionTo ( 'access_all_locations_units' );
+		}
+
+        if ($role->hasPermissionTo ( 'access_all_locations_entities' )) {
+			$role->revokePermissionTo ( 'access_all_locations_entities' );
+		}
+
 		$business_id = Auth::user ()->business_id;
 
 		$all_locations = BusinessLocation::where ( 'business_id', $business_id )->get ();
@@ -1683,15 +1691,15 @@ class Util
 
 		$businessSites = BusinessEntities::where ( 'business_id', $business_id )->get ();
 		foreach ($businessSites as $location) {
-			if ($role->hasPermissionTo ( 'location.' . $location->id )) {
-				$role->revokePermissionTo ( 'location.' . $location->id );
+			if ($role->hasPermissionTo ( 'location_entities.' . $location->id )) {
+				$role->revokePermissionTo ( 'location_entities.' . $location->id );
 			}
 		}
 
 		$businessUnits = BusinessUnits::where ( 'business_id', $location )->get ();
 		foreach ($businessUnits as $location) {
-			if ($role->hasPermissionTo ( 'location.' . $location->id )) {
-				$role->revokePermissionTo ( 'location.' . $location->id );
+			if ($role->hasPermissionTo ( 'location_units.' . $location->id )) {
+				$role->revokePermissionTo ( 'location_units.' . $location->id );
 			}
 		}
 	}

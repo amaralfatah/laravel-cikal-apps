@@ -6,8 +6,10 @@ use App\AccountTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
+use Illuminate\Support\Collection;
 
 class AccountingService
 {
@@ -94,4 +96,15 @@ class AccountingService
 			return (new FlashService())->onException ( $e )->redirectBackWithInput ();
 		}
 	}
+
+    public function coaData(): Collection
+    {
+        return ChartOfAccount::query()
+                             ->with ( 'parent' )
+                             ->with ( 'account_detail_type' )
+                             ->with ( 'account_detail_type' )
+                             ->with ( 'currency' )
+                             ->forBusiness ( session ( 'business.id' ) )
+                             ->get();
+    }
 }

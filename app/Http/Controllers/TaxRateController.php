@@ -7,6 +7,7 @@ use App\GroupSubTax;
 use App\TaxRate;
 use App\Contact;
 use App\Transaction;
+use App\Exports\TaxRateExport;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,7 @@ use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
 use Yajra\DataTables\Facades\DataTables;
+use Excel;
 
 class TaxRateController extends Controller
 {
@@ -564,13 +566,16 @@ class TaxRateController extends Controller
             }
             $shareAmount = $this->calculateShares(
                 $budgetSplitBills, $budgetRequest->amount ,
-                ($budgetRequest->amount - ($budgetRequest->amount * $taxRate->amount)),
-                ($budgetRequest->amount -($budgetRequest->amount * $taxRate->amount_non_npwp)));
+                 ($budgetRequest->amount * $taxRate->amount),
+                ($budgetRequest->amount * $taxRate->amount_non_npwp));
+
             return[
                 'success' => true,
                 'data' => $shareAmount,
                 'tax_rates' => $taxRate
             ];
+
+
         }
     }
 
@@ -589,6 +594,8 @@ class TaxRateController extends Controller
             $shareAmountNpwp = ($normalizedPercentage / 100) * $amountNpwp;
             $shares[$friend] = [
                 'amount' => $shareAmount,
+                'final_npwp' => $shareAmount - $shareAmountNpwp,
+                'final_non_npwp' => $shareAmount - $shareAmountNonNpwp,
                 'npwp_amount' => $shareAmountNpwp ,
                 'non_npwp_amount' => $shareAmountNonNpwp,
                 'tax' => ($normalizedPercentage / 100),
@@ -641,7 +648,7 @@ class TaxRateController extends Controller
                     </button>
                     <ul class="dropdown-menu dropdown-menu-left" role="menu">';
 
-                    $html .= '<li><a href="' . action([TaxRateController::class, 'setting'], [ $row->id ] ) . '"><i class="fas fa-file-excel" aria-hidden="true"></i>Download Report Tax</a></li>';
+                    $html .= '<li><a href="' . action([TaxRateController::class, 'downloadExcel'], [ $row->id ] ) . '"><i class="fas fa-file-excel" aria-hidden="true"></i>Download Report Tax</a></li>';
                     $html .= '</ul></div>';
 				    return $html;
                 })
@@ -724,6 +731,16 @@ class TaxRateController extends Controller
                 ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
                 ->make(true);
         }
-
     }
+
+    public function downloadExcel()
+	{
+		if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+		$filename = 'tax-rate-export-' . \Carbon::now ()->format ( 'Y-m-d' ) . '.xlsx';
+
+		return Excel::download ( new TaxRateExport, $filename );
+	}
 }

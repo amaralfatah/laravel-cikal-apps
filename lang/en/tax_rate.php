@@ -12,6 +12,8 @@ return [
 	*/
 
 	'tax_rates'                 => 'Tax Rates',
+	'contact_type'              => 'Contact Type',
+	'nik'              			=> 'Tax Number/NIK',
 	'dashboard'                 => 'DASHBOARD',
 	'report_tax'                => 'Report Tax',
 	'vendor'                    => 'Vendor',

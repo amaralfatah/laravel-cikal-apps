@@ -116,4 +116,85 @@ if (!function_exists ( 'str_ordinal' )) {
             return $value;
         }
     }
+
+    if (!function_exists ( 'format_currency' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param  string|int  $value
+         * @return string
+         */
+        function format_currency($value)
+        {
+            $formated_number = "";
+            if (session("business.currency_symbol_placement") == "before") {
+                $formated_number .= session("currency")["symbol"] . " ";
+            }
+            $formated_number .= number_format((float) $value, session("business.currency_precision", 2) , session("currency")["decimal_separator"], session("currency")["thousand_separator"]);
+
+            if (session("business.currency_symbol_placement") == "after") {
+                $formated_number .= " " . session("currency")["symbol"];
+            }
+            return $formated_number;
+        }
+    }
+
+    if (!function_exists ( 'format_date' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param $date
+         * @return string|null
+         */
+        function format_date($date): ?string
+        {
+           if (!empty( $date )) {
+				return Carbon::createFromTimestamp(strtotime($date))->format(session('business.date_format'));
+			} else {
+				return null;
+			}
+        }
+    }
+
+    if (!function_exists ( 'format_datetime' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param $date
+         * @return string|null
+         */
+        function format_datetime($date): ?string
+        {
+           if (!empty( $date )) {
+				$time_format = 'h:i A';
+				if (session ( 'business.time_format' ) == 24) {
+					$time_format = 'H:i';
+				}
+				return Carbon::createFromTimestamp(strtotime($date))->format(session('business.date_format') . ' '. $time_format);
+			} else {
+				return null;
+			}
+        }
+    }
+
+    if (!function_exists ( 'format_time' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param $date
+         * @return string|null
+         */
+        function format_time($date): ?string
+        {
+           if (!empty( $date )) {
+				$time_format = 'h:i A';
+				if (session ( 'business.time_format' ) == 24) {
+					$time_format = 'H:i';
+				}
+				return Carbon::createFromTimestamp(strtotime($date))->format($time_format);
+			} else {
+				return null;
+			}
+        }
+    }
 }

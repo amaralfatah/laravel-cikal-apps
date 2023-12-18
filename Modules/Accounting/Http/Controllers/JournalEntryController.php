@@ -2,6 +2,10 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Currency;
@@ -16,21 +20,30 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
+use Yajra\DataTables\DataTableAbstract;
+use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Facades\DataTables;
+use Modules\Accounting\Services\JournalEntryService;
+use Modules\Accounting\Services\Datatables\JournalDataTablesService;
 
 class JournalEntryController extends Controller
 {
-	private $commonUtil;
+	private Util $commonUtil;
+    public JournalEntryService $journalEntryService;
+    public JournalDataTablesService $journalDataTablesService;
 
-	public function __construct(Util $commonUtil)
+	public function __construct(Util $commonUtil, JournalEntryService $journalEntryService, JournalDataTablesService $journalDataTablesService)
 	{
 		$this->commonUtil = $commonUtil;
+        $this->journalEntryService = $journalEntryService;
+        $this->journalDataTablesService = $journalDataTablesService;
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 * @return Response
-	 */
+    /**
+     * Display a listing of the resource.
+     * @return Application|Factory|View|DataTableAbstract|EloquentDataTable
+     * @throws Exception
+     */
 	public function index(Request $request)
 	{
 		$perPage             = $request->per_page ?: 20;
@@ -41,52 +54,15 @@ class JournalEntryController extends Controller
 		$end_date            = $request->end_date;
 		$location_id         = $request->location_id;
 		$chart_of_account_id = $request->chart_of_account_id;
-		$data                = JournalEntry::leftJoin ( "business_locations", "business_locations.id", "journal_entries.location_id" )
-		                                   ->where ( 'business_locations.business_id', session ( 'business.id' ) )
-		                                   ->leftJoin ( "chart_of_accounts", "chart_of_accounts.id", "journal_entries.chart_of_account_id" )
-		                                   ->leftJoin ( "account_subtypes", "account_subtypes.id", "chart_of_accounts.account_subtype_id" )
-		                                   ->leftJoin ( "account_detail_types", "account_detail_types.id", "chart_of_accounts.detail_type_id" )
-		                                   ->leftJoin ( "users", "users.id", "journal_entries.created_by_id" )
-		                                   ->when ( $orderBy, function (Builder $query) use ($orderBy, $orderByDir) {
-			                                   $query->orderBy ( $orderBy, $orderByDir );
-		                                   } )
-		                                   ->when ( $end_date, function ($query) use ($start_date, $end_date) {
-			                                   $query->whereBetween ( "journal_entries.date", [ $start_date, $end_date ] );
-		                                   } )
-		                                   ->when ( $location_id, function ($query) use ($location_id) {
-			                                   $query->where ( "journal_entries.location_id", $location_id );
-		                                   } )
-		                                   ->when ( $chart_of_account_id, function ($query) use ($chart_of_account_id) {
-			                                   $query->where ( "journal_entries.chart_of_account_id", $chart_of_account_id );
-		                                   } )
-		                                   ->when ( $search, function (Builder $query) use ($search) {
-			                                   $query->where ( 'journal_entries.name', 'like', "%$search%" );
-			                                   $query->orWhere ( 'journal_entries.id', 'like', "%$search%" );
-			                                   $query->orWhere ( 'journal_entries.transaction_number', 'like', "%$search%" );
-			                                   $query->orWhere ( 'business_locations.name', 'like', "%$search%" );
-			                                   $query->orWhere ( 'users.first_name', 'like', "%$search%" );
-			                                   $query->orWhere ( 'users.last_name', 'like', "%$search%" );
-		                                   } )
-		                                   ->selectRaw ( "journal_entries.id,
-                journal_entries.created_by_id,
-                journal_entries.location_id,
-                journal_entries.date,
-                journal_entries.debit,
-                journal_entries.credit,
-                journal_entries.transaction_number,
-                business_locations.name business_location,
-                chart_of_accounts.account_type,
-                chart_of_accounts.name account_name,
-                concat(users.first_name,' ',users.last_name) created_by,
-                account_subtypes.name account_subtype,
-                account_detail_types.name account_detail_type
-                " )
-		                                   ->get ()
-		;
 
 		$chart_of_accounts = ChartOfAccount::all ( [ 'id', 'name' ] );
 
-		return view ( 'accounting::journal_entry.index', compact ( 'data', 'chart_of_accounts' ) );
+        if ($request->ajax()) {
+            $query = $this->journalEntryService->journalEntryData();
+            return $this->journalDataTablesService->dataTableJournal($query);
+        }
+
+		return view ( 'accounting::journal_entry.index', compact ( 'chart_of_accounts' ) );
 	}
 
 	public function get_journal_entries(Request $request)
@@ -229,7 +205,7 @@ class JournalEntryController extends Controller
 
 				DB::commit ();
 			}
-			catch ( \Exception $e ) {
+			catch ( Exception $e ) {
 				DB::rollBack ();
 				return (new FlashService())->onException ( $e )->redirectBackWithInput ();
 			}
@@ -257,7 +233,7 @@ class JournalEntryController extends Controller
 	/**
 	 * Show the form for editing the specified resource.
 	 * @param int $id
-	 * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+	 * @return Application|Factory|View
 	 */
 	public function edit($id)
 	{

@@ -39,6 +39,8 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
     Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
     Route::get('requests/update/tax-rate/{id}', [BudgetingController::class, 'changeTaxRate']);
+    Route::get('requests/update/upload-attachments/{id}', [BudgetingController::class, 'uploadAttachments']);
+    Route::post('requests/update/save-attachments/{id}', [BudgetingController::class, 'saveAttachments']);
     Route::put('requests/update/creator/{id}', [BudgetingController::class, 'updateStatusCreator']);
     Route::put('requests/update/owner/{id}', [BudgetingController::class, 'updateStatusOwner']);
     Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);

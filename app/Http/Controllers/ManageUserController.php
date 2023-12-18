@@ -8,6 +8,10 @@ use App\BusinessUnits;
 use App\User;
 use App\Utils\ModuleUtil;
 use DB;
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -17,25 +21,26 @@ use Spatie\Permission\Models\Role;
 use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\UserCreatedOrModified;
+use App\Services\CoreServices;
 
 class ManageUserController extends Controller
 {
-	/**
-	 * Constructor
-	 *
-	 * @param Util $commonUtil
-	 * @return void
-	 */
-	public function __construct(ModuleUtil $moduleUtil)
+
+    protected coreServices $coreService;
+    protected moduleUtil $moduleUtil;
+
+	public function __construct(ModuleUtil $moduleUtil, coreServices $coreService)
 	{
-		$this->moduleUtil = $moduleUtil;
+		$this->moduleUtil  = $moduleUtil;
+        $this->coreService = $coreService;
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return Response
-	 */
+    /**
+     * Display a listing of the resource.
+     *
+     * @return Application|Factory|View
+     * @throws Exception
+     */
 	public function index()
 	{
 		if (!auth ()->user ()->can ( 'user.view' ) && !auth ()->user ()->can ( 'user.create' )) {
@@ -94,7 +99,7 @@ class ManageUserController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
-	 * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+	 * @return Application|Factory|View
      */
 	public function create()
 	{
@@ -110,12 +115,11 @@ class ManageUserController extends Controller
 		} elseif (!$this->moduleUtil->isQuotaAvailable ( 'users', $business_id )) {
 			return $this->moduleUtil->quotaExpiredResponse ( 'users', $business_id, action ( [ \App\Http\Controllers\ManageUserController::class, 'index' ] ) );
 		}
-
 		$roles        = $this->getRolesArray ( $business_id );
 		$username_ext = $this->moduleUtil->getUsernameExtension ();
-		$locations    = BusinessLocation::where ( 'business_id', $business_id )->Active()->get ();
-		$locationsEntities    = BusinessEntities::where ( 'business_id', $business_id )->Active()->get ();
-		$locationsUnits    = BusinessUnits::where ( 'business_id', $business_id )->get();
+        $locations              = $this->coreService->entitiesForDropdown($business_id);
+		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
+		$locationsUnits         = $this->coreService->unitsForDropdown($business_id);
 
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData ( 'moduleViewPartials', [ 'view' => 'manage_user.create' ] );
@@ -155,15 +159,14 @@ class ManageUserController extends Controller
 				'msg'     => __ ( 'user.user_added' ),
 			];
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 			$output = [
 				'success' => 0,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getMessage(). $e->getFile() //__ ( 'messages.something_went_wrong' ),
 			];
 		}
-
 		return redirect ( 'users' )->with ( 'status', $output );
 	}
 
@@ -222,23 +225,16 @@ class ManageUserController extends Controller
 
 		$contact_access = $user->contactAccess->pluck ( 'name', 'id' )->toArray ();
 
+
 		if ($user->status == 'active') {
 			$is_checked_checkbox = true;
 		} else {
 			$is_checked_checkbox = false;
 		}
 
-		$locations = BusinessLocation::where ( 'business_id', $business_id )
-		                             ->get ()
-		;
-
-        $locationsEntities = BusinessEntities::where ( 'business_id', $business_id )
-		                             ->get ()
-		;
-
-        $locationsUnits = BusinessUnits::where ( 'business_id', $business_id )
-		                             ->get ()
-		;
+		$locations              = $this->coreService->entitiesForDropdown($business_id);
+		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
+		$locationsUnits         = $this->coreService->unitsForDropdown($business_id, true);
 
 		$permitted_locations = $user->permitted_locations ();
 		$permitted_locations_entities = $user->permitted_locations_entities();
@@ -263,6 +259,7 @@ class ManageUserController extends Controller
      */
 	public function update(Request $request, $id)
 	{
+        //dd($request);
 		//Disable in demo
 		$notAllowed = $this->moduleUtil->notAllowedInDemo ();
 		if (!empty( $notAllowed )) {
@@ -346,7 +343,7 @@ class ManageUserController extends Controller
 				$all_admins = $this->getAdmins ();
 				//If only one admin then can not change role
 				if ($is_admin && count ( $all_admins ) <= 1) {
-					throw new \Exception( __ ( 'lang_v1.cannot_change_role' ) );
+					throw new Exception( __ ( 'lang_v1.cannot_change_role' ) );
 				}
 				if (!empty( $previous_role )) {
 					$user->removeRole ( $user_role->name );
@@ -381,14 +378,14 @@ class ManageUserController extends Controller
 
 			DB::commit ();
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			DB::rollBack ();
 
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 			$output = [
 				'success' => 0,
-				'msg'     => $e->getMessage (),
+				'msg'     => $e->getMessage (). $e->getFile(),
 			];
 		}
 
@@ -439,7 +436,7 @@ class ManageUserController extends Controller
 					'msg'     => __ ( 'user.user_delete_success' ),
 				];
 			}
-			catch ( \Exception $e ) {
+			catch ( Exception $e ) {
 				\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 				$output = [
