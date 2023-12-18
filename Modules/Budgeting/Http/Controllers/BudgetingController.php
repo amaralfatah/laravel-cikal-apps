@@ -221,7 +221,7 @@ class BudgetingController extends Controller
                     return  [
                         'success' => false,
                         'errors' => null,
-                        'msg' => 'Budget request cannot be create because '. $emptyAttachment->createdBy->first_name ?? 'user_first_name' .' '.  $emptyAttachment->createdBy->last_name ?? 'user_last_name'.' not upload document on Budget Request '.$emptyAttachment->budget_no ?? '-',
+                        'msg' => 'Budget request cannot be create because '. ($emptyAttachment->createdBy->first_name ?? 'user_first_name') . ' ' .  ($emptyAttachment->createdBy->last_name ?? 'user_last_name').' not upload document on Budget Request '.($emptyAttachment->budget_no ?? '-'),
                     ];
                 }
             }
