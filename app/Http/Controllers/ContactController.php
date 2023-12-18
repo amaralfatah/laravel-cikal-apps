@@ -1756,9 +1756,11 @@ class ContactController extends Controller
 		;
 
 		$is_npwp = $query->pluck ( 'is_npwp' )->first ();
+        $tax_number = $query->pluck('tax_number')->first();
 
 		return [
 			'is_npwp' => $is_npwp ? '1' : '0',
+            'tax_number' => $tax_number
 		];
 	}
 }

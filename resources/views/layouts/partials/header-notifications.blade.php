@@ -3,6 +3,9 @@
 	$unread_notifications = $all_notifications->where('read_at', null);
 	$total_unread = count($unread_notifications);
 @endphp
+
+@section('css')
+@endsection
 		<!-- Notifications: style can be found in dropdown.less -->
 <li class="dropdown notifications-menu">
 	<a href="#" class="dropdown-toggle load_notifications" data-toggle="dropdown" id="show_unread_notifications"

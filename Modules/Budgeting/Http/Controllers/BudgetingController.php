@@ -158,8 +158,9 @@ class BudgetingController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * @param Request $request
+     * @param  Request  $request
      * @return array
+     * @throws Throwable
      */
 
     public function setting(Request $request)
@@ -181,7 +182,7 @@ class BudgetingController extends Controller
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = ['success' => false,
                 'errors' => $e->getPrevious(),
-                'msg' => $e->getMessage() . $e->getLine()// __ ( 'messages.something_went_wrong' ),];
+                       'msg' => __('messages.something_went_wrong')
             ];
         }
 

@@ -353,7 +353,18 @@ class ProductUtil extends Util
 	 * @param $uf_data = true, if false it will accept numbers in database format
 	 * @return bool
 	 */
-	public function updateProductQuantity($location_id, $product_id, $variation_id, $new_quantity, $old_quantity = 0, $number_format = null, $uf_data = true)
+    public function updateProductQuantity(
+        $location_id,
+        $product_id,
+        $variation_id,
+        $new_quantity,
+        $old_quantity = 0,
+        $number_format = null,
+        $uf_data = true,
+        $type_location = null,
+        $entities_id = null,
+        $units_id = null
+    )
 	{
 		if ($uf_data) {
 			$qty_difference = $this->num_uf ( $new_quantity, $number_format ) - $this->num_uf ( $old_quantity, $number_format );
@@ -371,18 +382,45 @@ class ProductUtil extends Util
 			;
 
 			//Add quantity in VariationLocationDetails
-			$variation_location_d = VariationLocationDetails::where ( 'variation_id', $variation->id )
+            if ($type_location == 'entities') {
+                $variation_location_d = VariationLocationDetails::where('variation_id', $variation->id)
+                                                                ->where('product_id', $product_id)
+                                                                ->where('product_variation_id',
+                                                                    $variation->product_variation_id)
+                                                                ->where('business_sites_id', $entities_id)
+                                                                ->first()
+                ;
+
+            } elseif ($type_location == 'units') {
+                $variation_location_d = VariationLocationDetails::where('variation_id', $variation->id)
+                                                                ->where('product_id', $product_id)
+                                                                ->where('product_variation_id',
+                                                                    $variation->product_variation_id)
+                                                                ->where('business_units_id', $units_id)
+                                                                ->first()
+                ;
+
+            } else {
+                $variation_location_d = VariationLocationDetails::where('variation_id', $variation->id)
 			                                                ->where ( 'product_id', $product_id )
 			                                                ->where ( 'product_variation_id', $variation->product_variation_id )
 			                                                ->where ( 'location_id', $location_id )
 			                                                ->first ()
 			;
+            }
 
 			if (empty( $variation_location_d )) {
 				$variation_location_d                       = new VariationLocationDetails();
 				$variation_location_d->variation_id         = $variation->id;
 				$variation_location_d->product_id           = $product_id;
-				$variation_location_d->location_id          = $location_id;
+                if ($type_location == 'entities') {
+                    $variation_location_d->business_sites_id = $entities_id;
+                } elseif ($type_location == 'units') {
+                    $variation_location_d->business_units_id = $units_id;
+                } else {
+                    $variation_location_d->location_id = $location_id;
+                }
+
 				$variation_location_d->product_variation_id = $variation->product_variation_id;
 				$variation_location_d->qty_available        = 0;
 			}
@@ -404,7 +442,14 @@ class ProductUtil extends Util
 	 * @param $old_quantity = 0
 	 * @return bool
 	 */
-	public function decreaseProductQuantity($product_id, $variation_id, $location_id, $new_quantity, $old_quantity = 0)
+    public function decreaseProductQuantity(
+        $product_id,
+        $variation_id,
+        $location_id,
+        $new_quantity,
+        $old_quantity = 0,
+        $type_location = null
+    )
 	{
 		$qty_difference = $new_quantity - $old_quantity;
 
@@ -413,11 +458,13 @@ class ProductUtil extends Util
 		//Check if stock is enabled or not.
 		if ($product->enable_stock == 1) {
 			//Decrement Quantity in variations location table
-			$details = VariationLocationDetails::where ( 'variation_id', $variation_id )
-			                                   ->where ( 'product_id', $product_id )
-			                                   ->where ( 'location_id', $location_id )
-			                                   ->first ()
-			;
+            if ($type_location == 'entities') {
+                $locationVariable = 'business_sites_id';
+            } elseif ($type_location == 'units') {
+                $locationVariable = 'business_units_id';
+            } else {
+                $locationVariable = 'location_id';
+            }
 
 			//If location details not exists create new one
 			if (empty( $details )) {
@@ -426,7 +473,7 @@ class ProductUtil extends Util
 					'product_id'           => $product_id,
 					'location_id'          => $location_id,
 					'variation_id'         => $variation_id,
-					'product_variation_id' => $variation->product_variation_id,
+                    $locationVariable => $variation->product_variation_id,
 					'qty_available'        => 0,
 				] );
 			}

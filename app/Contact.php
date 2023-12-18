@@ -3,9 +3,11 @@
 namespace App;
 
 use DB;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use phpDocumentor\Reflection\Types\This;
 
 class Contact extends Authenticatable
 {
@@ -204,6 +206,59 @@ class Contact extends Authenticatable
 
 		return $suppliers;
 	}
+
+    public static function checkContactType($business_id, $vendor_id): bool
+    {
+        return self::where('contacts.business_id', $business_id)
+                   ->where('supplier_business_name', '<>', 'null')
+                   ->when($vendor_id, function (Builder $query) use ($vendor_id) {
+                       $query->where('id', $vendor_id);
+                   })
+                   ->active()
+                   ->exists()
+        ;
+    }
+
+    /**
+     * Return list of suppliers dropdown for a business
+     *
+     * @param $business_id int
+     * @param $prepend_none  = true (boolean)
+     * @return array users
+     */
+    public static function suppliersCheckisIndividuals($business_id, $prepend_none = true, $append_id = true)
+    {
+        $all_contacts = self::where('contacts.business_id', $business_id)
+                            ->whereIn('contacts.type', ['supplier'])
+                            ->where('supplier_business_name', '<>', 'null')
+                            ->active()
+        ;
+
+        if ($append_id) {
+            $all_contacts->select(
+                DB::raw("IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(contacts.name, ' - ', COALESCE(contacts.supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier"),
+                'contacts.id'
+            );
+        } else {
+            $all_contacts->select(
+                'contacts.id',
+                DB::raw("CONCAT(contacts.name, ' (', contacts.supplier_business_name, ')') as supplier")
+            );
+        }
+
+        if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
+            $all_contacts->onlyOwnContact();
+        }
+
+        $suppliers = $all_contacts->pluck('supplier', 'id');
+
+        //Prepend none
+        if ($prepend_none) {
+            $suppliers = $suppliers->prepend(__('lang_v1.none'), '');
+        }
+
+        return $suppliers;
+    }
 
 	/**
 	 * Return list of customers dropdown for a business

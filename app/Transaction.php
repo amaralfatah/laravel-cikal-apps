@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\TransactionPayment;
 use Modules\Budgeting\Entities\BudgetRequests;
 use function Termwind\renderUsing;
@@ -47,28 +48,28 @@ class Transaction extends Model
 		return $this->hasMany ( \App\PurchaseLine::class );
 	}
 
-	public function sell_lines()
-	{
+    public function sell_lines(): HasMany
+    {
 		return $this->hasMany ( \App\TransactionSellLine::class );
 	}
 
-	public function contact()
-	{
-		return $this->belongsTo ( \App\Contact::class, 'contact_id' );
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'contact_id');
 	}
 
-	public function chartOfAccount()
-	{
-		return $this->belongsTo ( \Modules\Accounting\Entities\ChartOfAccount::class, 'coa_id' );
+    public function chartOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'coa_id');
 	}
 
-	public function delivery_person_user()
-	{
+    public function delivery_person_user(): BelongsTo
+    {
 		return $this->belongsTo ( \App\User::class, 'delivery_person' );
 	}
 
-	public function payment_lines()
-	{
+    public function payment_lines(): HasMany
+    {
 		return $this->hasMany ( \App\TransactionPayment::class, 'transaction_id' );
 	}
 
@@ -174,6 +175,11 @@ class Transaction extends Model
 
 		return $path;
 	}
+
+    public function scopeForVendor()
+    {
+        return Contact::where('id', $this->vendor()->vendor_id);
+    }
 
 	/**
 	 * Removes timestamp from document name

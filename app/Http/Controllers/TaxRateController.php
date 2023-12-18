@@ -472,12 +472,10 @@ class TaxRateController extends Controller
 
     public function showDetails($id)
     {
-
-        $businessId = auth()->user()->business_id;
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
-            $budgetRequest = BudgetRequests::where('id', $id)->first();
-            $query = BudgetRequests::query()->where('id', $id)
+            $budgetRequest = BudgetRequests::findOrFail($id);
+            $query = BudgetRequests::query()
                 ->with([
                     'category:id,name',
                     'codeOfAccount:name,id',
@@ -493,19 +491,18 @@ class TaxRateController extends Controller
                         return $query->where('category_id',$budgetRequest->category_id);
                     },
                     'expenseCategory',
+                    'vendor'
                 ])
-                ->first();
-            
-            
+                                   ->findOrFail($id)
+            ;
             $contact = Contact::suppliersDropdown($business_id);
-            
-            $taxRates = TaxRate::forDropdown($businessId);
-
-            // dd($taxRates);
-
-
-            return view('tax_rate.partials.show_details', compact('query', 'taxRates', 'contact'));
+            $contactType = Contact::checkContactType($business_id, $query->vendor->id);
+            $taxRates = TaxRate::forDropdown($business_id);
+            $selectedContactType = $contactType ? 1 : 0;
+            return view('tax_rate.partials.show_details',
+                compact('selectedContactType', 'query', 'taxRates', 'contact'));
         }
+        return false;
     }
 
     public function updateBudget($id, Request $request)
@@ -522,8 +519,9 @@ class TaxRateController extends Controller
 
 
             try {
-                $payload = Validator::make($request->only('tax_id','is_npwp','split_bills'),[
+                $payload = Validator::make($request->only('tax_id', 'is_npwp', 'split_bills', 'vendor_id'), [
                     'tax_id' => 'required|string',
+                    'vendor_id' => 'nullable',
                     'is_npwp' => 'required|numeric|min:0|max:1',
                     'split_bills' => 'required|array',
                     'split_bills.*.id' => 'required|string',
@@ -532,7 +530,12 @@ class TaxRateController extends Controller
                     'split_bills.*.final_total' => 'required|numeric|integer',
 
                 ])->validate();
-                $budgetRequest = BudgetRequests::where('id', $id)->update(['tax_rate_id' => $payload['tax_id']]);
+                BudgetRequests::where('id', $id)
+                              ->update([
+                                  'tax_rate_id' => $payload['tax_id'],
+                                  'vendor_id'   => $payload['vendor_id']
+                              ])
+                ;
 
                 $transactions = Transaction::whereIn('id', collect($payload['split_bills'])->pluck('id')->toArray())->get()->toArray();
                 $transactionData = collect($transactions)->map(function($item) use ($payload) {

@@ -108,17 +108,17 @@
                             {!! Form::label('contact_type', __('Contact type') . ':*') !!}
                             <div>
                                 {!! Form::select('contact_type', [
-                                '1' => 'Individual',
-                                '0' => 'Business',
+                                '0' => 'Individual',
+                                '1' => 'Business',
                                 ],
-                                1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                $selectedContactType ?? 0, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
-                                {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('vendor', $contact, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
@@ -135,7 +135,7 @@
 
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no') . ':*') !!}
-                            {!! Form::text('tax_number', null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
+                            {!! Form::text('tax_number', $query->vendor->tax_number ?? null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
                           </div>
 
                         <div class="form-group">
@@ -372,7 +372,8 @@
                 let data = {
                     'tax_id': taxId,
                     'is_npwp': isNpwp ? 1 : 0,
-                    'split_bills': []
+                    'split_bills': [],
+                    'vendor_id': $('#vendor').val(),
                 }
 
                 $('.split-transaction-tax-amount').each(function (i, e) {
@@ -494,8 +495,9 @@
                         'contact_id': this.value
                     },
                     success: function (result) {
-                        // console.log(result.is_npwp);
+                        console.log(result);
                         $('select#is_npwp').val(result.is_npwp)
+                        $('#tax_number').val(result.tax_number);
                         $('select#is_npwp').prop('disabled', true)
 
                     }

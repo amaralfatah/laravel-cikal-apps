@@ -681,8 +681,8 @@ class ProductController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     */
 	public function edit($id)
 	{
 		if (!auth ()->user ()->can ( 'product.update' )) {
@@ -706,13 +706,13 @@ class ProductController extends Controller
 		;
 
 
-		$product = Product::where ( 'business_id', $business_id )
+        $product_sites = Product::where('business_id', $business_id)
 		                  ->with ( [ 'product_sites' ] )
 		                  ->where ( 'id', $id )
 		                  ->firstOrFail ()
 		;
 
-		$product = Product::where ( 'business_id', $business_id )
+        $product_units = Product::where('business_id', $business_id)
 		                  ->with ( [ 'product_units' ] )
 		                  ->where ( 'id', $id )
 		                  ->firstOrFail ()
@@ -754,7 +754,10 @@ class ProductController extends Controller
 		$alert_quantity = !is_null ( $product->alert_quantity ) ? $this->productUtil->num_f ( $product->alert_quantity, false, null, true ) : null;
 
 		return view ( 'product.edit' )
-			->with ( compact ( 'categories', 'brands', 'units', 'sub_units', 'taxes', 'tax_attributes', 'barcode_types', 'product', 'sub_categories', 'default_profit_percent', 'business_locations', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types', 'common_settings', 'warranties', 'pos_module_data', 'alert_quantity','businessSites','businessUnits' ) )
+            ->with(compact('product_sites', 'product_units', 'categories', 'brands', 'units', 'sub_units', 'taxes',
+                'tax_attributes', 'barcode_types', 'product', 'sub_categories', 'default_profit_percent',
+                'business_locations', 'rack_details', 'selling_price_group_count', 'module_form_parts', 'product_types',
+                'common_settings', 'warranties', 'pos_module_data', 'alert_quantity', 'businessSites', 'businessUnits'))
 		;
 	}
 

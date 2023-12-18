@@ -17,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\Contact;
 use Modules\Accounting\Entities\ExpenseCategory;
 use Modules\Accounting\Entities\TaxRate;
 use Modules\Accounting\Entities\Transaction;
@@ -88,7 +89,6 @@ class BudgetRequests extends Model
         return $this->belongsTo(TaxRate::class, 'tax_rate_id');
     }
 
-
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
@@ -104,7 +104,7 @@ class BudgetRequests extends Model
         return $this->hasOne(BudgetApprovalHistory::class, 'budget_id', 'id');
     }
 
-    public function scopeGetBudgetReject(Builder $builder, $column)
+    public function scopeGetBudgetReject(Builder $builder, $column): Builder
     {
         return $builder->with(['budgetReject' =>function ($query) use ($column) {
             return $query->where($column, 4);
@@ -125,5 +125,12 @@ class BudgetRequests extends Model
         return null;
     }
 
-
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'vendor_id')
+                    ->withDefault([
+                        'id' => 1
+                    ])
+        ;
+    }
 }
