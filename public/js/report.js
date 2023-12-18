@@ -1052,7 +1052,7 @@ $(document).ready(function() {
                     d.customer_id = $('select#customer_id').val();
                     d.location_id = $('select#location_id').val();
                     d.site_id = $('select#site_id').val(); 
-                    d,unit=$('select#unit').val();
+                    d.unit_id=$('select#unit_id').val();
                     d.category_id = $('select#psr_filter_category_id').val();
                     d.brand_id = $('select#psr_filter_brand_id').val();
                     d.customer_group_id = $('#psr_customer_group_id').val();
@@ -1201,7 +1201,7 @@ $(document).ready(function() {
     });
 
     $(document).on('change', '#psr_customer_group_id, #psr_filter_category_id, #psr_filter_brand_id, #product_sell_report_form #variation_id, #product_sell_report_form #location_id, #site_id, #unit_id, #product_sell_report_form #customer_id', function() {
-        product_sell_report.ajax.reload();
+        // product_sell_report.ajax.reload();
         product_sell_grouped_report.ajax.reload();
         product_sell_report_with_purchase_table.ajax.reload();
     });

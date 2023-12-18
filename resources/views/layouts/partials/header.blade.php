@@ -86,7 +86,7 @@
 						@endphp
 						<a href="#" class="dropdown-toggle load_notifications" data-toggle="dropdown"
 						   id="show_unread_notifications" data-loaded="false">
-							<i class="fas fa-bell" style="font-size: 18px; margin: 10px"></i><span
+							<i class="fas fa-bell" style="font-size: 27px; margin: 10px"></i><span
 									class="label label-warning notifications_count">@if(!empty($total_unread))
 									{{$total_unread}}
 								@endif</span></a>

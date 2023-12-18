@@ -1026,16 +1026,16 @@ class SellController extends Controller
 			                                        ->where ( 'vld.location_id', '=', $location_id )
 			                                   ;
 		                                   } )
-										   ->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_sites_id) {
-											$join->on ( 'variations.id', '=', 'vld.variation_id' )
-												 ->where ( 'vld.business_sites_id', '=', $business_sites_id )
-											;
-										} )
-										->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_units_id) {
-											$join->on ( 'variations.id', '=', 'vld.variation_id' )
-												 ->where ( 'vld.business_units_id', '=', $business_units_id )
-											;
-										} )
+										//    ->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_sites_id) {
+										// 	$join->on ( 'variations.id', '=', 'vld.variation_id' )
+										// 		 ->where ( 'vld.business_sites_id', '=', $business_sites_id )
+										// 	;
+										// } )
+										// ->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_units_id) {
+										// 	$join->on ( 'variations.id', '=', 'vld.variation_id' )
+										// 		 ->where ( 'vld.business_units_id', '=', $business_units_id )
+										// 	;
+										// } )
 										   
 		                                   ->leftjoin ( 'units', 'units.id', '=', 'p.unit_id' )
 		                                   ->leftjoin ( 'units as u', 'p.secondary_unit_id', '=', 'u.id' )

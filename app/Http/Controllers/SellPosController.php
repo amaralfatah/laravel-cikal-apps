@@ -340,6 +340,7 @@ class SellPosController extends Controller
 		if (!empty( $request->input ( 'is_direct_sale' ) )) {
 			$is_direct_sale = true;
 		}
+		
 
 		//Check if there is a open register, if no then redirect to Create Register screen.
 		if (!$is_direct_sale && $this->cashRegisterUtil->countOpenedRegister () == 0) {

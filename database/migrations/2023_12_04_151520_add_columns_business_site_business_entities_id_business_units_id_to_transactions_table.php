@@ -24,7 +24,7 @@ return new class extends Migration
         if (!Schema::hasColumn('transactions', 'business_units_id')) {
             Schema::table('transactions', function (Blueprint $table) {
                 $table->integer('business_units_id')->unsigned()->after('business_sites_id');
-                $table->foreign('business_units_id')->references('id')->on('business_sites');
+                $table->foreign('business_units_id')->references('id')->on('business_units');
                 $table->index('business_units_id');
             });
         }
