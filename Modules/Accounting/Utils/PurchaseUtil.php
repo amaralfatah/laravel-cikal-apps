@@ -70,6 +70,18 @@ class PurchaseUtil
 			                              '=',
 			                              'BS.id'
 		                              )
+									  ->join (
+										'business_locations_sites AS BA',
+										'transactions.business_sites_id',
+										'=',
+										'BA.id'
+									)
+									->join (
+										'business_units AS BI',
+										'transactions.business_units_id',
+										'=',
+										'BI.id'
+									)
 		                              ->leftJoin ( 'purchase_lines as pl', 'transactions.id', '=', 'pl.transaction_id' )
 		                              ->leftJoin ( 'users as u', 'transactions.created_by', '=', 'u.id' )
 		                              ->where ( 'transactions.business_id', $business_id )
@@ -84,11 +96,15 @@ class PurchaseUtil
 			                              'contacts.supplier_business_name',
 			                              'transactions.final_total',
 			                              'BS.name as location_name',
+			                              
+										  
 			                              'transactions.pay_term_number',
 			                              'transactions.pay_term_type',
 			                              'transactions.shipping_status',
-			                              DB::raw ( "CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by" ),
-			                              DB::raw ( 'SUM(pl.quantity - pl.po_quantity_purchased) as po_qty_remaining' )
+			                              DB::raw ( "CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by", 'BA.name as site_name',
+			                              'BI.name as unit_name' ),
+			                              DB::raw ( 'SUM(pl.quantity - pl.po_quantity_purchased) as po_qty_remaining' ),
+										 
 		                              )
 		                              ->groupBy ( 'transactions.id' )
 		;

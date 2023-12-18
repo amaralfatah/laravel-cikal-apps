@@ -23,7 +23,7 @@
                         {!! Form::label('group_by', __('lang_v1.group_sale_line_by') . ':*') !!} @show_tooltip(__('lang_v1.group_by_tooltip'))
                         {!! Form::select('group_by', $parsed_array[0], null, [
                             'class' => 'form-control select2',
-                            'required',
+                            // 'required',
                             'placeholder' => __('messages.please_select'),
                         ]) !!}
                     </div>
@@ -34,7 +34,7 @@
                             {!! Form::label('location_id', __('Business Entities') . ':*') !!}
                             {!! Form::select('location_id', $business_locations, null, [
                                 'class' => 'form-control',
-                                'required',
+                                // 'required',
                                 'placeholder' => __('messages.please_select'),
                             ]) !!}
                         </div>
