@@ -69,9 +69,7 @@
                                 $query->invoice_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Invoice Type')]); !!}
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-6">
                         <div class="form-group">
                             {!! Form::label('budget_type', __('Budget Type') . ':') !!}
                             <div>
@@ -85,7 +83,9 @@
                                 $query->budget_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
                             </div>
                         </div>
+                    </div>
 
+                    <div class="col-md-6">
                         <div class="form-group">
                             {!! Form::label('payment_type', __('Payment Type') . ':') !!}
                             <div>
@@ -97,7 +97,6 @@
                             </div>
                         </div>
 
-
                         <div class="form-group">
                             <div>
                                 {!! Form::label('category_id', __('category.category_name') . ':') !!}
@@ -106,21 +105,25 @@
                         </div>
 
                         <div class="form-group">
+                            {!! Form::label('contact_type', __('Contact type') . ':*') !!}
                             <div>
-                                {!! Form::label('tax_rate_id', __('tax_rate.contact_type') . ':') !!}
-                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('contact_type', [
+                                '1' => 'Individual',
+                                '0' => 'Business',
+                                ],
+                                1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
-                                {!! Form::label('vendor', __('tax_rate.vendor') . ':') !!}
+                                {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
                                 {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
-                            {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                            {!! Form::label('is_npwp', __('with NPWP') . ':*') !!}
                             <div>
                                 {!! Form::select('is_npwp', [
                                 '1' => 'Yes',
@@ -131,17 +134,13 @@
                         </div>
 
                         <div class="form-group">
-                            <div>
-                                {!! Form::label('vendor', __('tax_rate.vendor') . ':') !!}
-                                {!! Form::select('vendor', $contact, (@$query->transaction->contact_id ? $contact->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
-                            </div>
-                        </div>
-
-                        
+                            {!! Form::label('tax_number', __('contact.tax_no') . ':*') !!}
+                            {!! Form::text('tax_number', null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
+                          </div>
 
                         <div class="form-group">
                             <div>
-                                {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
+                                {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':*') !!}
                                 {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
@@ -166,10 +165,6 @@
                             </div>
                         </div>
                     </div>
-
-
-                    
-
 
                     <div class="col-md-12" style="margin-bottom: 20px; margin-top: 20px;">
                         <div class="form-group">
@@ -221,7 +216,7 @@
                                                 <div class="checkbox"
                                                      style="position: absolute;right: 0;transform: translate(-29px, -15px);">
 
-                                                    {!!  Form::checkbox('change_final_total', 1, ($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?1:0 ,[ 'class' => 'input-icheck', 'id' =>'change_final_total']); !!}
+                                                    {!!  Form::checkbox('change_final_total', 1, ($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ? 1:0 ,[ 'class' => 'input-icheck', 'id' =>'change_final_total']); !!}
                                                     {{($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?'Uncheck to update': 'update' }}
                                                 </div>
 
@@ -311,7 +306,7 @@
 
                 $('.split-transaction-final-total').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
-                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
+                    $(e).val(parseInt(result.data[unitId][isNpwp ? 'final_npwp' : 'final_non_npwp']))
                     $(e).val(numFormat($(e).val()));
                 });
 
@@ -341,8 +336,6 @@
                     })
                 });
             });
-
-            
             
             $('.split-transaction-tax-amount').each(function (i, e) {
                 $(e).keyup(function(){
@@ -382,7 +375,6 @@
                     'split_bills': []
                 }
 
-
                 $('.split-transaction-tax-amount').each(function (i, e) {
                     const unitId = $(e).data('unit-id')
                     const id = $(e).data('id')
@@ -405,6 +397,7 @@
                 });
 
                 $('.split-transaction-final-total').each(function (i, e) {
+                    // console.log(this.value);
                     const unitId = $(e).data('unit-id')
                     const id = $(e).data('id')
                     if (typeof splitData[unitId] == 'undefined') {
@@ -513,7 +506,5 @@
             });
 
         });
-
-
     </script>
 </div><!-- /.modal-dialog -->
