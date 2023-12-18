@@ -171,6 +171,24 @@ class PaymentController extends Controller
                                     ' . $row->approval_name_controller . '
                                 </span>';
                 })
+                ->editColumn('report_documents', function ($row) {
+
+                    if(blank($row->attachments??[])){
+                        return '<a data-href="'
+                            . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:'
+                            . $row->approval_color_controller . ';"  title="' . "" . '" >
+                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Has document") . '
+                                </span>
+                            </a>
+                        ';
+                    } else{
+                        return '<span title="' . "" . '">' . 'Has Document' . '<span>';
+                    }
+
+                })
                 ->editColumn(
                     'amount',
                     '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
@@ -189,7 +207,7 @@ class PaymentController extends Controller
 //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
                 })
-                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
         }
 
