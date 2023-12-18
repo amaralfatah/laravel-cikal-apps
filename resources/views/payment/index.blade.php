@@ -686,18 +686,7 @@
                     {data: 'amount', name: 'budget_requests.amount'},
                 ],
             });
-            // $(document).on('click', '.show_detail_budget', function () {
-            //     console.log('aa');
-            //     var url = $(this).data('href');
-            //     $.ajax({
-            //         method: 'GET',
-            //         url: url,
-            //         dataType: 'html',
-            //         success: function (result) {
-            //             $('#status_modal').html(result).modal('show');
-            //         }
-            //     });
-            // });
+
 
             @if(auth()->user()->can('budgeting.change_status'))
             $(document).on('click', '.edit_budget_status', function () {
