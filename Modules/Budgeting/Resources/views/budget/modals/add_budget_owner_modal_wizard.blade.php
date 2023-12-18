@@ -222,6 +222,19 @@
                 });
             });
 
+            $(document).on('click', '.show_detail_budget', function () {
+                console.log('aa');
+                var url = $(this).data('href');
+                $.ajax({
+                    method: 'GET',
+                    url: url,
+                    dataType: 'html',
+                    success: function (result) {
+                        $('#status_modal').html(result).modal('show');
+                    }
+                });
+            });
+
             $(document).on('click', '.view_payment_modal ', function () {
                 $('#status_modal').modal('hide');
             });

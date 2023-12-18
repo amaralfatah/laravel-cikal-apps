@@ -351,55 +351,71 @@
         </div>
         <!-- Approve Detail-->
         <div class="modal-body tab-item-detail hidden">
-            @foreach($query->transactions as  $transaction)
-                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
+
+                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="approve_detail">
                     <div class="row">
                         <!-- Invoice Type -->
 
                     </div>
 
-                    @if(!blank($transaction->transactionPayments?? []) )
+
+                    @if(!blank($query->budgetApproval ? $query->budgetApproval->budgetApprovalHistories : []) )
                         <br>
                         <div class="table-responsive">
                             <table class="table">
                                 <thead>
                                 <tr>
                                     <th>
-                                        @lang('DATE PAID')
+                                        @lang('DATE')
                                     </th>
                                     <th>
-                                        @lang('REFERENCE NO')
+                                        @lang('APPROVE CREATOR')
                                     </th>
                                     <th>
-                                        @lang('AMOUNT')
+                                        @lang('APPROVE OWNER')
                                     </th>
                                     <th>
-                                        @lang('PAYMENT METHOD')
+                                        @lang('APPROVE CONTROLLER')
                                     </th>
                                     <th>
-                                        @lang('PAYMENT NOTE')
+                                        @lang('NOTE')
                                     </th>
-                                    <th>
-                                        @lang('DOCUMENT')
-                                    </th>
-
                                 </tr>
                                 </thead>
                                 <tbody>
-                                @foreach($transaction->transactionPayments as  $transactionPayment)
+
+                                @foreach( ($query->budgetApproval ? ($query->budgetApproval->budgetApprovalHistories ?? []): []) as  $budgetApprovalHistory)
                                     <tr>
-                                        <td>{{$transactionPayment->paid_on}}</td>
-                                        <td>{{$transactionPayment->payment_ref_no}}</td>
-                                        <td> {@format_currency($transactionPayment->amount)} </td>
+                                        <td> {{@format_datetime($budgetApprovalHistory->created_at)}} </td>
                                         <td>
-                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}
+                                            <span class="label" style="
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_creator)->first()->color}}" >
+                                            {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_creator)->first()->name ?? 'SYSTEM' }}
+                                            </span>
                                         </td>
-                                        <td>{{$transactionPayment->note}}</td>
                                         <td>
-                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >
-                                                {{$transactionPayment->document_url ? 'Document' : '-'}}
-                                            </a>
+                                            <span class="label" style="
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_owner)->first()->color}}" >
+                                            {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_owner)->first()->name ?? 'SYSTEM' }}
+                                            </span>
                                         </td>
+                                        <td>
+                                            <span class="label" style="
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_controller)->first()->color}}" >
+                                            {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_controller)->first()->name ?? 'SYSTEM' }}
+                                            </span>
+                                        </td>
+                                        <td>{{$budgetApprovalHistory->note}}</td>
+{{--                                        <td> {@format_currency($transactionPayment->amount)} </td>--}}
+{{--                                        <td>--}}
+{{--                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}--}}
+{{--                                        </td>--}}
+{{--                                        <td>{{$transactionPayment->note}}</td>--}}
+{{--                                        <td>--}}
+{{--                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >--}}
+{{--                                                {{$transactionPayment->document_url ? 'Document' : '-'}}--}}
+{{--                                            </a>--}}
+{{--                                        </td>--}}
                                     </tr>
                                 @endforeach
                                 </tbody>
@@ -408,10 +424,11 @@
                                 </tfoot>
                             </table>
                         </div>
+                    @else
+                        <p class="justify-content-center" style="margin:auto;text-align: center;padding-top: 15px;color: grey;"> No history approval </p>
                     @endif
                     <br>
                 </div>
-            @endforeach
         </div>
         <div class="modal-footer">
             {{-- @if($job_sheet->status->is_completed_status != 1)

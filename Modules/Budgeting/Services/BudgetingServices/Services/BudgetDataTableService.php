@@ -98,7 +98,7 @@ class BudgetDataTableService
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
-                    if($row->tax_rate_id ?? false){
+                    if($row->tax_rate_id ?? false ){
                         if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                             $name = PaymentStatusEnum::PARTIAL;
                         } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
