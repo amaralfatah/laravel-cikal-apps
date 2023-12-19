@@ -111,14 +111,14 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                $selectedContactType ?? 0, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
-                                {!! Form::select('vendor', $contact, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('vendor', null, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
@@ -134,7 +134,7 @@
                         </div>
 
                         <div class="form-group">
-                            {!! Form::label('tax_number', __('contact.tax_no') . ':*') !!}
+                            {!! Form::label('tax_number', __('contact.tax_no') . ':') !!}
                             {!! Form::text('tax_number', $query->vendor->tax_number ?? null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
                           </div>
 
@@ -495,10 +495,10 @@
                         'contact_id': this.value
                     },
                     success: function (result) {
-                        console.log(result);
+                        // console.log(result);
                         $('select#is_npwp').val(result.is_npwp)
                         $('#tax_number').val(result.tax_number);
-                        $('select#is_npwp').prop('disabled', true)
+                        $('select#is_npwp').prop('enabled', true)
 
                     }
                 });
@@ -506,6 +506,27 @@
                 
 
             });
+
+            $(document).on('change', '#contact_type', function () {
+                getVendor();
+            });
+
+            function getVendor() {
+                var data = {
+                    id_contact_type: $("#contact_type").val()
+                };
+
+                $.ajax({
+                    method: 'POST',
+                    url: '/check-contact-vendor',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        // console.log(result);
+                        $('select#vendor').html(result);
+                    }
+                });
+            }
 
         });
     </script>
