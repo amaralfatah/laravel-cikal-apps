@@ -160,7 +160,7 @@ class BudgetDataTableService
                 ->editColumn(
                     'date',
                     '{{@format_datetime($date)}}'
-                )->editColumn('tax_rate_name', function ($row) {
+                )->editColumn('reported_document', function ($row) {
 
                     if(blank($row->attachments??[])){
                         return '<a data-href="'
@@ -178,7 +178,7 @@ class BudgetDataTableService
                     }
 
                 })
-                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+                ->rawColumns(['action', 'budget_no', 'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
                 ->make(true);
         }
 

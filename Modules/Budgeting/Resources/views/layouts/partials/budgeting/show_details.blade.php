@@ -159,6 +159,8 @@
                 </div>
 
 
+
+
                 <hr>
                 <div class="row">
                     <div class="col-md-6">
@@ -175,8 +177,6 @@
                     </div>
 
                     <div class="col-md-6">
-
-
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':') !!}
@@ -184,7 +184,7 @@
                             </div>
                         </div>
 
-                        @if(($query->taxRate ?? false) &&(collect($quety->transactions ?? [])->first()->is_npwp ?? false))
+{{--                        @if(($query->taxRate ?? false) &&(collect($quety->transactions ?? [])->first()->is_npwp ?? false))--}}
                             <div class="form-group">
                                 {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                                 <div>
@@ -195,7 +195,12 @@
                                     collect($quety->transactions ?? [])->first()->is_npwp ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('No')]); !!}
                                 </div>
                             </div>
-                        @endif
+{{--                        @endif--}}
+
+
+
+
+
 
                         @if((collect($quety->transactions ?? [])->first()->is_npwp ?? false) && collect($quety->transactions ?? [])->first()->is_npwp == 1)
                         <div class="form-group">
@@ -218,6 +223,34 @@
                     </div>
 
                 </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('vendor', __('tax_rate.vendor') ) !!}
+                                {!! Form::select('vendor', ($contact ?? []), ($query->vendor ? $query->vendor->id : null),  ['class' => 'form-control select2 ','disabled', 'placeholder' => __('-'), 'data-budget-request-id' => $query->id]); !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {!! Form::label('contact_type', __('Contact type') ) !!}
+                            <div>
+                                {!! Form::select('contact_type', [
+                                '0' => 'Individual',
+                                '1' => 'Business',
+                                ],
+                                $selectedContactType ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {!! Form::label('tax_number', __('contact.tax_no') ) !!}
+                            {!! Form::text('tax_number', $query->vendor ? $query->vendor->tax_number : null, ['class' => 'form-control','disabled', 'placeholder' => __('-')]); !!}
+                        </div>
+                    </div>
+                </div>
+
                 <hr>
                 <div class="row">
                     <div class="col-md-12">

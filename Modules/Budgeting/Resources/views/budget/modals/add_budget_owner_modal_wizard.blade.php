@@ -449,6 +449,12 @@
             budget_table = $('#data-table-recent').DataTable({
                 processing: true,
                 serverSide: true,
+                fixedColumns: {
+                    left: 1,
+                    right: 1
+                },
+                scrollCollapse: true,
+                scrollX: true,
                 ajax: {
                     url: '/budget/requests',
                     data: function (d) {
@@ -462,7 +468,7 @@
                     {data: 'approval_creator', name: 'approval_creator'},
                     {data: 'approval_owner', name: 'approval_owner'},
                     {data: 'approval_controller', name: 'approval_controller'},
-                    {data: 'tax_rate_name', name: 'budget_requests.tax_rate_name'},
+                    {data: 'reported_document', name: 'budget_requests.reported_document'},
                     {data: 'status', name: 'budget_requests.status'},
                     {data: 'entities_name', name: 'entities_name'},
                     {data: 'sites_name', name: 'sites_name'},
