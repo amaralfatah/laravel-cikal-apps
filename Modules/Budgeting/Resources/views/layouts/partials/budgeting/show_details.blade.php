@@ -184,7 +184,7 @@
                             </div>
                         </div>
 
-{{--                        @if(($query->taxRate ?? false) &&(collect($quety->transactions ?? [])->first()->is_npwp ?? false))--}}
+                        @if(($query->taxRate ?? false) &&(collect($quety->transactions ?? [])->first()->is_npwp ?? false))
                             <div class="form-group">
                                 {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                                 <div>
@@ -195,7 +195,7 @@
                                     collect($quety->transactions ?? [])->first()->is_npwp ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('No')]); !!}
                                 </div>
                             </div>
-{{--                        @endif--}}
+                        @endif
 
 
 
