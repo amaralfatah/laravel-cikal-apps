@@ -111,7 +111,7 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                0, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                'None', ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
