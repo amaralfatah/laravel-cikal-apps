@@ -226,11 +226,16 @@ class Contact extends Authenticatable
      * @param $prepend_none  = true (boolean)
      * @return array users
      */
-    public static function suppliersCheckisIndividuals($business_id, $prepend_none = true, $append_id = true)
+    public static function suppliersCheckisIndividuals($business_id, $prepend_none = true, $append_id = true, $type = '')
     {
         $all_contacts = self::where('contacts.business_id', $business_id)
                             ->whereIn('contacts.type', ['supplier'])
-                            ->where('supplier_business_name', '<>', 'null')
+                            ->when($type == '0' , function (Builder $query) {
+								$query->whereNull('supplier_business_name');
+							})
+							->when($type == '1' , function (Builder $query) {
+								$query->whereNotNull('supplier_business_name');
+							})
                             ->active()
         ;
 

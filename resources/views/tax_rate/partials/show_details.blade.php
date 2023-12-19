@@ -111,7 +111,7 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                $selectedContactType ?? 0, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                $selectedContactType ? 0 : 1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
@@ -495,10 +495,10 @@
                         'contact_id': this.value
                     },
                     success: function (result) {
-                        console.log(result);
+                        // console.log(result);
                         $('select#is_npwp').val(result.is_npwp)
                         $('#tax_number').val(result.tax_number);
-                        $('select#is_npwp').prop('disabled', true)
+                        $('select#is_npwp').prop('enabled', true)
 
                     }
                 });
@@ -506,6 +506,27 @@
                 
 
             });
+
+            $(document).on('change', '#contact_type', function () {
+                getVendor();
+            });
+
+            function getVendor() {
+                var data = {
+                    id_contact_type: $("#contact_type").val()
+                };
+
+                $.ajax({
+                    method: 'POST',
+                    url: '/check-contact-vendor',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        // console.log(result);
+                        $('select#vendor').html(result);
+                    }
+                });
+            }
 
         });
     </script>

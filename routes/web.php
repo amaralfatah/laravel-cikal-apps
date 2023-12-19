@@ -169,6 +169,7 @@ Route::middleware (
 
 	Route::post ( 'check-mobile', [ ContactController::class, 'checkMobile' ] );
 	Route::post ( 'check-is-npwp', [ ContactController::class, 'checkNpwp' ] );
+	Route::post ( 'check-contact-vendor', [ ContactController::class, 'checkContactVendor' ] );
 	Route::get ( '/get-contact-due/{contact_id}', [ ContactController::class, 'getContactDue' ] );
 	Route::get ( '/contacts/payments/{contact_id}', [ ContactController::class, 'getContactPayments' ] );
 	Route::get ( '/contacts/map', [ ContactController::class, 'contactMap' ] );

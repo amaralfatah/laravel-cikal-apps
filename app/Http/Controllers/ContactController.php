@@ -1763,4 +1763,34 @@ class ContactController extends Controller
             'tax_number' => $tax_number
 		];
 	}
+
+	public function checkContactVendor(Request $request)
+    {	
+		// dd($request->all());
+
+		$business_id = $request->session ()->get ( 'user.business_id' );
+		$contact_id = $request->input ( 'id_contact_type');
+
+		$vendor = Contact::suppliersCheckisIndividuals(business_id: $business_id, type: $contact_id);
+		// dd($contact_id);
+		// if($contact_id = 0){
+		// 	$vendor = Contact::suppliersCheckisIndividuals($business_id, true, true, $contact_id);
+		// }elseif($contact_id = 1){
+		// 	$vendor = Contact::suppliersCheckisIndividuals($business_id, true, true, $contact_id);
+		// }else{
+		// 	false;
+		// }
+		// dd($contact_type);
+
+		// $vendor_id = $request->input ( 'contact_id' );
+		// $vendor = Contact::suppliersDropdown($business_id, true, true, $contact_type);
+		// dd($vendor);
+		return view ( 'contact.core.contact_type' )
+				->with ( compact ( 'vendor' ) )
+			;
+		// return View::make('budgeting::core.business_entities')
+        //                 ->with(compact('contact_type'))
+        //                 ->render();
+        // return $contact_type;
+    }
 }
