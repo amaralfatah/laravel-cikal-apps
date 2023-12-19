@@ -111,7 +111,7 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                $selectedContactType ? 0 : 1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                $selectedContactType == 1 ? 1 : 0, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
@@ -527,6 +527,7 @@
                     }
                 });
             }
+            // getVendor()
 
         });
     </script>

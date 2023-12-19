@@ -174,12 +174,21 @@ class Contact extends Authenticatable
 	 * @param $prepend_none = true (boolean)
 	 * @return array users
 	 */
-	public static function suppliersDropdown($business_id, $prepend_none = true, $append_id = true)
+	public static function suppliersDropdown($business_id, $prepend_none = true, $append_id = true, $type = null)
 	{
 		$all_contacts = Contact::where ( 'contacts.business_id', $business_id )
 		                       ->whereIn ( 'contacts.type', [ 'supplier', 'both' ] )
 		                       ->active ()
 		;
+
+		if (!is_null($type)) {
+			$all_contacts =	$all_contacts->when($type == '0' , function (Builder $query) {
+				$query->whereNull('supplier_business_name');
+				})
+				->when($type == '1' , function (Builder $query) {
+					$query->whereNotNull('supplier_business_name');
+				});
+		}
 
 		if ($append_id) {
 			$all_contacts->select (
