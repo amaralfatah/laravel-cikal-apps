@@ -111,14 +111,14 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                'None', ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
+                                $selectedContactType ? 0 : 1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Contact Type')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
-                                {!! Form::select('vendor', [], '',  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('vendor', $contact, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
