@@ -74,6 +74,7 @@ class BudgetViewDataService
                 'codeOfAccount:name,id',
                 'createdBy:first_name,last_name,id',
                 'businessLocation:id,name',
+                'contact',
                 'businessSite:id,name',
                 'businessUnit:name,id',
                 'expenseCategory:name,id',

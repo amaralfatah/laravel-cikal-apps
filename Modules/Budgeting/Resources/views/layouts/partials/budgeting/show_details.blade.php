@@ -47,12 +47,12 @@
             };
         @endphp
 
-        <!-- Budget Detail-->
+                <!-- Budget Detail-->
         <div class="modal-body tab-item-detail">
             <div class="row" id="budget_detail">
                 <br>
 
-
+                <!-- Business identity selection -->
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -79,9 +79,9 @@
                         </div>
                     </div>
                 </div>
-
-
                 <hr>
+
+                <!-- Budget request information -->
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -123,9 +123,9 @@
                         </div>
                     </div>
                 </div>
-
                 <hr>
 
+                <!-- Budget request information -->
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -157,11 +157,9 @@
                         </div>
                     </div>
                 </div>
-
-
-
-
                 <hr>
+
+                <!-- Budget request bill information -->
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
@@ -184,52 +182,55 @@
                             </div>
                         </div>
 
-                        @if(($query->taxRate ?? false) &&(collect($quety->transactions ?? [])->first()->is_npwp ?? false))
+                        @if(($query->taxRate ?? false) &&(collect($query->transactions ?? [])->first()->is_npwp ?? false))
                             <div class="form-group">
                                 {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                                 <div>
-                                    {!! Form::select('is_npwp', [
-                                    '1' => 'Yes',
-                                    '0' => 'No',
-                                    ],
-                                    collect($quety->transactions ?? [])->first()->is_npwp ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('No')]); !!}
+                                    {!! Form::select('is_npwp',
+                                        ['1' => 'Yes', '0' => 'No'],
+                                        ($query->contact ? $query->contact->is_npwp : null),
+                                        ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]);
+                                    !!}
                                 </div>
                             </div>
                         @endif
 
+                        @if(($query->contact ? !blank($query->contact->is_npwp ): false) && ($query->taxRate ?? false))
+                            @if($query->contact->is_npwp  == 1)
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
+                                        {!! Form::text('tax_amount_npwp', number_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0), 0, ",", ".") , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
+                                    </div>
+                                </div>
 
 
-
-
-
-                        @if((collect($quety->transactions ?? [])->first()->is_npwp ?? false) && collect($quety->transactions ?? [])->first()->is_npwp == 1)
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp', number_format(($query->taxRate ? $query->taxRate ->amount * $query->amount : 0), 0, ",", ".") , ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
-                            </div>
-                        </div>
-                        @endif
-
-                        @if((collect($quety->transactions ?? [])->first()->is_npwp ?? false) && collect($quety->transactions ?? [])->first()->is_npwp == 0)
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp',  number_format(($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
-                            </div>
-                        </div>
+                                {{--                        @if((collect($query->transactions ?? [])->first()->is_npwp ?? false) && collect($query->transactions ?? [])->first()->is_npwp == 0)--}}
+                            @elseif($query->contact->is_npwp  == 0)
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('tax_amount_npwp', __('Tax amount non NPWP') . ':') !!}
+                                        {!! Form::text('tax_amount_npwp',  number_format(($query->taxRate? $query->taxRate->amount_non_npwp * $query->amount : 0), 0, ",", "."), ['class' => 'form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
+                                    </div>
+                                </div>
+                            @endif
                         @endif
 
                     </div>
-
                 </div>
                 <hr>
+
+                <!-- Budget request vendor information -->
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') ) !!}
-                                {!! Form::select('vendor', ($contact ?? []), ($query->vendor ? $query->vendor->id : null),  ['class' => 'form-control select2 ','disabled', 'placeholder' => __('-'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('vendor',
+                                    ($query->contact ? [$query->contact->id => $query->contact->name]: []),
+                                    ($query->contact ? $query->contact->id : $query->contact->id),
+                                    ['class' => 'form-control select2 ','disabled', 'placeholder' => __('-')]);
+                                !!}
                             </div>
                         </div>
                     </div>
@@ -241,17 +242,18 @@
                                 '0' => 'Individual',
                                 '1' => 'Business',
                                 ],
-                                $selectedContactType ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
+                                ($query->contact ? (blank($query->contact->supplier_business_name) ? '0' : '1') : null), ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
                             </div>
                         </div>
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no') ) !!}
-                            {!! Form::text('tax_number', $query->vendor ? $query->vendor->tax_number : null, ['class' => 'form-control','disabled', 'placeholder' => __('-')]); !!}
+                            {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, ['class' => 'form-control','disabled', 'placeholder' => __('-')]); !!}
                         </div>
                     </div>
                 </div>
-
                 <hr>
+
+                <!-- Note -->
                 <div class="row">
                     <div class="col-md-12">
 
@@ -271,7 +273,8 @@
         <!-- Bill Detail-->
         <div class="modal-body tab-item-detail hidden">
             @foreach($query->transactions as  $transaction)
-                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
+                <div class="border padding-10 margin-bottom-20 "
+                     style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
                     <div class="row">
                         <!-- Invoice Type -->
                         <div class="col-md-6">
@@ -364,7 +367,7 @@
                                         </td>
                                         <td>{{$transactionPayment->note}}</td>
                                         <td>
-                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >
+                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank">
                                                 {{$transactionPayment->document_url ? 'Document' : '-'}}
                                             </a>
                                         </td>
@@ -385,83 +388,85 @@
         <!-- Approve Detail-->
         <div class="modal-body tab-item-detail hidden">
 
-                <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px" id="approve_detail">
-                    <div class="row">
-                        <!-- Invoice Type -->
+            <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px"
+                 id="approve_detail">
+                <div class="row">
+                    <!-- Invoice Type -->
 
-                    </div>
+                </div>
 
 
-                    @if(!blank($query->budgetApproval ? $query->budgetApproval->budgetApprovalHistories : []) )
-                        <br>
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
+                @if(!blank($query->budgetApproval ? $query->budgetApproval->budgetApprovalHistories : []) )
+                    <br>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>
+                                    @lang('DATE')
+                                </th>
+                                <th>
+                                    @lang('APPROVE CREATOR')
+                                </th>
+                                <th>
+                                    @lang('APPROVE OWNER')
+                                </th>
+                                <th>
+                                    @lang('APPROVE CONTROLLER')
+                                </th>
+                                <th>
+                                    @lang('NOTE')
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+
+                            @foreach( ($query->budgetApproval ? ($query->budgetApproval->budgetApprovalHistories ?? []): []) as  $budgetApprovalHistory)
                                 <tr>
-                                    <th>
-                                        @lang('DATE')
-                                    </th>
-                                    <th>
-                                        @lang('APPROVE CREATOR')
-                                    </th>
-                                    <th>
-                                        @lang('APPROVE OWNER')
-                                    </th>
-                                    <th>
-                                        @lang('APPROVE CONTROLLER')
-                                    </th>
-                                    <th>
-                                        @lang('NOTE')
-                                    </th>
-                                </tr>
-                                </thead>
-                                <tbody>
-
-                                @foreach( ($query->budgetApproval ? ($query->budgetApproval->budgetApprovalHistories ?? []): []) as  $budgetApprovalHistory)
-                                    <tr>
-                                        <td> {{@format_datetime($budgetApprovalHistory->created_at)}} </td>
-                                        <td>
+                                    <td> {{@format_datetime($budgetApprovalHistory->created_at)}} </td>
+                                    <td>
                                             <span class="label" style="
-                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_creator)->first()->color}}" >
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_creator)->first()->color}}">
                                             {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_creator)->first()->name ?? 'SYSTEM' }}
                                             </span>
-                                        </td>
-                                        <td>
+                                    </td>
+                                    <td>
                                             <span class="label" style="
-                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_owner)->first()->color}}" >
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_owner)->first()->color}}">
                                             {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_owner)->first()->name ?? 'SYSTEM' }}
                                             </span>
-                                        </td>
-                                        <td>
+                                    </td>
+                                    <td>
                                             <span class="label" style="
-                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_controller)->first()->color}}" >
+                                                background-color:{{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_controller)->first()->color}}">
                                             {{collect($budgetApprovalStatus)->where('id',$budgetApprovalHistory->approval_by_budget_controller)->first()->name ?? 'SYSTEM' }}
                                             </span>
-                                        </td>
-                                        <td>{{$budgetApprovalHistory->note}}</td>
-{{--                                        <td> {@format_currency($transactionPayment->amount)} </td>--}}
-{{--                                        <td>--}}
-{{--                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}--}}
-{{--                                        </td>--}}
-{{--                                        <td>{{$transactionPayment->note}}</td>--}}
-{{--                                        <td>--}}
-{{--                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >--}}
-{{--                                                {{$transactionPayment->document_url ? 'Document' : '-'}}--}}
-{{--                                            </a>--}}
-{{--                                        </td>--}}
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                                <tfoot>
+                                    </td>
+                                    <td>{{$budgetApprovalHistory->note}}</td>
+                                    {{--                                        <td> {@format_currency($transactionPayment->amount)} </td>--}}
+                                    {{--                                        <td>--}}
+                                    {{--                                            {!! $getMethodElement($transactionPayment, $paymentTypes)!!}--}}
+                                    {{--                                        </td>--}}
+                                    {{--                                        <td>{{$transactionPayment->note}}</td>--}}
+                                    {{--                                        <td>--}}
+                                    {{--                                            <a href="{{$transactionPayment->document_url ?? '#'}}" target="_blank" >--}}
+                                    {{--                                                {{$transactionPayment->document_url ? 'Document' : '-'}}--}}
+                                    {{--                                            </a>--}}
+                                    {{--                                        </td>--}}
+                                </tr>
+                            @endforeach
+                            </tbody>
+                            <tfoot>
 
-                                </tfoot>
-                            </table>
-                        </div>
-                    @else
-                        <p class="justify-content-center" style="margin:auto;text-align: center;padding-top: 15px;color: grey;"> No history approval </p>
-                    @endif
-                    <br>
-                </div>
+                            </tfoot>
+                        </table>
+                    </div>
+                @else
+                    <p class="justify-content-center"
+                       style="margin:auto;text-align: center;padding-top: 15px;color: grey;"> No history approval </p>
+                @endif
+                <br>
+            </div>
         </div>
         <div class="modal-footer">
             {{-- @if($job_sheet->status->is_completed_status != 1)
@@ -470,7 +475,7 @@
 
 
             <button type="submit" class="btn btn-success ladda-button update_status_button mark-as-incomplete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.save_and_add_parts' )</button> --}}
-{{--            <button type="submit" class="btn btn-primary ladda-button" data-href="">@lang( 'messages.update' )</button>--}}
+            {{--            <button type="submit" class="btn btn-primary ladda-button" data-href="">@lang( 'messages.update' )</button>--}}
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
         </div>
 
@@ -478,19 +483,19 @@
     </div>
     <!-- /.modal-content -->
     <script>
-        $(document).ready(function () {
-            $('.input-icheck#purchase_in_diff_currency').each(function (index, el) {
-                $(el).on('click', function (event) {
-                    $('.form-control-icheck').each(function (i, el) {
+        $(document).ready(function() {
+            $('.input-icheck#purchase_in_diff_currency').each(function(index, el) {
+                $(el).on('click', function(event) {
+                    $('.form-control-icheck').each(function(i, el) {
                         if (i == index) {
                             if ($(el).prop('disabled')) {
-                                $(el).prop('disabled', false)
+                                $(el).prop('disabled', false);
                             } else {
-                                $(el).prop('disabled', true)
+                                $(el).prop('disabled', true);
                             }
 
                         }
-                    })
+                    });
                 });
             });
 
