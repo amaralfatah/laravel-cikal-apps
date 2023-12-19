@@ -496,19 +496,12 @@ class TaxRateController extends Controller
                                    ->findOrFail($id)
             ;
             // $contact = Contact::suppliersDropdown($business_id);
-            // dd($contact);
-            $contactType = Contact::checkContactType($business_id, $query->vendor->id);
+            // $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
-            // $selectedContactType = Contact::suppliersCheckisIndividuals($business_id, $query->vendor->id);
-            // if($contactType == 0) {
-            //     $selectedContactType = Contact::suppliersCheckisIndividuals($business_id, $query->vendor->id);
-            // }else{
-            //     $selectedContactType = Contact::suppliersCheckisIndividuals($business_id, $query->vendor->id);
-            // }
             // $selectedContactType = $contactType ? 1 : 0;
-            // dd($contactType);
+
             return view('tax_rate.partials.show_details',
-                compact('selectedContactType', 'query', 'taxRates'));
+                compact('query', 'taxRates'));
         }
         return false;
     }
