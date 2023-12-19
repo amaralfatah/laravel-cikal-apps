@@ -10,8 +10,13 @@ use App\Transaction;
 use App\Exports\TaxRateExport;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Modules\Budgeting\Entities\BudgetRequests;
@@ -19,6 +24,7 @@ use Modules\Budgeting\Entities\ShareBillRate;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
+use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use Excel;
 
@@ -27,14 +33,14 @@ class TaxRateController extends Controller
     /**
      * All Utils instance.
      */
-    protected $taxUtil;
-    protected $contactUtil;
+    protected TaxUtil     $taxUtil;
+    protected ContactUtil $contactUtil;
 
     /**
      * Constructor
      *
-     * @param TaxUtil $taxUtil
-     * @return void
+     * @param  TaxUtil  $taxUtil
+     * @param  ContactUtil  $contactUtil
      */
     public function __construct(
         TaxUtil $taxUtil,
@@ -48,7 +54,7 @@ class TaxRateController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Application|Factory|View
      */
     public function index()
     {
@@ -56,16 +62,16 @@ class TaxRateController extends Controller
             abort(403, 'Unauthorized action.');
         }
         $countTransactionWithTaxId = Transaction::query()
-            ->whereNotNull('tax_id')
             ->where('type', 'expense')
-            ->whereHas('budgetRequest')
-            ->distinct('ref_no')
+            ->whereHas('budgetRequest', function (Builder $query) {
+                $query->whereNotNull('tax_rate_id');
+            })
             ->count();
         $countTransactionWithoutTaxId = Transaction::query()
-            ->whereNull('tax_id')
             ->where('type', 'expense')
-            ->whereHas('budgetRequest')
-            ->distinct('ref_no')
+            ->whereHas('budgetRequest', function (Builder $query) {
+                $query->whereNull('tax_rate_id');
+            })
             ->count();
         return view('tax_rate.index', compact('countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
     }
@@ -73,7 +79,7 @@ class TaxRateController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Application|Factory|View
      */
     public function create()
     {
@@ -87,8 +93,8 @@ class TaxRateController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return array
      */
     public function store(Request $request)
     {
@@ -110,7 +116,7 @@ class TaxRateController extends Controller
                 'data' => $tax_rate,
                 'msg' => __('tax_rate.added_success'),
             ];
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
             $output = [
@@ -126,7 +132,7 @@ class TaxRateController extends Controller
      * Display the specified resource.
      *
      * @param int $id
-     * @return \Illuminate\Http\Response
+     * @return array
      */
     public function show($id)
     {
@@ -148,7 +154,7 @@ class TaxRateController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param int $id
-     * @return \Illuminate\Http\Response
+     * @return Application|Factory|View
      */
     public function edit($id)
     {
@@ -168,9 +174,9 @@ class TaxRateController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param  Request  $request
      * @param int $id
-     * @return \Illuminate\Http\Response
+     * @return array
      */
     public function update(Request $request, $id)
     {
@@ -204,7 +210,7 @@ class TaxRateController extends Controller
                     'success' => true,
                     'msg' => __('tax_rate.updated_success'),
                 ];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
                 $output = [
@@ -221,7 +227,7 @@ class TaxRateController extends Controller
      * Remove the specified resource from storage.
      *
      * @param int $id
-     * @return \Illuminate\Http\Response
+     * @return array
      */
     public function destroy($id)
     {
@@ -250,7 +256,7 @@ class TaxRateController extends Controller
                         'msg' => __('tax_rate.can_not_be_deleted'),
                     ];
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
                 $output = [
@@ -266,7 +272,8 @@ class TaxRateController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Application|Factory|View
+     * @throws Exception
      */
 
     public function setting()
@@ -506,6 +513,9 @@ class TaxRateController extends Controller
         return false;
     }
 
+    /**
+     * @throws Throwable
+     */
     public function updateBudget($id, Request $request)
     {
         if ($request->ajax()) {
@@ -547,16 +557,21 @@ class TaxRateController extends Controller
                     return $item;
                 })->toArray();
 
+                // -- update transaction table tax_id for budget
+                $budgetReq = BudgetRequests::where('id', $id)->first();
+                Transaction::where('ref_no', $budgetReq->budget_no)->update(['tax_id' => $payload['tax_id']]);
+
                 if ($isHasAccess) {
                     Transaction::upsert($transactionData, ['id'], ['tax_amount','total_before_tax','final_total']);
                 }
 
                 DB::commit();
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
+                \Log::warning($e->getMessage());
                 $output = ['success' => false,
-                    'msg' =>$e->getMessage()// __('messages.something_went_wrong')
+                           'msg' => __('messages.something_went_wrong')
                 ];
             }
             return $output;
