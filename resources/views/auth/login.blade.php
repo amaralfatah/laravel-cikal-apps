@@ -153,6 +153,7 @@
 
     input[type=text]:focus {
         background-color: #fff;
+		border-bottom: none;
         border-bottom: 2px solid #fea431;
     }
 
@@ -337,6 +338,15 @@
     * {
         box-sizing: border-box;
     }
+	.help-block{
+		display: block;
+		color: red;
+		padding: 0;
+		font-size: 11px;
+	}
+	.has-error input{
+		border: 1px solid red;
+	}
 </style>
 <body>
 <div class='wrapper fadeInDown'>
@@ -406,17 +416,7 @@
     });
 </script>
 
-<style>
-	.help-block{
-		display: block;
-		color: red;
-		padding: 0;
-		font-size: 11px;
-	}
-	.has-error input{
-		border: 1px solid red;
-	}
-</style>
+
 </body>
 </html>
 
