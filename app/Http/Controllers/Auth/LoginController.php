@@ -7,6 +7,7 @@ use App\Providers\RouteServiceProvider;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Http\Request;
 
 class LoginController extends Controller
@@ -22,6 +23,7 @@ class LoginController extends Controller
 	|
 	*/
 
+    use ThrottlesLogins;
 	use AuthenticatesUsers;
 
 	/**
@@ -35,8 +37,9 @@ class LoginController extends Controller
 	 * All Utils instance.
 	 */
 	protected $businessUtil;
-
 	protected $moduleUtil;
+//    protected $maxAttempts = 5;
+//    protected $decayMinutes = 1;
 
 	/**
 	 * Create a new controller instance.
