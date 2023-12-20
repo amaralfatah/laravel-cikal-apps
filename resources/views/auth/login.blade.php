@@ -362,6 +362,7 @@
 
 		<form method='POST' action="{{ route('login') }}">
 			{{ csrf_field() }}
+
 			<div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
 				@php
 					$username = old('username');
@@ -404,6 +405,18 @@
         });
     });
 </script>
+
+<style>
+	.help-block{
+		display: block;
+		color: red;
+		padding: 0;
+		font-size: 11px;
+	}
+	.has-error input{
+		border: 1px solid red;
+	}
+</style>
 </body>
 </html>
 
