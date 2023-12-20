@@ -195,7 +195,7 @@
         $(document).on('click', '.delete-comment', function(e) {
             var element = $(this);
             $.ajax({
-                url: '/essentials/todo/delete-comment/' + element.data('comment_id'),
+                url: '/activity/todo/delete-comment/' + element.data('comment_id'),
                 dataType: 'json',
                 success: function(result) {
                     if (result.success == true) {

@@ -4,7 +4,7 @@
 // use Illuminate\Support\Facades\Route;
 
 Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->group ( function () {
-	Route::prefix ( 'essentials' )->group ( function () {
+    Route::prefix('activity')->group(function () {
 		Route::get ( '/dashboard', [ Modules\Essentials\Http\Controllers\DashboardController::class, 'essentialsDashboard' ] );
 		Route::get ( '/install', [ Modules\Essentials\Http\Controllers\InstallController::class, 'index' ] );
 		Route::get ( '/install/update', [ Modules\Essentials\Http\Controllers\InstallController::class, 'update' ] );

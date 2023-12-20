@@ -78,7 +78,7 @@
                 processing: true,
                 serverSide: true,
                 ajax: {
-                    url: '/essentials/todo',
+                    url: '/activity/todo',
                     data: function(d) {
                         d.user_id = $('#user_id_filter').length ? $('#user_id_filter').val() : '';
                         d.priority = $('#priority_filter').val();
