@@ -24,7 +24,7 @@ class BudgetController extends Controller
 	public function index()
 	{
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
-		$chart_of_accounts    = ChartOfAccount::forBusiness ()->with ( 'budget' )->where ( 'active', 1 )->get ();
+        $chart_of_accounts = ChartOfAccount::forBusiness()->with('budget', 'budgetSemester')->where('active', 1)->get();
 		$financial_year       = !empty( request ()->year ) ? request ()->year : BudgetService::getCurrentFinancialYear ( $financial_year_start );
 		$months               = (new BudgetService( $financial_year_start, $financial_year ))->getMonths ();
 		$calendar_year        = get_calendar_year ();
@@ -68,8 +68,8 @@ class BudgetController extends Controller
 	/**
 	 * Update or create the specified resource in storage.
 	 * @param Request $request
-	 * @return Response
-	 */
+     * @return \Illuminate\Http\RedirectResponse
+     */
 	public function update_monthly_budget(Request $request)
 	{
 		$request->validate ( [
@@ -205,6 +205,9 @@ class BudgetController extends Controller
 	}
 
 
+    /**
+     * @throws Exception
+     */
     public function updateSemesterBudget(Request $request)
     {
         $request->validate([
@@ -239,7 +242,6 @@ class BudgetController extends Controller
 
                 default:
                     throw new Exception('Semester not found');
-                    break;
             }
         }
         $merged_monthly_budgets = $collection

@@ -24,7 +24,7 @@ class Budget extends Model
         'month_12',
     ];
 
-    protected $appends = ['quarterly', 'yearly', 'semester_1', 'semester_2'];
+    protected $appends = ['quarterly', 'yearly', 'semester'];
 
     public function getQuarterlyAttribute()
     {
@@ -41,13 +41,12 @@ class Budget extends Model
         return $this->quarterly->sum();
     }
 
-    public function getSemester1Attribute()
+    public function getSemesterAttribute()
     {
-        return $this->month_1 + $this->month_2 + $this->month_3 + $this->month_4 + $this->month_5 + $this->month_6;
+        return [
+            'semester_1' => $this->month_1 + $this->month_2 + $this->month_3 + $this->month_4 + $this->month_5 + $this->month_6,
+            'semester_2' => $this->month_7 + $this->month_8 + $this->month_9 + $this->month_10 + $this->month_11 + $this->month_12
+        ];
     }
 
-    public function getSemester2Attribute()
-    {
-        return $this->month_7 + $this->month_8 + $this->month_9 + $this->month_10 + $this->month_11 + $this->month_12;
-    }
 }

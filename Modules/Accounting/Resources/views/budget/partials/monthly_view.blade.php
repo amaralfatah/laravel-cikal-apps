@@ -7,7 +7,8 @@
 				<th></th>
 				<th>{{ trans('account.account') }}</th>
 				@foreach ($months as $month)
-					<th>{{ $month }}</td>
+					<th>{{ $month }}
+					</th>
 				@endforeach
 			</tr>
 			</thead>

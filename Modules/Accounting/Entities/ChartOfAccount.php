@@ -53,7 +53,11 @@ class ChartOfAccount extends Model
 	 */
 	public function budget(): HasOne
     {
-        $default_budget = ['quarterly' => array_fill(0, 4, 0), 'yearly' => 0, 'semester_1' => array_fill(0, 2, 0)];
+        $default_budget = [
+            'quarterly' => array_fill(0, 4, 0),
+            'yearly'    => 0,
+            'semester'  => array_fill(0, 2, 0)
+        ];
 		for ($i = 1; $i <= 12; $i++) {
 			$default_budget["month_$i"] = 0;
 		}
@@ -62,15 +66,22 @@ class ChartOfAccount extends Model
 
     public function budgetSemester(): HasOne
     {
-        $default_budget = ['semester' => array_fill(0, 2, 0)]; // Adjust the array size based on the number of semesters
-        for ($i = 1; $i <= 12; $i++) {
-            $default_budget["month_$i"] = 0;
-        }
+        $default_budget = [
+            'semester' => array_fill(0, 2, 0), // Two semesters
+        ];
 
+        for ($semester = 1; $semester <= 2; $semester++) {
+            $monthRange = ($semester == 1) ? range(1, 6) : range(7, 12);
+
+            foreach ($monthRange as $month) {
+                $default_budget["semester_$semester"]["month_$month"] = 0;
+            }
+        }
         return $this->hasOne(Budget::class)
-                    ->where('financial_year', request()->year)
-                    ->withDefault($default_budget)
+            ->where('financial_year', request()->year)
+            ->withDefault($default_budget)
         ;
+
     }
 
 

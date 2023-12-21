@@ -203,7 +203,7 @@
                         case 'semester':
                             !this.chart_of_account || this.chart_of_account.budget == null ?
                                 this.setSemesterBudget({}) :
-                                this.setSemesterBudget(this.chart_of_account.budget);
+                                this.setSemesterBudget(this.chart_of_account.budget_semester.semester);
                             break;
 
                         case 'yearly':
@@ -245,8 +245,10 @@
                     }
                 },
 
-                setSemesterBudget(budget) {
-                    if (!Object.keys(budget).length > 0) {
+                setSemesterBudget(budget_semester) {
+                    // console.log(this.chart_of_account.budget_semester)
+                    //console.log(this.chart_of_account.budget)
+                    if (!Object.keys(budget_semester).length > 0) {
                         for (let i = 1; i <= 2; i++) {
                             this.semesters[i] = 0;
                         }
@@ -254,7 +256,7 @@
                     } else {
                         for (let i = 1; i <= 2; i++) {
                             const semester = `semester_${i}`;
-                            this.semesters[i] = budget[semester];
+                            this.semesters[i] = budget_semester[semester];
                         }
                     }
                 },

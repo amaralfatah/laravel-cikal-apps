@@ -31,6 +31,8 @@
 						</div>
 					</td>
 
+					{{--	@dd($chart_of_account->budget->quarterly)--}}
+
 					<td>{{ $chart_of_account->name }}</td>
 
 					@foreach ($chart_of_account->budget->quarterly as $index => $quartely_budget)

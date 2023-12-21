@@ -26,23 +26,15 @@
 								<a href="#" class="dropdown-item" data-toggle="modal" data-target="#editSemesterModal"
 								   {{-- Correct modal name --}}
 								   chart_of_account_id="{{ $chart_of_account->id }}" @click="onClickEditBudget">
-									<i class="fas fa-edit"></i>{{ trans_choice('accounting::lang.edit', 1) }}
+									<i class="fal fa-edit"></i>{{ trans_choice('accounting::lang.edit', 1) }}
 								</a>
 							</div>
 						</div>
 					</td>
-
 					<td>{{ $chart_of_account->name }}</td>
-
-					@for ($semester = 1; $semester <= 2; $semester++)
-						@php
-							$sem = 'semester_'.$semester;
-							$quarter_start = ($semester - 1) * 2;
-							$quarter_end = $quarter_start + 1;
-							$semester_budget = $chart_of_account->budget->quarterly->slice($quarter_start, 2)->sum();
-						@endphp
-						<td class="{{ $sem }}">{{ format_currency($semester_budget) }}</td>
-					@endfor
+					@foreach ($chart_of_account->budgetSemester->semester as $quarter_key => $quartely_budget)
+						<td class="{{ $quarter_key }}">{{ number_format(floatval($quartely_budget), 2) }}</td>
+					@endforeach
 				</tr>
 			@endforeach
 			</tbody>
@@ -50,4 +42,5 @@
 	</div>
 </div>
 
+{{--@dd($chart_of_account->budgetSemester)--}}
 @include('accounting::budget.modals.edit_semester_modal') {{-- Correct modal name --}}
