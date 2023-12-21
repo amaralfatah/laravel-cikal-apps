@@ -109,7 +109,7 @@
                     right: 'month,agendaWeek,agendaDay',
                 },
                 eventLimit: true,
-                events: '/essentials/reminder',
+                events: '/activity/reminder',
                 // timeFormat: 'h(:mm)t', // like '7p'
                 eventRender: function(event, element) {
                     var eventname_html = event.name;

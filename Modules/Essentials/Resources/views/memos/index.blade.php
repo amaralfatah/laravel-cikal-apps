@@ -90,7 +90,7 @@
             //dataTable(memos)
             var documents = $('.documents').DataTable({
                 processing: true,
-                ajax: '/essentials/document' + '?type=memos',
+                ajax: '/activity/document' + '?type=memos',
                 columns: [
                     { data: 'name', name: 'documents.name' },
                     { data: 'description', name: 'documents.description' },
