@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\ChartOfAccount;
@@ -46,6 +47,11 @@ class BudgetRequests extends Model
     public function approval(): BelongsToMany
     {
         return $this->belongsToMany(BudgetRequests::class, 'budget_approvals', 'budget_id', 'id');
+    }
+
+    public function budgetApprovals(): HasMany
+    {
+        return $this->hasMany(BudgetApprovals::class, 'budget_id', 'id');
     }
 
     public function category(): BelongsTo
