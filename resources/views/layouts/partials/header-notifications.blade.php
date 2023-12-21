@@ -6,6 +6,7 @@
 
 @section('css')
 @endsection
+
 		<!-- Notifications: style can be found in dropdown.less -->
 <li class="dropdown notifications-menu">
 	<a href="#" class="dropdown-toggle load_notifications" data-toggle="dropdown" id="show_unread_notifications"
@@ -15,6 +16,8 @@
 				{{$total_unread}}
 			@endif</span>
 	</a>
+	
+
 	<ul class="dropdown-menu">
 		<!-- <li class="header">You have 10 unread notifications</li> -->
 		<li>

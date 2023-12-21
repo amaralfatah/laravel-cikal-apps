@@ -1,39 +1,60 @@
-<link rel="stylesheet" href="{{ asset('css/vendor.css?v='.$asset_v) }}">
+<link rel="stylesheet" href="{{ asset('css/vendor.css?v=' . $asset_v) }}">
 
-@if( in_array(session()->get('user.language', config('app.locale')), config('constants.langs_rtl')) )
-	<link rel="stylesheet" href="{{ asset('css/rtl.css?v='.$asset_v) }}">
+@if (in_array(session()->get('user.language', config('app.locale')), config('constants.langs_rtl')))
+    <link rel="stylesheet" href="{{ asset('css/rtl.css?v=' . $asset_v) }}">
 @endif
 
 @yield('css')
 
 <!-- app css -->
-<link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
-<link rel="stylesheet" href="{{ asset('css/qlok.css?v='.$asset_v) }}">
+<link rel="stylesheet" href="{{ asset('css/app.css?v=' . $asset_v) }}">
+<link rel="stylesheet" href="{{ asset('css/qlok.css?v=' . $asset_v) }}">
 
-@if(isset($pos_layout) && $pos_layout)
-	<style type="text/css">
+@if (isset($pos_layout) && $pos_layout)
+    <style type="text/css">
         .content {
             padding-bottom: 0px !important;
         }
-	</style>
+    </style>
 @endif
 <style type="text/css">
     ul.dropdown-menu {
-        margin: auto !important;
-        margin-top: 35px !important;
+        /* margin: auto !important; */
+        margin-top: -20px !important;
     }
 
-    ul.menu-notification {
-        /*margin: auto !important;*/
-    margin-top: 35px !important;
-}
+    @media (max-width: 450px) {
+        ul.dropdown-menu {
+            margin-top: 24px !important;
+        }
+
+        ul.dropdown-menu {
+            margin: 10px;
+        }
+        .notifications-menu .notif-info {
+        font-size: 9px;
+        margin-right: 14px;
+    }
+    ul.dropdown-menu {
+        margin-left: -140px;
+        padding-left: -15px;
+    }
+    }
+
+    .blur {
+        filter: blur(5px);
+        /* Ubah angka sesuai dengan seberapa banyak blur yang Anda inginkan */
+        transition: filter 0.3s ease-in-out;
+        /* Efek transisi agar tampak halus */
+    }
+
 
 
     /*
-	* Pattern lock css
-	* Pattern direction
-	* http://ignitersworld.com/lab/patternLock.html
-	*/
+ * Pattern lock css
+ * Pattern direction
+ * http://ignitersworld.com/lab/patternLock.html
+ */
     .patt-wrap {
         z-index: 10;
     }
@@ -48,7 +69,7 @@
     }
 
     .patt-circ.dir {
-        background-image: url("{{asset('/img/pattern-directionicon-arrow.png')}}");
+        background-image: url("{{ asset('/img/pattern-directionicon-arrow.png') }}");
         background-position: center;
         background-repeat: no-repeat;
     }
@@ -92,7 +113,13 @@
         -webkit-transform: rotate(315deg);
         transform: rotate(315deg);
     }
+
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 </style>
-@if(!empty($__system_settings['additional_css']))
-	{!! $__system_settings['additional_css'] !!}
+@if (!empty($__system_settings['additional_css']))
+    {!! $__system_settings['additional_css'] !!}
 @endif
