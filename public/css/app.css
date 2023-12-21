@@ -933,7 +933,8 @@ tr.details td.details-control {
 
 /* width */
 ::-webkit-scrollbar {
-    width: 7px;
+     width: 2px;
+    height: 2px;
 }
 
 /* Track */
@@ -1399,3 +1400,21 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-size: 1.2em !important;
 }
+
+/* Icon notification header*/
+.label-notification-count {
+    position: absolute;
+    transform: translate(-39px, 6px);
+    border-radius: 33px;
+    width: auto;
+    height: auto;
+    padding: 3px;
+    text-align: center;
+    background-color: red;
+}
+.label-notification-icon{
+    font-size: 1.5em;
+    margin: 10px;
+    transform: translate(0px, 4px);
+}
+/* end icon notification header */

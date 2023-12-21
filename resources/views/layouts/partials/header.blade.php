@@ -1,8 +1,33 @@
 @inject('request', 'Illuminate\Http\Request')
 <!-- Main Header -->
+
+<style>
+	.main-header .logo-div{
+		display: flex;
+		width: 230px;
+		img{
+			width: 60px;
+			height: auto;
+			transform: translate(-10px,0px);
+		}
+		span{
+			text-align: left;
+			width: 170px;
+			height: auto;
+		}
+	}
+	.skin-blue-light .main-header .navbar .sidebar-toggle {
+
+		padding-left: 5px;
+		padding-right: 20px;
+	}
+</style>
 <header class="main-header no-print">
 	<a href="{{route('home')}}" class="logo">
-		<span class="logo-lg">{{ Session::get('business.name') }}</span>
+		<div class="logo-div">
+			<img src="{{ asset('img/icons/default.png') }}" alt='Cikal logo' class='qlok-logo'>
+			<span class="logo-lg">{{ Session::get('business.name') }}</span>
+		</div>
 
 	</a>
 
@@ -86,10 +111,12 @@
 						@endphp
 						<a href="#" class="dropdown-toggle load_notifications" data-toggle="dropdown"
 						   id="show_unread_notifications" data-loaded="false">
-							<i class="fas fa-bell" style="font-size: 27px; margin: 10px"></i><span
-									class="label label-warning notifications_count">@if(!empty($total_unread))
+							<i class="fas fa-bell label-notification-icon"></i>
+							<span
+									class="label label-notification-count notifications_count">@if(!empty($total_unread))
 									{{$total_unread}}
-								@endif</span></a>
+								@endif</span>
+						</a>
 						<ul class="dropdown-menu">
 							<!-- <li class="header">You have 10 unread notifications</li> -->
 							<li><!-- inner menu: contains the actual data -->
