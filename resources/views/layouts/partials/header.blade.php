@@ -117,7 +117,7 @@
 									{{$total_unread}}
 								@endif</span>
 						</a>
-						<ul class="dropdown-menu">
+						<ul class="dropdown-menu menu-notification">
 							<!-- <li class="header">You have 10 unread notifications</li> -->
 							<li><!-- inner menu: contains the actual data -->
 								<ul class="menu" id="notifications_list"></ul>

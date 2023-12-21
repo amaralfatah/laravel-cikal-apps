@@ -47,6 +47,13 @@
 									{{ trans_choice('accounting::lang.monthly', 1) }}
 								</a>
 							</li>
+							<li class="@if (Request::get('view') == 'semester') active @endif">
+								<a href="{{ request()->view != 'semester' ? $url->semester : '#' }}"
+								   aria-expanded="true">
+									<i class="fas fa-calendar" aria-hidden="true"></i>
+									{{ trans_choice('Semester', 1) }}
+								</a>
+							</li>
 							<li class="@if (Request::get('view') == 'quarterly') active @endif">
 								<a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}"
 								   aria-expanded="true">
@@ -62,7 +69,8 @@
 							</li>
 						</ul>
 
-						<div class="tab-content">
+						<div class='row'>
+							<div class="tab-content">
 							<div class="tab-pane active">
 
 								{{-- Conditional views --}}
@@ -71,6 +79,10 @@
 									@switch(Request::get('view'))
 										@case('monthly')
 											@include('accounting::budget.partials.monthly_view')
+											@break
+
+										@case('semester')
+											@include('accounting::budget.partials.semester_view')
 											@break
 
 										@case('quarterly')
@@ -99,6 +111,7 @@
 							</div>
 						</div>
 					</div>
+					</div>
 
 					@include('accounting::budget.modals.budget_settings_modal')
 				@endslot
@@ -124,6 +137,10 @@
                         $('[id^=quarter_]').val(value);
                         break;
 
+                    case 'semester':
+                        $('[id^=semester_]').val(value);
+                        break;
+
                     default:
                         break;
                 }
@@ -147,6 +164,7 @@
                     chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
                     months: [],
                     quarters: [],
+                    semesters: [],
                     yearly_budget: 0,
                     eliminate_decimals: true,
                 };
@@ -180,6 +198,12 @@
                             !this.chart_of_account || this.chart_of_account.budget == null ?
                                 this.setQuarterlyBudget({}) :
                                 this.setQuarterlyBudget(this.chart_of_account.budget);
+                            break;
+
+                        case 'semester':
+                            !this.chart_of_account || this.chart_of_account.budget == null ?
+                                this.setSemesterBudget({}) :
+                                this.setSemesterBudget(this.chart_of_account.budget);
                             break;
 
                         case 'yearly':
@@ -220,7 +244,22 @@
                         }
                     }
                 },
+
+                setSemesterBudget(budget) {
+                    if (!Object.keys(budget).length > 0) {
+                        for (let i = 1; i <= 2; i++) {
+                            this.semesters[i] = 0;
+                        }
+
+                    } else {
+                        for (let i = 1; i <= 2; i++) {
+                            const semester = `semester_${i}`;
+                            this.semesters[i] = budget[semester];
+                        }
+                    }
+                },
             },
         });
 	</script>
+
 @endsection

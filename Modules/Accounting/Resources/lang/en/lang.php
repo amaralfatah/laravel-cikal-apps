@@ -1041,4 +1041,6 @@ return [
 	'more_info'                                      => 'More information',
 	'chart_of_account_needed_to_budget'              => 'Chart of accounts are needed for the budgeting process.',
 	'here'                                           => 'here',
+    'semester'  => 'Semester',
+    'semesters' => 'Semester',
 ];

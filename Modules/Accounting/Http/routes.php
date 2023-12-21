@@ -71,6 +71,7 @@ Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'la
 		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );
 		Route::post ( 'update_yearly_budget', 'BudgetController@update_yearly_budget' );
 		Route::post ( 'store_financial_year_start', 'BudgetController@store_financial_year_start' );
+        Route::post('update_semester_budget', 'BudgetController@updateSemesterBudget');
 	} );
 
 	//Reconcile

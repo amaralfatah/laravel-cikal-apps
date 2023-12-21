@@ -90,6 +90,35 @@ class BudgetService
 		return $monthly_budget;
 	}
 
+    public function semesterBudgetToMonthly($months, $semester_budget, $eliminate_decimals): array
+    {
+        $monthly_budget = [];
+        switch ($eliminate_decimals) {
+            case true:
+                $single_month = intdiv($semester_budget, count($months));
+                $last_month   = $semester_budget - ($single_month * (count($months) - 1));
+
+                foreach ($months as $index => $month) {
+                    $month_number = $index + 1;
+                    if ($month_number == count($months)) {
+                        $monthly_budget[$month] = $last_month;
+                        break;
+                    }
+                    $monthly_budget[$month] = $single_month;
+                }
+                break;
+
+            case false:
+                $single_month = $semester_budget / count($months);
+                foreach ($months as $month) {
+                    $monthly_budget[$month] = $single_month;
+                }
+                break;
+        }
+
+        return $monthly_budget;
+    }
+
 	public function yearlyBudgetToMonthly(int $yearly_budget, bool $eliminate_decimals)
 	{
 		$monthly_budget = [];

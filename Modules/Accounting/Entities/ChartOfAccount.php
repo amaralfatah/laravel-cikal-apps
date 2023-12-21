@@ -53,12 +53,26 @@ class ChartOfAccount extends Model
 	 */
 	public function budget(): HasOne
     {
-		$default_budget = [ 'quarterly' => array_fill ( 0, 4, 0 ), 'yearly' => 0 ];
+        $default_budget = ['quarterly' => array_fill(0, 4, 0), 'yearly' => 0, 'semester_1' => array_fill(0, 2, 0)];
 		for ($i = 1; $i <= 12; $i++) {
 			$default_budget["month_$i"] = 0;
 		}
 		return $this->hasOne ( Budget::class )->where ( 'financial_year', request ()->year )->withDefault ( $default_budget );
 	}
+
+    public function budgetSemester(): HasOne
+    {
+        $default_budget = ['semester' => array_fill(0, 2, 0)]; // Adjust the array size based on the number of semesters
+        for ($i = 1; $i <= 12; $i++) {
+            $default_budget["month_$i"] = 0;
+        }
+
+        return $this->hasOne(Budget::class)
+                    ->where('financial_year', request()->year)
+                    ->withDefault($default_budget)
+        ;
+    }
+
 
 	/**
 	 * Get the parent that owns the ChartOfAccount

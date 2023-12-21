@@ -19,7 +19,12 @@
 @endif
 <style type="text/css">
     ul.dropdown-menu {
-        /* margin: auto !important;*/
+        margin: auto !important;
+        margin-top: 35px !important;
+    }
+
+    ul.menu-notification {
+        /*margin: auto !important;*/
     margin-top: 35px !important;
 }
 

@@ -23,7 +23,8 @@ class DatabaseSeeder extends Seeder
 			CurrenciesTableSeeder::class,
 			TaxRateSeeder::class,
             ShareBillRateSeeder::class,
-            BudgetApprovalStatusSeeder::class
+            BudgetApprovalStatusSeeder::class,
+            PermissionsSeeder::class
 		] );
 	}
 }

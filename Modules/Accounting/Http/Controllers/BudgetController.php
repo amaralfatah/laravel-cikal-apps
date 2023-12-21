@@ -3,6 +3,9 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\Business;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Modules\Accounting\Services\FlashService;
 use Exception;
 use Illuminate\Http\Request;
@@ -16,8 +19,8 @@ class BudgetController extends Controller
 {
 	/**
 	 * Display a listing of the resource.
-	 * @return Response
-	 */
+     * @return Application|Factory|View
+     */
 	public function index()
 	{
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
@@ -27,6 +30,7 @@ class BudgetController extends Controller
 		$calendar_year        = get_calendar_year ();
 		$url                  = (object)[
 			'monthly'   => url ( "accounting/budget?view=monthly&year=$financial_year" ),
+            'semester' => url("accounting/budget?view=semester&year=$financial_year"),
 			'quarterly' => url ( "accounting/budget?view=quarterly&year=$financial_year" ),
 			'yearly'    => url ( "accounting/budget?view=yearly&year=$financial_year" ),
 		];
@@ -176,7 +180,6 @@ class BudgetController extends Controller
 			->merge ( $monthly_budget['quarter_3'] )
 			->merge ( $monthly_budget['quarter_4'] )
 		;
-
 		try {
 			$budget = Budget::updateOrCreate (
 				[
@@ -200,6 +203,72 @@ class BudgetController extends Controller
 		(new FlashService())->onSave ();
 		return back ();
 	}
+
+
+    public function updateSemesterBudget(Request $request)
+    {
+        $request->validate([
+            'chart_of_account_id' => ['required'],
+            'business_id'         => ['required'],
+            'financial_year'      => ['required'],
+            'semester_1'          => ['required', 'numeric'],
+            'semester_2'          => ['required', 'numeric'],
+        ]);
+
+        $semesters = collect($request->only(['semester_1', 'semester_2']));
+
+        $collection = collect(['financial_year' => $request->financial_year]);
+
+        $eliminate_decimals = $request->has('eliminate_decimals');
+
+        $monthly_budget = [];
+
+        foreach ($semesters as $key => $semester_budget) {
+            switch ($key) {
+                case 'semester_1':
+                    $monthly_budget['semester_1'] = (new BudgetService())->semesterBudgetToMonthly([
+                        'month_1', 'month_2', 'month_3', 'month_4', 'month_5', 'month_6'
+                    ], $semester_budget, $eliminate_decimals);
+                    break;
+
+                case 'semester_2':
+                    $monthly_budget['semester_2'] = (new BudgetService())->semesterBudgetToMonthly([
+                        'month_7', 'month_8', 'month_9', 'month_10', 'month_11', 'month_12'
+                    ], $semester_budget, $eliminate_decimals);
+                    break;
+
+                default:
+                    throw new Exception('Semester not found');
+                    break;
+            }
+        }
+        $merged_monthly_budgets = $collection
+            ->merge($monthly_budget['semester_1'])
+            ->merge($monthly_budget['semester_2'])
+        ;
+        try {
+            $budget = Budget::updateOrCreate(
+                [
+                    'business_id' => session('business.id'),
+                    'chart_of_account_id' => $request->chart_of_account_id,
+                    'financial_year' => $request->financial_year,
+                ],
+                $merged_monthly_budgets->toArray()
+            );
+
+            activity()
+                ->on($budget)
+                ->withProperties(['id' => $budget->id])
+                ->log('Update Budget')
+            ;
+        } catch (\Exception $e) {
+            return (new FlashService())->onException($e)->redirectBackWithInput();
+        }
+
+        (new FlashService())->onSave();
+        return back();
+
+    }
 
 	public function update_yearly_budget(Request $request)
 	{

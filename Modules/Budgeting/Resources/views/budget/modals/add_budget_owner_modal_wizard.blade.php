@@ -13,25 +13,6 @@
                 </button>
             </div>
             <br>
-
-
-            {{--@if( auth()->user()->can('budgeting.approval_as_controller') )
-            <div class="form-group">
-                {!! Form::label('owner', __('Set Budget Owner') . ':') !!}
-                {!! Form::select('owner[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
-            </div>
-
-            <div class="form-group">
-                {!! Form::label('creator', __('Set Budget Creator') . ':') !!}
-                {!! Form::select('creator[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
-            </div>
-
-            <div class="form-group">
-                {!! Form::label('controller', __('Set Budget Requester') . ':') !!}
-                {!! Form::select('controller[]', $budgetOwner , null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', 'id' => 'user_id']); !!}
-            </div>
-
-            @endif--}}
             <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
