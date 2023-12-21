@@ -23,7 +23,7 @@
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Payment Due</p>
                     </div>
-                    <div class="icon">
+                    <div class="icon" id="selectDue">
                         <i>{{$countPaymentDue}}</i>
                     </div>
                 </div>
@@ -37,7 +37,7 @@
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Payment Partial</p>
                     </div>
-                    <div class="icon">
+                    <div class="icon" id="selectPartial">
                         <i>{{$countPaymentPartial}}</i>
                     </div>
                 </div>
@@ -48,9 +48,9 @@
                 <div class="small-box bg-green">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
-                        <p>Total Tax Paid</p>
+                        <p>Total Payment Paid</p>
                     </div>
-                    <div class="icon">
+                    <div class="icon" id="selectPaid">
                         <i>{{$countPaymentPaid}}</i>
                     </div>
                 </div>
@@ -408,6 +408,7 @@
 
         });
 
+        
 
         function urlEncodedStringToJson(urlEncodedString) {
             // Decoding URL-encoded string

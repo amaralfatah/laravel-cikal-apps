@@ -77,6 +77,9 @@ $(document).ready(function() {
             sell_table.ajax.reload();
         }
         if (typeof budget_table != 'undefined') {
+            $('#selectDue').load(location.href + ' #selectDue')
+            $('#selectPartial').load(location.href + ' #selectPartial')
+            $('#selectPaid').load(location.href + ' #selectPaid')
             budget_table.ajax.reload();
         }
         if (typeof expense_table != 'undefined') {

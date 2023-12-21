@@ -28,15 +28,42 @@ class PaymentController extends Controller
             abort(403, 'Unauthorized action.');
         }*/
 
-        $countPaymentDue = Transaction::query()
-            ->where('payment_status', 'due')
+        $countPaymentDue = BudgetRequests::query()
+            ->whereHas('budgetApprovals', function (Builder $query) {
+                $query->where('approval_by_budget_creator', 3)
+                ->where('approval_by_budget_owner', 3)
+                ->where('approval_by_budget_controller', 3);
+            })
+            ->whereDoesntHave('transactions', function (Builder $query) {
+                $query->where('payment_status', 'partial')
+                ->orWhere('payment_status', 'paid');
+            })
+            ->where('deleted_at', null)
             ->count();
-        $countPaymentPartial = Transaction::query()
-            ->where('payment_status', 'partial')
+
+        $totalBudgetRequest = BudgetRequests::query()
+            ->whereHas('budgetApprovals', function (Builder $query) {
+                $query->where('approval_by_budget_creator', 3)
+                ->where('approval_by_budget_owner', 3)
+                ->where('approval_by_budget_controller', 3);
+            })
+            ->where('deleted_at', null)
             ->count();
-        $countPaymentPaid = Transaction::query()
-            ->where('payment_status', 'paid')
+            
+        $countPaymentPaid = BudgetRequests::query()
+            ->whereHas('budgetApprovals', function (Builder $query) {
+                $query->where('approval_by_budget_creator', 3)
+                ->where('approval_by_budget_owner', 3)
+                ->where('approval_by_budget_controller', 3);
+            })
+            ->whereDoesntHave('transactions', function (Builder $query) {
+                $query->where('payment_status', 'partial')
+                ->orWhere('payment_status', 'due');
+            })
+            ->where('deleted_at', null)
             ->count();
+
+        $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
         return view('payment.index', compact('countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }
 
