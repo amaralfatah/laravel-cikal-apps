@@ -43,11 +43,11 @@ class Budget extends Model
 
     public function getSemester1Attribute()
     {
-        return $this->month_1 + $this->month_2 + $this->month_3;
+        return $this->month_1 + $this->month_2 + $this->month_3 + $this->month_4 + $this->month_5 + $this->month_6;
     }
 
     public function getSemester2Attribute()
     {
-        return $this->month_7 + $this->month_6 + $this->month_7;
+        return $this->month_7 + $this->month_8 + $this->month_9 + $this->month_10 + $this->month_11 + $this->month_12;
     }
 }
