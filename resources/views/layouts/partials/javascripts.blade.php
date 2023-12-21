@@ -138,3 +138,18 @@
         });
     });
 </script>
+
+<script>
+$(document).ready(function () {
+    $(document).on('click', '.dropdown-toggle.load_notifications,.load_more_notifications', function (event) {
+        event.stopPropagation();
+        $('body').removeClass('blur');
+
+        $('.content-wrapper').addClass('blur');
+    });
+
+    $('body').click(function () {
+        $('.content-wrapper').removeClass('blur');
+    });
+});
+</script>

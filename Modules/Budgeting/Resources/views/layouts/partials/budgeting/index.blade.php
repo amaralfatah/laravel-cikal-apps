@@ -75,7 +75,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="col-sm-2">
+								<div class="col-sm-2" >
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget">2.304.302.442</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
@@ -575,6 +575,15 @@
             color: black;
             font-weight: bold
         }
+		.col-sm-2{
+			white-space: nowrap;
+		}
+		h5{
+			font-size: 11px;
+			font-weight: bold;
+		}
+
+
 
 	</style>
 @endsection
