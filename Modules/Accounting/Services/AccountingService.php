@@ -104,6 +104,9 @@ class AccountingService
                              ->with ( 'account_detail_type' )
                              ->with ( 'account_detail_type' )
                              ->with ( 'currency' )
+                             ->with ( 'entities' )
+                             ->with ( 'sites' )
+                             ->with ( 'units' )
                              ->forBusiness ( session ( 'business.id' ) )
                              ->get();
     }

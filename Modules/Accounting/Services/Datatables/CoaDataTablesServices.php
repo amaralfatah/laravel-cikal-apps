@@ -21,6 +21,15 @@ class CoaDataTablesServices
                                    return view('accounting::partials.datatables.coa.name', compact('row'))
                                        ->render();
                                })
+                               ->editColumn('entities', function ($row) {
+                                   return $row->entities->name ?? '-';
+                               })
+                               ->editColumn('sites', function ($row) {
+                                   return $row->sites->name ?? '-';
+                               })
+                               ->editColumn('units', function ($row) {
+                                   return $row->units->name ?? '-';
+                               })
                                ->editColumn('accounts', function ($row) {
                                    return view('accounting::partials.datatables.coa.accounts', compact('row'))
                                        ->render();
@@ -52,7 +61,8 @@ class CoaDataTablesServices
                                        ->render();
                                })
                                ->rawColumns(['action', 'name', 'accounts', 'active', 'manual', 'parent_name',
-                                             'subtype_account_name', 'account_detail_name', 'currency_code'
+                                             'subtype_account_name', 'account_detail_name', 'currency_code',
+                                             'entities', 'sites', 'units'
                                ])
                                ->toJson();
     }

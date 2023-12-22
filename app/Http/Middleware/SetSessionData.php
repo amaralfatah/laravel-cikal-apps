@@ -24,8 +24,6 @@ class SetSessionData
 			$business_util = new BusinessUtil;
 
 			$user               = Auth::user ();
-            //$businessEntities   = BusinessEntities::where('business_sites_id', $user->business_id)->first();
-            //$businessUnits      = BusinessUnits::where('business_sites_id')->first();
 			$session_data       = [
                                     'id'          => $user->id,
                                     'surname'     => $user->surname,

@@ -7,6 +7,8 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
@@ -32,7 +34,7 @@ use Modules\Accounting\Services\Datatables\CoaDataTablesServices;
 
 class ChartOfAccountController extends Controller
 {
-	private                   $commonUtil;
+	public Util $commonUtil;
     public AccountingService $accountingService;
     public CoaDataTablesServices $coaDataTablesServices;
 
@@ -273,9 +275,9 @@ class ChartOfAccountController extends Controller
 	/**
 	 * Show the specified resource.
 	 * @param int $id
-	 * @return Response
-	 */
-	public function show($id)
+	 * @return Application|Factory|View
+     */
+	public function show(int $id)
 	{
 		$chart_of_account = ChartOfAccount::with ( 'journal_entries' )->forBusiness ( session ( 'business.id' ) )->findOrFail ( $id );
 		return view ( 'accounting::chart_of_account.show', compact ( 'chart_of_account' ) );
@@ -284,9 +286,9 @@ class ChartOfAccountController extends Controller
 	/**
 	 * Show the form for editing the specified resource.
 	 * @param int $id
-	 * @return Response
-	 */
-	public function edit($id)
+	 * @return Application|Factory|View
+     */
+	public function edit(int $id)
 	{
 		$chart_of_account     = ChartOfAccount::forBusiness ( session ( 'business.id' ) )->where ( 'active', 1 )->findOrFail ( $id );
 		$payment_types        = PaymentType::getTypesCollection ();
@@ -303,9 +305,9 @@ class ChartOfAccountController extends Controller
 	 * Update the specified resource in storage.
 	 * @param Request $request
 	 * @param int $id
-	 * @return Response
-	 */
-	public function update(Request $request, $id)
+	 * @return Application|Redirector|RedirectResponse
+     */
+	public function update(Request $request, int $id)
 	{
 		$request->validate ( [
 			'name'               => [ 'required' ],
@@ -315,6 +317,9 @@ class ChartOfAccountController extends Controller
 			'payment_type_id'    => [ 'sometimes', 'required' ],
 			'account_subtype_id' => [ 'required' ],
 			'detail_type_id'     => [ 'required' ],
+			'business_entities_id'     => [ 'required' ],
+			'business_sites_id'     => [ 'required' ],
+			'business_units_id'     => [ 'required' ],
 		] );
 
 		$chart_of_account                     = ChartOfAccount::findOrFail ( $id );
@@ -326,6 +331,9 @@ class ChartOfAccountController extends Controller
 		$chart_of_account->active             = $request->active;
 		$chart_of_account->notes              = $request->notes;
 		$chart_of_account->business_id        = session ( 'business.id' );
+		$chart_of_account->business_entities_id        = session ( 'business.id' );
+		$chart_of_account->business_sites_id        = $request->business_sites_id;
+		$chart_of_account->business_units_id        = $request->business_units_id;
 		$chart_of_account->opening_balance    = $request->opening_balance ?: 0;
 		$chart_of_account->currency_id        = $request->currency_id;
 		$chart_of_account->payment_type_id    = $request->payment_type_id ?: 1;
@@ -343,9 +351,9 @@ class ChartOfAccountController extends Controller
 	/**
 	 * Remove the specified resource from storage.
 	 * @param int $id
-	 * @return Response
-	 */
-	public function destroy($id)
+	 * @return RedirectResponse
+     */
+	public function destroy(int $id)
 	{
 		$chart_of_account = ChartOfAccount::forBusiness ( session ( 'business.id' ) )->findOrFail ( $id );
 		$chart_of_account->delete ();

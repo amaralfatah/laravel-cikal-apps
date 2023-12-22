@@ -43,8 +43,17 @@
 											<thead>
 											<tr>
 												<th>{{ trans_choice('accounting::lang.action', 1) }}</th>
-												<th>
+												<th style='width: 30% !important;'>
 													{{ trans_choice('accounting::lang.name', 1) }}
+												</th>
+												<th>
+													{{ trans_choice('business.business_entities', 1) }}
+												</th>
+												<th>
+													{{ trans_choice('business.business_locations', 1) }}
+												</th>
+												<th>
+													{{ trans_choice('business.business_units', 1) }}
 												</th>
 												<th>
 													{{ trans_choice('accounting::general.gl_code', 2) }}
@@ -221,6 +230,9 @@
                 columns: [
                     { data: 'action', name: 'action' },
                     { data: 'name', name: 'name' },
+                    { data: 'entities', name: 'entities' },
+                    { data: 'sites', name: 'sites' },
+                    { data: 'units', name: 'units' },
                     { data: 'gl_code', name: 'gl_code' },
                     { data: 'parent_name', name: 'parent_name' },
                     { data: 'accounts', name: 'accounts' },

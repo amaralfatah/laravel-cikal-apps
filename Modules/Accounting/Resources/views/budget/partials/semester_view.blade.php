@@ -26,7 +26,7 @@
 								<a href="#" class="dropdown-item" data-toggle="modal" data-target="#editSemesterModal"
 								   {{-- Correct modal name --}}
 								   chart_of_account_id="{{ $chart_of_account->id }}" @click="onClickEditBudget">
-									<i class="fal fa-edit"></i>{{ trans_choice('accounting::lang.edit', 1) }}
+									<i class="fal  fa-edit"></i>{{ trans_choice('accounting::lang.edit', 1) }}
 								</a>
 							</div>
 						</div>

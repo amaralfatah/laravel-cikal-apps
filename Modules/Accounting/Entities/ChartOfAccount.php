@@ -2,6 +2,8 @@
 
 namespace Modules\Accounting\Entities;
 
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -28,6 +30,9 @@ class ChartOfAccount extends Model
 		'payment_type_id',
 		'account_subtype_id',
 		'detail_type_id',
+        'business_entities_id',
+        'business_units_id',
+        'business_sites_id'
 	];
 	protected $appends  = [ 'name_with_subtype', 'current_balance', 'last_opening_balance', 'last_reconcile_transaction_id' ];
 
@@ -82,6 +87,21 @@ class ChartOfAccount extends Model
             ->withDefault($default_budget)
         ;
 
+    }
+
+    public function entities(): belongsTo
+    {
+        return $this->belongsTo(\App\BusinessLocation::class, 'business_entities_id');
+    }
+
+    public function sites(): belongsTo
+    {
+        return $this->belongsTo(BusinessEntities::class, 'business_sites_id');
+    }
+
+    public function units(): belongsTo
+    {
+        return $this->belongsTo(BusinessUnits::class, 'business_units_id');
     }
 
 

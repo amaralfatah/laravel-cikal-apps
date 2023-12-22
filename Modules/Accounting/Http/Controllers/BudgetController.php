@@ -28,7 +28,10 @@ class BudgetController extends Controller
 	{
         $business_id = auth()->user()->business_id;
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
-        $chart_of_accounts = ChartOfAccount::forBusiness()->with('budget', 'budgetSemester')->where('active', 1)->get();
+        $chart_of_accounts = ChartOfAccount::forBusiness()
+                                           ->with(['budget', 'budgetSemester', 'entities'])
+                                           ->where('active', 1)
+                                           ->get();
 		$financial_year       = !empty( request ()->year ) ? request ()->year : BudgetService::getCurrentFinancialYear ( $financial_year_start );
 		$months               = (new BudgetService( $financial_year_start, $financial_year ))->getMonths ();
 		$calendar_year        = get_calendar_year ();
@@ -39,16 +42,19 @@ class BudgetController extends Controller
 			'yearly'    => url ( "accounting/budget?view=yearly&year=$financial_year" ),
 		];
 
-        $businessEntities = BusinessLocation::forDropdown($business_id, false, false, true);
-        $businessSites    = BusinessEntities::forDropdown($business_id, false, false, true);
-        $businessUnits    = BusinessUnits::forDropdown($business_id, false, false, true);
+        $businessEntities = BusinessLocation::forDropdown($business_id);
+        $businessSites    = BusinessEntities::forDropdown($business_id);
+        $businessUnits    = BusinessUnits::forDropdown($business_id);
 
         return view('accounting::budget.index',
             compact('businessEntities', 'businessSites', 'businessUnits', 'chart_of_accounts', 'months',
                 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
 	}
 
-	public function store_financial_year_start(Request $request)
+    /**
+     * @throws Exception
+     */
+    public function store_financial_year_start(Request $request)
 	{
 		$request->validate ( [
 			'financial_year_start' => [ 'required' ]
@@ -67,7 +73,6 @@ class BudgetController extends Controller
 			;
 		}
 		catch ( \Exception $e ) {
-			throw $e;
 			return (new FlashService())->onException ( $e )->redirectBackWithInput ();
 		}
 

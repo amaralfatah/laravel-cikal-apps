@@ -24,14 +24,8 @@
 							<input type="hidden" name="financial_year" v-model="financial_year">
 
 							<div class="form-group">
-								<label for="business_entities_id">{{ trans('business.business_entities') }}</label>
-								<select class="form-control" id="business_entities_id" name="business_entities_id"
-								        v-model="business_entities_id">
-									<option value="" disabled>Select Business Entity</option>
-									@foreach(json_decode($businessEntities) as $entity => $name)
-										<option value="{{ $entity }}">{{ $name }}</option>
-									@endforeach
-								</select>
+								{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+								{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities'),'v-model' => 'business_entities_id']); !!}
 							</div>
 
 							<div class="form-group">
