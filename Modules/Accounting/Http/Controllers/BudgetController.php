@@ -3,9 +3,12 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\Business;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Services\FlashService;
 use Exception;
 use Illuminate\Http\Request;
@@ -23,6 +26,7 @@ class BudgetController extends Controller
      */
 	public function index()
 	{
+        $business_id = auth()->user()->business_id;
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
         $chart_of_accounts = ChartOfAccount::forBusiness()->with('budget', 'budgetSemester')->where('active', 1)->get();
 		$financial_year       = !empty( request ()->year ) ? request ()->year : BudgetService::getCurrentFinancialYear ( $financial_year_start );
@@ -35,7 +39,13 @@ class BudgetController extends Controller
 			'yearly'    => url ( "accounting/budget?view=yearly&year=$financial_year" ),
 		];
 
-		return view ( 'accounting::budget.index', compact ( 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url' ) );
+        $businessEntities = BusinessLocation::forDropdown($business_id, false, false, true);
+        $businessSites    = BusinessEntities::forDropdown($business_id, false, false, true);
+        $businessUnits    = BusinessUnits::forDropdown($business_id, false, false, true);
+
+        return view('accounting::budget.index',
+            compact('businessEntities', 'businessSites', 'businessUnits', 'chart_of_accounts', 'months',
+                'calendar_year', 'financial_year_start', 'financial_year', 'url'));
 	}
 
 	public function store_financial_year_start(Request $request)
@@ -210,6 +220,7 @@ class BudgetController extends Controller
      */
     public function updateSemesterBudget(Request $request)
     {
+        // dd($request->business_entities_id);
         $request->validate([
             'chart_of_account_id' => ['required'],
             'business_id'         => ['required'],
@@ -218,7 +229,9 @@ class BudgetController extends Controller
             'semester_2'          => ['required', 'numeric'],
         ]);
 
-        $semesters = collect($request->only(['semester_1', 'semester_2']));
+        $semesters = collect($request->only([
+            'semester_1', 'semester_2'
+        ]));
 
         $collection = collect(['financial_year' => $request->financial_year]);
 
@@ -244,18 +257,41 @@ class BudgetController extends Controller
                     throw new Exception('Semester not found');
             }
         }
-        $merged_monthly_budgets = $collection
-            ->merge($monthly_budget['semester_1'])
-            ->merge($monthly_budget['semester_2'])
-        ;
+        try {
+            $businessEntitiesId     = $request->business_entities_id;
+            $businessSiteId         = $request->business_site_id;
+            $businessUnitId         = $request->business_unit_id;
+            $merged_monthly_budgets = $collection
+                ->merge(is_array($monthly_budget['semester_1']) ?
+                    array_merge([
+                        'business_entities_id' => $businessEntitiesId, 'business_site_id' => $businessSiteId,
+                        'business_unit_id'     => $businessUnitId
+                    ],
+                        $monthly_budget['semester_1']) : [])
+                ->merge(is_array($monthly_budget['semester_2']) ?
+                    array_merge([
+                        'business_entities_id' => $businessEntitiesId, 'business_site_id' => $businessSiteId,
+                        'business_unit_id'     => $businessUnitId
+                    ],
+                        $monthly_budget['semester_2']) : [])
+                ->map(function ($item) {
+                    return is_array($item) ? array_map('strval', $item) : $item;
+                })
+            ;
+        } catch (\Exception $e) {
+            throw new $e;
+        }
         try {
             $budget = Budget::updateOrCreate(
                 [
                     'business_id' => session('business.id'),
+                    'business_units_id'    => $businessUnitId,
+                    'business_sites_id'    => $businessSiteId,
+                    'business_entities_id' => $businessEntitiesId,
                     'chart_of_account_id' => $request->chart_of_account_id,
                     'financial_year' => $request->financial_year,
                 ],
-                $merged_monthly_budgets->toArray()
+                $merged_monthly_budgets->toArray(),
             );
 
             activity()

@@ -167,6 +167,12 @@
                     semesters: [],
                     yearly_budget: 0,
                     eliminate_decimals: true,
+                    business_entities_id: "{{ json_encode($businessEntities) }}",
+                    business_sites_id: "{{ json_encode($businessSites) }}",
+                    business_units_id: "{{ json_encode($businessUnits) }}",
+                    selectedBusinessEntities: [],
+                    selectedBusinessSites: [],
+                    selectedBusinessUnits: [],
                 };
             },
 
@@ -187,6 +193,10 @@
                 onClickEditBudget(e) {
                     this.chart_of_account_id = e.target.getAttribute('chart_of_account_id');
 
+                    // Access business_entities, business_sites, and business_units
+                    console.log(this.business_entities_id);
+                    console.log(this.business_sites_id);
+                    console.log(this.business_units_id);
                     switch (this.view) {
                         case 'monthly':
                             !this.chart_of_account || this.chart_of_account.budget == null ?
@@ -246,13 +256,10 @@
                 },
 
                 setSemesterBudget(budget_semester) {
-                    // console.log(this.chart_of_account.budget_semester)
-                    //console.log(this.chart_of_account.budget)
                     if (!Object.keys(budget_semester).length > 0) {
                         for (let i = 1; i <= 2; i++) {
                             this.semesters[i] = 0;
                         }
-
                     } else {
                         for (let i = 1; i <= 2; i++) {
                             const semester = `semester_${i}`;
@@ -260,6 +267,7 @@
                         }
                     }
                 },
+
             },
         });
 	</script>
