@@ -5,6 +5,7 @@ namespace Modules\Accounting\Http\Controllers;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -17,6 +18,7 @@ use Illuminate\Routing\Controller;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Services\BudgetService;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class BudgetController extends Controller
 {
@@ -29,9 +31,12 @@ class BudgetController extends Controller
         $business_id = auth()->user()->business_id;
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
         $chart_of_accounts = ChartOfAccount::forBusiness()
-                                           ->with(['budget', 'budgetSemester', 'entities'])
+                                           ->with(['budget', 'budgetSemester', 'expensesBudget'])
                                            ->where('active', 1)
                                            ->get();
+
+       // $budgetRequest = BudgetRequests::with(['chartOfAccount'])->get();
+
 		$financial_year       = !empty( request ()->year ) ? request ()->year : BudgetService::getCurrentFinancialYear ( $financial_year_start );
 		$months               = (new BudgetService( $financial_year_start, $financial_year ))->getMonths ();
 		$calendar_year        = get_calendar_year ();
@@ -47,7 +52,7 @@ class BudgetController extends Controller
         $businessUnits    = BusinessUnits::forDropdown($business_id);
 
         return view('accounting::budget.index',
-            compact('businessEntities', 'businessSites', 'businessUnits', 'chart_of_accounts', 'months',
+            compact( 'businessEntities', 'businessSites', 'businessUnits', 'chart_of_accounts', 'months',
                 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
 	}
 

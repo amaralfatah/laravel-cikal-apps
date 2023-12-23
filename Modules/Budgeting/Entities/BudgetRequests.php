@@ -144,4 +144,11 @@ class BudgetRequests extends Model
                     ])
         ;
     }
+
+    public function chartOfAccount(): belongsTo
+    {
+    return $this->belongsTo(ChartOfAccount::class, 'coa', 'id');
+    }
+
+
 }

@@ -7,7 +7,16 @@
 				<th></th>
 				<th>{{ trans('account.account') }}</th>
 				@for ($i = 1; $i <= 4; $i++)
-					<th>Q{{ $i }} {{ Request::get('year') }}</td>
+					<th colspan="3" class="text-center">Q{{ $i }} {{ Request::get('year') }}</th>
+				@endfor
+			</tr>
+			<tr>
+				<th></th>
+				<th></th>
+				@for ($i = 1; $i <= 4; $i++)
+					<th class="text-center">{{ trans('BUDGET') }}</th>
+					<th class="text-center">{{ trans('ACTUAL') }}</th>
+					<th class="text-center">{{ trans('OVER BUDGET') }}</th>
 				@endfor
 			</tr>
 			</thead>
@@ -31,17 +40,22 @@
 						</div>
 					</td>
 
-					{{--	@dd($chart_of_account->budget->quarterly)--}}
-
 					<td>{{ $chart_of_account->name }}</td>
-
 					@foreach ($chart_of_account->budget->quarterly as $index => $quartely_budget)
 						@php
 							$quarter_number = $index + 1;
 							$quarter = 'quarter_' . $quarter_number;
 						@endphp
 						<td class="{{ $quarter }}">{{ number_format($quartely_budget, 2) }}</td>
+						<td class="text-center">Quarter Actual Data</td>
+						<td class="text-center">Quarter Over Budget Data</td>
 					@endforeach
+
+					{{--@for ($i = 1; $i <= 4; $i++)
+						<td class="text-center">Quarter Budget Data</td>
+						<td class="text-center">Quarter Actual Data</td>
+						<td class="text-center">Quarter Over Budget Data</td>
+					@endfor--}}
 
 				</tr>
 			@endforeach

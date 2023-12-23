@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class ChartOfAccount extends Model
 {
@@ -102,6 +103,16 @@ class ChartOfAccount extends Model
     public function units(): belongsTo
     {
         return $this->belongsTo(BusinessUnits::class, 'business_units_id');
+    }
+
+    public function getAmountAttribute()
+    {
+        return optional($this->expensesBudget)->amount ?? 0;
+    }
+
+    public function expensesBudget(): HasOne
+    {
+        return $this->hasOne(BudgetRequests::class, 'coa', 'id');
     }
 
 
