@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PaymentStatusEnum;
+use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\GroupSubTax;
 use App\TaxRate;
 use App\Contact;
@@ -28,6 +31,7 @@ class PaymentController extends Controller
             abort(403, 'Unauthorized action.');
         }*/
 
+        $business_id              = request ()->session ()->get ( 'user.business_id' );
         $countPaymentDue = BudgetRequests::query()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
@@ -64,12 +68,19 @@ class PaymentController extends Controller
             ->count();
 
         $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
-        return view('payment.index', compact('countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
+
+        $business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+        return view('payment.index', compact('business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }
 
     public function listBudgetRequest()
     {
         if (request()->ajax()) {
+
+            // dd(request()->all());
 
             $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
 
@@ -87,6 +98,23 @@ class PaymentController extends Controller
                     $query->where('budget_requests.created_by', $user_id);
                 });
             }
+
+            if (isset(request()->business_sites_id)) {
+                $query->where('budget_requests.business_sites_id', request()->business_sites_id);
+            }
+
+            if (isset(request()->location_id)) {
+                $query->where('budget_requests.business_entities_id', request()->location_id);
+            }
+
+            if (isset(request()->business_units_id)) {
+                $query->where('budget_requests.business_units_id', request()->business_units_id);
+            }
+
+            if (isset(request()->start_date)) {
+                $query->whereBetween('budget_requests.created_at', [request()->start_date.' 00:00:01', request()->end_date.' 23:59:59']);
+            }
+
             $query->where('budget_approvals.approval_by_budget_creator', 3)->where('budget_approvals.approval_by_budget_owner', 3)->where('budget_approvals.approval_by_budget_controller', 3);
 
             return datatables()->eloquent($query)
@@ -136,7 +164,7 @@ class PaymentController extends Controller
                 //return $html;
                 // })
                 ->editColumn('budget_no', function ($row) {
-                    return '<a data-href="' . action([TaxRateController::class, 'showDetails'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . '">
+                    return '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '
                             </a>
                         ';
