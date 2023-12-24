@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PaymentStatusEnum;
+use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\GroupSubTax;
 use App\TaxRate;
 use App\Contact;
@@ -61,6 +64,7 @@ class TaxRateController extends Controller
         if (!auth()->user()->can('tax_rate.view')) {
             abort(403, 'Unauthorized action.');
         }
+        $business_id              = request ()->session ()->get ( 'user.business_id' );
         $countTransactionWithTaxId = Transaction::query()
             ->where('type', 'expense')
             ->whereHas('budgetRequest', function (Builder $query) {
@@ -73,7 +77,12 @@ class TaxRateController extends Controller
                 $query->whereNull('tax_rate_id');
             })
             ->count();
-        return view('tax_rate.index', compact('countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
+
+        $business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
     }
 
     /**
@@ -331,6 +340,22 @@ class TaxRateController extends Controller
                 $query->where(function (Builder $query) use ($user_id) {
                     $query->where('budget_requests.created_by', $user_id);
                 });
+            }
+
+            if (isset(request()->business_sites_id)) {
+                $query->where('budget_requests.business_sites_id', request()->business_sites_id);
+            }
+
+            if (isset(request()->location_id)) {
+                $query->where('budget_requests.business_entities_id', request()->location_id);
+            }
+
+            if (isset(request()->business_units_id)) {
+                $query->where('budget_requests.business_units_id', request()->business_units_id);
+            }
+
+            if (isset(request()->start_date)) {
+                $query->whereBetween('budget_requests.created_at', [request()->start_date.' 00:00:01', request()->end_date.' 23:59:59']);
             }
 
             return datatables()->eloquent($query)

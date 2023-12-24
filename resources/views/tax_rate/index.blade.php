@@ -11,10 +11,9 @@
             </h1>
         </section>
     </section>
-	<!-- Main content -->
-	<section class="content">
-        <div class="row">
 
+    <section class="content">
+        <div class="row">
             <!-- ./col -->
             <div class="col-lg-6 col-xs-6">
                 <!-- small box -->
@@ -44,7 +43,22 @@
             </div>
             <!-- ./col -->
         </div>
+        @component('components.filters', ['title' => __('report.filters')])
+            @include('tax_rate.partials.tax_list_filters')
+            @if(!empty($sources))
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('tax_list_filter_source',  __('lang_v1.sources') . ':') !!}
 
+                        {!! Form::select('tax_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                    </div>
+                </div>
+            @endif
+        @endcomponent
+    </section>
+    
+	<!-- Main content -->
+	<section class="content">
         <div class="row">
             <div class="col-sm-12">
                 <div class="box box-warning">
@@ -245,12 +259,41 @@
 @section('javascript')
     <script>
         $(document).ready(function() {
+            //Date range as a button
+            $('#tax_list_filter_date_range').daterangepicker(
+                dateRangeSettings,
+                function (start, end) {
+                    $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                    budget_table.ajax.reload();
+                }
+            );
+            $('#tax_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+                $('#tax_list_filter_date_range').val('');
+                budget_table.ajax.reload();
+            });
             budget_table = $('#table-tax-budget').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: '/tax-rates/budget-request-table',
                     data: function (d) {
+                        if($('#tax_list_filter_date_range').val()) {
+                            var start = $('#tax_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
+                            var end = $('#tax_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                            d.start_date = start;
+                            d.end_date = end;
+                        }
+                        d.is_direct_sale = 1;
+
+                        d.business_sites_id = $('#tax_list_filter_site_id').val();
+                        d.location_id = $('#tax_list_filter_location_id').val();
+                        d.business_units_id = $('#tax_list_filter_unit_id').val();
+
+                        if($('#tax_list_filter_source').length) {
+                            d.source = $('#tax_list_filter_source').val();
+                        }
+
+                        d = __datatable_ajax_callback(d);
                     },
                 },
                 columns: [
@@ -273,6 +316,10 @@
                     {data: 'invoice_type', name: 'budget_requests.invoice_type'},
                     {data: 'amount', name: 'budget_requests.amount'},
                 ],
+            });
+
+            $(document).on('change', '#tax_list_filter_site_id,#tax_list_filter_location_id,#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
+                budget_table.ajax.reload();
             });
 
 
