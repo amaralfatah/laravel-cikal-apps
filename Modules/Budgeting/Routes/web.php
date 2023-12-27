@@ -48,9 +48,9 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::put('requests/update/budget/{id}', [BudgetingController::class, 'updateBudget']);
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
-    //Budget
+    //Budget Dashboard
 	Route::prefix ( 'owner' )->group ( function () {
-		Route::get ( '/', 'BudgetController@index' );
+		Route::get ( '/', [BudgetingController::class, 'index'] );
 		Route::post ( 'update_monthly_budget', 'BudgetController@update_monthly_budget' );
 		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );
 		Route::post ( 'update_yearly_budget', 'BudgetController@update_yearly_budget' );
@@ -61,5 +61,12 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::prefix('settings')->group( function () {
         Route::get('/', [BudgetingSettingsController::class, 'index']);
         Route::post('store', [BudgetingSettingsController::class, 'store']);
+    });
+
+    // -- Settings
+    Route::prefix('plans')->group( function () {
+        Route::get('/', [BudgetingController::class, 'plan']);
+        Route::post('/create', [BudgetingController::class, 'createPlan']);
+//        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 } );

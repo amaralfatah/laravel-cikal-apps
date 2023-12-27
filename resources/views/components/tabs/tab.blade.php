@@ -1,4 +1,4 @@
-<div class="">
+<div class="" id="tab-nav">
     <div class=" w-full flex items-center justify-center mb-4 rounded ">
         <div class=" p-2">
 
@@ -6,7 +6,7 @@
                 <div class=" tab-nav navbar-company">
                     <div direction="row" wrap="nowrap" class="tab-item-div">
                         @foreach(($lists ?? []) as $list)
-                        <a href="{{$list->action ?? '#'}}" class="tab-item {{$loop->index == 0 ?'active' : ''}}" onclick="setActive(this)" id="{{$list->id ??'item-nav-'. $loop->index}}">{{$list['name']}} </a>
+                        <a href="{{$list->action ?? '#'}}" class="tab-item {{$loop->index == 0 ?'active' : ''}}" onclick="setActive(this)" data-id="{{$list['id'] ?? ''}}" id="{{$list->id ??'item-nav-'. $loop->index}}">{{$list['name']}} </a>
                         @endforeach
                     </div>
                     <div class=" tab-collapse-button-div">
@@ -21,7 +21,7 @@
                         </div>
                         <div class="tab-collapse-div tab-collapse-item">
                             @foreach(($lists ?? []) as $list)
-                                <a href="{{$list->action ?? '#'}}" class="tab-item active" onclick="setActive(this)">{{$list['name']}} </a>
+                                <a href="{{$list->action ?? '#'}}" class="tab-item" onclick="setActive(this)" data-id="{{$list['id'] ?? ''}}" id="{{$list->id ??'item-nav-coll'. $loop->index}}">{{$list['name']}} </a>
                             @endforeach
                         </div>
                     </div>
@@ -29,39 +29,58 @@
             </div>
         </div>
     </div>
-
+</div>
     <script>
-        function collapseNavButton(el){
-            classNames = el.getAttribute('data-collapse')
 
-            classNames = document.getElementsByClassName(classNames)
-            var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
-            console.log(classNames, width)
+        window.addEventListener('click', function(e){
+            if (document.getElementById('tab-nav').contains(e.target)){
+            } else{
+                let classNames = document.getElementsByClassName('tab-collapse-div')
+                collapseAction(classNames, false)
+            }
+        });
+
+        function collapseAction(classNames, toggle){
             for (var i = 0; i < classNames.length; i ++) {
-                classNames[i].classList.toggle("tab-collapse-item")
-                classNames[i].classList.toggle("jRjOqZ");
-                if(width > 1024){
-                    console.log(i)
+                if(toggle){
+                    classNames[i].classList.toggle("tab-collapse-item")
+                    classNames[i].classList.toggle("show-collapse-item");
+                } else{
+
+                    if (classNames[i].classList.contains("show-collapse-item")){
+                        classNames[i].classList.toggle("tab-collapse-item")
+                        classNames[i].classList.toggle("show-collapse-item");
+                    }
                 }
             }
         }
+        function collapseNavButton(el){
+            let classNames = el.getAttribute('data-collapse')
+
+            classNames = document.getElementsByClassName(classNames)
+            collapseAction(classNames, true)
+
+        }
         function setActive(el){
             const id = el.getAttribute('id')
-            console.log(id)
 
             let classNames = document.getElementsByClassName('tab-item')
+            let reportRange = document.getElementById('report_range')
+
             let detail = document.getElementsByClassName('tab-item-detail')
             var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
             for (var i = 0; i < classNames.length; i ++) {
 
                 if( el.getAttribute('id') ==  classNames[i].getAttribute('id')){
                     el.classList.toggle("active")
+                    if(typeof reportRange !== 'undefined'){
+                        reportRange.value = el.getAttribute('data-id')
+                    }
                     if(typeof detail[i] !== 'undefined'){
                         detail[i].classList.toggle("hidden")
                     }
                 } else{
                     if( classNames[i].classList.contains('active')){
-                        console.log('disable',el.getAttribute('id'))
                         classNames[i].classList.toggle("active")
                         if(typeof detail[i] !== 'undefined'){
                             detail[i].classList.toggle("hidden")
@@ -75,8 +94,8 @@
 
     <style>
         .tab-group> .navbar-company > div:last-child > div:last-child {
-            border-right: #fea431;
-            border-top: #fea431;
+            /*border-right: #fea431;*/
+            /*border-top: #fea431;*/
             padding: 0px;
             right: -1px;
             z-index: 99;
@@ -91,7 +110,7 @@
             display: flex;
             box-sizing: border-box;
             width: 100%;
-            border: 1px solid rgb(218, 218, 218);
+            /*border: 1px solid rgb(218, 218, 218);*/
         }
 
 
@@ -102,8 +121,8 @@
 
         .tab-item-div {
             position: relative;
-            height: 40px;
-            max-height: 40px;
+            height: 43px;
+            max-height: 43px;
             box-sizing: border-box;
             overflow: hidden;
             flex-wrap: wrap;
@@ -122,7 +141,7 @@
         /* sc-crXcEl sc-a351a00b-1 tab-item tab-item */
 
         .tab-item-div a{
-            border-left: 1px solid rgb(218, 218, 218);
+            /*border-left: 1px solid rgb(218, 218, 218);*/
         }
 
         /* sc-crXcEl sc-a351a00b-1 tab-item tab-item */
@@ -131,7 +150,7 @@
                 width: calc((100% ) / 8) !important;
             }
 
-            .jRjOqZ a:nth-child(-n+8) {
+            .show-collapse-item a:nth-child(-n+8) {
                 display: none;
             }
 
@@ -142,7 +161,7 @@
             .tab-group> .navbar-company > div:first-child > a {
                 width: calc((100% ) / 6);
             }
-            .jRjOqZ a:nth-child(-n+6) {
+            .show-collapse-item a:nth-child(-n+6) {
                 display: none;
             }
         }
@@ -151,7 +170,7 @@
             .tab-group> .navbar-company > div:first-child > a {
                 width: calc((100% ) / 4);
             }
-            .jRjOqZ a:nth-child(-n+4) {
+            .show-collapse-item a:nth-child(-n+4) {
                 display: none;
             }
         }
@@ -160,7 +179,7 @@
             .tab-group> .navbar-company > div:first-child > a {
                 width: calc((100% ) / 3)  ;
             }
-            .jRjOqZ a:nth-child(-n+3) {
+            .show-collapse-item a:nth-child(-n+3) {
                 display: none;
             }
         }
@@ -169,7 +188,7 @@
             .tab-group> .navbar-company > div:first-child > a {
                 width: calc((100%)/ 2);
             }
-            .jRjOqZ a:nth-child(-n+2) {
+            .show-collapse-item a:nth-child(-n+2) {
                 display: none;
             }
         }
@@ -179,7 +198,6 @@
         }
 
         .tab-group> .navbar-company > div:first-child > a {
-            border-bottom: 1px solid #fea431;
             flex: 1 0 auto;
         }
 
@@ -203,9 +221,23 @@
         }
 
         .tab-item.active{
-            color: white;
-            background-color: #fea431;
+            /*color: white;*/
+            /*background-color: #fea431;*/
+
+            border-bottom: 3px solid #fea431;
         }
+
+        /*.tab-item.active::before{*/
+        /*    content: " ";*/
+        /*    position: absolute;*/
+
+        /*    width: 47px;*/
+        /*    background-color: red;*/
+        /*    margin: auto;*/
+        /*    top: 0;*/
+        /*    height: 5px;*/
+        /*    transform: translate(-71px, 39px);*/
+        /*}*/
 
         [role=button], a, area, button, input:not([type=range]), label, select, summary, textarea {
             touch-action: manipulation;
@@ -242,7 +274,7 @@
 
         .tab-collapse-button {
             border-width: 0px 0px 0px 1px;
-            border-color: rgb(203, 203, 203) rgb(203, 203, 203) rgb(203, 203, 203) rgb(218, 218, 218);
+            border-color: rgb(218, 218, 218);
             border-style: solid;
             cursor: pointer;
         }
@@ -285,7 +317,6 @@
         }
 
         .tab-collapse-item {
-            width: 200px;
             position: absolute;
             right: 0px;
             height: 0px;
@@ -319,9 +350,28 @@
             text-align: right;
             width: 100%;
         }
+        
+        .show-collapse-item{
+                width: 200px;
+                position: absolute;
+                right: 0px;
+                display: flex;
+                flex-direction: column;
+                border-right: 1px solid rgb(203, 203, 203);
+                border-bottom: 1px solid rgb(203, 203, 203);
+                border-left: 1px solid rgb(203, 203, 203);
+                border-image: initial;
+                border-top: none;
+                padding: 10px 0px;
+                transition: all 0.2s ease-in-out 0s;
+                z-index: 5;
+                background-color: rgb(255, 255, 255);
+                height: auto;
+                opacity: 1;
+                visibility: visible;
+        }
 
 
 
 
     </style>
-</div>

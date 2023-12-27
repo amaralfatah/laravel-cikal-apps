@@ -144,6 +144,21 @@ class CoreServices {
 		return $locations;
 	}
 
+    public function getIdentityDefault($businessId, $dropDownBusinessEntities, $dropDownBusinessSites, $dropDownBusinessUnits){
+        $businessIdentityDefault = BusinessLocation::where('business_id', $businessId)
+            ->whereIn('id', collect($dropDownBusinessEntities)->keys()->toArray())
+            ->select(['id', 'name'])
+            ->with(['businessEntities:id,business_sites_id,name', 'businessEntities.businessUnits:id,business_sites_id,name'])
+            ->whereHas('businessEntities', function ($query) use ($dropDownBusinessUnits, $dropDownBusinessSites) {
+                return $query->whereIn('id', collect($dropDownBusinessSites)->keys()->toArray())->whereHas('businessUnits', function ($query) use ($dropDownBusinessUnits) {
+                    $query->whereIn('id', collect($dropDownBusinessUnits)->keys()->toArray());
+                });
+            })
+            ->first();
+
+        return $businessIdentityDefault;
+    }
+
     /**
      * Return list of locations for a business
      *

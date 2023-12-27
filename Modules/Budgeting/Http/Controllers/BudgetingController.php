@@ -8,17 +8,20 @@ use App\BusinessUnits;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\ExpenseCategory;
 use Modules\Accounting\Entities\TaxRate;
+use Modules\Accounting\Entities\Transaction;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
@@ -102,14 +105,173 @@ class BudgetingController extends Controller
         // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
-
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with( ['transactions:id,ref_no,payment_status','attachments']);
+            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'attachments']);
             return $this->budgetService->viewData->table->owner($query);
         }
+        return view(
+            'budgeting::layouts.partials.budgeting.budget_owner',
+            $viewData
+        );
+    }
+
+
+    public function createPlan(Request $request)
+    {
+        $payload = $request->only([
+            // Identity
+            "report_range",
+            "chart_of_account_id",
+            "financial_year",
+            "business_units_id",
+            "business_sites_id",
+            "business_entities_id",
+            // Amount
+            'yearly',
+            "quarter_1", "quarter_2", "quarter_3", "quarter_4",
+            "semester_1", "semester_2",
+            "month_1", "month_2", "month_3",
+            "month_4", "month_5", "month_6",
+            "month_7", "month_8", "month_9",
+            "month_10", "month_11", "month_12",
+        ]);
+
+
+        DB::beginTransaction();
+        try{
+            $payload = $this->budgetService->validatePayloadBudget($payload);
+            $data = $this->budgetService->calculateBudget($payload, auth()->user()->business_id);
+            Budget::updateOrCreate (
+                collect($data)->only([
+                    "chart_of_account_id",
+                    "financial_year",
+                    "business_units_id",
+                    "business_entities_id"
+                ])->toArray(),
+                $data
+            );
+
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully added !'),
+            ];
+            DB::commit();
+        } catch (\Exception $e){
+            DB::rollBack();
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            $output = [
+                'success' => false,
+                'errors' => $e->getPrevious(),
+                'msg' => $e->getMessage() // __ ( 'messages.something_went_wrong' ),
+            ];
+        }
+
+        return $output;
+    }
+
+    public function plan(Request $request)
+    {
+        $businessId = auth()->user()->business_id;
+        $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
+        $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
+        $isAjax = request()->ajax();
+
+
+        if ($isAjax) {
+            $coa = $this->budgetService->viewData->dropdown->coa($businessId);
+            $coaId = $request->coa_id ?? collect($coa)->keys()->first();
+            $coaName = $coa[$coaId] ?? null;
+            $payload = $request->only([
+                'check_budget',
+                'modal',
+                'financial_year',
+                'chart_of_account_id',
+                'report_range',
+                'period',
+                'business_units_id',
+                'business_entities_id',
+                'business_sites_id',
+                'financial_year',
+                'chart_of_account_id'
+            ]);
+
+            // Check Budget
+            if ($request->check_budget ?? false) {
+                $isExist = ChartOfAccount::query()->where('id', 9)
+                    ->isBudgetExist(
+                        year: $payload['financial_year'],
+                        unit: $payload['business_units_id'],
+                        entity: $payload['business_entities_id'],
+                        site: $payload['business_sites_id'],
+                    )
+                    ->exists();
+
+                return ['success' => true, 'data' => ['is_exist' => $isExist]];
+            }
+
+            // Open Modal
+            if (($request->modal ?? false)) {
+                if ($request->type == 'edit') {
+                    $data = $request->only(['financial_year', 'chart_of_account_id', 'report_range', 'period']);
+                    $data['coa_name'] = $coaName;
+                    $data['title'] = 'Budget ' . $data['report_range'];
+                    if (($request->report_range ?? false) == 'monthly') {
+                        $data['input_label'] = Carbon::now()->setMonth(filter_var($data['period'], FILTER_SANITIZE_NUMBER_INT))->getTranslatedMonthName();
+                    }
+                    if (($request->report_range ?? false) == 'yearly') {
+                        $data['input_label'] = '';
+                    }
+                    if (($request->report_range ?? false) == 'semester') {
+                        $data['input_label'] = 'Semester ' . filter_var($data['period'], FILTER_SANITIZE_NUMBER_INT);
+                    }
+                    if (($request->report_range ?? false) == 'quarterly') {
+                        $data['input_label'] = 'Quarter ' . $data['period'];
+                    }
+                    return view(
+                        'budgeting::budget.modals.edit_budget_plan',
+                        $data
+                    );
+                }
+
+                if ($request->type == 'create') {
+                    return view(
+                        'budgeting::budget.modals.create_budget_plan',
+                        $payload
+                    );
+                }
+
+            }
+
+            // If not select one of selection box
+            if (
+                    (blank($request->financial_year ?? null) && $request->has('financial_year')) ||
+                    (blank($request->chart_of_account_id ?? null) && $request->has('chart_of_account_id')) ||
+                    (blank($request->business_units_id ?? null) && $request->has('business_units_id')) ||
+                    (blank($request->business_entities_id ?? null) && $request->has('business_entities_id')) ||
+                    (blank($request->business_sites_id ?? null) && $request->has('business_sites_id'))
+
+            ) {
+                return datatables()->collection([])->toJson();
+            } else{
+                $reports = $this->budgetService->viewData->getReportBudgetPlan(
+                    coaId: $coaId,
+                    year: $financial_year,
+                    unit: $payload['business_units_id'],
+                    entity: $payload['business_entities_id'],
+                    site: $payload['business_sites_id'],
+                    reportRange: $payload['report_range']
+                );
+                return datatables()->collection($reports)->toJson();
+            }
+
+
+
+
+        }
+        $viewData = $this->budgetService->viewData->owner($businessId);
         return view(
             'budgeting::layouts.partials.budgeting.budget_owner',
             $viewData
@@ -158,7 +320,7 @@ class BudgetingController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * @param  Request  $request
+     * @param Request $request
      * @return array
      * @throws Throwable
      */
@@ -182,7 +344,7 @@ class BudgetingController extends Controller
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = ['success' => false,
                 'errors' => $e->getPrevious(),
-                       'msg' => __('messages.something_went_wrong')
+                'msg' => __('messages.something_went_wrong')
             ];
         }
 
@@ -210,7 +372,7 @@ class BudgetingController extends Controller
             );
 
             $isExistBudgetRequests = BudgetRequests::where('business_units_id', $input['business_units_id'])->whereNull('deleted_at')->first();
-            if($isExistBudgetRequests){
+            if ($isExistBudgetRequests) {
                 $emptyAttachment = BudgetRequests::query()
                     ->doesntHave('attachments')
                     ->with('createdBy')
@@ -218,19 +380,19 @@ class BudgetingController extends Controller
                     ->where('business_units_id', $input['business_units_id'])
                     ->first();
 
-                if ($emptyAttachment){
-                    return  [
+                if ($emptyAttachment) {
+                    return [
                         'success' => false,
                         'errors' => null,
-                        'msg' => 'Budget request cannot be create because '. ($emptyAttachment->createdBy->first_name ?? 'user_first_name') . ' ' .  ($emptyAttachment->createdBy->last_name ?? 'user_last_name').' not upload document on Budget Request '.($emptyAttachment->budget_no ?? '-'),
+                        'msg' => 'Budget request cannot be create because ' . ($emptyAttachment->createdBy->first_name ?? 'user_first_name') . ' ' . ($emptyAttachment->createdBy->last_name ?? 'user_last_name') . ' not upload document on Budget Request ' . ($emptyAttachment->budget_no ?? '-'),
                     ];
                 }
             }
 
             $output = $this->budgetService->create(
                 input: $input,
-                businessId : auth()->user()->business_id,
-                userId:auth()->user()->id
+                businessId: auth()->user()->business_id,
+                userId: auth()->user()->id
             );
 
             DB::commit();
@@ -345,7 +507,7 @@ class BudgetingController extends Controller
 
             $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
             $rejectedStatus = $this->budgetService->getRejectedStatus();
-            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status','rejectedStatus'));
+            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status', 'rejectedStatus'));
         }
     }
 
@@ -407,7 +569,6 @@ class BudgetingController extends Controller
     }
 
 
-
     public function updateStatus($id, Request $request)
     {
         if ($request->ajax()) {
@@ -440,7 +601,7 @@ class BudgetingController extends Controller
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
                         $this->budgetService->createBudgetApprovalHistory(
                             budgetApproval: $budgetApproval,
-                            changeBy : 'creator',
+                            changeBy: 'creator',
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
@@ -473,7 +634,7 @@ class BudgetingController extends Controller
                     if (auth()->user()->can('budgeting.approval_as_owner')) {
                         $this->budgetService->createBudgetApprovalHistory(
                             budgetApproval: $budgetApproval,
-                            changeBy : 'owner',
+                            changeBy: 'owner',
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
@@ -506,7 +667,7 @@ class BudgetingController extends Controller
                     if (auth()->user()->can('budgeting.approval_as_controller')) {
                         $this->budgetService->createBudgetApprovalHistory(
                             budgetApproval: $budgetApproval,
-                            changeBy : 'controller',
+                            changeBy: 'controller',
                             note: $request->note
                         );
 
@@ -540,7 +701,7 @@ class BudgetingController extends Controller
             } catch (\Exception $e) {
                 DB::rollBack();
                 $output = ['success' => false,
-                    'msg' =>$e->getMessage()// __('messages.something_went_wrong')
+                    'msg' => $e->getMessage()// __('messages.something_went_wrong')
                 ];
             }
             return $output;
@@ -554,13 +715,13 @@ class BudgetingController extends Controller
 
             DB::beginTransaction();
             try {
-               $output =  $this->budgetService->updateBudgetShareAmount(budgetId: $id, finalTotal: $request->final_total ?? [], isHasAccess: true);
+                $output = $this->budgetService->updateBudgetShareAmount(budgetId: $id, finalTotal: $request->final_total ?? [], isHasAccess: true);
 //                $output = $this->budgetService->updateBudgetTaxRate(budgetId: $id, taxRateId: $request->status_id, isHasAccess: true);
                 DB::commit();
             } catch (\Exception $e) {
                 DB::rollBack();
                 $output = ['success' => false,
-                    'msg' =>$e->getMessage()// __('messages.something_went_wrong')
+                    'msg' => $e->getMessage()// __('messages.something_went_wrong')
                 ];
             }
             return $output;

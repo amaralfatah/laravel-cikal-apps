@@ -657,4 +657,145 @@ class BudgetService
 
         }
     }
+    public function validatePayloadBudget(array $payload): array
+    {
+        $identity = [
+            "report_range" => 'required|string' ,
+            "chart_of_account_id" => 'required|string',
+            "financial_year" => 'required|string',
+            "business_units_id" => 'required|string',
+            "business_sites_id" => 'required|string',
+            "business_entities_id" => 'required|string',
+        ];
+
+        $payloadGroup = [
+            'yearly' => ['yearly' => 'required|numeric|int'],
+            'monthly' => [
+                "month_1" => 'required|numeric|int',
+                "month_2" => 'required|numeric|int',
+                "month_3" => 'required|numeric|int',
+                "month_4" => 'required|numeric|int',
+                "month_5" => 'required|numeric|int',
+                "month_6" => 'required|numeric|int',
+                "month_7" => 'required|numeric|int',
+                "month_8" => 'required|numeric|int',
+                "month_9" => 'required|numeric|int',
+            ],
+            'quarterly' => [
+                "quarter_1"=>"required|numeric|int",
+                "quarter_2"=>"required|numeric|int",
+                "quarter_3"=>"required|numeric|int",
+                "quarter_4"=>"required|numeric|int",
+            ],
+            'semester' => [
+                "semester_1" => "required|numeric|int",
+                "semester_2" => "required|numeric|int",
+            ]
+        ];
+
+        $identity = collect($identity);
+        $payloadGroup = collect($payloadGroup[$payload['report_range']]);
+        $rule = $identity->merge($payloadGroup)->toArray();
+        return \Validator::make($payload, $rule)->validate();
+    }
+
+    public function calculateBudget(array $payload, string $businessId) : array
+    {
+
+
+        $quarterlyAmounts = [
+            1 => $payload["quarter_1"] ?? 0,
+            2 => $payload["quarter_2"] ?? 0,
+            3 => $payload["quarter_3"] ?? 0,
+            4 => $payload["quarter_4"] ?? 0,
+        ];
+
+        $semesterAmounts = [
+            1 => $payload["semester_1"] ?? 0,
+            2 => $payload["semester_2"] ?? 0,
+        ];
+
+        // Determine the total amount for balance calculation
+
+        // Calculate monthly values based on total
+        if ($payload["report_range"] === "monthly") {
+            $months = [];
+            // Distribute yearly amount evenly across months
+            for ($i = 1; $i <= 12; $i++) {
+                $months[] = "month_$i";
+            }
+            $payload["yearly"] = collect($payload)->only($months)->sum();
+        } else{
+            for ($i = 1; $i <= 12; $i++) {
+                $payload["month_$i"] = 0;
+            }
+        }
+
+
+        // Calculate for "quarterly" report range
+        if ($payload["report_range"] === "quarterly") {
+            $total = array_sum($quarterlyAmounts);
+            $payload["yearly"] = array_sum($quarterlyAmounts);
+
+            // Distribute quarterly amounts across months
+            for ($quarter = 1; $quarter <= 4; $quarter++) {
+                $quarterlyAmount = $quarterlyAmounts[$quarter];
+                $monthlyAmount = floor($quarterlyAmount / 3);
+
+                // Distribute the monthly amount across the corresponding months
+                for ($month = ($quarter - 1) * 3 + 1; $month <= $quarter * 3; $month++) {
+                    $payload["month_$month"] += $monthlyAmount;
+                }
+
+                // Distribute the remaining amount evenly across the months
+                $remainingAmount = $quarterlyAmount % 3;
+                for ($i = 1; $i <= $remainingAmount; $i++) {
+                    $payload["month_" . (($quarter - 1) * 3 + $i)] += 1;
+                }
+            }
+        }
+
+        // Calculate for "semester" report range
+        if ($payload["report_range"] === "semester") {
+            $payload["yearly"] = array_sum($semesterAmounts);
+            $total = array_sum($semesterAmounts);
+            // Distribute semester amounts across months
+            for ($semester = 1; $semester <= 2; $semester++) {
+                $semesterAmount = $semesterAmounts[$semester];
+                $monthlyAmount = floor($semesterAmount / 6);
+
+                // Distribute the monthly amount across the corresponding months
+                for ($month = ($semester - 1) * 6 + 1; $month <= $semester * 6; $month++) {
+                    $payload["month_$month"] += $monthlyAmount;
+                }
+
+                // Distribute the remaining amount evenly across the months
+                $remainingAmount = $semesterAmount % 6;
+                for ($i = 1; $i <= $remainingAmount; $i++) {
+                    $payload["month_" . (($semester - 1) * 6 + $i)] += 1;
+                }
+            }
+        }
+
+        // Calculate for "yearly" report range
+        if ($payload["report_range"] === "yearly") {
+            $total = intval($payload["yearly"] ?? 0);
+            $payload["yearly"] = $total;
+
+            // Distribute yearly amount evenly across months
+            $monthlyAmount = floor($total / 12);
+            for ($i = 1; $i <= 12; $i++) {
+                $payload["month_$i"] += $monthlyAmount;
+            }
+
+            // Distribute the remaining amount evenly across the months
+            $remainingAmount = $total % 12;
+            for ($i = 1; $i <= $remainingAmount; $i++) {
+                $payload["month_$i"] += 1;
+            }
+        }
+
+//        dd(collect($payload)->put('business_id', $businessId)->except(['report_range'])->toArray());
+        return collect($payload)->put('business_id', $businessId)->except(['report_range'])->toArray();
+    }
 }
