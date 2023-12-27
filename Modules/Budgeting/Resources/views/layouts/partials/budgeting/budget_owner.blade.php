@@ -69,7 +69,7 @@
 
                                         ],
                                         'columns'=> [
-                                            [ 'data'=> 'name', 'name'=> 'name', 'className'=> "table-edit-icon width-static"],
+                                            [ 'data'=> 'name', 'name'=> 'name', 'className'=> " width-static"],
                                             [ 'data'=> 'amount', 'name'=> 'amount', "className" => "text-right number-format display-on-view"],
                                             [ 'data'=> 'used_amount', 'name'=> 'used_amount', "className" => "text-right number-format  display-on-view"],
                                             [ 'data'=> 'balance', 'name'=> 'balance', "className" => "text-right number-format number-color display-on-view" ],
