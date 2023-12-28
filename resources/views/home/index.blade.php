@@ -200,16 +200,18 @@
             <div class="conten">
                 <div class="row">
                     <div class="col-md-6" style="padding-left: 0%">
-                        <div class="info-box info-box-new-style" style="background-color: #333 ;color: white">
+                        <div class="info-box info-box-new-style" style="background-color: #333 ;color: white;height: 225px;max-height: 225px">
                             <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
                             <a href="#" onclick="toggle('invoiceDueContent')"class="white">Invoice Due</a>
-                            <div id="salesContent" class="additional-content">
-                                {{-- <span class="info-box-text">{{ __('home.total_sell') }}</span> --}}
-                                <span class="info-box-number total_sell"><i
-                                        class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                                <span class="info-box-icon"><img src="/img/icons/sell.png"></span>
+                                <div>
+                                    <div id="salesContent" class="additional-content">
+                                    <span class="info-box-number total_sell"><i
+                                            class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+                                    <span class="info-box-icon"><img src="/img/icons/sell.png"></span>
+                                </div>
+
 
                             </div>
                             <div id="netProfitContent" class="additional-content">
@@ -249,7 +251,7 @@
 
                     </div>
                     <div class="col-md-6">
-                        <div class="info-box info-box-new-style">
+                        <div class="info-box info-box-new-style" style="height: 225px;max-height: 225px">
                             <a href="#" onclick="toggleContent('expenseContent')">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>
@@ -771,6 +773,7 @@
     document.querySelectorAll('.additional').forEach(function(content) {
         content.style.display = 'none';
     });
+
     document.getElementById('expenseContent').style.display = 'block';
 
 
