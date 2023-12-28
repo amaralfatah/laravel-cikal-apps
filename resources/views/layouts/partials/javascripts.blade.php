@@ -51,7 +51,31 @@
 
 	$default_datatable_page_entries = !empty($common_settings['default_datatable_page_entries']) ? $common_settings['default_datatable_page_entries'] : 25;
 @endphp
-
+<script type="text/javascript">
+    // Periksa apakah button sudah ada sebelum menambahkannya
+    if (!document.querySelector('#notification_close')) {
+      // Tambahkan button hanya jika belum ada
+      const button = document.createElement('button');
+      button.id = 'notification_close';
+      button.type = 'button';
+      button.innerHTML = '<i class="fa fa-times"></i>';
+      document.body.appendChild(button);
+    }
+    
+    function toggleButtonVisibility(event) {
+        console.log('aaa')
+      event.preventDefault();
+      const button = document.querySelector('#notification_close');
+      button.style.display = button.style.display === 'none' ? 'block' : 'none';
+    }
+    window.addEventListener('load', function() {
+    const button = document.querySelector('#notification_close');
+    if (button) {
+      button.style.display = 'none';
+    }
+  });
+    </script>
+  
 <script>
     Dropzone.autoDiscover = false;
     moment.tz.setDefault('{{ Session::get("business.time_zone") }}');
@@ -139,17 +163,34 @@
     });
 </script>
 
+
 <script>
 $(document).ready(function () {
-    $(document).on('click', '.dropdown-toggle.load_notifications,.load_more_notifications', function (event) {
+    var isBlurred = false;
+
+    $(document).on('click', '.dropdown-toggle.load_notifications', function (event) {
+        event.stopPropagation();
+        if (!isBlurred) {
+            $('.content-wrapper').addClass('blur');
+            isBlurred = true;
+        } else {
+            $('.content-wrapper').removeClass('blur');
+            isBlurred = false;
+        }
+    });
+    $(document).on('click', '.load_more_notifications', function (event) {
         event.stopPropagation();
         $('body').removeClass('blur');
 
         $('.content-wrapper').addClass('blur');
     });
 
-    $('body').click(function () {
-        $('.content-wrapper').removeClass('blur');
+
+    $(document).on('click', 'body', function () {
+        if (isBlurred) {
+            $('.content-wrapper').removeClass('blur');
+            isBlurred = false;
+        }
     });
 });
 </script>

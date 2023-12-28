@@ -121,12 +121,8 @@
                     <div class="col-md-6">
                         <div class="form-group">
                         {!! Form::label('tax_label_1','Tax 1 Name:') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-info"></i>
-                            </span>
+                       
                             {!! Form::text('tax_label_1', null, ['class' => 'form-control','placeholder' => 'GST / VAT / Other']); !!}
-                        </div>
                         </div>
                     </div>
 

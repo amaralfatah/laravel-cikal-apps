@@ -35,15 +35,11 @@
             <div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
               <div class="form-group">
                 {!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-user"></i>
-                  </span>
+                
                   {!! Form::select('contact_id', [ $purchase->contact_id => $purchase->contact->name], $purchase->contact_id, ['class' => 'form-control', 'placeholder' => __('messages.please_select') , 'required', 'id' => 'supplier_id']); !!}
                   <span class="input-group-btn">
                     <button type="button" class="btn btn-default bg-white btn-flat add_new_supplier" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
                   </span>
-                </div>
               </div>
               <strong>
                 @lang('business.address'):
@@ -64,13 +60,9 @@
             <div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
               <div class="form-group">
                 {!! Form::label('transaction_date', __('purchase.purchase_date') . ':*') !!}
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                  </span>
+               
                   {!! Form::text('transaction_date', @format_datetime($purchase->transaction_date), ['class' => 'form-control', 'readonly', 'required']); !!}
                 </div>
-              </div>
             </div>
             
             <div class="col-sm-3 @if(!empty($default_purchase_status)) hide @endif">
@@ -93,16 +85,12 @@
               <div class="form-group">
                 {!! Form::label('exchange_rate', __('purchase.p_exchange_rate') . ':*') !!}
                 @show_tooltip(__('tooltip.currency_exchange_factor'))
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-info"></i>
-                  </span>
+                
                   {!! Form::number('exchange_rate', $purchase->exchange_rate, ['class' => 'form-control', 'required', 'step' => 0.001]); !!}
                 </div>
                 <span class="help-block text-danger">
                   @lang('purchase.diff_purchase_currency_help', ['currency' => $currency_details->name])
                 </span>
-              </div>
             </div>
 
             <div class="col-md-3">
