@@ -134,25 +134,37 @@ class BudgetViewDataService
         return $shares;
     }
 
-    public function getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId){
-        return Transaction::query()
-            ->whereHas('budgetRequest', function ($query) use ($year, $site, $entity, $unit, $coaId) {
+    public function getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId, $month = null){
+        $query =  Transaction::query()
+            ->whereHas('budgetRequest', function ($query) use ($month, $year, $site, $entity, $unit, $coaId) {
                 $query->where('coa', $coaId)
-                    ->where('business_units_id', $unit)
+//                    ->where('business_units_id', $unit)
                     ->where('business_entities_id', $entity)
-                    ->where('business_sites_id', $site)
-                    ->whereYear('created_at', $year);
+//                    ->where('business_sites_id', $site)
+                    ->whereYear('created_at', $year)
+                    ->when($month, function($query) use ($month) {
+                       $query->whereMonth('created_at', $month) ;
+                    });
             })
             ->select([
                 DB::raw("(SELECT MONTH(created_at) FROM budget_requests WHERE budget_no = transactions.ref_no LIMIT 1) as budget_date"),
                 DB::raw("SUM(final_total) as total_amount"),
             ])
-            ->groupBy(DB::raw("budget_date"))
-            ->get();
+            ->groupBy(DB::raw("budget_date"));
+
+        if($month ?? false){
+            $query = $query->first();
+        } else{
+            $query = $query->get();
+        }
+
+
+        return $query;
     }
-    public function getReportBudgetPlan($coaId, $year, $unit, $entity, $site, $reportRange)
+
+    public function getBudgetPlan($coaId, $year, $unit, $entity, $site)
     {
-        $query = ChartOfAccount::forBusiness()
+        return ChartOfAccount::forBusiness()
             ->withBudgetPlan(
                 year: $year,
                 unit: $unit,
@@ -162,6 +174,10 @@ class BudgetViewDataService
             ->where('active', 1)
             ->where('id', $coaId)
             ->first();
+    }
+    public function getReportBudgetPlan($coaId, $year, $unit, $entity, $site, $reportRange)
+    {
+        $query = $this->getBudgetPlan($coaId, $year, $unit, $entity, $site);
 
 //        dd($query);
         Carbon::setLocale('id');

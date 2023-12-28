@@ -215,6 +215,7 @@ class BudgetingController extends Controller
             // Open Modal
             if (($request->modal ?? false)) {
                 if ($request->type == 'edit') {
+                    Carbon::setLocale('id');
                     $data = $request->only(['financial_year', 'chart_of_account_id', 'report_range', 'period']);
                     $data['coa_name'] = $coaName;
                     $data['title'] = 'Budget ' . $data['report_range'];
@@ -365,32 +366,16 @@ class BudgetingController extends Controller
         try {
 
             // create budget
-            $input = $this->budgetService->verifyStoreInput(
+            $payload = $this->budgetService->verifyStoreInput(
                 inputs: $request->all(),
                 userId: auth()->user()->id,
                 withValidation: true
             );
-
-            $isExistBudgetRequests = BudgetRequests::where('business_units_id', $input['business_units_id'])->whereNull('deleted_at')->first();
-            if ($isExistBudgetRequests) {
-                $emptyAttachment = BudgetRequests::query()
-                    ->doesntHave('attachments')
-                    ->with('createdBy')
-                    ->whereNull('deleted_at')
-                    ->where('business_units_id', $input['business_units_id'])
-                    ->first();
-
-                if ($emptyAttachment) {
-                    return [
-                        'success' => false,
-                        'errors' => null,
-                        'msg' => 'Budget request cannot be create because ' . ($emptyAttachment->createdBy->first_name ?? 'user_first_name') . ' ' . ($emptyAttachment->createdBy->last_name ?? 'user_last_name') . ' not upload document on Budget Request ' . ($emptyAttachment->budget_no ?? '-'),
-                    ];
-                }
-            }
+            $this->budgetService->validateHasUploadedDocument($payload);
+            $this->budgetService->validateBudgetAmount($payload);
 
             $output = $this->budgetService->create(
-                input: $input,
+                input: $payload,
                 businessId: auth()->user()->business_id,
                 userId: auth()->user()->id
             );
@@ -402,7 +387,7 @@ class BudgetingController extends Controller
             $output = [
                 'success' => false,
                 'errors' => $e->getPrevious(),
-                'msg' => $e->getMessage() . $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
+                'msg' => $e->getMessage() //. $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
             ];
         }
 
