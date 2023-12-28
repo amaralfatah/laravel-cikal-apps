@@ -9,6 +9,9 @@ class Budget extends Model
     protected $fillable = [
         'chart_of_account_id',
         'business_id',
+        'business_entities_id',
+        'business_sites_id',
+        'business_units_id',
         'financial_year',
         'month_1',
         'month_2',

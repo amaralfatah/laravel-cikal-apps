@@ -1,7 +1,7 @@
 <!-- Modal -->
 <div class="modal fade" id="editSemesterModal" tabindex="-1" role="dialog" aria-labelledby="editSemesterModalTitle"
      aria-hidden="true">
-	<div class="modal-dialog" role="document">
+	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="editSemesterModalTitle">
@@ -17,41 +17,75 @@
 				@csrf
 				<div class="modal-body">
 
-					<input type="hidden" name="business_id" v-model="business_id">
+					<div class="row">
+						<div class="col-md-6">
+							<input type="hidden" name="business_id" v-model="business_id">
+							<input type="hidden" name="chart_of_account_id" v-model="chart_of_account_id">
+							<input type="hidden" name="financial_year" v-model="financial_year">
 
-					<input type="hidden" name="chart_of_account_id" v-model="chart_of_account_id">
+							<div class="form-group">
+								{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+								{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities'),'v-model' => 'business_entities_id']); !!}
+							</div>
 
-					<input type="hidden" name="financial_year" v-model="financial_year">
+							<div class="form-group">
+								<label for="business_site_id">{{ trans('business.business_locations') }}</label>
+								<select class="form-control" id="business_site_id" name="business_site_id"
+								        v-model="business_site_id">
+									<option value="" disabled>Select Business Location</option>
+									@foreach(json_decode($businessSites) as $site => $name)
+										<option value="{{ $site }}">{{ $name }}</option>
+									@endforeach
+								</select>
+							</div>
 
-					@for ($i = 0; $i < 2; $i++)
-						@php
-							$semester_number = $i + 1;
-							$id = 'semester_' . $semester_number;
-						@endphp
+							<div class="form-group">
+								<label for="business_unit_id">{{ trans('business.business_units') }}</label>
+								<select class="form-control" id="business_unit_id" name="business_unit_id"
+								        v-model="business_unit_id">
+									<option value="" disabled>Select Business Unit</option>
+									@foreach(json_decode($businessUnits) as $unit => $name)
+										<option value="{{ $unit }}">{{ $name }}</option>
+									@endforeach
+								</select>
+							</div>
 
-						<div class="form-group">
-							<label for="{{ $id }}">{{ trans('accounting::lang.semesters') }} {{ $semester_number }}
-								{{ $financial_year }}</label>
-							<input class="form-control" id="{{ $id }}" name="{{ $id }}"
-							       v-model="semesters[{{ $semester_number }}]">
-							<small>
-								<a href="#" input_id="{{ $id }}" class="apply_for_all">
-									{{ trans('accounting::general.apply_for_all') }}
-									{{ trans('accounting::lang.semesters') }}
-								</a>
-							</small>
 						</div>
-					@endfor
 
-					<div class="form-group">
-						<div class="checkbox">
-							<label>
-								<input class="input-icheck" name="eliminate_decimals" type="checkbox"
-								       v-model="eliminate_decimals">
-								Eliminate decimals (Recommended if you wish to avoid rounding off loss)
-							</label>
+
+						<div class="col-md-6">
+							@for ($i = 0; $i < 2; $i++)
+								@php
+									$semester_number = $i + 1;
+									$id = 'semester_' . $semester_number;
+								@endphp
+
+								<div class="form-group">
+									<label for="{{ $id }}">{{ trans('accounting::lang.semesters') }} {{ $semester_number }}
+										{{ $financial_year }}</label>
+									<input class="form-control" id="{{ $id }}" name="{{ $id }}"
+									       v-model="semesters[{{ $semester_number }}]">
+									<small>
+										<a href="#" input_id="{{ $id }}" class="apply_for_all">
+											{{ trans('accounting::general.apply_for_all') }}
+											{{ trans('accounting::lang.semesters') }}
+										</a>
+									</small>
+								</div>
+							@endfor
+
+							<div class="form-group">
+								<div class="checkbox">
+									<label>
+										<input class="input-icheck" name="eliminate_decimals" type="checkbox"
+										       v-model="eliminate_decimals">
+										Eliminate decimals (Recommended if you wish to avoid rounding off loss)
+									</label>
+								</div>
+							</div>
 						</div>
 					</div>
+
 				</div>
 
 				<div class="modal-footer">

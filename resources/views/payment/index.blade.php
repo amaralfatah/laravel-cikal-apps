@@ -6,15 +6,14 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1>Payment
+            <h1>Payment 
                 <small>Dashboard</small>
             </h1>
         </section>
     </section>
-	<!-- Main content -->
-	<section class="content">
-        <div class="row">
 
+    <section class="content">
+        <div class="row">
             <!-- ./col -->
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
@@ -56,7 +55,22 @@
                 </div>
             </div>
         </div>
+        @component('components.filters', ['title' => __('report.filters')])
+            @include('payment.partials.payment_list_filters')
+            @if(!empty($sources))
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('payment_list_filter_source',  __('lang_v1.sources') . ':') !!}
 
+                        {!! Form::select('payment_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                    </div>
+                </div>
+            @endif
+        @endcomponent
+    </section>
+
+	<!-- Main content -->
+	<section class="content">
         <div class="row">
             <div class="col-sm-12">
                 <div class="box box-warning">
@@ -93,7 +107,7 @@
                                         <br>
                                         <div class="row">
                                             <div class="table-responsive tbl-own">
-                                                <table id="table-tax-budget"
+                                                <table id="table-payment-budget"
                                                        class="table table-striped table-condensed table-hover">
                                                     <thead>
                                                     <tr>
@@ -258,16 +272,42 @@
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
-
-
         $(document).ready(function () {
-
-            budget_table = $('#table-tax-budget').DataTable({
+            //Date range as a button
+            $('#payment_list_filter_date_range').daterangepicker(
+                dateRangeSettings,
+                function (start, end) {
+                    $('#payment_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                    budget_table.ajax.reload();
+                }
+            );
+            $('#payment_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+                $('#payment_list_filter_date_range').val('');
+                budget_table.ajax.reload();
+            });
+            budget_table = $('#table-payment-budget').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: '/payment-dashboard/list-budget-request',
                     data: function (d) {
+                        if($('#payment_list_filter_date_range').val()) {
+                            var start = $('#payment_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
+                            var end = $('#payment_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                            d.start_date = start;
+                            d.end_date = end;
+                        }
+                        d.is_direct_sale = 1;
+
+                        d.business_sites_id = $('#payment_list_filter_site_id').val();
+                        d.location_id = $('#payment_list_filter_location_id').val();
+                        d.business_units_id = $('#payment_list_filter_unit_id').val();
+
+                        if($('#payment_list_filter_source').length) {
+                            d.source = $('#payment_list_filter_source').val();
+                        }
+
+                        d = __datatable_ajax_callback(d);
                     },
                 },
                 columns: [
@@ -292,6 +332,22 @@
                 ],
             });
 
+            $(document).on('click', '.show_detail_budget', function () {
+                console.log('aa');
+                var url = $(this).data('href');
+                $.ajax({
+                    method: 'GET',
+                    url: url,
+                    dataType: 'html',
+                    success: function (result) {
+                        $('#status_modal').html(result).modal('show');
+                    }
+                });
+            });
+
+            $(document).on('change', '#payment_list_filter_site_id,#payment_list_filter_location_id,#payment_list_filter_unit_id,#payment_list_filter_source',  function() {
+                budget_table.ajax.reload();
+            });
 
             @if(auth()->user()->can('budgeting.change_status'))
             $(document).on('click', '.edit_budget_status', function () {

@@ -4,11 +4,17 @@
 		<table class="table table-bordered table-striped datatable" id="transfers_table">
 			<thead>
 			<tr>
-				<th></th>
-				<th>{{ trans('account.account') }}</th>
+				<th rowspan="2"></th>
+				<th rowspan="2" class="text-center">{{ trans('account.account') }}</th>
 				@foreach ($months as $month)
-					<th>{{ $month }}
-					</th>
+					<th colspan="3" class="text-center">{{ $month }}</th>
+				@endforeach
+			</tr>
+			<tr>
+				@foreach ($months as $month)
+					<th class="text-center">{{ trans('BUDGET') }}</th>
+					<th class="text-center">{{ trans('ACTUAL') }}</th>
+					<th class="text-center">{{ trans('OVER BUDGET') }}</th>
 				@endforeach
 			</tr>
 			</thead>
@@ -31,9 +37,7 @@
 							</div>
 						</div>
 					</td>
-
 					<td>{{ $chart_of_account->name }}</td>
-
 					@php
 						$budget = $chart_of_account->budget;
 					@endphp
@@ -41,9 +45,12 @@
 						@php
 							$month = 'month_' . $month_number;
 						@endphp
-						<td class="{{ $month }}">{{ number_format($budget[$month], 2) }}</td>
+						<td class="{{ $month }} text-center">{{ number_format($budget[$month], 2) }}</td>
+						<!-- ACTUAL -->
+						<td class="{{ $month }} text-center"> <!-- Tampilkan data ACTUAL --> </td>
+						<!-- OVER BUDGET -->
+						<td class="{{ $month }} text-center"> <!-- Tampilkan data OVER BUDGET --> </td>
 					@endfor
-
 				</tr>
 			@endforeach
 			</tbody>

@@ -5,8 +5,15 @@
 			<thead>
 			<tr>
 				<th></th>
-				<th>{{ trans('account.account') }}</th>
-				<th>{{ Request::get('year') }}</td>
+				<th class='text-center'>{{ trans('account.account') }}</th>
+				<th colspan="3" class='text-center'>{{ Request::get('year') }}</th>
+			</tr>
+			<tr>
+				<th></th>
+				<th></th>
+				<th class='text-center'>{{ trans('BUDGET') }}</th>
+				<th class='text-center'>{{ trans('ACTUAL') }}</th>
+				<th class='text-center'>{{ trans('OVER BUDGET') }}</th>
 			</tr>
 			</thead>
 			<tbody>
@@ -31,8 +38,10 @@
 
 					<td>{{ $chart_of_account->name }}</td>
 
+					{{-- Yearly Budget Data --}}
 					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
-
+					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
+					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
 				</tr>
 			@endforeach
 			</tbody>

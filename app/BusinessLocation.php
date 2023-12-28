@@ -4,6 +4,7 @@ namespace App;
 
 use DB;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BusinessLocation extends Model
 {
@@ -167,4 +168,8 @@ class BusinessLocation extends Model
 
 		return $address;
 	}
+    public function businessEntities() : HasMany
+    {
+        return $this->hasMany(BusinessEntities::class, 'business_sites_id','id');
+    }
 }
