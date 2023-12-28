@@ -228,7 +228,7 @@
                                 {!! Form::label('vendor', __('tax_rate.vendor') ) !!}
                                 {!! Form::select('vendor',
                                     ($query->contact ? [$query->contact->id => $query->contact->supplier_business_name . (($query->contact->supplier_business_name && $query->contact->name) ? ' | ' : '') .$query->contact->name ]: []),
-                                    ($query->contact ? $query->contact->id : $query->contact->id),
+                                    ($query->contact ? $query->contact->id : null),
                                     ['class' => 'form-control select2 ','disabled', 'placeholder' => __('-')]);
                                 !!}
                             </div>
