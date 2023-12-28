@@ -32,16 +32,12 @@
             <div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
               <div class="form-group">
                 {!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-user"></i>
-                  </span>
+               
                   {!! Form::select('contact_id', [ $purchase->contact_id => $purchase->contact->name], $purchase->contact_id, ['class' => 'form-control', 'placeholder' => __('messages.please_select') , 'required', 'id' => 'supplier_id']); !!}
                   <span class="input-group-btn">
                     <button type="button" class="btn btn-default bg-white btn-flat add_new_supplier" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
                   </span>
                 </div>
-              </div>
               <strong>
                 @lang('business.address'):
               </strong>
@@ -60,24 +56,16 @@
             <div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
               <div class="form-group">
                 {!! Form::label('transaction_date', __('lang_v1.order_date') . ':*') !!}
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-calendar"></i>
-                  </span>
+
                   {!! Form::text('transaction_date', @format_datetime($purchase->transaction_date), ['class' => 'form-control', 'readonly', 'required']); !!}
                 </div>
-              </div>
             </div>
             <div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
                 <div class="form-group">
                     {!! Form::label('delivery_date', __('lang_v1.delivery_date') . ':') !!}
-                    <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </span>
+                   
                         {!! Form::text('delivery_date', $delivery_date, ['class' => 'form-control']); !!}
                     </div>
-                </div>
             </div>
 
             <div class="col-sm-3">
@@ -93,16 +81,12 @@
               <div class="form-group">
                 {!! Form::label('exchange_rate', __('purchase.p_exchange_rate') . ':*') !!}
                 @show_tooltip(__('tooltip.currency_exchange_factor'))
-                <div class="input-group">
-                  <span class="input-group-addon">
-                    <i class="fa fa-info"></i>
-                  </span>
+               
                   {!! Form::number('exchange_rate', $purchase->exchange_rate, ['class' => 'form-control', 'required', 'step' => 0.001]); !!}
                 </div>
                 <span class="help-block text-danger">
                   @lang('purchase.diff_purchase_currency_help', ['currency' => $currency_details->name])
                 </span>
-              </div>
             </div>
 
             <div class="col-md-3">
@@ -214,13 +198,9 @@
         <div class="col-md-4">
           <div class="form-group">
             {!!Form::label('shipping_charges', __('sale.shipping_charges'))!!}
-            <div class="input-group">
-            <span class="input-group-addon">
-            <i class="fa fa-info"></i>
-            </span>
+           
             {!!Form::text('shipping_charges',number_format($purchase->shipping_charges/$purchase->exchange_rate, $currency_precision, $currency_details->decimal_separator, $currency_details->thousand_separator),['class'=>'form-control input_number','placeholder'=> __('sale.shipping_charges')]);!!}
             </div>
-          </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-md-4">

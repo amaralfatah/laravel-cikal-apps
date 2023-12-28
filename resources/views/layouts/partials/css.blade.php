@@ -47,6 +47,11 @@
         transition: filter 0.3s ease-in-out;
         /* Efek transisi agar tampak halus */
     }
+    /* @media (max-width: 415px) {
+    .row .form-pos{
+        overflow-x: auto;
+    }
+    } */
 
 
 

@@ -14,7 +14,6 @@
     <div class="row">
         <div class="col-md-3 col-xs-6">
             <div class="input-group">
-                <span class="input-group-addon bg-light-blue"><i class="fa fa-map-marker"></i></span>
                  <select class="form-control select2" id="stock_adjustment_location_filter">
                     @foreach($business_locations as $key => $value)
                         <option value="{{ $key }}">{{ $value }}{{ __(' Business Entities') }}</option>

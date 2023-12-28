@@ -34,45 +34,30 @@
 <div class="row">
 	<div class="col-sm-3">
 		<div class="form-group">
-			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
+		
 			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
 			'id' => 'select_location_id', 
 			'required', 'autofocus'], $bl_attributes); !!}
-			<span class="input-group-addon">
-					@show_tooltip(__('tooltip.sale_location'))
-				</span> 
-			</div>
 		</div>
 	</div>
 
 	<div class="col-sm-3">
 		<div class="form-group">
-			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
+			
 			{!! Form::select('select_site_id', $businessSites, null, ['class' => 'form-control input-sm',
 			'id' => 'select_site_id', 
 			'required', 'autofocus'], $bl_attributes); !!}
 			
-			</div>
 		</div>
 	</div>
 
 	<div class="col-sm-3">
 		<div class="form-group">
-			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
+			
 			{!! Form::select('select_unit_id', $businessUnits,null, ['class' => 'form-control input-sm',
 			'id' => 'select_unit_id', 
 			'required', 'autofocus'], $bl_attributes); !!}
 			
-			</div>
 		</div>
 	</div>
 
@@ -161,9 +146,7 @@
 					<div class="form-group">
 						{!! Form::label('contact_id', __('contact.customer') . ':*') !!}
 						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-user"></i>
-							</span>
+							
 							<input type="hidden" id="default_customer_id" 
 							value="{{ $walk_in_customer['id']}}" >
 							<input type="hidden" id="default_customer_name" 
@@ -235,12 +218,8 @@
 				<div class="@if(!empty($commission_agent)) col-sm-3 @else col-sm-4 @endif">
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('sale.sale_date') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+						
 							{!! Form::text('transaction_date', $default_datetime, ['class' => 'form-control', 'readonly', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				@if(!empty($status))
@@ -471,12 +450,8 @@
 				<div class="col-md-4  @if($sale_type == 'sales_order') hide @endif">
 			        <div class="form-group">
 			            {!! Form::label('discount_type', __('sale.discount_type') . ':*' ) !!}
-			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			            
 			                {!! Form::select('discount_type', ['fixed' => __('lang_v1.fixed'), 'percentage' => __('lang_v1.percentage')], 'percentage' , ['class' => 'form-control','placeholder' => __('messages.please_select'), 'required', 'data-default' => 'percentage']); !!}
-			            </div>
 			        </div>
 			    </div>
 			    @php
@@ -496,12 +471,8 @@
 			    <div class="col-md-4 @if($sale_type == 'sales_order') hide @endif">
 			        <div class="form-group">
 			            {!! Form::label('discount_amount', __('sale.discount_amount') . ':*' ) !!}
-			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			           
 			                {!! Form::text('discount_amount', @num_format($sales_discount), ['class' => 'form-control input_number', 'data-default' => $sales_discount, 'data-max-discount' => $max_discount, 'data-max-discount-error_msg' => __('lang_v1.max_discount_error_msg', ['discount' => $max_discount != '' ? @num_format($max_discount) : '']) ]); !!}
-			            </div>
 			        </div>
 			    </div>
 			    <div class="col-md-4 @if($sale_type == 'sales_order') hide @endif"><br>
@@ -536,15 +507,11 @@
 			    <div class="col-md-4  @if($sale_type == 'sales_order') hide @endif">
 			    	<div class="form-group">
 			            {!! Form::label('tax_rate_id', __('sale.order_tax') . ':*' ) !!}
-			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
+			           
 			                {!! Form::select('tax_rate_id', $taxes['tax_rates'], $default_sales_tax, ['placeholder' => __('messages.please_select'), 'class' => 'form-control', 'data-default'=> $default_sales_tax], $taxes['attributes']); !!}
 
 							<input type="hidden" name="tax_calculation_amount" id="tax_calculation_amount" 
 							value="@if(empty($edit)) {{@num_format($business_details->tax_calculation_amount)}} @else {{@num_format($transaction->tax?->amount)}} @endif" data-default="{{$business_details->tax_calculation_amount}}">
-			            </div>
 			        </div>
 			    </div>
 			    <div class="col-md-4 col-md-offset-4  @if($sale_type == 'sales_order') hide @endif">
@@ -576,12 +543,8 @@
 			<div class="col-md-4">
 				<div class="form-group">
 					{!!Form::label('shipping_charges', __('sale.shipping_charges'))!!}
-					<div class="input-group">
-					<span class="input-group-addon">
-					<i class="fa fa-info"></i>
-					</span>
+					
 					{!!Form::text('shipping_charges',@num_format(0.00),['class'=>'form-control input_number','placeholder'=> __('sale.shipping_charges')]);!!}
-					</div>
 				</div>
 			</div>
 			<div class="clearfix"></div>

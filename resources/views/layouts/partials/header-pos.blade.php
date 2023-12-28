@@ -27,7 +27,7 @@
     <input type="hidden" id="pos_redirect_url" value="{{ $pos_redirect_url }}">
     <div class="row">
         <div class="col-md-11 mt-10 mb-10 ">
-            <div style="display: flex; align-items: center;">
+            <div class="form-pos" style="display: flex; align-items: self-start;">
                 @if (empty($transaction->location_id))
                     @if (count($business_locations) > 1)
                         <div style="width:50%;margin-bottom: 5px; padding-right: 5px">

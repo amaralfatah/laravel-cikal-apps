@@ -42,7 +42,7 @@
 					</div>
 				</div>--}}
 				<div class="row">
-					<div class="col-sm-6">
+					<div class="col-sm-6" style="padding-left: 0px">
 						<div class="box box-warning">
 							<div class="box-body" style="padding: 0px !important">
 								<div class="col-sm-5">

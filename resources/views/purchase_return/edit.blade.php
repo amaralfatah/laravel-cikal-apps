@@ -20,12 +20,8 @@
 						<input type="hidden" name="purchase_return_id" value="{{$purchase_return->id}}">
 						<input type="hidden" id="location_id" value="{{$purchase_return->location_id}}">
 						{!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-user"></i>
-							</span>
+						
 							{!! Form::select('contact_id', [ $purchase_return->contact_id => $purchase_return->contact->name], $purchase_return->contact_id, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'supplier_id']); !!}
-						</div>
 					</div>
 				</div>
 				<div class="col-sm-3">
@@ -37,12 +33,8 @@
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('messages.date') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+						
 							{!! Form::text('transaction_date', @format_datetime($purchase_return->transaction_date), ['class' => 'form-control', 'readonly', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				<div class="col-sm-3">

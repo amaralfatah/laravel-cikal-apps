@@ -29,12 +29,8 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('customer_id', __('contact.customer') . ':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-user"></i>
-                            </span>
+                       
                             {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -46,37 +42,25 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('location_id', __('purchase.business_location').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                        
                             {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('site_id', __('Business Sites').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                       
                             {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('unit_id', __('Business Units') . ':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                       
                             {!! Form::select('unit_id', $businessUnits, null, [
                                 'class' => 'form-control select2',
                                 'placeholder' => __('Select Business Sites'),
                             ]) !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">

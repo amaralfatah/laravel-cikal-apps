@@ -17,45 +17,29 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('customer_id', __('contact.customer') . ':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-user"></i>
-                            </span>
+                     
                             {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('location_id', __('Business Entities').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                        
                             {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('site_id', __('Business Sites').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                       
                             {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('unit_id', __('Business Units').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-map-marker"></i>
-                            </span>
+                        
                             {!! Form::select('unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
-                        </div>
                     </div>
                 </div>
 
@@ -63,23 +47,15 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('payment_types', __('lang_v1.payment_method').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fas fa-money-bill-alt"></i>
-                            </span>
+                       
                             {!! Form::select('payment_types', $payment_types, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('customer_group_filter', __('lang_v1.customer_group').':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-users"></i>
-                            </span>
+                        
                             {!! Form::select('customer_group_filter', $customer_groups, null, ['class' => 'form-control select2']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="col-md-3">
