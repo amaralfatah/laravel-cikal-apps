@@ -182,16 +182,17 @@
     .main-header .logo-div{
         display: flex;
         width: 230px;
-        img{
-            width: 60px;
-            height: auto;
-            transform: translate(-10px,0px);
-        }
-        span{
-            text-align: left;
-            width: 170px;
-            height: auto;
-        }
+    }
+    .main-header .logo-div img{
+        width: 60px;
+        height: auto;
+        transform: translate(-10px,0px);
+    }
+
+    .main-header .logo-div span{
+        text-align: left;
+        width: 170px;
+        height: auto;
     }
     .skin-blue-light .main-header .navbar .sidebar-toggle {
 
