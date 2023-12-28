@@ -63,7 +63,6 @@
         }
         function setActive(el){
             const id = el.getAttribute('id')
-
             let classNames = document.getElementsByClassName('tab-item')
             let reportRange = document.getElementById('report_range')
 
@@ -73,10 +72,11 @@
 
                 if( el.getAttribute('id') ==  classNames[i].getAttribute('id')){
                     el.classList.toggle("active")
-                    if(typeof reportRange !== 'undefined'){
+                    if(typeof reportRange !== 'undefined' && (reportRange ?? false) ){
+                        console.log(reportRange);
                         reportRange.value = el.getAttribute('data-id')
                     }
-                    if(typeof detail[i] !== 'undefined'){
+                    if(typeof detail[i] !== 'undefined' && (detail[i] ?? false) ){
                         detail[i].classList.toggle("hidden")
                     }
                 } else{
