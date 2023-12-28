@@ -349,7 +349,7 @@
                 budget_table.ajax.reload();
             });
 
-            @if(auth()->user()->can('budgeting.change_status'))
+            @if(auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
             $(document).on('click', '.edit_budget_status', function () {
                 var url = $(this).data('href');
                 $.ajax({
