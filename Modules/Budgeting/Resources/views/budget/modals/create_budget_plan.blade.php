@@ -163,7 +163,7 @@
                 e.preventDefault();
                 var form = $(this);
                 var data = form.serialize();
-                $('#create_budget_plan').modal('hide');
+
                 $.ajax({
                     method: 'POST',
                     url: $(this).attr('action'),
@@ -174,13 +174,14 @@
                     },
                     success: function(result) {
                         if (result.success == true) {
-                            $('div.unit_modal').modal('hide');
+                            $('#create_budget_plan').modal('hide');
                             toastr.success(result.msg);
                             const filteredArray = tableConfig.filter((element, index) => index < 4)
                             reloadTable(filteredArray);
                             console.log(tableConfig, filteredArray)
                         } else {
                             toastr.error(result.msg);
+                           form.find('button[type="submit"]').attr('disabled', false);
 
                         }
                     },
