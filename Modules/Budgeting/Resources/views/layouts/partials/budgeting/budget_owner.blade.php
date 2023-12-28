@@ -121,7 +121,6 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 <div>
-                                    {{collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null}}
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select('business_sites_id', $businessSites, collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                                 </div>
@@ -272,24 +271,24 @@
                                                         <table id="data-table-recent"
                                                                class="table table-striped table-condensed table-hover">
                                                             <thead>
-                                                            <tr>
-                                                                <th>Budget No</th>
-                                                                <th>Date</th>
-                                                                <th>Added By</th>
-                                                                <th>Requiring attention</th>
-                                                                <th>{{ __('Approve by creator') }}</th>
-                                                                <th>{{ __('Approve by owner') }}</th>
-                                                                <th>{{ __('Approve by controller') }}</th>
-                                                                <th>{{ __('Reported Documents') }}</th>
-                                                                <th>{{ __('Payment status')}}</th>
-                                                                <th>Business Entities</th>
-                                                                <th>Business Sites</th>
-                                                                <th>Business Units</th>
-                                                                <th>Description</th>
-                                                                <th>Budget Type</th>
-                                                                <th>CoA</th>
-                                                                <th>Invoice</th>
-                                                                <th>Amount</th>
+                                                            <tr >
+                                                                <th style="font-size: 9px;">Budget No</th>
+                                                                <th style="font-size: 9px;">Date</th>
+                                                                <th style="font-size: 9px;">Added By</th>
+                                                                <th style="font-size: 9px;">priority</th>
+                                                                <th style="font-size: 9px;">{{ __('creator approval') }}</th>
+                                                                <th style="font-size: 9px;">{{ __('owner approval') }}</th>
+                                                                <th style="font-size: 9px;">{{ __('controller approval') }}</th>
+                                                                <th style="font-size: 9px;">{{ __('Reported Documents') }}</th>
+                                                                <th style="font-size: 9px;">{{ __('Payment status')}}</th>
+                                                                <th style="font-size: 9px;">Business Entities</th>
+                                                                <th style="font-size: 9px;">Business Sites</th>
+                                                                <th style="font-size: 9px;">Business Units</th>
+                                                                <th style="font-size: 9px;">Description</th>
+                                                                <th style="font-size: 9px;">Budget Type</th>
+                                                                <th style="font-size: 9px;">CoA</th>
+                                                                <th style="font-size: 9px;">Invoice</th>
+                                                                <th style="font-size: 9px;">Amount</th>
                                                                 {{--<th>Action</th>--}}
                                                             </tr>
                                                             </thead>
@@ -694,6 +693,10 @@
 @section('css')
     <link rel="stylesheet"
           href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
+
+    td{
+    text-align: center;
+    }
 @endsection
 @section('javascript')
     <script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
