@@ -2,21 +2,20 @@
 :root {
     --text-color-orange: #fea431;
     --table-padding: 15px;
-  }
+}
 
-*{
+* {
     /* color: var(--text-color-orange) !important;
     padding: var(); */
     font-family: 'Francisco Display Pro', sans-serif;
 }
 
-.btn-xs.btn-danger{
+.btn-xs.btn-danger {
     height: 35px;
-    
 }
-th{
-    margin-bottom: 10px; 
-    vertical-align: top; 
+th {
+    margin-bottom: 10px;
+    vertical-align: top;
 }
 .qlok-header {
     display: flex;
@@ -105,12 +104,29 @@ th {
 }
 
 
-@media (max-width: 767px){
- .main-header .logo, .main-header .navbar {
-    padding: 6px;
-    width: 100%;
-    float: none;
+
+@media (min-width: 767px) and (max-width: 1024px) {
+    div.col-sm-7{
+        display: contents;
+    }
+    .dt-buttons.btn-group{
+        padding-top: 50px;
+    }
+    
 }
+
+@media (max-width: 767px) {
+    .main-header .logo,
+    .main-header .navbar {
+        padding: 6px;
+        width: 100%;
+        float: none;
+    }
+}
+@media (min-width: 1023px) and (max-width: 1200px) {
+    .info-box {
+        font-size: 9px;
+    }
 }
 
 @media (max-width: 450px) {
@@ -121,8 +137,12 @@ th {
         flex-direction: row;
         flex: 1;
     }
+    .fa-bell:before {
+        font-size: 12px;
+    }
 
     .qlok-right {
+        margin: -6px;
         text-align: right;
         flex: 1;
     }
@@ -149,13 +169,68 @@ th {
         display: block;
     }
 
+    .btn {
+        padding: 8px 10px;
+        margin: 7px;
+    }
+    .form-pos {
+        display: flex;
+        flex-direction: column;
+        width: 120%;
+    }
+    div.pos-tab-menu div.list-group {
+        font-size: 7px;
+        width: -webkit-fill-available;
+    }
+    .form-pos div {
+        width: 80%;
+        padding: 0px;
+    }
 }
 
+@media (max-width: 389px) and (min-width: 380px) {
+    .row {
+        overflow-x: auto;
+    }
+    
+}
+
+@media (max-width: 415px) {
+ 
+    .form-pos {
+        display: flex;
+        flex-direction: column;
+        padding: inherit;
+    }
+    .nav-tabs-custom > .tab-content {
+        background: #fff;
+        margin: 30px;
+        padding: 20px;
+    }
+    .form-pos div {
+        width: 85%;
+        padding: 0px;
+    }
+
+    /* .box .box-body{
+    display: flex;
+    overflow-x: auto;
+} */
+}
 
 @media (max-width: 767px) {
+    .nav-tabs-custom > .tab-content {
+        background: #fff;
+        margin: 20px;
+        padding: 30px;
+    }
     .navbar-toggle {
         margin-top: 8px;
         margin-right: 10px;
+    }
+    table.table-bordered.dataTable td:last-child,
+    table.table-bordered.dataTable th:last-child {
+        padding: 0px;
     }
 
     .main-header .navbar-custom-menu {
@@ -1439,3 +1514,23 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-size: 1.2em !important;
 }
+
+
+
+/* Icon notification header*/
+.label-notification-count {
+    position: absolute;
+    transform: translate(-39px, 6px);
+    border-radius: 33px;
+    width: auto;
+    height: auto;
+    padding: 3px;
+    text-align: center;
+    background-color: red;
+}
+.label-notification-icon{
+    font-size: 1.5em;
+    margin: 10px;
+    transform: translate(0px, 4px);
+}
+

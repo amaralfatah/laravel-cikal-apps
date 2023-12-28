@@ -16,13 +16,9 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('gst_report_supplier_filter', __('purchase.supplier') . ':') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-user"></i>
-                            </span>
+                       
                             {!! Form::select('supplier_id', $suppliers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'gst_report_supplier_filter']); !!}
                         </div>
-                    </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">

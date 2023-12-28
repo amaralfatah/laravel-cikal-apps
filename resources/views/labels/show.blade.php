@@ -111,12 +111,8 @@
 							<div class="" id="price_type_div">
 								<div class="form-group">
 									{!! Form::label('print[price_type]', @trans( 'barcode.show_price' ) . ':') !!}
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fa fa-info"></i>
-										</span>
+									
 										{!! Form::select('print[price_type]', ['inclusive' => __('product.inc_of_tax'), 'exclusive' => __('product.exc_of_tax')], 'inclusive', ['class' => 'form-control']); !!}
-									</div>
 								</div>
 							</div>
 
@@ -239,12 +235,8 @@
 			<div class="col-sm-4">
 				<div class="form-group">
 					{!! Form::label('price_type', @trans( 'barcode.barcode_setting' ) . ':') !!}
-					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-cog"></i>
-						</span>
+					
 						{!! Form::select('barcode_setting', $barcode_settings, !empty($default) ? $default->id : null, ['class' => 'form-control']); !!}
-					</div>
 				</div>
 			</div>
 

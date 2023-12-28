@@ -2,8 +2,10 @@
 <!-- Main Header -->
 <header class="main-header no-print">
     <a href="{{ route('home') }}" class="logo">
-        <span class="logo-lg">{{ Session::get('business.name') }}</span>
-
+        <div class="logo-div">
+            <img src="{{ asset('img/icons/default.png') }}" alt='Cikal logo' class='qlok-logo'>
+            <span class="logo-lg">{{ Session::get('business.name') }}</span>
+        </div>
     </a>
 
     <!-- Header Navbar -->
@@ -85,14 +87,13 @@
                             $total_unread = count($unread_notifications);
                         @endphp
                         <a href="#" class="dropdown-toggle load_notifications" data-toggle="dropdown"
-                            id="show_unread_notifications" data-loaded="false">
-                            <i class="fas fa-bell" style="font-size: 20px; margin: 10px "></i><span
-                                class="label label-warning notifications_count">
-                                @if (!empty($total_unread))
-                                    {{ $total_unread }}
-                                @endif
-                            </span></a>
-							
+                           id="show_unread_notifications" data-loaded="false">
+                            <i class="fas fa-bell label-notification-icon" style="font-size: 1.25em"></i>
+                            <span
+                                    class="label label-notification-count notifications_count">@if(!empty($total_unread))
+                                    {{$total_unread}}
+                                @endif</span>
+                        </a>
                                 <ul class="dropdown-menu" style="position: unset" content="width=device-width, initial-scale=1.0">
                                     <!-- <li class="header">You have 10 unread notifications</li> -->
                                     <li class="menu-notifications"><!-- inner menu: contains the actual data -->
@@ -175,3 +176,27 @@
 
     </nav>
 </header>
+
+
+<style>
+    .main-header .logo-div{
+        display: flex;
+        width: 230px;
+    }
+    .main-header .logo-div img{
+        width: 60px;
+        height: auto;
+        transform: translate(-10px,0px);
+    }
+
+    .main-header .logo-div span{
+        text-align: left;
+        width: 170px;
+        height: auto;
+    }
+    .skin-blue-light .main-header .navbar .sidebar-toggle {
+
+        padding-left: 5px;
+        padding-right: 20px;
+    }
+</style>
