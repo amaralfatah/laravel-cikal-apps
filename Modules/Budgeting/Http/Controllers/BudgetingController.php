@@ -158,7 +158,7 @@ class BudgetingController extends Controller
                 $this->budgetService->createApproval(budgetId: $budget->id, type: 'budget');
             } else{
                 Budget::query()->where('id', $budget->id)->update($payload);
-                $approvals = $this->getBudgetApproval(budgetId: $budget->id, type: 'budget');
+                $approvals = $this->budgetService->getBudgetApproval(budgetId: $budget->id, type: 'budget');
                 $budgetApproval = BudgetApprovals::where('budget_id', $budget->id)
                     ->where('approval_type', 'budget')
                     ->update($approvals);
