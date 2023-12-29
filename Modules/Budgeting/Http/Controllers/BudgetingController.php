@@ -199,6 +199,7 @@ class BudgetingController extends Controller
         $isAjax = request()->ajax();
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
         $isCanApproveBudget = (auth()->user()->hasPermissionTo('budgeting.approval_as_controller'));
+
         if ($isAjax) {
             $coa = $this->budgetService->viewData->dropdown->coa($businessId);
             $coaId = $request->coa_id ?? collect($coa)->keys()->first();
@@ -771,6 +772,77 @@ class BudgetingController extends Controller
         return $this->coreServices->getApproveBy($request);
     }
 
+    public function changeStatusApprovalBudgetController(Request $request)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $payload = $request->all();
+            $coa = $this->budgetService->viewData->getBudgetPlan(
+                coaId: $payload['chart_of_account_id'],
+                year: $payload['financial_year'],
+                unit: $payload['business_units_id'],
+                entity: $payload['business_entities_id'],
+                site: $payload['business_sites_id']
+            );
+            $query = $coa->budgetPlan->budgetApproval;
+
+            $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
+            $rejectedStatus = $this->budgetService->getRejectedStatus();
+            return view('budgeting::layouts.partials.budgeting.change_status_budget', compact('query', 'status', 'rejectedStatus'));
+        }
+    }
+    public function updateStatusPlan($id, Request $request)
+    {
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $budgetApproval = BudgetApprovals::where('id', $id)->first();
+                $budgetApproval->approval_by_budget_controller = $request->status_id;
+                $budgetApproval->note = ($request->status_id == ApprovalStatusEnum::REJECTED) ? (blank($request->note) ? null : $request->note) : null;
+                $budgetApprovalHistory = BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->first();
+                $data = collect($budgetApprovalHistory->data)->except(['semester','quarterly','id','create_at','update_at'])->toArray();
+                if ($budgetApproval->save()) {
+                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+                        if ($request->status_id == ApprovalStatusEnum::APPROVED) {
+                            Budget::query()->where('id', $budgetApproval->budget_id)
+                                ->update($data);
+                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
+                        } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
+                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
+                        } else {
+//                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->update(['approval_by_budget_controller' => $request->status_id]);
+                            $this->budgetService->createBudgetApprovalHistory(
+                                budgetApproval: $budgetApproval,
+                                changeBy: 'controller',
+                                note: null,
+                                data: collect($budgetApprovalHistory->data)->toArray()
+                            );
+                        }
+
+                        $budget = Budget::query()->where('id',$budgetApproval->budget_id)->first();
+                        $budgetApprovalStatus = BudgetApprovalStatus::query()->where('id',$request->status_id)->first();
+                        $notification = [
+                            'msg' => 'Perubahan status approval  budget (' . $budget->financial_year . ') dan status terkini adalah ' . $budgetApprovalStatus->name . '.'
+                        ];
+//                        $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+//                        Notification::send($sendUserNotification, new NotifyUserRequests($notification));
+                    }
+                }
+
+                $output = ['success' => true,
+                    'msg' => __("lang_v1.success")
+                ];
+                DB::rollBack();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                $output = ['success' => false,
+                    'msg' => $e->getMessage() . $e->getLine()//__('messages.something_went_wrong')
+                ];
+            }
+            return $output;
+        }
+
+    }
 
 }
 
