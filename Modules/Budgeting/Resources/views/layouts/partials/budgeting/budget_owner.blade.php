@@ -153,33 +153,69 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                                <input  type="text" class="form-control year-datepicker" name="financial_year"
+                                <input type="text" class="form-control year-datepicker" name="financial_year"
                                        id="financial_year"
                                        value="{{(\Illuminate\Support\Carbon::now()->year)}}">
                             </div>
                         </div>
 
                         <div class="col-md-4">
-{{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
-                             <div class="form-group" >
-{{--                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>--}}
-                                 @if($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false)
-                                     <button
-                                             id="submit-selection"
-                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
-                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
-                                         <span class="ladda-label">@lang( 'Waiting for approve' )</span>
-                                     </button>
-                                     @else
-                                     <button
-                                             id="submit-selection"
-                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
-                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
-                                         <span class="ladda-label">@lang( 'Update budget plan' )</span>
-                                     </button>
-                                 @endif
+                            {{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
+                            <div class="form-group">
+                                @if($isAdmin || $isCanApproveBudget)
+                                    @if($isBudgetApprove)
+                                        <div class="row" id="approve-selection">
+                                            <div class="col-md-6">
+                                                <button
+                                                        id="approve-budget"
+                                                        class="btn  btn-primary ladda-button width-100 "
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: green; border:none"
+                                                        data-style="expand-right" {{ $isBudgetApprove ? '' : 'disabled' }}>
+                                                    <span class="ladda-label">@lang( 'Update Status' )</span>
+                                                </button>
+                                            </div>
+{{--                                            <div class="col-md-6">--}}
+{{--                                                <button--}}
+{{--                                                        id="reject-budget"--}}
+{{--                                                        class="btn  btn-primary ladda-button width-100 "--}}
+{{--                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red; border:none"--}}
+{{--                                                        data-style="expand-right" {{ $isBudgetApprove ? '' : 'disabled' }}>--}}
+{{--                                                    <span class="ladda-label">@lang( 'Reject' )</span>--}}
+{{--                                                </button>--}}
+{{--                                            </div>--}}
+                                        </div>
+                                    @endif
+                                        <div id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
+                                            @if($isBudgetApprove)
+                                                <button
+                                                        id="submit-selection"
+                                                        class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
+                                                        data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                                    <span class="ladda-label">@lang( 'Waiting for approve' )</span>
+                                                </button>
+                                            @else
+                                                <button
+                                                        id="submit-selection"
+                                                        class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
+                                                        data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                                    <span class="ladda-label">@lang( 'Update budget plan' )</span>
+                                                </button>
+                                            @endif
+                                        </div>
+                                @else
+                                    @if($isBudgetApprove)
+                                        <button
+                                                id="submit-selection"
+                                                class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
+                                                data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span>
+                                        </button>
+
+                                    @endif
+                                @endif
                             </div>
                         </div>
 
@@ -290,7 +326,7 @@
                                                         <table id="data-table-recent"
                                                                class="table table-striped table-condensed table-hover">
                                                             <thead>
-                                                            <tr >
+                                                            <tr>
                                                                 <th style="font-size: 9px;">Budget No</th>
                                                                 <th style="font-size: 9px;">Date</th>
                                                                 <th style="font-size: 9px;">Added By</th>

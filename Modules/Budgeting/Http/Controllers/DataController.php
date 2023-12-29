@@ -115,6 +115,20 @@ class DataController extends Controller
 				'default' => false
 			],
             [
+                'value'   => 'budgeting.create_budget',
+                'label'   => __ ( 'Create budget' ),
+                'is_radio' => false,
+                'radio_input_name' => 'create budget',
+                'default' => false
+            ],
+            [
+                'value'   => 'budgeting.view_budget',
+                'label'   => __ ( 'View budget' ),
+                'is_radio' => false,
+                'radio_input_name' => 'create budget',
+                'default' => false
+            ],
+            [
 				'value'   => 'budgeting.approval_as_creator',
 				'label'   => __ ( 'Approve Budget (Creator) from Budget Requests' ),
                 'is_radio' => false,
@@ -135,6 +149,7 @@ class DataController extends Controller
                 'radio_input_name' => 'approve_controller',
 				'default' => false
 			],
+
 
 		];
 	}
