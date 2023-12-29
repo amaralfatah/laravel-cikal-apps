@@ -45,12 +45,8 @@
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('contact_id', __('contact.customer') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-user"></i>
-							</span>
+						
 							{!! Form::select('contact_id', [], null, ['class' => 'form-control', 'id' => 'customer_id', 'placeholder' => 'Enter Customer name / phone', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				<div class="col-sm-3">
@@ -63,12 +59,8 @@
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('purchase.purchase_date') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+						
 							{!! Form::text('transaction_date', @format_date('now'), ['class' => 'form-control', 'readonly', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				

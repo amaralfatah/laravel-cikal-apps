@@ -25,7 +25,9 @@
         </div>     
     @endif
     <div class="row">
-        <div class="col-md-12">
+            </div>
+    <div class="row">
+        <div class="col-md-5">
             @component('components.widget')
                 {!! Form::open(['url' => action([\App\Http\Controllers\ImportSalesController::class, 'preview']), 'method' => 'post', 'enctype' => 'multipart/form-data' ]) !!}
                     <div class="row">
@@ -36,25 +38,23 @@
                                 {!! Form::file('sales', ['required' => 'required']); !!}
                               </div>
                         </div>
-                        <div class="col-sm-4">
                         <br>
                             <button type="submit" class="btn btn-primary">@lang('lang_v1.upload_and_review')</button>
-                        </div>
+                            <a href="{{ asset('files/import_sales_template.xlsx') }}" class="btn btn-success" download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
+
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12">
                             <br>
-                            <a href="{{ asset('files/import_sales_template.xlsx') }}" class="btn btn-success" download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
                         </div>
                     </div>
 
                 {!! Form::close() !!}
             @endcomponent
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
+
+        <div class="col-md-7">
             @component('components.widget', ['title' => __('lang_v1.instructions')])
             <table class="table table-condensed">
                 <tr>
@@ -93,9 +93,7 @@
             </table>
             @endcomponent
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6">
             @component('components.widget', ['title' => __('lang_v1.imports')])
             <table class="table table-striped">
                 <thead>
@@ -131,6 +129,9 @@
             </table>
             @endcomponent
         </div>
+
+    </div>
+    <div class="row">
     </div>
 </section>
 @stop

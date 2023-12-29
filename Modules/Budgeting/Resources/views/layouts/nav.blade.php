@@ -1,44 +1,85 @@
 <section class="no-print">
-    <nav class="navbar navbar-default bg-white m-4">
-        <div class="container-fluid">
-            <!-- Brand and toggle get grouped for better mobile display -->
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                <a class="navbar-brand" href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@index')}}"><i class="fa fa-lg fal fa-money-check"></i> {{__('e-Budgeting')}}</a>
-            </div>
+    {{-- <nav class="navbar navbar-default bg-white m-4"> --}}
+    {{-- <nav class="navbar"> --}}
+    <div class="container-fluid">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}"
+                style="color: black; text-transform: capitalize; font-weight: bold;font-size: 25px"><i></i>
+                {{ __('e-Budgeting') }}</a>
+        </div>
 
-            <!-- Collect the nav links, forms, and other content for toggling -->
-            <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-                <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budgeting.view'))
-                        <li @if( request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@index')}}">Dashboard</a></li>
-                    @endif
-                </ul>
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.view'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}">Dashboard</a>
+                    </li>
+                @endif
+            </ul>
 
-                <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budgeting.create'))
-                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'requests') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner')}}">{{ __('Budget Requests') }}</a></li>
-                    @endif
-                </ul>
+            <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.create'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'requests') class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner') }}">{{ __('Budget Requests') }}</a>
+                    </li>
+                @endif
+            </ul>
 
-                <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budgeting.create'))
-                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'plans') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan')}}">{{ __('Create Budget') }}</a></li>
-                    @endif
-                </ul>
+            <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.create'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget') }}</a>
+                    </li>
+                @endif
+            </ul>
 
-                <ul class="nav navbar-nav">
-                    @if (auth()->user()->can('budgeting.settings'))
-                        <li @if( request()->segment(1) == 'budget' &&  request()->segment(2) == 'settings') class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingSettingsController@index')}}">{{ __('Settings') }}</a></li>
-                    @endif
-                </ul>
+            <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.settings'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'settings') class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingSettingsController@index') }}">{{ __('Settings') }}</a>
+                    </li>
+                @endif
+            </ul>
 
-            </div><!-- /.navbar-collapse -->
-        </div><!-- /.container-fluid -->
+        </div><!-- /.navbar-collapse -->
+    </div><!-- /.container-fluid -->
     </nav>
 </section>
+
+<style>
+    .container-fluid .nav>li>a {
+        float: left;
+        /* padding: 10px 50px; */
+        padding-bottom: 10px;
+        position: relative;
+        /* margin-left: -100px; */
+
+    }
+
+    .container-fluid {
+        padding-right: 15px;
+        padding-left: 15px;
+        margin-right: auto;
+        margin-left: auto;
+        margin-top: -9px;
+        margin-bottom: -22px;
+    }
+
+    .box,
+    .info-box {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        border: 1px solid #eee;
+        !important;
+        border-radius: 18px
+    }
+</style>

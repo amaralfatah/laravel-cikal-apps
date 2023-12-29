@@ -200,7 +200,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-4 opening_balance">
+                <div class="col-md-4 opening_balance" style="width: 100%">
                   <div class="form-group">
                       {!! Form::label('opening_balance', __('lang_v1.opening_balance') . ':') !!}
                       <div class="input-group">

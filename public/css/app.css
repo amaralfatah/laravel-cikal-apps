@@ -3,6 +3,10 @@
     --text-color-orange: #fea431;
     --table-padding: 15px;
 }
+h1,h3{
+    text-transform: capitalize;
+    color: black;
+}
 
 * {
     /* color: var(--text-color-orange) !important;
@@ -68,6 +72,14 @@ th {
 /* .edit_budget_status_creator.cursor-pointer{
     background-color: navy;
 } */
+
+.nav>li>a:hover {
+    border-bottom: 3px solid #fea431;
+}
+
+tbody{
+    font-size:12px;
+}
 
 .btn {
     padding: 8px 10px;
@@ -1519,15 +1531,16 @@ body {
 .label-notification-count {
     position: absolute;
     transform: translate(-39px, 6px);
-    border-radius: 33px;
+    border-radius: 50%;
+    font-size: 8px;
     width: auto;
     height: auto;
-    padding: 3px;
+    padding: 4px;
     text-align: center;
     background-color: red;
 }
 .label-notification-icon{
-    font-size: 1.5em;
+    font-size: 1.25em;
     margin: 10px;
     transform: translate(0px, 4px);
 }

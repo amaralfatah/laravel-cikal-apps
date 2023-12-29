@@ -164,13 +164,13 @@
                     <div class="nav-tabs-custom">
                         <ul class="nav nav-tabs">
                             <li class="active">
-                                <a href="#product_list_tab" data-toggle="tab" aria-expanded="true"><i class="fa fa-cubes"
+                                <a href="#product_list_tab" data-toggle="tab" aria-expanded="true"><i 
                                         aria-hidden="true"></i> @lang('lang_v1.all_products')</a>
                             </li>
                             @can('stock_report.view')
                                 <li>
                                     <a href="#product_stock_report" data-toggle="tab" aria-expanded="true"><i
-                                            class="fa fa-hourglass-half" aria-hidden="true"></i> @lang('report.stock_report')</a>
+                                            aria-hidden="true"></i> @lang('report.stock_report')</a>
                                 </li>
                             @endcan
                         </ul>

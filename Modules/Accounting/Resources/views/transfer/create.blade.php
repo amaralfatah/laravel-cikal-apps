@@ -35,12 +35,8 @@
 
         <div class="form-group">
             {!! Form::label('operation_date', __( 'messages.date' ) .":*") !!}
-            <div class="input-group">
                 {!! Form::text('operation_date', null, ['class' => 'form-control', 
                     'required','placeholder' => __( 'messages.date' ), 'id' => 'operation_date' ]); !!}
-                <span class="input-group-addon">
-                <span class="glyphicon glyphicon-calendar"></span>
-                </span>
             </div>
         </div>
 

@@ -99,7 +99,7 @@
 
 			<div class="col-lg-4 col-xs-6">
 				<!-- small box -->
-				<div class="small-box bg-red">
+				<div class="small-box bg-gray">
 					<div class="inner">
 						<h3>{{$not_subscribed}}</h3>
 

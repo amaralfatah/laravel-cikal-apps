@@ -39,25 +39,21 @@
         <div class="col-sm-8 col-xs-12">
             <div class="box box-solid">
                 <div class="box-header">
-                    <h3 class="box-title"> <i class="fa fa-filter" aria-hidden="true"></i> @lang('report.filters'):</h3>
+                    <h3 class="box-title"> <i  aria-hidden="true"></i> @lang('report.filters'):</h3>
                 </div>
                 <div class="box-body">
                     <div class="col-sm-6">
                         <div class="form-group">
                             {!! Form::label('transaction_date_range', __('report.date_range') . ':') !!}
-                            <div class="input-group">
-                                <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                            
                                 {!! Form::text('transaction_date_range', null, ['class' => 'form-control', 'readonly', 'placeholder' => __('report.date_range')]) !!}
-                            </div>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="form-group">
                             {!! Form::label('transaction_type', __('account.transaction_type') . ':') !!}
-                            <div class="input-group">
-                                <span class="input-group-addon"><i class="fas fa-exchange-alt"></i></span>
+                           
                                 {!! Form::select('transaction_type', ['' => __('messages.all'),'credit' => __('account.debit'), 'debit' => __('account.credit')], '', ['class' => 'form-control']) !!}
-                            </div>
                         </div>
                     </div>
                 </div>

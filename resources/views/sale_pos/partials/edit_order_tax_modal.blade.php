@@ -11,12 +11,8 @@
 					<div class="col-md-6">
 				        <div class="form-group">
 				            {!! Form::label('order_tax_modal', __('sale.order_tax') . ':*' ) !!}
-				            <div class="input-group">
-				                <span class="input-group-addon">
-				                    <i class="fa fa-info"></i>
-				                </span>
+				            
 				                {!! Form::select('order_tax_modal', $taxes['tax_rates'], $selected_tax, ['placeholder' => __('messages.please_select'), 'class' => 'form-control'], $taxes['attributes']); !!}
-				            </div>
 				        </div>
 				    </div>
 				</div>

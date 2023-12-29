@@ -1,5 +1,5 @@
 <div class="row">
-	<div class="col-sm-12">
+	<div class="col-sm-5">
 		{!! Form::open(['url' => action([\Modules\Essentials\Http\Controllers\AttendanceController::class, 'importAttendance']), 'method' => 'post', 'enctype' => 'multipart/form-data' ]) !!}
 		<div class="row">
 			<div class="col-sm-6">
@@ -9,24 +9,20 @@
 						{!! Form::file('attendance', ['accept'=> '.xls', 'required' => 'required']); !!}
 					</div>
 				</div>
-				<div class="col-sm-4">
 					<br>
 					<button type="submit" class="btn btn-primary">@lang('messages.submit')</button>
-				</div>
+					<a href="{{ asset('modules/essentials/files/import_attendance_template.xls') }}" class="btn btn-success"
+					download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
+ 
 			</div>
 		</div>
 
 		{!! Form::close() !!}
 		<br><br>
-		<div class="row">
-			<div class="col-sm-4">
-				<a href="{{ asset('modules/essentials/files/import_attendance_template.xls') }}" class="btn btn-success"
-				   download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
-			</div>
-		</div>
 
-		<div class="row">
-			<div class="col-md-12">
+		
+
+			<div class="col-md-7">
 				<table class="table" width="100%">
 					<tr>
 						<th>@lang('lang_v1.col_no')</th>
@@ -72,6 +68,5 @@
 					</tr>
 				</table>
 			</div>
-		</div>
 	</div>
 </div>

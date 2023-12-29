@@ -76,7 +76,7 @@
                 <div class="nav-tabs-custom">
                     <ul class="nav nav-tabs">
                         <li class="active">
-                            <a href="#profit_by_products" data-toggle="tab" aria-expanded="true"><i class="fa fa-cubes"
+                            <a href="#profit_by_products" data-toggle="tab" aria-expanded="true"><i
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_products')</a>
                         </li>
 

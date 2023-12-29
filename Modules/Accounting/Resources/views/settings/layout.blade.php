@@ -5,12 +5,13 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	{{-- Content Header (Page header) --}}
 	<section class="content-header">
 		<h1>
 			{{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}
 		</h1>
+		@include('accounting::layouts.nav')
+
 	</section>
 
 	<div id="vue-app-with-modal">
@@ -63,3 +64,13 @@
 @section('javascript')
 	@yield('tab-javascript')
 @endsection
+<style>
+	.container-fluid .nav>li>a {
+		padding: 10px 60px;
+		padding-left: 0px;
+position: relative;
+margin-left: -24px;
+
+	}
+</style>
+

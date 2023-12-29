@@ -28,9 +28,9 @@
             transition: border-bottom 0.3s;
         }
 
-        .info-box a.white {
+        /* .info-box a.white {
             color: white;
-        }
+        } */
 
 
         .info-box {
@@ -44,16 +44,19 @@
         }
 
         .info-box a+a {
-            margin-left: 22px;
+            margin-left: 15px;
         }
 
         .info-box-number {
-            margin-left: -30px;
+            margin-left: -40px;
             padding: 40px
         }
 
         .info-box-new-style .info-box-icon {
-            width: 900px;
+            float: right;
+            width: auto;
+            padding-right: 45px;
+            padding-bottom: 45px;
         }
 
 
@@ -62,15 +65,15 @@
             border-bottom: 2px solid #4d4d4d;
         }
 
-        .info-box a.white.active {
+        /* .info-box a.white.active {
             border-bottom: 2px solid white;
-        }
+        } */
 
-        .info-box a.white:hover {
+        /* .info-box a.white:hover {
             color: #fea431;
             border-bottom: 2px solid white;
 
-        }
+        } */
 
 
 
@@ -109,8 +112,15 @@
                 margin-left: 20px;
             }
 
+            .info-box a {
+                font-size: 12px;
+            }
+
             .info-box-new-style .info-box-icon {
-                width: 800px;
+                float: right;
+                width: auto;
+                padding-right: 30px;
+                padding-bottom: 30px;
             }
         }
 
@@ -200,13 +210,14 @@
             <div class="conten">
                 <div class="row">
                     <div class="col-md-6" style="padding-left: 0%">
-                        <div class="info-box info-box-new-style" style="background-color: #333 ;color: white;height: 225px;max-height: 225px">
+                        <div class="info-box info-box-new-style"
+                            style="background-color: gray ;height: 225px;max-height: 225px">
                             <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
                             <a href="#" onclick="toggle('invoiceDueContent')"class="white">Invoice Due</a>
-                                <div>
-                                    <div id="salesContent" class="additional-content">
+                            <div>
+                                <div id="salesContent" class="additional-content">
                                     <span class="info-box-number total_sell"><i
                                             class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
                                     <span class="info-box-icon"><img src="/img/icons/sell.png"></span>

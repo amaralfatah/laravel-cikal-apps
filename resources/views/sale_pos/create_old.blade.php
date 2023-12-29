@@ -44,34 +44,23 @@
 							<div class="col-md-4 col-sm-6">
 								<div class="form-group">
 									{!! Form::label('transaction_date', __('sale.sale_date') . ':*') !!}
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fa fa-calendar"></i>
-										</span>
+									
 										{!! Form::text('transaction_date', $default_datetime, ['class' => 'form-control', 'readonly', 'required']); !!}
-									</div>
 								</div>
 							</div>
 						@endif
 						@if(config('constants.enable_sell_in_diff_currency') == true)
 							<div class="col-md-4 col-sm-6">
 								<div class="form-group">
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fas fa-exchange-alt"></i>
-										</span>
+									
 										{!! Form::text('exchange_rate', config('constants.currency_exchange_rate'), ['class' => 'form-control input-sm input_number', 'placeholder' => __('lang_v1.currency_exchange_rate'), 'id' => 'exchange_rate']); !!}
-									</div>
 								</div>
 							</div>
 						@endif
 						@if(!empty($price_groups) && count($price_groups) > 1)
 							<div class="col-md-4 col-sm-6">
 								<div class="form-group">
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fas fa-money-bill-alt"></i>
-										</span>
+									
 										@php
 											reset($price_groups);
 											$selected_price_group = !empty($default_price_group_id) && array_key_exists($default_price_group_id, $price_groups) ? $default_price_group_id : null;
@@ -81,7 +70,6 @@
 										<span class="input-group-addon">
 											@show_tooltip(__('lang_v1.price_group_help_text'))
 										</span> 
-									</div>
 								</div>
 							</div>
 						@else
@@ -128,10 +116,7 @@
 					<div class="row">
 						<div class="@if(!empty($commission_agent)) col-sm-4 @else col-sm-6 @endif">
 							<div class="form-group" style="width: 100% !important">
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fa fa-user"></i>
-									</span>
+								
 									<input type="hidden" id="default_customer_id" 
 									value="{{ $walk_in_customer['id']}}" >
 									<input type="hidden" id="default_customer_name" 
@@ -141,7 +126,6 @@
 									<span class="input-group-btn">
 										<button type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""  @if(!auth()->user()->can('customer.create')) disabled @endif><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 									</span>
-								</div>
 							</div>
 						</div>
 						<input type="hidden" name="pay_term_number" id="pay_term_number" value="{{$walk_in_customer['pay_term_number']}}">

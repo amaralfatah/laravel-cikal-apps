@@ -16,7 +16,7 @@
               <div class="box-header with-border">
                 <h3 class="box-title">
                   <a data-toggle="collapse" data-parent="#accordion" href="#collapseFilter">
-                    <i class="fa fa-filter" aria-hidden="true"></i> @lang('report.filters')
+                    <i  aria-hidden="true"></i> @lang('report.filters')
                   </a>
                 </h3>
               </div>
@@ -39,12 +39,8 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 {!! Form::label('location_id', __('purchase.business_location').':') !!}
-                                <div class="input-group">
-                                    <span class="input-group-addon">
-                                        <i class="fa fa-map-marker"></i>
-                                    </span>
+                                
                                     {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
-                                </div>
                             </div>
                         </div>
                         <div class="col-md-4">

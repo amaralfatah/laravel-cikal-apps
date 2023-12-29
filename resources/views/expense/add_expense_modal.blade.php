@@ -39,12 +39,8 @@
                 <div class="col-sm-6">
                     <div class="form-group">
                         {!! Form::label('expense_transaction_date', __('messages.date') . ':*') !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </span>
+                        
                             {!! Form::text('transaction_date', @format_datetime('now'), ['class' => 'form-control', 'readonly', 'required', 'id' => 'expense_transaction_date']); !!}
-                        </div>
                     </div>
                 </div>
                 <div class="clearfix"></div>
@@ -57,15 +53,11 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         {!! Form::label('expense_tax_id', __('product.applicable_tax') . ':' ) !!}
-                        <div class="input-group">
-                            <span class="input-group-addon">
-                                <i class="fa fa-info"></i>
-                            </span>
+                        
                             {!! Form::select('tax_id', $taxes['tax_rates'], null, ['class' => 'form-control', 'id'=>'expense_tax_id'], $taxes['attributes']); !!}
 
                             <input type="hidden" name="tax_calculation_amount" id="tax_calculation_amount" 
                             value="0">
-                        </div>
                     </div>
                 </div>
                 <div class="clearfix"></div>

@@ -21,12 +21,8 @@
 					<div class="col-md-3">
 						<div class="form-group">
 							{!! Form::label('assigned_to_filter', __('project::lang.assigned_to') . ':') !!}
-							<div class="input-group">
-				            <span class="input-group-addon">
-				                <i class="fa fa-user"></i>
-				            </span>
+							
 								{!! Form::select('assigned_to_filter', $users, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'style' => 'width: 100%;']); !!}
-							</div>
 						</div>
 					</div>
 				@endif

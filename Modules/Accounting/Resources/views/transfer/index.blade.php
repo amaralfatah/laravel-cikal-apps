@@ -4,7 +4,6 @@
 
 @section('content')
 
-@include('accounting::layouts.nav')
 
 <!-- Content Header (Page header) -->
 <section class="content-header">

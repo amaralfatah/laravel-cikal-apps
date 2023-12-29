@@ -60,10 +60,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     {!! Form::label('as_of', __( 'accounting::lang.as_of' ) . ':') !!}
-                    <div class="input-group">
                         {!! Form::text('balance_as_of', null, ['class' => 'form-control', 'id' => 'as_of' ]); !!}
-                        <span class="input-group-addon"><i class="fas fa-calendar"></i></span>
-                    </div>
                 </div>
             </div>
         </div>   

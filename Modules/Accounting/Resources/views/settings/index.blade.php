@@ -4,12 +4,13 @@
 
 @section('content')
 
-@include('accounting::layouts.nav')
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
 	<h1>@lang( 'messages.settings' )</h1>
 </section>
+	@include('accounting::layouts.nav')
+
 <section class="content">
 	<div class="row">
 		<div class="col-md-12">
@@ -493,3 +494,4 @@
 	});
 </script>
 @endsection
+

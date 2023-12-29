@@ -16,7 +16,7 @@
               <div class="box-header with-border">
                 <h3 class="box-title">
                   <a data-toggle="collapse" data-parent="#accordion" href="#collapseFilter">
-                    <i class="fa fa-filter" aria-hidden="true"></i> @lang('report.filters')
+                    <i aria-hidden="true"></i> @lang('report.filters')
                   </a>
                 </h3>
               </div>
