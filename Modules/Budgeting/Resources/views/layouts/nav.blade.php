@@ -12,19 +12,19 @@
                 <span class="icon-bar"></span>
             </button>
             <a href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}"
-                style="color: black; text-transform: capitalize; font-weight: bold;font-size: 25px"><i></i>
+                style="color: black; text-transform: capitalize;font-size: 25px"><i></i>
                 {{ __('e-Budgeting') }}</a>
         </div>
 
         <!-- Collect the nav links, forms, and other content for toggling -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-            <ul class="nav navbar-nav">
+            {{-- <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.view'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a
                             href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}">Dashboard</a>
                     </li>
                 @endif
-            </ul>
+            </ul> --}}
 
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.create'))
@@ -58,6 +58,7 @@
 <style>
     .container-fluid .nav>li>a {
         float: left;
+        padding-left: 20px;
         /* padding: 10px 50px; */
         padding-bottom: 10px;
         position: relative;
@@ -70,7 +71,7 @@
         padding-left: 15px;
         margin-right: auto;
         margin-left: auto;
-        margin-top: -9px;
+        margin-top: 0px;
         margin-bottom: -22px;
     }
 

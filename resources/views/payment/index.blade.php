@@ -2,22 +2,23 @@
 @section('title', __( 'lang_v1.payment_dashboard' ))
 
 @section('content')
-	@include('layouts.nav_payment')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
             <h1>Payment 
-                <small>Dashboard</small>
+                {{-- <small>Dashboard</small> --}}
             </h1>
         </section>
     </section>
+    @include('layouts.nav_payment')
+
 
     <section class="content">
         <div class="row">
             <!-- ./col -->
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
-                <div class="small-box bg-orange">
+                <div class="small-box bg-gray">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Payment Due</p>
@@ -31,7 +32,7 @@
 
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
-                <div class="small-box bg-blue">
+                <div class="small-box bg-gray">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Payment Partial</p>
@@ -44,7 +45,7 @@
 
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
-                <div class="small-box bg-green">
+                <div class="small-box bg-gray">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Payment Paid</p>

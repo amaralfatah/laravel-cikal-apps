@@ -210,8 +210,8 @@
             <div class="conten">
                 <div class="row">
                     <div class="col-md-6" style="padding-left: 0%">
-                        <div class="info-box info-box-new-style"
-                            style="background-color: gray ;height: 225px;max-height: 225px">
+                        <div class="info-box bg-gray info-box-new-style"
+                            style=" height: 225px;max-height: 225px">
                             <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
@@ -467,7 +467,7 @@
                 <div class="col-sm-12">
                     @component('components.widget', ['class' => 'box-warning'])
                         @slot('icon')
-                            <img src="/img/icons/sales-order.png">
+                            {{-- <img src="/img/icons/sales-order.png"> --}}
                         @endslot
                         @slot('title')
                             {{ __('lang_v1.sales_order') }}
@@ -515,7 +515,7 @@
                 <div class="col-sm-6">
                     @component('components.widget', ['class' => 'box-warning'])
                         @slot('icon')
-                            <img src="/img/icons/payment-due.png">
+                            {{-- <img src="/img/icons/payment-due.png"> --}}
                         @endslot
                         @slot('title')
                             {{ __('lang_v1.sales_payment_dues') }}
@@ -551,7 +551,7 @@
                 <div class="col-sm-6">
                     @component('components.widget', ['class' => 'box-warning'])
                         @slot('icon')
-                            <img src="/img/icons/payment-due.png">
+                            {{-- <img src="/img/icons/payment-due.png"> --}}
                         @endslot
                         @slot('title')
                             {{ __('lang_v1.purchase_payment_dues') }}

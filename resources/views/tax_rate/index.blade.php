@@ -2,13 +2,15 @@
 @section('title', __( 'tax_rate.tax_rates' ))
 
 @section('content')
-	@include('layouts.nav')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
             <h1>@lang( 'tax_rate.tax_rates' )
-                <small>@lang( 'tax_rate.dashboard' )</small>
+                {{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
+
             </h1>
+            @include('layouts.nav')
+
         </section>
     </section>
 
@@ -17,7 +19,7 @@
             <!-- ./col -->
             <div class="col-lg-6 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-green">
+                <div class="small-box bg-gray">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Tax Success</p>
@@ -31,7 +33,7 @@
 
             <div class="col-lg-6 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-orange">
+                <div class="small-box bg-gray">
                     <div class="inner">
                         <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>Total Tax Pending</p>
