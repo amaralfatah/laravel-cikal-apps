@@ -197,8 +197,8 @@ class BudgetingController extends Controller
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
         $isAjax = request()->ajax();
-
-
+        $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
+        $isCanApproveBudget = (auth()->user()->hasPermissionTo('budgeting.approval_as_controller'));
         if ($isAjax) {
             $coa = $this->budgetService->viewData->dropdown->coa($businessId);
             $coaId = $request->coa_id ?? collect($coa)->keys()->first();
