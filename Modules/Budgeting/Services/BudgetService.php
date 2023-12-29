@@ -60,11 +60,13 @@ class BudgetService
         return $this;
     }
 
-    public function getRejectedStatus(){
-        return  BudgetApprovalStatus::where('name', 'Rejected')->first();
+    public function getRejectedStatus()
+    {
+        return BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
 
-    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note){
+    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note)
+    {
         BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
         $budgetApprovalHistory = collect($budgetApproval)
             ->put('note', $note ?? null)
@@ -72,7 +74,7 @@ class BudgetService
             ->put('budget_approval_id', $budgetApproval->id ?? null)
             ->except(['id'])
             ->toArray();
-            BudgetApprovalHistory::create($budgetApprovalHistory);
+        BudgetApprovalHistory::create($budgetApprovalHistory);
     }
 
     public function getMonths(): \Illuminate\Support\Collection
@@ -326,13 +328,7 @@ class BudgetService
         );
 
         // -- budgeting multi levels
-        $approvals = $this->getBudgetApproval(budgetRequestId: $saveBudgetRequest->id);
-        $budgetApproval = BudgetApprovals::create($approvals);
-        $this->createBudgetApprovalHistory(
-            budgetApproval: $budgetApproval,
-            changeBy : null,
-            note: null
-        );
+        $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
 
 
         // -- step 1 if user requester request budget has choose creator
@@ -403,9 +399,12 @@ class BudgetService
 
         Transaction::insert($transactionData);
     }
-    private function createBudgetApproval(){
+
+    private function createBudgetApproval()
+    {
 
     }
+
     private function getApproveListData($userPermissions, $isJsonDecode = false): array
     {
         return collect($userPermissions)->reduce(function ($carry, $item) {
@@ -548,12 +547,23 @@ class BudgetService
         return $shares;
     }
 
-    public function getBudgetApproval(string $budgetRequestId): array
+    public function createApproval($budgetId, $type)
+    {
+        $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type);
+        $budgetApproval = BudgetApprovals::create($approvals);
+        $this->createBudgetApprovalHistory(
+            budgetApproval: $budgetApproval,
+            changeBy : null,
+            note: null
+        );
+    }
+
+    public function getBudgetApproval(string $budgetId, string $type): array
     {
         // permision user
         return [
-            'budget_id' => $budgetRequestId,
-            'approval_type' => 'budget_requests',
+            'budget_id' => $budgetId,
+            'approval_type' => $type,
             'approval_by_budget_creator' => $this::DEFAULT_APPROVAL_REQUEST,
             'approval_by_budget_owner' => $this::DEFAULT_APPROVAL_REQUEST,
             'approval_by_budget_controller' => $this::DEFAULT_APPROVAL_REQUEST
@@ -603,65 +613,64 @@ class BudgetService
     public function mappingToAccounting($request): void
     {
         try {
-			DB::beginTransaction ();
-			$business           = Business::where ( 'id', session ( 'business.id' ) )->select ( 'currency_id' )->firstOrFail ();
-            $map_type           = 'debit';
-            $transaction_number = get_uniqid ();
-			$transaction_type   = "map_expense_budget_request_transaction_to_journal_entry";
-            $budget             = BudgetRequests::where('budget_no', $request->ref_no)->first();
-			$payment_detail                   = new PaymentDetail();
-			$payment_detail->created_by_id    = $request->created_by;
-			$payment_detail->payment_type_id  = 1; //cash
-			$payment_detail->transaction_type = $transaction_type;
-			$payment_detail->cheque_number    = null;
-			$payment_detail->receipt          = null;
-			$payment_detail->account_number   = null;
-			$payment_detail->bank_name        = null;
-			$payment_detail->routing_code     = null;
-			$payment_detail->save ();
+            DB::beginTransaction();
+            $business = Business::where('id', session('business.id'))->select('currency_id')->firstOrFail();
+            $map_type = 'debit';
+            $transaction_number = get_uniqid();
+            $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
+            $budget = BudgetRequests::where('budget_no', $request->ref_no)->first();
+            $payment_detail = new PaymentDetail();
+            $payment_detail->created_by_id = $request->created_by;
+            $payment_detail->payment_type_id = 1; //cash
+            $payment_detail->transaction_type = $transaction_type;
+            $payment_detail->cheque_number = null;
+            $payment_detail->receipt = null;
+            $payment_detail->account_number = null;
+            $payment_detail->bank_name = null;
+            $payment_detail->routing_code = null;
+            $payment_detail->save();
 
-			$today                              = date ( 'Y-m-d' );
-			$journal_entry                      = new JournalEntry();
-			$journal_entry->created_by_id       = $request->created_by;
-			$journal_entry->transaction_number  = $transaction_number;
-			$journal_entry->payment_detail_id   = $payment_detail->id;
-			$journal_entry->location_id         = $request->business_entities_id ?? $request->location_id;
-			$journal_entry->business_sites_id         = $request->business_sites_id;
-			$journal_entry->business_units_id         = $request->business_units_id;
-			$journal_entry->currency_id         = $business->currency_id;
-			$journal_entry->chart_of_account_id = $budget->coa;
-			$journal_entry->transaction_type    = $transaction_type;
-			$journal_entry->date                = $today;
-			$date                               = explode ( '-', $today );
-			$journal_entry->month               = $date[1];
-			$journal_entry->year                = $date[0];
-			$map_type == 'credit' ?
-				$journal_entry->credit = $request->final_total :
-				$journal_entry->debit = $request->final_total;
-			$journal_entry->manual_entry = 0;
-			$journal_entry->notes        = $request->additional_notes;
-			$journal_entry->save ();
+            $today = date('Y-m-d');
+            $journal_entry = new JournalEntry();
+            $journal_entry->created_by_id = $request->created_by;
+            $journal_entry->transaction_number = $transaction_number;
+            $journal_entry->payment_detail_id = $payment_detail->id;
+            $journal_entry->location_id = $request->business_entities_id ?? $request->location_id;
+            $journal_entry->business_sites_id = $request->business_sites_id;
+            $journal_entry->business_units_id = $request->business_units_id;
+            $journal_entry->currency_id = $business->currency_id;
+            $journal_entry->chart_of_account_id = $budget->coa;
+            $journal_entry->transaction_type = $transaction_type;
+            $journal_entry->date = $today;
+            $date = explode('-', $today);
+            $journal_entry->month = $date[1];
+            $journal_entry->year = $date[0];
+            $map_type == 'credit' ?
+                $journal_entry->credit = $request->final_total :
+                $journal_entry->debit = $request->final_total;
+            $journal_entry->manual_entry = 0;
+            $journal_entry->notes = $request->additional_notes;
+            $journal_entry->save();
 
-			Transaction::findOrFail ( $request->id )->update ( [ 'journal_entry_id' => $journal_entry->id ] );
+            Transaction::findOrFail($request->id)->update(['journal_entry_id' => $journal_entry->id]);
 
-			activity ()
-				->on ( $journal_entry )
-				->withProperties ( [ 'id' => $journal_entry->id ] )
-				->log ( "Map expense budget request transaction to journal entry" )
-			;
+            activity()
+                ->on($journal_entry)
+                ->withProperties(['id' => $journal_entry->id])
+                ->log("Map expense budget request transaction to journal entry");
 
-			DB::commit ();
-		}
-		catch ( \Exception $e ) {
-			DB::rollBack ();
-		} catch (\Throwable $e) {
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+        } catch (\Throwable $e) {
 
         }
     }
+
     public function validatePayloadBudget(array $payload): array
     {
         $identity = [
-            "report_range" => 'required|string' ,
+//            "report_range" => 'required|string' ,
             "chart_of_account_id" => 'required|string',
             "financial_year" => 'required|string',
             "business_units_id" => 'required|string',
@@ -670,42 +679,43 @@ class BudgetService
         ];
 
         $payloadGroup = [
-            'yearly' => ['yearly' => 'required|numeric|int'],
-            'monthly' => [
-                "month_1" => 'required|numeric|int',
-                "month_2" => 'required|numeric|int',
-                "month_3" => 'required|numeric|int',
-                "month_4" => 'required|numeric|int',
-                "month_5" => 'required|numeric|int',
-                "month_6" => 'required|numeric|int',
-                "month_7" => 'required|numeric|int',
-                "month_8" => 'required|numeric|int',
-                "month_9" => 'required|numeric|int',
-                "month_10" => 'required|numeric|int',
-                "month_11" => 'required|numeric|int',
-                "month_12" => 'required|numeric|int',
-            ],
-            'quarterly' => [
-                "quarter_1"=>"required|numeric|int",
-                "quarter_2"=>"required|numeric|int",
-                "quarter_3"=>"required|numeric|int",
-                "quarter_4"=>"required|numeric|int",
-            ],
-            'semester' => [
-                "semester_1" => "required|numeric|int",
-                "semester_2" => "required|numeric|int",
-            ]
+//            'yearly' => [
+            'yearly' => 'nullable|numeric|int',
+//        ],
+//            'monthly' => [
+            "month_1" => 'nullable|numeric|int',
+            "month_2" => 'nullable|numeric|int',
+            "month_3" => 'nullable|numeric|int',
+            "month_4" => 'nullable|numeric|int',
+            "month_5" => 'nullable|numeric|int',
+            "month_6" => 'nullable|numeric|int',
+            "month_7" => 'nullable|numeric|int',
+            "month_8" => 'nullable|numeric|int',
+            "month_9" => 'nullable|numeric|int',
+            "month_10" => 'nullable|numeric|int',
+            "month_11" => 'nullable|numeric|int',
+            "month_12" => 'nullable|numeric|int',
+//            ],
+//            'quarterly' => [
+            "quarter_1" => "nullable|numeric|int",
+            "quarter_2" => "nullable|numeric|int",
+            "quarter_3" => "nullable|numeric|int",
+            "quarter_4" => "nullable|numeric|int",
+//            ],
+//            'semester' => [
+            "semester_1" => "nullable|numeric|int",
+            "semester_2" => "nullable|numeric|int",
+//            ]
         ];
 
         $identity = collect($identity);
-        $payloadGroup = collect($payloadGroup[$payload['report_range']]);
+//        $payloadGroup = collect($payloadGroup[$payload['report_range']]);
         $rule = $identity->merge($payloadGroup)->toArray();
         return \Validator::make($payload, $rule)->validate();
     }
 
-    public function calculateBudget(array $payload, string $businessId) : array
+    public function calculateBudget(array $payload, string $businessId): array
     {
-
 
         $quarterlyAmounts = [
             1 => $payload["quarter_1"] ?? 0,
@@ -719,6 +729,9 @@ class BudgetService
             2 => $payload["semester_2"] ?? 0,
         ];
 
+        for ($i = 1; $i <= 12; $i++) {
+            $payload["month_$i"] = $payload["month_$i"] ?? 0;
+        }
         // Determine the total amount for balance calculation
 
         // Calculate monthly values based on total
@@ -729,12 +742,7 @@ class BudgetService
                 $months[] = "month_$i";
             }
             $payload["yearly"] = collect($payload)->only($months)->sum();
-        } else{
-            for ($i = 1; $i <= 12; $i++) {
-                $payload["month_$i"] = 0;
-            }
         }
-
 
         // Calculate for "quarterly" report range
         if ($payload["report_range"] === "quarterly") {
@@ -828,12 +836,13 @@ class BudgetService
             }
         }
     }
+
     public function validateBudgetAmount($payload)
     {
         Carbon::setLocale('id');
         $year = Carbon::now()->year;
         $month = Carbon::now()->month;
-        $rowMonth = 'month_'.$month;
+        $rowMonth = 'month_' . $month;
 
         $budget = $this->viewData->getReportUsedBudgetMonthly(
             year: $year,
@@ -844,7 +853,7 @@ class BudgetService
             month: $month
         );
         $totalBudgetUsed = $payload['amount'] ?? 0;
-        if($budget ?? false){
+        if ($budget ?? false) {
             $totalBudgetUsed = $totalBudgetUsed + $budget->total_amount;
         }
 
@@ -857,14 +866,14 @@ class BudgetService
 
 
         // Validate if budget plan not found
-        if(blank($budgetPlan ?? null)){
+        if (blank($budgetPlan ?? null)) {
             throw new \Exception('Budget Plan for this COA not Found');
         }
 
         // Validate if budget plan not been seet
         $isDefault = !(($budgetPlan->budgetPlan->id ?? false));
-        if($isDefault){
-            $date = Carbon::now()->month($month)->getTranslatedMonthName() .' ' . $year . ' ';
+        if ($isDefault) {
+            $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
             throw new \Exception(
                 'Budget Plan for COA '
                 . $budgetPlan->name
@@ -878,24 +887,24 @@ class BudgetService
 //        dd( $budgetPlan->budgetPlan->month_12);
         // Validate if budget request higer than budget plan
         $isHigherThanBudgetPlan = $totalBudgetUsed > $budgetPlan->budgetPlan->$rowMonth;
-        if($isHigherThanBudgetPlan){
-            $date = Carbon::now()->month($month)->getTranslatedMonthName() .' ' . $year . ' ';
+        if ($isHigherThanBudgetPlan) {
+            $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
             throw new \Exception(
 
                 'Your request is rejected, '
                 . ' higher ('
                 . number_format($totalBudgetUsed - $budgetPlan->budgetPlan->$rowMonth)
-                .') than budget limit on COA '
+                . ') than budget limit on COA '
                 . $budgetPlan->name
                 . ', '
                 . $date
-                .', Budget Request for this COA already use '
+                . ', Budget Request for this COA already use '
                 . number_format($budget->total_amount)
-                .', Your Request is '
+                . ', Your Request is '
                 . number_format($payload['amount'])
                 . ', Budget for this COA is '
                 . number_format($budgetPlan->budgetPlan->$rowMonth)
-                .'. '
+                . '. '
             );
         }
     }

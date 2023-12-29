@@ -4,6 +4,7 @@ namespace Modules\Budgeting\Services\BudgetingServices;
 
 use App\Business;
 use App\BusinessLocation;
+use App\Enums\ApprovalStatusEnum;
 use App\Services\CoreServices;
 use App\Utils\TransactionUtil;
 use Carbon\Carbon;
@@ -51,16 +52,13 @@ class BudgetViewDataService
         $businessUnits = $this->dropdown->businessUnits($businessId);
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'),$businessEntities, $businessSites, $businessUnits );
         $coa = $this->dropdown->coa($businessId);
-        $chart_of_accounts = ChartOfAccount::forBusiness()
-            ->withBudgetPlan(
-                year: (\Illuminate\Support\Carbon::now()->year),
-                unit: (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null),
-                entity: ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-                site: (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null)
-            )
-            ->where('active', 1)
-            ->where('id', collect($coa)->keys()->first())
-            ->first();
+        $chart_of_accounts = $this->getBudgetPlan(
+            coaId: collect($coa)->keys()->first(),
+            year: (\Illuminate\Support\Carbon::now()->year),
+            unit: (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null),
+            entity: ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+            site: (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null)
+        );
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
 
 
@@ -138,10 +136,16 @@ class BudgetViewDataService
         $query =  Transaction::query()
             ->whereHas('budgetRequest', function ($query) use ($month, $year, $site, $entity, $unit, $coaId) {
                 $query->where('coa', $coaId)
-//                    ->where('business_units_id', $unit)
+                    ->where('business_units_id', $unit)
                     ->where('business_entities_id', $entity)
-//                    ->where('business_sites_id', $site)
+                    ->where('business_sites_id', $site)
                     ->whereYear('created_at', $year)
+                    ->whereHas('approval', function($query){
+                        $query
+                            ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                            ->where('approval_by_budget_owner', ApprovalStatusEnum::APPROVED)
+                            ->where('approval_by_budget_creator', ApprovalStatusEnum::APPROVED);
+                    })
                     ->when($month, function($query) use ($month) {
                        $query->whereMonth('created_at', $month) ;
                     });
@@ -171,6 +175,7 @@ class BudgetViewDataService
                 entity: $entity,
                 site: $site
             )
+            ->with(['budgetPlan.budgetApproval'])
             ->where('active', 1)
             ->where('id', $coaId)
             ->first();
@@ -178,18 +183,32 @@ class BudgetViewDataService
     public function getReportBudgetPlan($coaId, $year, $unit, $entity, $site, $reportRange)
     {
         $query = $this->getBudgetPlan($coaId, $year, $unit, $entity, $site);
+        // Set default amount
 
-//        dd($query);
+        $quarterlyAmounts = [
+            "quarter_1" => $query->budgetPlan->quarter_1 ?? 0,
+            "quarter_2" => $query->budgetPlan->quarter_2 ?? 0,
+            "quarter_3" => $query->budgetPlan->quarter_3 ?? 0,
+            "quarter_4" => $query->budgetPlan->quarter_4 ?? 0,
+        ];
+
+        $semesterAmounts = [
+            "semester_1" => $query->budgetPlan->semester_1??0,
+            "semester_2" => $query->budgetPlan->semester_2??0,
+        ];
+
+        $monthlyAmounts = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $column = "month_$i";
+            $monthlyAmounts["month_$i"] = $query->budgetPlan->$column?? 0;
+        }
+
+        $yearlyAmount = ['yearly' => $query->budgetPlan->yearly ?? 0];
+
         Carbon::setLocale('id');
         $reportUsedBudgetMonthly = $this->getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId);
-
         if (($reportRange ?? false) == 'monthly') {
-            $reports = collect($query->budgetPlan)->only([
-                "month_1", "month_2", "month_3",
-                "month_4", "month_5", "month_6",
-                "month_7", "month_8", "month_9",
-                "month_10", "month_11", "month_12",
-            ])
+            $reports = collect($monthlyAmounts)
                 ->map(function ($data, $key) use ($reportUsedBudgetMonthly, $query) {
                     $monthNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
                     $monthName = Carbon::now()->setMonth($monthNumber)->getTranslatedMonthName();
@@ -223,7 +242,7 @@ class BudgetViewDataService
         }
         if (($reportRange ?? false) == 'semester') {
 
-            $mountlyReports = collect($query->budgetPlan->semester)
+            $mountlyReports = collect($semesterAmounts)
                 ->map(function ($data, $key) use ($query) {
                     $semesterNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
                     $usedBudget = collect($reportUsedBudgetMonthly ?? [])
@@ -248,15 +267,18 @@ class BudgetViewDataService
                 3 => [7, 8, 9],
                 4 => [10, 11, 12],
             ];
-            $reports = collect($query->budgetPlan->quarterly)
+
+
+            $reports = collect($quarterlyAmounts)
                 ->map(function ($data, $key) use ($quarterKeys, $query) {
+                    $quarterNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
                     $usedBudget = collect($reportUsedBudgetMonthly ?? [])
-                        ->whereIn('budget_date', $quarterKeys[$key])
+                        ->whereIn('budget_date', $quarterNumber)
                         ->sum('total_amount');
                     return [
-                        'name' => 'Quarter ' . $key,
+                        'name' => 'Quarter ' . $quarterNumber,
                         'amount' => $data,
-                        'period' => 'quarter_' . $key,
+                        'period' =>  $key,
                         'used_amount' => $usedBudget,
                         'balance' => $data - $usedBudget,
                         'id' => $query->id

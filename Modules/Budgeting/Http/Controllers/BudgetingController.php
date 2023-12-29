@@ -5,6 +5,7 @@ namespace Modules\Budgeting\Http\Controllers;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Enums\ApprovalStatusEnum;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\User;
@@ -142,17 +143,31 @@ class BudgetingController extends Controller
 
         DB::beginTransaction();
         try{
+
             $payload = $this->budgetService->validatePayloadBudget($payload);
-            $data = $this->budgetService->calculateBudget($payload, auth()->user()->business_id);
-            Budget::updateOrCreate (
-                collect($data)->only([
-                    "chart_of_account_id",
-                    "financial_year",
-                    "business_units_id",
-                    "business_entities_id"
-                ])->toArray(),
-                $data
-            );
+//            $data = $this->budgetService->calculateBudget($payload, auth()->user()->business_id);
+            $budget = Budget::query()
+                ->where('chart_of_account_id', $payload['chart_of_account_id']??null)
+                ->where('financial_year', $payload['financial_year']??null)
+                ->where('business_units_id', $payload['business_units_id']??null)
+                ->where('business_entities_id', $payload['business_entities_id']??null)
+                ->first();
+
+            if (blank($budget)){
+                $budget = Budget::create($payload);
+                $this->budgetService->createApproval(budgetId: $budget->id, type: 'budget');
+            } else{
+                Budget::query()->where('id', $budget->id)->update($payload);
+                $approvals = $this->getBudgetApproval(budgetId: $budget->id, type: 'budget');
+                $budgetApproval = BudgetApprovals::where('budget_id', $budget->id)
+                    ->where('approval_type', 'budget')
+                    ->update($approvals);
+                $this->createBudgetApprovalHistory(
+                    budgetApproval: $budgetApproval,
+                    changeBy : null,
+                    note: null
+                );
+            }
 
             $output = [
                 'success' => true,
@@ -195,21 +210,42 @@ class BudgetingController extends Controller
                 'business_entities_id',
                 'business_sites_id',
                 'financial_year',
-                'chart_of_account_id'
+                'chart_of_account_id',
+                'check_approval'
             ]);
 
             // Check Budget
-            if ($request->check_budget ?? false) {
-                $isExist = ChartOfAccount::query()->where('id', 9)
-                    ->isBudgetExist(
-                        year: $payload['financial_year'],
-                        unit: $payload['business_units_id'],
-                        entity: $payload['business_entities_id'],
-                        site: $payload['business_sites_id'],
-                    )
-                    ->exists();
+            if ($request->check_approval ?? false) {
+                $coa= $this->budgetService->viewData->getBudgetPlan(
+                    coaId: $payload['chart_of_account_id'],
+                    year: $payload['financial_year'],
+                    unit: $payload['business_units_id'],
+                    entity: $payload['business_entities_id'],
+                    site: $payload['business_sites_id']
+                );
 
-                return ['success' => true, 'data' => ['is_exist' => $isExist]];
+                $output = [
+                    'success' => true,
+                    'data' =>
+                        [
+                            'is_approve' => false,
+                            'is_new' => true
+                        ]
+                ];
+
+                if($coa){
+                   if ($coa->budgetPlan->budgetApproval ?? false){
+                       return [
+                           'success' => true, 'data' =>
+                               [
+                                    'is_approve' => ($coa->budgetPlan->budgetApproval->approval_by_budget_controller == ApprovalStatusEnum::APPROVED),
+                                    'is_new' => false
+                               ]
+                       ];
+                   }
+                }
+
+                return $output;
             }
 
             // Open Modal
@@ -258,14 +294,15 @@ class BudgetingController extends Controller
                 return datatables()->collection([])->toJson();
             } else{
                 $reports = $this->budgetService->viewData->getReportBudgetPlan(
-                    coaId: $coaId,
-                    year: $financial_year,
+                    coaId: $payload['chart_of_account_id'] ?? $coaId,
+                    year: $payload['financial_year'] ?? $financial_year,
                     unit: $payload['business_units_id'],
                     entity: $payload['business_entities_id'],
                     site: $payload['business_sites_id'],
                     reportRange: $payload['report_range']
                 );
                 return datatables()->collection($reports)->toJson();
+
             }
 
 

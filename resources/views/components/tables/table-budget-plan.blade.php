@@ -130,13 +130,15 @@
 
         function reloadTable(tableConfig){
 
+            console.log($('#financial_year'));
             const coaId = $('select#coa').val();
-            const year = $('select#financial_year').val();
+            const year = $('#financial_year').val();
             const business_units_id= $('select#business_units_id').val() ?? null;
             const business_entities_id = $('select#business_entities_id').val() ?? null;
             const business_sites_id = $('select#business_sites_id').val() ?? null;
-            
+
             tableConfig.forEach(function(item) {
+                console.log(item)
                 item.table.ajax.url("/budget/plans?report_range="+item.optional.report_range
                     +"&chart_of_account_id=" + coaId
                     + "&business_units_id=" + business_units_id
@@ -171,7 +173,9 @@
         $(document).ready(function() {
             buildTable(tableConfig);
             $('#coa, #financial_year, #business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
+                $('#submit-selection').attr('disabled', true);
                 const filteredArray = tableConfig.filter((element, index) => index < 4)
+                checkApprove();
                 reloadTable(filteredArray)
             });
 
@@ -181,7 +185,7 @@
         <!-- Add click on coloumn with class -->
         $(document).on('click', '.table-edit-icon', function(e) {
             // console.log(e.offsetX , $(this).width());
-            const year = $('select#financial_year').val();
+            const year = $('#financial_year').val();
             const business_units_id= $('select#business_units_id').val();
             const business_entities_id = $('select#business_entities_id').val();
             const business_sites_id = $('select#business_sites_id').val();
@@ -213,7 +217,7 @@
         <!-- Create budget -->
         $(document).on('click', '.create-budget-plan', function(e) {
             // console.log(e.offsetX , $(this).width());
-            const year = $('select#financial_year').val();
+            const year = $('#financial_year').val();
             const business_units_id= $('select#business_units_id').val();
             const business_entities_id = $('select#business_entities_id').val();
             const business_sites_id = $('select#business_sites_id').val();
@@ -244,6 +248,50 @@
 
         });
 
+        function checkApprove(){
+            const year = $('#financial_year').val();
+            const business_units_id= $('select#business_units_id').val();
+            const business_entities_id = $('select#business_entities_id').val();
+            const business_sites_id = $('select#business_sites_id').val();
+            const coa = $('select#coa').val();
+            const tableName = $(this).closest('tr').data('table-name');
+            const period = $(this).closest('tr').data('period');
+
+            var url = "/budget/plans?check_approval=" + true
+                + "&chart_of_account_id=" + coa
+                + "&modal=" + true
+                + "&type=" + 'edit'
+                + "&period=" + period
+                + "&business_units_id=" + business_units_id
+                + "&business_entities_id=" + business_entities_id
+                + "&business_sites_id=" + business_sites_id
+                + "&financial_year=" + year;
+            $.ajax({
+                method: 'GET',
+                url: url,
+                dataType: 'json',
+                success: function (result) {
+                    console.log(result)
+                    if(result.data ? result.data['is_new'] : false){
+                        $('#submit-selection span').html('Update budget plan')
+                        $('#submit-selection').css('background-color', '#fea431')
+                        $('#submit-selection').attr('disabled', false);
+                    } else {
+                        if(result.data ? result.data['is_approve'] : false) {
+                            $('#submit-selection span').html('Update budget plan')
+                            $('#submit-selection').css('background-color', '#fea431')
+                            $('#submit-selection').attr('disabled', false);
+                        } else{
+                            $('#submit-selection').attr('disabled', true);
+                            $('#submit-selection').css('background-color', 'red')
+                            $('#submit-selection span').html('waiting for approve')
+                        }
+                    }
+
+                }
+            });
+        }
+
     </script>
 
     <script>
@@ -255,7 +303,16 @@
             $('#business_sites_id').on('change', function() {
                 getUnits();
             });
+            var currentYear = new Date().getFullYear();
 
+            $('#financial_year').datepicker({
+                uiLibrary: 'bootstrap4',
+                format: "yyyy",  // Set the date format to show only the year
+                startView: "years",  // Set the starting view to years
+                minViewMode: "years",  // Set the minimum view to years
+                autoclose: true,
+                defaultViewDate: { year: currentYear }
+            });
 
             function getSites() {
 

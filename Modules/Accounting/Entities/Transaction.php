@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\JournalEntry;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class Transaction extends AppTransaction
 {
@@ -114,5 +115,10 @@ class Transaction extends AppTransaction
     public function TransactionPayments(): HasMany
     {
         return $this->hasMany ( TransactionPayment::class,);
+    }
+
+    public function budgetRequest(): BelongsTo
+    {
+        return $this->belongsTo ( BudgetRequests::class, 'ref_no','budget_no' );
     }
 }

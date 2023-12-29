@@ -122,7 +122,9 @@
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                                    {!! Form::select('business_sites_id', $businessSites, collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                    {!! Form::select('business_sites_id'
+                                            , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
+                                            , collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                                 </div>
                             </div>
 
@@ -131,7 +133,9 @@
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                    {!! Form::select('business_units_id', $businessSites, collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                    {!! Form::select('business_units_id'
+                                            , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
+                                            , collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                                 </div>
                             </div>
 
@@ -148,22 +152,37 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                {!! Form::label('financial_year', __('Year') . ':') !!}
-                                <div>
-                                    {!! Form::select('financial_year', [2023 => 2023], (\Illuminate\Support\Carbon::now()->year),  ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select Year')], []); !!}
-                                </div>
+                                <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
+                                <input  type="text" class="form-control year-datepicker" name="financial_year"
+                                       id="financial_year"
+                                       value="{{(\Illuminate\Support\Carbon::now()->year)}}">
                             </div>
                         </div>
+
                         <div class="col-md-4">
-                             <div class="modal-footer
-{{--                             {{ ($chart_of_accounts->budgetPlan? ($chart_of_accounts->budgetPlan->id): false) ? 'hidden' : 'block' }}--}}
-                             ">
-                                <button class="btn btn-primary ladda-button width-100 create-budget-plan"
-                                        data-style="expand-right">
-                                    <span class="ladda-label">@lang( 'Update budget plan' )</span>
-                                </button>
+{{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
+                             <div class="form-group" >
+{{--                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>--}}
+                                 @if($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false)
+                                     <button
+                                             id="submit-selection"
+                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
+                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
+                                         <span class="ladda-label">@lang( 'Waiting for approve' )</span>
+                                     </button>
+                                     @else
+                                     <button
+                                             id="submit-selection"
+                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
+                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
+                                         <span class="ladda-label">@lang( 'Update budget plan' )</span>
+                                     </button>
+                                 @endif
                             </div>
                         </div>
+
                     </div>
 
 
@@ -193,7 +212,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                      getUrl('yearly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Yearly','report_range' => 'semester']
+                                    ['title' => 'Report Yearly','report_range' => 'yearly']
                                 );
                             !!}
                             </div>
@@ -669,6 +688,8 @@
             $(document).on('change', '#business_entities_id', function() {
                 getSites();
             });
+
+
         });
 
         function getSites() {
