@@ -798,7 +798,7 @@ class BudgetingController extends Controller
             try {
                 $budgetApproval = BudgetApprovals::where('id', $id)->first();
                 $budgetApproval->approval_by_budget_controller = $request->status_id;
-                $budgetApproval->note = ($request->status_id == ApprovalStatusEnum::REJECTED) ? (blank($request->note) ? null : $request->note) : null;
+//                $budgetApproval->note = ($request->status_id == ApprovalStatusEnum::REJECTED) ? (blank($request->note) ? null : $request->note) : null;
                 $budgetApprovalHistory = BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->first();
                 $data = collect($budgetApprovalHistory->data)->except(['semester','quarterly','id','create_at','update_at'])->toArray();
                 if ($budgetApproval->save()) {
