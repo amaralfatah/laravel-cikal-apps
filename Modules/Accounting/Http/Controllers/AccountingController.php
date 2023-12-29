@@ -22,7 +22,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class AccountingController extends Controller
 {
-	private $commonUtil;
+	public Util $commonUtil;
 
 	public function __construct(Util $commonUtil)
 	{

@@ -16,7 +16,9 @@
             <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
                 <ul class="nav navbar-nav">
                     @if (auth()->user()->can('budgeting.view'))
-                        <li @if( request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@index')}}">Dashboard</a></li>
+		                <li @if( request()->segment(1) == 'budget' && request()->segment(2) == 'dashboard') class="active" @endif>
+			                <a href="{{action('\Modules\Budgeting\Http\Controllers\BudgetingController@index')}}">Dashboard</a>
+		                </li>
                     @endif
                 </ul>
 

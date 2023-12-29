@@ -49,7 +49,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
     //Budget Dashboard
-	Route::prefix ( 'owner' )->group ( function () {
+	Route::prefix ( 'dashboard' )->group ( function () {
 		Route::get ( '/', [BudgetingController::class, 'index'] );
 		Route::post ( 'update_monthly_budget', 'BudgetController@update_monthly_budget' );
 		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );

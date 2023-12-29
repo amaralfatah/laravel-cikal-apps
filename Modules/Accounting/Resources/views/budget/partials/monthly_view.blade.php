@@ -40,17 +40,27 @@
 					<td>{{ $chart_of_account->name }}</td>
 					@php
 						$budget = $chart_of_account->budget;
+						$actual = $chart_of_account->monthamount ?? 0;
 					@endphp
+
 					@for ($month_number = 1; $month_number <= 12; $month_number++)
 						@php
 							$month = 'month_' . $month_number;
+							$budget_amount = $budget[$month];
+							$over_budget = $actual - $budget_amount;
+							$over_budget_class = ($over_budget < 0) ? 'text-danger' : 'text-success';
 						@endphp
-						<td class="{{ $month }} text-center">{{ number_format($budget[$month], 2) }}</td>
+
+								<!-- BUDGET -->
+						<td class="{{ $month }} text-center">{{ number_format($budget_amount, 2) }}</td>
+
 						<!-- ACTUAL -->
-						<td class="{{ $month }} text-center"> <!-- Tampilkan data ACTUAL --> </td>
+						<td class="{{ 'actual' }} text-center">{{ number_format($actual, 2) }}</td>
+
 						<!-- OVER BUDGET -->
-						<td class="{{ $month }} text-center"> <!-- Tampilkan data OVER BUDGET --> </td>
+						<td class="{{ $month }} {{ $over_budget_class }} text-center">{{ number_format($over_budget, 2) }}</td>
 					@endfor
+
 				</tr>
 			@endforeach
 			</tbody>

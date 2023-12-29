@@ -69,7 +69,7 @@
                             <ul class="nav nav-tabs nav-tabs-left nav-centered" role="tablist">
                                 <li role="presentation" class="active">
                                     <a href="#dash-own" data-toggle="tab" role="tab">
-                                        SUMMARY BUDGET REQUEST
+                                        {{ __('BUDGET TAX') }}
                                     </a>
                                 </li>
                                 {{--<li role="presentation">
@@ -88,9 +88,9 @@
                                 <div class="tab-pane fade in active" id="dash-own" role="tabpanel">
                                     <div class="col-sm-12">
                                         <div class="row">
-                                            <div class="col-md-4">
-                                                <h3>SUMMARY</h3>
-                                            </div>
+                                            {{-- <div class="col-md-4">
+												 <h3>SUMMARY</h3>
+											 </div>--}}
                                         </div>
                                         <br>
                                         <div class="row">
@@ -261,7 +261,7 @@
         $(document).ready(function() {
             //Date range as a button
             $('#tax_list_filter_date_range').daterangepicker(
-                dateRangeSettings,
+                    dateRangeSettingsMonthly,
                 function (start, end) {
                     $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
                     budget_table.ajax.reload();

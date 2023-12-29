@@ -15,62 +15,63 @@
 	<section class="content">
 		<div class="row">
 			<div class="col-md-12">
+				<!-- Filters -->
 				@component('components.filters', ['title' => __('report.filters')])
 					<div class="row">
 						@if (auth()->user()->can('all_expense.access'))
 							<div class="col-md-4">
+								<!-- Business Location Filter -->
 								<div class="form-group">
 									{!! Form::label('location_id', __('purchase.business_location') . ':') !!}
 									{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']) !!}
 								</div>
 							</div>
 
-						<div class="col-md-4">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('business_sites_id', __('Business Site') . ':') !!}
-                                    {!! Form::select('business_sites_id', $businessSites, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('messages.please_select'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
+							<div class="col-md-4">
+								<!-- Business Site Filter -->
+								<div class="form-group">
+									{!! Form::label('business_sites_id', __('Business Site') . ':') !!}
+									{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('messages.please_select')]) !!}
+								</div>
+							</div>
 
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('business_units_id', __('Business Unit') . ':') !!}
-                                    {!! Form::select('business_units_id', $businessUnits, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('messages.please_select'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
+							<div class="col-md-4">
+								<!-- Business Unit Filter -->
+								<div class="form-group">
+									{!! Form::label('business_units_id', __('Business Unit') . ':') !!}
+									{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('messages.please_select')]) !!}
+								</div>
+							</div>
+						@endif
 
-							<div class="col-sm-3">
+						@if (auth()->user()->can('all_expense.access'))
+							<div class="col-md-3">
+								<!-- Expense For Filter -->
 								<div class="form-group">
 									{!! Form::label('expense_for', __('expense.expense_for') . ':') !!}
 									{!! Form::select('expense_for', $users, null, ['class' => 'form-control select2', 'style' => 'width:100%']) !!}
 								</div>
 							</div>
 						@endif
-						<div class="col-md-4">
+
+						<div class="col-md-3">
+							<!-- Expense Category Filter -->
 							<div class="form-group">
 								{!! Form::label('expense_category_id', __('expense.expense_category') . ':') !!}
 								{!! Form::select('expense_category_id', $categories, null, ['placeholder' => __('report.all'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'expense_category_id']) !!}
 							</div>
 						</div>
-						<div class="col-md-4">
+
+						<div class="col-md-3">
+							<!-- Expense Date Range Filter -->
 							<div class="form-group">
 								{!! Form::label('expense_date_range', __('report.date_range') . ':') !!}
 								{!! Form::text('date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'id' => 'expense_date_range', 'readonly']) !!}
 							</div>
 						</div>
-						<div class="col-md-4">
+
+						<div class="col-md-3">
+							<!-- Expense Payment Status Filter -->
 							<div class="form-group">
 								{!! Form::label('expense_payment_status', __('purchase.payment_status') . ':') !!}
 								{!! Form::select('expense_payment_status', ['paid' => __('lang_v1.paid'), 'due' => __('lang_v1.due'), 'partial' => __('lang_v1.partial')], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}

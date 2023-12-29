@@ -78,21 +78,16 @@ class BudgetingController extends Controller
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
         $calendar_year = get_calendar_year();
         $url = (object)[
-            'monthly' => url("budget?view=monthly&year=$financial_year"),
+            'monthly'   => url("budget?view=monthly&year=$financial_year"),
             'quarterly' => url("budget?view=quarterly&year=$financial_year"),
-            'semester' => url("budget?view=semester&year=$financial_year"),
-            'yearly' => url("budget?view=yearly&year=$financial_year"),
+            'semester'  => url("budget?view=semester&year=$financial_year"),
+            'yearly'    => url("budget?view=yearly&year=$financial_year"),
         ];
 
         if (request()->ajax()) {
-            $budgetRequest = BudgetRequests::leftjoin(
-                'business_locations as bl',
-                'budget_requests.business_entities_id',
-                '=',
-                'bl.id'
-            )
-                ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
-                ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id');
+            $budgetRequest = BudgetRequests::with([
+                'businessLocation', 'businessSite', 'expenseCategory', 'businessUnit'
+            ]);
         }
         return view('budgeting::layouts.partials.budgeting.index', compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }

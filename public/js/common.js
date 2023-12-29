@@ -343,6 +343,18 @@ var dateRangeSettings = {
         toLabel: '~',
     },
 };
+const dateRangeSettingsMonthly = {
+    ranges: ranges,
+    startDate: moment().startOf('month'),
+    endDate: moment().endOf('month'),
+    locale: {
+        cancelLabel: LANG.clear,
+        applyLabel: LANG.apply,
+        customRangeLabel: LANG.custom_range,
+        format: moment_date_format,
+        toLabel: '~',
+    },
+};
 
 //Check for number string in input field, if data-decimal is 0 then don't allow decimal symbol
 $(document).on('keypress', 'input.input_number', function(event) {

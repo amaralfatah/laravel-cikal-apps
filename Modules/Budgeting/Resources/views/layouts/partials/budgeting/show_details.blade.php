@@ -5,12 +5,13 @@
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                         aria-hidden="true">&times;</span></button>
             <div class="row">
-                <h4 class="modal-title">{{ __('Budget Request ') }}</h4>
+                <h4 class="modal-title text-black text-capitalize"
+                    style='font-size: 2.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>{{ __('Budget Request ') }}</h4>
                 <hr>
 
                 <div class="col-md-12">
                     {{ Form::tabNav('first_name', [
-                            ['name' => 'Budget Details' , 'id' => 'budget_detail'],
+                            ['name' => 'Budget Details' , 'id' => 'budget_detail', 'class' => 'text-black'],
                             ['name' => 'Bill Details' , 'id' => 'bill_detail'],
                             ['name' => 'Approve Details', 'id' => 'approve_detail']
                            ])

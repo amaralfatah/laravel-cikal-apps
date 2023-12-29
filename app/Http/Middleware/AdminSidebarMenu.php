@@ -364,7 +364,13 @@ class AdminSidebarMenu
 				)->order ( 30 );
 			}
 
-			//Stock transfer dropdown
+            $menu->url (
+					action ( [ \App\Http\Controllers\SellController::class, 'index' ] ),
+					__ ( 'e-Billing' ),
+					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'sell' ]
+				)->order ( 31 );
+
+			//Stock transfer dropdown/
 			if (in_array ( 'stock_transfers', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
 				$menu->dropdown (
 					__ ( 'lang_v1.stock_transfers' ),
@@ -447,7 +453,7 @@ class AdminSidebarMenu
 			if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
 				$menu->url (
 					action ( [ \App\Http\Controllers\TaxRateController::class, 'index' ] ),
-					__ ( 'tax_rate.tax_rates' ),
+					__ ( 'Tax System' ),
 					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
 				)->order ( 76 );
 			}

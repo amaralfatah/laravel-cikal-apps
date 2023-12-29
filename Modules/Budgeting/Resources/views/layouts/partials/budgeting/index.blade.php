@@ -142,7 +142,6 @@
 
 		</div>
 		<div class="row">
-			<div class="row">
 				<div class="col-sm-12">
 					<div class="box box-warning">
 						<div class="box-body">
@@ -227,11 +226,10 @@
 						</div>
 					</div>
 				</div>
-			
-				
-			</div>
+
 
 		</div>
+
 		<div class="row">
 			@component('budgeting::components.box')
 				@slot('header')
@@ -416,144 +414,6 @@
 
 @section('javascript')
 	<script>
-
-
-        $(function() {
-            $('.apply_for_all').on('click', function() {
-                const id = $(this).attr('input_id');
-                const value = $('#' + id).val();
-                const view = "{{ Request::get('view') }}";
-
-                switch (view) {
-                    case 'monthly':
-                        $('[id^=month_]').val(value);
-                        break;
-
-                    case 'quarterly':
-                        $('[id^=quarter_]').val(value);
-                        break;
-
-                    default:
-                        break;
-                }
-
-            });
-
-            $('#financial_year').on('change', function() {
-                document.getElementById('financial_year_form').submit();
-            });
-        });
-
-        new Vue({
-            el: '#budget-app',
-            data() {
-                return {
-                    financial_year_start: "{{ $financial_year_start }}",
-                    financial_year: "{{ $financial_year }}",
-                    business_id: "{{ session('business.id') }}",
-                    view: "{{ Request::get('view') }}",
-                    chart_of_account_id: '',
-                    chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                    months: [],
-                    quarters: [],
-                    yearly_budget: 0,
-                    eliminate_decimals: true,
-                };
-            },
-
-            computed: {
-                chart_of_account() {
-                    const chart_of_account = this.chart_of_accounts.find(account => account.id == this.chart_of_account_id);
-                    const default_chart_of_account = {
-                        name: '',
-                    };
-
-                    return chart_of_account ?
-                        chart_of_account :
-                        default_chart_of_account;
-                },
-            },
-
-            methods: {
-                onClickEditBudget(e) {
-                    this.chart_of_account_id = e.target.getAttribute('chart_of_account_id');
-
-                    switch (this.view) {
-                        case 'monthly':
-                            !this.chart_of_account || this.chart_of_account.budget == null ?
-                                this.setMonthlyBudget({}) :
-                                this.setMonthlyBudget(this.chart_of_account.budget);
-                            break;
-
-                        case 'quarterly':
-                            !this.chart_of_account || this.chart_of_account.budget == null ?
-                                this.setQuarterlyBudget({}) :
-                                this.setQuarterlyBudget(this.chart_of_account.budget);
-                            break;
-
-                        case 'yearly':
-                            this.yearly_budget = !this.chart_of_account || this.chart_of_account.budget == null ?
-                                0 :
-                                this.chart_of_account.budget.yearly;
-                            break;
-
-                        default:
-                            throw 'No view type found';
-                            break;
-                    }
-                },
-
-                setMonthlyBudget(budget) {
-                    if (!Object.keys(budget).length > 0) {
-                        for (let i = 1; i <= 12; i++) {
-                            this.months[i] = 0;
-                        }
-
-                    } else {
-                        for (let i = 1; i <= 12; i++) {
-                            const month = `month_${i}`;
-                            this.months[i] = budget[month];
-                        }
-                    }
-                },
-
-                setQuarterlyBudget(budget) {
-                    if (!Object.keys(budget).length > 0) {
-                        for (let i = 1; i <= 4; i++) {
-                            this.quarters[i] = 0;
-                        }
-
-                    } else {
-                        for (let i = 1; i <= 4; i++) {
-                            this.quarters[i] = budget.quarterly[i];
-                        }
-                    }
-                },
-            },
-        });
-
-        const ctx = document.getElementById('Chart');
-
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-                datasets: [{
-                    label: 'Weekly',
-                    data: [12, 19, 3, 5, 2, 3],
-                    borderWidth: 1,
-                }],
-            },
-            options: {
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                    },
-                },
-            },
-        });
-
-
         $(document).ready(function() {
             $('#data-table').DataTable();
         });
