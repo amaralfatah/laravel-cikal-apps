@@ -73,6 +73,9 @@
 					if (result.success == true) {
 						$(this).modal('hide');
 						$('#status_modal').modal('hide');
+						const filteredArray = tableConfig.filter((element, index) => index < 4)
+						checkApprove();
+						reloadTable(filteredArray)
 						toastr.success(result.msg);
 					} else {
 						toastr.error(result.msg);
