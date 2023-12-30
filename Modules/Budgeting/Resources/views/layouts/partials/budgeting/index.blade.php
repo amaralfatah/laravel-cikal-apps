@@ -1,18 +1,18 @@
 @extends('layouts.app')
 @section('title', __('e-Budgeting'))
 @section('content')
-    @include('budgeting::layouts.nav')
+	@include('budgeting::layouts.nav')
 
-    {{ ucfirst(Request::get('view')) }}
-    @component('budgeting::components.section_header')
-        @slot('title')
-            {{ ucfirst(Request::get('view')) }}
-            {{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }} --}}
-        @endslot
-    @endcomponent
-    <!-- Main content -->
-    <section class="content no-print" id="budget-app">
-        {{-- <div class="col-md-12">
+	{{ ucfirst(Request::get('view')) }}
+	@component('budgeting::components.section_header')
+		@slot('title')
+			{{ ucfirst(Request::get('view')) }}
+			{{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}--}}
+		@endslot
+	@endcomponent
+	<!-- Main content -->
+	<section class="content no-print" id="budget-app">
+		{{-- <div class="col-md-12">
 			<form action="{{ Request::url() }}" id="financial_year_form">
 				<input type="hidden" name="view" value="{{ Request::get('view') }}">
 				<div class="form-group">
@@ -22,9 +22,9 @@
 				</div>
 			</form>
 		</div> --}}
-        <div class="row">
-            <div class="col-sm-12" style="margin-top:-15px">
-                {{-- <div class="row">
+		<div class="row">
+			<div class="col-sm-12">
+				{{--<div class="row">
 					<div class="col-sm-4">
 						<div class="box-tools">
 							<form action="{{ Request::url() }}" id="financial_year_form">
@@ -40,35 +40,33 @@
 							</form>
 						</div>
 					</div>
-
 				</div>--}}
 				<div class="row">
 					<div class="col-sm-6" style="padding-left: 0px">
 						<div class="box box-warning">
 							<div class="box-body" style="padding: 0px !important">
 								<div class="col-sm-5">
-						
 									<h2 class="text-bold">OPEX</h2>
 									<h3 class="fy-title">FY LEFT OVER</h3>
-									<h1 class="fy-amoun">1.849.893.303</h1>
+									<h1 class="fy-amoun">{{ number_format(($sumMonths - $sumRequests) / 1, 2) }}</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
-										<div class="row">
-											
-										</div>
 										<div class="progress yellow">
-						
-											<span class="progress-left">
-												<span class="progress-bar"></span>
-											</span>
+    <span class="progress-left">
+        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+              style="width: {{ min(($sumMonths / $sumRequests) * 100, 100) }}%; background-color: yellow;"></span>
+    </span>
 											<span class="progress-right">
-												<span class="progress-bar"></span>
-											</span>
-						
-											<div class="progress-value">85%</div>
+        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+              style="width: {{ min(($sumMonths / $sumRequests) * 100, 100) }}%; background-color: yellow;"></span>
+    </span>
+											<div class="progress-value">{{ min(($sumMonths / $sumRequests) * 100, 100) }}
+												%
+											</div>
 										</div>
-						
+
+
 										<div class="row" align="center">
 											<div class="col-sm-12">
 												<span class="title-income">BUDGET REQUEST</span>
@@ -78,11 +76,11 @@
 								</div>
 								<div class="col-sm-2" >
 									<h5 class="font-weight-bold">FY BUDGET</h5>
-									<div class="fy-budget">2.304.302.442</div>
+									<div class="fy-budget">{{ number_format( $sumMonths,2)  }}</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget">7.849.990</div>
+									<div class="fy-budget">{{ number_format($sumRequests,2) }}</div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
-									<div class="fy-budget">25.000.000</div>
+									<div class="fy-budget">{{ number_format( $sumActual, 2) }}</div>
 								</div>
 							</div>
 						</div>
@@ -92,52 +90,52 @@
 						<div class="box box-warning">
 							<div class="box-body" style="padding: 0px !important">
 								<div class="col-sm-5">
-						
+
 									<h3 class="text-bold">ASSET ACQUISITION</h3>
 									<h3 class="fy-title">FY LEFT OVER</h3>
-									<h1 class="fy-amoun">0</h1>
+									<h1 class="fy-amoun">{{ number_format(($sumMonthsAssets - $sumRequestsAssets) / 1, 2) }}</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
 										<div class="row">
-											
+
 										</div>
 										<div class="progress yellow">
-						
+
 											<span class="progress-left">
 												<span class="progress-bar"></span>
 											</span>
 											<span class="progress-right">
 												<span class="progress-bar"></span>
 											</span>
-						
-											<div class="progress-value">75%</div>
+
+											<div class="progress-value">{{ $percentageAssets }}</div>
 										</div>
-						
+
 										<div class="row" align="center">
-			
+
 											<div class="col-sm-12">
 												<span class="title-income">BUDGET REQUEST</span>
 											</div>
-	
-						
+
+
 										</div>
 									</div>
 								</div>
 								<div class="col-sm-2">
 									<h5 class="font-weight-bold">FY BUDGET</h5>
-									<div class="fy-budget">0</div>
+									<div class="fy-budget">{{ number_format( $sumMonthsAssets,2)  }}</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget">0</div>
+									<div class="fy-budget">{{ number_format( $sumRequestsAssets,2)  }}</div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
-									<div class="fy-budget">0</div>
+									<div class="fy-budget">{{ number_format( $sumActualAssets,2)  }}</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				
+
 				</div>
-				
+
 			</div>
 
 
@@ -157,7 +155,7 @@
 											<th>FY ACTUAL</th>
 										</tr>
 									</thead>
-									<tbody>
+									{{--<tbody>
 										<tr>
 											<td>ACA-Class Perfomance</td>
 											<td>0</td>
@@ -221,7 +219,7 @@
 											<td>0</td>
 											<td>0</td>
 										</tr>
-									</tbody>
+									</tbody>--}}
 								</table>
 							</div>
 						</div>
@@ -308,8 +306,8 @@
 
 					{{-- table budget --}}
 
-					
-					<div class="row">
+
+						<div class="row">
 						<div class="col-sm-12">
 							<div class="box box-warning">
 								<div class="box-header">
@@ -324,7 +322,7 @@
 													<th>Branch</th>
 													<th>Business Unit</th>
 													<th>Budget</th>
-						
+
 												</tr>
 											</thead>
 											<tbody>
@@ -333,7 +331,7 @@
 													<td>Lebak Bulus</td>
 													<td>SMP Cikal</td>
 													<td>20.000.000</td>
-						
+
 												</tr>
 											</tbody>
 										</table>
@@ -416,10 +414,64 @@
 @section('javascript')
 	<script>
         $(document).ready(function() {
-            $('#data-table').DataTable();
+            //  $('#data-table').DataTable();
+            budget_table = $('#data-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '/budget/dashboard',
+                    data: function(d) {
+                    },
+                },
+                columns: [
+                    { data: 'expense', name: 'budget_requests.payment_type' },
+                    { data: 'budget', name: 'budget_requests.payment_type' },
+                    { data: 'budget_request', name: 'budget_requests.payment_type' },
+                    { data: 'budget_left_over', name: 'budget_requests.payment_type' },
+                    { data: 'budget_actual', name: 'budget_requests.payment_type' },
+                ],
+            });
         });
-    </script>
-    <style>
+	</script>
+	<style>
+        .progress.yellow {
+            width: 150px;
+            height: 150px;
+            line-height: 150px;
+            background: none;
+            margin: 0 auto;
+            box-shadow: none;
+            position: relative;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .progress.yellow .progress-bar {
+            width: 100% !important;
+            height: 100% !important;
+            background: none !important;
+            border-width: 16px;
+            border-style: solid;
+            position: absolute;
+            top: 0;
+        }
+
+        .progress.yellow .progress-left .progress-bar {
+            left: 100%;
+            border-top-right-radius: 80px;
+            border-bottom-right-radius: 80px;
+            border-left: 0;
+            transform-origin: center left;
+        }
+
+        .progress.yellow .progress-right .progress-bar {
+            left: -100%;
+            border-top-left-radius: 80px;
+            border-bottom-left-radius: 80px;
+            border-right: 0;
+            transform-origin: center right;
+        }
+
         .fy-title {
             color: black !important;
             font-weight: bold
@@ -462,12 +514,13 @@
 			overflow:revert;
 		}
 
-    </style>
+
+	</style>
 @endsection
 @section('css')
-    <link rel="stylesheet"
-        href="{{ Module::asset('budgeting:css/app.css') . '?version=' . config('budgeting.module_version') }}">
+	<link rel="stylesheet"
+	      href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
 @endsection
 @section('javascript')
-    <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
+	<script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
 @endsection
