@@ -93,7 +93,7 @@ class BudgetingController extends Controller
                 return $this->budgetService->viewData->table->dashboardDatatable($query);
 
         }
-        return view('budgeting::layouts.partials.budgeting.index', compact( 'percentage', 'percentageAssets', 'sumActualAssets', 'sumMonthsAssets', 'sumRequestsAssets', 'sumActual', 'sumMonths', 'sumRequests', 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
+        return view('budgeting::layouts.partials.budgeting.index', compact(  'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }
 
     /**

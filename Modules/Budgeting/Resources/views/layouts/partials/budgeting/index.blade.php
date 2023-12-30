@@ -123,7 +123,7 @@
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget" id='sumMonthsAssets'>0</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget" id='sumRequests'></div>
+									<div class="fy-budget" id='sumRequestsAssets'></div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
 									<div class="fy-budget" id='sumActualAssets'>0</div>
 								</div>
