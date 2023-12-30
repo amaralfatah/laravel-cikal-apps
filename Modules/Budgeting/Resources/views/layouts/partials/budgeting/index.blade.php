@@ -55,13 +55,13 @@
 										<div class="progress yellow">
     <span class="progress-left">
         <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ min(($sumMonths / $sumRequests) * 100, 100) }}%; background-color: yellow;"></span>
+              style="width: {{ $percentage }}%; background-color: yellow;"></span>
     </span>
 											<span class="progress-right">
         <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ min(($sumMonths / $sumRequests) * 100, 100) }}%; background-color: yellow;"></span>
+              style="width: {{ $percentage }}%; background-color: yellow;"></span>
     </span>
-											<div class="progress-value">{{ min(($sumMonths / $sumRequests) * 100, 100) }}
+											<div class="progress-value">{{ $percentage }}
 												%
 											</div>
 										</div>

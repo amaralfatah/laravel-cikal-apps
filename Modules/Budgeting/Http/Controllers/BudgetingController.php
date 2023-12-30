@@ -103,6 +103,8 @@ class BudgetingController extends Controller
             $sumRequests .= $item->budget_request_summary;
             $sumActual .= $item->actual_sum;
         }
+        $percentage = $sumRequests != 0 ? min(($sumMonths / $sumRequests) * 100, 100) : 0;
+
         foreach ($dashboardAssets as $items) {
             $sumMonthsAssets .= $items->sum_month;
             $sumRequestsAssets .= $items->budget_request_summary;
@@ -115,7 +117,7 @@ class BudgetingController extends Controller
                 return $this->budgetService->viewData->table->dashboardDatatable($query);
 
         }
-        return view('budgeting::layouts.partials.budgeting.index', compact( 'percentageAssets', 'sumActualAssets', 'sumMonthsAssets', 'sumRequestsAssets', 'sumActual', 'sumMonths', 'sumRequests', 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
+        return view('budgeting::layouts.partials.budgeting.index', compact( 'percentage', 'percentageAssets', 'sumActualAssets', 'sumMonthsAssets', 'sumRequestsAssets', 'sumActual', 'sumMonths', 'sumRequests', 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }
 
     /**
