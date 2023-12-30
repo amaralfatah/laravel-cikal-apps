@@ -162,7 +162,7 @@
                         <div class="col-md-4">
                             {{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
                             <div class="form-group">
-                                {{'is_admin' .  $isAdmin .'iscanapprove' . $isCanApproveBudget .'is_need_approve' . $isBudgetApprove}}
+{{--                                {{'is_admin' .  $isAdmin .'iscanapprove' . $isCanApproveBudget .'is_need_approve' . $isBudgetApprove}}--}}
                                 @if($isAdmin || $isCanApproveBudget)
                                         <div class="row" id="approve-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                                 <button
