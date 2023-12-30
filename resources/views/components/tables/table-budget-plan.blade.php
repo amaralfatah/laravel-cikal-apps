@@ -101,12 +101,68 @@
                     if(d['className'].includes('number-format')) {
                         d['render'] = function(data, type, rowData, meta){
 
-
                             if (type === 'display') {
                                 if(d['className'].includes('number-color')) {
-                                    return '<span class="'+(data <= 0 ? 'font-red' : 'font-green')+'">' +formatNumber(data)+ '</span>';
+                                    let html =  '<span '
+                                        + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                        + formatNumber(data)
+                                        + '</span>';
+
+                                    if(d['amount'] && rowData['approval_amount']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(rowData['approval_amount'])
+                                            + '</span>';
+                                    }
+
+                                    if(d['used_amount'] && rowData['approval_used_amount']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            +formatNumber(rowData['approval_used_amount'])
+                                            + '</span>';
+                                    }
+
+                                    if((d['name'] == 'balance') && rowData['approval_balance']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'"'
+                                            +'>'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            +formatNumber(rowData['approval_balance'])
+                                            + '</span>';
+                                    }
+
+                                   return html;
                                 } else{
-                                    return formatNumber(data)
+                                    let html =  '<span class="" >' +formatNumber(data) + '</span>';
+                                    if((d['name'] == 'amount') && rowData['approval_amount']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class=""  style="display:block; color:grey">' +formatNumber(rowData['approval_amount']) + '</span>';
+                                    }
+
+                                    if((d['name']  == 'used_amount') && rowData['approval_used_amount']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class="" style="display:block; color:grey">' +formatNumber(rowData['approval_used_amount']) + '</span>';
+                                    }
+
+                                    if((d['name'] == 'balance') && rowData['approval_balance']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class="" style="display:block; color:grey">' +formatNumber(rowData['approval_balance']) + '</span>';
+                                    }
+                                    return html
                                 }
                             }
                             return data;
@@ -214,6 +270,87 @@
             });
         });
 
+        $(document).on('click', '#approve-budget', function(e) {
+            // console.log(e.offsetX , $(this).width());
+            const year = $('#financial_year').val();
+            const business_units_id= $('select#business_units_id').val();
+            const business_entities_id = $('select#business_entities_id').val();
+            const business_sites_id = $('select#business_sites_id').val();
+            const coa = $('select#coa').val();
+            const tableName = $(this).closest('tr').data('table-name');
+            const period = $(this).closest('tr').data('period');
+
+            console.log('bbbb');
+            var url = "/budget/plans/show/modal/update-status?report_range=" +tableName
+                + "&chart_of_account_id=" + coa
+                + "&modal=" + true
+                + "&type=" + 'edit'
+                + "&period=" + period
+                + "&business_units_id=" + business_units_id
+                + "&business_entities_id=" + business_entities_id
+                + "&business_sites_id=" + business_sites_id
+                + "&financial_year=" + year;
+            $.ajax({
+                method: 'GET',
+                url: url,
+                dataType: 'html',
+                success: function (result) {
+                    $('#status_modal').html(result).modal('show');
+                }
+            });
+
+            // var url = "/budget/plans?report_range=" +tableName
+            //     + "&chart_of_account_id=" + coa
+            //     + "&modal=" + true
+            //     + "&type=" + 'edit'
+            //     + "&period=" + period
+            //     + "&business_units_id=" + business_units_id
+            //     + "&business_entities_id=" + business_entities_id
+            //     + "&business_sites_id=" + business_sites_id
+            //     + "&financial_year=" + year;
+            // $.ajax({
+            //     method: 'GET',
+            //     url: url,
+            //     dataType: 'html',
+            //     success: function (result) {
+            //         $('#edit_budget_plan').html(result)
+            //         $('#edit_budget_plan').modal('show');
+            //     }
+            // });
+        });
+
+        $(document).on('click', '#reject-budget', function(e) {
+            // console.log(e.offsetX , $(this).width());
+            // const year = $('#financial_year').val();
+            // const business_units_id= $('select#business_units_id').val();
+            // const business_entities_id = $('select#business_entities_id').val();
+            // const business_sites_id = $('select#business_sites_id').val();
+            // const coa = $('select#coa').val();
+            // const tableName = $(this).closest('tr').data('table-name');
+            // const period = $(this).closest('tr').data('period');
+
+            console.log('aaaa');
+
+            // var url = "/budget/plans?report_range=" +tableName
+            //     + "&chart_of_account_id=" + coa
+            //     + "&modal=" + true
+            //     + "&type=" + 'edit'
+            //     + "&period=" + period
+            //     + "&business_units_id=" + business_units_id
+            //     + "&business_entities_id=" + business_entities_id
+            //     + "&business_sites_id=" + business_sites_id
+            //     + "&financial_year=" + year;
+            // $.ajax({
+            //     method: 'GET',
+            //     url: url,
+            //     dataType: 'html',
+            //     success: function (result) {
+            //         $('#edit_budget_plan').html(result)
+            //         $('#edit_budget_plan').modal('show');
+            //     }
+            // });
+        });
+
         <!-- Create budget -->
         $(document).on('click', '.create-budget-plan', function(e) {
             // console.log(e.offsetX , $(this).width());
@@ -272,21 +409,24 @@
                 dataType: 'json',
                 success: function (result) {
                     console.log(result)
-                    if(result.data ? result.data['is_new'] : false){
-                        $('#submit-selection span').html('Update budget plan')
-                        $('#submit-selection').css('background-color', '#fea431')
-                        $('#submit-selection').attr('disabled', false);
-                    } else {
-                        if(result.data ? result.data['is_approve'] : false) {
-                            $('#submit-selection span').html('Update budget plan')
-                            $('#submit-selection').css('background-color', '#fea431')
-                            $('#submit-selection').attr('disabled', false);
-                        } else{
+
+                        if(result.data ? result.data['is_need_approve'] : false) {
+
+                            console.log('manan 1', result.data['is_need_approve'])
                             $('#submit-selection').attr('disabled', true);
                             $('#submit-selection').css('background-color', 'red')
+                            $('#approve-selection').css('display', 'block')
+                            $('#create-selection').css('display', 'none')
                             $('#submit-selection span').html('waiting for approve')
+                        } else{
+                            console.log('manan 2')
+                            $('#submit-selection span').html('Update budget plan')
+                            $('#approve-selection').css('display', 'none')
+                            $('#create-selection').css('display', 'block')
+                            $('#submit-selection').css('background-color', '#fea431')
+                            $('#submit-selection').attr('disabled', false);
                         }
-                    }
+
 
                 }
             });

@@ -178,6 +178,7 @@
                             toastr.success(result.msg);
                             const filteredArray = tableConfig.filter((element, index) => index < 4)
                             reloadTable(filteredArray);
+                            checkApprove();
                             console.log(tableConfig, filteredArray)
                         } else {
                             toastr.error(result.msg);

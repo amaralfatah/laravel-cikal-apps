@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Services\BudgetingServices;
 
+use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessLocation;
 use App\Enums\ApprovalStatusEnum;
@@ -50,7 +51,7 @@ class BudgetViewDataService
         $businessEntities = $this->dropdown->businessEntities($businessId);
         $businessSites = $this->dropdown->businessSites($businessId);
         $businessUnits = $this->dropdown->businessUnits($businessId);
-        $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'),$businessEntities, $businessSites, $businessUnits );
+        $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $coa = $this->dropdown->coa($businessId);
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
@@ -132,22 +133,23 @@ class BudgetViewDataService
         return $shares;
     }
 
-    public function getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId, $month = null){
-        $query =  Transaction::query()
+    public function getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId, $month = null)
+    {
+        $query = Transaction::query()
             ->whereHas('budgetRequest', function ($query) use ($month, $year, $site, $entity, $unit, $coaId) {
                 $query->where('coa', $coaId)
                     ->where('business_units_id', $unit)
                     ->where('business_entities_id', $entity)
                     ->where('business_sites_id', $site)
                     ->whereYear('created_at', $year)
-                    ->whereHas('approval', function($query){
+                    ->whereHas('approval', function ($query) {
                         $query
                             ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                             ->where('approval_by_budget_owner', ApprovalStatusEnum::APPROVED)
                             ->where('approval_by_budget_creator', ApprovalStatusEnum::APPROVED);
                     })
-                    ->when($month, function($query) use ($month) {
-                       $query->whereMonth('created_at', $month) ;
+                    ->when($month, function ($query) use ($month) {
+                        $query->whereMonth('created_at', $month);
                     });
             })
             ->select([
@@ -156,9 +158,9 @@ class BudgetViewDataService
             ])
             ->groupBy(DB::raw("budget_date"));
 
-        if($month ?? false){
+        if ($month ?? false) {
             $query = $query->first();
-        } else{
+        } else {
             $query = $query->get();
         }
 
@@ -180,11 +182,175 @@ class BudgetViewDataService
             ->where('id', $coaId)
             ->first();
     }
+
+    public function checkBudgetNeedApprove($coaId, $year, $unit, $entity, $site)
+    {
+        return ChartOfAccount::forBusiness()
+            ->withBudgetPlan(
+                year: $year,
+                unit: $unit,
+                entity: $entity,
+                site: $site
+            )
+            ->whereHas('budgetPlan.budgetApproval.budgetApprovalHistory')
+            ->where('active', 1)
+            ->where('id', $coaId)
+            ->first();
+
+    }
+
     public function getReportBudgetPlan($coaId, $year, $unit, $entity, $site, $reportRange)
     {
         $query = $this->getBudgetPlan($coaId, $year, $unit, $entity, $site);
-        // Set default amount
 
+
+
+
+        Carbon::setLocale('id');
+        $reportUsedBudgetMonthly = $this->getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId);
+        $budgetApprovalHistory = BudgetApprovalHistory::query()
+            ->where('budget_approval_id', $query->budgetPlan->budgetApproval->id ?? null)
+            ->orderBy('created_at', 'DESC')
+            ->first();
+
+
+
+        $reports = $this->calculateReportBudget($year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory);
+        return $reports[$reportRange];
+
+        // Distribute quarterly amounts across months
+//        for ($quarter = 1; $quarter <= 4; $quarter++) {
+//            $quarterlyAmount = $quarterlyAmounts[$quarter];
+//            $monthlyAmount = floor($quarterlyAmount / 3);
+//
+//            // Distribute the monthly amount across the corresponding months
+//            for ($month = ($quarter - 1) * 3 + 1; $month <= $quarter * 3; $month++) {
+//                $payload["month_$month"] += $monthlyAmount;
+//            }
+//
+//            // Distribute the remaining amount evenly across the months
+//            $remainingAmount = $quarterlyAmount % 3;
+//            for ($i = 1; $i <= $remainingAmount; $i++) {
+//                $payload["month_" . (($quarter - 1) * 3 + $i)] += 1;
+//            }
+//        }
+
+
+    }
+
+    public function calculateReportBudget($year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory):array
+    {
+        $payloadHistoryData = $budgetApprovalHistory ? $budgetApprovalHistory->data : null;
+        $arrayData = [
+            'monthly' => $this->calculatedUsedBudgetPlan('monthly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'quarterly' => $this->calculatedUsedBudgetPlan('quarterly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'semester' => $this->calculatedUsedBudgetPlan('semester',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'yearly' => $this->calculatedUsedBudgetPlan('yearly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+        ];
+
+        $monthlyData = collect($arrayData["monthly"]);
+
+        // Use Laravel collection to group monthly data by quarter
+        $groupedData = $monthlyData->groupBy(function ($item) {
+            $number = filter_var($item['period'], FILTER_SANITIZE_NUMBER_INT);
+            return ceil($number / 3);
+        });
+
+        // Sum the used_amount for each quarter
+        $quarterlySum = $groupedData->map(function ($quarterData, $key) {
+            return ["quarter_$key"=>$quarterData->where('balance', '<', 0)->sum('balance')];
+        })->collapse();
+
+        $quarterlyData = collect($arrayData["quarterly"])->map(function ($q) use ($payloadHistoryData, $quarterlySum) {
+            $valueUsed = abs($quarterlySum[$q['period']]);
+            $amount = $q['amount'];
+            $q['used_amount'] =  $valueUsed;
+            $q['balance'] =  $amount - $valueUsed;
+            return $q;
+        });
+
+        if ($payloadHistoryData ?? false){
+            $quarterlySumApproval = $groupedData->map(function ($quarterData, $key) {
+                return ["quarter_$key"=>$quarterData->where('approval_balance', '<', 0)->sum('balance')];
+            })->collapse();
+
+            $quarterlyData = collect($quarterlyData)->map(function ($q) use ($quarterlySumApproval) {
+                $valueUsed = abs($quarterlySumApproval[$q['period']]);
+                $amount = $q['approval_amount'];
+                $q['approval_used_amount'] = $valueUsed;
+                $q['approval_balance'] = $amount ? ($amount - $valueUsed) : 0;
+                return $q;
+            });
+        }
+
+
+        $groupedQuarterlyData = $quarterlyData
+            ->groupBy(function ($item) {
+                return ceil(substr($item['period'], -1) / 2);
+            });
+
+        // Sum the used_amount for each semester
+        $semesterSum = $groupedQuarterlyData->map(function ($semesterData, $key) {
+            return ["semester_$key"=>$semesterData->where('balance', '<', 0)->sum('balance')];
+        })->collapse();
+
+        $semesterData = collect($arrayData["semester"])->map(function ($q) use ($semesterSum) {
+            $valueUsed = abs($semesterSum[$q['period']]);
+            $amount = $q['amount'];
+            $q['used_amount'] =  $valueUsed;
+            $q['balance'] =  $amount - $valueUsed;
+            return $q;
+        });
+
+
+        if ($payloadHistoryData ?? false){
+            $semesterSumApproval = $groupedData->map(function ($semesterData, $key) {
+                return ["semester_$key"=>$semesterData->where('approval_balance', '<', 0)->sum('approval_balance')];
+            })->collapse();
+
+            $semesterData = collect($semesterData)->map(function ($q) use ($semesterSumApproval) {
+                $valueUsed = abs($semesterSumApproval[$q['period']]);
+                $amount = $q['approval_amount'];
+                $q['approval_used_amount'] = $valueUsed;
+                $q['approval_balance'] = $amount ? ($amount - $valueUsed) : 0;
+                return $q;
+            });
+        }
+
+
+        $yearData = collect($arrayData["yearly"])->map(function ($q) use ($semesterData) {
+            $valueUsed = abs(collect($semesterData)
+                ->where('balance', '<', 0)
+                ->sum('balance'));
+            $amount = $q['amount'];
+            $q['used_amount'] =  $valueUsed;
+            $q['balance'] =  $amount - $valueUsed;
+            return $q;
+        });
+
+        if ($payloadHistoryData ?? false){
+            $yearData = collect($yearData)->map(function ($q) use ($semesterData) {
+                $valueUsed = abs(collect($semesterData)
+                    ->where('approval_balance', '<', 0)
+                    ->sum('approval_balance'));
+                $amount = $q['approval_amount'];
+                $q['approval_used_amount'] = $valueUsed;
+                $q['approval_balance'] = $amount ? ($amount - $valueUsed) : 0;
+                return $q;
+            });
+        }
+
+        $arrayData['yearly'] = $yearData->toArray();
+        $arrayData['semester'] = $semesterData->toArray();
+        $arrayData['quarterly'] = $quarterlyData->toArray();
+
+        return $arrayData;
+    }
+
+    public function calculatedUsedBudgetPlan($reportRange, $year, $query,$reportUsedBudgetMonthly, $budgetApprovalHistory)
+    {
+        // Set default amount
+        $yearlyAmount = ['yearly' => $query->budgetPlan->yearly ?? 0];
         $quarterlyAmounts = [
             "quarter_1" => $query->budgetPlan->quarter_1 ?? 0,
             "quarter_2" => $query->budgetPlan->quarter_2 ?? 0,
@@ -193,30 +359,31 @@ class BudgetViewDataService
         ];
 
         $semesterAmounts = [
-            "semester_1" => $query->budgetPlan->semester_1??0,
-            "semester_2" => $query->budgetPlan->semester_2??0,
+            "semester_1" => $query->budgetPlan->semester_1 ?? 0,
+            "semester_2" => $query->budgetPlan->semester_2 ?? 0,
         ];
 
         $monthlyAmounts = [];
         for ($i = 1; $i <= 12; $i++) {
             $column = "month_$i";
-            $monthlyAmounts["month_$i"] = $query->budgetPlan->$column?? 0;
+            $monthlyAmounts["month_$i"] = $query->budgetPlan->$column ?? 0;
         }
 
-        $yearlyAmount = ['yearly' => $query->budgetPlan->yearly ?? 0];
-
-        Carbon::setLocale('id');
-        $reportUsedBudgetMonthly = $this->getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId);
         if (($reportRange ?? false) == 'monthly') {
             $reports = collect($monthlyAmounts)
-                ->map(function ($data, $key) use ($reportUsedBudgetMonthly, $query) {
+                ->map(function ($data, $key) use ($budgetApprovalHistory, $reportUsedBudgetMonthly, $query) {
                     $monthNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
                     $monthName = Carbon::now()->setMonth($monthNumber)->getTranslatedMonthName();
                     $usedBudget = collect($reportUsedBudgetMonthly ?? [])->where('budget_date', $monthNumber)->first();
+                    $approvalAmount = $budgetApprovalHistory?->data->$key;
+                    $approvalBalance = $approvalAmount ? ($approvalAmount - ($usedBudget ? $usedBudget->total_amount : 0)) : null;
                     return [
                         'name' => $monthName,
                         'amount' => $data,
                         'period' => $key,
+                        'approval_amount' => $approvalAmount,
+                        'approval_balance' => $approvalBalance,
+                        'approval_used_amount' => $usedBudget ? $usedBudget->total_amount : 0,
                         'used_amount' => $usedBudget ? $usedBudget->total_amount : 0,
                         'balance' => $data - ($usedBudget ? $usedBudget->total_amount : 0),
                         'id' => $query->id
@@ -232,9 +399,10 @@ class BudgetViewDataService
                     'name' => $year,
                     'amount' => $query->budgetPlan->yearly,
                     'period' => 'yearly',
+                    'approval_amount' => $budgetApprovalHistory?->data->yearly,
                     'id' => $query->id,
-                    'used_amount' => $sumTotalUsedBudget ?? 0,
-                    'balance' => $query->budgetPlan->yearly - $sumTotalUsedBudget,
+                    'used_amount' => 0,
+                    'balance' => 0,
                 ]
             ];
 
@@ -243,17 +411,15 @@ class BudgetViewDataService
         if (($reportRange ?? false) == 'semester') {
 
             $mountlyReports = collect($semesterAmounts)
-                ->map(function ($data, $key) use ($query) {
+                ->map(function ($data, $key) use ($budgetApprovalHistory, $query) {
                     $semesterNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
-                    $usedBudget = collect($reportUsedBudgetMonthly ?? [])
-                        ->whereIn('budget_date', ($semesterNumber == 1) ? [1, 2, 3, 4, 5, 6] : [7, 8, 9, 10, 11, 12])
-                        ->sum('total_amount');
                     return [
                         'name' => 'Semester ' . $semesterNumber,
                         'amount' => $data,
                         'period' => $key,
-                        'used_amount' => $usedBudget,
-                        'balance' => $data - $usedBudget,
+                        'approval_amount' => $budgetApprovalHistory?->data->$key,
+                        'used_amount' => 0,
+                        'balance' => 0,
                         'id' => $query->id
                     ];
                 })->values();
@@ -270,17 +436,15 @@ class BudgetViewDataService
 
 
             $reports = collect($quarterlyAmounts)
-                ->map(function ($data, $key) use ($quarterKeys, $query) {
+                ->map(function ($data, $key) use ($budgetApprovalHistory, $quarterKeys, $query) {
                     $quarterNumber = filter_var($key, FILTER_SANITIZE_NUMBER_INT);
-                    $usedBudget = collect($reportUsedBudgetMonthly ?? [])
-                        ->whereIn('budget_date', $quarterNumber)
-                        ->sum('total_amount');
                     return [
                         'name' => 'Quarter ' . $quarterNumber,
                         'amount' => $data,
-                        'period' =>  $key,
-                        'used_amount' => $usedBudget,
-                        'balance' => $data - $usedBudget,
+                        'period' => $key,
+                        'approval_amount' => $budgetApprovalHistory?->data->$key,
+                        'used_amount' => 0,
+                        'balance' => 0,
                         'id' => $query->id
                     ];
                 })->values();

@@ -49,7 +49,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
     //Budget Dashboard
-	Route::prefix ( 'owner' )->group ( function () {
+	Route::prefix ( 'dashboard' )->group ( function () {
 		Route::get ( '/', [BudgetingController::class, 'index'] );
 		Route::post ( 'update_monthly_budget', 'BudgetController@update_monthly_budget' );
 		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );
@@ -67,6 +67,8 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::prefix('plans')->group( function () {
         Route::get('/', [BudgetingController::class, 'plan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
+        Route::get('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
+        Route::put('/update-status/{id}', [BudgetingController::class, 'updateStatusPlan']);
 //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 } );

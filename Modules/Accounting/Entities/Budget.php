@@ -44,10 +44,10 @@ class Budget extends Model
     public function getQuarterlyAttribute()
     {
         return collect([
-            1 => $this->month_1 + $this->month_2 + $this->month_3,
-            2 => $this->month_4 + $this->month_5 + $this->month_6,
-            3 => $this->month_7 + $this->month_6 + $this->month_7,
-            4 => $this->month_10 + $this->month_11 + $this->month_12
+            1 => $this->quarter_1,
+            2 => $this->quarter_2,
+            3 => $this->quarter_3,
+            4 => $this->quarter_4
         ]);
     }
 //
@@ -59,8 +59,8 @@ class Budget extends Model
     public function getSemesterAttribute()
     {
         return [
-            'semester_1' => $this->month_1 + $this->month_2 + $this->month_3 + $this->month_4 + $this->month_5 + $this->month_6,
-            'semester_2' => $this->month_7 + $this->month_8 + $this->month_9 + $this->month_10 + $this->month_11 + $this->month_12
+            'semester_1' => $this->semester_1 ?? 0,
+            'semester_2' => $this->semester_2 ?? 0
         ];
     }
 

@@ -7,6 +7,7 @@ use App\BusinessLocation;
 use App\BusinessUnits;
 use App\User;
 use DB;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
 use Modules\Budgeting\Entities\BudgetApprovals;
@@ -144,30 +145,17 @@ class CoreServices {
 		return $locations;
 	}
 
-    public function getIdentityDefault($businessId, $dropDownBusinessEntities, $dropDownBusinessSites, $dropDownBusinessUnits){
-        $businessIdentityDefault = BusinessLocation::where('business_id', $businessId)
-            ->whereIn('id', collect($dropDownBusinessEntities)->keys()->toArray())
-            ->select(['id', 'name'])
-            ->with([
-                'businessEntities:id,business_sites_id,name',
-                'businessEntities.businessUnits:id,business_sites_id,name'
-            ])
-            ->whereHas('businessEntities', function ($query) use ($dropDownBusinessUnits, $dropDownBusinessSites) {
-                return $query
-                    ->whereIn('id', collect($dropDownBusinessSites)->keys()->toArray())
-                    ->whereHas('businessUnits', function ($query) use ($dropDownBusinessUnits) {
-                    $query
-                        ->whereIn('id', collect($dropDownBusinessUnits)->keys()->toArray());
+    public function getIdentityDefault($businessId, $dropDownBusinessEntities, $dropDownBusinessSites, $dropDownBusinessUnits)
+    {
+        return BusinessLocation::where('business_id', $businessId)
+                               ->whereIn('id', collect($dropDownBusinessEntities)->keys()->toArray())
+                               ->select(['id', 'name'])
+                               ->with(['businessEntities:id,business_sites_id,name', 'businessEntities.businessUnits:id,business_sites_id,name'])
+                               ->whereHas('businessEntities', function ($query) use ($dropDownBusinessUnits, $dropDownBusinessSites) {
+                return $query->whereIn('id', collect($dropDownBusinessSites)->keys()->toArray())->whereHas('businessUnits', function ($query) use ($dropDownBusinessUnits) {
+                    $query->whereIn('id', collect($dropDownBusinessUnits)->keys()->toArray());
                 });
-            })
-            ->first();
-
-        $dropDownBusinessSites =collect($businessIdentityDefault->businessEntities)->pluck('name', 'id');
-        $dropDownBusinessUnits =collect((collect($businessIdentityDefault->businessEntities ?? [])->first())->businessUnits ?? [])->pluck('name', 'id');
-
-        $businessIdentityDefault->default_dropdown_sites = $dropDownBusinessSites ?? [];
-        $businessIdentityDefault->default_dropdown_units = $dropDownBusinessUnits ?? [];
-        return $businessIdentityDefault;
+            })->first();
     }
 
     /**

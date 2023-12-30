@@ -65,12 +65,13 @@ class BudgetService
         return BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
 
-    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note)
+    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note, null|array $data = null)
     {
         BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
         $budgetApprovalHistory = collect($budgetApproval)
             ->put('note', $note ?? null)
             ->put('change_by', $changeBy ?? null)
+            ->put('data', $data ?? null)
             ->put('budget_approval_id', $budgetApproval->id ?? null)
             ->except(['id'])
             ->toArray();
@@ -547,14 +548,15 @@ class BudgetService
         return $shares;
     }
 
-    public function createApproval($budgetId, $type)
+    public function createApproval($budgetId, $type, $data = null)
     {
         $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type);
         $budgetApproval = BudgetApprovals::create($approvals);
         $this->createBudgetApprovalHistory(
             budgetApproval: $budgetApproval,
             changeBy : null,
-            note: null
+            note: null,
+            data: $data
         );
     }
 

@@ -28,7 +28,7 @@ use Modules\Accounting\Services\Datatables\JournalDataTablesService;
 
 class JournalEntryController extends Controller
 {
-	private Util $commonUtil;
+	public Util $commonUtil;
     public JournalEntryService $journalEntryService;
     public JournalDataTablesService $journalDataTablesService;
 

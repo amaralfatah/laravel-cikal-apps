@@ -128,7 +128,7 @@ class BudgetRequests extends Model
     }
 
 
-    public static function recipient($ids)
+    public static function recipient($ids): ?User
     {
         if (!blank($ids)) {
             return User::whereIn('id', json_decode($ids));
@@ -147,7 +147,12 @@ class BudgetRequests extends Model
 
     public function chartOfAccount(): belongsTo
     {
-    return $this->belongsTo(ChartOfAccount::class, 'coa', 'id');
+        return $this->belongsTo(ChartOfAccount::class, 'coa', 'id');
+    }
+
+    public function getActualAttribute()
+    {
+        $this->transactions->where('type', 'expense');
     }
 
 

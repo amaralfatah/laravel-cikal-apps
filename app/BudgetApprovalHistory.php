@@ -9,7 +9,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BudgetApprovalHistory extends Model
 {
+
     use HasFactory, HasUuids, SoftDeletes;
     protected $guarded = [];
+
+    protected $casts = [
+        "data" => "object"
+    ];
 
 }
