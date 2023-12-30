@@ -160,9 +160,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            {{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
                             <div class="form-group">
-{{--                                {{'is_admin' .  $isAdmin .'iscanapprove' . $isCanApproveBudget .'is_need_approve' . $isBudgetApprove}}--}}
                                 @if($isAdmin || $isCanApproveBudget)
                                         <div class="row" id="approve-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                                 <button
@@ -173,7 +171,8 @@
                                                     <span class="ladda-label">@lang( 'Update Status' )</span>
                                                 </button>
                                         </div>
-                                        @if($isCanCreateBudget)
+                                        @if($isAdmin || $isCanCreateBudget)
+                                            {{'can create'}}
                                             <div class="row" id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
                                                 <button
                                                         id="submit-selection"
@@ -204,29 +203,18 @@
                                             </button>
                                     </div>
                                 @else
-                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
-                                        <button
-                                                id="submit-selection"
-                                                class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
-                                                data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
-                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span>
-                                        </button>
-                                    </div>
-                                @endif
-
-{{--                                @else--}}
-{{--                                    @if($isBudgetApprove)--}}
+{{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">--}}
 {{--                                        <button--}}
 {{--                                                id="submit-selection"--}}
 {{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan"--}}
 {{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"--}}
-{{--                                                data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>--}}
+{{--                                                data-style="expand-right" disabled >--}}
 {{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span>--}}
 {{--                                        </button>--}}
+{{--                                    </div>--}}
+                                @endif
 
-{{--                                    @endif--}}
-{{--                                @endif--}}
+{{--
                             </div>
                         </div>
 
