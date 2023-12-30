@@ -53,36 +53,24 @@
                     <div class="col-sm-6">
                         <div class="form-group">
                             {!! Form::label('prefix', __( 'invoice.prefix' ) . ':') !!}
-                            <div class="input-group col-md-12 col-sm-12">
-                                <span class="input-group-addon">
-                                    <i class="fa fa-info"></i>
-                                </span>
+                           
                                 {!! Form::text('prefix', $invoice->prefix, ['class' => 'form-control', 'placeholder' => '']); !!}
-                            </div>
                         </div>
                     </div>
                     <div class="col-sm-6 sequential_field @if($invoice->number_type == 'random') hide @endif">
                         <div class="form-group">
                             {!! Form::label('start_number', __( 'invoice.start_number' ) . ':') !!}
-                            <div class="input-group col-md-12 col-sm-12">
-                                <span class="input-group-addon">
-                                    <i class="fa fa-info"></i>
-                                </span>
+                            
                                 {!! Form::number('start_number', $invoice->start_number, ['class' => 'form-control', 'required', 'min' => 0 ]); !!}
-                            </div>
                         </div>
                     </div>
                     <div class="clearfix">
                         <div class="col-sm-6">
                             <div class="form-group">
                                 {!! Form::label('total_digits', __( 'invoice.total_digits' ) . ':') !!}
-                                <div class="input-group col-md-12 col-sm-12">
-                                    <span class="input-group-addon">
-                                        <i class="fa fa-info"></i>
-                                    </span>
+                               
                                     {!! Form::select('total_digits', ['4' => '4', '5' => '5', '6' => '6', '7' => '7',
                                     '8' => '8', '9'=>'9', '10' => '10'], $invoice->total_digits, ['class' => 'form-control', 'required']); !!}
-                                </div>
                             </div>
                         </div>
                     </div>

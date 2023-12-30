@@ -4,11 +4,12 @@
 
 @section('content')
 
-@include('accounting::layouts.nav')
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
     <h1>@lang( 'accounting::lang.transactions' )</h1>
+    @include('accounting::layouts.nav')
+
 </section>
 
 <!-- Main content -->

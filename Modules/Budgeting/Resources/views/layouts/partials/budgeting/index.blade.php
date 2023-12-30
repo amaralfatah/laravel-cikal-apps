@@ -1,18 +1,18 @@
 @extends('layouts.app')
 @section('title', __('e-Budgeting'))
 @section('content')
-	@include('budgeting::layouts.nav')
+    @include('budgeting::layouts.nav')
 
-	{{ ucfirst(Request::get('view')) }}
-	@component('budgeting::components.section_header')
-		@slot('title')
-			{{ ucfirst(Request::get('view')) }}
-		{{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}--}}
-		@endslot
-	@endcomponent
-	<!-- Main content -->
-	<section class="content no-print" id="budget-app">
-		{{-- <div class="col-md-12">
+    {{ ucfirst(Request::get('view')) }}
+    @component('budgeting::components.section_header')
+        @slot('title')
+            {{ ucfirst(Request::get('view')) }}
+            {{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }} --}}
+        @endslot
+    @endcomponent
+    <!-- Main content -->
+    <section class="content no-print" id="budget-app">
+        {{-- <div class="col-md-12">
 			<form action="{{ Request::url() }}" id="financial_year_form">
 				<input type="hidden" name="view" value="{{ Request::get('view') }}">
 				<div class="form-group">
@@ -22,9 +22,9 @@
 				</div>
 			</form>
 		</div> --}}
-		<div class="row">
-			<div class="col-sm-12">
-				{{--<div class="row">
+        <div class="row">
+            <div class="col-sm-12" style="margin-top:-15px">
+                {{-- <div class="row">
 					<div class="col-sm-4">
 						<div class="box-tools">
 							<form action="{{ Request::url() }}" id="financial_year_form">
@@ -40,6 +40,7 @@
 							</form>
 						</div>
 					</div>
+
 				</div>--}}
 				<div class="row">
 					<div class="col-sm-6" style="padding-left: 0px">
@@ -417,8 +418,8 @@
         $(document).ready(function() {
             $('#data-table').DataTable();
         });
-	</script>
-	<style>
+    </script>
+    <style>
         .fy-title {
             color: black !important;
             font-weight: bold
@@ -431,26 +432,42 @@
         }
 
         .fy-budget {
-            font-size: 1.3rem;
+            margin-bottom: 23px;
+            margin-top: -10px;
+            font-size: 1.5rem;
             color: black;
             font-weight: bold
         }
-		.col-sm-2{
-			white-space: nowrap;
+
+        .col-sm-2 {
+            white-space: nowrap;
+        }
+
+        h5 {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .box.box-primary {
+            background-color: transparent;
+            border-radius: initial;
+            /* border: yellowgreen; */
+            margin-left: -47px;
+            margin-top: -29px;
+            width: 108%;
+            overflow: none;
+        }
+
+		div.container-fluid{
+			overflow:revert;
 		}
-		h5{
-			font-size: 11px;
-			font-weight: bold;
-		}
 
-
-
-	</style>
+    </style>
 @endsection
 @section('css')
-	<link rel="stylesheet"
-	      href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
+    <link rel="stylesheet"
+        href="{{ Module::asset('budgeting:css/app.css') . '?version=' . config('budgeting.module_version') }}">
 @endsection
 @section('javascript')
-	<script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
+    <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
 @endsection

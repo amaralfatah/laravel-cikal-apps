@@ -5,7 +5,7 @@
 				@if (!empty($icon))
 					{!! $icon !!}
 				@else
-					<i class="fa fa-filter" aria-hidden="true"></i>
+					<i aria-hidden="true"></i>
 				@endif {{ $title ?? '' }}
 			</a>
 		</h3>

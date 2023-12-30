@@ -84,10 +84,7 @@
 					@if(count($price_groups) > 1)
 						<div class="col-sm-4">
 							<div class="form-group">
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
+								
 									@php
 										reset($price_groups);
 										$selected_price_group = !empty($default_price_group_id) && array_key_exists($default_price_group_id, $price_groups) ? $default_price_group_id : null;
@@ -97,7 +94,6 @@
 									<span class="input-group-addon">
 										@show_tooltip(__('lang_v1.price_group_help_text'))
 									</span> 
-								</div>
 							</div>
 						</div>
 						
@@ -773,24 +769,16 @@
 						<div class="form-group">
 							{!! Form::label("prefer_payment_method" , __('lang_v1.prefer_payment_method') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_method", $payment_types, 'cash', ['class' => 'form-control','style' => 'width:100%;']); !!}
-							</div>
 						</div>
 					</div>
 					<div class="col-md-6">
 						<div class="form-group">
 							{!! Form::label("prefer_payment_account" , __('lang_v1.prefer_payment_account') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_account", $accounts, null, ['class' => 'form-control','style' => 'width:100%;']); !!}
-							</div>
 						</div>
 					</div>
 				</div>
@@ -826,10 +814,7 @@
 						<div class="col-md-4">
 							<div class="form-group">
 								{!! Form::label("change_return_method" , __('lang_v1.change_return_payment_method') . ':*') !!}
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
+								
 									@php
 										$_payment_method = empty($change_return['method']) && array_key_exists('cash', $payment_types) ? 'cash' : $change_return['method'];
 
@@ -839,19 +824,13 @@
 										}
 									@endphp
 									{!! Form::select("payment[change_return][method]", $_payment_types, $_payment_method, ['class' => 'form-control col-md-12 payment_types_dropdown', 'id' => 'change_return_method', 'style' => 'width:100%;']); !!}
-								</div>
 							</div>
 						</div>
 						@if(!empty($accounts))
 						<div class="col-md-4">
 							<div class="form-group">
 								{!! Form::label("change_return_account" , __('lang_v1.change_return_payment_account') . ':') !!}
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fas fa-money-bill-alt"></i>
-									</span>
 									{!! Form::select("payment[change_return][account_id]", $accounts, !empty($change_return['account_id']) ? $change_return['account_id'] : '' , ['class' => 'form-control select2', 'id' => 'change_return_account', 'style' => 'width:100%;']); !!}
-								</div>
 							</div>
 						</div>
 						@endif

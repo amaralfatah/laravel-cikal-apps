@@ -5,12 +5,13 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	{{-- Content Header (Page header) --}}
 	<section class="content-header">
 		<h1>
 			{{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}
 		</h1>
+		@include('accounting::layouts.nav')
+
 	</section>
 
 	<div id="vue-app-with-modal">
@@ -19,7 +20,7 @@
 			<div class="row">
 				<div class="col-xs-12">
 					{{-- <pos-tab-container> --}}
-					<div class="col-xs-12 pos-tab-container">
+					<div class="col-xs-12 pos-tab-container" style="margin-top: 20px">
 						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
 							{{-- <div class="list-group"> --}}
 							<div class="list-group-link">
@@ -63,3 +64,13 @@
 @section('javascript')
 	@yield('tab-javascript')
 @endsection
+<style>
+	.container-fluid .nav>li>a {
+		padding: 10px 60px;
+		padding-left: 0px;
+position: relative;
+margin-left: -24px;
+
+	}
+</style>
+

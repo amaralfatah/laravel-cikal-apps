@@ -20,38 +20,26 @@
 					<div class="row">
 					<div class="col-sm-12">
 						<div class="form-group">
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fa fa-map-marker"></i>
-								</span>
+							
 								{!! Form::select('location_id', $business_locations, $default_location, ['class' => 'form-control', 'placeholder' => __('purchase.business_location'), 'required', 'id' => 'booking_location_id']); !!}
-							</div>
 						</div>
 					</div>
 					<div class="clearfix"></div>
 					<div class="col-sm-6">
 						<div class="form-group">
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fa fa-user"></i>
-								</span>
+							
 								{!! Form::select('contact_id', 
 									$customers, null, ['class' => 'form-control', 'id' => 'booking_customer_id', 'placeholder' => __('contact.customer'), 'required']); !!}
 								<span class="input-group-btn">
 									<button type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""  @if(!auth()->user()->can('customer.create')) disabled @endif><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 								</span>
-							</div>
 						</div>
 					</div>
 					<div class="col-sm-6">
 						<div class="form-group">
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fa fa-user"></i>
-								</span>
+							
 								{!! Form::select('correspondent', 
 									$correspondents, null, ['class' => 'form-control', 'placeholder' => __('restaurant.select_correspondent'), 'id' => 'correspondent']); !!}
-							</div>
 						</div>
 					</div>
 					<div class="clearfix"></div>

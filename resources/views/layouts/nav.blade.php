@@ -1,6 +1,8 @@
 <section class="no-print">
-	<nav class="navbar navbar-default bg-white m-4">
-		<div class="container-fluid">
+	{{-- <nav class="navbar navbar-default bg-white m-4"> --}}
+		<nav class="navbar">
+
+		<div class="container-fluid" style="margin-left: 0px">
 			<!-- Brand and toggle get grouped for better mobile display -->
 			<div class="navbar-header">
 				<button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
@@ -11,18 +13,18 @@
 					<span class="icon-bar"></span>
 					<span class="icon-bar"></span>
 				</button>
-				<a class="navbar-brand" href="{{ url('tax-rates') }}">
+				{{-- <a class="navbar-brand" href="{{ url('tax-rates') }}">
 					<i class="fas fa-receipt"></i>
 					{{ __('tax_rate.tax_rates') }}
-				</a>
+				</a> --}}
 			</div>
 
 			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1" style="margin-left: -42px;">
 				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == null) class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'index'])}}" class="nav_bar_item">
-							@lang('tax_rate.dashboard')
+							@lang('Dashboard')
 						</a>
 					</li>
 				</ul>
@@ -38,7 +40,7 @@
 				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'setting') class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'setting'])}}" class="nav_bar_item">
-							@lang('tax_rate.setting')
+							@lang('Setting')
 						</a>
 					</li>
 				</ul>
@@ -46,3 +48,21 @@
 		</div><!-- /.container-fluid -->
 	</nav>
 </section>
+
+<style>
+	.content-wrapper .content-header {
+		padding-top: 2px; 
+	}
+
+	.content-header > h1 {
+    margin: 0;
+    text-transform: capitalize;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 10px;
+    margin-left: -17px;
+    padding-left: -23px;
+}
+</style>

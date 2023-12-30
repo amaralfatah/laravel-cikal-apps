@@ -1,7 +1,8 @@
-@extends('accounting::transactions.sales.layout')
 @section('sub-tab-title')
 	{{ trans_choice('accounting::general.payment', 2) }}
 @endsection
+
+@extends('accounting::transactions.sales.layout')
 
 @section('modal-content')
 	@include('accounting::transactions.partials.map_transactions_modal', [

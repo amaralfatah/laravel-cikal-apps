@@ -18,17 +18,13 @@
 			<div class="row">
 				<div class="col-sm-3">
 					<div class="form-group">
-						<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
+						
 							{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
 							'id' => 'select_location_id',
 							'required', 'autofocus'], $bl_attributes); !!}
 							<span class="input-group-addon">
 					@show_tooltip(__('tooltip.sale_location'))
 				</span>
-						</div>
 					</div>
 				</div>
 			</div>

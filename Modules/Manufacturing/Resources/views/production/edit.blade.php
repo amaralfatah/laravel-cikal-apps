@@ -23,12 +23,8 @@
 				<div class="col-sm-3">
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('manufacturing::lang.mfg_date') . ':*') !!}
-						<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-calendar"></i>
-						</span>
+						
 							{!! Form::text('transaction_date', @format_datetime($production_purchase->transaction_date), ['class' => 'form-control', 'readonly', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				<div class="col-sm-3">
@@ -114,12 +110,8 @@
 					<div class="col-sm-3">
 						<div class="form-group">
 							{!! Form::label('exp_date', __('product.exp_date').':*') !!}
-							<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+							
 								{!! Form::text('exp_date', !empty($purchase_line->exp_date) ? @format_date($purchase_line->exp_date) : null, ['class' => 'form-control', 'readonly']); !!}
-							</div>
 						</div>
 					</div>
 				@endif

@@ -214,12 +214,8 @@
                     {!! Form::text('purchases[' . $row_count . '][mfg_date]', $mfg_date, ['class' => 'form-control input-sm expiry_datepicker mfg_date', 'readonly']); !!}
                 </div>
                 <b><small>@lang('product.exp_date'):</small></b>
-                <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-calendar"></i>
-                    </span>
+               
                     {!! Form::text('purchases[' . $row_count . '][exp_date]', $exp_date, ['class' => 'form-control input-sm expiry_datepicker exp_date', 'readonly']); !!}
-                </div>
                 @else
                 <div class="text-center">
                     @lang('product.not_applicable')

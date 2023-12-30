@@ -56,40 +56,28 @@
 						<div class="col-md-4 col-sm-6">
 							<div class="form-group">
 								{!! Form::label('transaction_date', __('sale.sale_date') . ':*') !!}
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fa fa-calendar"></i>
-									</span>
+								
 									{!! Form::text('transaction_date', @format_datetime($transaction->transaction_date), ['class' => 'form-control', 'readonly', 'required']); !!}
-								</div>
 							</div>
 						</div>
 						@endif
 						@if(config('constants.enable_sell_in_diff_currency') == true)
 							<div class="col-md-4 col-sm-6">
 								<div class="form-group">
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fas fa-exchange-alt"></i>
-										</span>
+									
 										{!! Form::text('exchange_rate', @num_format($transaction->exchange_rate), ['class' => 'form-control input-sm input_number', 'placeholder' => __('lang_v1.currency_exchange_rate'), 'id' => 'exchange_rate']); !!}
-									</div>
 								</div>
 							</div>
 						@endif
 						@if(!empty($transaction->selling_price_group_id))
 							<div class="col-md-4 col-sm-6">
 								<div class="form-group">
-									<div class="input-group">
-										<span class="input-group-addon">
-											<i class="fas fa-money-bill-alt"></i>
-										</span>
+									
 										{!! Form::hidden('price_group', $transaction->selling_price_group_id, ['id' => 'price_group']) !!}
 										{!! Form::text('price_group_text', $transaction->price_group->name, ['class' => 'form-control', 'readonly']); !!}
 										<span class="input-group-addon">
 										@show_tooltip(__('lang_v1.price_group_help_text'))
 									</span> 
-									</div>
 								</div>
 							</div>
 						@endif
@@ -132,10 +120,7 @@
 					<div class="row">
 						<div class="@if(!empty($commission_agent)) col-sm-4 @else col-sm-6 @endif">
 							<div class="form-group">
-								<div class="input-group">
-									<span class="input-group-addon">
-										<i class="fa fa-user"></i>
-									</span>
+								
 									<input type="hidden" id="default_customer_id" 
 									value="{{ $transaction->contact->id }}" >
 									<input type="hidden" id="default_customer_name" 
@@ -145,7 +130,6 @@
 									<span class="input-group-btn">
 										<button type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 									</span>
-								</div>
 							</div>
 						</div>
 

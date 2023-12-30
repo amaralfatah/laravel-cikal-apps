@@ -2,12 +2,15 @@
 @section('title', 'Transfers')
 
 @section('content')
-	@include('accounting::layouts.nav')
 	<!-- Content Header (Page header) -->
-	<section class="content-header">
-		<h1>Transfer
-			<small>Manage your Transfers</small>
-		</h1>
+	@component('accounting::components.section_header')
+	@slot('title')
+		{{ trans_choice('accounting::general.accounting', 1) }}
+	@endslot
+@endcomponent
+@include('accounting::layouts.nav')
+
+
 	</section>
 
 	<!-- Main content -->

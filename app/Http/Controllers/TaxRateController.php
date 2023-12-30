@@ -302,7 +302,7 @@ class TaxRateController extends Controller
             return Datatables::of($tax_rates)
                 ->addColumn(
                     'action',
-                    '@can("tax_rate.update")
+                  
                     <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>
                         &nbsp;
                     @endcan

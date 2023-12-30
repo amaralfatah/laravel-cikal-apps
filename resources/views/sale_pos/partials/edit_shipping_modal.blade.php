@@ -25,12 +25,8 @@
 				    <div class="col-md-6">
 				        <div class="form-group">
 				            {!! Form::label('shipping_charges_modal', __('sale.shipping_charges') . ':*' ) !!}
-				            <div class="input-group">
-				                <span class="input-group-addon">
-				                    <i class="fa fa-info"></i>
-				                </span>
+				            
 				                {!! Form::text('shipping_charges_modal', !empty($transaction->shipping_charges) ? @num_format($transaction->shipping_charges) : 0, ['class' => 'form-control input_number','placeholder' => __('sale.shipping_charges')]); !!}
-				            </div>
 				        </div>
 				    </div>
 

@@ -2,7 +2,7 @@
   <div class="box-header with-border" style="cursor: pointer;">
     <h3 class="box-title">
       <a data-toggle="collapse" data-parent="#accordion" href="#collapseFilter">
-        @if(!empty($icon)) {!! $icon !!} @else <i class="fa fa-filter" aria-hidden="true"></i> @endif {{$title ?? ''}}
+        @if(!empty($icon)) {!! $icon !!} @else <i  aria-hidden="true"></i> @endif {{$title ?? ''}}
       </a>
     </h3>
   </div>

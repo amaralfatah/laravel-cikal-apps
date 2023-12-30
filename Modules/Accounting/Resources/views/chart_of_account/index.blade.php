@@ -5,16 +5,18 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	<!-- Content Header (Page header) -->
 	@component('accounting::components.section_header')
 		@slot('title')
 			{{ trans_choice('accounting::general.accounting', 1) }}
 		@endslot
-		@slot('subtitle')
+
+		{{-- @slot('subtitle')
 			@lang('accounting::lang.view_charts_of_accounts')
-		@endslot
+		@endslot --}}
 	@endcomponent
+	@include('accounting::layouts.nav')
+
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
@@ -269,3 +271,4 @@
         });*/
 	</script>
 @endsection
+
