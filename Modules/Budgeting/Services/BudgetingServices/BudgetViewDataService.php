@@ -171,13 +171,20 @@ class BudgetViewDataService
     public function getBudgetPlan($coaId, $year, $unit, $entity, $site)
     {
         return ChartOfAccount::forBusiness()
-            ->withBudgetPlan(
-                year: $year,
-                unit: $unit,
-                entity: $entity,
-                site: $site
-            )
-            ->with(['budgetPlan.budgetApproval'])
+//            ->withBudgetPlan(
+//                year: $year,
+//                unit: $unit,
+//                entity: $entity,
+//                site: $site
+//            )
+            ->with([
+                'budgetPlan' => function ($query) use ( $site, $entity, $unit, $year) {
+                    $query->where('financial_year', $year)
+                        ->where('business_units_id', $unit)
+                        ->where('business_entities_id', $entity)
+                        ->where('business_sites_id', $site);
+                },
+                'budgetPlan.budgetApproval'])
             ->where('active', 1)
             ->where('id', $coaId)
             ->first();
@@ -203,9 +210,7 @@ class BudgetViewDataService
     {
         $query = $this->getBudgetPlan($coaId, $year, $unit, $entity, $site);
 
-
-
-
+//        dd($coaId, $year, $unit, $entity, $site,$query);
         Carbon::setLocale('id');
         $reportUsedBudgetMonthly = $this->getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId);
         $budgetApprovalHistory = BudgetApprovalHistory::query()

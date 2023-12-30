@@ -845,6 +845,8 @@ class BudgetService
         $year = Carbon::now()->year;
         $month = Carbon::now()->month;
         $rowMonth = 'month_' . $month;
+        $rowQuarter = 'quarter_' . ceil($month/3);
+        $rowSemester = 'semester_' . ceil($month/2);
 
         $budget = $this->viewData->getReportUsedBudgetMonthly(
             year: $year,
@@ -854,8 +856,9 @@ class BudgetService
             coaId: $payload['coa'],
             month: $month
         );
+
         $totalBudgetUsed = $payload['amount'] ?? 0;
-        if ($budget ?? false) {
+        if (!blank($budget)) {
             $totalBudgetUsed = $totalBudgetUsed + $budget->total_amount;
         }
 
@@ -888,7 +891,12 @@ class BudgetService
 
 //        dd( $budgetPlan->budgetPlan->month_12);
         // Validate if budget request higer than budget plan
-        $isHigherThanBudgetPlan = $totalBudgetUsed > $budgetPlan->budgetPlan->$rowMonth;
+        $totalBudgetPlan = ($budgetPlan->budgetPlan->$rowMonth ?? 0)
+            + ($budgetPlan->budgetPlan->$rowQuarter ?? 0)
+            + ($budgetPlan->budgetPlan->$rowSemester ?? 0)
+            + ($budgetPlan->budgetPlan->yearly ?? 0);
+
+        $isHigherThanBudgetPlan = $totalBudgetUsed > $totalBudgetPlan;
         if ($isHigherThanBudgetPlan) {
             $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
             throw new \Exception(
@@ -901,11 +909,11 @@ class BudgetService
                 . ', '
                 . $date
                 . ', Budget Request for this COA already use '
-                . number_format($budget->total_amount)
+                . number_format($budget->total_amount ?? 0)
                 . ', Your Request is '
                 . number_format($payload['amount'])
                 . ', Budget for this COA is '
-                . number_format($budgetPlan->budgetPlan->$rowMonth)
+                . number_format($totalBudgetPlan)
                 . '. '
             );
         }
