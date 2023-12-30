@@ -101,12 +101,68 @@
                     if(d['className'].includes('number-format')) {
                         d['render'] = function(data, type, rowData, meta){
 
-
                             if (type === 'display') {
                                 if(d['className'].includes('number-color')) {
-                                    return '<span class="'+(data <= 0 ? 'font-red' : 'font-green')+'">' +formatNumber(data)+ '</span>';
+                                    let html =  '<span '
+                                        + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                        + formatNumber(data)
+                                        + '</span>';
+
+                                    if(d['amount'] && rowData['approval_amount']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(rowData['approval_amount'])
+                                            + '</span>';
+                                    }
+
+                                    if(d['used_amount'] && rowData['approval_used_amount']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            +formatNumber(rowData['approval_used_amount'])
+                                            + '</span>';
+                                    }
+
+                                    if((d['name'] == 'balance') && rowData['approval_balance']){
+                                        html =  '<span style="display:block; text-decoration: line-through red;"'
+                                            + 'class="'+(data <= 0 ? 'font-red' : 'font-green')+'"'
+                                            +'>'
+                                            + formatNumber(data)
+                                            + '</span>';
+
+                                        html  = html +'<span style="display:block; color:grey"'
+                                            +' class="'+(data <= 0 ? 'font-red' : 'font-green')+'">'
+                                            +formatNumber(rowData['approval_balance'])
+                                            + '</span>';
+                                    }
+
+                                   return html;
                                 } else{
-                                    return formatNumber(data)
+                                    let html =  '<span class="" >' +formatNumber(data) + '</span>';
+                                    if((d['name'] == 'amount') && rowData['approval_amount']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class=""  style="display:block; color:grey">' +formatNumber(rowData['approval_amount']) + '</span>';
+                                    }
+
+                                    if((d['name']  == 'used_amount') && rowData['approval_used_amount']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class="" style="display:block; color:grey">' +formatNumber(rowData['approval_used_amount']) + '</span>';
+                                    }
+
+                                    if((d['name'] == 'balance') && rowData['approval_balance']){
+                                        html =  '<span class="" style="display:block; text-decoration: line-through red;">' +formatNumber(data) + '</span>';
+                                        html  = html +'<span class="" style="display:block; color:grey">' +formatNumber(rowData['approval_balance']) + '</span>';
+                                    }
+                                    return html
                                 }
                             }
                             return data;
@@ -353,30 +409,24 @@
                 dataType: 'json',
                 success: function (result) {
                     console.log(result)
-                    if(result.data ? result.data['is_new'] : false){
-                        console.log('manan 3')
-                        $('#submit-selection span').html('Update budget plan')
-                        $('#submit-selection').css('background-color', '#fea431')
-                        $('#approve-selection').css('display', 'none')
-                        $('#create-selection').css('display', 'block')
-                        $('#submit-selection').attr('disabled', false);
-                    } else {
-                        if(result.data ? result.data['is_approve'] : false) {
+
+                        if(result.data ? result.data['is_need_approve'] : false) {
+
+                            console.log('manan 1', result.data['is_need_approve'])
+                            $('#submit-selection').attr('disabled', true);
+                            $('#submit-selection').css('background-color', 'red')
+                            $('#approve-selection').css('display', 'block')
+                            $('#create-selection').css('display', 'none')
+                            $('#submit-selection span').html('waiting for approve')
+                        } else{
                             console.log('manan 2')
                             $('#submit-selection span').html('Update budget plan')
                             $('#approve-selection').css('display', 'none')
                             $('#create-selection').css('display', 'block')
                             $('#submit-selection').css('background-color', '#fea431')
                             $('#submit-selection').attr('disabled', false);
-                        } else{
-                            console.log('manan 1')
-                            $('#submit-selection').attr('disabled', true);
-                            $('#submit-selection').css('background-color', 'red')
-                            $('#approve-selection').css('display', 'block')
-                            $('#create-selection').css('display', 'none')
-                            $('#submit-selection span').html('waiting for approve')
                         }
-                    }
+
 
                 }
             });

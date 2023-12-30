@@ -200,14 +200,14 @@ class BudgetingController extends Controller
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
         $isAjax = request()->ajax();
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
-        $isCanApproveBudget = (auth()->user()->hasPermissionTo('budgeting.approval_as_controller'));
+        $isCanApproveBudget = (auth()->user()->hasPermissionTo('budgeting.approval_budget_plan')) ?? false;
+        $isCanCreateBudget = (auth()->user()->hasPermissionTo('budgeting.create_budget_plan')) ?? false;
 
         if ($isAjax) {
             $coa = $this->budgetService->viewData->dropdown->coa($businessId);
             $coaId = $request->coa_id ?? collect($coa)->keys()->first();
             $coaName = $coa[$coaId] ?? null;
             $payload = $request->only([
-                'check_budget',
                 'modal',
                 'financial_year',
                 'chart_of_account_id',
@@ -223,7 +223,7 @@ class BudgetingController extends Controller
 
             // Check Budget
             if ($request->check_approval ?? false) {
-                $coa = $this->budgetService->viewData->getBudgetPlan(
+                $coaBudgetPlan = $this->budgetService->viewData->getBudgetPlan(
                     coaId: $payload['chart_of_account_id'],
                     year: $payload['financial_year'],
                     unit: $payload['business_units_id'],
@@ -231,26 +231,17 @@ class BudgetingController extends Controller
                     site: $payload['business_sites_id']
                 );
 
+                $budgetApprovalHistory = BudgetApprovalHistory::query()
+                    ->where('budget_approval_id', $coaBudgetPlan->budgetPlan->budgetApproval->id ?? null)
+                    ->orderBy('created_at', 'DESC')
+                    ->exists();
                 $output = [
                     'success' => true,
                     'data' =>
                         [
-                            'is_approve' => false,
-                            'is_new' => true
+                            'is_need_approve' => $budgetApprovalHistory,
                         ]
                 ];
-
-                if ($coa) {
-                    if ($coa->budgetPlan->budgetApproval ?? false) {
-                        return [
-                            'success' => true, 'data' =>
-                                [
-                                    'is_approve' => ($coa->budgetPlan->budgetApproval->approval_by_budget_controller == ApprovalStatusEnum::APPROVED),
-                                    'is_new' => false
-                                ]
-                        ];
-                    }
-                }
 
                 return $output;
             }
@@ -317,7 +308,16 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         $viewData['isAdmin'] = $isAdmin;
         $viewData['isCanApproveBudget'] = $isCanApproveBudget;
-        $viewData['isBudgetApprove'] = $viewData['chart_of_accounts']->budgetPlan->budgetApproval ? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller ?? false) != ApprovalStatusEnum::APPROVED) : false;
+        $viewData['isCanCreateBudget'] = $isCanCreateBudget;
+        if(!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval)){
+            $budgetApprovalHistory = BudgetApprovalHistory::query()
+                ->where('budget_approval_id', $viewData['chart_of_accounts']->budgetPlan->budgetApproval->id ?? null)
+                ->orderBy('created_at', 'DESC')
+                ->exists();
+            $viewData['isBudgetApprove'] = $budgetApprovalHistory;
+        }
+//        $viewData['isBudgetApprove'] = $viewData['chart_of_accounts']->budgetPlan->budgetApproval ? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller ?? false) != ApprovalStatusEnum::APPROVED) : false;
+//        dd($viewData['chart_of_accounts']->budgetPlan->budgetApproval->toArray());
         return view(
             'budgeting::layouts.partials.budgeting.budget_owner',
             $viewData
@@ -800,21 +800,26 @@ class BudgetingController extends Controller
             try {
                 $budgetApproval = BudgetApprovals::where('id', $id)->first();
                 $budgetApproval->approval_by_budget_controller = $request->status_id;
-//                $budgetApproval->note = ($request->status_id == ApprovalStatusEnum::REJECTED) ? (blank($request->note) ? null : $request->note) : null;
                 $budgetApprovalHistory = BudgetApprovalHistory::query()
                     ->where('budget_approval_id', $budgetApproval->id)
                     ->orderBy('created_at', 'DESC')
                     ->first();
+
                 $data = collect($budgetApprovalHistory->data)->except(['semester','quarterly','id','create_at','update_at'])->toArray();
                 if ($budgetApproval->save()) {
                     if (auth()->user()->can('budgeting.approval_as_controller')) {
                         if ($request->status_id == ApprovalStatusEnum::APPROVED) {
                             Budget::query()->where('id', $budgetApproval->budget_id)
                                 ->update($data);
+                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
                         } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
+                            $budgetApprovalHistory->note = blank($request->note) ? null : $request->note;
+                            $budgetApprovalHistory->save();
                             BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
                         } else {
-//                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->update(['approval_by_budget_controller' => $request->status_id]);
+                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)
+                                ->update(['approval_by_budget_controller' => $request->status_id]);
+                            BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
                             $this->budgetService->createBudgetApprovalHistory(
                                 budgetApproval: $budgetApproval,
                                 changeBy: 'controller',
@@ -839,7 +844,6 @@ class BudgetingController extends Controller
                 DB::commit();
             } catch (\Exception $e) {
                 DB::rollBack();
-                dd('asem');
                 $output = ['success' => false,
                     'msg' => $e->getMessage() . $e->getLine()//__('messages.something_went_wrong')
                 ];

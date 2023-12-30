@@ -162,50 +162,49 @@
                         <div class="col-md-4">
                             {{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
                             <div class="form-group">
+                                {{'is_admin' .  $isAdmin .'iscanapprove' . $isCanApproveBudget .'is_need_approve' . $isBudgetApprove}}
                                 @if($isAdmin || $isCanApproveBudget)
-                                    @if($isBudgetApprove)
-                                        <div class="row" id="approve-selection">
-                                            <div class="col-md-6">
+                                        <div class="row" id="approve-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                                 <button
                                                         id="approve-budget"
                                                         class="btn  btn-primary ladda-button width-100 "
                                                         style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: green; border:none"
-                                                        data-style="expand-right" {{ $isBudgetApprove ? '' : 'disabled' }}>
+                                                        data-style="expand-right">
                                                     <span class="ladda-label">@lang( 'Update Status' )</span>
                                                 </button>
-                                            </div>
-{{--                                            <div class="col-md-6">--}}
-{{--                                                <button--}}
-{{--                                                        id="reject-budget"--}}
-{{--                                                        class="btn  btn-primary ladda-button width-100 "--}}
-{{--                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red; border:none"--}}
-{{--                                                        data-style="expand-right" {{ $isBudgetApprove ? '' : 'disabled' }}>--}}
-{{--                                                    <span class="ladda-label">@lang( 'Reject' )</span>--}}
-{{--                                                </button>--}}
-{{--                                            </div>--}}
                                         </div>
-                                    @endif
-                                        <div id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
-                                            @if($isBudgetApprove)
-                                                <button
-                                                        id="submit-selection"
-                                                        class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
-                                                        data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
-                                                    <span class="ladda-label">@lang( 'Waiting for approve' )</span>
-                                                </button>
-                                            @else
+                                        @if($isCanCreateBudget)
+                                            <div class="row" id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
                                                 <button
                                                         id="submit-selection"
                                                         class="btn  btn-primary ladda-button width-100 create-budget-plan"
                                                         style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
-                                                        data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                                        data-style="expand-right" >
                                                     <span class="ladda-label">@lang( 'Update budget plan' )</span>
                                                 </button>
-                                            @endif
-                                        </div>
+                                            </div>
+                                       @endif
+                                @elseif($isCanCreateBudget)
+                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
+                                            <button
+                                                    id="submit-selection"
+                                                    class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                    style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
+                                                    data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                                <span class="ladda-label">@lang( 'Waiting for approve' )</span>
+                                            </button>
+                                    </div>
+                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
+                                            <button
+                                                    id="submit-selection"
+                                                    class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                    style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
+                                                    data-style="expand-right">
+                                                <span class="ladda-label">@lang( 'Update budget plan' )</span>
+                                            </button>
+                                    </div>
                                 @else
-                                    @if($isBudgetApprove)
+                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                         <button
                                                 id="submit-selection"
                                                 class="btn  btn-primary ladda-button width-100 create-budget-plan"
@@ -213,9 +212,21 @@
                                                 data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
                                             <span class="ladda-label">@lang( 'Waiting for approve' )</span>
                                         </button>
-
-                                    @endif
+                                    </div>
                                 @endif
+
+{{--                                @else--}}
+{{--                                    @if($isBudgetApprove)--}}
+{{--                                        <button--}}
+{{--                                                id="submit-selection"--}}
+{{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan"--}}
+{{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"--}}
+{{--                                                data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>--}}
+{{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span>--}}
+{{--                                        </button>--}}
+
+{{--                                    @endif--}}
+{{--                                @endif--}}
                             </div>
                         </div>
 
