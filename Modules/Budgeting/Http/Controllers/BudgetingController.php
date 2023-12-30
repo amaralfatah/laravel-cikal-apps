@@ -103,14 +103,14 @@ class BudgetingController extends Controller
             $sumRequests .= $item->budget_request_summary;
             $sumActual .= $item->actual_sum;
         }
-        $percentage = $sumRequests != 0 ? min(($sumMonths / $sumRequests) * 100, 100) : 0;
+        $percentage = $sumRequests != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
 
         foreach ($dashboardAssets as $items) {
             $sumMonthsAssets .= $items->sum_month;
             $sumRequestsAssets .= $items->budget_request_summary;
             $sumActualAssets .= $items->actual_sum;
         }
-        $percentageAssets = $sumRequestsAssets != 0 ? min(($sumMonthsAssets / $sumRequestsAssets) * 100, 100) : 0;
+        $percentageAssets = $sumRequestsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
 
         if (request()->ajax()) {
           $query = $this->budgetService->dashboardAnalytics();

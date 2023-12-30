@@ -48,21 +48,18 @@
 								<div class="col-sm-5">
 									<h2 class="text-bold">OPEX</h2>
 									<h3 class="fy-title">FY LEFT OVER</h3>
-									<h1 class="fy-amoun">{{ number_format(($sumMonths - $sumRequests) / 1, 2) }}</h1>
+									<h1 class="fy-amoun">{{ number_format(($sumMonths - $sumRequests), 2) }}</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
 										<div class="progress yellow">
-    <span class="progress-left">
-        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ $percentage }}%; background-color: yellow;"></span>
-    </span>
+										    <span class="progress-left">
+										        <span class="progress-bar"></span>
+										    </span>
 											<span class="progress-right">
-        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ $percentage }}%; background-color: yellow;"></span>
-    </span>
-											<div class="progress-value">{{ $percentage }}
-												%
+										        <span class="progress-bar"></span>
+										    </span>
+											<div class="progress-value">{{ intval($percentage) }}%
 											</div>
 										</div>
 
@@ -109,7 +106,7 @@
 												<span class="progress-bar"></span>
 											</span>
 
-											<div class="progress-value">{{ $percentageAssets }}</div>
+											<div class="progress-value">{{ intval($percentageAssets) }}%</div>
 										</div>
 
 										<div class="row" align="center">
@@ -155,71 +152,6 @@
 											<th>FY ACTUAL</th>
 										</tr>
 									</thead>
-									{{--<tbody>
-										<tr>
-											<td>ACA-Class Perfomance</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Student Activities</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Field Trip Program Expenses (Local)</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Meeting</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Club Unit Supplies</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Media Resources Center Supplies</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Meals for Students</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Training for Academic</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Content Creator</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-									</tbody>--}}
 								</table>
 							</div>
 						</div>
