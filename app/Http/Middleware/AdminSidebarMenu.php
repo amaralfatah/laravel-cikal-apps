@@ -364,12 +364,13 @@ class AdminSidebarMenu
 				)->order ( 30 );
 			}
 
+            if ($is_admin || auth ()->user ()->hasAnyPermission ( [ 'sell.view', 'sell.create', 'direct_sell.access', 'view_own_sell_only', 'view_commission_agent_sell', 'access_shipping', 'access_own_shipping', 'access_commission_agent_shipping', 'access_sell_return', 'direct_sell.view', 'direct_sell.update', 'access_own_sell_return' ] )) {
             $menu->url (
 					action ( [ \App\Http\Controllers\SellController::class, 'index' ] ),
 					__ ( 'e-Billing' ),
 					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'sell' ]
 				)->order ( 31 );
-
+}
 			//Stock transfer dropdown/
 			if (in_array ( 'stock_transfers', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
 				$menu->dropdown (
