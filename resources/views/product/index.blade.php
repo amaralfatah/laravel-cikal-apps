@@ -928,3 +928,8 @@
             }
     </script>
 @endsection
+{{-- <style>
+    table.table-bordered.dataTable td{
+        width: 640px;
+    }
+</style> --}}

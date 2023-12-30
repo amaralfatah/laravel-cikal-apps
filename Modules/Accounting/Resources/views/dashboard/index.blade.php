@@ -249,6 +249,7 @@
 
     .container-fluid .nav>li>a {
         padding: 10px 60px;
+		padding-bottom: 10px;
         padding-left: 0px;
         position: relative;
         margin-left: -24px;

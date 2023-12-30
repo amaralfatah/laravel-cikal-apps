@@ -23,7 +23,7 @@
 			</form>
 		</div> --}}
         <div class="row">
-            <div class="col-sm-12">
+            <div class="col-sm-12" style="margin-top:-15px">
                 {{-- <div class="row">
 					<div class="col-sm-4">
 						<div class="box-tools">
@@ -233,178 +233,178 @@
 
         </div>
         {{-- <div class="row"> --}}
-            @component('budgeting::components.box')
-			
-                @slot('header')
-                @endslot
+        @component('budgeting::components.box')
 
-                @slot('body')
-                    <div class="nav-tabs-custom">
-                        <ul class="nav nav-tabs nav-justified">
-                            <li class="@if (Request::get('view') == 'monthly') active @endif">
-                                <a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
-                                    <i class="fal fa-calendar" aria-hidden="true"></i>
-                                    {{ trans_choice('budgeting::lang.monthly', 1) }}
-                                </a>
-                            </li>
-                            <li class="@if (Request::get('view') == 'quarterly') active @endif">
-                                <a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}" aria-expanded="true">
-                                    <i class="fal fa-calendar" aria-hidden="true"></i>
-                                    {{ trans_choice('budgeting::lang.quarterly', 1) }}
-                                </a>
-                            </li>
-                            <li class="@if (Request::get('view') == 'semester') active @endif">
-                                <a href="{{ request()->view != 'semester' ? $url->semester : '#' }}" aria-expanded="true">
-                                    <i class="fal fa-calendar" aria-hidden="true"></i>
-                                    {{ trans_choice('budgeting::lang.semester', 1) }}
-                                </a>
-                            </li>
-                            <li class="@if (Request::get('view') == 'yearly') active @endif">
-                                <a href="{{ request()->view != 'yearly' ? $url->yearly : '#' }}" aria-expanded="true">
-                                    <i class="fal fa-calendar" aria-hidden="true"></i>
-                                    {{ trans_choice('budgeting::lang.yearly', 2) }}
-                                </a>
-                            </li>
-                        </ul>
+            {{-- @slot('header')
+                @endslot --}}
 
-                        <div class="tab-content">
-                            <div class="tab-pane active">
+            @slot('body')
+                <div class="nav-tabs-custom">
+                    <ul class="nav nav-tabs nav-justified">
+                        <li class="@if (Request::get('view') == 'monthly') active @endif">
+                            <a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
+                                <i class="fal fa-calendar" aria-hidden="true"></i>
+                                {{ trans_choice('budgeting::lang.monthly', 1) }}
+                            </a>
+                        </li>
+                        <li class="@if (Request::get('view') == 'quarterly') active @endif">
+                            <a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}" aria-expanded="true">
+                                <i class="fal fa-calendar" aria-hidden="true"></i>
+                                {{ trans_choice('budgeting::lang.quarterly', 1) }}
+                            </a>
+                        </li>
+                        <li class="@if (Request::get('view') == 'semester') active @endif">
+                            <a href="{{ request()->view != 'semester' ? $url->semester : '#' }}" aria-expanded="true">
+                                <i class="fal fa-calendar" aria-hidden="true"></i>
+                                {{ trans_choice('budgeting::lang.semester', 1) }}
+                            </a>
+                        </li>
+                        <li class="@if (Request::get('view') == 'yearly') active @endif">
+                            <a href="{{ request()->view != 'yearly' ? $url->yearly : '#' }}" aria-expanded="true">
+                                <i class="fal fa-calendar" aria-hidden="true"></i>
+                                {{ trans_choice('budgeting::lang.yearly', 2) }}
+                            </a>
+                        </li>
+                    </ul>
 
-                                {{-- Conditional views --}}
+                    <div class="tab-content">
+                        <div class="tab-pane active">
 
-                                @if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
-                                    @switch(Request::get('view'))
-                                        @case('monthly')
-                                            @include('budgeting::budget.b_controller.monthly_view')
-                                        @break
+                            {{-- Conditional views --}}
 
-                                        @case('quarterly')
-                                            @include('budgeting::budget.b_controller.quarterly_view')
-                                        @break
+                            @if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
+                                @switch(Request::get('view'))
+                                    @case('monthly')
+                                        @include('budgeting::budget.b_controller.monthly_view')
+                                    @break
 
-                                        @case('yearly')
-                                            @include('budgeting::budget.b_controller.yearly_view')
-                                        @break
+                                    @case('quarterly')
+                                        @include('budgeting::budget.b_controller.quarterly_view')
+                                    @break
 
-                                        @default
-                                            <div class="alert alert-info text-center">
-                                                {{ trans('budgeting::lang.an_error_occurred') }}
-                                            </div>
-                                    @endswitch
-                                @else
-                                    <div class="alert alert-info text-center">
-                                        {{ trans('budgeting::lang.chart_of_account_needed_to_budget') }}
-                                        {{ trans('budgeting::lang.add') }}
-                                        <a href="{{ url('accounting/chart_of_account/create') }}">
-                                            {{ trans('budgeting::lang.here') }}
-                                        </a>
-                                    </div>
-                                @endif
+                                    @case('yearly')
+                                        @include('budgeting::budget.b_controller.yearly_view')
+                                    @break
 
-                            </div>
+                                    @default
+                                        <div class="alert alert-info text-center">
+                                            {{ trans('budgeting::lang.an_error_occurred') }}
+                                        </div>
+                                @endswitch
+                            @else
+                                <div class="alert alert-info text-center">
+                                    {{ trans('budgeting::lang.chart_of_account_needed_to_budget') }}
+                                    {{ trans('budgeting::lang.add') }}
+                                    <a href="{{ url('accounting/chart_of_account/create') }}">
+                                        {{ trans('budgeting::lang.here') }}
+                                    </a>
+                                </div>
+                            @endif
+
                         </div>
                     </div>
+                </div>
 
-                    {{-- table budget --}}
+                {{-- table budget --}}
 
 
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="box box-warning">
-                                <div class="box-header">
-                                    <span class="title-income">Top Ten Budget</span>
-                                </div>
-                                <div class="box-body">
-                                    <div class="table-responsive">
-                                        <table id="data-table" class="table table-striped table-condensed table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>Name</th>
-                                                    <th>Branch</th>
-                                                    <th>Business Unit</th>
-                                                    <th>Budget</th>
-
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>Alfian</td>
-                                                    <td>Lebak Bulus</td>
-                                                    <td>SMP Cikal</td>
-                                                    <td>20.000.000</td>
-
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="box box-warning">
+                            <div class="box-header">
+                                <span class="title-income">Top Ten Budget</span>
                             </div>
-                        </div>
+                            <div class="box-body">
+                                <div class="table-responsive">
+                                    <table id="data-table" class="table table-striped table-condensed table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Branch</th>
+                                                <th>Business Unit</th>
+                                                <th>Budget</th>
 
-                        <div class="col-sm-12">
-                            <div class="box box-warning">
-                                <div class="box-header">
-                                    <span class="title-income">Propose Budget</span>
-                                    <div class="box-tools">
-                                        <button type="button" class="btn btn-success" data-toggle="modal"
-                                            data-target="#budgetOwner">
-                                            <i class="fas fa-plus"></i> Budget Owner
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="box-body">
-                                    <div class="table-responsive">
-                                        <table id="propose-budget" class="table table-striped table-condensed table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th></th>
-                                                    <th>Date</th>
-                                                    <th>Budget Owner</th>
-                                                    <th>Branch</th>
-                                                    <th>Biz Unit</th>
-                                                    <th>Department</th>
-                                                    <th>Amount</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td></td>
-                                                    <td>1-Jul-23</td>
-                                                    <td>
-                                                        <div>
-                                                            <input type="checkbox" aria-label="" />
-                                                            <label class="col-form-label" for="approval">Iwan
-                                                                Kurniawan</label>
-                                                        </div>
-                                                    </td>
-                                                    <td>Serpong</td>
-                                                    <td>TK Cikal</td>
-                                                    <td>HR</td>
-                                                    <td>100.000.000</td>
-                                                    <td>
-                                                        <div class="btn-group">
-                                                            <a href="#" aria-expanded="false">View Detail
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Alfian</td>
+                                                <td>Lebak Bulus</td>
+                                                <td>SMP Cikal</td>
+                                                <td>20.000.000</td>
 
-                                                            </a>
-
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                    <div class="col-sm-12">
+                        <div class="box box-warning">
+                            <div class="box-header">
+                                <span class="title-income">Propose Budget</span>
+                                <div class="box-tools">
+                                    <button type="button" class="btn btn-success" data-toggle="modal"
+                                        data-target="#budgetOwner">
+                                        <i class="fas fa-plus"></i> Budget Owner
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="box-body">
+                                <div class="table-responsive">
+                                    <table id="propose-budget" class="table table-striped table-condensed table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th>Date</th>
+                                                <th>Budget Owner</th>
+                                                <th>Branch</th>
+                                                <th>Biz Unit</th>
+                                                <th>Department</th>
+                                                <th>Amount</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td></td>
+                                                <td>1-Jul-23</td>
+                                                <td>
+                                                    <div>
+                                                        <input type="checkbox" aria-label="" />
+                                                        <label class="col-form-label" for="approval">Iwan
+                                                            Kurniawan</label>
+                                                    </div>
+                                                </td>
+                                                <td>Serpong</td>
+                                                <td>TK Cikal</td>
+                                                <td>HR</td>
+                                                <td>100.000.000</td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <a href="#" aria-expanded="false">View Detail
 
-                    @include('budgeting::budget.modals.budget_settings_modal')
-                    @include('budgeting::budget.modals.add_budget_owner_modal')
-                @endslot
-            @endcomponent
+                                                        </a>
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                @include('budgeting::budget.modals.budget_settings_modal')
+                @include('budgeting::budget.modals.add_budget_owner_modal')
+            @endslot
+        @endcomponent
         </div>
     </section>
 @stop
@@ -580,6 +580,21 @@
             font-size: 10px;
             font-weight: bold;
         }
+
+        .box.box-primary {
+            background-color: transparent;
+            border-radius: initial;
+            /* border: yellowgreen; */
+            margin-left: -47px;
+            margin-top: -29px;
+            width: 108%;
+            overflow: none;
+        }
+
+		div.container-fluid{
+			overflow:revert;
+		}
+
     </style>
 @endsection
 @section('css')

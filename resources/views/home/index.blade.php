@@ -28,9 +28,9 @@
             transition: border-bottom 0.3s;
         }
 
-        /* .info-box a.white {
-            color: white;
-        } */
+        .info-box a.white {
+            color: #4d4d4d;
+        }
 
 
         .info-box {
@@ -211,7 +211,7 @@
                 <div class="row">
                     <div class="col-md-6" style="padding-left: 0%">
                         <div class="info-box bg-gray info-box-new-style"
-                            style=" height: 225px;max-height: 225px">
+                            style=" height: 225px;max-height: 225px;color: #4d4d4d">
                             <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>

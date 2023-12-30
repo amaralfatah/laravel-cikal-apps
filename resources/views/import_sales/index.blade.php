@@ -52,6 +52,41 @@
 
                 {!! Form::close() !!}
             @endcomponent
+            @component('components.widget', ['title' => __('lang_v1.imports')])
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>@lang('lang_v1.import_batch')</th>
+                        <th>@lang('lang_v1.import_time')</th>
+                        <th>@lang('business.created_by')</th>
+                        <th>@lang('lang_v1.invoices')</th>
+
+                        @can('sell.delete')
+                            <th>@lang('messages.action')</th>
+                        @endcan
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($imported_sales_array as $key => $value)
+                        <tr>
+                            <td>{{$key}}</td>
+                            <td>{{@format_datetime($value['import_time'])}}</td>
+                            <td>{{$value['created_by']}}</td>
+                            <td>
+                                {{implode(', ', $value['invoices'])}} <br>
+                                <p class="text-muted text-right">
+                                <small>(@lang('sale.total'): {{count($value['invoices'])}})</small>
+                                </p>
+                            </td>
+                            @can('sell.delete')
+                                <td><a href="{{action([\App\Http\Controllers\ImportSalesController::class, 'revertSaleImport'], $key)}}" class="btn btn-xs btn-danger revert_import"><i class="fas fa-undo"></i> @lang('lang_v1.revert_import')</a></td>
+                            @endcan
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @endcomponent
+
         </div>
 
         <div class="col-md-7">
@@ -94,41 +129,7 @@
             @endcomponent
         </div>
         <div class="col-md-6">
-            @component('components.widget', ['title' => __('lang_v1.imports')])
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>@lang('lang_v1.import_batch')</th>
-                        <th>@lang('lang_v1.import_time')</th>
-                        <th>@lang('business.created_by')</th>
-                        <th>@lang('lang_v1.invoices')</th>
-
-                        @can('sell.delete')
-                            <th>@lang('messages.action')</th>
-                        @endcan
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($imported_sales_array as $key => $value)
-                        <tr>
-                            <td>{{$key}}</td>
-                            <td>{{@format_datetime($value['import_time'])}}</td>
-                            <td>{{$value['created_by']}}</td>
-                            <td>
-                                {{implode(', ', $value['invoices'])}} <br>
-                                <p class="text-muted text-right">
-                                <small>(@lang('sale.total'): {{count($value['invoices'])}})</small>
-                                </p>
-                            </td>
-                            @can('sell.delete')
-                                <td><a href="{{action([\App\Http\Controllers\ImportSalesController::class, 'revertSaleImport'], $key)}}" class="btn btn-xs btn-danger revert_import"><i class="fas fa-undo"></i> @lang('lang_v1.revert_import')</a></td>
-                            @endcan
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            @endcomponent
-        </div>
+                   </div>
 
     </div>
     <div class="row">

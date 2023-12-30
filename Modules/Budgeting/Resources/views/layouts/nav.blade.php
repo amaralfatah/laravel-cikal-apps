@@ -65,6 +65,13 @@
         /* margin-left: -100px; */
 
     }
+    @media (min-width:768px) {
+    .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
+        margin-right: 0;
+        margin-left: -29px;
+        display: contents;
+    }
+}
 
     .container-fluid {
         padding-right: 15px;
