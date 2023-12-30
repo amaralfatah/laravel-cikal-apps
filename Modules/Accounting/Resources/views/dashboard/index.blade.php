@@ -17,7 +17,7 @@
             <!-- ./col -->
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-gray">
+	            <div class="small-box" style='background-color: #878684 !important; border-radius: 15px'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.charts_of_accounts') }}</p>
@@ -32,7 +32,7 @@
 
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-gray">
+	            <div class="small-box bg-gray" style='background-color: #878684 !important;'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_journal_entries">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.journal_of_entries') }}</p>
@@ -52,7 +52,7 @@
             @endphp
             @if (!empty($accounting_transactions_index_page))
                 <div class="col-lg-4 col-xs-6">
-                    <div class="small-box bg-gray" style="border-radius: 15px">
+	                <div class="small-box bg-gray" style="background-color: #878684 !important; border-radius: 15px">
                         <div class="inner">
                             <h4><strong class='text-white'><span class="all_transactions">&nbsp;</span></strong></h4>
                             <p>{{ __('accounting::lang.list_of_all_transactions') }}</p>
