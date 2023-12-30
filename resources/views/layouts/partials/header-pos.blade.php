@@ -123,7 +123,7 @@
                             <button type="button" title="{{ __('lang_v1.view_products') }}" data-placement="bottom"
                                 class="btn btn-qlok btn-flat btn-xs m-5 btn-modal pull-right" data-toggle="modal"
                                 data-target="#mobile_product_suggestion_modal">
-                                <strong><i class="fa fa-cubes fa-lg"></i></strong>
+                                <strong><i ></i></strong>
                             </button>
                         @endif
             

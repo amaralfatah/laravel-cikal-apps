@@ -63,12 +63,8 @@
 			<div class="col-sm-4">
 				<div class="form-group">
 					{!! Form::label('delivery_date', __('lang_v1.required_by_date') . ':') !!}
-					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-calendar"></i>
-						</span>
+					
 						{!! Form::text('delivery_date', null, ['class' => 'form-control', 'readonly']); !!}
-					</div>
 				</div>
 			</div>
 		</div>	

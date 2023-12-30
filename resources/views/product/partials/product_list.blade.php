@@ -5,8 +5,8 @@
 <table class="table table-bordered table-striped ajax_view hide-footer" id="product_table">
     <thead>
         <tr>
-            <th><input type="checkbox" id="select-all-row" data-table-id="product_table"></th>
-            <th>&nbsp;</th>
+            <th><input type="checkbox" id="select-all-row" data-table-id="product_table" ty></th>
+            <th style="width: 10px">&nbsp;</th>
             <th>@lang('messages.action')</th>
             <th>@lang('sale.product')</th>
             <th>@lang('purchase.business_location') @show_tooltip(__('lang_v1.product_business_location_tooltip'))</th>

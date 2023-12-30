@@ -5,13 +5,15 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	{{-- Content Header (Page header) --}}
 	<section class="content-header">
 		<h1>
 			@yield('tab-title')
 		</h1>
+		@include('accounting::layouts.nav')
+
 	</section>
+
 
 	{{-- Main content --}}
 	<section class="content">
@@ -71,3 +73,13 @@
         });
 	</script>
 @endsection
+<style>
+	.container-fluid .nav>li>a {
+		padding: 10px 60px;
+		padding-left: 0px;
+position: relative;
+margin-left: -24px;
+gap: 2rem;
+
+	}
+</style>

@@ -1,5 +1,7 @@
 <section class="row-15 no-print">
-	<nav class="navbar navbar-default bg-white m-4">
+	{{-- <nav class="navbar navbar-default bg-white m-4"> --}}
+			<nav class="navbar">
+
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
 			<div class="navbar-header">
@@ -11,8 +13,7 @@
 					<span class="icon-bar"></span>
 				</button>
 				<a class="navbar-brand"
-				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}"><i
-							class="fa fas fa-user-cog"></i> {{__('essentials::lang.hrm')}}</a>
+				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}" style="color:black; text-transform: capitalize; font-weight: bold;font-size: 20px"><i></i></i> {{__('essentials::lang.hrm')}}</a>
 			</div>
 
 			<!-- Collect the nav links, forms, and other content for toggling -->
@@ -69,3 +70,21 @@
 		</div><!-- /.container-fluid -->
 	</nav>
 </section>
+
+<style>
+	.container-fluid {
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+    margin-top: -15px;
+    margin-bottom: 4px;
+}
+@media (min-width:768px) {
+    .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
+        margin-right: 0;
+        margin-left: -10px;
+        display: contents;
+    }
+}
+</style>

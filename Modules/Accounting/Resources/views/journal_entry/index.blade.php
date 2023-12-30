@@ -8,16 +8,17 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	<!-- Content Header (Page header) -->
 	@component('accounting::components.section_header')
 		@slot('title')
 			{{ trans_choice('accounting::general.accounting', 1) }}
 		@endslot
-		@slot('subtitle')
+		{{-- @slot('subtitle')
 			{{ trans_choice('accounting::general.journal', 1) }} {{ trans_choice('accounting::lang.entry', 2) }}
-		@endslot
+		@endslot --}}
 	@endcomponent
+	@include('accounting::layouts.nav')
+
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
@@ -30,7 +31,7 @@
 
 							<div class="form-group @if (!count($_GET) > 0) d-none @endif">
 								<a class="btn btn-sm btn-success" href="{{ Request::url() }}">
-									<i class="fa fa-filter"></i>
+									<i ></i>
 									{{ trans_choice('accounting::lang.clear', 1) }} {{ trans_choice('accounting::lang.filter', 2) }}
 								</a>
 							</div>

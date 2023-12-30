@@ -2,7 +2,6 @@
   <div class="modal-content">
 
   @php
-
     if(isset($update_action)) {
         $url = $update_action;
         $customer_groups = [];
@@ -31,12 +30,7 @@
         <div class="col-md-4">
           <div class="form-group">
               {!! Form::label('type', __('contact.contact_type') . ':*' ) !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-user"></i>
-                  </span>
                   {!! Form::select('type', $types, $contact->type, ['class' => 'form-control', 'id' => 'contact_type','placeholder' => __('messages.please_select'), 'required']); !!}
-              </div>
           </div>
         </div>
         <div class="col-md-4 mt-15">
@@ -52,13 +46,9 @@
         <div class="col-md-4">
           <div class="form-group">
               {!! Form::label('contact_id', __('lang_v1.contact_id') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-id-badge"></i>
-                  </span>
+              
                   <input type="hidden" id="hidden_id" value="{{$contact->id}}">
                   {!! Form::text('contact_id', $contact->contact_id, ['class' => 'form-control','placeholder' => __('lang_v1.contact_id')]); !!}
-              </div>
               <p class="help-block">
                 @lang('lang_v1.leave_empty_to_autogenerate')
             </p>
@@ -67,25 +57,17 @@
         <div class="col-md-4 customer_fields">
           <div class="form-group">
               {!! Form::label('customer_group_id', __('lang_v1.customer_group') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-users"></i>
-                  </span>
+              
                   {!! Form::select('customer_group_id', $customer_groups, $contact->customer_group_id, ['class' => 'form-control']); !!}
-              </div>
           </div>
         </div>
         <div class="clearfix customer_fields"></div>
         <div class="col-md-4 business">
           <div class="form-group">
               {!! Form::label('supplier_business_name', __('business.business_name') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-briefcase"></i>
-                  </span>
+             
                   {!! Form::text('supplier_business_name', 
                   $contact->supplier_business_name, ['class' => 'form-control', 'placeholder' => __('business.business_name')]); !!}
-              </div>
           </div>
         </div>
         <div class="clearfix"></div>
@@ -118,58 +100,38 @@
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('mobile', __('contact.mobile') . ':*') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-mobile"></i>
-                </span>
+           
                 {!! Form::text('mobile', $contact->mobile, ['class' => 'form-control', 'required', 'placeholder' => __('contact.mobile')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('alternate_number', __('contact.alternate_contact_number') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-phone"></i>
-                </span>
+           
                 {!! Form::text('alternate_number', $contact->alternate_number, ['class' => 'form-control', 'placeholder' => __('contact.alternate_contact_number')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('landline', __('contact.landline') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-phone"></i>
-                </span>
+            
                 {!! Form::text('landline', $contact->landline, ['class' => 'form-control', 'placeholder' => __('contact.landline')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
             <div class="form-group">
                 {!! Form::label('email', __('business.email') . ':') !!}
-                <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-envelope"></i>
-                    </span>
+              
                     {!! Form::email('email', $contact->email, ['class' => 'form-control','placeholder' => __('business.email')]); !!}
-                </div>
             </div>
         </div>
 
         <div class="col-sm-4">
             <div class="form-group individual">
                 {!! Form::label('dob', __('lang_v1.dob') . ':') !!}
-                <div class="input-group">
-                    <span class="input-group-addon">
-                        <i class="fa fa-calendar"></i>
-                    </span>
+               
                     
                     {!! Form::text('dob', !empty($contact->dob) ? @format_date($contact->dob) : null, ['class' => 'form-control dob-date-picker','placeholder' => __('lang_v1.dob'), 'readonly']); !!}
-                </div>
             </div>
         </div>
         
@@ -188,23 +150,15 @@
         <div class="col-md-4 lead_additional_div">
           <div class="form-group">
               {!! Form::label('crm_life_stage', __('lang_v1.life_stage') . ':' ) !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fas fa fa-life-ring"></i>
-                  </span>
+             
                   {!! Form::select('crm_life_stage', $life_stages, $contact->crm_life_stage , ['class' => 'form-control', 'id' => 'crm_life_stage','placeholder' => __('messages.please_select')]); !!}
-              </div>
           </div>
         </div>
         <div class="col-md-6 lead_additional_div">
           <div class="form-group">
               {!! Form::label('user_id', __('lang_v1.assigned_to') . ':*' ) !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-user"></i>
-                  </span>
+              
                   {!! Form::select('user_id[]', $users, $lead_users , ['class' => 'form-control select2', 'id' => 'user_id', 'multiple', 'required', 'style' => 'width: 100%;']); !!}
-              </div>
           </div>
         </div>
 
@@ -213,12 +167,8 @@
           <div class="col-md-6">
                 <div class="form-group">
                     {!! Form::label('assigned_to_users', __('lang_v1.assigned_to') . ':' ) !!}
-                    <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-user"></i>
-                        </span>
+                   
                         {!! Form::select('assigned_to_users[]', $users, $assigned_to_users ?? [] , ['class' => 'form-control select2', 'id' => 'assigned_to_users', 'multiple', 'style' => 'width: 100%;']); !!}
-                    </div>
                 </div>
           </div>
         @endif
@@ -234,25 +184,17 @@
         <div class="col-md-4">
           <div class="form-group">
               {!! Form::label('tax_number', __('contact.tax_no') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fa fa-info"></i>
-                  </span>
+              
                   {!! Form::text('tax_number', $contact->tax_number, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
-              </div>
           </div>
         </div>
 
         
-        <div class="col-md-4 opening_balance">
+        <div class="col-md-4 opening_balance" style="width: 100%">
           <div class="form-group">
               {!! Form::label('opening_balance', __('lang_v1.opening_balance') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fas fa-money-bill-alt"></i>
-                  </span>
+              
                   {!! Form::text('opening_balance', $opening_balance, ['class' => 'form-control input_number']); !!}
-              </div>
           </div>
         </div>
 
@@ -295,12 +237,8 @@
         <div class="col-md-4 customer_fields">
           <div class="form-group">
               {!! Form::label('credit_limit', __('lang_v1.credit_limit') . ':') !!}
-              <div class="input-group">
-                  <span class="input-group-addon">
-                      <i class="fas fa-money-bill-alt"></i>
-                  </span>
+             
                   {!! Form::text('credit_limit', $contact->credit_limit != null ? @num_format($contact->credit_limit) : null, ['class' => 'form-control input_number']); !!}
-              </div>
               <p class="help-block">@lang('lang_v1.credit_limit_help')</p>
           </div>
         </div>
@@ -326,46 +264,30 @@
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('city', __('business.city') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-map-marker"></i>
-                </span>
+           
                 {!! Form::text('city', $contact->city, ['class' => 'form-control', 'placeholder' => __('business.city')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('state', __('business.state') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-map-marker"></i>
-                </span>
+            
                 {!! Form::text('state', $contact->state, ['class' => 'form-control', 'placeholder' => __('business.state')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('country', __('business.country') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-globe"></i>
-                </span>
+            
                 {!! Form::text('country', $contact->country, ['class' => 'form-control', 'placeholder' => __('business.country')]); !!}
-            </div>
         </div>
       </div>
       <div class="col-md-3">
         <div class="form-group">
             {!! Form::label('zip_code', __('business.zip_code') . ':') !!}
-            <div class="input-group">
-                <span class="input-group-addon">
-                    <i class="fa fa-map-marker"></i>
-                </span>
+            
                 {!! Form::text('zip_code', $contact->zip_code, ['class' => 'form-control', 
                 'placeholder' => __('business.zip_code_placeholder')]); !!}
-            </div>
         </div>
       </div>
       <div class="clearfix"></div>

@@ -48,125 +48,85 @@
         <div class="col-sm-6">
           <div class="form-group">
              {!! Form::label('top_margin', __('barcode.top_margin') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>
-              </span>
+            
               {!! Form::number('top_margin', 0, ['class' => 'form-control',
               'placeholder' => __('barcode.top_margin'), 'min' => 0, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('left_margin', __('barcode.left_margin') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-arrow-left" aria-hidden="true"></span>
-              </span>
+            
               {!! Form::number('left_margin', 0, ['class' => 'form-control',
               'placeholder' => __('barcode.left_margin'), 'min' => 0, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('width', __('barcode.width') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-text-width" aria-hidden="true"></i>
-              </span>
+           
               {!! Form::number('width', null, ['class' => 'form-control',
               'placeholder' => __('barcode.width'), 'min' => 0.1, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('height', __('barcode.height') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-text-height" aria-hidden="true"></i>
-              </span>
+            
               {!! Form::number('height', null, ['class' => 'form-control',
               'placeholder' => __('barcode.height'), 'min' => 0.1, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('paper_width', __('barcode.paper_width') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-text-width" aria-hidden="true"></i>
-              </span>
+           
               {!! Form::number('paper_width', null, ['class' => 'form-control',
               'placeholder' => __('barcode.paper_width'), 'min' => 0.1, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="col-sm-6 paper_height_div">
           <div class="form-group">
             {!! Form::label('paper_height', __('barcode.paper_height') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-text-height" aria-hidden="true"></i>
-              </span>
+           
               {!! Form::number('paper_height', null, ['class' => 'form-control',
               'placeholder' => __('barcode.paper_height'), 'min' => 0.1, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('stickers_in_one_row', __('barcode.stickers_in_one_row') . ':*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
-              </span>
+            
               {!! Form::number('stickers_in_one_row', null, ['class' => 'form-control',
               'placeholder' => __('barcode.stickers_in_one_row'), 'min' => 1, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('row_distance', __('barcode.row_distance') . ' ('. __('barcode.in_in') . '):*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-resize-vertical" aria-hidden="true"></span>
-              </span>
+            
               {!! Form::number('row_distance', 0, ['class' => 'form-control',
               'placeholder' => __('barcode.row_distance'), 'min' => 0, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="col-sm-6">
           <div class="form-group">
             {!! Form::label('col_distance', __('barcode.col_distance') . ' ('. __('barcode.in_in') . '):*') !!}
-             <div class="input-group">
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-resize-horizontal" aria-hidden="true"></span>
-              </span>
+             
               {!! Form::number('col_distance', 0, ['class' => 'form-control',
               'placeholder' => __('barcode.col_distance'), 'min' => 0, 'step' => 0.00001, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-sm-6 stickers_per_sheet_div">
           <div class="form-group">
             {!! Form::label('stickers_in_one_sheet', __('barcode.stickers_in_one_sheet') . ':*') !!}
-            <div class="input-group">
-              <span class="input-group-addon">
-                <i class="fa fa-th" aria-hidden="true"></i>
-              </span>
+           
               {!! Form::number('stickers_in_one_sheet', null, ['class' => 'form-control',
               'placeholder' => __('barcode.stickers_in_one_sheet'), 'min' => 1, 'required']); !!}
-            </div>
           </div>
         </div>
         <div class="clearfix"></div>

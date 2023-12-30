@@ -28,7 +28,10 @@
     @endif
     
     <div class="row">
-        <div class="col-sm-12">
+      
+    </div>
+    <div class="row">
+        <div class="col-sm-5">
             @component('components.widget', ['class' => 'box-primary'])
                 {!! Form::open(['url' => action([\App\Http\Controllers\ContactController::class, 'postImportContacts']), 'method' => 'post', 'enctype' => 'multipart/form-data' ]) !!}
                     <div class="row">
@@ -39,10 +42,9 @@
                                 {!! Form::file('contacts_csv', ['accept'=> '.xls', 'required' => 'required']); !!}
                               </div>
                         </div>
-                        <div class="col-sm-4">
                         <br>
                             <button type="submit" class="btn btn-primary">@lang('messages.submit')</button>
-                        </div>
+                            <a href="{{ asset('files/import_contacts_csv_template.xls') }}" class="btn btn-success" download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
                         </div>
                     </div>
 
@@ -50,14 +52,11 @@
                 <br><br>
                 <div class="row">
                     <div class="col-sm-4">
-                        <a href="{{ asset('files/import_contacts_csv_template.xls') }}" class="btn btn-success" download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
                     </div>
                 </div>
             @endcomponent
         </div>
-    </div>
-    <div class="row">
-        <div class="col-sm-12">
+        <div class="col-sm-7">
             @component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.instructions')])
                 <strong>@lang('lang_v1.instruction_line1')</strong><br>
                     @lang('lang_v1.instruction_line2')

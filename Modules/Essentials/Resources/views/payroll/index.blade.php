@@ -4,8 +4,8 @@
 @section('content')
 	@include('essentials::layouts.nav_hrm')
 	<section class="content-header">
-		<h1>@lang('essentials::lang.payroll')
-		</h1>
+		{{-- <h1>@lang('essentials::lang.payroll')
+		</h1> --}}
 	</section>
 	<!-- Main content -->
 	<section class="content">

@@ -38,16 +38,12 @@
 				@if(!empty($transaction->selling_price_group_id))
 					<div class="col-md-4 col-sm-6">
 						<div class="form-group">
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::hidden('price_group', $transaction->selling_price_group_id, ['id' => 'price_group']) !!}
 								{!! Form::text('price_group_text', $transaction->price_group->name, ['class' => 'form-control', 'readonly']); !!}
 								<span class="input-group-addon">
 									@show_tooltip(__('lang_v1.price_group_help_text'))
 								</span> 
-							</div>
 						</div>
 					</div>
 				@endif
@@ -90,10 +86,7 @@
 				<div class="@if(!empty($commission_agent)) col-sm-3 @else col-sm-4 @endif">
 					<div class="form-group">
 						{!! Form::label('contact_id', __('contact.customer') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-user"></i>
-							</span>
+						
 							<input type="hidden" id="default_customer_id" 
 							value="{{ $transaction->contact->id }}" >
 							<input type="hidden" id="default_customer_name" 
@@ -103,7 +96,6 @@
 							<span class="input-group-btn">
 								<button type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 							</span>
-						</div>
 						<small class="text-danger @if(empty($customer_due)) hide @endif contact_due_text"><strong>@lang('account.customer_due'):</strong> <span>{{$customer_due ?? ''}}</span></small>
 					</div>
 					<small>
@@ -159,12 +151,8 @@
 				<div class="@if(!empty($commission_agent)) col-sm-3 @else col-sm-4 @endif">
 					<div class="form-group">
 						{!! Form::label('transaction_date', __('sale.sale_date') . ':*') !!}
-						<div class="input-group">
-							<span class="input-group-addon">
-								<i class="fa fa-calendar"></i>
-							</span>
+						
 							{!! Form::text('transaction_date', $transaction->transaction_date, ['class' => 'form-control', 'readonly', 'required']); !!}
-						</div>
 					</div>
 				</div>
 				@php
@@ -727,24 +715,16 @@
 						<div class="form-group">
 							{!! Form::label("prefer_payment_method" , __('lang_v1.prefer_payment_method') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_method", $payment_types, $transaction->prefer_payment_method, ['class' => 'form-control','style' => 'width:100%;']); !!}
-							</div>
 						</div>
 					</div>
 					<div class="col-md-6">
 						<div class="form-group">
 							{!! Form::label("prefer_payment_account" , __('lang_v1.prefer_payment_account') . ':') !!}
 							@show_tooltip(__('lang_v1.this_will_be_shown_in_pdf'))
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fas fa-money-bill-alt"></i>
-								</span>
+							
 								{!! Form::select("prefer_payment_account", $accounts, $transaction->prefer_payment_account, ['class' => 'form-control','style' => 'width:100%;']); !!}
-							</div>
 						</div>
 					</div>
 				</div>
@@ -793,10 +773,7 @@
 			<div class="col-md-4">
 				<div class="form-group">
 					{!! Form::label("change_return_method" , __('lang_v1.change_return_payment_method') . ':*') !!}
-					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fas fa-money-bill-alt"></i>
-						</span>
+					
 						@php
 							$_payment_method = empty($change_return['method']) && array_key_exists('cash', $payment_types) ? 'cash' : $change_return['method'];
 
@@ -806,19 +783,14 @@
 							}
 						@endphp
 						{!! Form::select("payment[change_return][method]", $_payment_types, $_payment_method, ['class' => 'form-control col-md-12 payment_types_dropdown', 'id' => 'change_return_method', 'style' => 'width:100%;']); !!}
-					</div>
 				</div>
 			</div>
 			@if(!empty($accounts))
 			<div class="col-md-4">
 				<div class="form-group">
 					{!! Form::label("change_return_account" , __('lang_v1.change_return_payment_account') . ':') !!}
-					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fas fa-money-bill-alt"></i>
-						</span>
+					
 						{!! Form::select("payment[change_return][account_id]", $accounts, !empty($change_return['account_id']) ? $change_return['account_id'] : '' , ['class' => 'form-control select2', 'id' => 'change_return_account', 'style' => 'width:100%;']); !!}
-					</div>
 				</div>
 			</div>
 			@endif

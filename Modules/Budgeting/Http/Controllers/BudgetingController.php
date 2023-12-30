@@ -11,8 +11,12 @@ use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\User;
 use Carbon\Carbon;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
@@ -67,7 +71,7 @@ class BudgetingController extends Controller
 
     /**
      * Display a listing of the resource.
-     * @return Renderable
+     * @return Application|Factory|View|JsonResponse
      */
     public function index()
     {
@@ -84,13 +88,34 @@ class BudgetingController extends Controller
             'semester'  => url("budget?view=semester&year=$financial_year"),
             'yearly'    => url("budget?view=yearly&year=$financial_year"),
         ];
+        $dashboard = $this->budgetService->dashboardCount()->get();
+        $sumMonths = 0;
+        $sumRequests = 0;
+        $sumActual = 0;
+
+        $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
+        $sumMonthsAssets = 0;
+        $sumRequestsAssets = 0;
+        $sumActualAssets = 0;
+
+        foreach ($dashboard as $item) {
+            $sumMonths .= $item->sum_month;
+            $sumRequests .= $item->budget_request_summary;
+            $sumActual .= $item->actual_sum;
+        }
+        foreach ($dashboardAssets as $items) {
+            $sumMonthsAssets .= $items->sum_month;
+            $sumRequestsAssets .= $items->budget_request_summary;
+            $sumActualAssets .= $items->actual_sum;
+        }
+        $percentageAssets = $sumRequestsAssets != 0 ? min(($sumMonthsAssets / $sumRequestsAssets) * 100, 100) : 0;
 
         if (request()->ajax()) {
-            $budgetRequest = BudgetRequests::with([
-                'businessLocation', 'businessSite', 'expenseCategory', 'businessUnit'
-            ]);
+          $query = $this->budgetService->dashboardAnalytics();
+                return $this->budgetService->viewData->table->dashboardDatatable($query);
+
         }
-        return view('budgeting::layouts.partials.budgeting.index', compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
+        return view('budgeting::layouts.partials.budgeting.index', compact( 'percentageAssets', 'sumActualAssets', 'sumMonthsAssets', 'sumRequestsAssets', 'sumActual', 'sumMonths', 'sumRequests', 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }
 
     /**

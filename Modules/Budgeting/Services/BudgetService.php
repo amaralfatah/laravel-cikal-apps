@@ -918,4 +918,60 @@ class BudgetService
             );
         }
     }
+
+    public function dashboardAnalytics(): Builder
+    {
+       return $this->getDetailBudgetRequest()
+                    ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
+                    ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
+                    ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+                    ->whereHas('budget')
+                    ->whereHas('transactions', function ($query) {
+                        $query->where('payment_status', 'paid');
+                        $query->where('ref_no', 'like', '%BDT%');
+                    })
+                    ->whereHas('chartOfAccount')
+                    ->where('transactions.ref_no', 'like', '%BDT%')
+                    ->groupBy('expense_categories.id')
+                    ->select(
+                        'expense_categories.code as expense_code',
+                        'expense_categories.name as expense_name',
+                        DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
+                                  budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
+                        DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
+                        DB::raw('SUM(transactions.final_total) as actual_sum')
+                    );
+    }
+
+    public function dashboardCount($isAssets = null): Builder
+    {
+       $query = $this->getDetailBudgetRequest()
+                    ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
+                    ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
+                    ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+                    ->whereHas('budget')->groupBy('budget_requests.coa')
+                    ->whereHas('transactions', function ($query) {
+                        $query->where('payment_status', 'paid');
+                        $query->where('ref_no', 'like', '%BDT%');
+                    })
+                    ->whereHas('chartOfAccount', function ($query) {
+                        $query->groupBy('chart_of_accounts.id');
+                    })
+                    ->where('transactions.ref_no', 'like', '%BDT%')
+                    ->AddSelect(
+                        'expense_categories.code as expense_code',
+                        'expense_categories.name as expense_name',
+                        DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
+                                  budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
+                        DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
+                        DB::raw('SUM(transactions.final_total) as actual_sum')
+                    );
+       if ($isAssets == 'yes') {
+           $query->where('expense_categories.name', 'like', '%Asset%');
+       }
+
+       return $query;
+    }
 }

@@ -4,6 +4,7 @@ namespace Modules\Budgeting\Services\BudgetingServices\Services;
 
 use App\Enums\PaymentStatusEnum;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Essentials\Entities\Document;
 use function action;
@@ -15,8 +16,33 @@ class BudgetDataTableService
 
     public function __construct()
     {
+        //
+    }
 
-
+    public function dashboardDatatable($query)
+    {
+        return datatables()
+            ->eloquent($query)
+            ->editColumn('expense',function ($row){
+                return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+            })
+            ->editColumn('budget',function ($row){
+                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+                return number_format( $row->sum_month, 2);
+            })
+            ->editColumn('budget_request',function ($row){
+               // return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+                return number_format($row->budget_request_summary,2);
+            })
+              ->editColumn('budget_left_over',function ($row){
+                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+                  return number_format($row->sum_month - $row->budget_request_summary,2);
+            })
+              ->editColumn('budget_actual',function ($row){
+                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+                  return number_format($row->actual_sum,2);
+            })->rawColumns(['expense', 'budget', 'budget_request', 'budget_left_over', 'budget_actual'])
+              ->toJson();
     }
 
     public function owner($query){
@@ -45,51 +71,6 @@ class BudgetDataTableService
 
 
             return datatables()->eloquent($query)
-                /*->addColumn('action', function ($row) {
-                    $html = '<div class="btn-group">
-                    <button class="btn btn-warning dropdown-toggle btn-xs" type="button" data-toggle="dropdown" aria-expanded="false">
-                        ' . __("messages.action") . '
-                        <span class="caret"></span>
-                        <span class="sr-only">
-                            ' . __("messages.action") . '
-                        </span>
-                    </button>';
-
-        $html .= '<ul class="dropdown-menu dropdown-menu-left" role="menu">';
-        $html .= '<li><a href="#" class="edit-option">Edit</a></li>';
-        $html .= '<li><a href="#" class="delete-option">Delete</a></li>';
-        $html .= '<li><a href="#" class="show-option">Show</a></li>';
-        $html .= '</ul></div>';*/
-
-
-                // ->editColumn('action', function ($data) {
-                //     $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
-
-                //     $action .= '<li><a href="' . url('budget/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
-
-
-                //     $action .= "</ul></li></div>";
-                //     return $action;
-
-
-                // /* if (auth()->user()->can("budgeting.view") || auth()->user()->can("budgeting.create")) {
-                //         $html .= '<li>
-                //             <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'show'], ['budget_request' => $row->id]) . '" class="cursor-pointer"><i class="fa fa-light fa-eye"></i> ' . __("messages.view") . '
-                //             </a>
-                //             </li>';
-                // }*/
-
-
-                /* $html .='<li>
-                <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'edit'], [ 'budget_request' => $row->id]) . '" target="_blank"><i class="fa fa-light fa-edit"></i> ' . __('messages.print') . '
-                </a>
-            </li>';*/
-                /* $html .='<li>
-                <a href="'.action([ \Modules\Budgeting\Http\Controllers\BudgetingController::class, 'changeStatus'], [ 'id' => $row->id]) . '" ><i class="fa fa-light fa-edit edit_budget_status"></i> ' . __('Change Status') . '
-                </a>
-            </li>';*/
-                //return $html;
-                // })
                 ->editColumn('budget_no', function ($row) {
                     return '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '

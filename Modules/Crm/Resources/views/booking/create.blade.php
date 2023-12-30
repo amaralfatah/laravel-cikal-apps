@@ -23,12 +23,8 @@
 				<div class="row">
 					<div class="col-sm-12">
 						<div class="form-group">
-							<div class="input-group">
-								<span class="input-group-addon">
-									<i class="fa fa-map-marker"></i>
-								</span>
+							
 								{!! Form::select('location_id', $business_locations, $default_location, ['class' => 'form-control', 'placeholder' => __('purchase.business_location'), 'required', 'id' => 'booking_location_id']); !!}
-							</div>
 						</div>
 					</div>
 					<div class="clearfix"></div>

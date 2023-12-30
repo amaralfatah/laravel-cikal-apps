@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Modules\Accounting\Entities\Budget;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
@@ -155,5 +156,8 @@ class BudgetRequests extends Model
         $this->transactions->where('type', 'expense');
     }
 
-
+    public function budget(): HasOne
+    {
+        return $this->hasOne(Budget::class, 'chart_of_account_id', 'coa');
+    }
 }

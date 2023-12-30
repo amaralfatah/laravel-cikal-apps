@@ -5,10 +5,10 @@
 @section('content')
 	@include('essentials::layouts.nav_essentials')
 	<section class="content">
-		<h4>
+		{{-- <h4>
 			@lang('essentials::lang.all_memos')
 			<small> @lang('essentials::lang.manage_memos')</small>
-		</h4>
+		</h4> --}}
 		<div class="box box-solid">
 			<div class="box-header">
 				<h4 class="box-title">@lang('essentials::lang.all_memos')</h4>

@@ -1,3 +1,13 @@
+$(document).ready(function(){
+    var currentUrl = window.location.href;
+
+    $('.nav>li>a:hover').each(function(){
+        if(this.href === currentUrl){
+            $(this).addClass('active');
+        }
+    });
+});
+
 $(document).ready(function() {
     getTotalUnreadNotifications();
     $('body').on('click', 'label', function(e) {

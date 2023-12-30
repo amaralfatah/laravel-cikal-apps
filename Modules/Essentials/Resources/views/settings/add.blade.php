@@ -5,7 +5,7 @@
 	@include('essentials::layouts.nav_hrm')
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1>@lang('essentials::lang.essentials_n_hrm_settings')</h1>
+		{{-- <h1>@lang('essentials::lang.essentials_n_hrm_settings')</h1> --}}
 	</section>
 
 	<!-- Main content -->

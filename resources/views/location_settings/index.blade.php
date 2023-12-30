@@ -82,24 +82,16 @@
                         <div class="col-sm-4">
                             <div class="form-group">
                                 {!! Form::label('invoice_layout_id', __('invoice.invoice_layout') . ':*') !!} @show_tooltip(__('tooltip.invoice_layout'))
-                                <div class="input-group">
-                                    <span class="input-group-addon">
-                                        <i class="fa fa-info"></i>
-                                    </span>
+                                
                                     {!! Form::select('invoice_layout_id', $invoice_layouts, $location->invoice_layout_id, ['class' => 'form-control select2', 'required']); !!}
-                                </div>
                             </div>
                         </div>
 
                         <div class="col-sm-4">
                             <div class="form-group">
                                 {!! Form::label('invoice_scheme_id', __('invoice.invoice_scheme') . ':*') !!} @show_tooltip(__('tooltip.invoice_scheme'))
-                                <div class="input-group">
-                                    <span class="input-group-addon">
-                                        <i class="fa fa-info"></i>
-                                    </span>
+                               
                                     {!! Form::select('invoice_scheme_id', $invoice_schemes, $location->invoice_scheme_id, ['class' => 'form-control select2', 'required']); !!}
-                                </div>
                             </div>
                         </div>
 
