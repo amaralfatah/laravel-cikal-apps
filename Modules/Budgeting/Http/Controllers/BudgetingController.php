@@ -229,7 +229,6 @@ class BudgetingController extends Controller
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
         $isCanApproveBudget = auth()->user()->hasAnyPermission('budgeting.approval_budget_plan');
         $isCanCreateBudget = auth()->user()->hasAnyPermission('budgeting.create_budget_plan');
-
         if ($isAjax) {
             $coa = $this->budgetService->viewData->dropdown->coa($businessId);
             $coaId = $request->coa_id ?? collect($coa)->keys()->first();
@@ -341,8 +340,9 @@ class BudgetingController extends Controller
                 ->where('budget_approval_id', $viewData['chart_of_accounts']->budgetPlan->budgetApproval->id ?? null)
                 ->orderBy('created_at', 'DESC')
                 ->exists();
-            $viewData['isBudgetApprove'] = $budgetApprovalHistory;
+
         }
+        $viewData['isBudgetApprove'] = $budgetApprovalHistory ?? false;
 //        $viewData['isBudgetApprove'] = $viewData['chart_of_accounts']->budgetPlan->budgetApproval ? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller ?? false) != ApprovalStatusEnum::APPROVED) : false;
 //        dd($viewData['chart_of_accounts']->budgetPlan->budgetApproval->toArray());
         return view(
