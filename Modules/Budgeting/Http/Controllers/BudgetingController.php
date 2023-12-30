@@ -883,7 +883,7 @@ class BudgetingController extends Controller
            'dashboardAssets' => [
                'leftoverAssets' => number_format($leftOverAssets, 2),
                'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
-               'sumRequests' => number_format($sumRequestsAssets,2),
+               'sumRequestsAssets' => number_format($sumRequestsAssets,2),
                'sumActualAssets' => number_format($sumActualAssets,2),
                'percentageAssets' => intval($percentageAssets),
         ],
