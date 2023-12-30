@@ -227,8 +227,8 @@ class BudgetingController extends Controller
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
         $isAjax = request()->ajax();
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
-        $isCanApproveBudget = $isAdmin ?? (auth()->user()->hasPermissionTo('budgeting.approval_budget_plan')) ?? false;
-        $isCanCreateBudget = $isAdmin ?? (auth()->user()->hasPermissionTo('budgeting.create_budget_plan')) ?? false;
+        $isCanApproveBudget = auth()->user()->hasAnyPermission('budgeting.approval_budget_plan');
+        $isCanCreateBudget = auth()->user()->hasAnyPermission('budgeting.create_budget_plan');
 
         if ($isAjax) {
             $coa = $this->budgetService->viewData->dropdown->coa($businessId);
