@@ -959,7 +959,6 @@ class BudgetService
                         $query->groupBy('chart_of_accounts.id');
                     })
                     ->where('transactions.ref_no', 'like', '%BDT%')
-                    ->where('expense_categories.name', 'not like', '%Asset%')
                     ->AddSelect(
                         'expense_categories.code as expense_code',
                         'expense_categories.name as expense_name',
@@ -971,6 +970,8 @@ class BudgetService
                     );
        if ($isAssets == 'yes') {
            $query->where('expense_categories.name', 'like', '%Asset%');
+       }else {
+           $query->where('expense_categories.name', 'not like', '%Asset%');
        }
 
        return $query;
