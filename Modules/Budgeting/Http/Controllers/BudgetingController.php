@@ -88,20 +88,6 @@ class BudgetingController extends Controller
             'semester'  => url("budget?view=semester&year=$financial_year"),
             'yearly'    => url("budget?view=yearly&year=$financial_year"),
         ];
-        $dashboard = $this->budgetService->dashboardCount()->get();
-        $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
-
-        $sumMonths = $dashboard->sum('sum_month');
-        $sumRequests = $dashboard->sum('budget_request_summary');
-        $sumActual = $dashboard->sum('actual_sum');
-        $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
-
-        $sumMonthsAssets = $dashboardAssets->sum('sum_month');
-        $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
-        $sumActualAssets = $dashboardAssets->sum('actual_sum');
-        $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
-
-
         if (request()->ajax()) {
           $query = $this->budgetService->dashboardAnalytics();
                 return $this->budgetService->viewData->table->dashboardDatatable($query);
