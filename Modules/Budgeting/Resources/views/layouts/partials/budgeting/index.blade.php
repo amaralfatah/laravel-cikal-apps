@@ -23,7 +23,7 @@
 			</form>
 		</div> --}}
 		<div class="row">
-			<div class="col-sm-12">
+			<div class="col-sm-12" style="margin-top: -20px">
 				{{--<div class="row">
 					<div class="col-sm-4">
 						<div class="box-tools">
@@ -141,7 +141,7 @@
 
 		</div>
 		<div class="row">
-				<div class="col-sm-12">
+				<div class="col-sm-12" style="margin-left: -10px;">
 					<div class="box box-warning">
 						<div class="box-body">
 							<div class="table-responsive">
@@ -433,89 +433,49 @@
             });
         });
 	</script>
-	<style>
-        .progress.yellow {
-            width: 150px;
-            height: 150px;
-            line-height: 150px;
-            background: none;
-            margin: 0 auto;
-            box-shadow: none;
-            position: relative;
-            margin-top: 10px;
-            margin-bottom: 10px;
-        }
+  <style>
+	.fy-title {
+		color: black !important;
+		font-weight: bold
+	}
 
-        .progress.yellow .progress-bar {
-            width: 100% !important;
-            height: 100% !important;
-            background: none !important;
-            border-width: 16px;
-            border-style: solid;
-            position: absolute;
-            top: 0;
-        }
+	.fy-amoun {
+		font-size: 3.5rem;
+		color: black;
+		font-weight: bold;
+	}
 
-        .progress.yellow .progress-left .progress-bar {
-            left: 100%;
-            border-top-right-radius: 80px;
-            border-bottom-right-radius: 80px;
-            border-left: 0;
-            transform-origin: center left;
-        }
+	.fy-budget {
+		margin-bottom: 23px;
+		margin-top: -10px;
+		font-size: 1.5rem;
+		color: black;
+		font-weight: bold
+	}
 
-        .progress.yellow .progress-right .progress-bar {
-            left: -100%;
-            border-top-left-radius: 80px;
-            border-bottom-left-radius: 80px;
-            border-right: 0;
-            transform-origin: center right;
-        }
+	.col-sm-2 {
+		white-space: nowrap;
+	}
 
-        .fy-title {
-            color: black !important;
-            font-weight: bold
-        }
+	h5 {
+		font-size: 10px;
+		font-weight: bold;
+	}
 
-        .fy-amoun {
-            font-size: 3.5rem;
-            color: black;
-            font-weight: bold;
-        }
+	.box.box-primary {
+		background-color: transparent;
+		border-radius: initial;
+		/* border: yellowgreen; */
+		margin-left: -47px;
+		margin-top: -29px;
+		width: 108%;
+		overflow: none;
+	}
 
-        .fy-budget {
-            margin-bottom: 23px;
-            margin-top: -10px;
-            font-size: 1.5rem;
-            color: black;
-            font-weight: bold
-        }
-
-        .col-sm-2 {
-            white-space: nowrap;
-        }
-
-        h5 {
-            font-size: 10px;
-            font-weight: bold;
-        }
-
-        .box.box-primary {
-            background-color: transparent;
-            border-radius: initial;
-            /* border: yellowgreen; */
-            margin-left: -47px;
-            margin-top: -29px;
-            width: 108%;
-            overflow: none;
-        }
-
-		div.container-fluid{
-			overflow:revert;
-		}
-
-
-	</style>
+	div.container-fluid{
+		overflow:revert;
+	}
+</style>
 @endsection
 @section('css')
 	<link rel="stylesheet"

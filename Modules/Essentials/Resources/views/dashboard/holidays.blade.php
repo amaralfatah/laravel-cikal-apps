@@ -1,7 +1,7 @@
 <div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 	<div class="box box-solid">
 		<div class="box-header with-border">
-			<i class="fas fa-suitcase-rolling"></i>
+			{{-- <i class="fas fa-suitcase-rolling"></i> --}}
 			<h3 class="box-title">@lang('essentials::lang.holidays')</h3>
 		</div>
 		<div class="box-body p-10">
