@@ -228,12 +228,11 @@
     <script>
         $(document).ready(function() {
             buildTable(tableConfig);
-            $('#coa, #financial_year, #business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
+            $('#coa, #financial_year').on('change', function() {
                 $('#submit-selection').attr('disabled', true);
                 const filteredArray = tableConfig.filter((element, index) => index < 4)
                 checkApprove();
                 reloadTable(filteredArray)
-                getCoa();
             });
 
             $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
