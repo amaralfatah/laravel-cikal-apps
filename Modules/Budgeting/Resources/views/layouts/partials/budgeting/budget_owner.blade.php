@@ -134,7 +134,6 @@
                                                 </button>
                                         </div>
                                         @if($isAdmin || $isCanCreateBudget)
-                                            {{'can create'}}
                                             <div class="row" id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
                                                 <button
                                                         id="submit-selection"
@@ -176,7 +175,7 @@
 {{--                                    </div>--}}
                                 @endif
 
-{{--
+
                             </div>
                         </div>
 
@@ -245,7 +244,7 @@
 
                 @else
                     <div class="row">
-                            {{-- <div class="box box-warning"> --}}
+                             <div class="box box-warning">
 
                         <div class="col-sm-12">
                                                 <div class="row">
