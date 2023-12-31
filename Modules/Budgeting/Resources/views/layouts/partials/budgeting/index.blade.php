@@ -48,21 +48,18 @@
 								<div class="col-sm-5">
 									<h2 class="text-bold">OPEX</h2>
 									<h3 class="fy-title">FY LEFT OVER</h3>
-									<h1 class="fy-amoun">{{ number_format(($sumMonths - $sumRequests) / 1, 2) }}</h1>
+									<h1 class="fy-amoun" id='leftover'>0</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
 										<div class="progress yellow">
-    <span class="progress-left">
-        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ $percentage }}%; background-color: yellow;"></span>
-    </span>
+										    <span class="progress-left">
+										        <span class="progress-bar"></span>
+										    </span>
 											<span class="progress-right">
-        <span class="progress-bar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-              style="width: {{ $percentage }}%; background-color: yellow;"></span>
-    </span>
-											<div class="progress-value">{{ $percentage }}
-												%
+										        <span class="progress-bar"></span>
+										    </span>
+											<div class="progress-value" id='percentage'>0%
 											</div>
 										</div>
 
@@ -76,11 +73,11 @@
 								</div>
 								<div class="col-sm-2" >
 									<h5 class="font-weight-bold">FY BUDGET</h5>
-									<div class="fy-budget">{{ number_format( $sumMonths,2)  }}</div>
+									<div class="fy-budget" id='sumMonths'>0</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget">{{ number_format($sumRequests,2) }}</div>
+									<div class="fy-budget" id='sumRequests'>0</div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
-									<div class="fy-budget">{{ number_format( $sumActual, 2) }}</div>
+									<div class="fy-budget" id='sumActual'>0</div>
 								</div>
 							</div>
 						</div>
@@ -93,7 +90,7 @@
 
 									<h3 class="text-bold">ASSET ACQUISITION</h3>
 									<h3 class="fy-title">FY LEFT OVER</h3>
-									<h1 class="fy-amoun">{{ number_format(($sumMonthsAssets - $sumRequestsAssets) / 1, 2) }}</h1>
+									<h1 class="fy-amoun" id='leftoverAssets'>0</h1>
 								</div>
 								<div class="col-sm-4">
 									<div>
@@ -109,7 +106,7 @@
 												<span class="progress-bar"></span>
 											</span>
 
-											<div class="progress-value">{{ $percentageAssets }}</div>
+											<div class="progress-value" id='percentageAssets'>0%</div>
 										</div>
 
 										<div class="row" align="center">
@@ -124,11 +121,11 @@
 								</div>
 								<div class="col-sm-2">
 									<h5 class="font-weight-bold">FY BUDGET</h5>
-									<div class="fy-budget">{{ number_format( $sumMonthsAssets,2)  }}</div>
+									<div class="fy-budget" id='sumMonthsAssets'>0</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget">{{ number_format( $sumRequestsAssets,2)  }}</div>
+									<div class="fy-budget" id='sumRequestsAssets'>0</div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
-									<div class="fy-budget">{{ number_format( $sumActualAssets,2)  }}</div>
+									<div class="fy-budget" id='sumActualAssets'>0</div>
 								</div>
 							</div>
 						</div>
@@ -155,71 +152,6 @@
 											<th>FY ACTUAL</th>
 										</tr>
 									</thead>
-									{{--<tbody>
-										<tr>
-											<td>ACA-Class Perfomance</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Student Activities</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Field Trip Program Expenses (Local)</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Meeting</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Club Unit Supplies</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Media Resources Center Supplies</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Meals for Students</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Training for Academic</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-										<tr>
-											<td>ACA - Content Creator</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-											<td>0</td>
-										</tr>
-									</tbody>--}}
 								</table>
 							</div>
 						</div>
@@ -414,6 +346,31 @@
 @section('javascript')
 	<script>
         $(document).ready(function() {
+            $.ajax({
+                url: '/budget/get-dashboard-data', // The route you created
+                method: 'GET',
+                success: function(response) {
+                    console.log('dashboard data ' + response);
+                    // Update your HTML content with the received data
+                    $('#sumMonths').text(response.dashboard.sumMonths);
+                    $('#leftover').text(response.dashboard.leftover);
+                    $('#sumRequests').text(response.dashboard.sumRequests);
+                    $('#sumActual').text(response.dashboard.sumActual);
+                    $('#percentage').text(response.dashboard.percentage + '%');
+
+                    $('#sumMonthsAssets').text(response.dashboardAssets.sumMonthsAssets);
+                    $('#leftoverAssets').text(response.dashboardAssets.leftoverAssets);
+                    $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
+                    $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
+                    $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
+
+                    // Repeat the above steps for the 'dashboardAssets' section if needed
+                },
+                error: function(error) {
+                    console.error('Error fetching data:', error);
+                },
+            });
+
             //  $('#data-table').DataTable();
             budget_table = $('#data-table').DataTable({
                 processing: true,
