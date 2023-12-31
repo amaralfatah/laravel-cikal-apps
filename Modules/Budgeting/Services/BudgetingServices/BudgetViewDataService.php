@@ -52,7 +52,15 @@ class BudgetViewDataService
         $businessSites = $this->dropdown->businessSites($businessId);
         $businessUnits = $this->dropdown->businessUnits($businessId);
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
-        $coa = $this->dropdown->coa($businessId);
+//        $coa = $this->dropdown->coa($businessId);
+        $coa = ChartOfAccount::select(DB::raw(
+            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+            ->where('business_id', $businessId)
+            ->where('business_entities_id', ($businessIdentityDefault ? $businessIdentityDefault->id : null))
+            ->where('business_sites_id', (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null))
+            ->where('business_units_id', (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null))
+            ->pluck('name', 'id') ?? [];
+
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
             year: (\Illuminate\Support\Carbon::now()->year),
