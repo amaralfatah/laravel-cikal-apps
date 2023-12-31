@@ -370,6 +370,7 @@ class BudgetService
             'business_entities_id' => $budgetRequest->business_entities_id,
             'business_units_id' => $budgetRequest->business_units_id,
             'business_sites_id' => $budgetRequest->business_sites_id,
+            'coa_id' => $budgetRequest->coa,
             'ref_no' => $budgetRequest->budget_no,
             'business_id' => $businessId,
             'type' => 'expense',
@@ -380,6 +381,8 @@ class BudgetService
             'total_before_tax' => $budgetRequest->is_split ? 0 : $budgetRequest->amount,
             'payment_status' => 'due',
             'created_by' => $userId,
+            'created_at' => $budgetRequest->created_at,
+            'updated_at' => $budgetRequest->updated_at,
             'transaction_date' => date('Y-m-d H:i:s')
         ];
 

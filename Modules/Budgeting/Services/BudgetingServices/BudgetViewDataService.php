@@ -150,7 +150,7 @@ class BudgetViewDataService
                     ->where('business_entities_id', $entity)
                     ->where('business_sites_id', $site)
                     ->whereYear('created_at', $year)
-                    ->whereHas('approval', function ($query) {
+                    ->whereHas('budgetApprovals', function ($query) {
                         $query
                             ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                             ->where('approval_by_budget_owner', ApprovalStatusEnum::APPROVED)
@@ -217,16 +217,12 @@ class BudgetViewDataService
     public function getReportBudgetPlan($coaId, $year, $unit, $entity, $site, $reportRange)
     {
         $query = $this->getBudgetPlan($coaId, $year, $unit, $entity, $site);
-
-//        dd($coaId, $year, $unit, $entity, $site,$query);
         Carbon::setLocale('id');
         $reportUsedBudgetMonthly = $this->getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId);
         $budgetApprovalHistory = BudgetApprovalHistory::query()
             ->where('budget_approval_id', $query->budgetPlan->budgetApproval->id ?? null)
             ->orderBy('created_at', 'DESC')
             ->first();
-
-
 
         $reports = $this->calculateReportBudget($year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory);
         return $reports[$reportRange];
