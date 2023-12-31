@@ -279,4 +279,9 @@ class ChartOfAccount extends Model
 
         return $locations;
     }
+
+    public function childrens():HasMany
+    {
+        return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
+    }
 }

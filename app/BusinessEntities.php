@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BusinessEntities extends Model
@@ -172,6 +173,11 @@ class BusinessEntities extends Model
     public function businessUnits() : HasMany
     {
         return $this->hasMany(BusinessUnits::class, 'business_sites_id','id');
+    }
+
+    public function businessLocation() : BelongsTo
+    {
+        return $this->belongsTo(BusinessLocation::class, 'business_sites_id','id');
     }
 
 }
