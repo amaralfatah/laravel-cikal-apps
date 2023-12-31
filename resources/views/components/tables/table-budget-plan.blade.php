@@ -233,10 +233,29 @@
                 const filteredArray = tableConfig.filter((element, index) => index < 4)
                 checkApprove();
                 reloadTable(filteredArray)
+                getCoa();
             });
-
-
         });
+
+        function getCoa(){
+            var data = {
+                sites_id: $("#business_sites_id").val(),
+                units_id: $("#business_units_id").val(),
+                entities_id: $("#business_entities_id").val(),
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-coa',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    console.log('result' , result)
+                    $('select#coa').html(result);
+
+                }
+            })
+        }
 
         <!-- Add click on coloumn with class -->
         $(document).on('click', '.table-edit-icon', function(e) {

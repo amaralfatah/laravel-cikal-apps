@@ -448,4 +448,9 @@ class BusinessUnitController extends Controller
     {
         return $this->coreServices->getBusinessUnits($request);
     }
+
+    public function getChartOfAccount(Request $request)
+    {
+        return $this->coreServices->getChartOfAccount($request);
+    }
 }

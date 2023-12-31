@@ -10,6 +10,7 @@ use DB;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Services\BudgetService;
@@ -35,6 +36,30 @@ class CoreServices {
        return View::make('budgeting::core.business_entities')
                         ->with(compact('entities'))
                         ->render();
+
+    }
+
+    public function getChartOfAccount($request)
+    {
+        $businessId = request()->session()->get('user.business_id');
+        $entitiesId = $request->get('entities_id');
+        $siteId = $request->get('sites_id');
+        $unitId = $request->get('units_id');
+
+
+        $data = ChartOfAccount::select(DB::raw(
+            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+            ->where('business_id', $businessId)
+            ->where('business_entities_id', $entitiesId)
+            ->where('business_sites_id', $siteId)
+            ->where('business_units_id', $unitId)
+            ->pluck('name', 'id');
+
+
+        //dynamically generate dropdown
+        return View::make('budgeting::core.chart_of_account')
+            ->with(compact('data'))
+            ->render();
 
     }
 

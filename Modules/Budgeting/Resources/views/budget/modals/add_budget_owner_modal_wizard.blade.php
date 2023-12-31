@@ -344,14 +344,34 @@
             // console.log("Document is ready!");
             $(document).on('change', '#business_entities_id', function () {
                 getSites();
+                getCoa();
             });
 
             $(document).on('change', '#business_sites_id', function () {
                 getUnits();
                 getUnits('_checkbox');
+                getCoa();
+            });
+            $(document).on('change', '#business_units_id', function () {
+                getCoa();
             });
 
 
+            function getSites() {
+                var data = {
+                    entities_id: $("#business_entities_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#business_sites_id').html(result);
+                    }
+                });
+            }
             function getSites() {
                 var data = {
                     entities_id: $("#business_entities_id").val()
@@ -371,6 +391,8 @@
             function getUnits(formType = null) {
                 var data = {
                     sites_id: $("#business_sites_id").val(),
+                    units_id: $("#business_units_id").val(),
+                    entities_id: $("#business_entities_id").val(),
                     form_type: formType
                 };
 
@@ -387,6 +409,26 @@
                         }
                     }
                 });
+            }
+
+            function getCoa(){
+                var data = {
+                    sites_id: $("#business_sites_id").val(),
+                    units_id: $("#business_units_id").val(),
+                    entities_id: $("#business_entities_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-coa',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        console.log('result' , result)
+                        $('select#coa').html(result);
+
+                    }
+                })
             }
 
             function getSitesSplit() {
