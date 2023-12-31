@@ -8,7 +8,8 @@
     "hot": "mix watch --hot",
     "prod": "npm run production",
     "production": "mix --production",
-    "format": "prettier --write 'public/js/*.{css,js,vue}'"
+    "format": "prettier --write 'public/js/*.{css,js,vue}'",
+    "clean" : "composer dumpautoload && php artisan optimize:clear && php artisan cache:clear"
   },
   "devDependencies": {
     "axios": "^1.6.2",
