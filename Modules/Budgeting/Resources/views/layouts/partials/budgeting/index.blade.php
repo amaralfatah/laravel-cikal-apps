@@ -123,7 +123,7 @@
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget" id='sumMonthsAssets'>0</div>
 									<h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-									<div class="fy-budget" id='sumRequestsAssets'>0</div>
+									<div class="fy-budget" id='sumRequestsAssets'></div>
 									<h5 class="font-weight-bold">FY ACTUAL</h5>
 									<div class="fy-budget" id='sumActualAssets'>0</div>
 								</div>
@@ -426,7 +426,7 @@
 		margin-left: -47px;
 		margin-top: -29px;
 		width: 108%;
-		overflow: none;
+        overflow: unset;
 	}
 
 	div.container-fluid{
