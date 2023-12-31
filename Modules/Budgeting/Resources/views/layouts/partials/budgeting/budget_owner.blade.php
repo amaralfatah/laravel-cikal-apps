@@ -244,8 +244,6 @@
 
                 @else
                     <div class="row">
-                             <div class="box box-warning">
-
                         <div class="col-sm-12">
                                                 <div class="row">
                                                     <div class="col-md-4">
@@ -297,9 +295,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-
                     </div>
-    </div>
     @endif
 
 
@@ -515,11 +511,8 @@
 
 @section('css')
     <link rel="stylesheet"
-          href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
+          href="{{  Module::asset('budgeting:css/app.css').'?version='.rand(11,99) }}">
 
-    td{
-    text-align: center;
-    }
 @endsection
 @section('javascript')
     <script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
