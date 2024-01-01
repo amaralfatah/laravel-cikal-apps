@@ -434,7 +434,7 @@ class BudgetingController extends Controller
                 'msg' => __('Successfully added !'),
             ];
 
-            DB::rollBack();
+            DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
