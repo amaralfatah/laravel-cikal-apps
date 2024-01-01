@@ -346,9 +346,51 @@
                 });
             });
 
-            $(document).on('change', '#payment_list_filter_site_id,#payment_list_filter_location_id,#payment_list_filter_unit_id,#payment_list_filter_source',  function() {
+            $(document).on('change', '#payment_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#payment_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+            $(document).on('change', '#payment_list_filter_unit_id,#payment_list_filter_source',  function() {
                 budget_table.ajax.reload();
             });
+
+            function getSites() {
+                var data = {
+                    entities_id: $("#payment_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#business_sites_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#payment_list_filter_site_id").val(),
+                    entities_id: $("#payment_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#payment_list_filter_unit_id').html(result);
+                        }
+                });
+            }
 
             @if(auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
             $(document).on('click', '.edit_budget_status', function () {
@@ -490,6 +532,8 @@
 
             return jsonData;
         }
+
+        
 
     </script>
 @endsection
