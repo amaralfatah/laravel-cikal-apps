@@ -292,7 +292,7 @@ class BudgetService
         }
     }
 
-    public function create(array $input, string $businessId, string $userId): array
+    public function create(array $input, string $businessId, string $userId): null|BudgetRequests
     {
 
         $saveBudgetRequest = BudgetRequests::create($input);
@@ -330,37 +330,8 @@ class BudgetService
 
         // -- budgeting multi levels
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
+        return $saveBudgetRequest;
 
-
-        // -- step 1 if user requester request budget has choose creator
-        $creator = User::whereHas('roles', function ($q) {
-            return $q->whereIn('name', ['Budget Owner#' . auth()->user()->business_id . ' ']); // If the user has one of the roles
-        })->get();
-        $notification = [
-            'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
-        ];
-        Notification::send($creator, new NotifyUserRequests($notification));
-
-        if ($input['is_has_permission']) {
-            // --creator
-            $recipients = User::whereIn('id', json_decode($approveList['creator'] ?? '[]'))->get();
-            Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
-            // -- owner
-            // @TODO : kirim email ke owner disdisable dulu nanti diidupin lagi
-//                    $recipientsOwner = User::whereIn('id', json_decode($approveList['owner'] ?? '[]'))->get();
-//                    Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
-            // -- controller
-            // $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
-            //Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
-        }
-
-
-        $output = [
-            'success' => true,
-            'msg' => __('Successfully added !'),
-        ];
-
-        return $output;
     }
 
     private function createTransaction(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest, array $shareBillAmount, int|float $taxRate)
@@ -887,7 +858,7 @@ class BudgetService
                 . $budgetPlan->name
                 . 'on '
                 . $date
-                . 'have not been set. Please set the budget for '
+                . ' is not been set . Please set the budget for '
                 . $date
             );
         }

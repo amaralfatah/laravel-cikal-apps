@@ -7,8 +7,10 @@ use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
+use App\Enums\RoleEnum;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
+use App\Services\EmailService;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Foundation\Application;
@@ -83,17 +85,17 @@ class BudgetingController extends Controller
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
         $calendar_year = get_calendar_year();
         $url = (object)[
-            'monthly'   => url("budget?view=monthly&year=$financial_year"),
+            'monthly' => url("budget?view=monthly&year=$financial_year"),
             'quarterly' => url("budget?view=quarterly&year=$financial_year"),
-            'semester'  => url("budget?view=semester&year=$financial_year"),
-            'yearly'    => url("budget?view=yearly&year=$financial_year"),
+            'semester' => url("budget?view=semester&year=$financial_year"),
+            'yearly' => url("budget?view=yearly&year=$financial_year"),
         ];
         if (request()->ajax()) {
-          $query = $this->budgetService->dashboardAnalytics();
-                return $this->budgetService->viewData->table->dashboardDatatable($query);
+            $query = $this->budgetService->dashboardAnalytics();
+            return $this->budgetService->viewData->table->dashboardDatatable($query);
 
         }
-        return view('budgeting::layouts.partials.budgeting.index', compact(  'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
+        return view('budgeting::layouts.partials.budgeting.index', compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
     }
 
     /**
@@ -311,7 +313,7 @@ class BudgetingController extends Controller
         $viewData['isAdmin'] = $isAdmin;
         $viewData['isCanApproveBudget'] = $isCanApproveBudget;
         $viewData['isCanCreateBudget'] = $isCanCreateBudget;
-        if(!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval)){
+        if (!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval)) {
             $budgetApprovalHistory = BudgetApprovalHistory::query()
                 ->where('budget_approval_id', $viewData['chart_of_accounts']->budgetPlan->budgetApproval->id ?? null)
                 ->orderBy('created_at', 'DESC')
@@ -412,7 +414,6 @@ class BudgetingController extends Controller
 
         DB::beginTransaction();
         try {
-
             // create budget
             $payload = $this->budgetService->verifyStoreInput(
                 inputs: $request->all(),
@@ -422,13 +423,18 @@ class BudgetingController extends Controller
             $this->budgetService->validateHasUploadedDocument($payload);
             $this->budgetService->validateBudgetAmount($payload);
 
-            $output = $this->budgetService->create(
+            $saveBudgetRequest = $this->budgetService->create(
                 input: $payload,
                 businessId: auth()->user()->business_id,
                 userId: auth()->user()->id
             );
 
-            DB::commit();
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully added !'),
+            ];
+
+            DB::rollBack();
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
@@ -437,6 +443,59 @@ class BudgetingController extends Controller
                 'errors' => $e->getPrevious(),
                 'msg' => $e->getMessage() //. $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
             ];
+        }
+
+        // Send notification
+        try {
+            // -- step 1 if user requester request budget has choose creator
+            $creator = User::whereHas('roles', function ($q) {
+                return $q->whereIn('name', ['Budget Owner#' . auth()->user()->business_id . ' ']); // If the user has one of the roles
+            })->get();
+
+            $taxUser = User::whereHas('roles', function ($q) {
+                return $q->whereIn('name', [RoleEnum::Taxing . auth()->user()->business_id . ' ']); // If the user has one of the roles
+            })->get();
+
+            $notification = [
+                'msg' => 'Anda mempunyai Budget Request yang telah diajukan.'
+            ];
+
+            $notificationMail = (new EmailService())
+                ->title('New Budget Request Approval')
+                ->text('There is a new budget request, please approve this:')
+                ->data([
+                    ['name' => 'Attention', 'value' => $saveBudgetRequest->payment_type],
+                    ['name' => 'Budget number', 'value' => $saveBudgetRequest->budget_no],
+                    ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($saveBudgetRequest->created_at)->format('d-m-Y / H:i:s')]
+                ]);
+
+            $notificationMail->subject('Budget Request Taxing (Controller)')
+                ->title('New Budget Request')
+                ->text('There is a new budget request, please setting the tax')
+                ->to($taxUser)->send();
+            Notification::send($creator, new NotifyUserRequests($notification));
+
+            if (($payload['is_has_permission']) && ($saveBudgetRequest ?? false)) {
+                $notificationMail->title('New Budget Request Approval')
+                    ->text('There is a new budget request, please approve this:');
+
+                // --creator
+                $recipients = User::whereIn('id', json_decode($payload['recipient'] ?? '[]'))->get();
+                Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
+                $notificationMail->subject('Budget Request Approval (Creator)')->to($recipients)->send();
+
+                // -- owner
+                $recipientsOwner = User::whereIn('id', json_decode($payload['recipient_owner'] ?? '[]'))->get();
+//                Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
+                $notificationMail->subject('Budget Request Approval (Owner)')->to($recipientsOwner)->send();
+
+                // -- controller
+                $recipientsController = User::whereIn('id', json_decode($saveBudgetRequest->recipient_controller))->get();
+                Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
+                $notificationMail->subject('Budget Request Approval (Controller)')->to($recipientsController)->send();
+            }
+        } catch (\Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
         }
 
         return $output;
@@ -796,6 +855,7 @@ class BudgetingController extends Controller
             return view('budgeting::layouts.partials.budgeting.change_status_budget', compact('query', 'status', 'rejectedStatus'));
         }
     }
+
     public function updateStatusPlan($id, Request $request)
     {
         if ($request->ajax()) {
@@ -808,7 +868,7 @@ class BudgetingController extends Controller
                     ->orderBy('created_at', 'DESC')
                     ->first();
 
-                $data = collect($budgetApprovalHistory->data)->except(['semester','quarterly','id','create_at','update_at'])->toArray();
+                $data = collect($budgetApprovalHistory->data)->except(['semester', 'quarterly', 'id', 'create_at', 'update_at'])->toArray();
                 if ($budgetApproval->save()) {
                     if (auth()->user()->can('budgeting.approval_as_controller')) {
                         if ($request->status_id == ApprovalStatusEnum::APPROVED) {
@@ -831,8 +891,8 @@ class BudgetingController extends Controller
                             );
                         }
 
-                        $budget = Budget::query()->where('id',$budgetApproval->budget_id)->first();
-                        $budgetApprovalStatus = BudgetApprovalStatus::query()->where('id',$request->status_id)->first();
+                        $budget = Budget::query()->where('id', $budgetApproval->budget_id)->first();
+                        $budgetApprovalStatus = BudgetApprovalStatus::query()->where('id', $request->status_id)->first();
                         $notification = [
                             'msg' => 'Perubahan status approval  budget (' . $budget->financial_year . ') dan status terkini adalah ' . $budgetApprovalStatus->name . '.'
                         ];
@@ -872,22 +932,22 @@ class BudgetingController extends Controller
         $sumActualAssets = $dashboardAssets->sum('actual_sum');
         $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
         $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
-       return response()->json([
-           'dashboard' => [
-               'sumMonths' => number_format($sumMonths,2),
-               'sumRequests' => number_format($sumRequests, 2),
-               'sumActual' => number_format($sumActual,2),
-               'percentage' => intval($percentage),
-               'leftover'   => number_format($leftOver,2)
-        ],
-           'dashboardAssets' => [
-               'leftoverAssets' => number_format($leftOverAssets, 2),
-               'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
-               'sumRequestsAssets' => number_format($sumRequestsAssets,2),
-               'sumActualAssets' => number_format($sumActualAssets,2),
-               'percentageAssets' => intval($percentageAssets),
-        ],
-    ]);
+        return response()->json([
+            'dashboard' => [
+                'sumMonths' => number_format($sumMonths, 2),
+                'sumRequests' => number_format($sumRequests, 2),
+                'sumActual' => number_format($sumActual, 2),
+                'percentage' => intval($percentage),
+                'leftover' => number_format($leftOver, 2)
+            ],
+            'dashboardAssets' => [
+                'leftoverAssets' => number_format($leftOverAssets, 2),
+                'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
+                'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
+                'sumActualAssets' => number_format($sumActualAssets, 2),
+                'percentageAssets' => intval($percentageAssets),
+            ],
+        ]);
     }
 
 }
