@@ -266,6 +266,35 @@
                         </div>
 
                     </div>
+                    @if($query->attachments ?? false)
+                        <div class="col-md-12">
+                        @foreach($query->attachments as $attachment)
+                                <div class="form-group">
+                                    {!! Form::label('desc', __('Document') . ':') !!}
+                                    <div style="display: flex;    width: auto; overflow: hidden; overflow-x: auto;">
+                                            @foreach($query->attachments as $attachment)
+                                                <a href="{{$attachment->document_url}}"
+                                                   style="
+                                                            padding: 10px;
+                                                            background-color: #fea431;
+                                                            color: white;
+                                                            width: max-content;
+                                                            border-radius: 20px;
+                                                            margin:5px;
+                                                            text-wrap: nowrap;
+                                                            height: fit-content;
+                                                         "
+                                                > {{$attachment->file_name}}</a>
+                                            @endforeach
+                                    </div>
+
+                                </div>
+                        @endforeach
+
+                        </div>
+
+                    @endif
+
                 </div>
             </div>
 

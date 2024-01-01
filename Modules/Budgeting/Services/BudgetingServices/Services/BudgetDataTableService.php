@@ -150,12 +150,12 @@ class BudgetDataTableService
                             . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:'
                             . $row->approval_color_controller . ';"  title="' . "" . '" >
-                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Has document") . '
+                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Uploaded") . '
                                 </span>
                             </a>
                         ';
                     } else{
-                        return '<span title="' . "" . '">' . 'Has Document' . '<span>';
+                        return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
                     }
 
                 })
