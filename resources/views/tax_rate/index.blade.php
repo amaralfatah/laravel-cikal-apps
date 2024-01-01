@@ -320,10 +320,51 @@
                 ],
             });
 
-            $(document).on('change', '#tax_list_filter_site_id,#tax_list_filter_location_id,#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
+            $(document).on('change', '#tax_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#payment_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+            $(document).on('change', '#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
                 budget_table.ajax.reload();
             });
 
+            function getSites() {
+                var data = {
+                    entities_id: $("#tax_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#tax_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#tax_list_filter_site_id").val(),
+                    entities_id: $("#tax_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#tax_list_filter_unit_id').html(result);
+                        }
+                });
+            }
 
             $(document).on('click', '.edit_budget_status', function () {
                 var url = $(this).data('href');
