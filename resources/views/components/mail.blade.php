@@ -3,7 +3,7 @@
 <head>
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="Content-Type" content="text/plain; charset=UTF-8" />
-    <title>{{ $title }} </title>
+    <title>{{ $title ?? 'Email' }} </title>
     <meta name="color-scheme" content="light dark">
     <meta name="supported-color-schemes" content="light dark">
     <style media="all">
@@ -130,8 +130,8 @@
             text-align: center;
         }
         .body-email h1, .body-email h2, .body-email h3, .body-email h4 {
-            color: #000;
             font-family: sans-serif;
+            color: #2a3772;
             font-weight: 400;
             line-height: 1.4;
         }
@@ -244,7 +244,7 @@
                 margin-bottom: 10px !important;
             }
             .body-email table[class=body] p, .body-email table[class=body] ul, .body-email table[class=body] ol, .body-email table[class=body] td, .body-email table[class=body] span, .body-email table[class=body] a {
-                font-size: 16px !important;
+                font-size: 11px !important;
             }
             .body-email table[class=body] .wrapper, .body-email table[class=body] .article {
                 padding: 10px !important;
@@ -338,7 +338,7 @@
                         <img src="{{ asset('img/icons/default.png') }}" width="150px;" alt="Logo Bukuku Personal" style="padding-bottom:15px;background-color: transparent"/>
                         {{--        <img src="https://drive.google.com/uc?export=view&id=1QVEr4FQUgNani-9VVSDJYX9o7Oj-vbzc" width="180px" alt="Logo Bukuku Personal" />--}}
                     </div>
-                    <div style="align-self:center;margin: 0px;margin: auto;width: 100%;border-bottom: 2px solid #fea431;">
+                    <div style="align-self:center;margin: 0px;margin: auto;width: 100%;border-bottom: 2px solid #ea5b25; color:#2a3772;">
                         {{ $header }}
                     </div>
                 </div>
@@ -365,20 +365,22 @@
                 <!-- END CENTERED WHITE CONTAINER -->
 
                 <!-- START FOOTER -->
-                <div class="footer" style="border-top: solid #fea431 2px;">
+                <div class="footer" style="border-top: solid #ea5b25 2px;">
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                        @if(optional($system) == '1')
+                        @if(($system ?? false) == '1')
                             <tr>
                                 <td class="content-block">
-                                    Email ini dikirim secara otomatis oleh sistem <span class="apple-link">Bukuku (PT. Bukuku Solusi Kreatif)</span>, Jangan membalas email ini.
+                                    This email send by the system <span class="apple-link">Cikal (powered by qlok)</span>, do not reply this email.
+                                </td>
+                            </tr>
+                            @else
+                            <tr>
+                                <td class="content-block powered-by" style="color: black;text-align: center" align="center">
+                                    Powered by qlok
                                 </td>
                             </tr>
                         @endif
-                        <tr>
-                            <td class="content-block powered-by" style="color: black;text-align: center" align="center">
-                                Powered by qlok
-                            </td>
-                        </tr>
+
                     </table>
                 </div>
                 <!-- END FOOTER -->
