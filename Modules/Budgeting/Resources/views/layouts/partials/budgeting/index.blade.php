@@ -225,7 +225,8 @@
                         $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
                         $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
                         $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
-                        budget_table.ajax.url('/budget/dashboard?is_filter=1' +
+                        budget_table.ajax.url('/budget/dashboard' +
+                            '?is_filter=1' +
                             '&sites_id= ' + data.sites_id + ' ' +
                             '&units_id= ' + data.units_id + ' ' +
                             '&entities_id= ' + data.entities_id + ' ' +
