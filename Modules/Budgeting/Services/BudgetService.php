@@ -893,9 +893,9 @@ class BudgetService
         }
     }
 
-    public function dashboardAnalytics(): Builder
+    public function dashboardAnalytics($isFilter = null): Builder
     {
-       return $this->getDetailBudgetRequest()
+       $query = $this->getDetailBudgetRequest()
                     ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
                     ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
                     ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
@@ -916,9 +916,17 @@ class BudgetService
                         DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                         DB::raw('SUM(transactions.final_total) as actual_sum')
                     );
+       if ($isFilter == 'yes') {
+           $query->where('expense_categories.id', request()->expense_id);
+           $query->where('budget_requests.business_entities_id', request()->entities_id);
+           $query->where('budget_requests.business_sites_id', request()->sites_id);
+           $query->where('budget_requests.business_units_id', request()->units_id);
+           $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+       }
+       return $query;
     }
 
-    public function dashboardCount($isAssets = null): Builder
+    public function dashboardCount($isAssets = null, $isFilter = null): Builder
     {
        $query = $this->getDetailBudgetRequest()
                     ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
@@ -944,8 +952,15 @@ class BudgetService
                     );
        if ($isAssets == 'yes') {
            $query->where('expense_categories.name', 'like', '%Asset%');
-       }else {
+       }elseif($isAssets == 'no') {
            $query->where('expense_categories.name', 'not like', '%Asset%');
+       }
+       if ($isFilter == 'yes') {
+           $query->where('expense_categories.id', request()->expense_id);
+           $query->where('budget_requests.business_entities_id', request()->entities_id);
+           $query->where('budget_requests.business_sites_id', request()->sites_id);
+           $query->where('budget_requests.business_units_id', request()->units_id);
+            $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
        }
 
        return $query;

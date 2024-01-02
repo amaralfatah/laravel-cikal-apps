@@ -2,68 +2,77 @@
 @section('title', __('e-Budgeting'))
 @section('content')
 	@include('budgeting::layouts.nav')
-
-	{{ ucfirst(Request::get('view')) }}
-	@component('budgeting::components.section_header')
-		@slot('title')
-			{{ ucfirst(Request::get('view')) }}
-			{{--	{{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}--}}
-		@endslot
-	@endcomponent
 	<!-- Main content -->
 	<section class="content no-print" id="budget-app">
-		{{-- <div class="col-md-12">
-			<form action="{{ Request::url() }}" id="financial_year_form">
-				<input type="hidden" name="view" value="{{ Request::get('view') }}">
-				<div class="form-group">
-					<label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-					<input style="width: 20rem" type="text" class="form-control year-datepicker" name="year" id="financial_year"
-						v-model="financial_year">
-				</div>
-			</form>
-		</div> --}}
 		<div class="row">
 			<div class="col-sm-12" style="margin-top: -20px">
-				{{--<div class="row">
-					<div class="col-sm-4">
-						<div class="box-tools">
-							<form action="{{ Request::url() }}" id="financial_year_form">
-								<input type="hidden" name="view" value="{{ Request::get('view') }}">
-								<div class="form-group">
-									<select class="form-control" name="approval" id="approval">
-										<option selected>TOTAL MKT ALL SITES</option>
-										<option value="0">TOTAL MKT LEBAK BULUS</option>
-										<option value="0">TOTAL MKT SERPONG</option>
-										<option value="0">TOTAL MKT BANDUNG</option>
-									</select>
-								</div>
-							</form>
+				<div class='box'>
+					<div class="row">
+						<div class="col-md-4">
+							<div class="form-group">
+								{!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
+								{!! Form::text('budget_range_dashboard', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
+							</div>
 						</div>
-					</div>
-				</div>--}}
-				<div class="row">
-					<div class="col-sm-6" style="padding-left: 0px">
-						<div class="box box-warning">
-							<div class="box-body" style="padding: 0px !important">
-								<div class="col-sm-5">
+						<div class="col-md-2">
+							<div class="form-group">
+								<div>
+									{!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+									{!! Form::select('expense_id',
+											$expense, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('lang_v1.expense')]); !!}
+								</div>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="form-group">
+								<div>
+									{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+									{!! Form::select('business_entities_id', $businessEntities,  $businessIdentityDefault->id, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+								</div>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="form-group">
+								<div>
+									{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+									{!! Form::select('business_sites_id'
+											, $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
+											, collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+								</div>
+							</div>
+
+						</div>
+						<div class="col-md-2">
+							<div class="form-group">
+								<div>
+									{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+									{!! Form::select('business_units_id'
+											, $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
+											, collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+								</div>
+							</div>
+
+						</div>
+						<div class="col-sm-6" style="padding-left: 14.5px">
+							<div class="box">
+								<div class="box-body" style="padding: 0px !important">
+									<div class="col-sm-5">
 									<h2 class="text-bold">OPEX</h2>
 									<h3 class="fy-title">FY LEFT OVER</h3>
 									<h1 class="fy-amoun" id='leftover'>0</h1>
 								</div>
 								<div class="col-sm-4">
-									<div>
+									<div class='row'>
 										<div class="progress yellow">
-										    <span class="progress-left">
-										        <span class="progress-bar"></span>
-										    </span>
+								            <span class="progress-left">
+								                <span class="progress-bar"></span>
+								            </span>
 											<span class="progress-right">
-										        <span class="progress-bar"></span>
-										    </span>
+								                <span class="progress-bar"></span>
+								            </span>
 											<div class="progress-value" id='percentage'>0%
 											</div>
 										</div>
-
-
 										<div class="row" align="center">
 											<div class="col-sm-12">
 												<span class="title-income">BUDGET REQUEST</span>
@@ -71,6 +80,7 @@
 										</div>
 									</div>
 								</div>
+
 								<div class="col-sm-2" >
 									<h5 class="font-weight-bold">FY BUDGET</h5>
 									<div class="fy-budget" id='sumMonths'>0</div>
@@ -130,228 +140,153 @@
 							</div>
 						</div>
 					</div>
-
+						<div class='box-warning'>
+							<div class="row">
+								<div class="col-sm-12">
+									<div class="box-body">
+										<div class="table-responsive">
+											<table id="data-table"
+											       class="table table-striped table-condensed table-hover">
+												<thead>
+												<tr>
+													<th>EXPENSES</th>
+													<th>FY BUDGET</th>
+													<th>FY BUDGET REQUEST</th>
+													<th>FY LEFT (OVER)</th>
+													<th>FY ACTUAL</th>
+												</tr>
+												</thead>
+											</table>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
-
 			</div>
-
-
-		</div>
-		<div class="row">
-				<div class="col-sm-12" style="margin-left: -10px;">
-					<div class="box box-warning">
-						<div class="box-body">
-							<div class="table-responsive">
-								<table id="data-table" class="table table-striped table-condensed table-hover">
-									<thead>
-										<tr>
-											<th>EXPENSES</th>
-											<th>FY BUDGET</th>
-											<th>FY BUDGET REQUEST</th>
-											<th>FY LEFT (OVER)</th>
-											<th>FY ACTUAL</th>
-										</tr>
-									</thead>
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-
-
-		</div>
-
-		<div class="row">
-			@component('budgeting::components.box')
-				@slot('header')
-
-				@endslot
-
-				@slot('body')
-					<div class="nav-tabs-custom">
-						<ul class="nav nav-tabs nav-justified">
-							<li class="@if (Request::get('view') == 'monthly') active @endif">
-								<a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
-									<i class="fal fa-calendar" aria-hidden="true"></i>
-									{{ trans_choice('budgeting::lang.monthly', 1) }}
-								</a>
-							</li>
-							<li class="@if (Request::get('view') == 'quarterly') active @endif">
-								<a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}"
-								   aria-expanded="true">
-									<i class="fal fa-calendar" aria-hidden="true"></i>
-									{{ trans_choice('budgeting::lang.quarterly', 1) }}
-								</a>
-							</li>
-							<li class="@if (Request::get('view') == 'semester') active @endif">
-								<a href="{{ request()->view != 'semester' ? $url->semester : '#' }}"
-								   aria-expanded="true">
-									<i class="fal fa-calendar" aria-hidden="true"></i>
-									{{ trans_choice('budgeting::lang.semester', 1) }}
-								</a>
-							</li>
-							<li class="@if (Request::get('view') == 'yearly') active @endif">
-								<a href="{{ request()->view != 'yearly' ? $url->yearly : '#' }}" aria-expanded="true">
-									<i class="fal fa-calendar" aria-hidden="true"></i>
-									{{ trans_choice('budgeting::lang.yearly', 2) }}
-								</a>
-							</li>
-						</ul>
-
-						<div class="tab-content">
-							<div class="tab-pane active">
-
-								{{-- Conditional views --}}
-
-								@if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
-									@switch(Request::get('view'))
-										@case('monthly')
-											@include('budgeting::budget.b_controller.monthly_view')
-											@break
-
-										@case('quarterly')
-											@include('budgeting::budget.b_controller.quarterly_view')
-											@break
-
-										@case('yearly')
-											@include('budgeting::budget.b_controller.yearly_view')
-											@break
-
-										@default
-											<div class="alert alert-info text-center">
-												{{ trans('budgeting::lang.an_error_occurred') }}
-											</div>
-									@endswitch
-								@else
-									<div class="alert alert-info text-center">
-										{{ trans('budgeting::lang.chart_of_account_needed_to_budget') }}
-										{{ trans('budgeting::lang.add') }}
-										<a href="{{ url('accounting/chart_of_account/create') }}">
-											{{ trans('budgeting::lang.here') }}
-										</a>
-									</div>
-								@endif
-
-							</div>
-						</div>
-					</div>
-
-					{{-- table budget --}}
-
-
-						<div class="row">
-						<div class="col-sm-12">
-							<div class="box box-warning">
-								<div class="box-header">
-									<span class="title-income">Top Ten Budget</span>
-								</div>
-								<div class="box-body">
-									<div class="table-responsive">
-										<table id="data-table" class="table table-striped table-condensed table-hover">
-											<thead>
-												<tr>
-													<th>Name</th>
-													<th>Branch</th>
-													<th>Business Unit</th>
-													<th>Budget</th>
-
-												</tr>
-											</thead>
-											<tbody>
-												<tr>
-													<td>Alfian</td>
-													<td>Lebak Bulus</td>
-													<td>SMP Cikal</td>
-													<td>20.000.000</td>
-
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="col-sm-12">
-							<div class="box box-warning">
-								<div class="box-header">
-									<span class="title-income">Propose Budget</span>
-									<div class="box-tools">
-										<button type="button" class="btn btn-success" data-toggle="modal"
-										        data-target="#budgetOwner">
-											<i class="fas fa-plus"></i> Budget Owner
-										</button>
-									</div>
-								</div>
-								<div class="box-body">
-									<div class="table-responsive">
-										<table id="propose-budget"
-										       class="table table-striped table-condensed table-hover">
-											<thead>
-											<tr>
-												<th></th>
-												<th>Date</th>
-												<th>Budget Owner</th>
-												<th>Branch</th>
-												<th>Biz Unit</th>
-												<th>Department</th>
-												<th>Amount</th>
-												<th>Action</th>
-											</tr>
-											</thead>
-											<tbody>
-											<tr>
-												<td></td>
-												<td>1-Jul-23</td>
-												<td>
-													<div>
-														<input type="checkbox" aria-label="" />
-														<label class="col-form-label" for="approval">Iwan
-															Kurniawan</label>
-													</div>
-												</td>
-												<td>Serpong</td>
-												<td>TK Cikal</td>
-												<td>HR</td>
-												<td>100.000.000</td>
-												<td>
-													<div class="btn-group">
-														<a href="#"
-														   aria-expanded="false">View Detail
-
-														</a>
-
-													</div>
-												</td>
-											</tr>
-
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-
-
-					@include('budgeting::budget.modals.budget_settings_modal')
-					@include('budgeting::budget.modals.add_budget_owner_modal')
-
-				@endslot
-			@endcomponent
 		</div>
 	</section>
 @stop
 
 @section('javascript')
 	<script>
-        $(document).ready(function() {
+
+
+		$(document).ready(function() {
+
+            //Date range as a button
+            $('#budget_range_dashboard').daterangepicker(
+                dateRangeSettings,
+                function(start, end) {
+                    $('#budget_range_dashboard').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                    budget_table.ajax.reload();
+                },
+            );
+            $('#budget_range_dashboard').on('cancel.daterangepicker', function(ev, picker) {
+                $('#budget_range_dashboard').val('');
+                budget_table.ajax.reload();
+            });
+
+            $(document).on('change', '#business_entities_id', function() {
+                getSites();
+            });
+
+            $(document).on('change', '#business_sites_id', function() {
+                getUnits();
+                getUnits('_checkbox');
+
+            });
+
+            $(document).on('change', '#business_units_id', function() {
+                const start = $('#budget_range_dashboard').data('daterangepicker').startDate.format('YYYY-MM-DD');
+                const end = $('#budget_range_dashboard').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                const data = {
+                    sites_id: $('#business_sites_id').val(),
+                    units_id: $('#business_units_id').val(),
+                    entities_id: $('#business_entities_id').val(),
+                    expense_id: $('#expense_id').val(),
+                    is_filter: 1,
+                    start_date: start,
+                    end_date: end,
+                };
+                $.ajax({
+                    url: '/budget/get-dashboard-data',
+                    method: 'GET',
+                    data: data,
+                    success: function(response) {
+                        $('#sumMonths').text(response.dashboard.sumMonths);
+                        $('#leftover').text(response.dashboard.leftover);
+                        $('#sumRequests').text(response.dashboard.sumRequests);
+                        $('#sumActual').text(response.dashboard.sumActual);
+                        $('#percentage').text(response.dashboard.percentage + '%');
+                        $('#sumMonthsAssets').text(response.dashboardAssets.sumMonthsAssets);
+                        $('#leftoverAssets').text(response.dashboardAssets.leftoverAssets);
+                        $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
+                        $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
+                        $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
+                        budget_table.ajax.url('/budget/dashboard?is_filter=1' +
+                            '&sites_id= ' + data.sites_id + ' ' +
+                            '&units_id= ' + data.units_id + ' ' +
+                            '&entities_id= ' + data.entities_id + ' ' +
+                            '&expense_id= ' + data.expense_id + ' ' +
+                            '&start_date= ' + data.start_date + ' ' +
+                            '&end_date= ' + data.end_date + ' ' +
+                            '').load();
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
+                    },
+                });
+                console.log(data);
+            });
+
+
+            function getSites() {
+                const data = {
+                    entities_id: $('#business_entities_id').val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        $('select#business_sites_id').html(result);
+                    },
+                });
+            }
+
+            function getUnits(formType = null) {
+                const data = {
+                    sites_id: $('#business_sites_id').val(),
+                    units_id: $('#business_units_id').val(),
+                    entities_id: $('#business_entities_id').val(),
+                    expense_id: $('#expense').val(),
+                    form_type: formType,
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function(result) {
+                        if (formType === '_checkbox') {
+                            $('#split_business_units_checkbox').html(result);
+                        } else {
+                            $('select#business_units_id').html(result);
+                        }
+                    },
+                });
+            }
+
             $.ajax({
                 url: '/budget/get-dashboard-data', // The route you created
                 method: 'GET',
                 success: function(response) {
                     console.log('dashboard data ' + response);
-                    // Update your HTML content with the received data
                     $('#sumMonths').text(response.dashboard.sumMonths);
                     $('#leftover').text(response.dashboard.leftover);
                     $('#sumRequests').text(response.dashboard.sumRequests);
@@ -363,8 +298,6 @@
                     $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
                     $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
                     $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
-
-                    // Repeat the above steps for the 'dashboardAssets' section if needed
                 },
                 error: function(error) {
                     console.error('Error fetching data:', error);
@@ -372,13 +305,11 @@
             });
 
             //  $('#data-table').DataTable();
-            budget_table = $('#data-table').DataTable({
+            const budget_table = $('#data-table').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: '/budget/dashboard',
-                    data: function(d) {
-                    },
                 },
                 columns: [
                     { data: 'expense', name: 'budget_requests.payment_type' },
@@ -388,9 +319,55 @@
                     { data: 'budget_actual', name: 'budget_requests.payment_type' },
                 ],
             });
+            /* $(document).on('change', '#business_units_id', function () {
+                 //budget_table.destroy()
+	             budget_table.ajax.url("/budget/dashboard?is_filter=1").load();
+             })*/
+
+
         });
+
+        function updatePercentage(percentage) {
+            const progressBar = document.querySelector('.progress-bar');
+            const progressValue = document.getElementById('percentage');
+
+            progressBar.style.transform = `rotate(${percentage * 3.6}deg)`;
+            progressValue.textContent = `${percentage}%`;
+        }
 	</script>
   <style>
+      .progress {
+          position: relative;
+      }
+
+      .progress-bar {
+          content: '';
+          width: 50%;
+          height: 100%;
+          background-color: #fdba04;
+          border-radius: 50%;
+          position: absolute;
+          top: 0;
+          left: 0;
+          transform-origin: 100%;
+          transform: rotate(0deg);
+          transition: transform 0.8s ease-in-out;
+      }
+
+      .progress-circle .progress-value {
+          width: 100%;
+          height: 100%;
+          line-height: 150px;
+          text-align: center;
+          font-size: 24px;
+          color: #fdba04;
+          position: absolute;
+          top: 0;
+          left: 0;
+      }
+
+
+
 	.fy-title {
 		color: black !important;
 		font-weight: bold

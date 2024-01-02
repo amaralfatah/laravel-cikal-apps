@@ -19,7 +19,7 @@ class BudgetDataTableService
         //
     }
 
-    public function dashboardDatatable($query)
+    public function dashboardDatatable($query): JsonResponse
     {
         return datatables()
             ->eloquent($query)
@@ -27,8 +27,7 @@ class BudgetDataTableService
                 return view('budgeting::partials.datatables.dashboard.index', compact('row'));
             })
             ->editColumn('budget',function ($row){
-                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
-                return number_format( $row->sum_month, 2);
+                return view('budgeting::partials.datatables.dashboard.fyBudget', compact('row'));
             })
             ->editColumn('budget_request',function ($row){
                // return view('budgeting::partials.datatables.dashboard.index', compact('row'));
@@ -39,8 +38,7 @@ class BudgetDataTableService
                   return number_format($row->sum_month - $row->budget_request_summary,2);
             })
               ->editColumn('budget_actual',function ($row){
-                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
-                  return number_format($row->actual_sum,2);
+                  return view('budgeting::partials.datatables.dashboard.fyBudgetActual', compact('row'));
             })->rawColumns(['expense', 'budget', 'budget_request', 'budget_left_over', 'budget_actual'])
               ->toJson();
     }
