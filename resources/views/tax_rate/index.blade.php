@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1>@lang( 'tax_rate.tax_rates' )
+            <h1>@lang( 'tax_rate.tax_system' )
                 {{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
 
             </h1>
@@ -502,5 +502,16 @@
 
         });
     </script>
+@endsection
+
+@section('css')
+
+<style>
+    /* .content{
+        display: grid;
+        width: 100%;
+    } */
+</style>
+
 @endsection
 

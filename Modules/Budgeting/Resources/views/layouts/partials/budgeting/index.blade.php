@@ -72,12 +72,13 @@
 								            </span>
 											<div class="progress-value" id='percentage'>0%
 											</div>
+											{{-- <div class="row" align="center"> --}}
+												{{-- <div class="col-sm-12"> --}}
+													<span class="title-income">BUDGET REQUEST</span>
+												{{-- </div> --}}
+											{{-- </div> --}}
 										</div>
-										<div class="row" align="center">
-											<div class="col-sm-12">
-												<span class="title-income">BUDGET REQUEST</span>
-											</div>
-										</div>
+										
 									</div>
 								</div>
 
@@ -117,16 +118,14 @@
 											</span>
 
 											<div class="progress-value" id='percentageAssets'>0%</div>
+											{{-- <div class="row" align="center"> --}}
+												{{-- <div class="col-sm-12"> --}}
+													<span class="title-income">BUDGET REQUEST</span>
+												{{-- </div> --}}
+											{{-- </div> --}}
 										</div>
 
-										<div class="row" align="center">
-
-											<div class="col-sm-12">
-												<span class="title-income">BUDGET REQUEST</span>
-											</div>
-
-
-										</div>
+										
 									</div>
 								</div>
 								<div class="col-sm-2">
@@ -367,16 +366,22 @@
           left: 0;
       }
 
-
+	  .title-income {
+    display: flex;
+    align-items: center;
+    padding-top: 53px;
+    margin-left: 42px;
+    font-size: 7px;
+	  }
 
 	.fy-title {
-		color: black !important;
+	 color: var(--font-color-black);
 		font-weight: bold
 	}
 
 	.fy-amoun {
 		font-size: 3.5rem;
-		color: black;
+		color: var(--font-color-black);
 		font-weight: bold;
 	}
 
@@ -384,7 +389,7 @@
 		margin-bottom: 23px;
 		margin-top: -10px;
 		font-size: 1.5rem;
-		color: black;
+	color: var(--font-color-black);
 		font-weight: bold
 	}
 
@@ -408,8 +413,16 @@
 	}
 
 	div.container-fluid{
+		padding-left: 24px;
 		overflow:revert;
 	}
+
+	.row{
+		padding-top: 10px;
+	}
+
+
+
 </style>
 @endsection
 @section('css')

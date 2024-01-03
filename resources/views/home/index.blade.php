@@ -210,8 +210,8 @@
             <div class="conten">
                 <div class="row">
                     <div class="col-md-6" style="padding-left: 0%">
-                        <div class="info-box bg-gray info-box-new-style"
-                            style=" height: 225px;max-height: 225px;color: #4d4d4d">
+                        <div class="info-box  info-box-new-style"
+                            style=" height: 225px;max-height: 225px;color: #4d4d4d; background-color: #ddd;">
                             <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
@@ -262,7 +262,7 @@
 
                     </div>
                     <div class="col-md-6">
-                        <div class="info-box info-box-new-style" style="height: 225px;max-height: 225px">
+                        <div class="info-box info-box-new-style" style="height: 225px;max-height: 225px;background-color: #ddd;">
                             <a href="#" onclick="toggleContent('expenseContent')">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>
@@ -484,9 +484,10 @@
                             @endif
                             <div class="col-md-12">
                                 <div class="table-responsive">
-                                    <table class="table table-bordered table-striped ajax_view" id="sales_order_table">
+                                    <table class="table table-bordered table-striped ajax_view" id="sales_order_table" style="width: 100%">
                                         <thead>
                                             <tr>
+                                
                                                 <th>@lang('messages.action')</th>
                                                 <th>@lang('messages.date')</th>
                                                 <th>@lang('restaurant.order_no')</th>

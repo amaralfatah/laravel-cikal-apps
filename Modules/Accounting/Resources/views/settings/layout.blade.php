@@ -66,11 +66,18 @@
 @endsection
 <style>
 	.container-fluid .nav>li>a {
-		padding: 10px 60px;
-		padding-left: 0px;
-position: relative;
-margin-left: -24px;
+        float: left;
+        padding-left: 20px;
+        /* padding: 10px 50px; */
+        padding-bottom: 10px;
+        position: relative;
+        /* margin-left: -100px; */
 
-	}
+    }
+
+	div .container-fluid .nav>li>a{
+    padding-left: 0px;
+    margin-left: 20px;
+   }
 </style>
 

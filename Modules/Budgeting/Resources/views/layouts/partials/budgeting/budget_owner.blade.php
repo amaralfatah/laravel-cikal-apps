@@ -138,7 +138,7 @@
                                                 <button
                                                         id="submit-selection"
                                                         class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px;"
                                                         data-style="expand-right" >
                                                     <span class="ladda-label">@lang( 'Update budget plan' )</span>
                                                 </button>

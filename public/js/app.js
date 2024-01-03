@@ -8,6 +8,37 @@ $(document).ready(function(){
     });
 });
 
+function setActive(el){
+    const id = el.getAttribute('id')
+    let classNames = document.getElementsByClassName('tab-item')
+    let reportRange = document.getElementById('report_range')
+
+    let detail = document.getElementsByClassName('tab-item-detail')
+    var width = (window.innerWidth > 0) ? window.innerWidth : screen.width;
+    for (var i = 0; i < classNames.length; i ++) {
+
+        if( el.getAttribute('id') ==  classNames[i].getAttribute('id')){
+            el.classList.toggle("active")
+            if(typeof reportRange !== 'undefined' && (reportRange ?? false) ){
+                console.log(reportRange);
+                reportRange.value = el.getAttribute('data-id')
+            }
+            if(typeof detail[i] !== 'undefined' && (detail[i] ?? false) ){
+                detail[i].classList.toggle("hidden")
+            }
+        } else{
+            if( classNames[i].classList.contains('active')){
+                classNames[i].classList.toggle("active")
+                if(typeof detail[i] !== 'undefined'){
+                    detail[i].classList.toggle("hidden")
+                }
+            }
+        }
+    }
+
+}
+
+
 $(document).ready(function() {
     getTotalUnreadNotifications();
     $('body').on('click', 'label', function(e) {

@@ -12,19 +12,19 @@
                 <span class="icon-bar"></span>
             </button>
             <a href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}"
-               style="color: black;font-size: 25px"><i></i>
+                style="color: #1d1d1f; text-transform: capitalize;font-size: 25px"><i></i>
                 {{ __('e-Budgeting') }}</a>
         </div>
 
         <!-- Collect the nav links, forms, and other content for toggling -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-            <ul class="nav navbar-nav">
+            {{-- <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.view'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == null) class="active" @endif><a
                             href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}">Dashboard</a>
                     </li>
                 @endif
-            </ul>
+            </ul> --}}
 
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.create'))
@@ -37,7 +37,7 @@
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.view_budget_plan'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget') }}</a>
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget') }}</a>
                     </li>
                 @endif
             </ul>
@@ -52,44 +52,43 @@
 
         </div><!-- /.navbar-collapse -->
     </div><!-- /.container-fluid -->
+    </nav>
 </section>
 
 <style>
-    @media (min-width: 768px)
-
-    .navbar-nav > li > a {
-        padding-top: 15px;
-        padding-bottom: 15px;
-        text-transform: capitalize;
-        font-size: 18px;
-        color: #888;
-        font-weight: bold;
-        margin-left: 5px !important;
-    }
-
-    .container-fluid .nav > li > a {
+    .container-fluid .nav>li>a {
         float: left;
-        padding-left: 12px; /* Adjust the padding value */
-        padding-right: 12px; /* Adjust the padding value */
+        padding-left: 20px;
+        /* padding: 10px 50px; */
         padding-bottom: 10px;
         position: relative;
-    }
+        /* margin-left: -100px; */
 
+    }
+   div .container-fluid .nav>li>a{
+    padding-left: 0px;
+    margin-left: 20px;
+    margin-top: 10px;
+   }
+    
+    @media (min-width:768px) {
+    .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
+        margin-right: 0;
+        padding-top: 20px;
+        /* padding: 10px 20px; */
+        margin-left: -29px;
+        display: contents;
+    }
+}
 
     .container-fluid {
         padding-right: 15px;
         padding-left: 15px;
-
+        margin-right: auto;
+        margin-left: auto;
+        margin-top: 0px;
+        margin-bottom: -22px;
     }
-
-    .navbar-nav > li > a {
-        padding-top: 15px;
-        padding-bottom: 15px;
-        transition: background-color 0.3s ease, color 0.3s ease; /* Smooth transition */
-    }
-
-
-
 
     .box,
     .info-box {
