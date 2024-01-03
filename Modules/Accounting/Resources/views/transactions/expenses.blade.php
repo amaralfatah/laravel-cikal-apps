@@ -18,7 +18,7 @@
 				<!-- Filters -->
 				@component('components.filters', ['title' => __('report.filters')])
 					<div class="row">
-						@if (auth()->user()->can('all_expense.access'))
+						@if (auth()->user()->can('accounting.transaction.expense'))
 							<div class="col-md-4">
 								<!-- Business Location Filter -->
 								<div class="form-group">
