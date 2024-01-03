@@ -111,12 +111,26 @@ class ImportSalesController extends Controller
 			$parsed_array = $this->__parseData ( $file_name );
 
 			$import_fields = $this->__importFields ();
+            $dateKey = null;
+            $index = 0;
 			foreach ($import_fields as $key => $value) {
+                if($key == 'date'){
+                    $dateKey = $index;
+                }
 				$import_fields[$key] = $value['label'];
+                $index++;
 			}
 
 			//Evaluate highest matching field with the header to pre select from dropdown
 			$headers     = $parsed_array[0];
+            $parsed_array =  collect(array_slice($parsed_array, 1))->map(function($q) use ($dateKey) {
+                if(!blank($dateKey)){
+                    $q[$dateKey] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject( $q[$dateKey] )->format('Y-m-d h:i:s');
+                }
+                return $q;
+            })->prepend($headers)->toArray();
+
+
 			$match_array = [];
 			foreach ($headers as $key => $value) {
 				$match_percentage = [];
@@ -135,8 +149,7 @@ class ImportSalesController extends Controller
 			$businessSites = BusinessEntities::forDropdown ( $business_id );
 			$businessUnits = BusinessUnits::forDropdown ( $business_id );
 
-			// dd (compact( 'parsed_array', 'import_fields', 'file_name', 'business_locations','businessSites','businessUnits', 'match_array' ));
-			return view ( 'import_sales.preview' )->with ( compact ( 'parsed_array', 'import_fields', 'file_name', 'business_locations','businessSites','businessUnits', 'match_array' ) );
+			 return view ( 'import_sales.preview' )->with ( compact ( 'parsed_array', 'import_fields', 'file_name', 'business_locations','businessSites','businessUnits', 'match_array' ) );
 		}
 	}
 
