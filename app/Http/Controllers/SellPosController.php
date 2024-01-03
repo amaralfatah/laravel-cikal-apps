@@ -332,16 +332,10 @@ class SellPosController extends Controller
 	 */
 	public function store(Request $request)
 	{
+
 		if (!auth ()->user ()->can ( 'sell.create' ) && !auth ()->user ()->can ( 'direct_sell.access' ) && !auth ()->user ()->can ( 'so.create' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
-
-        \Validator::make($request->all(),[
-            'location_id'=> 'required|string',
-            'business_sites_id'=> 'required|string',
-            'business_units_id'=> 'required|string',
-        ])->validate();
-
 
 		$is_direct_sale = false;
 		if (!empty( $request->input ( 'is_direct_sale' ) )) {
@@ -356,6 +350,8 @@ class SellPosController extends Controller
 
 		try {
 			$input = $request->except ( '_token' );
+            $business_sites_id = !blank($request->input ( 'business_sites_id' )) ? $request->input ( 'business_sites_id' ) : null;
+            $business_units_id= !blank($request->input ( 'business_units_id' )) ? $request->input ( 'business_units_id' ) : null ;
 
 			$input['is_quotation'] = 0;
 			//status is send as quotation from Add sales screen.
@@ -569,10 +565,12 @@ class SellPosController extends Controller
 
 						if ($product['enable_stock']) {
 							$this->productUtil->decreaseProductQuantity (
-								$product['product_id'],
-								$product['variation_id'],
-								$input['location_id'],
-								$decrease_qty
+								product_id: $product['product_id'],
+								variation_id: $product['variation_id'],
+								location_id: $input['location_id'],
+								new_quantity: $decrease_qty,
+                                businessSiteId: $business_units_id ?? null,
+                                businessUnitId: $business_sites_id ?? null,
 							);
 						}
 
@@ -686,6 +684,7 @@ class SellPosController extends Controller
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 			$msg = trans ( 'messages.something_went_wrong' );
 
+            return  $e->getMessage() . $e->getLine() . $e->getFile();
 			if (get_class ( $e ) == \App\Exceptions\PurchaseSellMismatch::class) {
 				$msg = $e->getMessage ();
 			}

@@ -197,29 +197,22 @@ class ImportSalesController extends Controller
 			$import_fields = $request->input ( 'import_fields' );
 			$group_by      = $request->input ( 'group_by' );
 			$location_id   = $request->input ( 'location_id' );
-			$business_sites_id = $request->input ( 'sites_id' );
-			$business_units_id= $request->input ( 'units_id' );
+			$business_sites_id = !blank($request->input ( 'sites_id' )) ? $request->input ( 'sites_id' ) : null;
+			$business_units_id= !blank($request->input ( 'units_id' )) ? $request->input ( 'units_id' ) : null ;
 			$business_id   = $request->session ()->get ( 'user.business_id' );
-
-            \Validator::make($request->all(),[
-                'business_entities' => 'required|string',
-                'business_sites' => 'required|string',
-                'business_units' => 'required|string',
-                'location_id' => 'required|string',
-            ]);
 
 			$file_path    = public_path ( 'uploads/temp/' . $file_name );
 			$parsed_array = $this->__parseData ( $file_name );
 
 			//Remove header row
 			unset( $parsed_array[0] );
-			$formatted_sales_data = $this->__formatSaleData ( $parsed_array, $import_fields, $group_by, $location_id, $business_sites_id, $business_units_id );
+			$formatted_sales_data = $this->__formatSaleData ( $parsed_array, $import_fields, $group_by, $location_id, $business_sites_id ?? null , $business_units_id ?? null  );
 
 			//Set maximum php execution time
 			ini_set ( 'max_execution_time', 0 );
 			ini_set ( 'memory_limit', -1 );
 
-			$this->__importSales ( $formatted_sales_data, $business_id, $location_id, $business_sites_id, $business_units_id );
+			$this->__importSales ( $formatted_sales_data, $business_id, $location_id, $business_sites_id ?? null, $business_units_id?? null );
 
 			DB::commit ();
 

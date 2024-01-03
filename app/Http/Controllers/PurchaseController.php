@@ -1036,13 +1036,13 @@ class PurchaseController extends Controller
 				$q->ForLocation ( request ()->location_id );
 			}
 
-            if (!empty( request ()->business_sites_id )) {
-                $q->ForSites ( request ()->business_sites_id );
-            }
-
-            if (!empty( request ()->business_units_id )) {
-                $q->ForUnits ( request ()->business_units_id );
-            }
+//            if (!empty( request ()->business_sites_id )) {
+//                $q->ForSites ( request ()->business_sites_id );
+//            }
+//
+//            if (!empty( request ()->business_units_id )) {
+//                $q->ForUnits ( request ()->business_units_id );
+//            }
 
 			$products = $q->get ();
 
