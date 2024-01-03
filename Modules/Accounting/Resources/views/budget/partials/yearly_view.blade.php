@@ -40,13 +40,21 @@
 
 					{{-- Yearly Budget Data --}}
 					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
-					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
-					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->budget->yearly, 2) }}</td>
+					<td class="{{ $financial_year }}">{{ number_format($chart_of_account->yearsAmount, 2) }}</td>
+					<td class="{{ $financial_year }}">{{--{{ number_format($chart_of_account->budget->yearly, 2) }}--}}
+						@php
+							$budget = floatval($chart_of_account->budget->yearly);
+							$actual = floatval($chart_of_account->yearsAmount ?? 0);
+							$over_budget = max($actual - $budget, 0);
+							$percentage = ($budget > 0) ? ($over_budget / $budget) * 100 : 0;
+						@endphp
+						{{ $percentage }}%
+					</td>
+
 				</tr>
 			@endforeach
 			</tbody>
 		</table>
 	</div>
 </div>
-
 @include('accounting::budget.modals.edit_yearly_modal')

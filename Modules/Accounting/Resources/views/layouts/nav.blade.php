@@ -20,6 +20,11 @@
 			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1" >
 				<ul class="nav navbar-nav">
 
+					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'dashboard') class="active" @endif>
+						<a href="{{ url('accounting/dashboard') }}">
+							{{ __('Dashboard') }}
+						</a>
+					</li>
 					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'chart_of_account') class="active" @endif>
 						<a href="{{ url('accounting/chart_of_account') }}">
 							@lang('accounting::lang.view_charts_of_accounts')
@@ -52,10 +57,10 @@
 					</li>
 
 
-					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'budget') class="active" @endif>
+					{{--<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'budget') class="active" @endif>
 						<a
 								href="{{ url('accounting/budget?view=monthly&year=' . get_financial_year()) }}">{{ trans('accounting::general.budgeting') }}</a>
-					</li>
+					</li>--}}
 
 
 					@if (auth()->user()->can('brand.view'))

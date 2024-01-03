@@ -166,7 +166,12 @@ $(document).ready(function() {
                 source: function(request, response) {
                     $.getJSON(
                         '/purchases/get_products',
-                        { location_id: $('#location_id').val(), term: request.term },
+                        {
+                            'location_id': $('#location_id').val(),
+                            'term': request.term,
+                            'business_sites_id' : $('#business_sites_id').val(),
+                            'business_units_id' : $('#business_units_id').val(),
+                        },
                         response,
                     );
                 },
@@ -174,8 +179,8 @@ $(document).ready(function() {
                 response: function(event, ui) {
                     if (ui.content.length == 1) {
                         ui.item = ui.content[0];
-                        $(this)
-                            .data('ui-autocomplete')
+                         $(this)
+                             .data('ui-autocomplete')
                             ._trigger('select', 'autocompleteselect', ui);
                         $(this).autocomplete('close');
                     } else if (ui.content.length == 0) {
@@ -604,11 +609,12 @@ $(document).ready(function() {
         },
     });
 
-    $(document).on(
-        'change',
-        '#purchase_list_filter_location_id,#purchase_list_filter_site_id,#purchase_list_filter_unit_id \
-                    #purchase_list_filter_supplier_id, #purchase_list_filter_payment_status,\
-                     #purchase_list_filter_status',
+    $(document).on('change',
+        '#purchase_list_filter_location_id,' +
+        '#purchase_list_filter_site_id,#purchase_list_filter_unit_id,' +
+        '#purchase_list_filter_supplier_id,' +
+        '#purchase_list_filter_payment_status,' +
+        '#purchase_list_filter_status',
         function() {
             purchase_table.ajax.reload();
         },
@@ -737,8 +743,8 @@ function get_purchase_entry_row(product_id, variation_id) {
     if (product_id) {
         var row_count = $('#row_count').val();
         var location_id = $('#location_id').val();
-        var business_sites_id=$('#business_sites_id');
-        var business_units_id=$('#business_units_id');
+        var business_sites_id=$('#business_sites_id').val();
+        var business_units_id=$('#business_units_id').val();
         var supplier_id = $('#supplier_id').val();
         var data = {
             product_id: product_id,
@@ -1109,7 +1115,7 @@ function toggle_search() {
     }
 }
 
-$(document).on('change', '#location_id', function() {
+$(document).on('change', '#location_id,#business_sites_id,#business_units_id', function() {
     get_purchase_requisitions();
     toggle_search();
     $('#purchase_entry_table tbody').html('');

@@ -18,7 +18,7 @@ class NotifyBudgetController extends Notification
 	 *
 	 * @return void
 	 */
-	public function __construct($notificationInfo)
+	public function __construct($notificationInfo = null)
 	{
 		$this->notificationInfo = $notificationInfo;
 	}
@@ -43,9 +43,9 @@ class NotifyBudgetController extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', 'https://laravel.com')
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', 'https://laravel.com')
+            ->line('Thank you for using our application!');
     }
 
     /**

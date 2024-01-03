@@ -17,7 +17,7 @@
             <!-- ./col -->
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-gray">
+	            <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.charts_of_accounts') }}</p>
@@ -32,7 +32,7 @@
 
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-                <div class="small-box bg-gray">
+	            <div class="small-box bg-gray" style='background-color: #eee !important;'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_journal_entries">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.journal_of_entries') }}</p>
@@ -52,7 +52,7 @@
             @endphp
             @if (!empty($accounting_transactions_index_page))
                 <div class="col-lg-4 col-xs-6">
-                    <div class="small-box bg-gray" style="border-radius: 15px">
+	                <div class="small-box bg-gray" style="background-color: #eee !important; border-radius: 15px">
                         <div class="inner">
                             <h4><strong class='text-white'><span class="all_transactions">&nbsp;</span></strong></h4>
                             <p>{{ __('accounting::lang.list_of_all_transactions') }}</p>
@@ -234,7 +234,7 @@
 
     .small-box p {
         font-size: 12px;
-        color: white;
+        color: #1d1d1f;
         font: bold;
         text-transform: capitalize;
         font-weight: bold;
@@ -247,17 +247,22 @@
         padding: 32px;
     }
 
-    .container-fluid .nav>li>a {
-        padding: 10px 60px;
-		padding-bottom: 10px;
-        padding-left: 0px;
+	.container-fluid .nav>li>a {
+        float: left;
+        padding-left: 20px;
+        /* padding: 10px 50px; */
+        padding-bottom: 10px;
         position: relative;
-        margin-left: -24px;
-        /* gap: 2rem; */
+        /* margin-left: -100px; */
 
     }
+	div .container-fluid .nav>li>a{
+    padding-left: 0px;
+    margin-left: 20px;
+   }
 	.navbar{
 		margin-bottom: -12px;
+		margin-left: -46px;
 	}
 </style>
 

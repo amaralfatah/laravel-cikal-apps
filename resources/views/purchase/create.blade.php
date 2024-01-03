@@ -28,7 +28,6 @@
 			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
 				<div class="form-group">
 					{!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
-					
 						{!! Form::select('contact_id', [], null, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'supplier_id']); !!}
 						<span class="input-group-btn">
 							<button type="button" class="btn btn-default bg-white btn-flat add_new_supplier" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
@@ -49,7 +48,6 @@
 			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
 				<div class="form-group">
 					{!! Form::label('transaction_date', __('purchase.purchase_date') . ':*') !!}
-					
 						{!! Form::text('transaction_date', @format_datetime('now'), ['class' => 'form-control', 'readonly', 'required']); !!}
 					</div>
 			</div>
@@ -58,11 +56,11 @@
 					{!! Form::label('status', __('purchase.purchase_status') . ':*') !!} @show_tooltip(__('tooltip.order_status'))
 					{!! Form::select('status', $orderStatuses, $default_purchase_status, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
 				</div>
-			</div>			
+			</div>
 			@if(count($business_locations) == 1)
-				@php 
+				@php
 					$default_location = current(array_keys($business_locations->toArray()));
-					$search_disable = false; 
+					$search_disable = false;
 				@endphp
 			@else
 				@php $default_location = null;
@@ -78,16 +76,16 @@
 			</div>
 			<div class="col-sm-3">
 				<div class="form-group">
-					{!! Form::label('sites_id', __('Business Sites').':*') !!}
+					{!! Form::label('business_sites_id', __('Business Sites').':*') !!}
 					@show_tooltip(__('tooltip.purchase_location'))
-					{!! Form::select('sites_id', $businessSites,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+					{!! Form::select('business_sites_id', $businessSites,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 				</div>
 			</div>
 			<div class="col-sm-3">
 				<div class="form-group">
-					{!! Form::label('units_id', __('Business Units').':*') !!}
+					{!! Form::label('business_units_id', __('Business Units').':*') !!}
 					@show_tooltip(__('tooltip.purchase_location'))
-					{!! Form::select('units_id', $businessUnits,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+					{!! Form::select('business_units_id', $businessUnits,null,['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
 				</div>
 			</div>
 
@@ -111,10 +109,10 @@
 		              <br/>
 		              {!! Form::number('pay_term_number', null, ['class' => 'form-control width-40 pull-left', 'placeholder' => __('contact.pay_term')]); !!}
 
-		              {!! Form::select('pay_term_type', 
-		              	['months' => __('lang_v1.months'), 
-		              		'days' => __('lang_v1.days')], 
-		              		null, 
+		              {!! Form::select('pay_term_type',
+		              	['months' => __('lang_v1.months'),
+		              		'days' => __('lang_v1.days')],
+		              		null,
 		              	['class' => 'form-control width-60 pull-left','placeholder' => __('messages.please_select'), 'id' => 'pay_term_type']); !!}
 		            </div>
 		        </div>
@@ -225,7 +223,7 @@
 	@component('components.widget', ['class' => 'box-primary'])
 		<div class="row">
 			<div class="col-sm-2 text-center">
-				<button type="button" class="btn btn-primary btn-flat" data-toggle="modal" data-target="#import_purchase_products_modal">@lang('product.import_products')</button>
+				<button type="button" class="btn btn-primary btn-flat" data-toggle="modal" id="btn_import_purchase_products_modal" data-target="#import_purchase_products_modal">@lang('product.import_products')</button>
 			</div>
 			<div class="col-sm-8">
 				<div class="form-group">
@@ -239,7 +237,7 @@
 			</div>
 			<div class="col-sm-2">
 				<div class="form-group">
-					<button tabindex="-1" type="button" class="btn btn-link btn-modal"data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}" 
+					<button tabindex="-1" type="button" class="btn btn-link btn-modal"data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}"
             	data-container=".quick_add_product_modal"><i class="fa fa-plus"></i> @lang( 'product.add_new_product' ) </button>
 				</div>
 			</div>
@@ -342,7 +340,7 @@
 						&nbsp;
 					</td>
 					<td class="col-md-3">
-						<b>@lang( 'purchase.discount' ):</b>(-) 
+						<b>@lang( 'purchase.discount' ):</b>(-)
 						<span id="discount_calculated_amount" class="display_currency">0</span>
 					</td>
 				</tr>
@@ -362,7 +360,7 @@
 					<td>&nbsp;</td>
 					<td>&nbsp;</td>
 					<td>
-						<b>@lang( 'purchase.purchase_tax' ):</b>(+) 
+						<b>@lang( 'purchase.purchase_tax' ):</b>(+)
 						<span id="tax_calculated_amount" class="display_currency">0</span>
 					</td>
 				</tr>
@@ -405,15 +403,15 @@
 			    $is_shipping_custom_field_2_required = !empty($custom_labels['purchase_shipping']['is_custom_field_2_required']) && $custom_labels['purchase_shipping']['is_custom_field_2_required'] == 1 ? true : false;
 
 			    $shipping_custom_label_3 = !empty($custom_labels['purchase_shipping']['custom_field_3']) ? $custom_labels['purchase_shipping']['custom_field_3'] : '';
-			    
+
 			    $is_shipping_custom_field_3_required = !empty($custom_labels['purchase_shipping']['is_custom_field_3_required']) && $custom_labels['purchase_shipping']['is_custom_field_3_required'] == 1 ? true : false;
 
 			    $shipping_custom_label_4 = !empty($custom_labels['purchase_shipping']['custom_field_4']) ? $custom_labels['purchase_shipping']['custom_field_4'] : '';
-			    
+
 			    $is_shipping_custom_field_4_required = !empty($custom_labels['purchase_shipping']['is_custom_field_4_required']) && $custom_labels['purchase_shipping']['is_custom_field_4_required'] == 1 ? true : false;
 
 			    $shipping_custom_label_5 = !empty($custom_labels['purchase_shipping']['custom_field_5']) ? $custom_labels['purchase_shipping']['custom_field_5'] : '';
-			    
+
 			    $is_shipping_custom_field_5_required = !empty($custom_labels['purchase_shipping']['is_custom_field_5_required']) && $custom_labels['purchase_shipping']['is_custom_field_5_required'] == 1 ? true : false;
 			@endphp
 
@@ -576,12 +574,13 @@
 {!! Form::close() !!}
 </section>
 <!-- quick product modal -->
+@include('purchase.partials.import_purchase_products_modal')
 <div class="modal fade quick_add_product_modal" tabindex="-1" role="dialog" aria-labelledby="modalTitle"></div>
 <div class="modal fade contact_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
 	@include('contact.create', ['quick_add' => true])
 </div>
 
-@include('purchase.partials.import_purchase_products_modal')
+
 <!-- /.content -->
 @endsection
 
@@ -605,7 +604,7 @@
 			});
     	});
     	$(document).on('change', '.payment_types_dropdown, #location_id', function(e) {
-		    var default_accounts = $('select#location_id').length ? 
+		    var default_accounts = $('select#location_id').length ?
 		                $('select#location_id')
 		                .find(':selected')
 		                .data('default_payment_accounts') : [];
@@ -616,7 +615,7 @@
 
 	        var account_dropdown = payment_row.find('select#account_' + row_index);
 		    if (payment_type && payment_type != 'advance') {
-		        var default_account = default_accounts && default_accounts[payment_type]['account'] ? 
+		        var default_account = default_accounts && default_accounts[payment_type]['account'] ?
 		            default_accounts[payment_type]['account'] : '';
 		        if (account_dropdown.length && default_accounts) {
 		            account_dropdown.val(default_account);
@@ -631,9 +630,9 @@
 		        }
 		    } else {
 		        if (account_dropdown) {
-		            account_dropdown.prop('disabled', false); 
+		            account_dropdown.prop('disabled', false);
 		            account_dropdown.closest('.form-group').removeClass('hide');
-		        }    
+		        }
 		    }
 		});
 
@@ -666,10 +665,10 @@
             $(document).on('change', '#location_id', function() {
               getSites();
             });
+			$(document).on('change', '#business_sites_id', function() {
+				getUnits();
+			});
 
-            $(document).on('change', '#sites_id', function() {
-                getUnits();
-            });
         });
 
         function getSites() {
@@ -684,7 +683,7 @@
                 data: data,
                 success: function(result) {
                     console.log(result);
-                    $('select#sites_id').html(result);
+                    $('select#business_sites_id').html(result);
                 },
                 error: function(error) {
                     console.error('Error fetching sites:', error);
@@ -696,7 +695,7 @@
 
         function getUnits() {
             var data = {
-                sites_id: $("#sites_id").val()
+                sites_id: $("#business_sites_id").val()
             };
 
             $.ajax({
@@ -705,13 +704,13 @@
                 dataType: 'html',
                 data: data,
                 success: function(result) {
-                    $('select#units_id').html(result);
+                    $('select#business_units_id').html(result);
                 }
             });
         }
 
 
-		
+
 
 	</script>
 	@include('purchase.partials.keyboard_shortcuts')

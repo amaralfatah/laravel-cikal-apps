@@ -9,7 +9,7 @@
 			<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 				<div class="box box-solid">
 					<div class="box-header with-border">
-						<i class="fas fa-sign-out-alt"></i>
+						{{-- <i class="fas fa-sign-out-alt"></i> --}}
 						<h3 class="box-title">@lang('essentials::lang.my_leaves')</h3>
 					</div>
 					<div class="box-body p-10">
@@ -40,7 +40,7 @@
 			<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 				<div class="box box-solid">
 					<div class="box-header with-border">
-						<i class="fas fa-bullseye"></i>
+						{{-- <i class="fas fa-bullseye"></i> --}}
 						<h3 class="box-title">@lang('essentials::lang.my_sales_targets')</h3>
 					</div>
 					<div class="box-body p-10">
@@ -148,7 +148,7 @@
 				<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 					<div class="box box-solid">
 						<div class="box-header with-border">
-							<i class="fas fa-user-times"></i>
+							{{-- <i class="fas fa-user-times"></i> --}}
 							<h3 class="box-title">@lang('essentials::lang.leaves')</h3>
 						</div>
 						<div class="box-body p-10">
@@ -210,7 +210,7 @@
 				<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 					<div class="box box-solid">
 						<div class="box-header with-border">
-							<i class="fas fa-user-check"></i>
+							{{-- <i class="fas fa-user-check"></i> --}}
 							<h3 class="box-title">@lang('essentials::lang.todays_attendance')</h3>
 						</div>
 						<div class="box-body p-10">
@@ -263,7 +263,7 @@
 				<div class="col-md-8 col-sm-12 col-xs-12">
 					<div class="box box-solid">
 						<div class="box-header with-border">
-							<i class="fas fa-bullseye"></i>
+							{{-- <i class="fas fa-bullseye"></i> --}}
 							<h3 class="box-title">@lang('essentials::lang.sales_targets')</h3>
 						</div>
 						<div class="box-body">

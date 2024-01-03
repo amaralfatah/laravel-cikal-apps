@@ -4,47 +4,9 @@
 @section('content')
     @include('budgeting::layouts.nav')
     {{ ucfirst(Request::get('view')) }}
-    {{-- @include('budgeting::layouts.nav') --}}
-    <!-- Content Header (Page header) -->
-    {{--	@component('budgeting::components.section_header')
-            @slot('title')
-                {{ ucfirst(Request::get('view')) }}
-                {{ trans_choice('budgeting::general.budget', 1) }} - {{ $financial_year }}
-            @endslot
-        @endcomponent--}}
-
-
-    <!-- Main content -->
-
-    {{-- <section class="content no-print" id="vue-app"> --}}
-    {{--<div class="col-md-12">
-        <form action="{{ Request::url() }}" id="financial_year_form">
-            <input type="hidden" name="view" value="{{ Request::get('view') }}">
-            <div class="form-group">
-                <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                <input style="width: 20rem" type="text" class="form-control year-datepicker" name="year"
-                       id="financial_year"
-                       v-model="financial_year">
-            </div>
-        </form>
-    </div>--}}
 
     <div class="row">
         @component('budgeting::components.box')
-            @slot('header')
-
-                {{-- <div class="box-tools">
-                    <form action="{{ Request::url() }}" id="financial_year_form">
-                        <input type="hidden" name="view" value="{{ Request::get('view') }}">
-                        <div class="form-group">
-                            <button type="button" class="btn btn-success" data-toggle="modal" data-target="#budgetOwner">
-                                <i class="fas fa-plus"></i> Create Budget
-                            </button>
-                        </div>
-                    </form>
-                </div> --}}
-
-            @endslot
 
 
             @slot('body')
@@ -153,33 +115,67 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                                <input  type="text" class="form-control year-datepicker" name="financial_year"
+                                <input type="text" class="form-control year-datepicker" name="financial_year"
                                        id="financial_year"
                                        value="{{(\Illuminate\Support\Carbon::now()->year)}}">
                             </div>
                         </div>
 
                         <div class="col-md-4">
-{{--                            {{json_encode($chart_of_accounts->budgetPlan->budgetApproval)}}--}}
-                             <div class="form-group" >
-{{--                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>--}}
-                                 @if($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false)
-                                     <button
-                                             id="submit-selection"
-                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
-                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
-                                         <span class="ladda-label">@lang( 'Waiting for approve' )</span>
-                                     </button>
-                                     @else
-                                     <button
-                                             id="submit-selection"
-                                             class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                             style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
-                                             data-style="expand-right" {{ ($chart_of_accounts->budgetPlan->budgetApproval? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller??false) != 3) : false) ? 'disabled' : '' }}>
-                                         <span class="ladda-label">@lang( 'Update budget plan' )</span>
-                                     </button>
-                                 @endif
+                            <div class="form-group">
+                                @if($isAdmin || $isCanApproveBudget)
+                                        <div class="row" id="approve-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
+                                                <button
+                                                        id="approve-budget"
+                                                        class="btn  btn-primary ladda-button width-100 "
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: green; border:none"
+                                                        data-style="expand-right">
+                                                    <span class="ladda-label">@lang( 'Update Status' )</span>
+                                                </button>
+                                        </div>
+                                        @if($isAdmin || $isCanCreateBudget)
+                                            <div class="row" id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
+                                                <button
+                                                        id="submit-selection"
+                                                        class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px;"
+                                                        data-style="expand-right" >
+                                                    <span class="ladda-label">@lang( 'Update budget plan' )</span>
+                                                </button>
+                                            </div>
+                                       @endif
+                                @elseif($isCanCreateBudget)
+                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
+                                            <button
+                                                    id="submit-selection"
+                                                    class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                    style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
+                                                    data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
+                                                <span class="ladda-label">@lang( 'Waiting for approve' )</span>
+                                            </button>
+                                    </div>
+                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
+                                            <button
+                                                    id="submit-selection"
+                                                    class="btn  btn-primary ladda-button width-100 create-budget-plan"
+                                                    style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
+                                                    data-style="expand-right">
+                                                <span class="ladda-label">@lang( 'Update budget plan' )</span>
+                                            </button>
+                                    </div>
+                                @else
+{{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">--}}
+{{--                                        <button--}}
+{{--                                                id="submit-selection"--}}
+{{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan"--}}
+{{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"--}}
+{{--                                                data-style="expand-right" disabled >--}}
+{{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span>--}}
+{{--                                        </button>--}}
+{{--                                    </div>--}}
+                                @endif
+
+
                             </div>
                         </div>
 
@@ -248,26 +244,10 @@
 
                 @else
                     <div class="row">
-                        <div class="col-sm-12">
-                            {{-- <div class="box box-warning"> --}}
-
-                            <div class="box-body">
-
-                                <div class="tab-container">
-                                    <ul class="nav nav-tabs nav-tabs-left nav-centered" role="tablist">
-                                        <li role="presentation" class="active">
-                                            <a href="#dash-own" data-toggle="tab" role="tab">
-                                                BUDGET DASHBOARD
-                                            </a>
-                                        </li>
-
-                                    </ul>
-                                    <div id="my_side_tabs" class="tab-content side-tabs side-tabs-left">
-                                        <div class="tab-pane fade in active" id="dash-own" role="tabpanel">
-                                            <div class="col-sm-12">
+	                    <div class="col-sm-12">
                                                 <div class="row">
                                                     <div class="col-md-4">
-                                                        <h3>Recent Budget</h3>
+                                                        <h3> {{ __('List Budget Requests') }} </h3>
                                                     </div>
                                                     <div class="col-md-8"><br>
                                                         <div style="float: right">
@@ -290,7 +270,7 @@
                                                         <table id="data-table-recent"
                                                                class="table table-striped table-condensed table-hover">
                                                             <thead>
-                                                            <tr >
+                                                            <tr>
                                                                 <th style="font-size: 9px;">Budget No</th>
                                                                 <th style="font-size: 9px;">Date</th>
                                                                 <th style="font-size: 9px;">Added By</th>
@@ -308,196 +288,16 @@
                                                                 <th style="font-size: 9px;">CoA</th>
                                                                 <th style="font-size: 9px;">Invoice</th>
                                                                 <th style="font-size: 9px;">Amount</th>
-                                                                {{--<th>Action</th>--}}
                                                             </tr>
                                                             </thead>
-                                                            {{--<tbody>
-                                                            <tr>
-                                                                <td>INV-123123</td>
-                                                                <td>18-Oct-23</td>
-                                                                <td>Pembelian alat peraga</td>
-                                                                <td>Advace</td>
-                                                                <td>Expense</td>
-                                                                <td>All</td>
-                                                                <td>50.000.000</td>
-                                                                <td>
-                                                                    <span class="text-primary">On Process</span>
-                                                                </td>
-                                                                <td>
-                                                                    <a href="">
-                                                                        <i class="fa fa-eye"
-                                                                           class="text-primary"></i>
-                                                                    </a>
-                                                                    <a href="">
-                                                                        <i class="fa fa-edit"
-                                                                           class="text-warning"></i>
-                                                                    </a>
-                                                                    <a href="">
-                                                                        <i class="fa fa-trash"
-                                                                           class="text-danger"></i>
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
 
-                                                            </tbody>--}}
                                                         </table>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-
-
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
                     </div>
-    </div>
     @endif
 
-
-    {{-- tab  --}}
-    {{--	<div class="nav-tabs-custom">
-            <ul class="nav nav-tabs nav-justified">
-                <li class="@if (Request::get('view') == 'monthly') active @endif">
-                    <a href="{{ request()->view != 'monthly' ? $url->monthly : '#' }}" aria-expanded="true">
-                        <i class="fas fa-calendar" aria-hidden="true"></i>
-                        {{ trans_choice('budgeting::lang.monthly', 1) }}
-                    </a>
-                </li>
-                <li class="@if (Request::get('view') == 'quarterly') active @endif">
-                    <a href="{{ request()->view != 'quarterly' ? $url->quarterly : '#' }}"
-                       aria-expanded="true">
-                        <i class="fas fa-calendar" aria-hidden="true"></i>
-                        {{ trans_choice('budgeting::lang.quarterly', 1) }}
-                    </a>
-                </li>
-                <li class="@if (Request::get('view') == 'semester') active @endif">
-                    <a href="{{ request()->view != 'semester' ? $url->semester : '#' }}"
-                       aria-expanded="true">
-                        <i class="fas fa-calendar" aria-hidden="true"></i>
-                        {{ trans_choice('budgeting::lang.semester', 1) }}
-                    </a>
-                </li>
-                <li class="@if (Request::get('view') == 'yearly') active @endif">
-                    <a href="{{ request()->view != 'yearly' ? $url->yearly : '#' }}" aria-expanded="true">
-                        <i class="fas fa-calendar" aria-hidden="true"></i>
-                        {{ trans_choice('budgeting::lang.yearly', 2) }}
-                    </a>
-                </li>
-            </ul>
-
-            <div class="tab-content">
-                <div class="tab-pane active">
-
-                    --}}{{-- Conditional views --}}{{--
-
-                    @if (!empty($chart_of_accounts) && count($chart_of_accounts) > 0)
-                        @switch(Request::get('view'))
-                            @case('monthly')
-                                @include('budgeting::budget.b_owner.monthly_view')
-                                @break
-
-                            @case('quarterly')
-                                @include('budgeting::budget.b_owner.quarterly_view')
-                                @break
-
-                            @case('yearly')
-                                @include('budgeting::budget.b_owner.yearly_view')
-                                @break
-
-                            @default
-                                <div class="alert alert-info text-center">
-                                    {{ trans('budgeting::lang.an_error_occurred') }}
-                                </div>
-                        @endswitch
-                    @else
-                        <div class="alert alert-info text-center">
-                            {{ trans('budgeting::lang.chart_of_account_needed_to_budget') }}
-                            {{ trans('budgeting::lang.add') }}
-                            <a href="{{ url('accounting/chart_of_account/create') }}">
-                                {{ trans('budgeting::lang.here') }}
-                            </a>
-                        </div>
-                    @endif
-
-                </div>
-            </div>
-        </div>--}}
-
-    {{-- table budget --}}
-
-    {{--	<div class="row">
-            <div class="col-sm-12">
-                <div class="box box-warning">
-                    <div class="box-header">
-                        <span class="title-income">My Budget Request</span>
-                    </div>
-                    <div class="box-body">
-                        <div class="table-responsive">
-                            <table id="data-table" class="table table-striped table-condensed table-hover">
-                                <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Budget Item</th>
-                                    <th>Date</th>
-                                    <th>Type</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <td>BR-1283192</td>
-                                    <td>Pembelian Modul Buku pembelajaran</td>
-                                    <td>3-Okt-23</td>
-                                    <td>Asset</td>
-                                    <td>140.000.000</td>
-                                    <td>
-                                        <span class="text-primary">On Process</span>
-                                    </td>
-                                    <td>
-                                        <a href="">
-                                            <i class="fa fa-eye" class="text-primary"></i>
-                                        </a>
-                                        <a href="">
-                                            <i class="fa fa-edit" class="text-warning"></i>
-                                        </a>
-                                        <a href="">
-                                            <i class="fa fa-trash" class="text-danger"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>BR-1231323</td>
-                                    <td>Pembelian Alat Peraga Sekolah</td>
-                                    <td>20-Okt-23</td>
-                                    <td>Asset</td>
-                                    <td>120.000.000</td>
-                                    <td>
-                                        <span class="text-success">Paid</span>
-                                    </td>
-                                    <td>
-                                        <a href="">
-                                            <i class="fa fa-eye" class="text-primary"></i>
-                                        </a>
-                                        <a href="">
-                                            <i class="fa fa-edit" class="text-warning"></i>
-                                        </a>
-                                        <a href="">
-                                            <i class="fa fa-trash" class="text-danger"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>--}}
 
 
     @include('budgeting::budget.modals.budget_settings_modal')
@@ -505,7 +305,6 @@
     @include('budgeting::budget.modals.add_budget_owner_modal_wizard')
     @endslot
     @endcomponent
-    </div>
 
     <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
@@ -513,7 +312,6 @@
     <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-    </section>
 @stop
 
 
@@ -713,11 +511,8 @@
 
 @section('css')
     <link rel="stylesheet"
-          href="{{  Module::asset('budgeting:css/app.css').'?version='.config('budgeting.module_version') }}">
+          href="{{  Module::asset('budgeting:css/app.css').'?version='.rand(11,99) }}">
 
-    td{
-    text-align: center;
-    }
 @endsection
 @section('javascript')
     <script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>

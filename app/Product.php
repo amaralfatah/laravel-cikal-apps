@@ -217,8 +217,8 @@ class Product extends Model
 	public function scopeForSites($query, $location_id)
 	{
 		return $query->where ( function ($q) use ($location_id) {
-			$q->whereHas ( 'product_locations', function ($query) use ($location_id) {
-				$query->where ( 'product_locations.location_id', $location_id );
+			$q->whereHas ( 'product_sites', function ($query) use ($location_id) {
+				$query->where ( 'product_sites.business_sites_id', $location_id );
 			} );
 		} );
 	}
@@ -226,8 +226,8 @@ class Product extends Model
 	public function scopeForUnits($query, $location_id)
 	{
 		return $query->where ( function ($q) use ($location_id) {
-			$q->whereHas ( 'product_locations', function ($query) use ($location_id) {
-				$query->where ( 'product_locations.location_id', $location_id );
+			$q->whereHas ( 'product_units', function ($query) use ($location_id) {
+				$query->where ( 'product_units.business_units_id', $location_id );
 			} );
 		} );
 	}

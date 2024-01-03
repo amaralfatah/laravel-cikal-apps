@@ -13,6 +13,7 @@ use Modules\Budgeting\Entities\BudgetRequests;
 class Transaction extends AppTransaction
 {
 	protected $appends = [ 'days_passed', 'amount_due' ];
+    protected $guarded = [];
 
 	public function journal_entry()
 	{

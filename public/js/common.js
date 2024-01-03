@@ -152,7 +152,7 @@ $(document).ready(function() {
         // },
         {
             extend: 'csv',
-            text: '<i class="fa fa-file-csv" aria-hidden="true"></i> ' + LANG.export_to_csv,
+            text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
@@ -161,7 +161,7 @@ $(document).ready(function() {
         },
         {
             extend: 'excel',
-            text: '<i class="fa fa-file-excel" aria-hidden="true"></i> ' + LANG.export_to_excel,
+            text: '<img src="/img/export_xls.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
@@ -170,7 +170,7 @@ $(document).ready(function() {
         },
         {
             extend: 'print',
-            text: '<i class="fa fa-print" aria-hidden="true"></i> ' + LANG.print,
+            text: '<img src="/img/export_printf.svg" alt="File Icon">' ,
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
@@ -200,7 +200,7 @@ $(document).ready(function() {
 
     var pdf_btn = {
         extend: 'pdf',
-        text: '<i class="fa fa-file-pdf" aria-hidden="true"></i> ' + LANG.export_to_pdf,
+        text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
         className: 'btn-sm',
         exportOptions: {
             columns: ':visible',
@@ -335,6 +335,18 @@ var dateRangeSettings = {
     ranges: ranges,
     startDate: financial_year.start,
     endDate: financial_year.end,
+    locale: {
+        cancelLabel: LANG.clear,
+        applyLabel: LANG.apply,
+        customRangeLabel: LANG.custom_range,
+        format: moment_date_format,
+        toLabel: '~',
+    },
+};
+const dateRangeSettingsMonthly = {
+    ranges: ranges,
+    startDate: moment().startOf('month'),
+    endDate: moment().endOf('month'),
     locale: {
         cancelLabel: LANG.clear,
         applyLabel: LANG.apply,

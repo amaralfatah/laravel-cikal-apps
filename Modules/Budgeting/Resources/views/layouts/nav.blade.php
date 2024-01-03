@@ -12,7 +12,7 @@
                 <span class="icon-bar"></span>
             </button>
             <a href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}"
-                style="color: black; text-transform: capitalize;font-size: 25px"><i></i>
+                style="color: #1d1d1f; text-transform: capitalize;font-size: 25px"><i></i>
                 {{ __('e-Budgeting') }}</a>
         </div>
 
@@ -35,7 +35,7 @@
             </ul>
 
             <ul class="nav navbar-nav">
-                @if (auth()->user()->can('budgeting.create'))
+                @if (auth()->user()->can('budgeting.view_budget_plan'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
                             href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget') }}</a>
                     </li>
@@ -65,9 +65,17 @@
         /* margin-left: -100px; */
 
     }
+   div .container-fluid .nav>li>a{
+    padding-left: 0px;
+    margin-left: 20px;
+    margin-top: 10px;
+   }
+    
     @media (min-width:768px) {
     .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
         margin-right: 0;
+        padding-top: 20px;
+        /* padding: 10px 20px; */
         margin-left: -29px;
         display: contents;
     }

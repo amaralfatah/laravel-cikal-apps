@@ -154,9 +154,32 @@ class ChartOfAccount extends Model
         return optional($this->expensesBudget)->amount ?? 0;
     }
 
+    public function getYearsAmountAttribute()
+    {
+        return optional($this->expensesBudgetYearly)->amount ?? 0;
+    }
+    public function getMonthAmountAttribute()
+    {
+        return optional($this->expensesBudgetMonthly)->amount ?? 0;
+    }
+
     public function expensesBudget(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id');
+    }
+
+    public function expensesBudgetYearly(): HasOne
+    {
+        return $this->hasOne(BudgetRequests::class, 'coa', 'id')
+                    ->whereYear('created_at', now()->year ? request()->year : request()->financial_year);
+    }
+
+    public function expensesBudgetMonthly(): HasOne
+    {
+        return $this->hasOne(BudgetRequests::class, 'coa', 'id')
+                    ->whereHas('transactions', function ($query) {
+                        $query->whereMonth('transaction_date', now()->month);
+                    });
     }
 
 
@@ -255,5 +278,10 @@ class ChartOfAccount extends Model
 
 
         return $locations;
+    }
+
+    public function childrens():HasMany
+    {
+        return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 }

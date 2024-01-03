@@ -39,10 +39,10 @@
                     <td>{{ $chart_of_account->name }}</td>
                     @foreach ($chart_of_account->budgetSemester->semester as $quarter_key => $quartely_budget)
                         <td class="{{ $quarter_key }} text-center">
-                            {{ number_format(floatval($quartely_budget), 2) }}
+                            {{ ($quartely_budget == 0) ? number_format(0, 2) : number_format(floatval($quartely_budget ?? 0), 2) }}
                         </td>
                         <td class="text-center">
-                            {{ number_format(floatval($chart_of_account->amount), 2) }}
+                            {{ $chart_of_account->amount }}
                         </td>
                         <td class="text-center">
                             @php

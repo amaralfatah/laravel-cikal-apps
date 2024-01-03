@@ -336,6 +336,13 @@ class SellPosController extends Controller
 			abort ( 403, 'Unauthorized action.' );
 		}
 
+        \Validator::make($request->all(),[
+            'location_id'=> 'required|string',
+            'business_sites_id'=> 'required|string',
+            'business_units_id'=> 'required|string',
+        ])->validate();
+
+
 		$is_direct_sale = false;
 		if (!empty( $request->input ( 'is_direct_sale' ) )) {
 			$is_direct_sale = true;
@@ -746,6 +753,8 @@ class SellPosController extends Controller
 	private function receiptContent(
 		$business_id,
 		$location_id,
+//        $business_sites_id,
+//        $business_units_id,
 		$transaction_id,
 		$printer_type = null,
 		$is_package_slip = false,
@@ -764,8 +773,8 @@ class SellPosController extends Controller
 
 		$business_details = $this->businessUtil->getDetails ( $business_id );
 		$location_details = BusinessLocation::find ( $location_id );
-		$sites_details=BusinessEntities::find($business_sites_id);
-		$units_details=BusinessUnits::find($business_units_id);
+//		$sites_details=BusinessEntities::find($business_sites_id);
+//		$units_details=BusinessUnits::find($business_units_id);
 
 		if ($from_pos_screen && $location_details->print_receipt_on_invoice != 1) {
 			return $output;

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Modules\Accounting\Entities\Budget;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
@@ -128,7 +129,7 @@ class BudgetRequests extends Model
     }
 
 
-    public static function recipient($ids)
+    public static function recipient($ids): ?User
     {
         if (!blank($ids)) {
             return User::whereIn('id', json_decode($ids));
@@ -147,8 +148,16 @@ class BudgetRequests extends Model
 
     public function chartOfAccount(): belongsTo
     {
-    return $this->belongsTo(ChartOfAccount::class, 'coa', 'id');
+        return $this->belongsTo(ChartOfAccount::class, 'coa', 'id');
     }
 
+    public function getActualAttribute()
+    {
+        $this->transactions->where('type', 'expense');
+    }
 
+    public function budget(): HasOne
+    {
+        return $this->hasOne(Budget::class, 'chart_of_account_id', 'coa');
+    }
 }

@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Budgeting\Entities\ShareBillRate;
@@ -217,6 +218,11 @@ class BusinessUnits extends Model
     public function shareBillRate():HasOne
     {
         return $this->hasOne(ShareBillRate::class,'business_unit_id');
+    }
+
+    public function businessEntity(): BelongsTo
+    {
+        return $this->belongsTo(BusinessEntities::class, 'business_sites_id', 'id');
     }
 
 }

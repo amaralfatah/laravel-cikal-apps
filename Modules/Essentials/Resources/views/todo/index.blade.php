@@ -36,7 +36,7 @@
 				</div>
 			</div>
 		@endcomponent
-		@component('components.widget', ['title' => __('essentials::lang.todo_list'), 'icon' => '<i class="ion ion-clipboard"></i>', 'class' => 'box-solid'])
+		@component('components.widget', ['title' => __('essentials::lang.todo_list'), 'icon' => '<i></i>', 'class' => 'box-solid'])
 			@slot('tool')
 				@can('essentials.add_todos')
 					<div class="box-tools">

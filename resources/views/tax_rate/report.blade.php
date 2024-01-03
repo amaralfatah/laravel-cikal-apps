@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print" style="margin-left: 20px">
         <section class="content-header">
-            <h1 style="margin-left: -37px">@lang( 'tax_rate.tax_rates' )
+            <h1 style="margin-left: -37px">@lang( 'tax_rate.tax_system' )
                 {{-- <small>@lang( 'tax_rate.report_tax' )</small> --}}
             </h1>
         </section>
@@ -24,7 +24,7 @@
                             <ul class="nav nav-tabs nav-tabs-left nav-centered" role="tablist">
                                 <li role="presentation" class="active">
                                     <a href="#dash-own" data-toggle="tab" role="tab">
-                                        LIST BUDGET REQUEST
+                                        TAX REPORT
                                     </a>
                                 </li>
                                 {{--<li role="presentation">
@@ -43,14 +43,14 @@
                                 <div class="tab-pane fade in active" id="dash-own" role="tabpanel">
                                     <div class="col-sm-12">
                                         <div class="row">
-                                            <div class="col-md-4">
+                                            {{--<div class="col-md-4">
                                                 <h3>LIST</h3>
-                                            </div>
+                                            </div>--}}
                                         </div>
                                         <div class="tab-pane active" id="product_list_tab">
                                             <a class="btn btn-success pull-right"
                                                 href="{{ action([\App\Http\Controllers\TaxRateController::class, 'downloadExcel']) }}"><i
-                                                    class="fa fa-download"></i> @lang('lang_v1.download_excel')</a>
+                                                        class="fa fa-download"></i> {{ __('Download Tax Form') }}</a>
                                                 <br><br>
                                         </div>
                                         <br>

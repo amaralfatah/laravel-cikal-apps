@@ -16,7 +16,8 @@ class AccountingAccountsTransaction extends Model
     /**
      * Creates new account transaction
      *
-     * @return obj
+     * @param $data
+     * @return bool
      */
     public static function createTransaction($data)
     {
@@ -38,7 +39,8 @@ class AccountingAccountsTransaction extends Model
     /**
      * Creates/updates account transaction
      *
-     * @return obj
+     * @param $data
+     * @return void
      */
     public static function updateOrCreateMapTransaction($data)
     {

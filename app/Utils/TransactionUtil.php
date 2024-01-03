@@ -40,7 +40,6 @@ class TransactionUtil extends Util
 	 */
 	public function createSellTransaction($business_id, $input, $invoice_total, $user_id, $uf_data = true)
 	{
-		// dd($input);
 		$sale_type         = !empty( $input['type'] ) ? $input['type'] : 'sell';
 		$invoice_scheme_id = !empty( $input['invoice_scheme_id'] ) ? $input['invoice_scheme_id'] : null;
 		$invoice_no        = !empty( $input['invoice_no'] ) ? $input['invoice_no'] : $this->getInvoiceNumber ( $business_id, $input['status'], $input['location_id'], $invoice_scheme_id, $sale_type );
@@ -58,7 +57,8 @@ class TransactionUtil extends Util
 		}
 		$transaction = Transaction::create ( [
 			'business_id'                => $business_id,
-			'location_id'                => $input['location_id'],
+			'location_id'                => $input['business_entities_id'] ?? $input['location_id'],
+			'business_entities_id'       => $input['business_entities_id'] ?? $input['location_id'],
 			'business_sites_id'          => $input['business_sites_id'],
 			'business_units_id'			 => $input['business_units_id'],
 			'type'                       => $sale_type,
@@ -3310,6 +3310,7 @@ class TransactionUtil extends Util
 			                    ->where ( 'PL.product_id', $line->product_id )
 			                    ->where ( 'PL.variation_id', $line->variation_id )
 			;
+
 
 			//If product expiry is enabled then check for on expiry conditions
 			if ($stop_selling_expired && empty( $purchase_line_id )) {

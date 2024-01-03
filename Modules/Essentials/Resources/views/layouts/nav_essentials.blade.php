@@ -12,7 +12,7 @@
 					<span class="icon-bar"></span>
 				</button>
 				<a class="navbar-brand"
-				   href="{{action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'index'])}}" style="color: black; text-transform: capitalize;font-size: 25px"><i
+				   href="{{action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'index'])}}" style="color: black; text-transform: capitalize;font-size: 25px;margin-left:12px"><i
 							></i> {{__('essentials::lang.essentials')}}</a>
 			</div>
 
@@ -63,6 +63,7 @@
         /* margin-left: -100px; */
 
     }
+
 @media (min-width:768px) {
     .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
         margin-right: 0;

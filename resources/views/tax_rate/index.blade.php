@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1>@lang( 'tax_rate.tax_rates' )
+            <h1>@lang( 'tax_rate.tax_system' )
                 {{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
 
             </h1>
@@ -71,7 +71,7 @@
                             <ul class="nav nav-tabs nav-tabs-left nav-centered" role="tablist">
                                 <li role="presentation" class="active">
                                     <a href="#dash-own" data-toggle="tab" role="tab">
-                                        SUMMARY BUDGET REQUEST
+                                        {{ __('BUDGET TAX') }}
                                     </a>
                                 </li>
                                 {{--<li role="presentation">
@@ -90,9 +90,9 @@
                                 <div class="tab-pane fade in active" id="dash-own" role="tabpanel">
                                     <div class="col-sm-12">
                                         <div class="row">
-                                            <div class="col-md-4">
-                                                <h3>SUMMARY</h3>
-                                            </div>
+                                            {{-- <div class="col-md-4">
+												 <h3>SUMMARY</h3>
+											 </div>--}}
                                         </div>
                                         <br>
                                         <div class="row">
@@ -263,7 +263,7 @@
         $(document).ready(function() {
             //Date range as a button
             $('#tax_list_filter_date_range').daterangepicker(
-                dateRangeSettings,
+                    dateRangeSettingsMonthly,
                 function (start, end) {
                     $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
                     budget_table.ajax.reload();
@@ -320,10 +320,51 @@
                 ],
             });
 
-            $(document).on('change', '#tax_list_filter_site_id,#tax_list_filter_location_id,#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
+            $(document).on('change', '#tax_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#payment_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+            $(document).on('change', '#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
                 budget_table.ajax.reload();
             });
 
+            function getSites() {
+                var data = {
+                    entities_id: $("#tax_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#tax_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#tax_list_filter_site_id").val(),
+                    entities_id: $("#tax_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#tax_list_filter_unit_id').html(result);
+                        }
+                });
+            }
 
             $(document).on('click', '.edit_budget_status', function () {
                 var url = $(this).data('href');
@@ -458,7 +499,19 @@
                 });
             });
 
+
         });
     </script>
+@endsection
+
+@section('css')
+
+<style>
+    /* .content{
+        display: grid;
+        width: 100%;
+    } */
+</style>
+
 @endsection
 

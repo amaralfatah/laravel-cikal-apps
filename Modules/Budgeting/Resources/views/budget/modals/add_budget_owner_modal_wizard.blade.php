@@ -120,7 +120,7 @@
 
 
                 <!-- Invoice Type -->
-                <div class="col-md-6">
+                <div class="col-md-6" style="margin-top:-14px">
                     <div class="form-group">
                         {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
                         <div>

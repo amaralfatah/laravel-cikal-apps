@@ -56,7 +56,7 @@
 
                                 @include('sale_pos.partials.pos_form_totals')
 
-                                {{-- @include('sale_pos.partials.payment_modal') --}}
+                                 @include('sale_pos.partials.payment_modal')
 
                                 @if (empty($pos_settings['disable_suspend']))
                                     @include('sale_pos.partials.suspend_note_modal')
@@ -125,9 +125,7 @@
     <script src="{{ asset('js/opening_stock.js?v=' . $asset_v) }}"></script>
     <script type="text/javascript">
         $(document).ready(function() {
-
             $(document).on('change', '#select_location_id', function() {
-
                 getSites();
             });
 

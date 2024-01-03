@@ -9,7 +9,7 @@
 				<div class="box box-primary">
 					<div class="box-header">
 						<h4 class="box-title">
-							<i class="ion ion-clipboard"></i>
+							{{-- <i class="ion ion-clipboard"></i> --}}
 							<small><code>({{$todo->task_id}})</code></small> {{$todo->task}}
 						</h4>
 					</div>
