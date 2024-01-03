@@ -36,7 +36,7 @@
 		<div class="form-group">
 		
 			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
-			'id' => 'select_location_id', 
+			'id' => 'select_location_id',
 			'required', 'autofocus'], $bl_attributes); !!}
 		</div>
 	</div>
@@ -44,9 +44,8 @@
 	<div class="col-sm-3">
 		<div class="form-group">
 			
-			{!! Form::select('select_site_id', $businessSites, null, ['class' => 'form-control input-sm',
-			'id' => 'select_site_id', 
-			'required', 'autofocus'], $bl_attributes); !!}
+			{!! Form::select('select_business_site', [], null, ['class' => 'form-control input-sm',
+			'id' => 'select_business_site'], $bl_attributes); !!}
 			
 		</div>
 	</div>
@@ -54,9 +53,8 @@
 	<div class="col-sm-3">
 		<div class="form-group">
 			
-			{!! Form::select('select_unit_id', $businessUnits,null, ['class' => 'form-control input-sm',
-			'id' => 'select_unit_id', 
-			'required', 'autofocus'], $bl_attributes); !!}
+			{!! Form::select('select_business_unit', [],null, ['class' => 'form-control input-sm',
+			'id' => 'select_business_unit'], $bl_attributes); !!}
 			
 		</div>
 	</div>
@@ -965,53 +963,72 @@
     	});
 
 
-		$(document).ready(function() {
+		$(document).ready(function () {
+			getDefaultBusinessIdentity();
 
-$(document).on('change', '#select_location_id', function() {
+			$(document).on('change', '#select_location_id', function () {
+				getSites();
+			});
 
-	getSites();
-});
+			$(document).on('change', '#select_business_site', function () {
+				getUnits();
+			});
+		});
 
-$(document).on('change', '#select_site_id', function() {
-	getUnits();
-});
-});
+		function getSites() {
+			var data = {
+				entities_id: $("#select_location_id").val()
+			};
 
-function getSites() {
-var data = {
-	entities_id: $("#select_location_id").val()
-};
-
-$.ajax({
-	method: 'GET',
-	url: '/business-entities/get-entities',
-	dataType: 'html',
-	data: data,
-	success: function(result) {
-		console.log(result);
-		$('select#select_site_id').html(result);
-	},
-	error: function(error) {
-		console.error('Error fetching sites:', error);
-	}
-});
-}
-
-function getUnits() {
-	var data = {
-		sites_id: $("#select_site_id").val()
-	};
-
-	$.ajax({
-		method: 'GET',
-		url: '/business-units/get-units',
-		dataType: 'html',
-		data: data,
-		success: function(result) {
-			$('select#select_unit_id').html(result);
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#select_business_site').html(result);
+				},
+				error: function (error) {
+					console.error('Error fetching sites:', error);
+				}
+			});
 		}
-	});
-}
+
+		function getUnits() {
+			var data = {
+				sites_id: $("#select_business_site").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#select_business_unit').html(result);
+				}
+			});
+		}
+
+		function getDefaultBusinessIdentity() {
+			var data = {
+				entities_id: $("#select_location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					getUnits()
+					$('select#select_business_site').html(result);
+				},
+				error: function (error) {
+					console.error('Error fetching sites:', error);
+				}
+			});
+		}
 
     </script>
 @endsection
