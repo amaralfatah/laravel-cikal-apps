@@ -5,6 +5,7 @@ namespace Modules\Accounting\Services;
 use DB;
 use Illuminate\Database\Schema\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Http\Request;
 use Modules\Accounting\Entities\JournalEntry;
 
 class JournalEntryService
@@ -14,9 +15,9 @@ class JournalEntryService
         //
     }
 
-    public function journalEntryData(): Collection
+    public function journalEntryData(Request $request): Collection
     {
-        return JournalEntry::query()
+        $query = JournalEntry::query()
                            ->leftJoin ( "business_locations", "business_locations.id", "journal_entries.location_id" )
                            ->leftJoin ( "business_locations_sites", "business_locations_sites.id", "journal_entries.business_sites_id" )
                            ->leftJoin ( "business_units", "business_units.id", "journal_entries.business_units_id" )
@@ -41,8 +42,29 @@ class JournalEntryService
                                 account_detail_types.name account_detail_type
                                 " )
                            ->addSelect(DB::raw ( "CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as created_by" ))
-                           ->orderByDesc('journal_entries.created_at')
-                           ->get ();
+                           ->orderByDesc('journal_entries.created_at');
+
+            if (isset(request()->business_sites_id)) {
+                $query->where('journal_entries.business_sites_id', request()->business_sites_id);
+            }
+
+            if (isset(request()->location_id)) {
+                $query->where('journal_entries.location_id', request()->location_id);
+            }
+
+            if (isset(request()->business_units_id)) {
+                $query->where('journal_entries.business_units_id', request()->business_units_id);
+            }
+
+            if (isset(request()->chart_of_account_id)) {
+                $query->where('journal_entries.chart_of_account_id', request()->chart_of_account_id);
+            }
+            
+            if (isset(request()->start_date)) {
+                $query->whereBetween('journal_entries.created_at', [request()->start_date.' 00:00:01', request()->end_date.' 23:59:59']);
+            }
+
+        return $query->get();
     }
 
     function oldData()

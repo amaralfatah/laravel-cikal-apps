@@ -32,7 +32,7 @@
 									<div class="card-body">
 										<div class="row gy-4">
 
-											<div class="col-md-4">
+											{{-- <div class="col-md-4">
 												<div class="form-group">
 													<label for="location_id"
 													       class="control-label">{{ trans_choice('accounting::lang.business_location', 1) }}</label>
@@ -52,9 +52,9 @@
                                                         </span>
 													@enderror
 												</div>
-											</div>
+											</div> --}}
 
-											<div class="col-md-4">
+											{{-- <div class="col-md-4">
 												<div class="form-group">
 													<label for="currency_id"
 													       class="control-label">{{ trans_choice('accounting::lang.currency', 1) }}</label>
@@ -75,9 +75,38 @@
                                                         </span>
 													@enderror
 												</div>
-											</div>
+											</div> --}}
 
-											<div class="col-md-4">
+											<div class="col-md-3">
+												<div class="form-group">
+													<div>
+														{!! Form::label('location_id', __('business.business_entities') . ':') !!}
+														{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+													</div>
+												</div>
+											</div>
+											<div class="col-md-3">
+												<div class="form-group">
+													<div>
+														{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+														{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+													</div>
+												</div>
+							
+											</div>
+											<div class="col-md-3">
+												<div class="form-group">
+													<div>
+														{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+														{!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+													</div>
+												</div>
+							
+											</div>
+											
+											<input type="hidden" value="54" name="currency_id">
+
+											<div class="col-md-3">
 												<div class="form-group">
 													<label for="date"
 													       class="control-label">{{ trans_choice('accounting::lang.date', 1) }}</label>
@@ -315,4 +344,48 @@
             },
         });
 	</script>
+
+<script>
+	$(document).on('change', '#location_id', function () {
+			getSites();
+		});
+
+		$(document).on('change', '#business_sites_id', function () {
+			getUnits();
+			getUnits('_checkbox');
+		});
+
+		function getSites() {
+			var data = {
+				entities_id: $("#location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#business_sites_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#business_sites_id").val(),
+				entities_id: $("#location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#business_units_id').html(result);
+					}
+			});
+		}
+</script>
 @endsection

@@ -35,8 +35,35 @@
                                     {!! Form::select('sell_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
                                 </div>
                             </div>
-
                         @endif
+
+                        @if(empty($only) || in_array('sell_list_filter_site_id', $only))
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {!! Form::label('sell_list_filter_site_id',  __('Business Sites') . ':') !!}
+                                {!! Form::select('sell_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                            </div>
+                        </div>
+                        @endif
+                        @if(empty($only) || in_array('sell_list_filter_unit_id', $only))
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {!! Form::label('sell_list_filter_unit_id',  __('Business Units') . ':') !!}
+                                {!! Form::select('sell_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                            </div>
+                        </div>
+                        @endif
+                        @if(!empty($sources))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::label('',  __('lang_v1.sources') . ':') !!}
+
+                                    {!! Form::select('', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                                </div>
+                            </div>
+                        @endif
+
+
                         @if ((empty($only) || in_array('sell_list_filter_customer_id', $only)) && Request::get('type') == 'invoice')
                             <div class="col-md-3">
                                 <div class="form-group">

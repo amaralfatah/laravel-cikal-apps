@@ -2,16 +2,20 @@
 
 namespace Modules\Accounting\Utils;
 
-use Modules\Accounting\Entities\BusinessLocation;
+// use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Contact;
 use Modules\Accounting\Entities\Transaction;
 use Modules\Accounting\Entities\User;
+use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Utils\BusinessUtil;
 use App\Utils\ContactUtil;
 use App\Utils\ModuleUtil;
 use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
 class SellUtil
@@ -71,6 +75,8 @@ class SellUtil
 		$is_types_service_enabled = $this->moduleUtil->isModuleEnabled ( 'types_of_service' );
 
 		$business_locations   = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
 		$customers            = Contact::customersDropdown ( $business_id, false );
 		$sales_representative = User::forDropdown ( $business_id, false, false, true );
 
@@ -94,7 +100,7 @@ class SellUtil
 			$sources['woocommerce'] = 'Woocommerce';
 		}
 
-		return compact ( 'business_locations', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources' );
+		return compact ( 'business_locations', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources', 'businessSites', 'businessUnits' );
 	}
 
 	public function getDataTable()
@@ -615,7 +621,7 @@ class SellUtil
 		return $datatable->rawColumns ( $rawColumns )->make ( true );
 	}
 
-	public function getTransactionsDataTable()
+	public function getTransactionsDataTable(Request $request)
 	{
 		$is_admin                 = $this->businessUtil->is_admin ( auth ()->user () );
 		$is_crm                   = $this->moduleUtil->isModuleInstalled ( 'Crm' );
@@ -649,9 +655,21 @@ class SellUtil
 			}
 		}
 
-		$permitted_locations = auth ()->user ()->permitted_locations ();
-		if ($permitted_locations != 'all') {
-			$sells->whereIn ( 'transactions.location_id', $permitted_locations );
+		// $permitted_locations = auth()->user()->permitted_locations();
+		// if ($permitted_locations != 'all') {
+		// 	$sells->whereIn ( 'transactions.location_id', $permitted_locations );
+		// }
+
+		if (isset(request()->business_sites_id)) {
+			$sells->where('transactions.business_sites_id', request()->business_sites_id);
+		}
+
+		if (isset(request()->location_id)) {
+			$sells->where('transactions.location_id', request()->location_id);
+		}
+
+		if (isset(request()->business_units_id)) {
+			$sells->where('transactions.business_units_id', request()->business_units_id);
 		}
 
 		//Add condition for created_by,used in sales representative sales report
@@ -1067,11 +1085,20 @@ class SellUtil
 		                    ->leftJoin ( 'users as ss', 'transactions.res_waiter_id', '=', 'ss.id' )
 		                    ->leftJoin ( 'res_tables as tables', 'transactions.res_table_id', '=', 'tables.id' )
 		                    ->join (
-			                    'business_locations AS bl',
-			                    'transactions.location_id',
-			                    '=',
-			                    'bl.id'
-		                    )
+								'business_locations AS bl',
+								'transactions.location_id',
+								'=',
+								'bl.id')
+							->join (
+								'business_locations_sites AS ba',
+								'transactions.business_sites_id',
+								'=',
+								'ba.id')
+						   ->join (
+								'business_units AS bi',
+								'transactions.business_units_id',
+								'=',
+								'bi.id')
 		                    ->leftJoin (
 			                    'transactions AS SR',
 			                    'transactions.id',
@@ -1130,6 +1157,8 @@ class SellUtil
 			                    DB::raw ( '(SELECT SUM(IF(TP.is_return = 1,-1*TP.amount,TP.amount)) FROM transaction_payments AS TP WHERE
                         TP.transaction_id=transactions.id) as total_paid' ),
 			                    'bl.name as business_location',
+								'ba.name as sites_name',
+                                'bi.name as units_name',
 			                    DB::raw ( 'COUNT(SR.id) as return_exists' ),
 			                    DB::raw ( '(SELECT SUM(TP2.amount) FROM transaction_payments AS TP2 WHERE
                         TP2.transaction_id=SR.id ) as return_paid' ),

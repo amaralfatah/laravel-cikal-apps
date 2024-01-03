@@ -49,6 +49,10 @@ return [
 
 	'purchase_location' => 'Business location where the purchased product will be available for sale.',
 
+	'purchase_sites' => 'Business sites where the purchased product will be available for sale.',
+
+	'purchase_units' => 'Business units where the purchased product will be available for sale.',
+
 	'sale_location' => 'Business location from where you want to sell',
 
 	'sale_discount' => "Set 'Default Sale Discount' for all sales in Business Settings. Click on the edit icon below to add/update discount.",

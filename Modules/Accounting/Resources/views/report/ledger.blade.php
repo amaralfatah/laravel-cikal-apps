@@ -49,7 +49,32 @@
 							<div class="card-body">
 								<form method="get" action="{{ Request::url() }}" class="___class_+?23___">
 									<div class="row">
-										<div class="col-md-4">
+										@if(empty($only) || in_array('ledger_list_filter_location_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('ledger_list_filter_location_id',  __('Business Entities') . ':') !!}
+													{!! Form::select('ledger_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+										@if(empty($only) || in_array('ledger_list_filter_site_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('ledger_list_filter_site_id',  __('Business Sites') . ':') !!}
+													{!! Form::select('ledger_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+										@if(empty($only) || in_array('ledger_list_filter_unit_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('ledger_list_filter_unit_id',  __('Business Units') . ':') !!}
+													{!! Form::select('ledger_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+
+										{{-- <div class="col-md-4">
 											<div class="form-group">
 												<label class="control-label"
 												       for="location_id">{{ trans_choice('accounting::lang.business_location', 1) }}</label>
@@ -64,8 +89,8 @@
 													@endforeach
 												</select>
 											</div>
-										</div>
-										<div class="col-md-4">
+										</div> --}}
+										<div class="col-md-6">
 											<div class="form-group">
 												<label class="control-label"
 												       for="start_date">{{ trans_choice('accounting::lang.start_date', 1) }}</label>
@@ -76,7 +101,7 @@
 
 											</div>
 										</div>
-										<div class="col-md-4">
+										<div class="col-md-6">
 											<div class="form-group">
 												<label class="control-label"
 												       for="end_date">{{ trans_choice('accounting::lang.end_date', 1) }}</label>
@@ -206,7 +231,7 @@
 							<td style="text-align:right">{{ number_format($data->sum('debit'), 2) }}</td>
 							<td style="text-align:right">{{ number_format($data->sum('credit'), 2) }}</td>
 						</tr>
-						</tbody>
+					</tbody>
 					@endcomponent
 				@endslot
 			@endcomponent
@@ -217,4 +242,47 @@
 
 @section('javascript')
 	@include('accounting::report.partials.report_js')
+	<script>
+		$(document).on('change', '#ledger_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#ledger_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+			function getSites() {
+                var data = {
+                    entities_id: $("#ledger_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#ledger_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#ledger_list_filter_site_id").val(),
+                    entities_id: $("#ledger_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#ledger_list_filter_unit_id').html(result);
+                        }
+                });
+            }
+	</script>
 @endsection

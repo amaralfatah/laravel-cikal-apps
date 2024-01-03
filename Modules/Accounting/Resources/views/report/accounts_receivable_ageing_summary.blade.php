@@ -51,7 +51,32 @@
 							<div class="card-body">
 								<form method="get" action="{{ Request::url() }}" class="___class_+?23___">
 									<div class="row">
-										<div class="col-md-4">
+										@if(empty($only) || in_array('aras_list_filter_location_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('aras_list_filter_location_id',  __('Business Entities') . ':') !!}
+													{!! Form::select('aras_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+										@if(empty($only) || in_array('aras_list_filter_site_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('aras_list_filter_site_id',  __('Business Sites') . ':') !!}
+													{!! Form::select('aras_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+										@if(empty($only) || in_array('aras_list_filter_unit_id', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('aras_list_filter_unit_id',  __('Business Units') . ':') !!}
+													{!! Form::select('aras_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+												</div>
+											</div>
+										@endif
+
+										{{-- <div class="col-md-4">
 											<div class="form-group">
 												<label class="control-label"
 												       for="location_id">{{ trans_choice('accounting::lang.business_location', 1) }}</label>
@@ -66,7 +91,7 @@
 													@endforeach
 												</select>
 											</div>
-										</div>
+										</div> --}}
 										<div class="col-md-4">
 											<div class="form-group">
 												<label class="control-label"
@@ -177,4 +202,47 @@
 
 @section('javascript')
 	@include('accounting::report.partials.report_js')
+	<script>
+		$(document).on('change', '#aras_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#aras_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+			function getSites() {
+                var data = {
+                    entities_id: $("#aras_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#aras_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#aras_list_filter_site_id").val(),
+                    entities_id: $("#aras_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#aras_list_filter_unit_id').html(result);
+                        }
+                });
+            }
+	</script>
 @endsection

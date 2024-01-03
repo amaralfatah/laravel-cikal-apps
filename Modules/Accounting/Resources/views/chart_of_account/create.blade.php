@@ -36,7 +36,34 @@
 										<div class="row gy-4">
 											<div class="col-md-12">
 												<input type="hidden" name="date" value="{{ date('Y-m-d') }}">
-
+												<div class="row">
+													<div class="col-md-4">
+														<div class="form-group">
+															<div>
+																{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+																{!! Form::select('business_entities_id', $business_locations, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+															</div>
+														</div>
+													</div>
+													<div class="col-md-4">
+														<div class="form-group">
+															<div>
+																{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+																{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+															</div>
+														</div>
+									
+													</div>
+													<div class="col-md-4">
+														<div class="form-group">
+															<div>
+																{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+																{!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+															</div>
+														</div>
+									
+													</div>
+												</div>
 												<div class="form-group">
 													<label for="account_type"
 													       class="control-label">{{ trans_choice('accounting::lang.account', 1) }}
@@ -371,5 +398,48 @@
                 },
             },
         });
+	</script>
+	<script>
+		$(document).on('change', '#business_entities_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#business_sites_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+			function getSites() {
+                var data = {
+                    entities_id: $("#business_entities_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#business_sites_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#business_sites_id").val(),
+                    entities_id: $("#business_entities_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#business_units_id').html(result);
+                        }
+                });
+            }
 	</script>
 @endsection

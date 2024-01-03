@@ -31,7 +31,9 @@
                             <th>@lang('messages.date')</th>
                             <th>@lang('sale.invoice_no')</th>
                             <th>@lang('sale.customer_name')</th>
-                            <th>@lang('sale.location')</th>
+                            <th>@lang('business.business_entities')</th>
+                            <th>@lang('business.business_locations')</th>
+                            <th>@lang('business.business_units')</th>
                             <th>@lang('sale.payment_status')</th>
                             <th>@lang('lang_v1.payment_method')</th>
                             <th>@lang('sale.total_amount')</th>

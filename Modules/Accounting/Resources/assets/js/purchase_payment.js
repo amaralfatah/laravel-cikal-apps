@@ -497,6 +497,19 @@ $(document).ready(function() {
         #additional_expense_value_3, #additional_expense_value_4').change(function() {
         update_grand_total();
     });
+    dateRangeSettings.startDate = moment().subtract(6, 'days');
+    dateRangeSettings.endDate = moment();
+    $('#purchase_list_filter_date_range').daterangepicker(
+        dateRangeSettings,
+        function(start, end) {
+            $('#purchase_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+            purchase_table.ajax.reload();
+        },
+    );
+    $('#purchase_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+        $('#purchase_list_filter_date_range').val('');
+            purchase_table.ajax.reload();
+    });
 
     //Purchase table
     purchase_table = $('#purchase_table').DataTable({
@@ -508,11 +521,11 @@ $(document).ready(function() {
                 if ($('#purchase_list_filter_location_id').length) {
                     d.location_id = $('#purchase_list_filter_location_id').val();
                 }
-                if ($('#purchase_list_filter_location_id').length) {
-                    d.location_id = $('#purchase_list_filter_site_id').val();
+                if ($('#purchase_list_filter_site_id').length) {
+                    d.business_sites_id = $('#purchase_list_filter_site_id').val();
                 }
-                if ($('#purchase_list_filter_location_id').length) {
-                    d.location_id = $('#purchase_list_filter_unit_id').val();
+                if ($('#purchase_list_filter_unit_id').length) {
+                    d.business_units_id = $('#purchase_list_filter_unit_id').val();
                 }
                 if ($('#purchase_list_filter_supplier_id').length) {
                     d.supplier_id = $('#purchase_list_filter_supplier_id').val();
@@ -587,9 +600,53 @@ $(document).ready(function() {
         },
     });
 
+    $(document).on('change', '#purchase_list_filter_location_id', function () {
+        getSites();
+    });
+
+    $(document).on('change', '#purchase_list_filter_site_id', function () {
+        getUnits();
+        getUnits('_checkbox');
+    });
+
+    function getSites() {
+        var data = {
+            entities_id: $("#purchase_list_filter_location_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function (result) {
+                $('select#purchase_list_filter_site_id').html(result);
+            }
+        });
+    }
+
+    function getUnits(formType = null) {
+        var data = {
+            sites_id: $("#purchase_list_filter_site_id").val(),
+            entities_id: $("#purchase_list_filter_location_id").val(),
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function (result) {
+                    $('select#purchase_list_filter_unit_id').html(result);
+                }
+        });
+    }
+
+    
+
     $(document).on(
         'change',
-        '#purchase_list_filter_location_id, purchase_list_filter__id,purchase_list_filter_unit_id\
+        '#purchase_list_filter_unit_id, purchase_list_filter__id,purchase_list_filter_unit_id\
                     #purchase_list_filter_supplier_id, #purchase_list_filter_payment_status,\
                      #purchase_list_filter_status',
         function() {
@@ -643,6 +700,8 @@ $(document).ready(function() {
                 format: datepicker_date_format,
             });
         });
+
+    
 
     $(document).on('change', '.profit_percent', function() {
         var row = $(this).closest('tr');

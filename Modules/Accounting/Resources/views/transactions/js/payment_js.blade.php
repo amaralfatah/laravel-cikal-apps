@@ -34,6 +34,8 @@
                     d.is_direct_sale = 1;
 
                     d.location_id = $('#sell_list_filter_location_id').val();
+                    d.business_sites_id = $('#sell_list_filter_site_id').val();
+                    d.business_units_id = $('#sell_list_filter_unit_id').val();
                     d.customer_id = $('#sell_list_filter_customer_id').val();
                     d.payment_status = $('#sell_list_filter_payment_status').val();
                     d.created_by = $('#created_by').val();
@@ -88,6 +90,14 @@
                 {
                     data: 'business_location',
                     name: 'bl.name',
+                },
+                {
+                    data: 'sites_name',
+                    name: 'ba.name',
+                },
+                {
+                    data: 'units_name',
+                    name: 'bi.name',
                 },
                 {
                     data: 'payment_status',
@@ -203,11 +213,53 @@
             },
         });
 
+        $(document).on('change', '#sell_list_filter_location_id', function () {
+            getSites();
+        });
+
+        $(document).on('change', '#sell_list_filter_site_id', function () {
+            getUnits();
+            getUnits('_checkbox');
+        });
+
         $(document).on('change',
-            '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sell_list_filter_source',
+            '#sell_list_filter_unit_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sell_list_filter_source',
             function() {
                 sell_table.ajax.reload();
             });
+        
+        function getSites() {
+			var data = {
+				entities_id: $("#sell_list_filter_location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#sell_list_filter_site_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#sell_list_filter_site_id").val(),
+				entities_id: $("#sell_list_filter_location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#sell_list_filter_unit_id').html(result);
+					}
+			});
+		}
 
         $('#only_subscriptions').on('ifChanged', function(event) {
             sell_table.ajax.reload();

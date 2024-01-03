@@ -31,13 +31,51 @@
 						@endcomponent
 					</div>
 
-					<div class="col-md-4">
+					<div class="col-md-12">
 						<form action="{{ Request::url() }}" id="financial_year_form">
 							<input type="hidden" name="view" value="{{ Request::get('view') }}">
-							<div class="form-group">
-								<label for="year">{{ trans_choice('accounting::general.financial_year', 1) }}</label>
-								<input type="text" class="form-control year-datepicker" name="year" id="financial_year"
-								       v-model="financial_year">
+							<div class="row">
+							@if(empty($only) || in_array('bo_list_filter_location_id', $only))
+							<div class="col-md-3">
+								<div class="form-group">
+									{!! Form::label('bo_list_filter_location_id',  __('Business Entities') . ':') !!}
+									{!! Form::select('bo_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								</div>
+							</div>
+							@endif
+							@if(empty($only) || in_array('bo_list_filter_site_id', $only))
+							<div class="col-md-3">
+								<div class="form-group">
+									{!! Form::label('bo_list_filter_site_id',  __('Business Sites') . ':') !!}
+									{!! Form::select('bo_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								</div>
+							</div>
+							@endif
+							@if(empty($only) || in_array('bo_list_filter_unit_id', $only))
+							<div class="col-md-3">
+								<div class="form-group">
+									{!! Form::label('bo_list_filter_unit_id',  __('Business Units') . ':') !!}
+									{!! Form::select('bo_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								</div>
+							</div>
+							@endif
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="year">{{ trans_choice('accounting::general.financial_year', 1) }}</label>
+									<input type="text" class="form-control year-datepicker" name="year" id="financial_year"
+										v-model="financial_year">
+								</div>
+							</div>
+							<div class="col-md-2 float-right filter-btn-row">
+								<span class="input-group-btn">
+									<button type="submit" class="btn bg-olive btn-flat">{{ trans_choice('accounting::lang.submit', 1) }}
+									</button>
+								</span>
+								<span class="input-group-btn">
+									<a href="{{ url ( 'report/accounting/budget_overview?view=monthly&year=' . date('Y') ) }}"
+									   class="btn btn-danger btn-flat pull-right">{{ trans_choice('accounting::lang.clear', 1) }}!</a>
+								</span>
+							</div>
 							</div>
 						</form>
 					</div>
@@ -99,7 +137,7 @@
 	<script>
         $(function() {
             $('#financial_year').on('change', function() {
-                document.getElementById('financial_year_form').submit();
+                // document.getElementById('financial_year_form').submit();
             });
         });
 
@@ -115,4 +153,48 @@
             },
         });
 	</script>
+
+<script>
+	$(document).on('change', '#bo_list_filter_location_id', function () {
+			getSites();
+		});
+
+		$(document).on('change', '#bo_list_filter_site_id', function () {
+			getUnits();
+			getUnits('_checkbox');
+		});
+
+		function getSites() {
+			var data = {
+				entities_id: $("#bo_list_filter_location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#bo_list_filter_site_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#bo_list_filter_site_id").val(),
+				entities_id: $("#bo_list_filter_location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#bo_list_filter_unit_id').html(result);
+					}
+			});
+		}
+</script>
 @endsection

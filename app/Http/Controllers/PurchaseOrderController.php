@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Business;
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Contact;
 use App\CustomerGroup;
 use App\Media;
@@ -291,8 +293,12 @@ class PurchaseOrderController extends Controller
 		;
 
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+		$businessSites 		= BusinessEntities::forDropdown($business_id, false, true);
+        $businessUnits 		= BusinessUnits::forDropdown($business_id, false);
 		$bl_attributes      = $business_locations['attributes'];
+		$bs_attributes      = $businessSites['attributes'];
 		$business_locations = $business_locations['locations'];
+		$businessSites      = $businessSites['locations'];
 
 		$currency_details = $this->transactionUtil->purchaseCurrencyDetails ( $business_id );
 
@@ -319,7 +325,7 @@ class PurchaseOrderController extends Controller
 		$common_settings = !empty( session ( 'business.common_settings' ) ) ? session ( 'business.common_settings' ) : [];
 
 		return view ( 'purchase_order.create' )
-			->with ( compact ( 'taxes', 'business_locations', 'currency_details', 'customer_groups', 'types', 'shortcuts', 'bl_attributes', 'shipping_statuses', 'users', 'common_settings' ) )
+			->with ( compact ( 'taxes', 'business_locations', 'business_locations', 'businessSites', 'businessUnits', 'currency_details', 'customer_groups', 'types', 'shortcuts', 'bl_attributes', 'bs_attributes', 'shipping_statuses', 'users', 'common_settings' ) )
 		;
 	}
 
@@ -373,6 +379,8 @@ class PurchaseOrderController extends Controller
 				'transaction_date' => 'required',
 				'total_before_tax' => 'required',
 				'location_id'      => 'required',
+				'business_sites_id'  =>  'required' ,
+				'business_units_id'  =>  'required' ,
 				'final_total'      => 'required',
 				'document'         => 'file|max:' . (config ( 'constants.document_size_limit' ) / 1000),
 			] );

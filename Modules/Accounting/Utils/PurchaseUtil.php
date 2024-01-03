@@ -2,6 +2,8 @@
 
 namespace Modules\Accounting\Utils;
 
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Contact;
 use Modules\Accounting\Entities\Transaction;
@@ -9,6 +11,7 @@ use App\Utils\BusinessUtil;
 use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
 class PurchaseUtil
@@ -226,7 +229,7 @@ class PurchaseUtil
 		;
 	}
 
-	public function getPurchaseOrderTransactionsDataTable()
+	public function getPurchaseOrderTransactionsDataTable(Request $request)
 	{
 		$is_admin          = $this->businessUtil->is_admin ( auth ()->user () );
 		$shipping_statuses = $this->transactionUtil->shipping_statuses ();
@@ -240,6 +243,16 @@ class PurchaseUtil
 			                              '=',
 			                              'BS.id'
 		                              )
+									  ->join (
+										'business_locations_sites AS ba',
+										'transactions.business_sites_id',
+										'=',
+										'ba.id')
+										->join (
+											'business_units AS bi',
+											'transactions.business_units_id',
+											'=',
+											'bi.id')
 		                              ->leftJoin ( 'purchase_lines as pl', 'transactions.id', '=', 'pl.transaction_id' )
 		                              ->leftJoin ( 'users as u', 'transactions.created_by', '=', 'u.id' )
 		                              ->where ( 'transactions.business_id', $business_id )
@@ -255,6 +268,8 @@ class PurchaseUtil
 			                              'contacts.supplier_business_name',
 			                              'transactions.final_total',
 			                              'BS.name as location_name',
+										  'ba.name as sites_name',
+										  'bi.name as units_name',
 			                              'transactions.pay_term_number',
 			                              'transactions.pay_term_type',
 			                              'transactions.shipping_status',
@@ -264,9 +279,21 @@ class PurchaseUtil
 		                              ->groupBy ( 'transactions.id' )
 		;
 
-		$permitted_locations = auth ()->user ()->permitted_locations ();
-		if ($permitted_locations != 'all') {
-			$purchase_orders->whereIn ( 'transactions.location_id', $permitted_locations );
+		// $permitted_locations = auth ()->user ()->permitted_locations ();
+		// if ($permitted_locations != 'all') {
+		// 	$purchase_orders->whereIn ( 'transactions.location_id', $permitted_locations );
+		// }
+
+		if (isset(request()->business_sites_id)) {
+			$purchase_orders->where('transactions.business_sites_id', request()->business_sites_id);
+		}
+
+		if (isset(request()->location_id)) {
+			$purchase_orders->where('transactions.location_id', request()->location_id);
+		}
+
+		if (isset(request()->business_units_id)) {
+			$purchase_orders->where('transactions.business_units_id', request()->business_units_id);
 		}
 
 		if (!empty( request ()->supplier_id )) {
@@ -366,14 +393,16 @@ class PurchaseUtil
 		$shipping_statuses = $this->transactionUtil->shipping_statuses ();
 		$business_id       = request ()->session ()->get ( 'user.business_id' );
 
-		$business_locations    = BusinessLocation::forDropdown ( $business_id );
+		$business_locations    = BusinessLocation::forDropdown ( $business_id, false);
+		$businessSites      =   BusinessEntities::forDropdown($business_id, false);
+		$businessUnits      =   BusinessUnits::forDropdown($business_id, false);
 		$suppliers             = Contact::suppliersDropdown ( $business_id, false );
 		$purchaseOrderStatuses = [];
 		foreach ($this->purchaseOrderStatuses as $key => $value) {
 			$purchaseOrderStatuses[$key] = $value['label'];
 		}
 
-		return compact ( 'business_locations', 'suppliers', 'purchaseOrderStatuses', 'shipping_statuses' );
+		return compact ( 'business_locations', 'suppliers', 'purchaseOrderStatuses', 'shipping_statuses', 'businessSites', 'businessUnits' );
 	}
 
 	public function getPurchaseDataTable()
@@ -528,15 +557,27 @@ class PurchaseUtil
 		;
 	}
 
-	public function getPurchaseTransactionsDataTable()
+	public function getPurchaseTransactionsDataTable(Request $request)
 	{
 		$business_id = request ()->session ()->get ( 'user.business_id' );
 
 		$purchases = $this->getListPurchases ( $business_id );
 
-		$permitted_locations = auth ()->user ()->permitted_locations ();
-		if ($permitted_locations != 'all') {
-			$purchases->whereIn ( 'transactions.location_id', $permitted_locations );
+		// $permitted_locations = auth ()->user ()->permitted_locations ();
+		// if ($permitted_locations != 'all') {
+		// 	$purchases->whereIn ( 'transactions.location_id', $permitted_locations );
+		// }
+
+		if (isset(request()->business_sites_id)) {
+			$purchases->where('transactions.business_sites_id', request()->business_sites_id);
+		}
+
+		if (isset(request()->location_id)) {
+			$purchases->where('transactions.location_id', request()->location_id);
+		}
+
+		if (isset(request()->business_units_id)) {
+			$purchases->where('transactions.business_units_id', request()->business_units_id);
 		}
 
 		if (!empty( request ()->supplier_id )) {
@@ -639,11 +680,13 @@ class PurchaseUtil
 	public function getPurchaseData()
 	{
 		$business_id        = request ()->session ()->get ( 'user.business_id' );
-		$business_locations = BusinessLocation::forDropdown ( $business_id );
+		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites      = BusinessEntities::forDropdown($business_id, false);
+		$businessUnits      = BusinessUnits::forDropdown($business_id, false);
 		$suppliers          = Contact::suppliersDropdown ( $business_id, false );
 		$orderStatuses      = $this->productUtil->orderStatuses ();
 
-		return compact ( 'business_locations', 'suppliers', 'orderStatuses' );
+		return compact ( 'business_locations', 'suppliers', 'orderStatuses', 'businessSites', 'businessUnits' );
 	}
 
 	/**
@@ -662,6 +705,16 @@ class PurchaseUtil
 			                        '=',
 			                        'BS.id'
 		                        )
+								->join (
+									'business_locations_sites AS ba',
+									'transactions.business_sites_id',
+									'=',
+									'ba.id')
+									->join (
+										'business_units AS bi',
+										'transactions.business_units_id',
+										'=',
+										'bi.id')
 		                        ->leftJoin (
 			                        'transaction_payments AS TP',
 			                        'transactions.id',
@@ -689,6 +742,8 @@ class PurchaseUtil
 			                        'transactions.payment_status',
 			                        'transactions.final_total',
 			                        'BS.name as location_name',
+									'ba.name as sites_name',
+									'bi.name as units_name',
 			                        'transactions.pay_term_number',
 			                        'transactions.pay_term_type',
 			                        'PR.id as return_transaction_id',

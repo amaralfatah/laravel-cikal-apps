@@ -7,7 +7,10 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Modules\Accounting\Entities\PaymentType;
-use Modules\Accounting\Entities\BusinessLocation;
+use Modules\Accounting\Entities\BusinessLocation as entitiesBusinessLocation;
+use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Services\FlashService;
@@ -46,6 +49,8 @@ class JournalEntryController extends Controller
      */
 	public function index(Request $request)
 	{
+		$business_id              = request ()->session ()->get ( 'user.business_id' );
+
 		$perPage             = $request->per_page ?: 20;
 		$orderBy             = $request->order_by;
 		$orderByDir          = $request->order_by_dir;
@@ -55,14 +60,20 @@ class JournalEntryController extends Controller
 		$location_id         = $request->location_id;
 		$chart_of_account_id = $request->chart_of_account_id;
 
-		$chart_of_accounts = ChartOfAccount::all ( [ 'id', 'name' ] );
+		$chart_of_account = ChartOfAccount::all ( [ 'id', 'name' ] );
 
         if ($request->ajax()) {
-            $query = $this->journalEntryService->journalEntryData();
+            $query = $this->journalEntryService->journalEntryData(request());
             return $this->journalDataTablesService->dataTableJournal($query);
         }
 
-		return view ( 'accounting::journal_entry.index', compact ( 'chart_of_accounts' ) );
+		
+		$chart_of_accounts = ChartOfAccount::forDropdown ( $business_id, false );
+		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+		return view ( 'accounting::journal_entry.index', compact ( 'business_locations', 'businessSites', 'businessUnits', 'chart_of_accounts' ) );
 	}
 
 	public function get_journal_entries(Request $request)
@@ -130,10 +141,14 @@ class JournalEntryController extends Controller
 	{
 		$chart_of_accounts  = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
 		$payment_types      = PaymentType::getTypesCollection ();
-		$business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
+		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
+		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
+		$businessSites = BusinessEntities::forDropdown(session ( 'business.id' ), false);
+        $businessUnits = BusinessUnits::forDropdown(session ( 'business.id' ), false);
+		
 		$currencies         = Currency::all ();
 
-		return view ( 'accounting::journal_entry.create', compact ( 'chart_of_accounts', 'payment_types', 'business_locations', 'currencies' ) );
+		return view ( 'accounting::journal_entry.create', compact ( 'chart_of_accounts', 'payment_types', 'business_locations', 'currencies', 'businessSites', 'businessUnits' ) );
 	}
 
 	/**
@@ -145,6 +160,8 @@ class JournalEntryController extends Controller
 	{
 		$request->validate ( [
 			'location_id'        => [ 'required' ],
+			'business_sites_id'  => [ 'required' ],
+			'business_units_id'  => [ 'required' ],
 			'currency_id'        => [ 'required' ],
 			'journal_entry_data' => [ 'required', 'array' ], // {'debit', 'credit', 'amount', 'notes'}
 			'date'               => [ 'required', 'date' ],
@@ -167,6 +184,8 @@ class JournalEntryController extends Controller
 				$journal_entry->payment_detail_id   = $payment_detail->id;
 				$journal_entry->transaction_number  = $transaction_number;
 				$journal_entry->location_id         = $request->location_id;
+				$journal_entry->business_sites_id               = $request->business_sites_id;
+				$journal_entry->business_units_id               = $request->business_units_id;
 				$journal_entry->currency_id         = $request->currency_id;
 				$journal_entry->chart_of_account_id = $data['debit'];
 				$journal_entry->transaction_type    = 'manual_entry';
@@ -185,6 +204,8 @@ class JournalEntryController extends Controller
 				$journal_entry->transaction_number  = $transaction_number;
 				$journal_entry->payment_detail_id   = $payment_detail->id;
 				$journal_entry->location_id         = $request->location_id;
+				$journal_entry->business_sites_id   = $request->business_sites_id;
+				$journal_entry->business_units_id   = $request->business_units_id;
 				$journal_entry->currency_id         = $request->currency_id;
 				$journal_entry->chart_of_account_id = $data['credit'];
 				$journal_entry->transaction_type    = 'manual_entry';

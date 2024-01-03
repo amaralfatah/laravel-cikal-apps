@@ -25,12 +25,12 @@ class AccountingTransactionController extends Controller
 		$this->purchaseUtil = $purchaseUtil;
 	}
 
-	public function sales()
+	public function sales(Request $request)
 	{
 		switch ( request ()->type ) {
 			case 'payment':
 				if (request ()->ajax ()) {
-					return $this->sellUtil->getTransactionsDataTable ();
+					return $this->sellUtil->getTransactionsDataTable (request());
 				}
 				$data_array                      = $this->sellUtil->getData ();
 				$data_array['chart_of_accounts'] = ChartOfAccount::where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
@@ -38,7 +38,7 @@ class AccountingTransactionController extends Controller
 
 			case 'invoice':
 				if (request ()->ajax ()) {
-					return $this->sellUtil->getTransactionsDataTable ();
+					return $this->sellUtil->getTransactionsDataTable (request());
 				}
 				$data_array                      = $this->sellUtil->getData ();
 				$data_array['chart_of_accounts'] = ChartOfAccount::where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
@@ -66,7 +66,7 @@ class AccountingTransactionController extends Controller
 		return view ( 'accounting::transactions.expenses' )->with ( $data_array );
 	}
 
-	public function purchases()
+	public function purchases(Request $request)
 	{
 		switch ( request ()->type ) {
 			case 'purchase_order':
@@ -75,7 +75,7 @@ class AccountingTransactionController extends Controller
 				}
 
 				if (request ()->ajax ()) {
-					return $this->purchaseUtil->getPurchaseOrderTransactionsDataTable ();
+					return $this->purchaseUtil->getPurchaseOrderTransactionsDataTable (request());
 				}
 
 				$data_array                      = $this->purchaseUtil->getPurchaseOrdersData ();
@@ -87,7 +87,7 @@ class AccountingTransactionController extends Controller
 					abort ( 403, 'Unauthorized action.' );
 				}
 				if (request ()->ajax ()) {
-					return $this->purchaseUtil->getPurchaseTransactionsDataTable ();
+					return $this->purchaseUtil->getPurchaseTransactionsDataTable (request());
 				}
 				$data_array                      = $this->purchaseUtil->getPurchaseData ();
 				$data_array['chart_of_accounts'] = ChartOfAccount::where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();

@@ -139,8 +139,16 @@
                 @endif
                 @php
                     $default_location = null;
+                    $default_sites = null;
+                    $default_units = null;
                     if (count($business_locations) == 1) {
                         $default_location = array_key_first($business_locations->toArray());
+                    }
+                    if (count($businessSites) == 1) {
+                        $default_sites = array_key_first($businessSites->toArray());
+                    }
+                    if (count($businessUnits) == 1) {
+                        $default_units = array_key_first($businessUnits->toArray());
                     }
                 @endphp
                 <div class="col-sm-4">
@@ -156,7 +164,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         {!! Form::label('product_sites', __('Businesss Sites') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
-                        {!! Form::select('product_sites', $businessSites, null, [
+                        {!! Form::select('product_sites', $businessSites, $default_sites, [
                             'class' => 'form-control select2',
                             'multiple',
                             'id' => 'product_sites',
@@ -166,7 +174,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         {!! Form::label('product_units', __('Businesss Units') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
-                        {!! Form::select('product_units', $businessUnits, null, [
+                        {!! Form::select('product_units', $businessUnits, $default_units, [
                             'class' => 'form-control select2',
                             'multiple',
                             'id' => 'product_units',

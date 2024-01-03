@@ -9,6 +9,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
@@ -52,11 +55,18 @@ class ChartOfAccountController extends Controller
      */
 	public function index(Request $request)
 	{
+		$business_id              = request ()->session ()->get ( 'user.business_id' );
+		
         if ($request->ajax()) {
-            $query = $this->accountingService->coaData();
+            $query = $this->accountingService->coaData(request());
             return $this->coaDataTablesServices->dataTableCoa($query);
         }
-		return view ( 'accounting::chart_of_account.index');
+
+		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+		return view ( 'accounting::chart_of_account.index', compact('business_locations', 'businessSites', 'businessUnits'));
 	}
 
 	private function get_account_chart_data(Request $request)
@@ -171,14 +181,18 @@ class ChartOfAccountController extends Controller
 	 */
 	public function create()
 	{
+		$business_id          = request ()->session ()->get ( 'user.business_id' );
 		$payment_types        = PaymentType::getTypesCollection ();
 		$currencies           = Currency::orderBy ( 'currency' )->get ();
 		$account_types        = AccountType::getTypes ();
 		$account_subtypes     = AccountSubtype::forBusiness ()->active ()->get ();
 		$account_detail_types = AccountDetailType::forBusiness ()->active ()->get ();
 		$chart_of_accounts    = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
+		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
 
-		return view ( 'accounting::chart_of_account.create', compact ( 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts' ) );
+		return view ( 'accounting::chart_of_account.create', compact ( 'business_locations', 'businessSites', 'businessUnits', 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts' ) );
 	}
 
     /**
@@ -190,6 +204,9 @@ class ChartOfAccountController extends Controller
 	public function store(Request $request)
 	{
 		$request->validate ( [
+			'business_entities_id'  => [ 'required' ],
+			'business_sites_id'  => [ 'required' ],
+			'business_units_id'  => [ 'required' ],
 			'name'               => [ 'required' ],
 			'gl_code'            => [ 'required', 'unique:chart_of_accounts,gl_code' ],
 			'currency_id'        => [ 'required' ],
@@ -203,6 +220,9 @@ class ChartOfAccountController extends Controller
 
 			DB::transaction ( function () use ($request) {
 				$chart_of_account                     = new ChartOfAccount();
+				$chart_of_account->business_entities_id               = $request->business_entities_id;
+				$chart_of_account->business_sites_id               = $request->business_sites_id;
+				$chart_of_account->business_units_id               = $request->business_units_id;
 				$chart_of_account->name               = $request->name;
 				$chart_of_account->parent_id          = $request->parent_id;
 				$chart_of_account->gl_code            = $request->gl_code;

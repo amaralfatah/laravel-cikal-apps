@@ -26,7 +26,7 @@
 		<div class="row">
 			<div class="col-md-12">
 				@component('accounting::components.filters', ['title' => __('report.filters')])
-					<form method="get" action="{{ Request::url() }}">
+					{{-- <form method="get" action="{{ Request::url() }}"> --}}
 						<div class="modal-body">
 
 							<div class="form-group @if (!count($_GET) > 0) d-none @endif">
@@ -36,7 +36,50 @@
 								</a>
 							</div>
 
-							<div class="form-group">
+							<div class="row">
+								@if(empty($only) || in_array('journal_entry_list_filter_location_id', $only))
+								<div class="col-md-3">
+									<div class="form-group">
+										{!! Form::label('journal_entry_list_filter_location_id',  __('Business Entities') . ':') !!}
+										{!! Form::select('journal_entry_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+									</div>
+								</div>
+								@endif
+								@if(empty($only) || in_array('journal_entry_list_filter_site_id', $only))
+								<div class="col-md-3">
+									<div class="form-group">
+										{!! Form::label('journal_entry_list_filter_site_id',  __('Business Sites') . ':') !!}
+										{!! Form::select('journal_entry_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+									</div>
+								</div>
+								@endif
+								@if(empty($only) || in_array('journal_entry_list_filter_unit_id', $only))
+								<div class="col-md-3">
+									<div class="form-group">
+										{!! Form::label('journal_entry_list_filter_unit_id',  __('Business Units') . ':') !!}
+										{!! Form::select('journal_entry_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+									</div>
+								</div>
+								@endif
+								@if(empty($only) || in_array('journal_entry_list_filter_date_range', $only))
+								<div class="col-md-3">
+									<div class="form-group">
+										{!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
+										{!! Form::text('journal_entry_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
+									</div>
+								</div>
+								@endif
+								@if(empty($only) || in_array('chart_of_account_id', $only))
+								<div class="col-md-3">
+									<div class="form-group">
+										{!! Form::label('chart_of_account_id',  __('Accounts') . ':') !!}
+										{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+									</div>
+								</div>
+								@endif
+							</div>
+
+							{{-- <div class="form-group">
 								<label for="chart_of_account_id"
 								       class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
 								<!--<v-select v-model="chart_of_account_id" :options="chart_of_accounts" :reduce="chart_of_accounts => chart_of_accounts.id" label="name"/>-->
@@ -48,10 +91,10 @@
 										}}
 									</option>
 								</select>
-							</div>
+							</div> --}}
 							<!--<input type="hidden" name="chart_of_account_id" :value="chart_of_account_id">-->
 
-							<div class="row">
+							{{-- <div class="row">
 								<div class="form-group col-md-6">
 									<label for="start_date"
 									       class="control-label">{{ trans_choice('accounting::lang.start_date', 1) }}</label>
@@ -77,15 +120,15 @@
                                         </span>
 									@enderror
 								</div>
-							</div>
+							</div> --}}
 
 
 						</div>
 						<div class="modal-footer">
-							<button type="submit"
+							<button id="btn-journal-entry" type="button"
 							        class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
 						</div>
-					</form>
+					{{-- </form> --}}
 				@endcomponent
 			</div>
 		</div>
@@ -271,6 +314,23 @@
                 ajax: {
                     url: '/accounting/journal_entry',
                     data: function(d) {
+						if($('#journal_entry_list_filter_date_range').val()) {
+                            var start = $('#journal_entry_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
+                            var end = $('#journal_entry_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                            d.start_date = start;
+                            d.end_date = end;
+                        }
+
+						d.business_sites_id = $('#journal_entry_list_filter_site_id').val();
+                        d.location_id = $('#journal_entry_list_filter_location_id').val();
+                        d.business_units_id = $('#journal_entry_list_filter_unit_id').val();
+						d.chart_of_account_id = $('#chart_of_account_id').val();
+
+						if($('#journal_entry_list_filter_source').length) {
+                            d.source = $('#journal_entry_list_filter_source').val();
+                        }
+
+                        d = __datatable_ajax_callback(d);
                     },
                 },
                 columns: [
@@ -294,51 +354,109 @@
 		            $('td', row).eq(12).attr('style', 'text-align: right;');
 		        }
             });
+			$(document).on('change', '#journal_entry_list_filter_location_id', function () {
+				getSites();
+			});
+
+			$(document).on('change', '#journal_entry_list_filter_site_id', function () {
+				getUnits();
+				getUnits('_checkbox');
+			});
+
+			$(document).on('click', '#btn-journal-entry',  function() {
+                journal_table.ajax.reload();
+            });
+
+			//Date range as a button
+            $('#journal_entry_list_filter_date_range').daterangepicker(
+                dateRangeSettingsMonthly,
+                function (start, end) {
+                    $('#journal_entry_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                    // journal_table.ajax.reload();
+                }
+            );
+            $('#journal_entry_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+                $('#journal_entry_list_filter_date_range').val('');
+                journal_table.ajax.reload();
+            });
         });
+
+		function getSites() {
+			var data = {
+				entities_id: $("#journal_entry_list_filter_location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#journal_entry_list_filter_site_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#journal_entry_list_filter_site_id").val(),
+				entities_id: $("#journal_entry_list_filter_location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#journal_entry_list_filter_unit_id').html(result);
+					}
+			});
+		}
 	</script>
 
 	<script>
-       /* var app = new Vue({
+      /*  var app = new Vue({
             el: '#vue-app',
             data: {
-                records: {{--{!! json_encode($data) !!}--}},
-                selectAll: false,
-                selectedRecords: [],
-                chart_of_accounts: {{--{!! json_encode($chart_of_accounts) !!}--}},
-                chart_of_account_id: "{{--{{ Request::get('chart_of_account_id') }}--}}",
-                start_date: "{{--{{ Request::get('start_date') }}--}}",
-                end_date: "{{--{{ Request::get('end_date') }}--}}",
+                // records: {{--{!! json_encode($data) !!}--}},
+                // selectAll: false,
+                // selectedRecords: [],
+                // chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
+                // chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}"),
+                // start_date: "{{--{{ Request::get('start_date') }}--}}",
+                // end_date: "{{--{{ Request::get('end_date') }}--}}",
             },
             methods: {
-                selectAllRecords() {
-                    this.selectedRecords = [];
-                    if (this.selectAll) {
-                        this.records.data.forEach(item => {
-                            this.selectedRecords.push(item.id);
-                        });
-                    }
-                },
+                // selectAllRecords() {
+                //     this.selectedRecords = [];
+                //     if (this.selectAll) {
+                //         this.records.data.forEach(item => {
+                //             this.selectedRecords.push(item.id);
+                //         });
+                //     }
+                // },
             },
 
             watch: {
-                start_date(value) {
+                // start_date(value) {
 
-                    //If the end date has not been chosen set it to the value of the start_date
-                    if (this.end_date == '') {
-                        this.end_date = value;
-                        return;
-                    }
+                //     //If the end date has not been chosen set it to the value of the start_date
+                //     if (this.end_date == '') {
+                //         this.end_date = value;
+                //         return;
+                //     }
 
-                    const start_date = new Date(value);
-                    const end_date = new Date(this.end_date);
+                //     const start_date = new Date(value);
+                //     const end_date = new Date(this.end_date);
 
-                    if (start_date > end_date) {
-                        this.end_date = value;
-                    }
-                },
+                //     if (start_date > end_date) {
+                //         this.end_date = value;
+                //     }
+                // },
             },
         });
 
-        $('.select2').select2();*/
+        // $('.select2').select2(); */
 	</script>
 @endsection

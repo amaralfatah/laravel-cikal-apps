@@ -11,6 +11,12 @@
                     if ($('#po_list_filter_location_id').length) {
                         d.location_id = $('#po_list_filter_location_id').val();
                     }
+                    if ($('#po_list_filter_site_id').length) {
+                        d.business_sites_id = $('#po_list_filter_site_id').val();
+                    }
+                    if ($('#po_list_filter_unit_id').length) {
+                        d.business_units_id = $('#po_list_filter_unit_id').val();
+                    }
                     if ($('#po_list_filter_supplier_id').length) {
                         d.supplier_id = $('#po_list_filter_supplier_id').val();
                     }
@@ -43,6 +49,8 @@
                 { data: 'transaction_date', name: 'transaction_date' },
                 { data: 'ref_no', name: 'ref_no' },
                 { data: 'location_name', name: 'BS.name' },
+                { data: 'sites_name', name: 'ba.name' },
+                { data: 'units_name', name: 'bi.name' },
                 { data: 'name', name: 'contacts.name' },
                 { data: 'status', name: 'transactions.status' },
                 { data: 'po_qty_remaining', name: 'po_qty_remaining', 'searchable': false },
@@ -51,9 +59,51 @@
             ],
         });
 
+        $(document).on('change', '#po_list_filter_location_id', function () {
+            getSites();
+        });
+
+        $(document).on('change', '#po_list_filter_site_id', function () {
+            getUnits();
+            getUnits('_checkbox');
+        });
+
+        function getSites() {
+			var data = {
+				entities_id: $("#po_list_filter_location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#po_list_filter_site_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#po_list_filter_site_id").val(),
+				entities_id: $("#po_list_filter_location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#po_list_filter_unit_id').html(result);
+					}
+			});
+		}
+
         $(document).on(
             'change',
-            '#po_list_filter_location_id, #po_list_filter_supplier_id, #po_list_filter_status, #shipping_status',
+            '#po_list_filter_unit_id, #po_list_filter_supplier_id, #po_list_filter_status, #shipping_status',
             function() {
                 purchase_order_table.ajax.reload();
             },

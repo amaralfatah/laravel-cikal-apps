@@ -97,9 +97,9 @@ class AccountingService
 		}
 	}
 
-    public function coaData(): Collection
+    public function coaData(Request $request): Collection
     {
-        return ChartOfAccount::query()
+        $query = ChartOfAccount::query()
                              ->with ( 'parent' )
                              ->with ( 'account_detail_type' )
                              ->with ( 'account_detail_type' )
@@ -107,7 +107,20 @@ class AccountingService
                              ->with ( 'entities' )
                              ->with ( 'sites' )
                              ->with ( 'units' )
-                             ->forBusiness ( session ( 'business.id' ) )
-                             ->get();
+                             ->forBusiness ( session ( 'business.id' ) );
+		
+		if (isset(request()->business_sites_id)) {
+			$query->where('business_sites_id', request()->business_sites_id);
+		}
+
+		if (isset(request()->location_id)) {
+			$query->where('business_entities_id', request()->location_id);
+		}
+
+		if (isset(request()->business_units_id)) {
+			$query->where('business_units_id', request()->business_units_id);
+		}
+
+		return $query->get();
     }
 }

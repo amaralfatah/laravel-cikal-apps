@@ -22,6 +22,18 @@
 			</div>
 			<div class="col-md-3">
 				<div class="form-group">
+					{!! Form::label('po_list_filter_site_id', __('purchase.business_sites') . ':') !!}
+					{!! Form::select('po_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="form-group">
+					{!! Form::label('po_list_filter_unit_id', __('purchase.business_units') . ':') !!}
+					{!! Form::select('po_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="form-group">
 					{!! Form::label('po_list_filter_supplier_id', __('purchase.supplier') . ':') !!}
 					{!! Form::select('po_list_filter_supplier_id', $suppliers, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
 				</div>
@@ -66,7 +78,9 @@
 						<th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
 						<th>@lang('messages.date')</th>
 						<th>@lang('purchase.ref_no')</th>
-						<th>@lang('purchase.location')</th>
+						<th>@lang('purchase.business_location')</th>
+						<th>@lang('purchase.business_sites')</th>
+						<th>@lang('purchase.business_units')</th>
 						<th>@lang('purchase.supplier')</th>
 						<th>@lang('sale.status')</th>
 						<th>@lang('lang_v1.quantity_remaining')</th>
