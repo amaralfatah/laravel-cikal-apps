@@ -2076,8 +2076,12 @@ function set_default_customer() {
 
 //Set the location and initialize printer
 function set_location() {
-    if ($('select#select_location_id,select#select_site_id,select#select_unit_id').length == 1) {
-        $('input#location_id,input#business_sites_id,input#business_units_id').val($('select#select_location_id,select#select_site_id,select#select_unit_id').val());
+    if (
+        $('select#select_location_id').length == 1 || $('select#business_sites_id').length == 1 || $('select#business_units_id').length == 1) {
+        $('input#location_id').val($('select#select_location_id').val());
+        $('input#business_sites_id').val($('select#select_business_site').val());
+        $('input#business_units_id').val($('select#select_business_unit').val());
+
         $('input#location_id,input#business_sites_id,input#business_units_id').data(
             'receipt_printer_type',
             $('select#select_location_id,select#select_site_id,select#select_unit_id')
