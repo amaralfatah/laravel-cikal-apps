@@ -12,8 +12,8 @@
 				{!! Form::text('name', !empty($shift->name) ? $shift->name : null, ['class' => 'form-control', 'placeholder' => __( 'user.name'), 'required']); !!}
 			</div>
 			<div class="form-group">
-				{!! Form::label('type', __('essentials::lang.shift_type') . ':*') !!} @show
-				_tooltip(__('essentials::lang.shift_type_tooltip'))
+				{!! Form::label('type', __('essentials::lang.shift_type') . ':*') !!}
+				@show_tooltip(__('essentials::lang.shift_type_tooltip'))
 				{!! Form::select('type', ['fixed_shift' => __('essentials::lang.fixed_shift'), 'flexible_shift' => __('essentials::lang.flexible_shift')],  !empty($shift->type) ? $shift->type : null, ['class' => 'form-control select2', 'required', 'id' => 'shift_type']); !!}
 			</div>
 			<div class="form-group time_div">
