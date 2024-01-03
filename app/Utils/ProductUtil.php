@@ -448,11 +448,13 @@ class ProductUtil extends Util
         $location_id,
         $new_quantity,
         $old_quantity = 0,
-        $type_location = null
+        $type_location = null,
+        $businessSiteId = null,
+        $businessUnitId = null
+
     )
 	{
 		$qty_difference = $new_quantity - $old_quantity;
-
 		$product = Product::find ( $product_id );
 
 		//Check if stock is enabled or not.
@@ -466,16 +468,22 @@ class ProductUtil extends Util
                 $locationVariable = 'location_id';
             }
 
+            $data = [
+                'product_id' => $product_id,
+                'location_id' => $location_id,
+                'variation_id' => $variation_id,
+                'business_sites_id' => $businessSiteId,
+                'business_units_id' => $businessUnitId,
+                'qty_available' => 0,
+            ];
+
 			//If location details not exists create new one
 			if (empty( $details )) {
 				$variation = Variation::find ( $variation_id );
-				$details   = VariationLocationDetails::create ( [
-					'product_id'           => $product_id,
-					'location_id'          => $location_id,
-					'variation_id'         => $variation_id,
-                    $locationVariable => $variation->product_variation_id,
-					'qty_available'        => 0,
-				] );
+                if($variation->product_variation_id ?? false){
+                    $data[$locationVariable] = $variation->product_variation_id ?? null;
+                }
+                $details = VariationLocationDetails::create($data);
 			}
 
 			$details->decrement ( 'qty_available', $qty_difference );
