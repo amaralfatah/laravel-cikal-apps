@@ -1,4 +1,4 @@
-<section class="row-15 no-print">
+<section class="row-15 no-print" style="margin-top:-20px">
 	{{-- <nav class="navbar navbar-default bg-white m-4"> --}}
 			<nav class="navbar">
 
@@ -13,7 +13,7 @@
 					<span class="icon-bar"></span>
 				</button>
 				<a class="navbar-brand"
-				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}" style="color:black; text-transform: capitalize; font-weight: bold;font-size: 20px"><i></i></i> {{__('essentials::lang.hrm')}}</a>
+				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}" style="color:black; text-transform: capitalize; font-weight: bold;font-size: 20px;margin-left:12px"><i></i></i> {{__('essentials::lang.hrm')}}</a>
 			</div>
 
 			<!-- Collect the nav links, forms, and other content for toggling -->

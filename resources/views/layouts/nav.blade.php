@@ -1,8 +1,8 @@
 <section class="no-print">
 	{{-- <nav class="navbar navbar-default bg-white m-4"> --}}
-		<nav class="navbar">
+		<nav class="navbar" style="margin-left:-70px">
 
-		<div class="container-fluid" style="margin-left: 0px">
+		<div class="container-fluid" style="margin-left: 5px;margin-bottom: 20px;">
 			<!-- Brand and toggle get grouped for better mobile display -->
 			<div class="navbar-header">
 				<button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
@@ -20,7 +20,7 @@
 			</div>
 
 			<!-- Collect the nav links, forms, and other content for toggling -->
-			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1" style="margin-left: -42px;">
+			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1" style="margin-left: -5px;">
 				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == null) class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'index'])}}" class="nav_bar_item">
@@ -51,7 +51,11 @@
 
 <style>
 	.content-wrapper .content-header {
-		padding-top: 2px; 
+		padding-top: 10px; 
+		margin-bottom: 0px;
+	}
+	th{
+		font-size: 12px;
 	}
 
 	.content-header > h1 {

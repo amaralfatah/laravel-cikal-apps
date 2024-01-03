@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print" style="margin-left: 20px">
         <section class="content-header">
-            <h1 style="margin-left: -37px">@lang( 'tax_rate.tax_rates' )
+            <h1 style="margin-left: -37px">@lang( 'tax_rate.tax_system' )
                 {{-- <small>@lang( 'tax_rate.report_tax' )</small> --}}
             </h1>
         </section>

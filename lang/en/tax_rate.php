@@ -11,6 +11,7 @@ return [
 	|
 	*/
 
+	'tax_system'				=>'Tax System',
 	'tax_rates'                 => 'Tax Rates',
 	'contact_type'              => 'Contact Type',
 	'nik'              			=> 'Tax Number/NIK',
