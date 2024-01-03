@@ -23,6 +23,11 @@ div.container-fluid {
     margin-top: 24px;
     overflow: revert;
 }
+
+.bg-gray{
+
+    background-color: #ddd;
+}
 /* div.container-fluid a {
     margin-top: 20px;
     overflow: revert;
