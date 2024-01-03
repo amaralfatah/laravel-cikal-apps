@@ -56,11 +56,7 @@ class PurchaseController extends Controller
 		];
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
+
 	public function index()
 	{
 		if (!auth ()->user ()->can ( 'purchase.view' ) && !auth ()->user ()->can ( 'purchase.create' ) && !auth ()->user ()->can ( 'view_own_purchase' )) {
@@ -76,12 +72,12 @@ class PurchaseController extends Controller
 			}
 			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
 			if ($permitted_locations!= 'all') {
-				$query->whereIn ( 'transactions.business_sites_id', $permitted_locations );
+                $purchases->whereIn ( 'transactions.business_sites_id', $permitted_locations );
 			}
 			
 			$permitted_locations = auth ()->user ()->permitted_locations_units ();
 			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+                $purchases->whereIn ( 'transactions.business_units_id', $permitted_locations );
 			}
 			
 			if (!empty( request ()->supplier_id )) {
@@ -984,11 +980,13 @@ class PurchaseController extends Controller
 	 *
 	 * @return \Illuminate\Http\Response
 	 */
-	public function getProducts()
+	public function getProducts(Request $request)
 	{
 		if (request ()->ajax ()) {
 			$term = request ()->term;
-
+            $location_id = $request->location_id;
+            $business_sites_id = $request->business_sites_id;
+            $business_units_id = $request->business_units_id;
 			$check_enable_stock = true;
 			if (isset( request ()->check_enable_stock )) {
 				$check_enable_stock = filter_var ( request ()->check_enable_stock, FILTER_VALIDATE_BOOLEAN );
@@ -1004,7 +1002,8 @@ class PurchaseController extends Controller
 			}
 
 			$business_id = request ()->session ()->get ( 'user.business_id' );
-			$q           = Product::leftJoin (
+			$q           = Product::query()
+                ->leftJoin (
 				'variations',
 				'products.id',
 				'=',
@@ -1036,10 +1035,16 @@ class PurchaseController extends Controller
 			if (!empty( request ()->location_id )) {
 				$q->ForLocation ( request ()->location_id );
 			}
+
+            if (!empty( request ()->business_sites_id )) {
+                $q->ForSites ( request ()->business_sites_id );
+            }
+
+            if (!empty( request ()->business_units_id )) {
+                $q->ForUnits ( request ()->business_units_id );
+            }
+
 			$products = $q->get ();
-
-	
-
 
 			$products_array = [];
 			foreach ($products as $product) {
@@ -1101,8 +1106,8 @@ class PurchaseController extends Controller
 			$variation_id      = $request->input ( 'variation_id' );
 			$business_id       = request ()->session ()->get ( 'user.business_id' );
 			$location_id       = $request->input ( 'location_id' );
-			$business_sites_id= $request->input ( 'business_sites_id' );
-			$business_units_id= $request->input ( 'business_units_id' );
+			$business_sites_id = $request->input ( 'business_sites_id' );
+			$business_units_id = $request->input ( 'business_units_id' );
 			$is_purchase_order = $request->has ( 'is_purchase_order' );
 			$supplier_id       = $request->input ( 'supplier_id' );
 
@@ -1168,7 +1173,6 @@ class PurchaseController extends Controller
 		$query = PurchaseLine::join ( 'transactions as t', 'purchase_lines.transaction_id',
 			'=', 't.id' )
 		                     ->where ( 't.location_id', $location_id )
-							 
 		                     ->where ( 't.type', 'purchase' )
 		                     ->where ( 't.status', 'received' )
 		                     ->where ( 'purchase_lines.variation_id', $variation_id )
