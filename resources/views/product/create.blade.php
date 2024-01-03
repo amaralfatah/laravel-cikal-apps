@@ -26,7 +26,7 @@
             'files' => true,
         ]) !!}
         @component('components.widget', ['class' => 'box-primary'])
-            <div class="row">
+            <div class="row col-md-12">
                 <div class="col-sm-4">
                     <div class="form-group">
                         {!! Form::label('name', __('product.product_name') . ':*') !!}
@@ -55,6 +55,8 @@
                         ) !!}
                     </div>
                 </div>
+            </div>
+            <div class="row col-md-12">
 
                 <div class="clearfix"></div>
                 <div class="col-sm-4">
@@ -103,6 +105,8 @@
                         </div>
                     </div>
                 @endif
+            </div>
+            <div class="row col-md-12">
 
                 <div class="col-sm-4 @if (!session('business.enable_brand')) hide @endif">
                     <div class="form-group">
@@ -147,7 +151,8 @@
                         ) !!}
                     </div>
                 </div>
-
+            </div>
+            <div class="row col-md-12">
                 @php
                     $default_location = null;
                     if (count($business_locations) == 1) {
@@ -164,26 +169,26 @@
                         ]) !!}
                     </div>
                 </div>
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        {!! Form::label('product_sites', __('Businesss Sites') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
-                        {!! Form::select('product_sites', $businessSites, $default_location, [
-                            'class' => 'form-control select2',
-                            'multiple',
-                            'id' => 'product_sites',
-                        ]) !!}
-                    </div>
-                </div>
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        {!! Form::label('product_units', __('Business Units') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))
-                        {!! Form::select('product_units', $businessUnits, $default_location, [
-                            'class' => 'form-control select2',
-                            'multiple',
-                            'id' => 'product_units',
-                        ]) !!}
-                    </div>
-                </div>
+{{--                <div class="col-sm-4">--}}
+{{--                    <div class="form-group">--}}
+{{--                        {!! Form::label('product_sites', __('Businesss Sites') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))--}}
+{{--                        {!! Form::select('product_sites', $businessSites, $default_location, [--}}
+{{--                            'class' => 'form-control select2',--}}
+{{--                            'multiple',--}}
+{{--                            'id' => 'product_sites',--}}
+{{--                        ]) !!}--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--                <div class="col-sm-4">--}}
+{{--                    <div class="form-group">--}}
+{{--                        {!! Form::label('product_units', __('Business Units') . ':') !!} @show_tooltip(__('lang_v1.product_location_help'))--}}
+{{--                        {!! Form::select('product_units', $businessUnits, $default_location, [--}}
+{{--                            'class' => 'form-control select2',--}}
+{{--                            'multiple',--}}
+{{--                            'id' => 'product_units',--}}
+{{--                        ]) !!}--}}
+{{--                    </div>--}}
+{{--                </div>--}}
 
 
                 <div class="clearfix"></div>
@@ -209,6 +214,8 @@
                         ) !!}
                     </div>
                 </div>
+            </div>
+            <div class="row col-md-12">
                 @if (!empty($common_settings['enable_product_warranty']))
                     <div class="col-sm-4">
                         <div class="form-group">
