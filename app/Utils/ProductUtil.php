@@ -460,13 +460,13 @@ class ProductUtil extends Util
 		//Check if stock is enabled or not.
 		if ($product->enable_stock == 1) {
 			//Decrement Quantity in variations location table
-            if ($type_location == 'entities') {
-                $locationVariable = 'business_sites_id';
-            } elseif ($type_location == 'units') {
-                $locationVariable = 'business_units_id';
-            } else {
-                $locationVariable = 'location_id';
-            }
+//            if ($type_location == 'entities') {
+//                $locationVariable = 'business_sites_id';
+//            } elseif ($type_location == 'units') {
+//                $locationVariable = 'business_units_id';
+//            } else {
+//                $locationVariable = 'location_id';
+//            }
 
             $data = [
                 'product_id' => $product_id,
@@ -480,9 +480,9 @@ class ProductUtil extends Util
 			//If location details not exists create new one
 			if (empty( $details )) {
 				$variation = Variation::find ( $variation_id );
-                if($variation->product_variation_id ?? false){
-                    $data[$locationVariable] = $variation->product_variation_id ?? null;
-                }
+//                if($variation->product_variation_id ?? false){
+//                    $data[$locationVariable] = $variation->product_variation_id ?? null;
+//                }
                 $details = VariationLocationDetails::create($data);
 			}
 
