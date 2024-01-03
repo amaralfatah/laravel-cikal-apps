@@ -40,6 +40,7 @@ use Modules\Budgeting\Notifications\NotifyBudgetController;
 use Modules\Budgeting\Notifications\NotifyBudgetCreator;
 use Modules\Budgeting\Notifications\NotifyBudgetOwner;
 use Modules\Budgeting\Notifications\NotifyUserRequests;
+use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
 use Throwable;
@@ -51,6 +52,7 @@ class BudgetingController extends Controller
     protected array $statusColor;
     protected array $status;
     protected Util $commonUtil;
+     public BudgetDropdownService $dropdown;
 
     public function __construct(coreServices $coreServices, BudgetService $budgetService, Util $commonUtil)
     {
@@ -69,6 +71,7 @@ class BudgetingController extends Controller
             'on_process' => 'Process',
             'approved' => 'Approved',
         ];
+         $this->dropdown = (new BudgetDropdownService());
     }
 
     /**
@@ -77,25 +80,25 @@ class BudgetingController extends Controller
      */
     public function index()
     {
-
+        //dd($this->budgetService->dashboardAnalytics('yes')->get());
         $business_id = auth()->user()->business_id;
-        $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
-        $chart_of_accounts = ChartOfAccount::forBusiness()->with('budget')->where('active', 1)->get();
-        $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
-        $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
-        $calendar_year = get_calendar_year();
-        $url = (object)[
-            'monthly' => url("budget?view=monthly&year=$financial_year"),
-            'quarterly' => url("budget?view=quarterly&year=$financial_year"),
-            'semester' => url("budget?view=semester&year=$financial_year"),
-            'yearly' => url("budget?view=yearly&year=$financial_year"),
-        ];
         if (request()->ajax()) {
-            $query = $this->budgetService->dashboardAnalytics();
+            if (request()->is_filter == 1) {
+                $query = $this->budgetService->dashboardAnalytics('yes');
+            }else {
+                 $query = $this->budgetService->dashboardAnalytics('no');
+            }
+
             return $this->budgetService->viewData->table->dashboardDatatable($query);
 
         }
-        return view('budgeting::layouts.partials.budgeting.index', compact('chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url'));
+        $expense = $this->dropdown->expanseCategories($business_id);
+        $businessEntities = $this->dropdown->businessEntities($business_id);
+        $businessSites = $this->dropdown->businessSites($business_id);
+        $businessUnits = $this->dropdown->businessUnits($business_id);
+        $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+        return view('budgeting::layouts.partials.budgeting.index',
+            compact('expense',  'businessEntities', 'businessSites', 'businessUnits', 'businessUnits', 'businessIdentityDefault'));
     }
 
     /**
@@ -916,7 +919,7 @@ class BudgetingController extends Controller
 
     }
 
-    public function dashboardBudgeting()
+    public function dashboardBudgeting(Request $request)
     {
         $dashboard = $this->budgetService->dashboardCount()->get();
         $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
@@ -932,6 +935,42 @@ class BudgetingController extends Controller
         $sumActualAssets = $dashboardAssets->sum('actual_sum');
         $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
         $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
+
+        if ($request->is_filter == 1) {
+            $query = $this->budgetService->dashboardAnalytics('yes');
+            $dataTable = $this->budgetService->viewData->table->dashboardDatatable($query);
+            $dashboard = $this->budgetService->dashboardCount('no', 'yes')->get();
+            $dashboardAssets = $this->budgetService->dashboardCount('yes', 'yes')->get();
+
+            $sumMonths = $dashboard->sum('sum_month');
+            $sumRequests = $dashboard->sum('budget_request_summary');
+            $sumActual = $dashboard->sum('actual_sum');
+            $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
+            $leftOver = $sumMonths - $sumRequests;
+
+            $sumMonthsAssets = $dashboardAssets->sum('sum_month');
+            $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
+            $sumActualAssets = $dashboardAssets->sum('actual_sum');
+            $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
+            $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
+            return response()->json([
+                'dashboard' => [
+                'sumMonths' => number_format($sumMonths, 2),
+                'sumRequests' => number_format($sumRequests, 2),
+                'sumActual' => number_format($sumActual, 2),
+                'percentage' => intval($percentage),
+                'leftover' => number_format($leftOver, 2)
+            ],
+                'dashboardAssets' => [
+                    'leftoverAssets' => number_format($leftOverAssets, 2),
+                    'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
+                    'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
+                    'sumActualAssets' => number_format($sumActualAssets, 2),
+                    'percentageAssets' => intval($percentageAssets),
+                    ],
+                'data' => $dataTable
+            ]);
+        }
         return response()->json([
             'dashboard' => [
                 'sumMonths' => number_format($sumMonths, 2),

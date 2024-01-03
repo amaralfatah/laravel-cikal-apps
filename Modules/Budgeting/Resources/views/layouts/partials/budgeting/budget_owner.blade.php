@@ -244,7 +244,7 @@
 
                 @else
                     <div class="row">
-                        <div class="col-sm-12">
+	                    <div class="col-sm-12">
                                                 <div class="row">
                                                     <div class="col-md-4">
                                                         <h3> {{ __('List Budget Requests') }} </h3>
