@@ -63,6 +63,16 @@ class CoreServices {
 
     }
 
+    public function getBalanceCOA($request)
+    {
+        $coaId = $request->get('coa_id');
+
+        $data = ChartOfAccount::where('id', $coaId)->first();
+
+        //dynamically generate dropdown
+        return $data->opening_balance ?? '0';
+
+    }
 
 
     /**

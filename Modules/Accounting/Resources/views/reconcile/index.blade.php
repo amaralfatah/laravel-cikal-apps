@@ -44,6 +44,9 @@
                 ending_date: "{{ old('ending_date') }}",
                 chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
                 chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}"),
+                location_id: {!! json_encode($business_locations) !!},
+                business_sites_id: {!! json_encode($businessSites) !!},
+                business_units_id: {!! json_encode($businessUnits) !!},
             },
 
             computed: {
