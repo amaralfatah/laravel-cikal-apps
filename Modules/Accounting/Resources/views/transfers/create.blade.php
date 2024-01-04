@@ -15,7 +15,32 @@
 			<div class="modal-body">
 
 				<div class="col-md-12">
-					<div class="form-group">
+					@if(empty($only) || in_array('location_id', $only))
+					<div>
+						<div class="form-group">
+							{!! Form::label('location_id',  __('Business Entities') . ':') !!}
+							{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+					@if(empty($only) || in_array('transfer_create_filter_site_id', $only))
+					<div>
+						<div class="form-group">
+							{!! Form::label('transfer_create_filter_site_id',  __('Business Sites') . ':') !!}
+							{!! Form::select('transfer_create_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+					@if(empty($only) || in_array('transfer_create_filter_unit_id', $only))
+					<div>
+						<div class="form-group">
+							{!! Form::label('transfer_create_filter_unit_id',  __('Business Units') . ':') !!}
+							{!! Form::select('transfer_create_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+
+					{{-- <div class="form-group">
 						<label for="location_id"
 						       class="control-label">{{ trans_choice('accounting::lang.business_location', 1) }}</label>
 						<select class="form-control @error('location_id') is-invalid @enderror" name="location_id"
@@ -31,7 +56,7 @@
                                 <strong>{{ $message }}</strong>
                             </span>
 						@enderror
-					</div>
+					</div> --}}
 				</div>
 
 				<div class="col-md-12">
@@ -254,4 +279,69 @@
             $('#date').trigger('click');
         });
     });
+</script>
+<script>
+		$(document).on('change', '#location_id', function () {
+			getSites();
+		});
+
+		$(document).on('change', '#transfer_create_filter_site_id', function () {
+			getUnits();
+		});
+
+		$(document).on('change', '#transfer_create_filter_unit_id', function () {
+			getCoa();
+		});
+
+		function getSites() {
+			var data = {
+				entities_id: $("#location_id").val()
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-entities/get-entities',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+					$('select#transfer_create_filter_site_id').html(result);
+				}
+			});
+		}
+
+		function getUnits(formType = null) {
+			var data = {
+				sites_id: $("#transfer_create_filter_site_id").val(),
+				entities_id: $("#location_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-units',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#transfer_create_filter_unit_id').html(result);
+					}
+			});
+		}
+
+		function getCoa(formType = null) {
+			var data = {
+				sites_id: $("#transfer_create_filter_site_id").val(),
+				entities_id: $("#location_id").val(),
+				units_id: $("#transfer_create_filter_unit_id").val(),
+			};
+
+			$.ajax({
+				method: 'GET',
+				url: '/business-units/get-coa',
+				dataType: 'html',
+				data: data,
+				success: function (result) {
+						$('select#debit').html(result);
+						$('select#credit').html(result);
+					}
+			});
+		}
 </script>

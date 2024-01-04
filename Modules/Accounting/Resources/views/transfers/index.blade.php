@@ -18,6 +18,47 @@
 
 		@can('account.access')
 			<div class="row">
+				<div class="container-fluid">
+					@component('components.filters', ['title' => __('report.filters')])
+					@if(empty($only) || in_array('transfer_list_filter_location_id', $only))
+					<div class="col-md-3">
+						<div class="form-group">
+							{!! Form::label('transfer_list_filter_location_id',  __('Business Entities') . ':') !!}
+							{!! Form::select('transfer_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+					@if(empty($only) || in_array('transfer_list_filter_site_id', $only))
+					<div class="col-md-3">
+						<div class="form-group">
+							{!! Form::label('transfer_list_filter_site_id',  __('Business Sites') . ':') !!}
+							{!! Form::select('transfer_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+					@if(empty($only) || in_array('transfer_list_filter_unit_id', $only))
+					<div class="col-md-3">
+						<div class="form-group">
+							{!! Form::label('transfer_list_filter_unit_id',  __('Business Units') . ':') !!}
+							{!! Form::select('transfer_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						</div>
+					</div>
+					@endif
+					@if(empty($only) || in_array('transfer_list_filter_date_range', $only))
+					<div class="col-md-3">
+						<div class="form-group">
+							{!! Form::label('transfer_list_filter_date_range', __('report.date_range') . ':') !!}
+							{!! Form::text('transfer_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
+						</div>
+					</div>
+					@endif
+					<div class="modal-footer">
+						<button id="btn-transfer" type="button"
+								class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
+					</div>
+					@endcomponent
+				</div>
+				
 				<div class="col-sm-12">
 					<div class="nav-tabs-custom">
 						<ul class="nav nav-tabs">
@@ -81,11 +122,39 @@
 @section('javascript')
 	<script>
         $(document).ready(function() {
+			$('#transfer_list_filter_date_range').daterangepicker(
+                    dateRangeSettingsMonthly,
+                // function (start, end) {
+                //     $('#transfer_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                //     transfers_table.ajax.reload();
+                // }
+            );
+            $('#transfer_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+                $('#transfer_list_filter_date_range').val('');
+                // transfers_table.ajax.reload();
+            });
 
             const transfers_table = $('#transfers_table').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: '/accounting/transfers',
+				ajax: {
+                    url: '/accounting/transfers',
+                    data: function (d) {
+                        if($('#transfer_list_filter_date_range').val()) {
+                            var start = $('#transfer_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
+                            var end = $('#transfer_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                            d.start_date = start;
+                            d.end_date = end;
+                        }
+                        d.is_direct_sale = 1;
+
+                        d.business_sites_id = $('#transfer_list_filter_site_id').val();
+                        d.location_id = $('#transfer_list_filter_location_id').val();
+                        d.business_units_id = $('#transfer_list_filter_unit_id').val();
+
+                        d = __datatable_ajax_callback(d);
+                    },
+                },
                 columns: [{
                     data: 'id',
                     name: 'id',
@@ -122,6 +191,51 @@
                     },
                 ],
             });
+
+			$(document).on('change', '#transfer_list_filter_location_id', function () {
+                getSites();
+            });
+
+            $(document).on('change', '#transfer_list_filter_site_id', function () {
+                getUnits();
+            });
+
+			$(document).on('click', '#btn-transfer',  function() {
+                transfers_table.ajax.reload();
+            });
+
+            function getSites() {
+                var data = {
+                    entities_id: $("#transfer_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#transfer_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#transfer_list_filter_site_id").val(),
+                    entities_id: $("#transfer_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#transfer_list_filter_unit_id').html(result);
+                        }
+                });
+            }
 
             $(document).on('submit', 'form#fund_transfer_form', function(e) {
                 e.preventDefault();
