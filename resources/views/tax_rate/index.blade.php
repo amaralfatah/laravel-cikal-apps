@@ -14,8 +14,9 @@
         </section>
     </section>
 
-    <section class="content">
-        <div class="row">
+
+    <section class="content" style="min-height:120px">
+        <div class="row col-md-12" style="padding: 0px;">
             <!-- ./col -->
             <div class="col-lg-6 col-xs-6">
                 <!-- small box -->
@@ -44,7 +45,10 @@
                 </div>
             </div>
             <!-- ./col -->
-        </div>
+        </div style->
+    </section>
+    <section class="content"  style="min-height:110px">
+
         @component('components.filters', ['title' => __('report.filters')])
             @include('tax_rate.partials.tax_list_filters')
             @if(!empty($sources))
@@ -60,7 +64,7 @@
     </section>
     
 	<!-- Main content -->
-	<section class="content">
+	<section class="content" style="padding-top: 0px">
         <div class="row">
             <div class="col-sm-12">
                 <div class="box box-warning">
