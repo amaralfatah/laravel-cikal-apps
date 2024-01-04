@@ -231,6 +231,7 @@
             product_table = $('#product_table').DataTable({
                 processing: true,
                 serverSide: true,
+                autoWidth:false,
                 aaSorting: [
                     [3, 'asc']
                 ],
