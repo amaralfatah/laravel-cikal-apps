@@ -4,7 +4,9 @@ namespace Modules\Budgeting\Services\BudgetingServices;
 
 use App\BudgetApprovalHistory;
 use App\Business;
+use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
 use App\Services\CoreServices;
 use App\Utils\TransactionUtil;
@@ -48,10 +50,17 @@ class BudgetViewDataService
         $categories = $this->dropdown->categories($businessId);
         $expanseCategories = $this->dropdown->expanseCategories($businessId);
         $taxRates = $this->dropdown->taxRates($businessId);
+
         $businessEntities = $this->dropdown->businessEntities($businessId);
         $businessSites = $this->dropdown->businessSites($businessId);
         $businessUnits = $this->dropdown->businessUnits($businessId);
+
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+        $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
+        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
+        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+
 //        $coa = $this->dropdown->coa($businessId);
         $coa = ChartOfAccount::select(DB::raw(
             "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))

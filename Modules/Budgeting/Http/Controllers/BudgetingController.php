@@ -96,7 +96,13 @@ class BudgetingController extends Controller
         $businessEntities = $this->dropdown->businessEntities($business_id);
         $businessSites = $this->dropdown->businessSites($business_id);
         $businessUnits = $this->dropdown->businessUnits($business_id);
+
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+        $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
+        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
+        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+
         return view('budgeting::layouts.partials.budgeting.index',
             compact('expense',  'businessEntities', 'businessSites', 'businessUnits', 'businessUnits', 'businessIdentityDefault'));
     }
