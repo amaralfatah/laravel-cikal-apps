@@ -63,20 +63,10 @@
 								</div>
 								<div class="col-sm-4">
 									<div class='row'>
-										<div class="progress yellow">
-								            <span class="progress-left">
-								                <span class="progress-bar"></span>
-								            </span>
-											<span class="progress-right">
-								                <span class="progress-bar"></span>
-								            </span>
-											<div class="progress-value" id='percentage'>0%
+										<div role="progressbar" id="percentage" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="--progress-value: 0">
+											<div class="progress-inner-shadow" >
+												<span class="progress-title">BUDGET REQUEST</span>
 											</div>
-											{{-- <div class="row" align="center"> --}}
-												{{-- <div class="col-sm-12"> --}}
-													<span class="title-income">BUDGET REQUEST</span>
-												{{-- </div> --}}
-											{{-- </div> --}}
 										</div>
 										
 									</div>
@@ -106,26 +96,12 @@
 								<div class="col-sm-4">
 									<div>
 										<div class="row">
-
+											<div role="progressbar" id="percentageAssets" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="--progress-value: 0">
+												<div class="progress-inner-shadow" >
+													<span class="progress-title">BUDGET REQUEST</span>
+												</div>
+											</div>
 										</div>
-										<div class="progress yellow">
-
-											<span class="progress-left">
-												<span class="progress-bar"></span>
-											</span>
-											<span class="progress-right">
-												<span class="progress-bar"></span>
-											</span>
-
-											<div class="progress-value" id='percentageAssets'>0%</div>
-											{{-- <div class="row" align="center"> --}}
-												{{-- <div class="col-sm-12"> --}}
-													<span class="title-income">BUDGET REQUEST</span>
-												{{-- </div> --}}
-											{{-- </div> --}}
-										</div>
-
-										
 									</div>
 								</div>
 								<div class="col-sm-2">
@@ -218,12 +194,14 @@
                         $('#leftover').text(response.dashboard.leftover);
                         $('#sumRequests').text(response.dashboard.sumRequests);
                         $('#sumActual').text(response.dashboard.sumActual);
-                        $('#percentage').text(response.dashboard.percentage + '%');
+
                         $('#sumMonthsAssets').text(response.dashboardAssets.sumMonthsAssets);
                         $('#leftoverAssets').text(response.dashboardAssets.leftoverAssets);
                         $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
                         $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
-                        $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
+
+						$('#percentageAssets').css('--progress-value', response.dashboardAssets.percentageAssets );
+						$('#percentage').css('--progress-value', response.dashboard.percentage);
                         budget_table.ajax.url('/budget/dashboard' +
                             '?is_filter=1' +
                             '&sites_id= ' + data.sites_id + ' ' +
@@ -291,13 +269,14 @@
                     $('#leftover').text(response.dashboard.leftover);
                     $('#sumRequests').text(response.dashboard.sumRequests);
                     $('#sumActual').text(response.dashboard.sumActual);
-                    $('#percentage').text(response.dashboard.percentage + '%');
 
                     $('#sumMonthsAssets').text(response.dashboardAssets.sumMonthsAssets);
                     $('#leftoverAssets').text(response.dashboardAssets.leftoverAssets);
                     $('#sumRequestsAssets').text(response.dashboardAssets.sumRequestsAssets);
                     $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
-                    $('#percentageAssets').text(response.dashboardAssets.percentageAssets + '%');
+
+					$('#percentageAssets').css('--progress-value', response.dashboardAssets.percentageAssets );
+					$('#percentage').css('--progress-value', response.dashboard.percentage);
                 },
                 error: function(error) {
                     console.error('Error fetching data:', error);
