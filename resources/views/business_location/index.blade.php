@@ -5,7 +5,7 @@
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
-    <h1>@lang( 'business.business_locations' )
+    <h1>@lang( 'business.business_entities' )
         <small>@lang( 'business.manage_your_business_locations' )</small>
     </h1>
     <!-- <ol class="breadcrumb">
@@ -29,7 +29,7 @@
             <table class="table table-bordered table-striped" id="business_location_table">
                 <thead>
                     <tr>
-                        <th>@lang( 'invoice.name' )</th>
+                        <th>@lang( 'invoice.name_new' )</th>
                         <th>@lang( 'lang_v1.location_id' )</th>
                         <th>@lang( 'business.landmark' )</th>
                         <th>@lang( 'business.city' )</th>

@@ -5,8 +5,8 @@
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
-    <h1>@lang( 'business.business_locations' )
-        <small>@lang( 'business.business_units' )</small>
+    <h1>@lang( 'business.business_units' )
+        <small>@lang( 'business.manage_your_business_units' )</small>
     </h1>
     <!-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
@@ -29,7 +29,7 @@
             <table class="table table-bordered table-striped" id="business_units_table">
                 <thead>
                     <tr>
-                        <th style='width: 20% !important;'>@lang( 'invoice.name' )</th>
+                        <th style='width: 20% !important;'>@lang( 'invoice.name_new_units' )</th>
                         <th>{{__('Entities')}}</th>
                         <th> Sites Alias</th>
                         <th> Type</th>
