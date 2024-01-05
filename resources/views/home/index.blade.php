@@ -97,6 +97,11 @@
 
             }
 
+            .select2.select2-container.select2-container--default{
+                width: 300px inherit;
+            }
+
+
             .info-box a+a {
                 margin-left: 10px;
             }
@@ -158,7 +163,7 @@
     <br>
     @if (auth()->user()->can('dashboard.data'))
         @if ($is_admin)
-            <div class="row" style="width: 116%">
+            <div class="row" style="width:116%"  >
                 <div class="col-md-3 col-xs-12">
                     @if (count($all_locations) > 1)
                         {!! Form::select('dashboard_location', $all_locations, null, [
@@ -199,7 +204,7 @@
                     {{-- </div> --}}
                 </div>
                 </div>
-
+            
 
 
                 <div class="col-md-12 col-xs-12">

@@ -2,6 +2,8 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use App\BusinessEntities;
+use App\BusinessUnits;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\ApiService;
@@ -194,20 +196,44 @@ class AccountingController extends Controller
 		);
 	}
 
-	public function transfers()
+	public function transfers(Request $request)
 	{
 		if (!auth ()->user ()->can ( 'account.access' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
 
+		$start_date         = $request->start_date;
+		$end_date           = $request->end_date;
+		$location_id        = $request->location_id;
+		$business_sites_id  = $request->business_sites_id;
+		$business_units_id  = $request->business_units_id;
+
+		$business_id = session ()->get ( 'user.business_id' );
+
+		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+		
 		$transfers = Transfer::with ( 'transfer_from' )
 		                     ->with ( 'transfer_to' )
 		                     ->with ( 'transfer_by' )
+							 ->join ( "chart_of_accounts", "chart_of_accounts.id", "transfers.transfer_from_id" )
 		                     ->forBusiness ()
+							 ->when ( $start_date, function ($query) use ($start_date, $end_date) {
+								$query->whereBetween ( 'transfers.created_at', [ $start_date, $end_date ] );
+							} )
+							 ->when ( $location_id, function ($query) use ($location_id) {
+								$query->where ( 'chart_of_accounts.business_entities_id', $location_id );
+							} )
+							 ->when ( $business_sites_id, function ($query) use ($business_sites_id) {
+								$query->where ( 'chart_of_accounts.business_sites_id', $business_sites_id );
+							} )
+							 ->when ( $business_units_id, function ($query) use ($business_units_id) {
+								$query->where ( 'chart_of_accounts.business_units_id', $business_units_id );
+							} )
+							->select()->addSelect('transfers.created_at as created_at')
 		                     ->get ()
 		;
-
-		$business_id = session ()->get ( 'user.business_id' );
 
 		if (request ()->ajax ()) {
 			return DataTables::of ( $transfers )
@@ -238,7 +264,7 @@ class AccountingController extends Controller
 			;
 		}
 
-		return view ( 'accounting::transfers.index' )->with ( compact ( 'business_id' ) );
+		return view ( 'accounting::transfers.index' )->with ( compact ( 'business_id', 'business_locations', 'businessSites', 'businessUnits' ) );
 	}
 
 
@@ -283,9 +309,12 @@ class AccountingController extends Controller
 		$chart_of_accounts  = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
 		$currencies         = Currency::all ();
 		$payment_types      = PaymentType::getTypesCollection ();
-		$business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
+		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
+		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
+		$businessSites = BusinessEntities::forDropdown(session ( 'business.id' ), false);
+        $businessUnits = BusinessUnits::forDropdown(session ( 'business.id' ), false);
 
-		return view ( 'accounting::transfers.create', compact ( 'chart_of_accounts', 'currencies', 'payment_types', 'business_locations' ) );
+		return view ( 'accounting::transfers.create', compact ( 'chart_of_accounts', 'currencies', 'payment_types', 'business_locations', 'businessSites', 'businessUnits' ) );
 	}
 
 	public function store_transfer(Request $request)
@@ -349,6 +378,8 @@ class AccountingController extends Controller
 		$journal_entry->payment_detail_id   = $payment_detail->id;
 		$journal_entry->transaction_number  = $transaction_number;
 		$journal_entry->location_id         = $request->location_id;
+		$journal_entry->business_sites_id   = $request->transfer_create_filter_site_id;
+		$journal_entry->business_units_id   = $request->transfer_create_filter_unit_id;
 		$journal_entry->currency_id         = $request->currency_id;
 		$journal_entry->chart_of_account_id = $request->debit;
 		$journal_entry->transaction_type    = 'transfer_entry';
@@ -367,6 +398,8 @@ class AccountingController extends Controller
 		$journal_entry->transaction_number  = $transaction_number;
 		$journal_entry->payment_detail_id   = $payment_detail->id;
 		$journal_entry->location_id         = $request->location_id;
+		$journal_entry->business_sites_id   = $request->transfer_create_filter_site_id;
+		$journal_entry->business_units_id   = $request->transfer_create_filter_unit_id;
 		$journal_entry->currency_id         = $request->currency_id;
 		$journal_entry->chart_of_account_id = $request->credit;
 		$journal_entry->transaction_type    = 'transfer_entry';

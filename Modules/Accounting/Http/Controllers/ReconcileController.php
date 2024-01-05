@@ -3,6 +3,9 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\Business;
+use App\BusinessEntities;
+use App\BusinessUnits;
+use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Services\FlashService;
 use Modules\Accounting\Entities\PaymentDetail;
 use Illuminate\Http\Request;
@@ -22,7 +25,11 @@ class ReconcileController extends Controller
 	public function index()
 	{
 		$chart_of_accounts = ChartOfAccount::with ( 'account_subtype' )->forBusiness ()->orderBy ( 'gl_code' )->get ();
-		return view ( 'accounting::reconcile.index', compact ( 'chart_of_accounts' ) );
+		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
+		$businessSites = BusinessEntities::forDropdown(session ( 'business.id' ), false);
+        $businessUnits = BusinessUnits::forDropdown(session ( 'business.id' ), false);
+
+		return view ( 'accounting::reconcile.index', compact ( 'chart_of_accounts', 'business_locations', 'businessSites', 'businessUnits' ) );
 	}
 
 	public function start_reconcile(Request $request)
@@ -46,7 +53,7 @@ class ReconcileController extends Controller
 			(new FlashService())->onWarning ( trans ( 'accounting::general.chart_of_account_has_no_journal_entries', [
 				'chart_of_account_name' => $request->chart_of_account_name
 			] ) );
-			return redirect ( 'accounting/reconcile' )->withInput ();
+			return redirect ( 'accounting/reconcile' );
 		}
 
 		$difference = $request->ending_balance - $chart_of_account->current_balance;
@@ -54,6 +61,9 @@ class ReconcileController extends Controller
 		$data = [
 			'chart_of_accounts'   => ChartOfAccount::with ( 'account_subtype' )->orderBy ( 'gl_code' )->get (),
 			'chart_of_account_id' => $chart_of_account->id,
+			'business_locations'   => BusinessLocation::forDropdown ( session ( 'business.id' ), false),
+			'businessSites'   => BusinessEntities::forDropdown(session ( 'business.id' ), false),
+			'businessUnits'   => BusinessUnits::forDropdown(session ( 'business.id' ), false),
 		];
 
 		$computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum ( 'debit' );

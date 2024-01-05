@@ -453,4 +453,8 @@ class BusinessUnitController extends Controller
     {
         return $this->coreServices->getChartOfAccount($request);
     }
+    public function getBalanceCoa(Request $request)
+    {
+        return $this->coreServices->getBalanceCOA($request);
+    }
 }

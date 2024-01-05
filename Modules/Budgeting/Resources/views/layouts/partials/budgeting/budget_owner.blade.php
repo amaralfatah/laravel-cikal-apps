@@ -194,7 +194,7 @@
                                      $dataTableConfig,
                                      getUrl('monthly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Monthly','report_range' => 'monthly']
+                                    ['title' => 'Budget Plan Monthly','report_range' => 'monthly']
                                 );
                             !!}
                             </div>
@@ -208,7 +208,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                      getUrl('yearly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Yearly','report_range' => 'yearly']
+                                    ['title' => 'Budget Plan Yearly','report_range' => 'yearly']
                                 );
                             !!}
                             </div>
@@ -220,7 +220,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                     getUrl('semester', $coa,$businessIdentityDefault)
                                     ),
-                                    ['title' => 'Report Semester','report_range' => 'semester']
+                                    ['title' => 'Budget Plan Semester','report_range' => 'semester']
                                 );
                             !!}
                             </div>
@@ -232,7 +232,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                      getUrl('quarterly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Quarter','report_range' => 'quarterly']
+                                    ['title' => 'Budget Plan Quarter','report_range' => 'quarterly']
                                 );
                             !!}
                             </div>

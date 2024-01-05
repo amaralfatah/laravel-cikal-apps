@@ -9,11 +9,11 @@
 	</div>
 
 	<div class="row">
-		<div class="form-group col-md-12">
+		{{-- <div class="form-group col-md-12">
 			<label for="chart_of_account_id"
 			       class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
 			<v-select label="name_with_subtype" :options="chart_of_accounts" :reduce="account => account.id"
-			          v-model="chart_of_account_id">
+			          v-model="chart_of_account_id" id="chart_of_account_id">
 				<template #search="{attributes, events}">
 					<input autocomplete="off" class="vs__search @error('chart_of_account_id') is-invalid @enderror"
 					       v-bind="attributes" v-bind:required="!chart_of_account_id" v-on="events" />
@@ -24,6 +24,47 @@
 			<span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
+			@enderror
+		</div> --}}
+		@if(empty($only) || in_array('location_id', $only))
+		<div class="col-md-4">
+			<div class="form-group">
+				{!! Form::label('location_id',  __('Business Entities') . ':') !!}
+				{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+			</div>
+		</div>
+		@endif
+		@if(empty($only) || in_array('business_site_id', $only))
+		<div class="col-md-4">
+			<div class="form-group">
+				{!! Form::label('business_site_id',  __('Business Sites') . ':') !!}
+				{!! Form::select('business_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+			</div>
+		</div>
+		@endif
+		@if(empty($only) || in_array('business_unit_id', $only))
+		<div class="col-md-4">
+			<div class="form-group">
+				{!! Form::label('business_unit_id',  __('Business Units') . ':') !!}
+				{!! Form::select('business_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+			</div>
+		</div>
+		@endif
+		<div class="form-group col-md-12">
+			<label for="chart_of_account_id"
+				   class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
+			<select class="form-control @error('chart_of_account_id') is-invalid @enderror" name="chart_of_account_id" id="chart_of_account_id"
+					v-model="chart_of_account_id"
+					required>
+				<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
+				@foreach ($chart_of_accounts as $key)
+					<option value="{{ $key->id }}">{{ $key->name }}</option>
+				@endforeach
+			</select>
+			@error('chart_of_account_id')
+			<span class="invalid-feedback" role="alert">
+					<strong>{{ $message }}</strong>
+				</span>
 			@enderror
 		</div>
 	</div>
@@ -83,3 +124,89 @@
 		</div>
 	</div>
 </form>
+@section('javascript')
+<script type='text/javascript'>
+	$(document).on('change', '#location_id', function () {
+		getSites();
+	});
+
+	$(document).on('change', '#business_site_id', function () {
+		getUnits();
+	});
+
+	$(document).on('change', '#business_unit_id', function () {
+		getCoa();
+	});
+
+	$(document).on('change', '#chart_of_account_id', function () {
+		getCoaBalance();
+	});
+
+	function getSites() {
+		var data = {
+			entities_id: $("#location_id").val()
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-entities/get-entities',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#business_site_id').html(result);
+			}
+		});
+	}
+
+	function getUnits(formType = null) {
+		var data = {
+			sites_id: $("#business_site_id").val(),
+			entities_id: $("#location_id").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-units',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('select#business_unit_id').html(result);
+				}
+		});
+	}
+
+	function getCoa(formType = null) {
+		var data = {
+			sites_id: $("#business_site_id").val(),
+			entities_id: $("#location_id").val(),
+			units_id: $("#business_unit_id").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-coa',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('select#chart_of_account_id').html(result);
+				}
+		});
+	}
+
+	function getCoaBalance(formType = null) {
+		var data = {
+			coa_id: $("#opening_balance").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-balance-coa',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('input#opening_balance').val(result);
+				}
+		});
+	}
+</script>
+@endsection
