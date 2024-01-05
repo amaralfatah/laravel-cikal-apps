@@ -17,7 +17,7 @@
                     ['class' => 'form-control select2', 'style' => 'width: 100%;', 'id' => 'default_datatable_page_entries']); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-top: 18px">
             <div class="form-group">
                 <div class="checkbox">
                   <label>

@@ -63,13 +63,21 @@
 
         .info-box a.active {
             border-bottom: 2px solid #4d4d4d;
+            color: #fea431;
+
+        }
+
+        .info-box a.white.active {
+            border-bottom: 2px solid #4d4d4d;
+            color: #fea431;
+
         }
 
         /* .info-box a.white.active {
             border-bottom: 2px solid white;
-        } */
+        }
 
-        /* .info-box a.white:hover {
+        .info-box a.white:hover {
             color: #fea431;
             border-bottom: 2px solid white;
 
@@ -88,6 +96,11 @@
                 font-size: 10px;
 
             }
+
+            .select2.select2-container.select2-container--default{
+                width: 300px inherit;
+            }
+
 
             .info-box a+a {
                 margin-left: 10px;
@@ -150,8 +163,8 @@
     <br>
     @if (auth()->user()->can('dashboard.data'))
         @if ($is_admin)
-            <div class="row">
-                <div class="col-md-4 col-xs-12">
+            <div class="row" style="width:116%"  >
+                <div class="col-md-3 col-xs-12">
                     @if (count($all_locations) > 1)
                         {!! Form::select('dashboard_location', $all_locations, null, [
                             'class' => 'form-control select2',
@@ -160,7 +173,7 @@
                         ]) !!}
                     @endif
                 </div>
-                <div class="col-md-4 col-xs-12">
+                <div class="col-md-3 col-xs-12">
                     @if (count($all_locations) > 1)
                         {!! Form::select('dashboard_sites', $businessSites, null, [
                             'class' => 'form-control select2',
@@ -169,7 +182,7 @@
                         ]) !!}
                     @endif
                 </div>
-                <div class="col-md-4 col-xs-12">
+                <div class="col-md-3 col-xs-12">
                     @if (count($all_locations) > 1)
                         {!! Form::select('dashboard_units', $businessUnits, null, [
                             'class' => 'form-control select2',
@@ -178,7 +191,20 @@
                         ]) !!}
                     @endif
                 </div>
-
+                <div class="col-md-3 col-xs-12">
+                {{-- <div class="form-group"> --}}
+                    <div class="input-group">
+                        <button type="button" class="btn btn-primary" id="dashboard_date_filter" style="background-color: navy;border-color:navy">
+                            <span>
+                                <i class="fa fa-calendar" style="padding-right: 6px"></i>
+                                {{ __('messages.filter_by_date') }}
+                            </span>
+                            <i class="fa fa-caret-down" style="padding-left: 10px"></i>
+                        </button>
+                    {{-- </div> --}}
+                </div>
+                </div>
+            
 
 
                 <div class="col-md-12 col-xs-12">
@@ -189,17 +215,7 @@
                         </div>
                         <div class="qlok-right">
 
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <button type="button" class="btn btn-primary" id="dashboard_date_filter">
-                                        <span>
-                                            <i class="fa fa-calendar" style="padding-right: 6px"></i>
-                                            {{ __('messages.filter_by_date') }}
-                                        </span>
-                                        <i class="fa fa-caret-down" style="padding-left: 10px"></i>
-                                    </button>
-                                </div>
-                            </div>
+                           
 
                         </div>
                     </div>
@@ -212,12 +228,12 @@
                     <div class="col-md-6" style="padding-left: 0%">
                         <div class="info-box  info-box-new-style"
                             style=" height: 225px;max-height: 225px;color: #4d4d4d; background-color: #ddd;">
-                            <a href="#" onclick="toggle('salesContent')" class="white">Sales</a>
+                            <a href="#" onclick="toggle('salesContent')" class="white active">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
                             <a href="#" onclick="toggle('invoiceDueContent')"class="white">Invoice Due</a>
                             <div>
-                                <div id="salesContent" class="additional-content">
+                                <div id="salesContent" class="additional-content active">
                                     <span class="info-box-number total_sell"><i
                                             class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
                                     <span class="info-box-icon"><img src="/img/icons/sell.png"></span>
@@ -261,13 +277,13 @@
 
 
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6"style="padding-left: 0%">
                         <div class="info-box info-box-new-style" style="height: 225px;max-height: 225px;background-color: #ddd;">
-                            <a href="#" onclick="toggleContent('expenseContent')">Expense</a>
+                            <a href="#" onclick="toggleContent('expenseContent')" class="active">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>
                             <a href="#" onclick="toggleContent('purchaseReturnContent')">Purchase Return</a>
-                            <div id="expenseContent" class="additional">
+                            <div id="expenseContent" class="additional active">
                                 {{-- <span class="info-box-text">{{ __('lang_v1.expense') }}</span> --}}
                                 <span class="info-box-number total_expense"><i
                                         class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
@@ -745,41 +761,71 @@
 @endif
 
 <script type="text/javascript">
+$(document).ready(function() {
+    $('.info-box a.white, .info-box a').click(function() {
+        $('.info-box a').removeClass('active');
+        $('.info-box a.white').removeClass('active');
+
+        $(this).addClass('active');
+    });
+
+    var salesLink = $('#salesLink');
+    if (salesLink) {
+        salesLink.click();
+    }
+
     $(document).ready(function() {
-        $('.info-box a').click(function() {
-            $('.info-box a').removeClass('active');
-            $(this).addClass('active');
-        });
-    });
-
-    $(document).ready(function() {
-        $('.info-box a.white.active').click(function() {
-            $('.info-box a.white.active').removeClass('active');
-            $(this).addClass('active');
-        });
-    });
-
-
-    document.querySelectorAll('.additional-content').forEach(function(content) {
-        content.style.display = 'none';
-    });
-    document.getElementById('salesContent').style.display = 'block';
-
-
-    function toggle(contentId) {
         document.querySelectorAll('.additional-content').forEach(function(content) {
             content.style.display = 'none';
+            content.classList.remove('active');
         });
 
-
-
-        var contentElement = document.getElementById(contentId);
-        if (contentElement) {
-            setTimeout(function() {
-                contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
-            }, 100);
+        var salesContentElement = document.getElementById('salesContent');
+        if (salesContentElement) {
+            salesContentElement.style.display = 'block';
+            salesContentElement.classList.add('active');
         }
-    }
+
+        function toggle(contentId) {
+            document.querySelectorAll('.additional-content').forEach(function(content) {
+                content.style.display = 'none';
+                content.classList.remove('active');
+            });
+
+            var contentElement = document.getElementById(contentId);
+            if (contentElement) {
+                setTimeout(function() {
+                    contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
+                    contentElement.classList.toggle('active');
+
+                    if (contentId === 'salesContent') {
+                        contentElement.style.borderBottom = contentElement.classList.contains('active');
+                    }
+                }, 100);
+            }
+        }
+    });
+});
+
+    // document.querySelectorAll('.additional-content').forEach(function(content) {
+    //     content.style.display = 'none';
+    // });
+    // document.getElementById('salesContent').style.display = 'block';
+
+
+    // function toggle(contentId) {
+    //     document.querySelectorAll('.additional-content').forEach(function(content) {
+    //         content.style.display = 'none';
+    //     });
+
+
+    //     var contentElement = document.getElementById(contentId);
+    //     if (contentElement) {
+    //         setTimeout(function() {
+    //             contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
+    //         }, 100);
+    //     }
+    // }
 
 
     document.querySelectorAll('.additional').forEach(function(content) {

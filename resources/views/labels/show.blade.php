@@ -264,3 +264,11 @@
 @section('javascript')
 	<script src="{{ asset('js/labels.js?v=' . $asset_v) }}"></script>
 @endsection
+
+<style>
+	div.input-group {
+    position: initial;
+    display: contents;
+    margin-bottom: 29px;
+	}
+</style>

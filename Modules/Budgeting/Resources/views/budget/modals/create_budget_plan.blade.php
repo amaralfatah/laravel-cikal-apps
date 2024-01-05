@@ -97,7 +97,7 @@
                             form::tableBudgetPlan('modal_monthly',
                                 getTableHeader(false),
                                 getDataTableSetting(false, $dataTableConfig, getUrl('monthly', $chart_of_account_id, $business_units_id, $business_entities_id, $business_sites_id, $financial_year)),
-                                ['title' => 'Report Monthly','report_range' => 'monthly']
+                                ['title' => 'Budget Plan Monthly','report_range' => 'monthly']
                             );
                         !!}
                         </div>
@@ -111,7 +111,7 @@
                             form::tableBudgetPlan('modal_yearly',
                                 getTableHeader( false),
                                 getDataTableSetting(false,$dataTableConfig, getUrl('yearly', $chart_of_account_id, $business_units_id, $business_entities_id, $business_sites_id, $financial_year)),
-                                ['title' => 'Report Yearly','report_range' => 'yearly']
+                                ['title' => 'Budget Plan Yearly','report_range' => 'yearly']
                             );
                         !!}
                         </div>
@@ -125,7 +125,7 @@
                             form::tableBudgetPlan('modal_quarter',
                                 getTableHeader(false),
                                 getDataTableSetting(false, $dataTableConfig, getUrl('quarterly', $chart_of_account_id, $business_units_id, $business_entities_id, $business_sites_id, $financial_year)),
-                                ['title' => 'Report Quarterly']
+                                ['title' => 'Budget Plan Quarterly']
                             );
                         !!}
                         </div>
@@ -139,7 +139,7 @@
                                                 form::tableBudgetPlan('modal_semester',
                                                     getTableHeader( false),
                                                     getDataTableSetting( false,$dataTableConfig, getUrl('semester', $chart_of_account_id, $business_units_id, $business_entities_id, $business_sites_id, $financial_year)),
-                                                    ['title' => 'Report Semester']
+                                                    ['title' => 'Budget Plan Semester']
                                                 );
                                             !!}
                         </div>

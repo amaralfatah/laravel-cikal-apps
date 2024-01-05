@@ -5,7 +5,7 @@
 	<!-- Main content -->
 	<section class="content no-print" id="budget-app">
 		<div class="row">
-			<div class="col-sm-12" style="margin-top: -20px">
+			<div class="col-sm-16" style="margin-top: -40px">
 				<div class='box'>
 					<div class="row">
 						<div class="col-md-4">
@@ -397,8 +397,12 @@
 	}
 
 	.row{
-		padding-top: 10px;
+		padding-top: 18px;
+		padding: 18px;
 	}
+	div.container-fluid {
+            margin-top: 15px;
+        }
 
 
 

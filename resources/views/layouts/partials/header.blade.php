@@ -48,7 +48,7 @@
                                 class="user-image" alt="User Image">
                         @endif
                         <!-- hidden-xs hides the username on small devices so only the image appears. -->
-                        <span class="hidden-xs">{{ Auth::User()->first_name }}</span>
+                        {{-- <span class="hidden-xs">{{ Auth::User()->first_name }}</span> --}}
                     </a>
                     <ul class="dropdown-menu">
                         <!-- The user image in the menu -->
