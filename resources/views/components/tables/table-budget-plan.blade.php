@@ -54,23 +54,23 @@
                 // Configure Export Buttons
                 item.dataTable['buttons'] = [
                     {
-                        text: '<img src="/img/clipboard.svg" alt="File Icon">' ,
+                        text: '<i class="fa fa-lg fa-clipboard"></i>',
                         extend: 'copy',
                         className: 'btn btn-xs btn-primary p-5 m-0 width-35 assets-export-btn export-copy ttip ',
                     }, {
-                        text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
+                        text: '<i class="fa fa-lg fa-file-text-o"></i>',
                         extend: 'csv',
                         className: 'btn btn-xs btn-primary p-5 m-0 width-35 assets-export-btn export-csv ttip',
                         title: export_filename,
                         extension: '.csv',
                     }, {
-                        text: '<img src="/img/export_xls.svg" alt="File Icon">',
+                        text: '<i class="fa fa-lg fa-file-excel-o"></i>',
                         extend: 'excel',
                         className: 'btn btn-xs btn-primary p-5 m-0 width-35 assets-export-btn export-xls ttip',
                         title: export_filename,
                         extension: '.xls',
                     }, {
-                        text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
+                        text: '<i class="fa fa-lg fa-file-pdf-o"></i>',
                         extend: 'pdf',
                         className: 'btn btn-xs btn-primary p-5 m-0 width-35 assets-export-btn export-pdf ttip',
                         title: export_filename,
@@ -607,14 +607,6 @@
         }
         .font-green{
             color:green;
-        }
-
-        img,.fa-lg{
-            width: 18px;
-        }
-
-        .dt-buttons.btn-group {
-    padding: 0px 10px;
         }
     </style>
 @endif

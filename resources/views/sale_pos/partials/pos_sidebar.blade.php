@@ -52,3 +52,26 @@
 		<i class="fa fa-spinner fa-spin fa-2x"></i>
 	</div>
 </div>
+
+@section('css')
+<style>
+.row {
+    margin-top: 0px;
+    margin-bottom: 0px;
+    margin-right: 0px;
+    margin-right: -11px;
+    n-right: -10px;
+    margin-left: 0px;
+}
+.product_box .text_div {
+    margin-top: -41px;
+}
+
+@media (min-width: 768px){
+.col-sm-4{
+    padding-left: 26px;
+    margin-top: 22px;
+}
+}
+</style>
+@endsection

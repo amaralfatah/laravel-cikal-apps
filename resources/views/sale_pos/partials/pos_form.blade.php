@@ -1,6 +1,6 @@
 <div class="row">
-	<div class="col-md-4">
-		<div class="form-group">
+	<div class="col-md-3" style="  width: 25%;" >
+		<div class="form-group"style="display: flex;padding-left:0px;">
 				</span>
 				<input type="hidden" id="default_customer_id" 
 				value="{{ $walk_in_customer['id'] ?? ''}}" >
@@ -17,12 +17,13 @@
 				{!! Form::select('contact_id', 
 					[], null, ['class' => 'form-control mousetrap', 'id' => 'customer_id', 'placeholder' => 'Enter Customer name / phone', 'required']); !!}
 				<span class="input-group-btn">
-					<button type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""  @if(!auth()->user()->can('customer.create')) disabled @endif><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
+					<button style="height: 45px;
+					margin-top: 0px;margin-left:0px" type="button" class="btn btn-default bg-white btn-flat add_new_customer" data-name=""  @if(!auth()->user()->can('customer.create')) disabled @endif><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 				</span>
 			<small class="text-danger hide contact_due_text"><strong>@lang('account.customer_due'):</strong> <span></span></small>
 		</div>
 	</div>
-	<div class="col-md-8">
+	<div class="col-md-8" style="padding-left: 47px;">
 		<div class="form-group">
 			<div class="input-group">
 				<div class="input-group-btn">

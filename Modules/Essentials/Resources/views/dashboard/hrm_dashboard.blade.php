@@ -36,6 +36,58 @@
 						</table>
 					</div>
 				</div>
+				
+			</div>
+			<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
+				<div class="box box-solid">
+					<div class="box-header with-border">
+						<h3 class="box-title">@lang('essentials::lang.todays_attendance')</h3>
+					</div>
+					<div class="box-body p-10">
+						<table class="table no-margin">
+							<thead>
+							<tr>
+								<th>
+									@lang('essentials::lang.employee')
+								</th>
+								<th>
+									@lang('essentials::lang.clock_in')
+								</th>
+								<th>
+									@lang('essentials::lang.clock_out')
+								</th>
+							</tr>
+							</thead>
+							<tbody>
+							@forelse($todays_attendances as $attendance)
+								<tr>
+									<td>{{$attendance->employee->user_full_name}}</td>
+									<td>
+										{{@format_datetime($attendance->clock_in_time)}}
+
+										@if(!empty($attendance->clock_in_note))
+											<br><small>{{$attendance->clock_in_note}}</small>
+										@endif
+									</td>
+									<td>
+										@if(!empty($attendance->clock_out_time))
+											{{@format_datetime($attendance->clock_out_time)}}
+										@endif
+
+										@if(!empty($attendance->clock_out_note))
+											<br><small>{{$attendance->clock_out_note}}</small>
+										@endif
+									</td>
+								</tr>
+							@empty
+								<tr>
+									<td colspan="3" class="text-center">@lang('lang_v1.no_data')</td>
+								</tr>
+							@endforelse
+							</tbody>
+						</table>
+					</div>
+				</div>
 			</div>
 			<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 				<div class="box box-solid">
@@ -91,13 +143,7 @@
 			@if(!$is_admin)
 				@include('essentials::dashboard.holidays')
 			@endif
-			<div class="col-md-4 col-sm-6 col-xs-12 text-center">
-				<a href="{{action([\Modules\Essentials\Http\Controllers\PayrollController::class, 'getMyPayrolls'])}}"
-				   class="btn btn-lg btn-success">
-					<i class="fas fa-coins"></i>
-					@lang('essentials::lang.my_payrolls')
-				</a>
-			</div>
+			
 		</div>
 		@if($is_admin)
 
@@ -143,12 +189,12 @@
 						</div>
 					</div>
 				</div>
+				
 			@endcan
-			@can('essentials.approve_leave')
+			{{-- @can('essentials.approve_leave')
 				<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 					<div class="box box-solid">
 						<div class="box-header with-border">
-							{{-- <i class="fas fa-user-times"></i> --}}
 							<h3 class="box-title">@lang('essentials::lang.leaves')</h3>
 						</div>
 						<div class="box-body p-10">
@@ -200,70 +246,18 @@
 						</div>
 					</div>
 				</div>
-			@endcan
-			@if($is_admin)
+			@endcan --}}
+			{{-- @if($is_admin)
 				@include('essentials::dashboard.holidays')
-			@endif
+			@endif --}}
 		</div>
 		<div class="row row-custom">
 			@if($is_admin)
-				<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
+			
+
+				{{-- <div class="col-md-8 col-sm-12 col-xs-12">
 					<div class="box box-solid">
 						<div class="box-header with-border">
-							{{-- <i class="fas fa-user-check"></i> --}}
-							<h3 class="box-title">@lang('essentials::lang.todays_attendance')</h3>
-						</div>
-						<div class="box-body p-10">
-							<table class="table no-margin">
-								<thead>
-								<tr>
-									<th>
-										@lang('essentials::lang.employee')
-									</th>
-									<th>
-										@lang('essentials::lang.clock_in')
-									</th>
-									<th>
-										@lang('essentials::lang.clock_out')
-									</th>
-								</tr>
-								</thead>
-								<tbody>
-								@forelse($todays_attendances as $attendance)
-									<tr>
-										<td>{{$attendance->employee->user_full_name}}</td>
-										<td>
-											{{@format_datetime($attendance->clock_in_time)}}
-
-											@if(!empty($attendance->clock_in_note))
-												<br><small>{{$attendance->clock_in_note}}</small>
-											@endif
-										</td>
-										<td>
-											@if(!empty($attendance->clock_out_time))
-												{{@format_datetime($attendance->clock_out_time)}}
-											@endif
-
-											@if(!empty($attendance->clock_out_note))
-												<br><small>{{$attendance->clock_out_note}}</small>
-											@endif
-										</td>
-									</tr>
-								@empty
-									<tr>
-										<td colspan="3" class="text-center">@lang('lang_v1.no_data')</td>
-									</tr>
-								@endforelse
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-
-				<div class="col-md-8 col-sm-12 col-xs-12">
-					<div class="box box-solid">
-						<div class="box-header with-border">
-							{{-- <i class="fas fa-bullseye"></i> --}}
 							<h3 class="box-title">@lang('essentials::lang.sales_targets')</h3>
 						</div>
 						<div class="box-body">
@@ -278,7 +272,7 @@
 							</table>
 						</div>
 					</div>
-				</div>
+				</div> --}}
 			@endif
 		</div>
 

@@ -1,6 +1,6 @@
 <div class="pos-tab-content">
     <div class="row">
-        <div class="col-sm-4">
+        <div class="col-sm-4"style="margin-top: -235px;">
             <div class="form-group">
                 {!! Form::label('default_sales_discount', __('business.default_sales_discount') . ':*') !!}
                
@@ -8,7 +8,7 @@
             </div>
         </div>
 
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-top:-147px">
             <div class="form-group">
                 {!! Form::label('default_sales_tax', __('business.default_sales_tax') . ':') !!}
                
@@ -36,7 +36,7 @@
                 </div>
             </div>
         </div>--}}
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-top: -56px;">
             <div class="form-group">
                 {!! Form::label('item_addition_method', __('lang_v1.sales_item_addition_method') . ':') !!}
                 {!! Form::select('item_addition_method', [ 0 => __('lang_v1.add_item_in_new_row'), 1 =>  __('lang_v1.increase_item_qty')], $business->item_addition_method, ['class' => 'form-control select2', 'style' => 'width: 100%;']); !!}
@@ -105,7 +105,7 @@
         </div>
 
     </div>
-    <hr>
+    {{-- <hr> --}}
     <div class="row">
         <div class="col-md-12"><h4>@lang('lang_v1.commission_agent'):</h4></div>
         <div class="col-sm-4">

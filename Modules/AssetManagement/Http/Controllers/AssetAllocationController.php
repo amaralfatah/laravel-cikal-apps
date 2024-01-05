@@ -76,8 +76,7 @@ class AssetAllocationController extends Controller
 			                 ->addColumn ( 'action', function ($row) {
 				                 $html = '<div class="btn-group">
                                     <button class="btn btn-info dropdown-toggle btn-xs" type="button"  data-toggle="dropdown" aria-expanded="false">
-                                        ' . __ ( 'messages.action' ) . '
-                                        <span class="caret"></span>
+                                        ' . '<i class="fas fa-pencil-alt"></i>'.'<span></span>
                                         <span class="sr-only">
                                         ' . __ ( 'messages.action' ) . '
                                         </span>
