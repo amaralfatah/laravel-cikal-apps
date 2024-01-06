@@ -27,8 +27,8 @@ return new class extends Migration
             });
         }
         
-        DB::table('variation_location_details')->whereNull('business_sites_id')->update(['business_sites_id' => null]);
-        DB::table('variation_location_details')->whereNull('business_units_id')->update(['business_units_id' => null]);
+        DB::table('variation_location_details')->where('business_sites_id', 0)->update(['business_sites_id' => null]);
+        DB::table('variation_location_details')->where('business_units_id', 0)->update(['business_units_id' => null]);
     }
 
     /**
