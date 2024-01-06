@@ -13,7 +13,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="form-group">
-                        {!! Form::label('name', __( 'invoice.name' ) . ':*') !!}
+                        {!! Form::label('name', __( 'invoice.name_new' ) . ':*') !!}
                         {!! Form::text('name', $location->name, ['class' => 'form-control', 'required', 'placeholder' => __( 'invoice.name' ) ]); !!}
                     </div>
                 </div>
@@ -83,7 +83,7 @@
                     </div>
                 </div>
                 <div class="clearfix"></div>
-                <div class="col-sm-6">
+                {{-- <div class="col-sm-6">
                     <div class="form-group">
                         {!! Form::label('invoice_scheme_id', __('invoice.invoice_scheme_for_pos') . ':*') !!} @show_tooltip(__('tooltip.invoice_scheme'))
                         {!! Form::select('invoice_scheme_id', $invoice_schemes, $location->invoice_scheme_id, ['class' => 'form-control', 'required',
@@ -97,7 +97,7 @@
                         {!! Form::select('sale_invoice_scheme_id', $invoice_schemes, $location->sale_invoice_scheme_id, ['class' => 'form-control', 'required',
                         'placeholder' => __('messages.please_select')]); !!}
                     </div>
-                </div>
+                </div> --}}
 
                 <div class="col-sm-6">
                     <div class="form-group">
@@ -113,7 +113,7 @@
                         'placeholder' => __('messages.please_select')]); !!}
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-sm-12">
                     <div class="form-group">
                         {!! Form::label('selling_price_group_id', __('lang_v1.default_selling_price_group') . ':') !!} @show_tooltip(__('lang_v1.location_price_group_help'))
                         {!! Form::select('selling_price_group_id', $price_groups, $location->selling_price_group_id, ['class' => 'form-control',

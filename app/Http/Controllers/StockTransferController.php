@@ -92,9 +92,9 @@ class StockTransferController extends Controller
 
 			return Datatables::of ( $stock_transfers )
 			                 ->addColumn ( 'action', function ($row) use ($edit_days) {
-				                 $html = '<button type="button" title="' . __ ( 'stock_adjustment.view_details' ) . '" class="btn btn-primary btn-xs btn-modal" data-container=".view_modal" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'show' ], [ $row->id ] ) . '"><i class="fa fa-eye" aria-hidden="true"></i> ' . __ ( 'messages.view' ) . '</button>';
+				                 $html = '<button type="button" title="' . __ ( 'stock_adjustment.view_details' ) . '" class="btn btn-primary btn-xs btn-modal" data-container=".view_modal" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'show' ], [ $row->id ] ) . '"><i class="fa fa-eye" aria-hidden="true"></i> ' . '</button>';
 
-				                 $html .= ' <a href="#" class="print-invoice btn btn-info btn-xs" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'printInvoice' ], [ $row->id ] ) . '"><i class="fa fa-print" aria-hidden="true"></i> ' . __ ( 'messages.print' ) . '</a>';
+				                 $html .= ' <a href="#" class="print-invoice btn btn-info btn-xs" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'printInvoice' ], [ $row->id ] ) . '"><i class="fa fa-print" aria-hidden="true"></i> ' . '</a>';
 
 				                 $date  = \Carbon::parse ( $row->transaction_date )
 				                                 ->addDays ( $edit_days )
@@ -103,12 +103,12 @@ class StockTransferController extends Controller
 
 				                 if ($date->gte ( $today )) {
 					                 $html .= '&nbsp;
-                        <button type="button" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'destroy' ], [ $row->id ] ) . '" class="btn btn-danger btn-xs delete_stock_transfer"><i class="fa fa-trash" aria-hidden="true"></i> ' . __ ( 'messages.delete' ) . '</button>';
+                        <button type="button" data-href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'destroy' ], [ $row->id ] ) . '" class="btn btn-danger btn-xs delete_stock_transfer"><i class="fa fa-trash" aria-hidden="true"></i> '  . '</button>';
 				                 }
 
 				                 if ($row->status != 'final') {
 					                 $html .= '&nbsp;
-                        <a href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'edit' ], [ $row->id ] ) . '" class="btn btn-primary btn-xs"><i class="fa fa-edit" aria-hidden="true"></i> ' . __ ( 'messages.edit' ) . '</a>';
+                        <a href="' . action ( [ \App\Http\Controllers\StockTransferController::class, 'edit' ], [ $row->id ] ) . '" class="btn btn-primary btn-xs"><i class="fa fa-edit" aria-hidden="true"></i> ' .'</a>';
 				                 }
 
 				                 return $html;

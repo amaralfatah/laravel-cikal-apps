@@ -34,9 +34,9 @@
 		 /*Button resize*/
 
     .btn-warning {
-        background-color: #f39c12;
-        border-color: #e08e0b;
-        padding: 4px 8px !important;
+        background-color: #fea431;
+        border-color: #fea431;
+        padding: 9px 8px !important;
     }
 	</style>
 

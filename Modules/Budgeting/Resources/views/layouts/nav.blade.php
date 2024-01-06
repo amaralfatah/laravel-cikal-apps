@@ -99,3 +99,14 @@
         border-radius: 18px
     }
 </style>
+<script>
+	$(document).ready(function(){
+    var path = window.location.href; 
+    var breadcrumb = path.split('/');
+    var breadcrumb_last_item = breadcrumb[breadcrumb.length-1];
+    
+    var anchor = $(".nav li a[href$='"+breadcrumb_last_item+"']");
+    
+    anchor.parent().addClass("active");
+});
+</script>

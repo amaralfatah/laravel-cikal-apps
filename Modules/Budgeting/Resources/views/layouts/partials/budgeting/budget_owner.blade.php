@@ -194,7 +194,7 @@
                                      $dataTableConfig,
                                      getUrl('monthly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Monthly','report_range' => 'monthly']
+                                    ['title' => 'Budget Plan Monthly','report_range' => 'monthly']
                                 );
                             !!}
                             </div>
@@ -208,7 +208,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                      getUrl('yearly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Yearly','report_range' => 'yearly']
+                                    ['title' => 'Budget Plan Yearly','report_range' => 'yearly']
                                 );
                             !!}
                             </div>
@@ -220,7 +220,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                     getUrl('semester', $coa,$businessIdentityDefault)
                                     ),
-                                    ['title' => 'Report Semester','report_range' => 'semester']
+                                    ['title' => 'Budget Plan Semester','report_range' => 'semester']
                                 );
                             !!}
                             </div>
@@ -232,7 +232,7 @@
                                     getDataTableSetting($chart_of_accounts->budgetPlan?$chart_of_accounts->budgetPlan->id :  false,$dataTableConfig,
                                      getUrl('quarterly', $coa,$businessIdentityDefault)
                                      ),
-                                    ['title' => 'Report Quarter','report_range' => 'quarterly']
+                                    ['title' => 'Budget Plan Quarter','report_range' => 'quarterly']
                                 );
                             !!}
                             </div>
@@ -271,23 +271,23 @@
                                                                class="table table-striped table-condensed table-hover">
                                                             <thead>
                                                             <tr>
-                                                                <th style="font-size: 9px;">Budget No</th>
-                                                                <th style="font-size: 9px;">Date</th>
-                                                                <th style="font-size: 9px;">Added By</th>
-                                                                <th style="font-size: 9px;">priority</th>
-                                                                <th style="font-size: 9px;">{{ __('creator approval') }}</th>
-                                                                <th style="font-size: 9px;">{{ __('owner approval') }}</th>
-                                                                <th style="font-size: 9px;">{{ __('controller approval') }}</th>
-                                                                <th style="font-size: 9px;">{{ __('Reported Documents') }}</th>
-                                                                <th style="font-size: 9px;">{{ __('Payment status')}}</th>
-                                                                <th style="font-size: 9px;">Business Entities</th>
-                                                                <th style="font-size: 9px;">Business Sites</th>
-                                                                <th style="font-size: 9px;">Business Units</th>
-                                                                <th style="font-size: 9px;">Description</th>
-                                                                <th style="font-size: 9px;">Budget Type</th>
-                                                                <th style="font-size: 9px;">CoA</th>
-                                                                <th style="font-size: 9px;">Invoice</th>
-                                                                <th style="font-size: 9px;">Amount</th>
+                                                                <th style="font-size: 13px;">Budget No</th>
+                                                                <th style="font-size: 13px;">Date</th>
+                                                                <th style="font-size: 13px;">Added By</th>
+                                                                <th style="font-size: 13px;">priority</th>
+                                                                <th style="font-size: 13px;">{{ __('creator approval') }}</th>
+                                                                <th style="font-size: 13px;">{{ __('owner approval') }}</th>
+                                                                <th style="font-size: 13px;">{{ __('controller approval') }}</th>
+                                                                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
+                                                                <th style="font-size: 13px;">{{ __('Payment status')}}</th>
+                                                                <th style="font-size: 13px;">Business Entities</th>
+                                                                <th style="font-size: 13px;">Business Sites</th>
+                                                                <th style="font-size: 13px;">Business Units</th>
+                                                                <th style="font-size: 13px;">Description</th>
+                                                                <th style="font-size: 13px;">Budget Type</th>
+                                                                <th style="font-size: 13px;">CoA</th>
+                                                                <th style="font-size: 13px;">Invoice</th>
+                                                                <th style="font-size: 13px;">Amount</th>
                                                             </tr>
                                                             </thead>
 

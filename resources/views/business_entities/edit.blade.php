@@ -13,14 +13,14 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="form-group">
-                        {!! Form::label('name', __( 'invoice.name' ) . ':*') !!}
+                        {!! Form::label('name', __( 'invoice.name_new_sites' ) . ':*') !!}
                         {!! Form::text('name', $location->name, ['class' => 'form-control', 'required', 'placeholder' => __( 'invoice.name' ) ]); !!}
                     </div>
                 </div>
                 <div class="clearfix"></div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('location_id', __( 'lang_v1.location_id' ) . ':') !!}
+                        {!! Form::label('location_id', __( 'invoice.name_new' ) . ':') !!}
                         {!! Form::text('location_id', $location->location_id, ['class' => 'form-control', 'placeholder' => __( 'lang_v1.location_id' ) ]); !!}
                     </div>
                 </div>

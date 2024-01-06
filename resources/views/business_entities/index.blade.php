@@ -5,7 +5,9 @@
 
 <!-- Content Header (Page header) -->
 <section class="content-header">
-  
+    <h1>@lang( 'business.business_locations' )
+        <small>@lang( 'business.manage_your_business_sites' )</small>
+    </h1>
     <!-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
         <li class="active">Here</li>
@@ -14,7 +16,7 @@
 
 <!-- Main content -->
 <section class="content">
-    @component('components.widget', ['class' => 'box-primary', 'title' => __( 'ALL ENTITIES' )])
+    @component('components.widget', ['class' => 'box-primary', 'title' => __( 'All Your Business Sites' )])
         @slot('tool')
             <div class="box-tools">
                 <button type="button" class="btn btn-block btn-primary btn-modal" 
@@ -27,7 +29,7 @@
             <table class="table table-bordered table-striped" id="business_entities_table">
                 <thead>
                      <tr>
-                        <th>@lang( 'invoice.name' )</th>
+                        <th>@lang( 'invoice.name_new_sites' )</th>
                         <th>{{__('Entities')}}</th>
                         <th> Entities Alias</th>
                         <th> Site Alias</th>

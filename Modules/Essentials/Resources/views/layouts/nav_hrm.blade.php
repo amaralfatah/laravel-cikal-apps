@@ -63,8 +63,19 @@
 						<li @if(request()->segment(1) == 'hrm' && request()->segment(2) == 'settings') class="active" @endif>
 							<a href="{{action([\Modules\Essentials\Http\Controllers\EssentialsSettingsController::class, 'edit'])}}">@lang('business.settings')</a>
 						</li>
+						
+						
 					@endif
+					<div class="coba">{{-- <div class="col-md-4 col-sm-6 col-xs-12 text-center"> --}}
+						<a href="{{action([\Modules\Essentials\Http\Controllers\PayrollController::class, 'getMyPayrolls'])}}"
+						class="btn btn-lg btn-success">
+						 <i class="fas fa-coins"></i>
+						 @lang('essentials::lang.my_payrolls')
+					 </a>
+				 {{-- </div> --}}</div>
+					
 				</ul>
+				
 
 			</div><!-- /.navbar-collapse -->
 		</div><!-- /.container-fluid -->
@@ -80,7 +91,12 @@
     margin-top: -15px;
     margin-bottom: 4px;
 }
-@media (min-width:768px) {
+
+.coba {
+    display: flex;
+    padding-left: 21px;
+    margin-top: -10px;}
+	@media (min-width:768px) {
     .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
         margin-right: 0;
         margin-left: -10px;

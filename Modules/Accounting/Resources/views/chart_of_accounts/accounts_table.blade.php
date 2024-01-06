@@ -17,7 +17,7 @@
         @foreach($accounts as $account)
             <tr class="bg-gray">
                 <td>
-                    <div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false">{{__("messages.actions")}}<span class="caret"></span><span class="sr-only">Toggle Dropdown</span></button>
+                    <div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-pencil-alt"></i><span></span><span class="sr-only">Toggle Dropdown</span></button>
                         <ul class="dropdown-menu dropdown-menu-left" role="menu">
                             <li>
                                 <a
@@ -71,7 +71,7 @@
                 @foreach($account->child_accounts as $child_account)
                     <tr>
                         <td>
-                        <div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false">{{__("messages.actions")}}<span class="caret"></span><span class="sr-only">Toggle Dropdown</span></button>
+                        <div class="btn-group"><button type="button" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false"><i class="fas fa-pencil-alt"></i><span></span><span class="sr-only">Toggle Dropdown</span></button>
                             <ul class="dropdown-menu dropdown-menu-left" role="menu">
                                 <li>
                                     <a

@@ -15,8 +15,8 @@
 					<div class="btn-group">
 						<button href="#" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown"
 						        aria-expanded="false">
-							{{ trans_choice('accounting::lang.action', 1) }}
-							<span class="caret"></span><span class="sr-only"></span>
+								<i class="fas fa-pencil-alt"></i>
+							<span></span><span class="sr-only"></span>
 						</button>
 
 						<div class="dropdown-menu dropdown-menu-left">
