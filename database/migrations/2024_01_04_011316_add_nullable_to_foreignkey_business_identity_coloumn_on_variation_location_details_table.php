@@ -22,7 +22,8 @@ return new class extends Migration
         if (Schema::hasColumn('variation_location_details', 'business_units_id')) {
             Schema::table('variation_location_details', function (Blueprint $table) {
                 $table->dropForeign('variation_location_details_business_units_id_foreign');
-                $table->foreignId('business_units_id')->nullable()->change()->constrained('business_units');
+                $table->foreign('business_units')->references('id')->references('business_units');
+                $table->foreignId('business_units_id')->nullable()->change();
             });
         }
 
