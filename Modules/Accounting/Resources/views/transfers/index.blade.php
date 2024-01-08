@@ -72,14 +72,14 @@
 							<div class="tab-pane active" id="transfers">
 								<div class="row">
 									<div class="col-md-12">
-										@component('accounting::components.widget')
-											<div class="col-md-8 col-md-offset-4">
+										{{-- @component('accounting::components.widget') --}}
+											{{-- <div class="col-md-8 col-md-offset-4"> --}}
 												<button data-href="{{ url('accounting/transfers/create') }}"
 												        class="btn btn-primary btn-modal pull-right"
 												        data-container=".account_model">
 													<i class="fa fa-plus"></i> @lang('messages.add')</button>
-											</div>
-										@endcomponent
+											{{-- </div> --}}
+										{{-- @endcomponent --}}
 									</div>
 									<div class="col-sm-12">
 										<br>

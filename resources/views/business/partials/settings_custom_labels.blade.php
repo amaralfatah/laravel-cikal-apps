@@ -1,9 +1,9 @@
-<div class="pos-tab-content">
+<div class="pos-tab-content" id="tab-labels-content">
     <div class="row">
-        <div class="col-sm-12">
+        <div class="col-sm-8">
             <h4>@lang('lang_v1.labels_for_custom_payments'):</h4>
         </div>
-        <div class="clearfix"></div>
+        {{-- <div class="clearfix"></div> --}}
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('custom_payment_1_label', __('lang_v1.custom_payment_1')); !!}

@@ -26,11 +26,12 @@
 					</li>
 				</ul>
 
-				<div class="tab-content">
-					<div class="tab-pane active">
-						@yield('sub-tab-content')
-					</div>
-				</div>
+				
+			</div>
+		</div>
+		<div class="tab-content">
+			<div class="tab-pane active">
+				@yield('sub-tab-content')
 			</div>
 		</div>
 	</div>
