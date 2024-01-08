@@ -1,5 +1,5 @@
 <!--payment related settings -->
-<div class="pos-tab-content">
+<div class="pos-tab-content active" id="tab-payment-content">
     <div class="row">
         <div class="col-md-12">
             <div class="form-group">

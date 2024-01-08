@@ -1,5 +1,5 @@
 <!--Purchase related settings -->
-<div class="pos-tab-content">
+<div class="pos-tab-content" id="tab-purchase-content">
     <div class="row">
     @if(!config('constants.disable_purchase_in_other_currency', true))
     <div class="col-sm-4">
@@ -83,7 +83,7 @@
         </div>
     </div>
 
-    <div class="clearfix"></div>
+    {{-- <div class="clearfix"></div> --}}
 
     <div class="col-sm-6">
         <div class="form-group">

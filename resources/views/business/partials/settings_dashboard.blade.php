@@ -1,6 +1,6 @@
-<div class="pos-tab-content">
-     <div class="row">
-        <div class="col-sm-4" style="margin-left: -751px">
+<div class="pos-tab-content active" id="tab-dashboard-content">
+    <div class="row">
+        <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('stock_expiry_alert_days', __('business.view_stock_expiry_alert_for') . ':*') !!}
                

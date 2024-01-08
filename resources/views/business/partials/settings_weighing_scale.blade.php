@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col-sm-12" style="padding-top:70px;">
+    <div class="col-sm-12">
         <h4>@lang('lang_v1.weighing_scale_setting'):</h4>
         <p>@lang('lang_v1.weighing_scale_setting_help')</p>
         <br/>

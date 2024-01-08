@@ -9,7 +9,7 @@
         {!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'setting']), 'method' => 'post', 'id' => 'bussiness_edit_form',
                    'files' => true ]) !!}
         <div class="row">
-            <div class="col-xs-12" style="margin-top: -20px; margin-left: -10px">
+            <div class="col-xs-12" style="margin-top: 20px; margin-left: -10px">
                 <!--  <pos-tab-container> -->
                 <div class="col-xs-12 pos-tab-container">
                     <div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">

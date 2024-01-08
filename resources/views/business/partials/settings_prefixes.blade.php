@@ -1,6 +1,6 @@
-<div class="pos-tab-content">
+<div class="pos-tab-content" id="tab-prefixes-content">
      <div class="row">
-        <div class="col-sm-4" style="margin-left: 2px">
+        <div class="col-sm-4">
             <div class="form-group">
                 @php
                     $purchase_prefix = '';
