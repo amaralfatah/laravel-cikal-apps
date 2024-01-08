@@ -28,5 +28,21 @@ class ExpenseCategory extends Model
         return \App\ExpenseCategory::where('business_id', $business_id)
             ->whereNull('parent_id')
             ->pluck('name', 'id');
+
+    }
+
+    public static function forDropDownBudget($business_id, $append_code = true): \Illuminate\Support\Collection
+    {
+        $query = ExpenseCategory::where('business_id', $business_id)
+        ->whereNull('parent_id')
+        ->select('id', 'name');
+
+    if ($append_code) {
+        $query->selectRaw(
+            "IF(id IS NULL OR id='', name, CONCAT(code, ' - ', name, '')) AS name"
+        );
+    }
+
+    return $query->pluck('name', 'id');
     }
 }

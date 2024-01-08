@@ -80,7 +80,6 @@ class BudgetingController extends Controller
      */
     public function index()
     {
-        //dd($this->budgetService->dashboardAnalytics('yes')->get());
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             if (request()->is_filter == 1) {
@@ -92,13 +91,13 @@ class BudgetingController extends Controller
             return $this->budgetService->viewData->table->dashboardDatatable($query);
 
         }
-        $expense = $this->dropdown->expanseCategories($business_id);
+        $expense = ExpenseCategory::forDropDownBudget($business_id);
         $businessEntities = $this->dropdown->businessEntities($business_id);
         $businessSites = $this->dropdown->businessSites($business_id);
         $businessUnits = $this->dropdown->businessUnits($business_id);
 
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
-        $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
+        $defaultEntity = $businessIdentityDefault?->id;
         $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
         $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
