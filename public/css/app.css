@@ -202,6 +202,10 @@ margin-bottom: -35px;
     div.container-fluid>.navbar-collapse a{
         color: var(--font-color-black);
     }
+    .select2 {
+        width: 90%;
+    }
+    
     
 }
 
@@ -1898,6 +1902,7 @@ div.dataTables_wrapper div.dataTables_filter{
 }
 
 .pos-tab-content h4{
+    margin-left: 0px;
     padding-top: 21px;
 }
 .well>.input-group .input-group-addon {
@@ -2078,5 +2083,11 @@ small{
     margin-left: 0px;
 }
 
+/* end */
 
+/* button */
+.btn-group > .btn:last-child:not(:first-child), .btn-group > .dropdown-toggle:not(:first-child) {
+  
+    height: 45px;
+}
 /* end */

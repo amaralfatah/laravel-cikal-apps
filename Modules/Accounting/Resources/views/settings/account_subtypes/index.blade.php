@@ -137,3 +137,11 @@
         });
 	</script>
 @endsection
+
+@section('css')
+<style>
+	div.dataTables_wrapper div.dataTables_filter input {
+    margin-left: -14.5em;
+}
+</style>
+@endsection

@@ -43,3 +43,12 @@
         </div>
     </div>
 </div>
+
+
+@section('css')
+<style>
+    div.pos-tab-menu div.list-group > a.active .fa{
+        padding: 0px;
+    }
+</style>
+@endsection

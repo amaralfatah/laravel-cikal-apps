@@ -63,8 +63,8 @@
                 {!! Form::text('email_settings[mail_from_name]', $email_settings['mail_from_name'], ['class' => 'form-control','placeholder' => __('lang_v1.mail_from_name'), 'id' => 'mail_from_name']); !!}
             </div>
         </div>
-        <div class="clearfix"></div>
-        <div class="col-xs-12 test_email_btn @if(!empty($email_settings['use_superadmin_settings'])) hide @endif">
+        {{-- <div class="clearfix"></div> --}}
+        <div class="col-xs-8 test_email_btn @if(!empty($email_settings['use_superadmin_settings'])) hide @endif">
             <button type="button" class="btn btn-success pull-right" id="test_email_btn">@lang('lang_v1.test_email_configuration')</button>
         </div>
     </div>

@@ -128,11 +128,12 @@
                     </div>
                 @endcomponent
 
-                <div class="tab-content">
-                    <div class="tab-pane active">
-                        @yield('sub-tab-content')
-                    </div>
-                </div>
+               
+            </div>
+        </div>
+        <div class="tab-content">
+            <div class="tab-pane active">
+                @yield('sub-tab-content')
             </div>
         </div>
     </div>
@@ -141,4 +142,12 @@
 
 @section('tab-javascript')
     @yield('sub-tab-javascript')
+@endsection
+
+@section('css')
+<style>
+    .nav-tabs-custom>.nav-tabs{
+        padding-top: 16px;
+    }
+</style>
 @endsection

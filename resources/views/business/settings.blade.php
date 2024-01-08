@@ -117,20 +117,13 @@
 
         $(document).ready(function() {
             $('.pos-tab-content').hide();
-
             $('#tab-business').addClass('active');
             $('#tab-business-content').show();
-
-
             $('.pos-tab-menu a').on('click', function() {
                 $('.pos-tab-menu a').removeClass('active');
-
                 $(this).addClass('active');
-
                 var tabId = $(this).attr('id');
-
                 $('.pos-tab-content').hide();
-
                 $('#' + tabId + '-content').show();
             });
         });

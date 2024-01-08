@@ -1,7 +1,7 @@
 <!--payment related settings -->
 <div class="pos-tab-content active" id="tab-payment-content">
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-8">
             <div class="form-group">
                 {!! Form::label('cash_denominations', __('lang_v1.cash_denominations') . ':') !!}
                  {!! Form::text('pos_settings[cash_denominations]', isset($pos_settings['cash_denominations']) ? $pos_settings['cash_denominations'] : null, ['class' => 'form-control', 'id' => 'cash_denominations']); !!}

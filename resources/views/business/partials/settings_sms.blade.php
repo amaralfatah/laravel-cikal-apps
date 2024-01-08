@@ -2,6 +2,7 @@
     $sms_service = isset($sms_settings['sms_service']) ? $sms_settings['sms_service'] : 'other';
 @endphp
 <div class="pos-tab-content" id="tab-sms-content">
+    
     <div class="row">
         <div class="col-xs-3">
             <div class="form-group">
@@ -9,7 +10,8 @@
                 {!! Form::select('sms_settings[sms_service]', ['nexmo' => 'Nexmo', 'twilio' => 'Twilio', 'other' => __('lang_v1.other')], $sms_service , ['class' => 'form-control', 'id' => 'sms_service']); !!}
             </div>
         </div>
-    </div>
+        
+  
     <div class="row sms_service_settings @if($sms_service != 'nexmo') hide @endif" data-service="nexmo">
         <div class="col-xs-3">
             <div class="form-group">
@@ -258,6 +260,6 @@
                 </div>
             </div>
         </div>
-
+    </div>
     </div>
 </div>
