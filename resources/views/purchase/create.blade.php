@@ -8,7 +8,7 @@
 @endphp
 <!-- Content Header (Page header) -->
 <section class="content-header">
-    <h1>@lang('purchase.add_purchase') <i class="fa fa-keyboard-o hover-q text-muted" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('purchase.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i></h1>
+    <h1>@lang('purchase.add_purchase') <i  aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('purchase.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i></h1>
 </section>
 
 <!-- Main content -->
@@ -26,12 +26,17 @@
 	@component('components.widget', ['class' => 'box-primary'])
 		<div class="row">
 			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
-				<div class="form-group">
+				<div class="form-group" >
 					{!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
-						{!! Form::select('contact_id', [], null, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'supplier_id']); !!}
-						<span class="input-group-btn">
+
+					<div class="multi-input" style="display: flex">
+
+					<br/>
+						{!! Form::select('contact_id', [], null, ['class' => 'form-control width-60 pull-left', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'supplier_id']); !!}
+						<span class="input-group-btn ">
 							<button type="button" class="btn btn-default bg-white btn-flat add_new_supplier" data-name=""><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
 						</span>
+					</div>
 				</div>
 				<strong>
 					@lang('business.address'):
@@ -714,4 +719,19 @@
 
 	</script>
 	@include('purchase.partials.keyboard_shortcuts')
+@endsection
+
+@section('css')
+<style>
+.col-sm-2.text-center{
+	margin-top: 20px;
+}
+/* .input-group-btn:last-child > .btn, .input-group-btn:last-child > .btn-group {
+    z-index: 2;
+    height: 44px;
+    margin-left: -1px;
+    margin-top: -45px;
+}
+ */
+</style>
 @endsection

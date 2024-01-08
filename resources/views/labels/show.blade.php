@@ -265,10 +265,15 @@
 	<script src="{{ asset('js/labels.js?v=' . $asset_v) }}"></script>
 @endsection
 
+@section('css')
 <style>
 	div.input-group {
     position: initial;
-    display: contents;
+    /* display:inline-flex; */
     margin-bottom: 29px;
 	}
+	.input-group .form-control:last-child{
+		margin-top: 20px;
+	}
 </style>
+@endsection
