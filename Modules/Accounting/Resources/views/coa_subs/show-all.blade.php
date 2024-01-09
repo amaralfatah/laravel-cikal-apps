@@ -1,0 +1,454 @@
+@extends('accounting::layouts.app')
+@section('title')
+    {{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::lang.account', 1) }}
+@endsection
+
+@section('css')
+    <link rel="stylesheet" href="{{ Module::asset('accounting:css/plugins/vue.custom.css') }}">
+@endsection
+
+@section('content')
+
+    @include('accounting::layouts.nav')
+    <!-- Content Header (Page header) -->
+    @component('accounting::components.section_header')
+        @slot('title')
+            {{ 'chart of accounts : '}} <br>  <br>
+            {{ $coa->name . ' ('. $coa->gl_code.')' }} <br>
+            {{ 'Type : '. $coa->entity_type }}
+        @endslot
+        @slot('subtitle')
+            {{ 'Update sub chart of accounts' }}
+        @endslot
+    @endcomponent
+
+    <!-- Main content -->
+
+
+
+    <section class="content no-print">
+        @can('product.view')
+            <div class="row">
+
+                @component('accounting::components.box')
+                    @slot('body')
+                        <section>
+                            <div class="row col-md-12">
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                                            {!! Form::select('business_entities_id', $businessEntities,  $businessIdentityDefault->id, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                                            {!! Form::select('business_sites_id'
+                                                    , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
+                                                    , collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                            {!! Form::select('business_units_id'
+                                                    , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
+                                                    , collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row col-md-12">
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        {!! Form::label('entity_type', __('Entity type') . ':') !!}
+                                        <div>
+                                            {!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        {!! Form::label('coa_id', __('Charts Of Accounts') . ':') !!}
+                                        <div>
+                                            {!! Form::select('coa_id', $coas,
+                                            $coa->id ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Charts Of Accounts')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        {!! Form::label('is_master', __('Master sub coa') . ':') !!}
+                                        <div>
+                                            {!! Form::select('is_master', [ 1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        {!! Form::label('is_active', __('Active') . ':') !!}
+                                        <div>
+                                            {!! Form::select('is_active', [1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <button
+                                                id="create-sub-coa"
+                                                class="btn  btn-primary ladda-button width-100 "
+                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px;  border:none"
+                                                data-style="expand-right">
+                                            <span class="ladda-label">@lang( 'Create sub coa' )</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <br>
+                            <br>
+
+                            <div class="row col-md-12 mt-56">
+                                <div class="table-responsive tbl-own">
+                                    <table id="data-table-sub-coa"
+                                           class="table table-striped table-condensed table-hover">
+                                        <thead>
+                                        <tr>
+                                            <th style="font-size: 13px;">Action</th>
+                                            <th style="font-size: 13px;">Code</th>
+                                            <th style="font-size: 13px;">Coa name</th>
+                                            <th style="font-size: 13px;">Entitas</th>
+                                            <th style="font-size: 13px;">Detail</th>
+                                        </tr>
+                                        </thead>
+
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    @endslot
+                @endcomponent
+
+            </div>
+        @endcan
+    </section>
+
+    <div class="modal fade create-sub-coa-modal " tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+
+                {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\CoaSubController::class, 'store']), 'method' => 'POST', 'id' => 'sub-coa-create-form' ]) !!}
+
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                                aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">@lang( 'Create sub coa' )</h4>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        {!! Form::label('name', __( 'Sub coa name' ) . ':*') !!}
+                        {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'sub coa name' )]); !!}
+                    </div>
+                    <div class="form-group">
+                        {!! Form::label('description', __( 'description' ) . ':') !!}
+                        {!! Form::textarea('description', null, ['class' => 'form-control', 'placeholder' => __( 'description' )]); !!}
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">@lang( 'messages.update' )</button>
+                    <button type="button" class="btn btn-default"
+                            data-dismiss="modal">@lang( 'messages.close' )</button>
+                </div>
+
+                {!! Form::close() !!}
+            </div>
+        </div><!-- /.modal-content -->
+    </div>
+    <div class="modal fade edit-sub-coa-modal " tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"> </div>
+
+
+@stop
+@section('javascript')
+    <script>
+        $(document).ready(function () {
+            let coa = @json($coa);
+            console.log(coa, coa['coa_subs']);
+            let coaSubTable = $('#data-table-sub-coa').DataTable({
+                processing: true,
+                serverSide: true,
+                autoWidth: false,
+                "searching": false,
+                "ordering": false,
+                fixedColumns: {
+                    left: 1,
+                    right: 1
+                },
+                scrollCollapse: true,
+                // scrollX: true,
+                ajax: {
+                    method: 'post',
+                    dataType: 'json',
+                    data: function (d) {
+                        return getAllInput()
+                    },
+                    url: '/accounting/sub-coa/table-coa-sub',
+                },
+
+                columns: [
+                    {data: 'action', name: 'action'},
+                    {data: 'coa.gl_code', name: 'coa.gl_code'},
+                    {data: 'coa.name', name: 'coa.name'},
+                    {data: 'coa.entity_type', name: 'coa.entity_type'},
+                    {data: 'name', name: 'name'}
+                ],
+                columnDefs: [
+                    {
+                        'targets': 'no-sort',
+                        'orderable': false,
+                        'searchable': false,
+                    }]
+            });
+            $(document).on('click', '#create-sub-coa', function () {
+                $('.create-sub-coa-modal').modal('show')
+            });
+
+            $(document).on('submit', '#sub-coa-create-form', function (e) {
+                e.preventDefault()
+                var data = getAllInput()
+                console.log(data);
+                $.ajax({
+                    method: 'post',
+                    url: $(this).attr('action'),
+                    dataType: 'json',
+                    data: data,
+                    beforeSend: function (xhr) {
+                        __disable_submit_button($(this).find('button[type="submit"]'));
+                    },
+                    success: function (result) {
+                        if (result.success == true) {
+                            $('div.account_model').modal('hide');
+                            toastr.success(result.msg);
+                            coaSubTable.ajax.reload();
+                            $('.create-sub-coa-modal').modal('hide')
+                            $('#name').val(null);
+                            $('#description').val(null);
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                        $('#sub-coa-create-form').attr('disabled', false);
+
+                    },
+                });
+            });
+
+            $(document).on('submit', '#sub-coa-edit-form', function (e) {
+                e.preventDefault()
+                var data =  $(this).serialize();
+                console.log(data);
+                console.log(data);
+                $.ajax({
+                    method: 'PUT',
+                    url: $(this).attr('action'),
+                    dataType: 'json',
+                    data: data,
+                    beforeSend: function (xhr) {
+                        __disable_submit_button($(this).find('button[type="submit"]'));
+                    },
+                    success: function (result) {
+                        if (result.success == true) {
+                            toastr.success(result.msg);
+                            $('.edit-sub-coa-modal').modal('hide')
+
+                            coaSubTable.ajax.reload();
+                            $('.edit-sub-coa-modal').html('')
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                        $('#sub-coa-edit-button').attr('disabled', false);
+
+                    },
+                });
+            });
+            $(document).on('change', '#business_entities_id', function () {
+                getSites();
+                getUnits();
+                coaSubTable.ajax.reload();
+            });
+
+            $(document).on('change', '#business_sites_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+                coaSubTable.ajax.reload();
+            });
+            $(document).on('change', '#business_units_id', function () {
+                coaSubTable.ajax.reload();
+            });
+
+            $(document).on('change', '#entity_type', function () {
+                getCoa()
+                coaSubTable.ajax.reload();
+            });
+            $(document).on('change', '#is_active', function () {
+                coaSubTable.ajax.reload();
+            });
+            $(document).on('change', '#is_master', function () {
+                coaSubTable.ajax.reload();
+            });
+            $(document).on('click', '.table-button', function () {
+                let id = this.getAttribute('data-id')
+                let type = this.getAttribute('data-button-type')
+                if(type == 'delete'){
+                    swal({
+                        title: LANG.sure,
+                        text: LANG.confirm_delete_barcode,
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: true,
+                    }).then((willDelete) => {
+                        if (willDelete) {
+                            var href = '/accounting/sub-coa/delete/' + id
+                            var data = $(this).serialize();
+
+                            $.ajax({
+                                method: "DELETE",
+                                url: href,
+                                dataType: "json",
+                                data: data,
+                                success: function(result){
+                                    if(result.success === true){
+                                        toastr.success(result.msg);
+                                        coaSubTable.ajax.reload();
+                                    } else {
+                                        toastr.error(result.msg);
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+
+                if (type =='edit'){
+                    $.ajax({
+                        method: 'put',
+                        url: '/accounting/sub-coa/edit/'+id,
+                        success: function (result) {
+                            if (result) {
+                                // toastr.success(result.msg);
+                                coaSubTable.ajax.reload();
+                                $('.edit-sub-coa-modal').html(result)
+                                $('.edit-sub-coa-modal').modal('show')
+                            } else {
+                                toastr.error(result.msg);
+                            }
+
+
+                        },
+                    });
+
+
+                }
+
+            });
+
+        });
+
+        function getAllInput() {
+            var values = {};
+            $('.form-control').each(function () {
+                values[this.name] = this.value;
+            });
+            return values;
+        }
+
+        function getSites() {
+            var data = {
+                entities_id: $("#business_entities_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    $('select#business_sites_id').html(result);
+                }
+            });
+        }
+
+        function getSites() {
+            var data = {
+                entities_id: $("#business_entities_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    $('select#business_sites_id').html(result);
+                }
+            });
+        }
+
+        function getUnits(formType = null) {
+            var data = {
+                sites_id: $("#business_sites_id").val(),
+                units_id: $("#business_units_id").val(),
+                entities_id: $("#business_entities_id").val(),
+                form_type: formType
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    if (formType == '_checkbox') {
+                        $('#split_business_units_checkbox').html(result);
+                    } else {
+                        $('select#business_units_id').html(result);
+                    }
+                }
+            });
+        }
+
+        function getCoa() {
+            var data = {
+                sites_id: $("#business_sites_id").val(),
+                units_id: $("#business_units_id").val(),
+                entities_id: $("#business_entities_id").val(),
+                entity_type: $("#entity_type").val(),
+                entity_type: $("#entity_type").val(),
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-coa',
+                dataType: 'html',
+                data: data,
+                success: function (result) {
+                    console.log('result', result)
+                    $('select#coa_id').html(result);
+
+                }
+            })
+        }
+
+    </script>
+@endsection

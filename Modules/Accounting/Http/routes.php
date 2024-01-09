@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Accounting\Http\Controllers\CoaSubController;
 
 Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin' ], 'prefix' => 'accounting', 'namespace' => 'Modules\Accounting\Http\Controllers' ], function () {
 
@@ -35,6 +36,18 @@ Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'la
 		Route::get ( '{id}/destroy', 'ChartOfAccountController@destroy' );
 		Route::get ( 'export', 'ChartOfAccountController@export' );
 	} );
+
+    // sub coa
+    Route::group(['prefix' => 'sub-coa', 'as' => '.sub-coa.'], function () {
+        Route::get('show-all/{id}', [CoaSubController::class, 'showAllSubCOA'])->name('sub-coa.show-all');
+        Route::put('/update/{id}', [CoaSubController::class, 'update'])->name('sub-coa.update');
+//        Route::get('/show/{id}', [CoaSubController::class, 'show'])->name('sub-coa.index');
+//        Route::get('/create', [CoaSubController::class, 'create'])->name('sub-coa.create');
+        Route::delete('/delete/{id}', [CoaSubController::class, 'destroy'])->name('sub-coa.delete');
+        Route::post('/store', [CoaSubController::class, 'store'])->name('sub-coa.store');
+        Route::post('/table-coa-sub', [CoaSubController::class, 'tableCoaSub'])->name('sub-coa.table-coa-sub');
+        Route::put('/edit/{id}', [CoaSubController::class, 'edit'])->name('sub-coa.edit');
+    });
 
 	//journal entries
 	Route::prefix ( 'journal_entry' )->group ( function () {
