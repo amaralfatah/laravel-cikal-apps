@@ -15,7 +15,7 @@ return [
 	'sells'                  => 'Sales',
 	'list_sale'              => 'List Sales',
 	'add_sale'               => 'Add Sale',
-	'pos_sale'               => 'PT POS INDONESIA',
+	'pos_sale'               => 'POS Settings',
 	'draft_added'            => 'Draft added successfully',
 	'invoice_added'          => 'Invoice added successfully',
 	'item'                   => 'Items',
