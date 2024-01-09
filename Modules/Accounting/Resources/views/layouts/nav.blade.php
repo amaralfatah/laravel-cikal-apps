@@ -82,7 +82,7 @@
 </section>
 
 <script>
-	$(document).ready(function(){
+	document.addEventListener('DOMContentLoaded', () => {
     var path = window.location.href; 
     var breadcrumb = path.split('/');
     var breadcrumb_last_item = breadcrumb[breadcrumb.length-1];
