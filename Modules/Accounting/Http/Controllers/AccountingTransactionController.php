@@ -52,7 +52,7 @@ class AccountingTransactionController extends Controller
 
 	public function expenses()
 	{
-		if (!auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' )) {
+		if (!auth ()->user ()->can ( 'all_expense.access' ) && !auth ()->user ()->can ( 'view_own_expense' ) && !auth ()->user ()->can ( 'accounting.transaction.expense' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
 

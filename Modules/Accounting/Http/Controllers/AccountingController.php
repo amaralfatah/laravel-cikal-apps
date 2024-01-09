@@ -198,7 +198,7 @@ class AccountingController extends Controller
 
 	public function transfers(Request $request)
 	{
-		if (!auth ()->user ()->can ( 'account.access' )) {
+		if (!auth ()->user ()->can ( 'account.access' ) && !auth ()->user ()->can ( 'accounting.transfers.index' )) {
 			abort ( 403, 'Unauthorized action.' );
 		}
 
