@@ -9,7 +9,6 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	<!-- Content Header (Page header) -->
 	@component('accounting::components.section_header')
 		@slot('title')
@@ -19,6 +18,8 @@
 			{{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::lang.account', 1) }}
 		@endslot
 	@endcomponent
+	@include('accounting::layouts.nav')
+
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
@@ -265,9 +266,9 @@
 
 										<div class="form-group">
 											<div class="checkbox">
-												<label>
+												<label style="margin-left: 40px">
 													<input name="has_opening_balance" type="checkbox"
-													       v-model="has_opening_balance">
+													       v-model="has_opening_balance" style="margin-left: -16px;margin-top:2px;">
 													{{ trans('accounting::general.has_opening_balance') }}
 												</label>
 											</div>
@@ -442,4 +443,12 @@
                 });
             }
 	</script>
+@endsection
+
+@section('css')
+<style>
+	.checkbox{
+		margin-left: -26px;
+	}
+</style>
 @endsection

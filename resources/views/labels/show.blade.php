@@ -31,7 +31,7 @@
 		</div>
 
 		<div class="row">
-			<div class="col-sm-10 col-sm-offset-2">
+			<div class="col-sm-8 col-sm-offset-2">
 				<table class="table table-bordered table-striped table-condensed" id="product_table">
 					<thead>
 						<tr>

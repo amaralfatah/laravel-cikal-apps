@@ -53,8 +53,8 @@
                 ['class' => 'form-control', 'id' => 'custom_payment_7']); !!}
             </div>
         </div>
-        <div class="clearfix"></div>
-        <div class="col-sm-12">
+        {{-- <div class="clearfix"></div> --}}
+        <div class="col-sm-8">
             <h4>@lang('lang_v1.labels_for_contact_custom_fields'):</h4>
         </div>
         <div class="col-sm-3">
@@ -99,7 +99,7 @@
                 ['class' => 'form-control', 'id' => 'contact_custom_field_6_label']); !!}
             </div>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-3" style="margin-left: 198px">
             <div class="form-group">
                 {!! Form::label('contact_custom_field_7_label', __('lang_v1.custom_field', ['number' => 7])); !!}
                 {!! Form::text('custom_labels[contact][custom_field_7]', !empty($custom_labels['contact']['custom_field_7']) ? $custom_labels['contact']['custom_field_7'] : null,
@@ -120,7 +120,7 @@
                 ['class' => 'form-control', 'id' => 'contact_custom_field_9_label']); !!}
             </div>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-3"style="margin-left: 198px">
             <div class="form-group">
                 {!! Form::label('contact_custom_field_10_label', __('lang_v1.custom_field', ['number' => 10])); !!}
                 {!! Form::text('custom_labels[contact][custom_field_10]', !empty($custom_labels['contact']['custom_field_10']) ? $custom_labels['contact']['custom_field_10'] : null,
@@ -128,11 +128,10 @@
             </div>
         </div>
         <div class="clearfix"></div>
-        <div class="col-sm-12">
+        
+        <div class="col-sm-9" style="margin-left:200px">
             <h4>@lang('lang_v1.labels_for_product_custom_fields'):</h4>
-        </div>
-
-        @for($i = 1; $i <= 20; $i++) <div class="col-sm-4">
+              @for($i = 1; $i <= 20; $i++) <div class="col-sm-4">
             <div class="form-group custom_label_product_div">
                 {!! Form::label('product_custom_field_label_' . $i, __('lang_v1.custom_field', ['number' => $i])); !!}
 
@@ -554,4 +553,8 @@
         </div>
     </div>
 </div>
-</div>
+
+            
+        </div>
+
+      </div>

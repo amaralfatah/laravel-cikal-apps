@@ -159,7 +159,7 @@
                 {!! Form::text('ref_no_prefixes[username]', $username_prefix, ['class' => 'form-control']); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-left: 198px;">
             <div class="form-group">
                 @php
                     $subscription_prefix = !empty($business->ref_no_prefixes['subscription']) ? $business->ref_no_prefixes['subscription'] : '';
@@ -177,7 +177,7 @@
                 {!! Form::text('ref_no_prefixes[draft]', $draft_prefix, ['class' => 'form-control']); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-left: 198px;">
             <div class="form-group">
                 @php
                     $sales_order_prefix = !empty($business->ref_no_prefixes['sales_order']) ? $business->ref_no_prefixes['sales_order'] : '';

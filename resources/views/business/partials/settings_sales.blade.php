@@ -57,7 +57,7 @@
             </div>
         </div>
 
-        <div class="col-sm-4">
+        <div class="col-sm-4" style="margin-top: -16px;">
             <div class="form-group">
                 <div class="checkbox">
                 <br>
@@ -69,72 +69,78 @@
                   @show_tooltip(__('lang_v1.minimum_sale_price_help'))
                 </div>
             </div>
-        </div>
-        <div class="col-sm-4">
-            <div class="form-group">
-                <div class="checkbox">
-                <br>
-                  <label>
-                    {!! Form::checkbox('pos_settings[allow_overselling]', 1,  
-                        !empty($pos_settings['allow_overselling']) ? true : false , 
-                    [ 'class' => 'input-icheck']); !!} {{ __( 'lang_v1.allow_overselling' ) }} 
-                  </label>
-                  @show_tooltip(__('lang_v1.allow_overselling_help'))
-                </div>
-            </div>
-            <div class="clearfix"></div>
             {{-- <div class="col-sm-4"> --}}
                 <div class="form-group">
                     <div class="checkbox">
-                        <label>
-                        {!! Form::checkbox('pos_settings[enable_sales_order]', 1, !empty($pos_settings['enable_sales_order']) , [ 'class' => 'input-icheck', 'id' => 'enable_sales_order']); !!} {{ __( 'lang_v1.enable_sales_order' ) }}
-                        </label>
-                      @show_tooltip(__('lang_v1.sales_order_help_text'))
+                    <br>
+                      <label>
+                        {!! Form::checkbox('pos_settings[allow_overselling]', 1,  
+                            !empty($pos_settings['allow_overselling']) ? true : false , 
+                        [ 'class' => 'input-icheck']); !!} {{ __( 'lang_v1.allow_overselling' ) }} 
+                      </label>
+                      @show_tooltip(__('lang_v1.allow_overselling_help'))
+                    </div>
+                </div>
+               
+            </div>
+            <div class="col-sm-4">
+                <div class="clearfix"></div>
+                {{-- <div class="col-sm-4"> --}}
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                            {!! Form::checkbox('pos_settings[enable_sales_order]', 1, !empty($pos_settings['enable_sales_order']) , [ 'class' => 'input-icheck', 'id' => 'enable_sales_order']); !!} {{ __( 'lang_v1.enable_sales_order' ) }}
+                            </label>
+                          @show_tooltip(__('lang_v1.sales_order_help_text'))
+                        </div>
+                    {{-- </div> --}}
+                </div>
+                {{-- <div class="col-sm-4"> --}}
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                            {!! Form::checkbox('pos_settings[is_pay_term_required]', 1, !empty($pos_settings['is_pay_term_required']) , [ 'class' => 'input-icheck', 'id' => 'is_pay_term_required']); !!} {{ __( 'lang_v1.is_pay_term_required' ) }}
+                            </label>
+                        </div>
                     </div>
                 {{-- </div> --}}
+        
+            {{-- </div> --}}
             </div>
-            {{-- <div class="col-sm-4"> --}}
-                <div class="form-group">
-                    <div class="checkbox">
-                        <label>
-                        {!! Form::checkbox('pos_settings[is_pay_term_required]', 1, !empty($pos_settings['is_pay_term_required']) , [ 'class' => 'input-icheck', 'id' => 'is_pay_term_required']); !!} {{ __( 'lang_v1.is_pay_term_required' ) }}
-                        </label>
+
+            <div class="row">
+                <div class="col-md-8"  style="margin-top: 50px"><h4>@lang('lang_v1.commission_agent'):</h4></div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        {!! Form::label('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
+                       
+                            {!! Form::select('sales_cmsn_agnt', $commission_agent_dropdown, $business->sales_cmsn_agnt, ['class' => 'form-control select2', 'style' => 'width: 100%;']); !!}
                     </div>
                 </div>
-            {{-- </div> --}}
-    
-        </div>
-        </div>
-       
-    <hr>
-    <div class="row">
-        <div class="col-md-12"><h4>@lang('lang_v1.commission_agent'):</h4></div>
-        <div class="col-sm-4">
-            <div class="form-group">
-                {!! Form::label('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
-               
-                    {!! Form::select('sales_cmsn_agnt', $commission_agent_dropdown, $business->sales_cmsn_agnt, ['class' => 'form-control select2', 'style' => 'width: 100%;']); !!}
-            </div>
-        </div>
-        <div class="col-sm-4">
-            <div class="form-group">
-                {!! Form::label('cmmsn_calculation_type', __('lang_v1.cmmsn_calculation_type') . ':') !!}
-                
-                    {!! Form::select('pos_settings[cmmsn_calculation_type]', ['invoice_value' => __('lang_v1.invoice_value'), 'payment_received' => __('lang_v1.payment_received')], !empty($pos_settings['cmmsn_calculation_type']) ? $pos_settings['cmmsn_calculation_type'] : null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'id' => 'cmmsn_calculation_type']); !!}
-            </div>
-        </div>
-        <div class="col-sm-4">
-            <div class="form-group">
-                <div class="checkbox">
-                    <label>
-                    {!! Form::checkbox('pos_settings[is_commission_agent_required]', 1, !empty($pos_settings['is_commission_agent_required']) , [ 'class' => 'input-icheck', 'id' => 'is_commission_agent_required']); !!} {{ __( 'lang_v1.is_commission_agent_required' ) }}
-                    </label>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        {!! Form::label('cmmsn_calculation_type', __('lang_v1.cmmsn_calculation_type') . ':') !!}
+                        
+                            {!! Form::select('pos_settings[cmmsn_calculation_type]', ['invoice_value' => __('lang_v1.invoice_value'), 'payment_received' => __('lang_v1.payment_received')], !empty($pos_settings['cmmsn_calculation_type']) ? $pos_settings['cmmsn_calculation_type'] : null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'id' => 'cmmsn_calculation_type']); !!}
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                            {!! Form::checkbox('pos_settings[is_commission_agent_required]', 1, !empty($pos_settings['is_commission_agent_required']) , [ 'class' => 'input-icheck', 'id' => 'is_commission_agent_required']); !!} {{ __( 'lang_v1.is_commission_agent_required' ) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
+
         </div>
-    </div>
+          
+    {{-- <hr> --}}
+   
     <hr>
-    <div class="row">
+    <div class="row" style="margin-left: 190px">
         <div class="col-md-12"><h4>@lang('lang_v1.payment_link') @show_tooltip(__('lang_v1.payment_link_help_text')):</h4></div>
         <div class="col-sm-4">
             <div class="form-group">
@@ -148,13 +154,13 @@
         <div class="col-md-12">
             <h4>Razorpay: <small>(For INR India)</small></h4>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-5">
             <div class="form-group">
                 {!! Form::label('razor_pay_key_id', 'Key ID:') !!}
                 {!! Form::text('pos_settings[razor_pay_key_id]', $pos_settings['razor_pay_key_id'] ?? '', ['class' => 'form-control', 'id' => 'razor_pay_key_id']); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-5">
             <div class="form-group">
                 {!! Form::label('razor_pay_key_secret', 'Key Secret:') !!}
                 {!! Form::text('pos_settings[razor_pay_key_secret]', $pos_settings['razor_pay_key_secret'] ?? '', ['class' => 'form-control', 'id' => 'razor_pay_key_secret']); !!}
@@ -164,13 +170,13 @@
         <div class="col-md-12">
             <h4>Stripe:</h4>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-5">
             <div class="form-group">
                 {!! Form::label('stripe_public_key', __('lang_v1.stripe_public_key') . ':') !!}
                 {!! Form::text('pos_settings[stripe_public_key]', $pos_settings['stripe_public_key'] ?? '', ['class' => 'form-control', 'id' => 'stripe_public_key']); !!}
             </div>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-5">
             <div class="form-group">
                 {!! Form::label('stripe_secret_key', __('lang_v1.stripe_secret_key') . ':') !!}
                 {!! Form::text('pos_settings[stripe_secret_key]', $pos_settings['stripe_secret_key'] ?? '', ['class' => 'form-control', 'id' => 'stripe_secret_key']); !!}
