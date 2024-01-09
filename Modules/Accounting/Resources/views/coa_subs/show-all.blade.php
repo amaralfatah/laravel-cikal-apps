@@ -13,9 +13,7 @@
     <!-- Content Header (Page header) -->
     @component('accounting::components.section_header')
         @slot('title')
-            {{ 'chart of accounts : '}} <br>  <br>
-            {{ $coa->name . ' ('. $coa->gl_code.')' }} <br>
-            {{ 'Type : '. $coa->entity_type }}
+            {{ 'Sub chart of accounts : '}}
         @endslot
         @slot('subtitle')
             {{ 'Update sub chart of accounts' }}
@@ -49,7 +47,8 @@
                                             {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                             {!! Form::select('business_sites_id'
                                                     , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
-                                                    , collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                                    , null
+                                                    , ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                                         </div>
                                     </div>
 
@@ -60,7 +59,7 @@
                                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                             {!! Form::select('business_units_id'
                                                     , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
-                                                    , collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                                    ,  null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -208,7 +207,7 @@
                 },
 
                 columns: [
-                    {data: 'action', name: 'action'},
+                    {data: 'action', name: 'action' , 'class' : 'mw-20'},
                     {data: 'coa.gl_code', name: 'coa.gl_code'},
                     {data: 'coa.name', name: 'coa.name'},
                     {data: 'coa.entity_type', name: 'coa.entity_type'},
@@ -434,7 +433,6 @@
                 units_id: $("#business_units_id").val(),
                 entities_id: $("#business_entities_id").val(),
                 entity_type: $("#entity_type").val(),
-                entity_type: $("#entity_type").val(),
             };
 
             $.ajax({
@@ -452,3 +450,10 @@
 
     </script>
 @endsection
+
+<style>
+    .mw-20{
+        max-width: 20px;
+        width: 20px;
+    }
+</style>
