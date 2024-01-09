@@ -27,7 +27,7 @@
           </div>
       </div>
 
-      <div class="col-sm-4 @if(!$business->enable_product_expiry) hide @endif" id="on_expiry_div">
+      <div class="col-sm-4 @if(!$business->enable_product_expiry) hide @endif" id="on_expiry_div" style="margin-left: 33px">
           <div class="form-group">
               <div class="multi-input">
                   {!! Form::label('on_product_expiry', __('lang_v1.on_product_expiry') . ':') !!}
@@ -193,8 +193,21 @@
 .form-group {
   margin-bottom: 15px;
 }
+.row{
+  margin-top: 20px;
+}
+
+.pos-tab-content h4 {
+    margin-left: 0px;
+    padding-top: 12px;
+}
+
+.col-sm-12.text-center{
+  margin-top: auto;
+}
 
 .checkbox label {
   font-weight: 400;
+  margin-top: -14px;
 }
 </style>

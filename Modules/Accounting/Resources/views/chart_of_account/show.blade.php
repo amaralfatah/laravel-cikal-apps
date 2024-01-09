@@ -37,12 +37,12 @@
 											<div class="small-box bg-green">
 												<div class="inner">
 													<h4>
-														<strong class='text-white'>
+														<strong style="color: white">
 															<span>&nbsp;</span>
 															{{ format_currency($chart_of_account->opening_balance) }}
 														</strong>
-													</h4>
-													<p>
+													</h4 >
+													<p style="color: white">
 														{{ trans('account.opening_balance') }}
 													</p>
 												</div>
@@ -52,13 +52,13 @@
 										<div class="col-lg-6 col-xs-6">
 											<div class="small-box bg-green">
 												<div class="inner">
-													<h4>
-														<strong class='text-white'>
+													<h4 >
+														<strong style="color: white">
 															<span>&nbsp;</span>
 															{{ format_currency($chart_of_account->current_balance) }}
 														</strong>
 													</h4>
-													<p>
+													<p style="color: white">
 														{{ trans('accounting::lang.current') }}
 														{{ trans('accounting::lang.balance') }}
 													</p>

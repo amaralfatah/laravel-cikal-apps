@@ -17,8 +17,9 @@
         </div>
     </div>
 
-    <div class="clearfix"></div>
-    <div class="col-sm-12">
+
+    {{-- <div class="clearfix"></div> --}}
+    <div class="col-sm-8">
         <h4>@lang('lang_v1.earning_points_setting'):</h4>
     </div>
     <div class="col-sm-4">
@@ -41,10 +42,10 @@
         </div>
     </div>
    </div>
-   <div class="row well">
-    <div class="col-sm-12">
+   <div class="row " style="margin-top: -207px;margin-left:200px">
+    {{-- <div class="col-sm-8"> --}}
         <h4>@lang('lang_v1.redeem_points_setting'):</h4>
-    </div>
+    {{-- </div> --}}
     <div class="col-sm-4">
         <div class="form-group">
             {!! Form::label('redeem_amount_per_unit_rp', __('lang_v1.redeem_amount_per_unit_rp') . ':') !!} @show_tooltip(__('lang_v1.redeem_amount_per_unit_rp_tooltip'))

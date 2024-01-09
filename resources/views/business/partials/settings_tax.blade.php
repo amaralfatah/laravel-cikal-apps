@@ -1,5 +1,5 @@
 <div class="pos-tab-content" id="tab-tax-content" style="padding-top: 0px">
-    <div class="row">
+    <div class="row" style="margin-top: 20px;">
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('tax_label_1', __('business.tax_1_name') . ':') !!}

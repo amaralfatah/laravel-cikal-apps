@@ -9,7 +9,6 @@
 
 @section('content')
 
-	@include('accounting::layouts.nav')
 	<!-- Content Header (Page header) -->
 	@component('accounting::components.section_header')
 		@slot('title')
@@ -19,6 +18,8 @@
 			{{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::lang.account', 1) }}
 		@endslot
 	@endcomponent
+	@include('accounting::layouts.nav')
+
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">

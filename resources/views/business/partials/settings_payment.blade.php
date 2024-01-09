@@ -1,6 +1,6 @@
 <!--payment related settings -->
 <div class="pos-tab-content active" id="tab-payment-content">
-    <div class="row">
+    <div class="row" style="margin-top:5px">
         <div class="col-md-8">
             <div class="form-group">
                 {!! Form::label('cash_denominations', __('lang_v1.cash_denominations') . ':') !!}
@@ -14,16 +14,6 @@
                 {!! Form::label('enable_cash_denomination_on', __('lang_v1.enable_cash_denomination_on') . ':') !!}
                 {!! Form::select('pos_settings[enable_cash_denomination_on]', ['pos_screen' => __('lang_v1.pos_screen'), 'all_screens' => __('lang_v1.all_screen')], isset($pos_settings['enable_cash_denomination_on']) ? $pos_settings['enable_cash_denomination_on'] : 'pos_screen', ['class' => 'form-control', 'style' => 'width: 100%;' ]); !!}
             </div>
-        </div>
-
-        <div class="col-sm-4">
-            <div class="form-group">
-                {!! Form::label('enable_cash_denomination_for_payment_methods', __('lang_v1.enable_cash_denomination_for_payment_methods') . ':') !!}
-                {!! Form::select('pos_settings[enable_cash_denomination_for_payment_methods][]', $payment_types, isset($pos_settings['enable_cash_denomination_for_payment_methods']) ? $pos_settings['enable_cash_denomination_for_payment_methods'] : null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'multiple' ]); !!}
-            </div>
-        </div>
-
-        <div class="col-sm-4">
             <div class="form-group">
                 <div class="checkbox">
                 <br>
@@ -35,6 +25,17 @@
                   @show_tooltip(__('lang_v1.strict_check_help'))
                 </div>
             </div>
+        </div>
+
+        <div class="col-sm-4">
+            <div class="form-group">
+                {!! Form::label('enable_cash_denomination_for_payment_methods', __('lang_v1.enable_cash_denomination_for_payment_methods') . ':') !!}
+                {!! Form::select('pos_settings[enable_cash_denomination_for_payment_methods][]', $payment_types, isset($pos_settings['enable_cash_denomination_for_payment_methods']) ? $pos_settings['enable_cash_denomination_for_payment_methods'] : null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'multiple' ]); !!}
+            </div>
+        </div>
+
+        <div class="col-sm-4">
+            
         </div>
     </div>
 </div>

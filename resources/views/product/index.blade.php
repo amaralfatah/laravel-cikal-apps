@@ -929,8 +929,8 @@
             }
     </script>
 @endsection
-{{-- <style>
-    table.table-bordered.dataTable td{
-        width: 640px;
+<style>
+    div.nav-tabs-custom>.tab-content{
+        padding: 40px;
     }
-</style> --}}
+</style>
