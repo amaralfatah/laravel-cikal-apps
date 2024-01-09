@@ -16,6 +16,11 @@
 			<i class="fas fa-edit"></i>
 			<span>{{ trans_choice('accounting::lang.edit', 1) }}</span>
 		</a>
+		<a href="{{ url('accounting/sub-coa/show-all/' . $row->id ) }}"
+		   class="dropdown-item">
+			<i class="fas fa-plus"></i>
+			<span>{{ 'Add sub coa' }}</span>
+		</a>
 	@endcan
 	<div class="dropdown-divider"></div>
 	@can('accounting.chart_of_accounts.destroy')
