@@ -17,7 +17,7 @@ use Modules\Accounting\Entities\AccountingAccountsTransaction;
 use Modules\Accounting\Entities\AccountingAccountType;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
-use Modules\Accounting\Entities\coaSub;
+use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Utils\AccountingUtil;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
