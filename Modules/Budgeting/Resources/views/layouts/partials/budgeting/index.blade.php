@@ -4,7 +4,7 @@
 	@include('budgeting::layouts.nav')
 	<!-- Main content -->
 	<section class="content no-print" id="budget-app">
-		<div class="row">
+		<div class="row" style="margin-top: 10px">
 			<div class="col-sm-16" style="margin-top: -40px">
 				<div class='box'>
 					<div class="row">

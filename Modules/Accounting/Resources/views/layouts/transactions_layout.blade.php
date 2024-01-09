@@ -73,6 +73,7 @@
         });
 	</script>
 @endsection
+@section('css')
 <style>
 	.container-fluid .nav>li>a {
         float: left;
@@ -89,3 +90,5 @@
     margin-left: 20px;
    }
 </style>
+
+@endsection

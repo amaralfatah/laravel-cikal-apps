@@ -1,5 +1,5 @@
-<div class="pos-tab-content">
-     <div class="row">
+<div class="pos-tab-content active" id="tab-system-content">
+    <div class="row">
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('theme_color', __('lang_v1.theme_color')); !!}
@@ -17,7 +17,7 @@
                     ['class' => 'form-control select2', 'style' => 'width: 100%;', 'id' => 'default_datatable_page_entries']); !!}
             </div>
         </div>
-        <div class="col-sm-4" style="margin-top: 18px">
+        <div class="col-sm-4">
             <div class="form-group">
                 <div class="checkbox">
                   <label>

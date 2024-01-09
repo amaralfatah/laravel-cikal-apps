@@ -593,9 +593,15 @@
             @if (!empty($common_settings['enable_purchase_requisition']))
                 <div class="row check_group">
                     <div class="col-md-1">
+                        <button class="btn btn-link" type="button" data-toggle="collapse"
+                        data-target="#requisition-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.purchase_requisition')
+                    </button>
 
-                        <h4>@lang('lang_v1.purchase_requisition')</h4>
+                        {{-- <h4>@lang('lang_v1.purchase_requisition')</h4> --}}
                     </div>
+                    <div id="requisition-permissions" class="collapse check-group">
+
                     <div class="col-md-2">
                         <div class="checkbox">
                             <label>
@@ -655,13 +661,20 @@
 
                     </div>
                 </div>
+                </div>
                 <hr>
             @endif
             @if (!empty($common_settings['enable_purchase_order']))
                 <div class="row check_group">
                     <div class="col-md-1">
-                        <h4>@lang('lang_v1.purchase_order')</h4>
+                        <button class="btn btn-link" type="button" data-toggle="collapse"
+                        data-target="#requisition-order">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.purchase_order')
+                    </button>
+                        {{-- <h4>@lang('lang_v1.purchase_order')</h4> --}}
                     </div>
+                    <div id="requisition-order" class="collapse check-group">
+
                     <div class="col-md-2">
                         <div class="checkbox">
                             <label>
@@ -730,9 +743,12 @@
                                 </label>
                             </div>
                         </div>
+                    </div>
 
                     </div>
                 </div>
+                <hr>
+
             @endif
 
             <div class="row check_group">
@@ -1083,8 +1099,14 @@
             @if (!empty($pos_settings['enable_sales_order']))
                 <div class="row check_group">
                     <div class="col-md-1">
-                        <h4>@lang('lang_v1.sales_order')</h4>
+                        <button class="btn btn-link" type="button" data-toggle="collapse"
+                        data-target="#sales-order">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.sales_order')
+                    </button>
+                        {{-- <h4>@lang('lang_v1.sales_order')</h4> --}}
                     </div>
+                    <div id="sales-order" class="collapse check-group">
+
                     <div class="col-md-2">
                         <div class="checkbox">
                             <label>
@@ -1138,7 +1160,7 @@
                                 </label>
                             </div>
                         </div>
-
+                    </div>
                     </div>
                 </div>
                 <hr>
@@ -2138,16 +2160,26 @@
     .check-group {
         display: none;
     }
+
+    .row {
+    margin-top: 0px;
+    margin-bottom: 0px;
+   
+}
+.checkbox label, .radio label{
+         margin-top: -13px;
+         margin-left:60px;
+}
   </style>
   
 @endsection
 
-<script>
+{{-- <script>
   $('.btn-link').on('click', function() {
       $(this).find('i').toggleClass('fa-chevron-down fa-chevron-up');
       $($(this).data('target')).toggle();
   });
-</script>
+</script> --}}
 
 
 

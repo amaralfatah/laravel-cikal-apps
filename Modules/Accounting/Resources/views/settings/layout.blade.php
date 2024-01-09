@@ -64,6 +64,8 @@
 @section('javascript')
 	@yield('tab-javascript')
 @endsection
+
+@section('css')
 <style>
 	.container-fluid .nav>li>a {
         float: left;
@@ -74,10 +76,11 @@
         /* margin-left: -100px; */
 
     }
-
 	div .container-fluid .nav>li>a{
     padding-left: 0px;
     margin-left: 20px;
    }
 </style>
+
+@endsection
 

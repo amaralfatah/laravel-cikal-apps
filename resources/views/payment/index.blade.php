@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1>Payment 
+            <h1 style="margin-left: -20px;margin-top:-20px">Payment 
                 {{-- <small>Dashboard</small> --}}
             </h1>
         </section>
@@ -14,7 +14,7 @@
 
 
     <section class="content">
-        <div class="row">
+        <div class="row" style="margin-top: -32px">
             <!-- ./col -->
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->

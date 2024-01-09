@@ -1,4 +1,4 @@
-<div class="pos-tab-content">
+<div class="pos-tab-content active" id="tab-pos-content">
     <h4>@lang('business.add_keyboard_shortcuts'):</h4>
     <p class="help-block">@lang('lang_v1.shortcut_help'); @lang('lang_v1.example'): <b>ctrl+shift+b</b>, <b>ctrl+h</b></p>
     <p class="help-block">
@@ -223,7 +223,7 @@
             </div>
         </div>
 
-        <div class="col-sm-6" style="margin-left: 375px;margin-top: -47px;">
+        <div class="col-sm-6">
             <div class="form-group">
                 <div class="checkbox">
                 <br>
@@ -263,18 +263,6 @@
             </div>
         </div>
 
-        <div class="col-sm-4" style="margin-top: -47px;">
-            <div class="form-group">
-                <div class="checkbox">
-                <br>
-                  <label>
-                    {!! Form::checkbox('pos_settings[show_pricing_on_product_sugesstion]', 1,  
-                        !empty($pos_settings['show_pricing_on_product_sugesstion']) , 
-                    [ 'class' => 'input-icheck']); !!} {{ __( 'lang_v1.show_pricing_on_product_sugesstion' ) }}
-                  </label>
-                </div>
-            </div>
-        </div>
         <div class="col-sm-4">
             <div class="form-group">
                 <div class="checkbox">
@@ -326,6 +314,20 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="checkbox">
+                <br>
+                  <label>
+                    {!! Form::checkbox('pos_settings[show_pricing_on_product_sugesstion]', 1,  
+                        !empty($pos_settings['show_pricing_on_product_sugesstion']) , 
+                    [ 'class' => 'input-icheck']); !!} {{ __( 'lang_v1.show_pricing_on_product_sugesstion' ) }}
+                  </label>
+                </div>
+            </div>
+        </div>
     </div>    
+    <hr>
     @include('business.partials.settings_weighing_scale')
 </div>

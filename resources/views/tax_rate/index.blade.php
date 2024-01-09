@@ -15,7 +15,7 @@
     </section>
 
 
-    <section class="content" style="min-height:120px">
+    <section class="content" style="min-height:120px;margin-bottom: -37px;">
         <div class="row col-md-12" style="padding: 0px;">
             <!-- ./col -->
             <div class="col-lg-6 col-xs-6">
