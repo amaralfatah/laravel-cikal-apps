@@ -4,6 +4,7 @@ namespace Modules\Accounting\Entities;
 
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Enums\COAEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -34,7 +35,8 @@ class ChartOfAccount extends Model
         'detail_type_id',
         'business_entities_id',
         'business_units_id',
-        'business_sites_id'
+        'business_sites_id',
+        'entity_type'
     ];
     protected $appends = ['name_with_subtype', 'current_balance', 'last_opening_balance', 'last_reconcile_transaction_id'];
 
@@ -260,10 +262,13 @@ class ChartOfAccount extends Model
         return $query->where('chart_of_accounts.business_id', session('business.id'));
     }
 
-    public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true): Collection
+    public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true, $entity_type = null): Collection
     {
         $business_id = auth()->user()->business_id;
-        $query = ChartOfAccount::where('business_id', $business_id);
+        $query = ChartOfAccount::where('business_id', $business_id)
+            ->when($entity_type, function($query) use ($entity_type) {
+            $query->where('entity_type', $entity_type);
+        });
 
         if ($append_id) {
             $query->select(
@@ -283,5 +288,10 @@ class ChartOfAccount extends Model
     public function childrens():HasMany
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
+    }
+
+    public function coaSubs():HasMany
+    {
+        return $this->hasMany(CoaSub::class, 'coa_id', 'id');
     }
 }
