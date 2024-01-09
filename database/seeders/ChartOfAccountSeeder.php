@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\COAEnum;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,8 @@ class ChartOfAccountSeeder extends Seeder
         'detail_type_id',
         'business_entities_id',
         'business_units_id',
-        'business_sites_id'
+        'business_sites_id',
+        'entity_type'
     ];
 
     public function run()
@@ -49,15 +51,30 @@ class ChartOfAccountSeeder extends Seeder
                 )
                 ->get();
 
+            $entityTypes = [COAEnum::PT, COAEnum::YAYASAN];
+
             $coaDefaults = $this->getCoaDefault();
-            foreach ($units as $unit) {
+//            foreach ($units as $unit) {
+//                $this->create(
+//                    coaDefaults: $coaDefaults,
+//                    entity: $unit->businessEntity->businessLocation->id,
+//                    site: $unit->businessEntity->id,
+//                    unit: $unit->id,
+//                    entityType: null
+//                );
+//            }
+
+            foreach ($entityTypes as $entityType) {
                 $this->create(
                     coaDefaults: $coaDefaults,
-                    entity: $unit->businessEntity->businessLocation->id,
-                    site: $unit->businessEntity->id,
-                    unit: $unit->id
+                    entity: null,
+                    site: null,
+                    unit: null,
+                    entityType: $entityType
                 );
             }
+
+            ChartOfAccount::query()->whereNull('entity_type')->delete();
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -67,20 +84,21 @@ class ChartOfAccountSeeder extends Seeder
     }
 
 
-    public function create($coaDefaults, $entity, $site, $unit)
+    public function create($coaDefaults, $entity, $site, $unit, $entityType)
     {
+
         foreach ($coaDefaults as $coaDefault) {
 
-            $coa = $this->createCOA($coaDefault, $entity, $site, $unit);
+            $coa = $this->createCOA($coaDefault,$entityType, $entity, $site, $unit);
             if ($coaDefault->childrens ?? false) {
-                foreach ($coaDefault->childrens as $coaDefault) {
-                    $this->createCOA($coaDefault, $entity, $site, $unit, $coa->id ?? null);
+                foreach ($coaDefault->childrens as $coaDefaultChild) {
+                    $this->createCOA($coaDefaultChild,$entityType, $entity, $site, $unit, $coa->id ?? null);
                 }
             }
         }
     }
 
-    public function createCOA($coaDefault, $entity, $site, $unit, $parentId = false)
+    public function createCOA($coaDefault,$entityType, $entity, $site, $unit, $parentId = false)
     {
 
         $isExist = ChartOfAccount::query()
@@ -89,6 +107,7 @@ class ChartOfAccountSeeder extends Seeder
             ->where('business_entities_id', $entity)
             ->where('business_sites_id', $site)
             ->where('business_units_id', $unit)
+            ->where('entity_type', $entityType)
             ->exists();
 
         if (!$isExist) {
@@ -100,6 +119,7 @@ class ChartOfAccountSeeder extends Seeder
                 ->put('business_sites_id', $site)
                 ->put('business_units_id', $unit)
                 ->put('parent_id', $parentId ? $parentId : null)
+                ->put('entity_type', $entityType ?? null)
                 ->toArray();
             $coaReturn = ChartOfAccount::create($payload);
         }
