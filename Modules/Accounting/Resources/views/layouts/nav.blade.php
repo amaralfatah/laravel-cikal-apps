@@ -63,7 +63,7 @@
 					</li>--}}
 
 
-					@if (auth()->user()->can('brand.view'))
+					@if (auth()->user()->can('brand.view') || auth()->user()->can('accounting.view'))
 						<li @if (request()->segment(1) == 'report') class="active" @endif>
 							<a href="{{ url('report/accounting') }}">@lang('accounting::lang.reports')</a>
 						</li>
@@ -82,7 +82,7 @@
 </section>
 
 <script>
-	document.addEventListener('DOMContentLoaded', () => {
+	$(document).ready(function(){
     var path = window.location.href; 
     var breadcrumb = path.split('/');
     var breadcrumb_last_item = breadcrumb[breadcrumb.length-1];
