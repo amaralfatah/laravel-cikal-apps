@@ -4,6 +4,13 @@
     --font-color-black: #1d1d1f;
     
 }
+
+.row {
+    margin-top:-10px;
+    margin-bottom: 0px;
+    margin-right: -10px;
+    margin-left: -10px;
+}
 h1,h3,h4{
     text-transform: capitalize;
     color: var(--font-color-black);
@@ -1819,7 +1826,7 @@ overflow-x: auto;
    
     padding-left: 0px;
     margin-bottom: 0;
-    padding-top: 15px;
+    padding-top: 0px;
     
 }
 
@@ -1873,7 +1880,7 @@ overflow-x: auto;
 }
 
    .box-header>.box-tools{
-    margin-right: 0px;
+    margin-right: auto;
     margin-top: 20px;
     margin-bottom: -20px;
    }
@@ -1885,6 +1892,7 @@ overflow-x: auto;
 
 
 div.dataTables_wrapper div.dataTables_filter input {
+    margin-right: 0px !important;
     margin-left: 1.5em;
 }
 

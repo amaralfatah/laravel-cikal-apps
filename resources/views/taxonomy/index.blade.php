@@ -11,18 +11,18 @@
 @endif
 <!-- Content Header (Page header) -->
 <section class="content-header">
-    {{-- <h1>{{$heading }}
+    <h1>{{$heading }}
         <small>
             {{ $module_category_data['sub_heading'] ?? __( 'category.manage_your_categories' ) }}
         </small>
         @if(isset($module_category_data['heading_tooltip']))
             @show_tooltip($module_category_data['heading_tooltip'])
         @endif
-    </h1> --}}
-    <!-- <ol class="breadcrumb">
+    </h1>
+    {{-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
         <li class="active">Here</li>
-    </ol> -->
+    </ol> --}}
 </section>
 
 <!-- Main content -->

@@ -5,7 +5,7 @@
         <b>@lang('lang_v1.available_key_names_are'):</b>
         <br> shift, ctrl, alt, backspace, tab, enter, return, capslock, esc, escape, space, pageup, pagedown, end, home, <br>left, up, right, down, ins, del, and plus
     </p>
-    <div class="row">
+    <div class="row" style="margin-top:15px">
         <div class="col-sm-6">
             <table class="table table-striped">
                 <tr>
@@ -91,7 +91,8 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row" style="margin-left: 173px;
+    margin-bottom: 60px;">
         <div class="col-sm-12">
             <h4>@lang('lang_v1.pos_settings'):</h4>
         </div>
@@ -227,7 +228,7 @@
             <div class="form-group">
                 <div class="checkbox">
                 <br>
-                  <label>
+                  <label style="margin-left: -158px;">
                     {!! Form::checkbox('pos_settings[inline_service_staff]', 1,  
                     !empty($pos_settings['inline_service_staff']) ? true : false , 
                     [ 'class' => 'input-icheck']); !!} {{ __( 'lang_v1.enable_service_staff_in_product_line' ) }}
@@ -328,6 +329,7 @@
             </div>
         </div>
     </div>    
-    <hr>
+    {{-- <hr> --}}
     @include('business.partials.settings_weighing_scale')
 </div>
+

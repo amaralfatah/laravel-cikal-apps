@@ -18,7 +18,7 @@
             'id' => 'bussiness_edit_form',
             'files' => true,
         ]) !!}
-        <div class="row">
+        <div class="row" style="margin-top: 0px">
             <div class="col-xs-12">
                 <!--  <pos-tab-container> -->
                 <div class="col-xs-12 pos-tab-container">
@@ -89,15 +89,16 @@
                         @include('business.partials.settings_custom_labels', ['tabId' => 'tab-labels'])
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <button class="btn btn-danger btn-big" type="submit">@lang('business.update_settings')</button>
+                    </div>
+                </div>
                 <!--  </pos-tab-container> -->
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-sm-12 text-center">
-                <button class="btn btn-danger btn-big" type="submit">@lang('business.update_settings')</button>
-            </div>
-        </div>
+       
         {!! Form::close() !!}
     </section>
     <!-- /.content -->
