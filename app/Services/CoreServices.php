@@ -16,10 +16,11 @@ use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Services\BudgetService;
 use View;
 
-class CoreServices {
+class CoreServices
+{
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @return string
      */
     public function getBusinessSites($request)
@@ -28,14 +29,14 @@ class CoreServices {
         $entities_id = $request->get('entities_id');
 
         $query = BusinessEntities::where('business_id', $business_id)
-                    ->where('business_sites_id', $entities_id);
+            ->where('business_sites_id', $entities_id);
 
         $entities = $query->pluck('name', 'id');
 
         //dynamically generate dropdown
-       return View::make('budgeting::core.business_entities')
-                        ->with(compact('entities'))
-                        ->render();
+        return View::make('budgeting::core.business_entities')
+            ->with(compact('entities'))
+            ->render();
 
     }
 
@@ -45,14 +46,18 @@ class CoreServices {
         $entitiesId = $request->get('entities_id');
         $siteId = $request->get('sites_id');
         $unitId = $request->get('units_id');
+        $entityType = $request->get('entity_type');
 
 
         $data = ChartOfAccount::select(DB::raw(
             "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
             ->where('business_id', $businessId)
-            ->where('business_entities_id', $entitiesId)
-            ->where('business_sites_id', $siteId)
-            ->where('business_units_id', $unitId)
+            ->when(!blank($entityType), function ($query) use ($entityType) {
+                return $query->where('entity_type', $entityType);
+            })
+//            ->where('business_entities_id', $entitiesId)
+//            ->where('business_sites_id', $siteId)
+//            ->where('business_units_id', $unitId)
             ->pluck('name', 'id');
 
 
@@ -76,7 +81,7 @@ class CoreServices {
 
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @return string
      */
     public function getApproveBy($request)
@@ -98,8 +103,7 @@ class CoreServices {
             ->first();
 
 
-        $recipients = !blank($budgetService) ? User::whereIn('id', json_decode($budgetService ? $budgetService->$approveBy : "[]" ))->pluck( 'id') : null;
-
+        $recipients = !blank($budgetService) ? User::whereIn('id', json_decode($budgetService ? $budgetService->$approveBy : "[]"))->pluck('id') : null;
 
 
         //dynamically generate dropdown
@@ -111,7 +115,7 @@ class CoreServices {
 
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @return string
      */
     public function getBusinessUnits($request)
@@ -125,68 +129,68 @@ class CoreServices {
         $units = $query->pluck('name', 'id');
 
         //dynamically generate dropdown
-        return View::make('budgeting::core.business_units'.$formType)
-                        ->with(compact('units'))
-                        ->render();
+        return View::make('budgeting::core.business_units' . $formType)
+            ->with(compact('units'))
+            ->render();
     }
 
     /**
      * Return list of locations for a business
      *
-     * @param  int  $business_id
-     * @param  bool  $show_all  = false
-     * @param  bool  $append_id
+     * @param int $business_id
+     * @param bool $show_all = false
+     * @param bool $append_id
      * @return Collection
      */
-	public function entitiesForDropdown($business_id, $show_all = false, $append_id = true): Collection
+    public function entitiesForDropdown($business_id, $show_all = false, $append_id = true): Collection
     {
-		$query = BusinessLocation::where ( 'business_id', $business_id )->Active ();
-		if ($append_id) {
-			$query->select (
-				DB::raw ( "IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS name" ),
-				'id'
-			);
-		}
-		$result = $query->get ();
-		$locations = $result->pluck ( 'name', 'id' );
-		if ($show_all) {
-			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations' );
-		}
-		return $locations;
-	}
+        $query = BusinessLocation::where('business_id', $business_id)->Active();
+        if ($append_id) {
+            $query->select(
+                DB::raw("IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS name"),
+                'id'
+            );
+        }
+        $result = $query->get();
+        $locations = $result->pluck('name', 'id');
+        if ($show_all) {
+            $locations->prepend(__('report.all_locations'), 'access_all_locations');
+        }
+        return $locations;
+    }
 
     /**
      * Return list of locations for a business
      *
-     * @param  int  $business_id
-     * @param  bool  $show_all  = false
-     * @param  bool  $append_id
+     * @param int $business_id
+     * @param bool $show_all = false
+     * @param bool $append_id
      * @return Collection
      */
-	public function sitesForDropdown($business_id, $show_all = false, $append_id = true): Collection
+    public function sitesForDropdown($business_id, $show_all = false, $append_id = true): Collection
     {
-		$query = BusinessEntities::where ( 'business_id', $business_id )->Active ();
-		if ($append_id) {
-			$query->select (
-				DB::raw ( "IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
-				'id'
-			);
-		}
-		$result = $query->get ();
-		$locations = $result->pluck ( 'name', 'id' );
-		if ($show_all) {
-			$locations->prepend ( __ ( 'report.all_locations' ), 'access_all_locations_entities' );
-		}
-		return $locations;
-	}
+        $query = BusinessEntities::where('business_id', $business_id)->Active();
+        if ($append_id) {
+            $query->select(
+                DB::raw("IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name"),
+                'id'
+            );
+        }
+        $result = $query->get();
+        $locations = $result->pluck('name', 'id');
+        if ($show_all) {
+            $locations->prepend(__('report.all_locations'), 'access_all_locations_entities');
+        }
+        return $locations;
+    }
 
     public function getIdentityDefault($businessId, $dropDownBusinessEntities, $dropDownBusinessSites, $dropDownBusinessUnits)
     {
         return BusinessLocation::where('business_id', $businessId)
-                               ->whereIn('id', collect($dropDownBusinessEntities)->keys()->toArray())
-                               ->select(['id', 'name'])
-                               ->with(['businessEntities:id,business_sites_id,name', 'businessEntities.businessUnits:id,business_sites_id,name'])
-                               ->whereHas('businessEntities', function ($query) use ($dropDownBusinessUnits, $dropDownBusinessSites) {
+            ->whereIn('id', collect($dropDownBusinessEntities)->keys()->toArray())
+            ->select(['id', 'name'])
+            ->with(['businessEntities:id,business_sites_id,name', 'businessEntities.businessUnits:id,business_sites_id,name'])
+            ->whereHas('businessEntities', function ($query) use ($dropDownBusinessUnits, $dropDownBusinessSites) {
                 return $query->whereIn('id', collect($dropDownBusinessSites)->keys()->toArray())->whereHas('businessUnits', function ($query) use ($dropDownBusinessUnits) {
                     $query->whereIn('id', collect($dropDownBusinessUnits)->keys()->toArray());
                 });
@@ -196,26 +200,26 @@ class CoreServices {
     /**
      * Return list of locations for a business
      *
-     * @param  int  $business_id
-     * @param  bool  $show_all  = false
-     * @param  bool  $append_id
+     * @param int $business_id
+     * @param bool $show_all = false
+     * @param bool $append_id
      * @return Collection
      */
-	public function unitsForDropdown(int $business_id, bool $show_all = false, bool $append_id = true): Collection
+    public function unitsForDropdown(int $business_id, bool $show_all = false, bool $append_id = true): Collection
     {
-		$query = BusinessUnits::where ( 'business_id', $business_id );
-		if ($append_id) {
-			$query->select (
-				DB::raw ( "IF(business_units_id IS NULL OR business_units_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
-				'id',
-			);
-		}
-		$result = $query->get ();
-		$locations = $result->pluck ( 'name', 'id' );
-		if ($show_all) {
-			$locations->prepend ( __ ( 'report.all_locations' ), '' );
-		}
-		return $locations;
-	}
+        $query = BusinessUnits::where('business_id', $business_id);
+        if ($append_id) {
+            $query->select(
+                DB::raw("IF(business_units_id IS NULL OR business_units_id='', name, CONCAT(name, ' (', alias, ')')) AS name"),
+                'id',
+            );
+        }
+        $result = $query->get();
+        $locations = $result->pluck('name', 'id');
+        if ($show_all) {
+            $locations->prepend(__('report.all_locations'), '');
+        }
+        return $locations;
+    }
 
 }
