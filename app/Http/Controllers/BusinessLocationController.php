@@ -212,7 +212,7 @@ class BusinessLocationController extends Controller
 
 			$output = [
 				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => $e->getMessage() //__ ( 'messages.something_went_wrong' ),
 			];
 		}
 
