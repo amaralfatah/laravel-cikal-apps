@@ -190,7 +190,7 @@ class CoaSubController extends Controller
             if (blank($coa)) {
                 throw new \Exception('COA not found');
             }
-            coaSub::create($payload);
+            CoaSub::create($payload);
             $output = [
                 'success' => true,
                 'msg' => 'Success'
