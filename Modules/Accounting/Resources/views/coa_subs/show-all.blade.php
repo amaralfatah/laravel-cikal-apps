@@ -9,7 +9,6 @@
 
 @section('content')
 
-    @include('accounting::layouts.nav')
     <!-- Content Header (Page header) -->
     @component('accounting::components.section_header')
         @slot('title')
@@ -19,6 +18,8 @@
             {{ 'Update sub chart of accounts' }}
         @endslot
     @endcomponent
+    @include('accounting::layouts.nav')
+
 
     <!-- Main content -->
 

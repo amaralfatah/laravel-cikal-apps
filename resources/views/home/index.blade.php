@@ -807,25 +807,25 @@ $(document).ready(function() {
     });
 });
 
-    // document.querySelectorAll('.additional-content').forEach(function(content) {
-    //     content.style.display = 'none';
-    // });
-    // document.getElementById('salesContent').style.display = 'block';
+    document.querySelectorAll('.additional-content').forEach(function(content) {
+        content.style.display = 'none';
+    });
+    document.getElementById('salesContent').style.display = 'block';
 
 
-    // function toggle(contentId) {
-    //     document.querySelectorAll('.additional-content').forEach(function(content) {
-    //         content.style.display = 'none';
-    //     });
+    function toggle(contentId) {
+        document.querySelectorAll('.additional-content').forEach(function(content) {
+            content.style.display = 'none';
+        });
 
 
-    //     var contentElement = document.getElementById(contentId);
-    //     if (contentElement) {
-    //         setTimeout(function() {
-    //             contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
-    //         }, 100);
-    //     }
-    // }
+        var contentElement = document.getElementById(contentId);
+        if (contentElement) {
+            setTimeout(function() {
+                contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
+            }, 100);
+        }
+    }
 
 
     document.querySelectorAll('.additional').forEach(function(content) {

@@ -4,7 +4,7 @@
 @section('content')
 	@include('essentials::layouts.nav_hrm')
 	<!-- Main content -->
-	<section class="content">
+	<section class="content" style="margin-top: 20px">
 		<div class="row row-custom">
 			<div class="col-md-4 col-sm-6 col-xs-12 col-custom">
 				<div class="box box-solid">

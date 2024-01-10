@@ -65,7 +65,7 @@ class DataController extends Controller
 						'icon'   => 'fa fal fa-book', 'id' => 'tour_step14',
 						'active' => request ()->segment ( 1 ) == 'accounting' || request ()->segment ( 2 ) == 'accounting'
 					]
-				)->order ( 45 );
+				)->order ( 10 );
 				}
 
 			} );
