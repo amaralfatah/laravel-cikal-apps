@@ -22,7 +22,8 @@
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
-		@can('product.view')
+		@if (auth()->user()->can('product.view') ||
+			auth()->user()->can('accounting.reports.balance_sheet'))
 			<div class="row">
 
 				@component('accounting::components.box')
@@ -216,7 +217,7 @@
 				@endif
 
 			</div>
-		@endcan
+		@endif
 	</section>
 
 @stop
