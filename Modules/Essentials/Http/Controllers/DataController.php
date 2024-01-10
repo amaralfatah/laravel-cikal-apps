@@ -349,7 +349,6 @@ class DataController extends Controller
 				$menu->dropdown(
 					__('essentials::lang.hrm'),
 					function ($sub) {
-						
 						$sub->url(
 							action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard']),
 							__('essentials::lang.hrm'),

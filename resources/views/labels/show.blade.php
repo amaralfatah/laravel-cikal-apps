@@ -4,9 +4,10 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
+<section class="content-header" style="
+    margin-top: -10px;">
 <br>
-    <h1>@lang('barcode.print_labels') @show_tooltip(__('tooltip.print_label'))</h1>
+    <h1 style="display: -webkit-box;">@lang('barcode.print_labels') @show_tooltip(__('tooltip.print_label'))</h1>
     <!-- <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
         <li class="active">Here</li>
@@ -271,9 +272,16 @@
     position: initial;
     /* display:inline-flex; */
     margin-bottom: 29px;
+    margin-left: -40px;
 	}
 	.input-group .form-control:last-child{
 		margin-top: 20px;
+		margin-right: 91px;
+
 	}
+
+	b{
+    margin-left: 40px;
+}
 </style>
 @endsection

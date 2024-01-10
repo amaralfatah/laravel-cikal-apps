@@ -81,35 +81,35 @@
                         </li>
 
                         <li>
-                            <a href="#profit_by_categories" data-toggle="tab" aria-expanded="true"><i class="fa fa-tags"
+                            <a href="#profit_by_categories" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_categories')</a>
                         </li>
 
                         <li>
-                            <a href="#profit_by_brands" data-toggle="tab" aria-expanded="true"><i class="fa fa-diamond"
+                            <a href="#profit_by_brands" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_brands')</a>
                         </li>
 
                         <li>
                             <a href="#profit_by_locations" data-toggle="tab" aria-expanded="true"><i
-                                    class="fa fa-map-marker" aria-hidden="true"></i> @lang('lang_v1.profit_by_locations')</a>
+                                    aria-hidden="true"></i> @lang('lang_v1.profit_by_locations')</a>
                         </li>
 
                         <li>
-                            <a href="#profit_by_invoice" data-toggle="tab" aria-expanded="true"><i class="fa fa-file-alt"
+                            <a href="#profit_by_invoice" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_invoice')</a>
                         </li>
 
                         <li>
-                            <a href="#profit_by_date" data-toggle="tab" aria-expanded="true"><i class="fa fa-calendar"
+                            <a href="#profit_by_date" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_date')</a>
                         </li>
                         <li>
-                            <a href="#profit_by_customer" data-toggle="tab" aria-expanded="true"><i class="fa fa-user"
+                            <a href="#profit_by_customer" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_customer')</a>
                         </li>
                         <li>
-                            <a href="#profit_by_day" data-toggle="tab" aria-expanded="true"><i class="fa fa-calendar"
+                            <a href="#profit_by_day" data-toggle="tab" aria-expanded="true"><i 
                                     aria-hidden="true"></i> @lang('lang_v1.profit_by_day')</a>
                         </li>
                     </ul>

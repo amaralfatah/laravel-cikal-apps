@@ -764,10 +764,11 @@
 $(document).ready(function() {
     $('.info-box a.white, .info-box a').click(function() {
         $('.info-box a').removeClass('active');
-        $('.info-box a.white').removeClass('active');
+        // $('.info-box a.white').removeClass('active');
 
         $(this).addClass('active');
     });
+
 
     var salesLink = $('#salesLink');
     if (salesLink) {
