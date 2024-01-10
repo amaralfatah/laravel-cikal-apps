@@ -7,10 +7,12 @@ use DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Budgeting\Entities\ShareBillRate;
 
 class BusinessUnits extends Model
 {
+    use SoftDeletes;
     /**
 	 * The table associated with the model.
 	 *

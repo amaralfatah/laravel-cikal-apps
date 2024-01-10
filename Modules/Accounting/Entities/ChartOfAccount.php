@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ use Modules\Budgeting\Entities\BudgetRequests;
 
 class ChartOfAccount extends Model
 {
+    use SoftDeletes;
     protected $table = "chart_of_accounts";
     protected $fillable = [
         'reconcile_opening_balance',
