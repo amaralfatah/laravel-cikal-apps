@@ -57,16 +57,7 @@ class AdminSidebarMenu
 								[ 'icon' => 'fa fal fa-handshake', 'active' => request ()->segment ( 1 ) == 'sales-commission-agents' ]
 							);
 						}
-					},
-					[ 'icon' => 'fa fal fa-user' ]
-				)->order ( 10 );
-			}
 
-			//Contacts dropdown
-			if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'customer.view' ) || auth ()->user ()->can ( 'supplier.view_own' ) || auth ()->user ()->can ( 'customer.view_own' )) {
-				$menu->dropdown (
-					__ ( 'contact.contacts' ),
-					function ($sub) {
 						if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'supplier.view_own' )) {
 							$sub->url (
 								action ( [ \App\Http\Controllers\ContactController::class, 'index' ], [ 'type' => 'supplier' ] ),
@@ -102,9 +93,30 @@ class AdminSidebarMenu
 							);
 						}
 					},
-					[ 'icon' => 'fa fal fa-user-plus', 'id' => 'tour_step4' ]
-				)->order ( 15 );
+					[ 'icon' => 'fa fal fa-user' ]
+				)->order ( 10 );
 			}
+
+				//Tax Rate menu
+				if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
+					$menu->url (
+						action ( [ \App\Http\Controllers\TaxRateController::class, 'index' ] ),
+						__ ( 'Tax System' ),
+						[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
+					)->order ( 12 );
+				}
+
+			//Contacts dropdown
+			// if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'customer.view' ) || auth ()->user ()->can ( 'supplier.view_own' ) || auth ()->user ()->can ( 'customer.view_own' )) {
+			// 	$menu->dropdown (
+			// 		__ ( 'contact.contacts' ),
+			// 		function ($sub) {
+			// 		},
+			// 		[ 'icon' => 'fa fal fa-user-plus', 'id' => 'tour_step4' ]
+			// 	)->order ( 15 );
+			// }
+
+
 
 			//Products dropdown
 			if (auth ()->user ()->can ( 'product.view' ) || auth ()->user ()->can ( 'product.create' ) ||
@@ -245,7 +257,7 @@ class AdminSidebarMenu
 						}
 					},
 					[ 'icon' => 'fa fal fa-shopping-basket', 'id' => 'tour_step6' ]
-				)->order ( 25 );
+				)->order ( 30 );
 			}
 			//Sell dropdown
 			if ($is_admin || auth ()->user ()->hasAnyPermission ( [ 'sell.view', 'sell.create', 'direct_sell.access', 'view_own_sell_only', 'view_commission_agent_sell', 'access_shipping', 'access_own_shipping', 'access_commission_agent_shipping', 'access_sell_return', 'direct_sell.view', 'direct_sell.update', 'access_own_sell_return' ] )) {
@@ -361,7 +373,7 @@ class AdminSidebarMenu
 						}
 					},
 					[ 'icon' => 'fa fal fa-cash-register', 'id' => 'tour_step7' ]
-				)->order ( 30 );
+				)->order ( 25 );
 			}
 
             if ($is_admin || auth ()->user ()->hasAnyPermission ( [ 'sell.view', 'sell.create', 'direct_sell.access', 'view_own_sell_only', 'view_commission_agent_sell', 'access_shipping', 'access_own_shipping', 'access_commission_agent_shipping', 'access_sell_return', 'direct_sell.view', 'direct_sell.update', 'access_own_sell_return' ] )) {
@@ -372,28 +384,14 @@ class AdminSidebarMenu
 				)->order ( 31 );
 }
 			//Stock transfer dropdown/
-			if (in_array ( 'stock_transfers', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
-				$menu->dropdown (
-					__ ( 'lang_v1.stock_transfers' ),
-					function ($sub) {
-						if (auth ()->user ()->can ( 'purchase.view' )) {
-							$sub->url (
-								action ( [ \App\Http\Controllers\StockTransferController::class, 'index' ] ),
-								__ ( 'lang_v1.list_stock_transfers' ),
-								[ 'icon' => 'fa fal fa-list', 'active' => request ()->segment ( 1 ) == 'stock-transfers' && request ()->segment ( 2 ) == null ]
-							);
-						}
-						if (auth ()->user ()->can ( 'purchase.create' )) {
-							$sub->url (
-								action ( [ \App\Http\Controllers\StockTransferController::class, 'create' ] ),
-								__ ( 'lang_v1.add_stock_transfer' ),
-								[ 'icon' => 'fa fal fa-plus-circle', 'active' => request ()->segment ( 1 ) == 'stock-transfers' && request ()->segment ( 2 ) == 'create' ]
-							);
-						}
-					},
-					[ 'icon' => 'fa fal fa-truck' ]
-				)->order ( 35 );
-			}
+			// if (in_array ( 'stock_transfers', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
+			// 	$menu->dropdown (
+			// 		__ ( 'lang_v1.stock_transfers' ),
+			// 		function ($sub) {
+			// 							},
+			// 		[ 'icon' => 'fa fal fa-truck' ]
+			// 	)->order ( 35 );
+			// }
 
 			//stock adjustment dropdown
 			if (in_array ( 'stock_adjustment', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
@@ -414,6 +412,21 @@ class AdminSidebarMenu
 								[ 'icon' => 'fa fal fa-plus-circle', 'active' => request ()->segment ( 1 ) == 'stock-adjustments' && request ()->segment ( 2 ) == 'create' ]
 							);
 						}
+						if (auth ()->user ()->can ( 'purchase.view' )) {
+							$sub->url (
+								action ( [ \App\Http\Controllers\StockTransferController::class, 'index' ] ),
+								__ ( 'lang_v1.list_stock_transfers' ),
+								[ 'icon' => 'fa fal fa-list', 'active' => request ()->segment ( 1 ) == 'stock-transfers' && request ()->segment ( 2 ) == null ]
+							);
+						}
+						if (auth ()->user ()->can ( 'purchase.create' )) {
+							$sub->url (
+								action ( [ \App\Http\Controllers\StockTransferController::class, 'create' ] ),
+								__ ( 'lang_v1.add_stock_transfer' ),
+								[ 'icon' => 'fa fal fa-plus-circle', 'active' => request ()->segment ( 1 ) == 'stock-transfers' && request ()->segment ( 2 ) == 'create' ]
+							);
+						}
+
 					},
 					[ 'icon' => 'fa fal fa-pallet' ]
 				)->order ( 40 );
@@ -447,17 +460,10 @@ class AdminSidebarMenu
 						}
 					},
 					[ 'icon' => 'fa fal fa-wallet' ]
-				)->order ( 45 );
+				)->order ( 25 );
 			}
 
-			//Tax Rate menu
-			if (auth ()->user ()->can ( 'tax_rate.view' ) || auth ()->user ()->can ( 'tax_rate.create' )) {
-				$menu->url (
-					action ( [ \App\Http\Controllers\TaxRateController::class, 'index' ] ),
-					__ ( 'Tax System' ),
-					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'tax-rates' ]
-				)->order ( 76 );
-			}
+		
 
 			//Payment Dashboard
 			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
@@ -465,7 +471,7 @@ class AdminSidebarMenu
 					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
 					__ ( 'lang_v1.payment_dashboard' ),
 					[ 'icon' => 'fa fal fa-money', 'active' => request ()->segment ( 1 ) == 'payment-dashboard' ]
-				)->order ( 77 );
+				)->order ( 13 );
 			}
 
 			//Accounts dropdown
@@ -717,9 +723,9 @@ class AdminSidebarMenu
 			}
 
 			//Notification template menu
-			if (auth ()->user ()->can ( 'send_notifications' )) {
-				$menu->url ( action ( [ \App\Http\Controllers\NotificationTemplateController::class, 'index' ] ), __ ( 'lang_v1.notification_templates' ), [ 'icon' => 'fa fal fa-envelope', 'active' => request ()->segment ( 1 ) == 'notification-templates' ] )->order ( 147 );
-			}
+			// if (auth ()->user ()->can ( 'send_notifications' )) {
+			// 	$menu->url ( action ( [ \App\Http\Controllers\NotificationTemplateController::class, 'index' ] ), __ ( 'lang_v1.notification_templates' ), [ 'icon' => 'fa fal fa-envelope', 'active' => request ()->segment ( 1 ) == 'notification-templates' ] )->order ( 147 );
+			// }
 
 			//Settings Dropdown
 			if (auth ()->user ()->can ( 'business_settings.access' ) ||
@@ -799,6 +805,15 @@ class AdminSidebarMenu
 								[ 'icon' => 'fa fal fa-user-circle', 'active' => request ()->segment ( 1 ) == 'types-of-service' ]
 							);
 						}
+
+						if (auth ()->user ()->can ( 'access_types_of_service' )) {
+							$sub->url (
+								action ( [ \App\Http\Controllers\NotificationTemplateController::class, 'index' ] ), __ ( 'lang_v1.notification_templates' ), [ 'icon' => 'fa fal fa-envelope', 'active' => request ()->segment ( 1 ) == 'notification-templates' ] 
+							);
+						}
+
+						
+			
 					},
 					[ 'icon' => 'fa fa-light fal fa fa-light fa-sliders', 'id' => 'tour_step3' ]
 				)->order ( 150 );
