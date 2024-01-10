@@ -296,6 +296,9 @@
                 coaSubTable.ajax.reload();
             });
 
+            $(document).on('change', '#coa_id', function () {
+                coaSubTable.ajax.reload();
+            });
             $(document).on('change', '#entity_type', function () {
                 getCoa()
                 coaSubTable.ajax.reload();
