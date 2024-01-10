@@ -317,8 +317,11 @@ class ChartOfAccountController extends Controller
 		$account_subtypes     = AccountSubtype::forBusiness ()->active ()->get ();
 		$account_detail_types = AccountDetailType::forBusiness ()->active ()->get ();
 		$chart_of_accounts    = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->where ( 'id', '!=', $id )->orderBy ( 'gl_code' )->get ();
+		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
+		$businessSites = BusinessEntities::forDropdown(session ( 'business.id' ), false);
+        $businessUnits = BusinessUnits::forDropdown(session ( 'business.id' ), false);
 
-		return view ( 'accounting::chart_of_account.edit', compact ( 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts' ) );
+		return view ( 'accounting::chart_of_account.edit', compact ( 'business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts' ) );
 	}
 
 	/**
@@ -351,7 +354,7 @@ class ChartOfAccountController extends Controller
 		$chart_of_account->active             = $request->active;
 		$chart_of_account->notes              = $request->notes;
 		$chart_of_account->business_id        = session ( 'business.id' );
-		$chart_of_account->business_entities_id        = session ( 'business.id' );
+		$chart_of_account->business_entities_id        = $request->business_entities_id;
 		$chart_of_account->business_sites_id        = $request->business_sites_id;
 		$chart_of_account->business_units_id        = $request->business_units_id;
 		$chart_of_account->opening_balance    = $request->opening_balance ?: 0;

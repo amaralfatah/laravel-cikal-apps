@@ -25,8 +25,8 @@
                 <div class="clearfix"></div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('business_sites_id', __( 'business.business_entities' ) . ':') !!}
-                        {!! Form::select('business_sites_id', $businessEntities, $businessEntities, ['class' => 'form-control', 'placeholder' => __( 'business.business_entities' ) ]); !!}
+                        {!! Form::label('business_sites_id', __( 'business.business_locations' ) . ':') !!}
+                        {!! Form::select('business_sites_id', $businessEntities, $businessEntities, ['class' => 'form-control', 'placeholder' => __( 'business.business_locations' ) ]); !!}
                     </div>
                 </div>
                 <div class="col-sm-6">
@@ -90,23 +90,6 @@
                 <div class="clearfix"></div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('invoice_scheme_id', __('invoice.invoice_scheme_for_pos') . ':*') !!} @show_tooltip(__('tooltip.invoice_scheme'))
-                        {!! Form::select('invoice_scheme_id', $invoice_schemes, null, ['class' => 'form-control', 'required',
-                        'placeholder' => __('messages.please_select')]); !!}
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        {!! Form::label('sale_invoice_scheme_id', __('invoice.invoice_scheme_for_sale') . ':*') !!}
-                        {!! Form::select('sale_invoice_scheme_id', $invoice_schemes, null, ['class' => 'form-control', 'required',
-                        'placeholder' => __('messages.please_select')]); !!}
-                    </div>
-                </div>
-
-
-                <div class="col-sm-6">
-                    <div class="form-group">
                         {!! Form::label('invoice_layout_id', __('lang_v1.invoice_layout_for_pos') . ':*') !!} @show_tooltip(__('tooltip.invoice_layout'))
                         {!! Form::select('invoice_layout_id', $invoice_layouts, null, ['class' => 'form-control', 'required',
                         'placeholder' => __('messages.please_select')]); !!}
@@ -119,7 +102,7 @@
                         'placeholder' => __('messages.please_select')]); !!}
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-sm-12">
                     <div class="form-group">
                         {!! Form::label('selling_price_group_id', __('lang_v1.default_selling_price_group') . ':') !!} @show_tooltip(__('lang_v1.location_price_group_help'))
                         {!! Form::select('selling_price_group_id', $price_groups, null, ['class' => 'form-control',

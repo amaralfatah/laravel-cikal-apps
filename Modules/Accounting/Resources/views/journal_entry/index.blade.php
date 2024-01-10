@@ -22,118 +22,118 @@
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
+		@if (auth()->user()->can('product.view') ||
+			auth()->user()->can('accounting.journal_entries.index'))
+			<div class="row">
+				<div class="col-md-12">
+					@component('accounting::components.filters', ['title' => __('report.filters')])
+						{{-- <form method="get" action="{{ Request::url() }}"> --}}
+							<div class="modal-body">
 
-		<div class="row">
-			<div class="col-md-12">
-				@component('accounting::components.filters', ['title' => __('report.filters')])
-					{{-- <form method="get" action="{{ Request::url() }}"> --}}
-						<div class="modal-body">
+								<div class="form-group @if (!count($_GET) > 0) d-none @endif">
+									<a class="btn btn-sm btn-success" href="{{ Request::url() }}">
+										<i ></i>
+										{{ trans_choice('accounting::lang.clear', 1) }} {{ trans_choice('accounting::lang.filter', 2) }}
+									</a>
+								</div>
 
-							<div class="form-group @if (!count($_GET) > 0) d-none @endif">
-								<a class="btn btn-sm btn-success" href="{{ Request::url() }}">
-									<i ></i>
-									{{ trans_choice('accounting::lang.clear', 1) }} {{ trans_choice('accounting::lang.filter', 2) }}
-								</a>
+								<div class="row">
+									@if(empty($only) || in_array('journal_entry_list_filter_location_id', $only))
+									<div class="col-md-3">
+										<div class="form-group">
+											{!! Form::label('journal_entry_list_filter_location_id',  __('Business Entities') . ':') !!}
+											{!! Form::select('journal_entry_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+										</div>
+									</div>
+									@endif
+									@if(empty($only) || in_array('journal_entry_list_filter_site_id', $only))
+									<div class="col-md-3">
+										<div class="form-group">
+											{!! Form::label('journal_entry_list_filter_site_id',  __('Business Sites') . ':') !!}
+											{!! Form::select('journal_entry_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+										</div>
+									</div>
+									@endif
+									@if(empty($only) || in_array('journal_entry_list_filter_unit_id', $only))
+									<div class="col-md-3">
+										<div class="form-group">
+											{!! Form::label('journal_entry_list_filter_unit_id',  __('Business Units') . ':') !!}
+											{!! Form::select('journal_entry_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+										</div>
+									</div>
+									@endif
+									@if(empty($only) || in_array('journal_entry_list_filter_date_range', $only))
+									<div class="col-md-3">
+										<div class="form-group">
+											{!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
+											{!! Form::text('journal_entry_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
+										</div>
+									</div>
+									@endif
+									@if(empty($only) || in_array('chart_of_account_id', $only))
+									<div class="col-md-3">
+										<div class="form-group">
+											{!! Form::label('chart_of_account_id',  __('Accounts') . ':') !!}
+											{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+										</div>
+									</div>
+									@endif
+								</div>
+
+								{{-- <div class="form-group">
+									<label for="chart_of_account_id"
+										class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
+									<!--<v-select v-model="chart_of_account_id" :options="chart_of_accounts" :reduce="chart_of_accounts => chart_of_accounts.id" label="name"/>-->
+									<select class="form-control select2" name="chart_of_account_id"
+											v-model="chart_of_account_id"
+											style="width: 100%; height: calc(2.25rem + 2px)">
+										<option value="">All accounts</option>
+										<option v-for="account in chart_of_accounts" :value="account.id">@{{ account.name
+											}}
+										</option>
+									</select>
+								</div> --}}
+								<!--<input type="hidden" name="chart_of_account_id" :value="chart_of_account_id">-->
+
+								{{-- <div class="row">
+									<div class="form-group col-md-6">
+										<label for="start_date"
+											class="control-label">{{ trans_choice('accounting::lang.start_date', 1) }}</label>
+										<input class="form-control datepicker" v-model="start_date" type="text"
+											name="start_date" id="start_date"
+											readonly>
+										@error('start_date')
+										<span class="invalid-feedback" role="alert">
+												<strong>{{ $message }}</strong>
+											</span>
+										@enderror
+									</div>
+
+									<div class="form-group col-md-6">
+										<label for="end_date"
+											class="control-label">{{ trans_choice('accounting::lang.end_date', 1) }}</label>
+										<input class="form-control datepicker" v-model="end_date" type="text"
+											name="end_date" id="end_date"
+											readonly>
+										@error('end_date')
+										<span class="invalid-feedback" role="alert">
+												<strong>{{ $message }}</strong>
+											</span>
+										@enderror
+									</div>
+								</div> --}}
+
+
 							</div>
-
-							<div class="row">
-								@if(empty($only) || in_array('journal_entry_list_filter_location_id', $only))
-								<div class="col-md-3">
-									<div class="form-group">
-										{!! Form::label('journal_entry_list_filter_location_id',  __('Business Entities') . ':') !!}
-										{!! Form::select('journal_entry_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
-									</div>
-								</div>
-								@endif
-								@if(empty($only) || in_array('journal_entry_list_filter_site_id', $only))
-								<div class="col-md-3">
-									<div class="form-group">
-										{!! Form::label('journal_entry_list_filter_site_id',  __('Business Sites') . ':') !!}
-										{!! Form::select('journal_entry_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
-									</div>
-								</div>
-								@endif
-								@if(empty($only) || in_array('journal_entry_list_filter_unit_id', $only))
-								<div class="col-md-3">
-									<div class="form-group">
-										{!! Form::label('journal_entry_list_filter_unit_id',  __('Business Units') . ':') !!}
-										{!! Form::select('journal_entry_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
-									</div>
-								</div>
-								@endif
-								@if(empty($only) || in_array('journal_entry_list_filter_date_range', $only))
-								<div class="col-md-3">
-									<div class="form-group">
-										{!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
-										{!! Form::text('journal_entry_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
-									</div>
-								</div>
-								@endif
-								@if(empty($only) || in_array('chart_of_account_id', $only))
-								<div class="col-md-3">
-									<div class="form-group">
-										{!! Form::label('chart_of_account_id',  __('Accounts') . ':') !!}
-										{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
-									</div>
-								</div>
-								@endif
+							<div class="modal-footer">
+								<button id="btn-journal-entry" type="button"
+										class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
 							</div>
-
-							{{-- <div class="form-group">
-								<label for="chart_of_account_id"
-								       class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
-								<!--<v-select v-model="chart_of_account_id" :options="chart_of_accounts" :reduce="chart_of_accounts => chart_of_accounts.id" label="name"/>-->
-								<select class="form-control select2" name="chart_of_account_id"
-								        v-model="chart_of_account_id"
-								        style="width: 100%; height: calc(2.25rem + 2px)">
-									<option value="">All accounts</option>
-									<option v-for="account in chart_of_accounts" :value="account.id">@{{ account.name
-										}}
-									</option>
-								</select>
-							</div> --}}
-							<!--<input type="hidden" name="chart_of_account_id" :value="chart_of_account_id">-->
-
-							{{-- <div class="row">
-								<div class="form-group col-md-6">
-									<label for="start_date"
-									       class="control-label">{{ trans_choice('accounting::lang.start_date', 1) }}</label>
-									<input class="form-control datepicker" v-model="start_date" type="text"
-									       name="start_date" id="start_date"
-									       readonly>
-									@error('start_date')
-									<span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-									@enderror
-								</div>
-
-								<div class="form-group col-md-6">
-									<label for="end_date"
-									       class="control-label">{{ trans_choice('accounting::lang.end_date', 1) }}</label>
-									<input class="form-control datepicker" v-model="end_date" type="text"
-									       name="end_date" id="end_date"
-									       readonly>
-									@error('end_date')
-									<span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-									@enderror
-								</div>
-							</div> --}}
-
-
-						</div>
-						<div class="modal-footer">
-							<button id="btn-journal-entry" type="button"
-							        class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
-						</div>
-					{{-- </form> --}}
-				@endcomponent
+						{{-- </form> --}}
+					@endcomponent
+				</div>
 			</div>
-		</div>
 
-		@can('product.view')
 			<div class="row">
 
 				@component('accounting::components.box')
@@ -299,9 +299,8 @@
 						</section>
 					@endslot
 				@endcomponent
-
 			</div>
-		@endcan
+		@endif
 	</section>
 
 @stop

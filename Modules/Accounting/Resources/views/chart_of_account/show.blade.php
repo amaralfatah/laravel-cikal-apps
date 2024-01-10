@@ -18,7 +18,8 @@
 
 	<!-- Main content -->
 	<section class="content no-print" id="vue-app">
-		@can('product.view')
+		@if (auth()->user()->can('product.view') ||
+			auth()->user()->can('accounting.chart_of_accounts.index'))
 			<div class="row">
 
 				@component('accounting::components.box')
@@ -216,7 +217,7 @@
 				@endcomponent
 
 			</div>
-		@endcan
+		@endif
 	</section>
 
 @stop
