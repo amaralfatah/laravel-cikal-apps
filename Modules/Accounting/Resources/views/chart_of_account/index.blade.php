@@ -21,7 +21,7 @@
         <div class="row">
 			<div class="container-fluid">
 				@component('components.filters', ['title' => __('report.filters')])
-				@if(empty($only) || in_array('coa_list_filter_location_id', $only))
+				{{-- @if(empty($only) || in_array('coa_list_filter_location_id', $only))
 				<div class="col-md-4">
 					<div class="form-group">
 						{!! Form::label('coa_list_filter_location_id',  __('Business Entities') . ':') !!}
@@ -53,7 +53,15 @@
 								{!! Form::select('', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 							</div>
 						</div>
-					@endif
+					@endif --}}
+					<div class="col-md-12">
+						<div class="form-group">
+							{!! Form::label('entity_type', __('Entity type') . ':') !!}
+							<div>
+								{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+							</div>
+						</div>
+					</div>
 				@endcomponent
 			</div>
 		</div>
@@ -269,6 +277,7 @@
                 ajax: {
                     url: '/accounting/chart_of_account',
                     data: function(d) {
+						d.entity_type = $('#entity_type').val();
 						d.business_sites_id = $('#coa_list_filter_site_id').val();
                         d.location_id = $('#coa_list_filter_location_id').val();
                         d.business_units_id = $('#coa_list_filter_unit_id').val();
@@ -299,51 +308,55 @@
                 ],
             });
 
-			$(document).on('change', '#coa_list_filter_location_id', function () {
-                getSites();
-            });
+			$(document).on('change', '#entity_type', function () {
+				coa_table.ajax.reload();
+			});
 
-            $(document).on('change', '#coa_list_filter_site_id', function () {
-                getUnits();
-                getUnits('_checkbox');
-            });
+			// $(document).on('change', '#coa_list_filter_location_id', function () {
+            //     getSites();
+            // });
 
-			$(document).on('change', '#coa_list_filter_unit_id,#coa_list_filter_source',  function() {
-                coa_table.ajax.reload();
-            });
+            // $(document).on('change', '#coa_list_filter_site_id', function () {
+            //     getUnits();
+            //     getUnits('_checkbox');
+            // });
 
-			function getSites() {
-                var data = {
-                    entities_id: $("#coa_list_filter_location_id").val()
-                };
+			// $(document).on('change', '#coa_list_filter_unit_id,#coa_list_filter_source',  function() {
+            //     coa_table.ajax.reload();
+            // });
 
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-entities/get-entities',
-                    dataType: 'html',
-                    data: data,
-                    success: function (result) {
-                        $('select#coa_list_filter_site_id').html(result);
-                    }
-                });
-            }
+			// function getSites() {
+            //     var data = {
+            //         entities_id: $("#coa_list_filter_location_id").val()
+            //     };
 
-            function getUnits(formType = null) {
-                var data = {
-                    sites_id: $("#coa_list_filter_site_id").val(),
-                    entities_id: $("#coa_list_filter_location_id").val(),
-                };
+            //     $.ajax({
+            //         method: 'GET',
+            //         url: '/business-entities/get-entities',
+            //         dataType: 'html',
+            //         data: data,
+            //         success: function (result) {
+            //             $('select#coa_list_filter_site_id').html(result);
+            //         }
+            //     });
+            // }
 
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function (result) {
-                            $('select#coa_list_filter_unit_id').html(result);
-                        }
-                });
-            }
+            // function getUnits(formType = null) {
+            //     var data = {
+            //         sites_id: $("#coa_list_filter_site_id").val(),
+            //         entities_id: $("#coa_list_filter_location_id").val(),
+            //     };
+
+            //     $.ajax({
+            //         method: 'GET',
+            //         url: '/business-units/get-units',
+            //         dataType: 'html',
+            //         data: data,
+            //         success: function (result) {
+            //                 $('select#coa_list_filter_unit_id').html(result);
+            //             }
+            //     });
+            // }
         });
 	</script>
 

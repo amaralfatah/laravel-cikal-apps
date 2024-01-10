@@ -55,13 +55,14 @@ class ChartOfAccountController extends Controller
      */
 	public function index(Request $request)
 	{
-		$business_id              = request ()->session ()->get ( 'user.business_id' );
-		
+		$business_id = request ()->session ()->get ( 'user.business_id' );
+		$entityType = $request->get('entity_type');
+
         if ($request->ajax()) {
             $query = $this->accountingService->coaData(request());
             return $this->coaDataTablesServices->dataTableCoa($query);
         }
-
+		
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);

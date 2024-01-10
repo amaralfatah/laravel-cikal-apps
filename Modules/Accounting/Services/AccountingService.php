@@ -121,6 +121,10 @@ class AccountingService
 			$query->where('business_units_id', request()->business_units_id);
 		}
 
+		if (isset(request()->entity_type)) {
+			$query->where('entity_type', request()->entity_type);
+		}
+
 		return $query->get();
     }
 }

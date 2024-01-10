@@ -246,6 +246,7 @@ class ReportController extends Controller
 		$location_id        = $request->bs_list_filter_location_id;
 		$business_sites_id  = $request->bs_list_filter_site_id;
 		$business_units_id  = $request->bs_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data               = [];
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
@@ -272,6 +273,7 @@ class ReportController extends Controller
 			          } )
 			          ->leftJoin ( 'account_subtypes', 'account_subtypes.account_type', '=', 'chart_of_accounts.account_type' )
 			          ->where ( 'chart_of_accounts.active', 1 )
+					  ->where ( 'chart_of_accounts.entity_type', $entity_type)
 			          ->whereIn ( 'chart_of_accounts.account_type', [ 'asset', 'equity', 'liability' ] )
 			          ->selectRaw ( "chart_of_accounts.name,
                             chart_of_accounts.gl_code,
