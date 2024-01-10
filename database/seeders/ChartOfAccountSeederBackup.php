@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 
-class ChartOfAccountSeeder extends Seeder
+class ChartOfAccountSeederBackup extends Seeder
 {
     /**
      * Run the database seeds.
