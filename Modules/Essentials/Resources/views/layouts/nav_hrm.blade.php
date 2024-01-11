@@ -13,7 +13,7 @@
 					<span class="icon-bar"></span>
 				</button>
 				<a class="navbar-brand"
-				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}" style="color:black; text-transform: capitalize; font-weight: bold;font-size: 20px;margin-left:12px"><i></i></i> {{__('essentials::lang.hrm')}}</a>
+				   href="{{action([\Modules\Essentials\Http\Controllers\DashboardController::class, 'hrmDashboard'])}}" style="color:black; text-transform: capitalize; font-weight: bold;font-size: 20px;margin-left:12px;margin-bottom:20px;margin-top:-10px"><i></i></i> {{__('essentials::lang.hrm')}}</a>
 			</div>
 
 			<!-- Collect the nav links, forms, and other content for toggling -->
@@ -101,6 +101,13 @@
         margin-right: 0;
         margin-left: -10px;
         display: contents;
+
     }
+
+}
+
+.navbar-nav{
+	margin-bottom: -20px;
+
 }
 </style>

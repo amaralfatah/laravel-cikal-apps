@@ -1955,7 +1955,6 @@ margin-top: 0px;
 
 /* tabeel */
 
-/* Menentukan lebar tabel dengan satuan piksel */
 .table {
     width: auto;
     table-layout: auto;
@@ -2098,4 +2097,22 @@ small{
   
     height: 45px;
 }
+
+.list-group-item.active{
+    border-radius: 10px;
+}
 /* end */
+
+/*sidebar*/
+.sidebar-menu a{
+    padding: 15px !important;
+    margin-bottom: -6px;
+}
+
+.skin-blue-light .sidebar-menu>li>.treeview-menu{
+    padding-left: 10px;
+    margin-bottom: -15px !important;
+
+
+}
+/*end*/

@@ -26,7 +26,7 @@
                 </span>
 			@enderror
 		</div> --}}
-		@if(empty($only) || in_array('location_id', $only))
+		{{-- @if(empty($only) || in_array('location_id', $only))
 		<div class="col-md-4">
 			<div class="form-group">
 				{!! Form::label('location_id',  __('Business Entities') . ':') !!}
@@ -49,8 +49,18 @@
 				{!! Form::select('business_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 			</div>
 		</div>
+		@endif --}}
+		@if(empty($only) || in_array('entity_type', $only))
+		<div class="col-md-6">
+			<div class="form-group">
+				{!! Form::label('entity_type', __('Entity type') . ':') !!}
+				<div>
+					{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+				</div>
+			</div>
+		</div>
 		@endif
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="chart_of_account_id"
 				   class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
 			<select class="form-control @error('chart_of_account_id') is-invalid @enderror" name="chart_of_account_id" id="chart_of_account_id"
@@ -126,6 +136,47 @@
 </form>
 @section('javascript')
 <script type='text/javascript'>
+	$(document).on('change', '#entity_type', function () {
+		getCOA();
+	});
+
+	$(document).on('change', '#chart_of_account_id', function () {
+		getCoaBalance();
+	});
+
+	function getCOA() {
+		var data = {
+			entity_type: $("#entity_type").val()
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-coa',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#chart_of_account_id').html(result);
+			}
+		});
+	}
+
+	function getCoaBalance(formType = null) {
+		var data = {
+			coa_id: $("#opening_balance").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-balance-coa',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('input#opening_balance').val(result);
+				}
+		});
+	}
+</script>
+{{-- <script type='text/javascript'>
 	$(document).on('change', '#location_id', function () {
 		getSites();
 	});
@@ -208,5 +259,5 @@
 				}
 		});
 	}
-</script>
+</script> --}}
 @endsection

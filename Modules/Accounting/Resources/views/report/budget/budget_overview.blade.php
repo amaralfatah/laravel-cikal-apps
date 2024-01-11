@@ -35,7 +35,7 @@
 						<form action="{{ Request::url() }}" id="financial_year_form">
 							<input type="hidden" name="view" value="{{ Request::get('view') }}">
 							<div class="row">
-							@if(empty($only) || in_array('bo_list_filter_location_id', $only))
+							{{-- @if(empty($only) || in_array('bo_list_filter_location_id', $only))
 							<div class="col-md-3">
 								<div class="form-group">
 									{!! Form::label('bo_list_filter_location_id',  __('Business Entities') . ':') !!}
@@ -58,8 +58,18 @@
 									{!! Form::select('bo_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 								</div>
 							</div>
+							@endif --}}
+							@if(empty($only) || in_array('entity_type', $only))
+								<div class="col-md-6">
+									<div class="form-group">
+										{!! Form::label('entity_type', __('Entity type') . ':') !!}
+										<div>
+											{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+										</div>
+									</div>
+								</div>
 							@endif
-							<div class="col-md-3">
+							<div class="col-md-6">
 								<div class="form-group">
 									<label for="year">{{ trans_choice('accounting::general.financial_year', 1) }}</label>
 									<input type="text" class="form-control year-datepicker" name="year" id="financial_year"

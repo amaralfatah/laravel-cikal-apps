@@ -45,6 +45,7 @@ class ReportController extends Controller
 		$location_id        = $request->tb_list_filter_location_id;
 		$business_sites_id  = $request->tb_list_filter_site_id;
 		$business_units_id  = $request->tb_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data               = [];
 		$currency_code      = currency_code ();
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
@@ -57,6 +58,7 @@ class ReportController extends Controller
 		} )->when ( $location_id, function ($query) use ($location_id) {
 			$query->where ( 'journal_entries.location_id', $location_id );
 		} )->where ( 'chart_of_accounts.active', 1 )
+		->where ( 'chart_of_accounts.entity_type', $entity_type)
 		                        ->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) )
 		                        ->selectRaw ( "chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit" )
 		                        ->groupBy ( "chart_of_accounts.id" )
@@ -112,6 +114,7 @@ class ReportController extends Controller
 		$location_id        = $request->cf_list_filter_location_id;
 		$business_sites_id  = $request->cf_list_filter_site_id;
 		$business_units_id  = $request->cf_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data               = [];
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
@@ -136,6 +139,7 @@ class ReportController extends Controller
 			          ;
 		          } )
 		          ->where ( 'chart_of_accounts.active', 1 )
+				  ->where ( 'chart_of_accounts.entity_type', $entity_type)
 		          ->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) )
 		          ->selectRaw ( "chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit" )
 		          ->groupBy ( "chart_of_accounts.id" )
@@ -185,6 +189,7 @@ class ReportController extends Controller
 		$location_id        = $request->pal_list_filter_location_id;
 		$business_sites_id  = $request->pal_list_filter_site_id;
 		$business_units_id  = $request->pal_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$account_types      = [ 'income', 'expense' ];
 		$data               = DB::table ( "chart_of_accounts" )->join ( "journal_entries", "journal_entries.chart_of_account_id", "chart_of_accounts.id" )->join ( "business_locations", "journal_entries.location_id", "business_locations.id" )->when ( $start_date, function ($query) use ($start_date, $end_date) {
 			$query->whereBetween ( 'journal_entries.date', [ $start_date, $end_date ] );
@@ -193,6 +198,7 @@ class ReportController extends Controller
 			
 		} )->where ( 'chart_of_accounts.active', 1 )->whereIn ( 'chart_of_accounts.account_type', $account_types )
 		                        ->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) )
+								->where ( 'chart_of_accounts.entity_type', $entity_type)
 		                        ->selectRaw ( "chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit" )
 		                        ->groupBy ( "chart_of_accounts.id" )->orderBy ( 'account_type' )
 								->when ( $business_sites_id, function ($query) use ($business_sites_id) {
@@ -246,6 +252,7 @@ class ReportController extends Controller
 		$location_id        = $request->bs_list_filter_location_id;
 		$business_sites_id  = $request->bs_list_filter_site_id;
 		$business_units_id  = $request->bs_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data               = [];
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
@@ -272,6 +279,7 @@ class ReportController extends Controller
 			          } )
 			          ->leftJoin ( 'account_subtypes', 'account_subtypes.account_type', '=', 'chart_of_accounts.account_type' )
 			          ->where ( 'chart_of_accounts.active', 1 )
+					  ->where ( 'chart_of_accounts.entity_type', $entity_type)
 			          ->whereIn ( 'chart_of_accounts.account_type', [ 'asset', 'equity', 'liability' ] )
 			          ->selectRaw ( "chart_of_accounts.name,
                             chart_of_accounts.gl_code,
@@ -321,6 +329,7 @@ class ReportController extends Controller
 		$location_id        = $request->ledger_list_filter_location_id;
 		$business_sites_id  = $request->ledger_list_filter_site_id;
 		$business_units_id  = $request->ledger_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data               = [];
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
@@ -346,6 +355,7 @@ class ReportController extends Controller
 		          } )
 		          ->leftJoin ( 'account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id' )
 		          ->where ( 'chart_of_accounts.active', 1 )
+				  ->where ( 'chart_of_accounts.entity_type', $entity_type)
 		          ->where ( 'chart_of_accounts.business_id', session ( 'business.id' ) )
 		          ->selectRaw ( "chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit, account_subtypes.name account_subtype, account_subtypes.id account_subtype_id" )
 		          ->groupBy ( "chart_of_accounts.id" )
@@ -388,6 +398,7 @@ class ReportController extends Controller
 		$location_id        = $request->aras_list_filter_location_id;
 		$business_sites_id  = $request->aras_list_filter_site_id;
 		$business_units_id  = $request->aras_list_filter_unit_id;
+		$entity_type        = $request->entity_type;
 		$data        = Transaction::where ( 'transactions.type', 'sell' )
 		                          ->where ( 'payment_status', '!=', 'paid' )
 		                          ->join ( 'journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id' )
@@ -412,6 +423,7 @@ class ReportController extends Controller
 			                          'transactions.tax_amount',
 			                          'journal_entries.transaction_type',
 			                          'chart_of_accounts.name as chart_of_account',
+									  'chart_of_accounts.entity_type as entity_type',
 			                          'chart_of_accounts.id as chart_of_account_id',
 		                          )
 		                          ->get ()
@@ -649,9 +661,10 @@ class ReportController extends Controller
 
 	public function budget_overview(Request $request)
 	{
-		$location_id        = $request->bo_list_filter_location_id;
-		$business_sites_id       = $request->bo_list_filter_site_id;
-		$business_units_id        = $request->bo_list_filter_unit_id;
+		$location_id          = $request->bo_list_filter_location_id;
+		$business_sites_id    = $request->bo_list_filter_site_id;
+		$business_units_id    = $request->bo_list_filter_unit_id;
+		$entity_type          = $request->entity_type;
 		$financial_year_start = Business::findOrFail ( session ( 'business.id' ) )->fy_start_month;
 		$account_types        = ChartOfAccount::forBusiness ()
 		->where ( 'active', 1 )
@@ -694,7 +707,7 @@ class ReportController extends Controller
 
 		$chart_of_accounts_by_type = collect ( [] );
 		foreach ($account_types as $account_type) {
-			$chart_of_account               = ChartOfAccount::with ( 'budget' )->where ( 'active', 1 )->where ( 'account_type', $account_type )
+			$chart_of_account               = ChartOfAccount::with ( 'budget' )->where ( 'active', 1 )->where ( 'account_type', $account_type )->where ( 'chart_of_accounts.entity_type', $entity_type)
 			->when ( $location_id, function ($query) use ($location_id) {
 				$query->where ( 'business_entities_id', $location_id );
 			} )

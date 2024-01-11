@@ -51,7 +51,7 @@
 							<div class="card-body">
 								<form method="get" action="{{ Request::url() }}" class="___class_+?23___">
 									<div class="row">
-										@if(empty($only) || in_array('aras_list_filter_location_id', $only))
+										{{-- @if(empty($only) || in_array('aras_list_filter_location_id', $only))
 											<div class="col-md-4">
 												<div class="form-group">
 													{!! Form::label('aras_list_filter_location_id',  __('Business Entities') . ':') !!}
@@ -74,7 +74,7 @@
 													{!! Form::select('aras_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 												</div>
 											</div>
-										@endif
+										@endif --}}
 
 										{{-- <div class="col-md-4">
 											<div class="form-group">
@@ -92,6 +92,16 @@
 												</select>
 											</div>
 										</div> --}}
+										@if(empty($only) || in_array('entity_type', $only))
+											<div class="col-md-4">
+												<div class="form-group">
+													{!! Form::label('entity_type', __('Entity type') . ':') !!}
+													<div>
+														{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+													</div>
+												</div>
+											</div>
+										@endif
 										<div class="col-md-4">
 											<div class="form-group">
 												<label class="control-label"
