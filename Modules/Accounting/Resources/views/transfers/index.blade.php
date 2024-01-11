@@ -18,7 +18,7 @@
 
 		@if (auth()->user()->can('account.access') ||
 			auth()->user()->can('accounting.transfers.index'))
-			<div class="row">
+			<div class="row"style="margin-top: -55px;">
 				<div class="container-fluid">
 					@component('components.filters', ['title' => __('report.filters')])
 					@if(empty($only) || in_array('transfer_list_filter_location_id', $only))
@@ -73,7 +73,7 @@
 							<div class="tab-pane active" id="transfers">
 								<div class="row">
 									<div class="col-md-12">
-										@component('accounting::components.widget')
+										{{-- @component('accounting::components.widget') --}}
 											@can('accounting.transfers.create')
 												<div class="col-md-8 col-md-offset-4">
 													<button data-href="{{ url('accounting/transfers/create') }}"
@@ -82,7 +82,7 @@
 														<i class="fa fa-plus"></i> @lang('messages.add')</button>
 												</div>
 											@endcan
-										@endcomponent
+										{{-- @endcomponent --}}
 									</div>
 									<div class="col-sm-12">
 										<br>

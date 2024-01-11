@@ -358,7 +358,7 @@ class DataController extends Controller
 						$sub->url(
 							action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'index']),
 							__('essentials::lang.essentials'),
-							['icon' => 'fa fal fa-user', 'active' => request()->segment(1) == 'essentials', 'style' => config('app.env') == 'demo' ? 'background-color: #001f3f !important;' : '']
+							[ 'active' => request()->segment(1) == 'essentials', 'style' => config('app.env') == 'demo' ? 'background-color: #001f3f !important;' : '']
 						);
 					},
 					['icon' => 'fa fal fa-user-cog']

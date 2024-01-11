@@ -2095,7 +2095,7 @@ small{
 /* button */
 .btn-group > .btn:last-child:not(:first-child), .btn-group > .dropdown-toggle:not(:first-child) {
   
-    height: 45px;
+    /* height: 45px; */
 }
 
 .list-group-item.active{
