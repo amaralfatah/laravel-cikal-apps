@@ -75,7 +75,9 @@
                         className: 'btn btn-xs btn-primary p-5 m-0 width-35 assets-export-btn export-pdf ttip',
                         title: export_filename,
                         extension: '.pdf',
+                        // style: {height: '33px !important'}
                     },
+                    
                 ];
 
                 <!-- Add data attribute on tr -->
