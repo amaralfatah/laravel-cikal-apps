@@ -202,7 +202,7 @@
                     method: 'post',
                     dataType: 'json',
                     data: function (d) {
-                        return getAllInput()
+                        return  Object.assign({}, d, getAllInput());
                     },
                     url: '/accounting/sub-coa/table-coa-sub',
                 },
