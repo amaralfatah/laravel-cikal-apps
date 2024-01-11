@@ -284,6 +284,11 @@
 	</section>
 
 @stop
+<style>
+	ul.dropdown-menu{
+		margin:0 !important;
+	}
+</style>
 @section('javascript')
 	<script>
         $(document).ready(function() {
