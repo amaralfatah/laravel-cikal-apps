@@ -106,6 +106,10 @@ Route::middleware ( [ 'setData' ] )->group ( function () {
 	;
 } );
 
+Route::middleware(['web', 'auth', 'role:budgeting'])->group(function () {
+	Route::get('/budgeting/dashboard', 'BudgetingController@index')->name('budgeting.dashboard');
+});
+
 //Routes for authenticated users only
 Route::middleware (
 	[
