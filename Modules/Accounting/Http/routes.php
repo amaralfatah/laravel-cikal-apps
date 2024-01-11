@@ -28,6 +28,7 @@ Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'la
 	Route::prefix ( 'chart_of_account' )->group ( function () {
 		Route::get ( '/', 'ChartOfAccountController@index' );
 		Route::get ( 'get_chart_of_accounts', 'ChartOfAccountController@get_chart_of_accounts' );
+		Route::post ( 'search-coa', 'ChartOfAccountController@searchCoa' );
 		Route::get ( 'create', 'ChartOfAccountController@create' );
 		Route::post ( 'store', 'ChartOfAccountController@store' );
 		Route::get ( '{id}/show', 'ChartOfAccountController@show' );

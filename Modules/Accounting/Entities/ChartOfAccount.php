@@ -38,7 +38,10 @@ class ChartOfAccount extends Model
         'business_entities_id',
         'business_units_id',
         'business_sites_id',
-        'entity_type'
+        'entity_type',
+        'group',
+        'depreciation_period',
+        'accounting_code'
     ];
     protected $appends = ['name_with_subtype', 'current_balance', 'last_opening_balance', 'last_reconcile_transaction_id'];
 
@@ -219,6 +222,15 @@ class ChartOfAccount extends Model
         return $this->belongsTo(AccountSubtype::class)->withDefault();
     }
 
+    public function accountSubtype(): BelongsTo
+    {
+        return $this->belongsTo(AccountSubtype::class, 'account_subtype_id');
+    }
+    public function accountDetailType(): BelongsTo
+    {
+        return $this->belongsTo(AccountDetailType::class, 'detail_type_id');
+    }
+
     /**
      * Get the account_detail_type associated with the ChartOfAccount
      *
@@ -295,5 +307,9 @@ class ChartOfAccount extends Model
     public function coaSubs():HasMany
     {
         return $this->hasMany(CoaSub::class, 'coa_id', 'id');
+    }
+
+    public function coaHasLocations():HasMany{
+        return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');
     }
 }

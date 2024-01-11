@@ -21,30 +21,41 @@
         <div class="row">
 			<div class="container-fluid">
 				@component('components.filters', ['title' => __('report.filters')])
-				{{-- @if(empty($only) || in_array('coa_list_filter_location_id', $only))
+				 @if(empty($only) || in_array('coa_list_filter_location_id', $only))
 				<div class="col-md-4">
 					<div class="form-group">
-						{!! Form::label('coa_list_filter_location_id',  __('Business Entities') . ':') !!}
-						{!! Form::select('coa_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::label('business_entities_id',  __('Business Entities') . ':') !!}
+						{!! Form::select('business_entities_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 					</div>
 				</div>
 				@endif
 				@if(empty($only) || in_array('coa_list_filter_site_id', $only))
 				<div class="col-md-4">
 					<div class="form-group">
-						{!! Form::label('coa_list_filter_site_id',  __('Business Sites') . ':') !!}
-						{!! Form::select('coa_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::label('business_sites_id',  __('Business Sites') . ':') !!}
+						{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 					</div>
 				</div>
 				@endif
 				@if(empty($only) || in_array('coa_list_filter_unit_id', $only))
 				<div class="col-md-4">
 					<div class="form-group">
-						{!! Form::label('coa_list_filter_unit_id',  __('Business Units') . ':') !!}
-						{!! Form::select('coa_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::label('business_units_id',  __('Business Units') . ':') !!}
+						{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 					</div>
 				</div>
 				@endif
+
+				 <div class="col-md-4">
+					 <div class="form-group">
+						 {!! Form::label('group',  __('group') . ':') !!}
+						 {!! Form::select('group',
+								[
+                                    \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
+                                     \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA
+                                ], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+					 </div>
+				 </div>
 					@if(!empty($sources))
 						<div class="col-md-3">
 							<div class="form-group">
@@ -53,15 +64,15 @@
 								{!! Form::select('', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 							</div>
 						</div>
-					@endif --}}
-					<div class="col-md-12">
-						<div class="form-group">
-							{!! Form::label('entity_type', __('Entity type') . ':') !!}
-							<div>
-								{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
-							</div>
-						</div>
-					</div>
+					@endif
+{{--					<div class="col-md-12">--}}
+{{--						<div class="form-group">--}}
+{{--							{!! Form::label('entity_type', __('Entity type') . ':') !!}--}}
+{{--							<div>--}}
+{{--								{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}--}}
+{{--							</div>--}}
+{{--						</div>--}}
+{{--					</div>--}}
 				@endcomponent
 			</div>
 		</div>
@@ -96,6 +107,7 @@
 											<thead>
 											<tr>
 												<th>{{ trans_choice('accounting::lang.action', 1) }}</th>
+												<th>{{ trans_choice('group', 1) }}</th>
 												<th style='width: 30% !important;'>
 													{{ trans_choice('accounting::lang.name', 1) }}
 												</th>
@@ -110,11 +122,15 @@
 												</th>
 												<th>
 													{{ trans_choice('accounting::general.gl_code', 2) }}
+												</th><th>
+													{{ trans_choice('depreciation period', 2) }}
+												</th><th>
+													{{ trans_choice('accounting code', 2) }}
 												</th>
-												<th>
-													{{ trans_choice('accounting::lang.parent', 2) }}
-													{{ trans_choice('accounting::lang.account', 1) }}
-												</th>
+{{--												<th>--}}
+{{--													{{ trans_choice('accounting::lang.parent', 2) }}--}}
+{{--													{{ trans_choice('accounting::lang.account', 1) }}--}}
+{{--												</th>--}}
 												<th>
 													{{ trans_choice('accounting::lang.account', 1) }}
 													{{ trans_choice('accounting::lang.type', 1) }}
@@ -274,37 +290,36 @@
             const coa_table = $('#data-table').DataTable({
                 processing: true,
                 serverSide: true,
+				paging: true,
                 ajax: {
-                    url: '/accounting/chart_of_account',
-                    data: function(d) {
-						d.entity_type = $('#entity_type').val();
-						d.business_sites_id = $('#coa_list_filter_site_id').val();
-                        d.location_id = $('#coa_list_filter_location_id').val();
-                        d.business_units_id = $('#coa_list_filter_unit_id').val();
-
-						if($('#coa_list_filter_source').length) {
-                            d.source = $('#coa_list_filter_source').val();
-                        }
-
-                        d = __datatable_ajax_callback(d);
-                    },
+					'method': 'POST',
+					data: function (d) {
+						let input = getAllInput()
+						input.input_search = d.search.value
+						d.search.value = ''
+						return  Object.assign({}, d, input);
+					},
+                    url: '/accounting/chart_of_account/search-coa',
                 },
                 columns: [
                     { data: 'action', name: 'action' },
+                    { data: 'group', name: 'group' },
                     { data: 'name', name: 'name' },
-                    { data: 'entities', name: 'entities' },
-                    { data: 'sites', name: 'sites' },
-                    { data: 'units', name: 'units' },
-                    { data: 'gl_code', name: 'gl_code' },
-                    { data: 'parent_name', name: 'parent_name' },
-                    { data: 'accounts', name: 'accounts' },
-                    { data: 'subtype_account_name', name: 'subtype_account_name' },
-                    { data: 'account_detail_name', name: 'account_detail_name' },
-                    { data: 'active', name: 'active' },
-                    { data: 'manual', name: 'manual' },
-                    { data: 'currency_code', name: 'currency_code' },
-                    { data: 'opening_balance', name: 'opening_balance' },
-                    { data: 'current_balance', name: 'current_balance' }
+                    { data: 'entities', name: 'entities', defaultContent: 'All' },
+                    { data: 'sites', name: 'sites', defaultContent: 'All'  },
+                    { data: 'units', name: 'units' , defaultContent: 'All' },
+                    { data: 'gl_code', name: 'gl_code' , defaultContent: '-' },
+                    { data: 'depreciation_period', name: 'depreciation_period' , defaultContent: '-' },
+                    { data: 'accounting_code', name: 'accounting_code' , defaultContent: '-' },
+                    // { data: 'parent_name', name: 'parent_name', defaultContent: '-' },
+                    { data: 'account_type', name: 'account_type', defaultContent: '-'  },
+                    { data: 'subtype_account_name', name: 'subtype_account_name', defaultContent: '-' },
+                    { data: 'account_detail_name', name: 'account_detail_name' , defaultContent: '-' },
+                    { data: 'active', name: 'active' , defaultContent: '-' },
+                    { data: 'manual', name: 'manual' , defaultContent: '-' },
+                    { data: 'currency_code', name: 'currency_code' , defaultContent: '-' },
+                    { data: 'opening_balance', name: 'opening_balance' , defaultContent: '-' },
+                    { data: 'current_balance', name: 'current_balance' , defaultContent: '-' },
                 ],
             });
 
@@ -312,51 +327,64 @@
 				coa_table.ajax.reload();
 			});
 
-			// $(document).on('change', '#coa_list_filter_location_id', function () {
-            //     getSites();
-            // });
+			$(document).on('change', '#business_entities_id', function () {
+                getSites();
+            });
 
-            // $(document).on('change', '#coa_list_filter_site_id', function () {
-            //     getUnits();
-            //     getUnits('_checkbox');
-            // });
+            $(document).on('change', '#business_sites_id', function () {
+                getUnits();
+            });
 
-			// $(document).on('change', '#coa_list_filter_unit_id,#coa_list_filter_source',  function() {
-            //     coa_table.ajax.reload();
-            // });
+			$(document).on('change', '#coa_list_filter_unit_id,#business_units_id',  function() {
+                coa_table.ajax.reload();
+            });
 
-			// function getSites() {
-            //     var data = {
-            //         entities_id: $("#coa_list_filter_location_id").val()
-            //     };
+			$(document).on('change', '#group',  function() {
+				coa_table.ajax.reload();
+			});
 
-            //     $.ajax({
-            //         method: 'GET',
-            //         url: '/business-entities/get-entities',
-            //         dataType: 'html',
-            //         data: data,
-            //         success: function (result) {
-            //             $('select#coa_list_filter_site_id').html(result);
-            //         }
-            //     });
-            // }
+			function getSites() {
+                var data = {
+                    entities_id: $("#coa_list_filter_location_id").val()
+                };
 
-            // function getUnits(formType = null) {
-            //     var data = {
-            //         sites_id: $("#coa_list_filter_site_id").val(),
-            //         entities_id: $("#coa_list_filter_location_id").val(),
-            //     };
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#coa_list_filter_site_id').html(result);
+                    }
+                });
+				coa_table.ajax.reload();
+            }
 
-            //     $.ajax({
-            //         method: 'GET',
-            //         url: '/business-units/get-units',
-            //         dataType: 'html',
-            //         data: data,
-            //         success: function (result) {
-            //                 $('select#coa_list_filter_unit_id').html(result);
-            //             }
-            //     });
-            // }
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#coa_list_filter_site_id").val(),
+                    entities_id: $("#coa_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#coa_list_filter_unit_id').html(result);
+                        }
+                });
+				coa_table.ajax.reload();
+            }
+
+			function getAllInput() {
+				var values = {};
+				$('.form-control').each(function () {
+					values[this.name] = this.value;
+				});
+				return values;
+			}
         });
 	</script>
 
