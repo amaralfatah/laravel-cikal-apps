@@ -774,6 +774,8 @@ class BudgetingController extends Controller
                         );
 
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                        // -- save journal entry to accounting
+                        $this->budgetService->mappingToAccounting($budgetDetail);
                         $notification = [
                             'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_controller . '.'
                         ];

@@ -329,8 +329,8 @@ class BudgetService
             taxRate: $taxRate
         );
 
-        // -- saving for accounting mapping
-        $this->mappingToAccounting($saveBudgetRequest);
+        // -- saving for accounting mapping (currently move to when user budget controller approved)
+        //$this->mappingToAccounting($saveBudgetRequest);
 
         // -- budgeting multi levels
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
