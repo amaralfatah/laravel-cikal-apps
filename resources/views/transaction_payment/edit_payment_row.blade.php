@@ -8,7 +8,7 @@
       <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
       <h4 class="modal-title">@lang( 'purchase.edit_payment' )</h4>
     </div>
-
+    {!! Form::hidden('ref_number', $transaction->ref_no) !!}
     <div class="modal-body">
       <div class="row">
         @if(!empty($transaction->contact))

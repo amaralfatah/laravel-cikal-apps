@@ -132,7 +132,7 @@ class DataController extends Controller
 			'Modules\AssetManagement\Notifications\AssetAssignedForMaintenance') {
 			$notification_data = [
 				'msg'        => $notification->data['msg'],
-				'icon_class' => 'fas fa-tools bg-green',
+				'icon_class' => 'fal fa-tools bg-green',
 				'link'       => action ( [ \Modules\AssetManagement\Http\Controllers\AssetMaitenanceController::class, 'index' ] ),
 				'read_at'    => $notification->read_at,
 				'created_at' => $notification->created_at->diffForHumans (),

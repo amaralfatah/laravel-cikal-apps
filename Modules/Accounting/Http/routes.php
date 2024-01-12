@@ -12,7 +12,7 @@ Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'la
 
 	/** Dashboard Routes */
 	Route::prefix ( 'dashboard' )->group ( function () {
-		Route::get ( '/', 'DashboardController@index' );
+		Route::get ( '/', 'DashboardController@index' )->name('accounting.dashboard.index');
 		Route::get ( 'get_totals', 'DashboardController@get_totals' );
 	} );
 

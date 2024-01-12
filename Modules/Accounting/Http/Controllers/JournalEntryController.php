@@ -246,6 +246,9 @@ class JournalEntryController extends Controller
 		$data = JournalEntry::where ( 'transaction_number', $id )
 		                    ->with ( 'chart_of_account' )
 		                    ->with ( 'business_location' ) //Filtered by business_id session
+		                    ->with ( 'entities' ) //Filtered by business_id session
+		                    ->with ( 'units' ) //Filtered by business_id session
+		                    ->with ( 'transactions' ) //Filtered by business_id session
 		                    ->get ()
 		;
 		return view ( 'accounting::journal_entry.show', compact ( 'data' ) );

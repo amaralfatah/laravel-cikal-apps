@@ -173,7 +173,7 @@ img.img-preview {
     padding-bottom: 0px !important;
 }
 
-.list-group-link > a.active {
+/*.list-group-link > a.active {
     background-color: #3c8dbc;
     color: #ffffff;
     border-color: #3c8dbc;
@@ -189,7 +189,7 @@ img.img-preview {
     border-bottom: 13px solid transparent;
     border-top: 13px solid transparent;
     border-left: 10px solid #3c8dbc;
-}
+}*/
 
 hr {
     border: 0.5px solid #d2d6de;
