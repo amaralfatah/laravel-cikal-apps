@@ -2152,6 +2152,13 @@ small {
         margin-left: 59.1em !important;
     }
 
+    #data-table_wrapper>.row.text-right >.col-sm-3>#data-table_filter.dataTables_filter input {
+        margin-left: 38em !important;
+    }
+    #data-table_wrapper>.row.text-right > .col-sm-7 {
+        margin-left: 388px;
+    }
+
     #transfers_table_filter.dataTables_filter input {
         margin-left: 61em !important;
     }
@@ -2159,13 +2166,17 @@ small {
     #DataTables_Table_0_filter.dataTables_filter input {
         margin-left: 40em !important;
     }
-
-    
-
-
+    #data-table_filter.dataTables_filter input {
+        margin-left: 61em !important;
+    }
 }
 
 @media (min-width: 768px) {
+   
+
+    /* #data-table_wrapper>.row.text-right > .col-sm-3 {
+        margin-left: 300px;
+    } */
     .row.text-right > .col-sm-7 {
         /* position: relative; */
         /* z-index: 1; */
