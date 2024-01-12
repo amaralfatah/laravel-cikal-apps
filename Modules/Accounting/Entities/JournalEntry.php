@@ -42,6 +42,11 @@ class JournalEntry extends Model
 		return $this->hasOne ( User::class, 'id', 'created_by_id' )->withDefault ();
 	}
 
+    public function transactions(): HasOne
+    {
+        return $this->hasOne(\App\Transaction::class, 'journal_entry_id', 'id');
+    }
+
 	public function scopeNotReversed($query)
 	{
 		return $query->where ( 'reversed', 0 );

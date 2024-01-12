@@ -1,6 +1,7 @@
 @extends('accounting::layouts.transactions_layout')
 @section('tab-title')
 	{{ trans_choice('accounting::general.expense', 2) }}
+
 @endsection
 
 @section('modal-content')

@@ -13,6 +13,7 @@ use App\Services\CoreServices;
 use App\Services\EmailService;
 use App\User;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Contracts\View\Factory;
@@ -107,7 +108,7 @@ class BudgetingController extends Controller
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public function owner()
     {
@@ -193,7 +194,7 @@ class BudgetingController extends Controller
                 'msg' => __('Successfully added !'),
             ];
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
@@ -399,7 +400,7 @@ class BudgetingController extends Controller
             $output = $this->budgetService->createOrUpdateSetting(input: $input);
 
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = ['success' => false,
@@ -444,7 +445,7 @@ class BudgetingController extends Controller
             ];
 
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
@@ -503,7 +504,7 @@ class BudgetingController extends Controller
                 Notification::send($recipientsController, new NotifyBudgetController($saveBudgetRequest));
                 $notificationMail->subject('Budget Request Approval (Controller)')->to($recipientsController)->send();
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
         }
 
@@ -658,7 +659,7 @@ class BudgetingController extends Controller
             ];
 
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             $output = [
                 'success' => false,
@@ -682,7 +683,7 @@ class BudgetingController extends Controller
                     'success' => true,
                     'msg' => __("lang_v1.success")
                 ];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $output = [
                     'success' => false,
                     'msg' => __('messages.something_went_wrong')
@@ -716,7 +717,7 @@ class BudgetingController extends Controller
                 $output = ['success' => true,
                     'msg' => __("lang_v1.success")
                 ];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $output = ['success' => false,
                     'msg' => $e->getMessage()  //__('messages.something_went_wrong')
                 ];
@@ -749,7 +750,7 @@ class BudgetingController extends Controller
                 $output = ['success' => true,
                     'msg' => __("lang_v1.success")
                 ];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $output = ['success' => false,
                     'msg' => __('messages.something_went_wrong')
                 ];
@@ -783,7 +784,7 @@ class BudgetingController extends Controller
                 $output = ['success' => true,
                     'msg' => __("lang_v1.success")
                 ];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $output = ['success' => false,
                     'msg' => __('messages.something_went_wrong')
                 ];
@@ -799,7 +800,7 @@ class BudgetingController extends Controller
 
                 $output = $this->budgetService->updateBudgetTaxRate(budgetId: $id, taxRateId: $request->status_id, isHasAccess: true);
                 DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 $output = ['success' => false,
                     'msg' => $e->getMessage()// __('messages.something_went_wrong')
@@ -819,7 +820,7 @@ class BudgetingController extends Controller
                 $output = $this->budgetService->updateBudgetShareAmount(budgetId: $id, finalTotal: $request->final_total ?? [], isHasAccess: true);
 //                $output = $this->budgetService->updateBudgetTaxRate(budgetId: $id, taxRateId: $request->status_id, isHasAccess: true);
                 DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 $output = ['success' => false,
                     'msg' => $e->getMessage()// __('messages.something_went_wrong')
@@ -914,7 +915,7 @@ class BudgetingController extends Controller
                     'msg' => __("lang_v1.success")
                 ];
                 DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 $output = ['success' => false,
                     'msg' => $e->getMessage() . $e->getLine()//__('messages.something_went_wrong')

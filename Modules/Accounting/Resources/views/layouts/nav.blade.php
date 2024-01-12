@@ -90,5 +90,5 @@
     var anchor = $(".nav li a[href$='"+breadcrumb_last_item+"']");
     
     anchor.parent().addClass("active");
-});
+    })
 </script>
