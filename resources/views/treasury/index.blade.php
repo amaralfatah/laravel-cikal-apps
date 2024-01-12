@@ -111,6 +111,7 @@
                                                         class="table table-striped table-condensed table-hover">
                                                         <thead>
                                                         <tr>
+                                                            <th>@lang( 'messages.action' )</th>
                                                             <th>Budget No</th>
                                                             <th>Date</th>
                                                             <th>Added By</th>
@@ -131,7 +132,6 @@
                                                             <th>CoA</th>
                                                             <th>Invoice</th>
                                                             <th>Amount</th>
-                                                            <th>@lang( 'messages.action' )</th>
                                                             {{--<th>Action</th>--}}
                                                         </tr>
                                                         </thead>
@@ -318,6 +318,7 @@
                     },
                 },
                 columns: [
+                    { data: 'action', name: 'action' },
                     {data: 'budget_no', name: 'budget_no'},
                     {data: 'date', name: 'date'},
                     {data: 'added_by', name: 'added_by'},
@@ -338,7 +339,6 @@
                     {data: 'coa_name', name: 'budget_requests.coa'},
                     {data: 'invoice_type', name: 'budget_requests.invoice_type'},
                     {data: 'amount', name: 'budget_requests.amount'},
-                    { data: 'action', name: 'action' }
                 ],
             });
 

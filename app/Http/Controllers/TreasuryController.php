@@ -145,7 +145,7 @@ class TreasuryController extends Controller
             $query->where('budget_approvals.approval_by_budget_creator', 3)->where('budget_approvals.approval_by_budget_owner', 3)->where('budget_approvals.approval_by_budget_controller', 3);
 
             return datatables()->eloquent ($query)
-                ->editColumn('action', function ($row) {
+                ->addColumn('action', function ($row) {
                     return '<button type="button" class="btn btn-block btn-primary btn-modal" 
                     data-href="' . action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id]).'" 
                     data-container=".location_add_modal">
