@@ -12,6 +12,7 @@ return [
 	*/
 
 	'add'                                          => 'Add',
+	'set'                                          => 'Set',
 	'edit'                                         => 'Edit',
 	'save'                                         => 'Save',
 	'update'                                       => 'Update',
