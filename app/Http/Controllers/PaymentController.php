@@ -82,8 +82,8 @@ class PaymentController extends Controller
 
             // dd(request()->all());
 
-            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
-
+            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status,due_date_at');
+            
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
@@ -187,6 +187,38 @@ class PaymentController extends Controller
 
                   return (string) view ( 'sell.partials.payment_status', [ 'payment_status' => $name, 'id' => $row->id, 'type' => 'budget' , 'className' => 'edit_budget_status cursor-pointer'] );
                 })
+                ->editColumn('due_date', function ($row) {
+                    
+                    if($row->due_date != null) {
+                        $format = \Carbon::parse($row->due_date)->format('Y-m-d');
+
+                        return '<span title="' . $row->id . '">' . $format . '<span>';
+                    }else{
+                        return '';
+                    }
+                    
+                })
+                ->editColumn('aging', function ($row) {
+                    $status = collect($row->transactions)->pluck('payment_status')->unique();
+                    if(collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        if($row->aging != null) {
+                            $to = \Carbon::parse($row->due_date);
+                            $from = \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i:s', \Illuminate\Support\Carbon::now());
+
+                            $diff_in_days = $to->diffInDays($from);
+			                if(\Illuminate\Support\Carbon::now() > collect($row->transactions)->pluck('due_date_at')[0]) {
+                                return '<span class="badge" style="background-color:#fb3636"> Jatuh Tempo</span>';
+                            }else{
+                                return '<span title="' . $row->id . '">' . $diff_in_days . ' Hari<span>';
+                            }
+                        }else{
+                           return '';
+                        }
+                    }else{
+                        return '-';
+                    }
+                    
+                })
                 ->editColumn('approval_creator', function ($row) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
                         return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalCreator'], ['id' => $row->id]) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
@@ -262,7 +294,7 @@ class PaymentController extends Controller
 //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
                 })
-                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
+                ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'due_date', 'aging', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
         }
 

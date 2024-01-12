@@ -122,6 +122,8 @@
                                                         <th>{{ __('Reported Documents') }}</th>
                                                         <th>{{ __('Tax Selection') }}</th>
                                                         <th>{{ __('Payment status')}}</th>
+                                                        <th>{{ __('Due Date At')}}</th>
+                                                        <th>{{ __('Aging')}}</th>
                                                         <th>Business Entities</th>
                                                         <th>Business Sites</th>
                                                         <th>Business Units</th>
@@ -322,6 +324,8 @@
                     {data: 'report_documents', name: 'report_documents'},
                     {data: 'tax_rate_name', name: 'budget_requests.tax_rate_name'},
                     {data: 'status', name: 'budget_requests.status'},
+                    {data: 'due_date', name: 'due_date'},
+                    {data: 'aging', name: 'aging'},
                     {data: 'entities_name', name: 'entities_name'},
                     {data: 'sites_name', name: 'sites_name'},
                     {data: 'units_name', name: 'units_name'},

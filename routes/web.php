@@ -63,6 +63,7 @@ use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\BusinessEntitiesController;
 use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TreasuryController;
 use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 
@@ -463,6 +464,12 @@ Route::middleware (
 
 	Route::get ( '/payment-dashboard', [ PaymentController::class, 'index' ] );
 	Route::get ( '/payment-dashboard/list-budget-request', [ PaymentController::class, 'listBudgetRequest' ] );
+
+	//Treasury Dashboard
+	Route::get ( '/treasury-dashboard', [ TreasuryController::class, 'index' ] );
+	Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
+	Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
+	Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
 
 	Route::resource ( 'account-types', AccountTypeController::class );
 

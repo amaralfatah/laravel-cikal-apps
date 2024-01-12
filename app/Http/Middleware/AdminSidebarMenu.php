@@ -106,6 +106,15 @@ class AdminSidebarMenu
 					)->order ( 12 );
 				}
 
+				//Treasury menu
+				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
+					$menu->url (
+						action ( [ \App\Http\Controllers\TreasuryController::class, 'index' ] ),
+						__ ( 'lang_v1.treasury_dashboard' ),
+						[ 'icon' => 'fa fal fa-treasure-chest', 'active' => request ()->segment ( 1 ) == 'treasury-dashboard' ]
+					)->order ( 13 );
+				}
+
 			//Contacts dropdown
 			// if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'customer.view' ) || auth ()->user ()->can ( 'supplier.view_own' ) || auth ()->user ()->can ( 'customer.view_own' )) {
 			// 	$menu->dropdown (
@@ -471,7 +480,7 @@ class AdminSidebarMenu
 					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
 					__ ( 'lang_v1.payment_dashboard' ),
 					[ 'icon' => 'fa fal fa-money', 'active' => request ()->segment ( 1 ) == 'payment-dashboard' ]
-				)->order ( 13 );
+				)->order ( 14 );
 			}
 
 			//Accounts dropdown

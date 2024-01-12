@@ -1216,6 +1216,53 @@
         <hr>
         <div class="row check_group">
         <div class="col-md-1">
+          <h4>@lang( 'Treasury' )</h4>
+        </div>
+        <div class="col-md-2">
+          <div class="checkbox">
+              <label>
+                <input type="checkbox" class="check_all input-icheck" > {{ __( 'role.select_all' ) }}
+              </label>
+            </div>
+        </div>
+        <div class="col-md-9">
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('permissions[]', 'treasury.view', false, 
+                [ 'class' => 'input-icheck']); !!} {{ __( 'Treasury View' ) }}
+              </label>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('permissions[]', 'treasury.create', false, 
+                [ 'class' => 'input-icheck']); !!} {{ __( 'Treasury Create' ) }}
+              </label>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('permissions[]', 'treasury.update', false, 
+                [ 'class' => 'input-icheck']); !!} {{ __( 'Treasury Update' ) }}
+              </label>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="checkbox">
+              <label>
+                {!! Form::checkbox('permissions[]', 'treasury.delete', false, 
+                [ 'class' => 'input-icheck']); !!} {{ __( 'Treasury Delete' ) }}
+              </label>
+            </div>
+          </div>
+        </div>
+        </div>
+        <hr>
+        <div class="row check_group">
+        <div class="col-md-1">
           <h4>@lang( 'role.unit' )</h4>
         </div>
         <div class="col-md-2">

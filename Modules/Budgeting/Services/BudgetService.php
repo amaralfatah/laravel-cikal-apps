@@ -177,7 +177,7 @@ class BudgetService
                 'budget_requests.created_at as date', 'budget_requests.status',
                 'budget_requests.invoice_type', 'coas.name as coa_name',
                 'budget_requests.tax_rate_id', 'tr.tax_object_desc as tax_rate_name', 'tr.tax_object_code as tax_rate_code',
-                'budget_requests.budget_no',
+                'budget_requests.budget_no', 'tc.due_date_at as due_date', 'tc.create_due_date_at as aging',
                 'budget_requests.payment_type',
                 'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
                 'budget_statuses.color as status_color', 'budget_approvals.approval_type',
@@ -204,6 +204,7 @@ class BudgetService
             ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
+            ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             ->orderBy('budget_requests.id', 'desc');
     }
 
