@@ -321,7 +321,7 @@ class BudgetingController extends Controller
         $viewData['isAdmin'] = $isAdmin;
         $viewData['isCanApproveBudget'] = $isCanApproveBudget;
         $viewData['isCanCreateBudget'] = $isCanCreateBudget;
-        if (!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval)) {
+        if (!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval ?? null)) {
             $budgetApprovalHistory = BudgetApprovalHistory::query()
                 ->where('budget_approval_id', $viewData['chart_of_accounts']->budgetPlan->budgetApproval->id ?? null)
                 ->orderBy('created_at', 'DESC')
@@ -331,6 +331,7 @@ class BudgetingController extends Controller
         $viewData['isBudgetApprove'] = $budgetApprovalHistory ?? false;
 //        $viewData['isBudgetApprove'] = $viewData['chart_of_accounts']->budgetPlan->budgetApproval ? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller ?? false) != ApprovalStatusEnum::APPROVED) : false;
 //        dd($viewData['chart_of_accounts']->budgetPlan->budgetApproval->toArray());
+
         return view(
             'budgeting::layouts.partials.budgeting.budget_owner',
             $viewData

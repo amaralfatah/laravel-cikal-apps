@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use App\Services\CoreServices;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -403,65 +404,7 @@ class ChartOfAccountController extends Controller
             'input_search'
         ]);
 
-        if (!blank($payload['business_entities_id'] ?? null)) {
-            $payload['business_entities_id'] = BusinessLocation::where('id', $payload['business_entities_id'])->first()->alias;
-        }
-        if (!blank($payload['business_sites_id'] ?? null)) {
-            $payload['business_sites_id'] = BusinessEntities::where('id', $payload['business_sites_id'])->first()->alias;
-        }
-        if (!blank($payload['business_units_id'] ?? null)) {
-            $payload['business_units_id'] = BusinessUnits::where('id', $payload['business_units_id'])->first()->alias;
-        }
-
-        $query = ChartOfAccount::query()
-            ->forBusiness(session('business.id'))
-            ->with([
-                'coaHasLocations',
-                'coaHasLocations.businessEntity',
-                'coaHasLocations.businessLocation',
-                'coaHasLocations.businessUnit',
-                'accountSubType',
-                'accountDetailType',
-                'currency'
-            ])
-//            ->where('active', 1)
-            ->when(!blank($payload['business_entities_id'] ?? null), function ($query) use ($payload) {
-                $query
-                    ->whereHas('coaHasLocations', function ($q) use ($payload) {
-                        $q->where('entity_alias', $payload['business_entities_id']);
-                    });
-            })
-            ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
-                $query->whereHas(
-                    'coaHasLocations', function ($q) use ($payload) {
-                    $q->where('site_alias', $payload['business_sites_id']);
-                }
-                );
-            })
-            ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
-                $query->whereHas(
-                    'coaHasLocations', function ($q) use ($payload) {
-                    $q->where('unit_alias', $payload['business_units_id']);
-                }
-                );
-            })
-            ->when(!blank($payload['group'] ?? null), function ($query) use ($payload) {
-                $query->where('group', $payload['group']);
-            })
-            ->when(!blank($payload['account_type'] ?? null), function ($query) use ($payload) {
-                $query->where('account_type', $payload['account_type']);
-            })
-            ->when(!blank($payload['account_subtype'] ?? null), function ($query) use ($payload) {
-                $query->where('account_subtype', $payload['account_subtype']);
-            })
-            ->when(!blank($payload['input_search'] ?? null), function ($query) use ($payload) {
-
-                $query
-                    ->where('name', 'like', '%' . $payload['input_search'] . '%')
-                    ->orWhere('gl_code', 'like', '%' . $payload['input_search'] . '%');
-            })
-//            ->orDoesntHave('coaHasLocations') // coa for all site
-            ->orderBy('gl_code');
+        $query = (new CoreServices())->getChartOfAccount($payload);
 
         if(blank($payload['group'] ?? null) && blank($payload['search'] ?? null)){
             $query = $query->orDoesntHave('coaHasLocations');
@@ -519,7 +462,7 @@ class ChartOfAccountController extends Controller
             })->editColumn('entities', function ($data) {
                 return collect($data->coaHasLocations)->pluck('entity_alias')->unique()->implode(', ');
             })->editColumn('sites', function ($data) {
-                return collect($data->coaHasLocations)->pluck('site_alias')->implode(', ');
+                return collect($data->coaHasLocations)->whereNotNull('site_alias')->pluck('site_alias')->implode(', ');
             })->editColumn('subtype_account_name', function ($data) {
                 return $data->accountSubType->name ?? '-';
             })->editColumn('account_detail_name', function ($data) {

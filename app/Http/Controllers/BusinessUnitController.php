@@ -19,6 +19,7 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use JetBrains\PhpStorm\NoReturn;
 use Modules\Accounting\Entities\Category;
 use Modules\Budgeting\Entities\ShareBillRate;
@@ -451,7 +452,20 @@ class BusinessUnitController extends Controller
 
     public function getChartOfAccount(Request $request)
     {
-        return $this->coreServices->getChartOfAccount($request);
+        $payload = [
+            'business_entities_id' => $request->get('entities_id'),
+            'business_sites_id' => $request->get('sites_id'),
+            'business_units_id' => $request->get('units_id'),
+            'entity_type' => $request->get('entity_type'),
+        ];
+
+        $data = $this->coreServices->getChartOfAccount($payload)
+            ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+            ->orDoesntHave('coaHasLocations')->pluck('name', 'id');
+
+        return \Illuminate\Support\Facades\View::make('budgeting::core.chart_of_account')
+            ->with(compact('data'))
+            ->render();
     }
     public function getBalanceCoa(Request $request)
     {
