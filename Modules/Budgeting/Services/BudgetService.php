@@ -942,10 +942,8 @@ class BudgetService
                         $query->where('payment_status', 'paid');
                         $query->where('ref_no', 'like', '%BDT%');
                     })
-            ->whereHas('chartOfAccount', function ($query) {
-            $query->groupBy('chart_of_accounts.id');
-        })
                     ->where('transactions.ref_no', 'like', '%BDT%')
+            ->groupBy('budget_requests.coa')
                     ->AddSelect(
                         'expense_categories.code as expense_code',
                         'expense_categories.name as expense_name',
@@ -958,7 +956,6 @@ class BudgetService
                     );
        if ($isAssets == 'yes') {
            $query->where('chart_of_accounts.account_type', 'asset');
-            $query->groupBy('chart_of_accounts.id');
        }elseif($isAssets == 'no') {
            $query->where('chart_of_accounts.account_type', '!=', 'asset');
        }

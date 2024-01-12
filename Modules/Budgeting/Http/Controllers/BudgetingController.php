@@ -931,13 +931,13 @@ class BudgetingController extends Controller
         $dashboard = $this->budgetService->dashboardCount('no')->get();
         $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
 
-        $sumMonths = $dashboard->sum('sum_month');
+        $sumMonths = $dashboard->sum('sum_month') /2;
         $sumRequests = $dashboard->sum('budget_request_summary');
         $sumActual = $dashboard->sum('actual_sum');
         $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
         $leftOver = $sumMonths - $sumRequests;
 
-        $sumMonthsAssets = $dashboardAssets->sum('sum_month');
+        $sumMonthsAssets = $dashboardAssets->sum('sum_month') /2;
         $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
         $sumActualAssets = $dashboardAssets->sum('actual_sum');
         $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
@@ -949,13 +949,13 @@ class BudgetingController extends Controller
             $dashboard = $this->budgetService->dashboardCount('no', 'yes')->get();
             $dashboardAssets = $this->budgetService->dashboardCount('yes', 'yes')->get();
 
-            $sumMonths = $dashboard->sum('sum_month');
+            $sumMonths = $dashboard->sum('sum_month') / 2;
             $sumRequests = $dashboard->sum('budget_request_summary');
             $sumActual = $dashboard->sum('actual_sum');
             $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
             $leftOver = $sumMonths - $sumRequests;
 
-            $sumMonthsAssets = $dashboardAssets->sum('sum_month');
+            $sumMonthsAssets = $dashboardAssets->sum('sum_month') /2;
             $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
             $sumActualAssets = $dashboardAssets->sum('actual_sum');
             $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
