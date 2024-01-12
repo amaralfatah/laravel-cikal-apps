@@ -62,13 +62,12 @@ class BudgetViewDataService
         $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
 
 //        $coa = $this->dropdown->coa($businessId);
-        $coa = ChartOfAccount::select(DB::raw(
-            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-            ->where('business_id', $businessId)
-            ->where('business_entities_id', ($businessIdentityDefault ? $businessIdentityDefault->id : null))
-            ->where('business_sites_id', (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null))
-            ->where('business_units_id', (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null))
-            ->pluck('name', 'id') ?? [];
+        $coa = (new CoreServices())->getChartOfAccount([
+            'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+            'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
+            'business_units_id'=> null
+        ])->orDoesntHave('coaHasLocations')->pluck('name', 'id') ?? [];;
+
 
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
@@ -77,6 +76,7 @@ class BudgetViewDataService
             entity: ($businessIdentityDefault ? $businessIdentityDefault->id : null),
             site: (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null)
         );
+
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
 
 

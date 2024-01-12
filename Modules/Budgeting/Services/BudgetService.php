@@ -328,6 +328,9 @@ class BudgetService
             taxRate: $taxRate
         );
 
+        // -- saving for accounting mapping
+        $this->mappingToAccounting($saveBudgetRequest);
+
         // -- budgeting multi levels
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
         return $saveBudgetRequest;
@@ -594,7 +597,7 @@ class BudgetService
             $map_type = 'debit';
             $transaction_number = get_uniqid();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
-            $budget = BudgetRequests::where('budget_no', $request->ref_no)->first();
+          //  $budget = BudgetRequests::where('budget_no', $request->budget_no)->first();
             $payment_detail = new PaymentDetail();
             $payment_detail->created_by_id = $request->created_by;
             $payment_detail->payment_type_id = 1; //cash
@@ -611,24 +614,24 @@ class BudgetService
             $journal_entry->created_by_id = $request->created_by;
             $journal_entry->transaction_number = $transaction_number;
             $journal_entry->payment_detail_id = $payment_detail->id;
-            $journal_entry->location_id = $request->business_entities_id ?? $request->location_id;
+            $journal_entry->location_id = $request->business_entities_id;
             $journal_entry->business_sites_id = $request->business_sites_id;
             $journal_entry->business_units_id = $request->business_units_id;
             $journal_entry->currency_id = $business->currency_id;
-            $journal_entry->chart_of_account_id = $budget->coa;
+            $journal_entry->chart_of_account_id = $request->coa;
             $journal_entry->transaction_type = $transaction_type;
             $journal_entry->date = $today;
             $date = explode('-', $today);
             $journal_entry->month = $date[1];
             $journal_entry->year = $date[0];
             $map_type == 'credit' ?
-                $journal_entry->credit = $request->final_total :
-                $journal_entry->debit = $request->final_total;
+                $journal_entry->credit = $request->amount :
+                $journal_entry->debit = $request->amount;
             $journal_entry->manual_entry = 0;
-            $journal_entry->notes = $request->additional_notes;
+            $journal_entry->notes = $request->desc;
             $journal_entry->save();
 
-            Transaction::findOrFail($request->id)->update(['journal_entry_id' => $journal_entry->id]);
+            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journal_entry->id]);
 
             activity()
                 ->on($journal_entry)

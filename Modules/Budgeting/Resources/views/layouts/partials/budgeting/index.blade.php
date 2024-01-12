@@ -298,12 +298,6 @@
                     { data: 'budget_actual', name: 'budget_requests.payment_type' },
                 ],
             });
-            /* $(document).on('change', '#business_units_id', function () {
-                 //budget_table.destroy()
-	             budget_table.ajax.url("/budget/dashboard?is_filter=1").load();
-             })*/
-
-
         });
 
         function updatePercentage(percentage) {
@@ -343,6 +337,18 @@
           position: absolute;
           top: 0;
           left: 0;
+      }
+
+      .progress-inner-shadow {
+          font-size: 7px;
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          transform: scale(0.8);
+          right: 0;
+          top: 0 !important;
+          border-radius: 50%;
+          border: 2px solid #ebebeb;
       }
 
 	  .title-income {

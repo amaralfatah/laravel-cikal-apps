@@ -40,31 +40,98 @@ class CoreServices
 
     }
 
-    public function getChartOfAccount($request)
+//    public function getChartOfAccount($request)
+//    {
+//        $businessId = request()->session()->get('user.business_id');
+//        $entitiesId = $request->get('entities_id');
+//        $siteId = $request->get('sites_id');
+//        $unitId = $request->get('units_id');
+//        $entityType = $request->get('entity_type');
+//
+//
+//        $data = ChartOfAccount::select(DB::raw(
+//            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+//            ->where('business_id', $businessId)
+//            ->when(!blank($entityType), function ($query) use ($entityType) {
+//                return $query->where('entity_type', $entityType);
+//            })
+////            ->where('business_entities_id', $entitiesId)
+////            ->where('business_sites_id', $siteId)
+////            ->where('business_units_id', $unitId)
+//            ->pluck('name', 'id');
+//
+//
+//        //dynamically generate dropdown
+//        return View::make('budgeting::core.chart_of_account')
+//            ->with(compact('data'))
+//            ->render();
+//
+//    }
+
+
+    public function getChartOfAccount($payload)
     {
-        $businessId = request()->session()->get('user.business_id');
-        $entitiesId = $request->get('entities_id');
-        $siteId = $request->get('sites_id');
-        $unitId = $request->get('units_id');
-        $entityType = $request->get('entity_type');
+        if (!blank($payload['business_entities_id'] ?? null)) {
+            $payload['business_entities_id'] = BusinessLocation::where('id', $payload['business_entities_id'])->first()->alias;
+        }
+        if (!blank($payload['business_sites_id'] ?? null)) {
+            $payload['business_sites_id'] = BusinessEntities::where('id', $payload['business_sites_id'])->first()->alias;
+        }
+        if (!blank($payload['business_units_id'] ?? null)) {
+            $payload['business_units_id'] = BusinessUnits::where('id', $payload['business_units_id'])->first()->alias;
+        }
 
-
-        $data = ChartOfAccount::select(DB::raw(
-            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-            ->where('business_id', $businessId)
-            ->when(!blank($entityType), function ($query) use ($entityType) {
-                return $query->where('entity_type', $entityType);
+        $query = ChartOfAccount::query()
+            ->forBusiness(session('business.id'))
+            ->with([
+                'coaHasLocations',
+                'coaHasLocations.businessEntity',
+                'coaHasLocations.businessLocation',
+                'coaHasLocations.businessUnit',
+                'accountSubType',
+                'accountDetailType',
+                'currency'
+            ])
+            ->where('active', 1)
+            ->when(!blank($payload['business_entities_id'] ?? null), function ($query) use ($payload) {
+                $query
+                    ->whereHas('coaHasLocations', function ($q) use ($payload) {
+                        $q->where('entity_alias', $payload['business_entities_id']);
+                    });
             })
-//            ->where('business_entities_id', $entitiesId)
-//            ->where('business_sites_id', $siteId)
-//            ->where('business_units_id', $unitId)
-            ->pluck('name', 'id');
+            ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
+                $query->whereHas(
+                    'coaHasLocations', function ($q) use ($payload) {
+                    $q->where('site_alias', $payload['business_sites_id']);
+                }
+                );
+            })
+            ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
+                $query->whereHas(
+                    'coaHasLocations', function ($q) use ($payload) {
+                    $q->where('unit_alias', $payload['business_units_id']);
+                }
+                );
+            })
+            ->when(!blank($payload['group'] ?? null), function ($query) use ($payload) {
+                $query->where('group', $payload['group']);
+            })
+            ->when(!blank($payload['account_type'] ?? null), function ($query) use ($payload) {
+                $query->where('account_type', $payload['account_type']);
+            })
+            ->when(!blank($payload['account_subtype'] ?? null), function ($query) use ($payload) {
+                $query->where('account_subtype', $payload['account_subtype']);
+            })
+            ->when(!blank($payload['input_search'] ?? null), function ($query) use ($payload) {
 
+                $query
+                    ->where('name', 'like', '%' . $payload['input_search'] . '%')
+                    ->orWhere('gl_code', 'like', '%' . $payload['input_search'] . '%');
+            })
+//            ->orDoesntHave('coaHasLocations') // coa for all site
+            ->orderBy('gl_code');
 
-        //dynamically generate dropdown
-        return View::make('budgeting::core.chart_of_account')
-            ->with(compact('data'))
-            ->render();
+        return $query;
 
     }
 

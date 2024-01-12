@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Matrix\Builder;
+use Modules\Accounting\Entities\JournalEntry;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Services\BudgetService;
 use Throwable;
@@ -151,12 +152,12 @@ class TransactionPaymentController extends Controller
                 DB::commit();
             }
 
-            if ($transaction->payment_status == 'paid') {
+           /* if ($transaction->payment_status == 'paid') {
                 // -- create journal entry & coa
                 if (str_contains($transaction->ref_no, 'BDT')) {
                     $this->budgetService->mappingToAccounting($transaction);
                 }
-            }
+            }*/
 
             $output = [
                 'success' => true,
@@ -310,7 +311,8 @@ class TransactionPaymentController extends Controller
             $inputs = $request->only([
                 'amount', 'method', 'note', 'card_number', 'card_holder_name',
                 'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder'
+                'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder',
+                'ref_number'
             ]);
             $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
             $inputs['amount'] = $this->transactionUtil->num_uf($inputs['amount']);
@@ -351,6 +353,10 @@ class TransactionPaymentController extends Controller
             if (!empty($document_name)) {
                 $inputs['document'] = $document_name;
             }
+
+             if (str_contains($inputs['ref_number'], 'BDT')) {
+                 JournalEntry::where('id', $transaction->journal_entry_id)->update(['debit' => $transaction->final_total]);
+             }
 
             DB::beginTransaction();
 
