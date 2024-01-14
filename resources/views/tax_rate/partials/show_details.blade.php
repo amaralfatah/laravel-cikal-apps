@@ -141,7 +141,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':*') !!}
-                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ', 'style' => 'width: 100%;', 'required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
                             </div>
                         </div>
 
@@ -462,7 +462,9 @@
                 });
             });
 
-            $('select#tax_rate_id, select#is_npwp').change(function () {
+            // $('#tax_rate_id').select2();
+
+            $('select#tax_rate_id, select#is_npwp').select2().change(function () {
                 // console.log('select tax rate id');
                 const taxRateId = $('select#tax_rate_id').val();
                 const budgetRequestId = $('select#tax_rate_id').data('budget-request-id');

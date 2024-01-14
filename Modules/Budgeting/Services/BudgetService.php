@@ -177,7 +177,7 @@ class BudgetService
                 'budget_requests.created_at as date', 'budget_requests.status',
                 'budget_requests.invoice_type', 'coas.name as coa_name',
                 'budget_requests.tax_rate_id', 'tr.tax_object_desc as tax_rate_name', 'tr.tax_object_code as tax_rate_code',
-                'budget_requests.budget_no',
+                'budget_requests.budget_no', 'tc.due_date_at as due_date', 'tc.create_due_date_at as aging',
                 'budget_requests.payment_type',
                 'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
                 'budget_statuses.color as status_color', 'budget_approvals.approval_type',
@@ -204,6 +204,7 @@ class BudgetService
             ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
+            ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             ->orderBy('budget_requests.id', 'desc');
     }
 
@@ -328,8 +329,8 @@ class BudgetService
             taxRate: $taxRate
         );
 
-        // -- saving for accounting mapping
-        $this->mappingToAccounting($saveBudgetRequest);
+        // -- saving for accounting mapping (currently move to when user budget controller approved)
+        //$this->mappingToAccounting($saveBudgetRequest);
 
         // -- budgeting multi levels
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
@@ -941,10 +942,8 @@ class BudgetService
                         $query->where('payment_status', 'paid');
                         $query->where('ref_no', 'like', '%BDT%');
                     })
-            ->whereHas('chartOfAccount', function ($query) {
-            $query->groupBy('chart_of_accounts.id');
-        })
                     ->where('transactions.ref_no', 'like', '%BDT%')
+            ->groupBy('budget_requests.coa')
                     ->AddSelect(
                         'expense_categories.code as expense_code',
                         'expense_categories.name as expense_name',
@@ -957,7 +956,6 @@ class BudgetService
                     );
        if ($isAssets == 'yes') {
            $query->where('chart_of_accounts.account_type', 'asset');
-            $query->groupBy('chart_of_accounts.id');
        }elseif($isAssets == 'no') {
            $query->where('chart_of_accounts.account_type', '!=', 'asset');
        }

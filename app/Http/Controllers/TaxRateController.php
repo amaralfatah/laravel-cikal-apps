@@ -497,7 +497,11 @@ class TaxRateController extends Controller
 //                            </a>
 //                        ';
 //                    }
-                    return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
+                    if (is_null($row->tax_rate_id)) {
+                        return '<span class="badge" style="background-color:#fb3636"> No Tax</span>';
+                    }else{
+                        return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
+                    }
                 })
                 ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
@@ -513,7 +517,7 @@ class TaxRateController extends Controller
             $query = BudgetRequests::query()
                 ->with([
                     'category:id,name',
-                    'codeOfAccount:name,id',
+                    // 'codeOfAccount:name,id',
                     'createdBy:first_name,last_name,id',
                     'businessLocation:id,name',
                     'businessSite:id,name',
