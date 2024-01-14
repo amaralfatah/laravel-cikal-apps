@@ -928,7 +928,7 @@ class BudgetingController extends Controller
 
     public function dashboardBudgeting(Request $request)
     {
-        $dashboard = $this->budgetService->dashboardCount()->get();
+        $dashboard = $this->budgetService->dashboardCount('no')->get();
         $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
 
         $sumMonths = $dashboard->sum('sum_month');
