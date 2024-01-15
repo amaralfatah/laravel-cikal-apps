@@ -191,11 +191,11 @@ $(document).ready(function() {
         },
 
         // kolom visibility
-        // {
-        //   extend: 'colvis',
-        //   text: '<i class="fa fa-columns" aria-hidden="true"></i> ' + LANG.col_vis,
-        //    className: 'btn-sm',
-        //  },
+        {
+            extend: 'colvis',
+            text: '<img src="/img/column.svg" alt="File Icon">',
+            className: 'btn-sm',
+        },
     ];
 
     var pdf_btn = {

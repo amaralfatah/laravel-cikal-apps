@@ -91,6 +91,15 @@ class TreasuryController extends Controller
 			'due_date_at' => [ 'required' ],
 		] );
 
+        if (date('Y-m-d', strtotime($request->due_date_at)) < date('Y-m-d')) {
+            $output = [
+                'success' => false,
+                'msg'     => 'Due Date Cannot Less Than Today',
+            ];
+    
+            return response()->json($output);
+        }
+
         $query = DB::table ( "transactions" )
 		           ->join ( "budget_requests", "budget_requests.budget_no", "transactions.ref_no" )
                    ->where("budget_requests.id", $id );
@@ -99,8 +108,13 @@ class TreasuryController extends Controller
         if ($treasury) {
             $query->update(['transactions.due_date_at'=> $request->due_date_at, 'transactions.create_due_date_at'=> Carbon::now()]);
         }
-		(new FlashService())->onSave ();
-		return redirect ( 'treasury-dashboard' );
+
+        $output = [
+            'success' => true,
+            'msg'     => 'Set Treasury Successfully',
+        ];
+
+        return response()->json($output);
 	}
 
     public function listBudgetRequest()
@@ -109,7 +123,7 @@ class TreasuryController extends Controller
 
             // dd(request()->all());
 
-            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
+            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status,due_date_at');
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
@@ -148,7 +162,7 @@ class TreasuryController extends Controller
                 ->addColumn('action', function ($row) {
                     return '<button type="button" class="btn btn-block btn-primary btn-modal" 
                     data-href="' . action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id]).'" 
-                    data-container=".location_add_modal">
+                    data-container=".treasury_add_modal">
                     <i class="fa fa-plus"></i> Set Treasury </button>';
                 })
                 ->editColumn('budget_no', function ($row) {
@@ -156,6 +170,9 @@ class TreasuryController extends Controller
                                     ' . $row->budget_no . '
                             </a>
                         ';
+                })
+                ->setRowClass (function ($row) {
+                    return is_null($row->aging) ? 'bg-danger' : '';
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
@@ -187,15 +204,6 @@ class TreasuryController extends Controller
                     
                 })
                 ->editColumn('aging', function ($row) {
-                    // if($row->aging != null) {
-                    //     $to = Carbon::parse($row->due_date);
-                    //     $from = \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i:s', \Illuminate\Support\Carbon::now());
-
-                    //     $diff_in_days = $to->diffInDays($from);
-                    //     return '<span title="' . $row->id . '">' . $diff_in_days . ' Hari<span>';
-                    // }else{
-                    //     return '';
-                    // }
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
                     if(collect($status)->contains(PaymentStatusEnum::DOE)) {
                         if($row->aging != null) {
@@ -204,9 +212,14 @@ class TreasuryController extends Controller
 
                             $diff_in_days = $to->diffInDays($from);
 			                if(\Illuminate\Support\Carbon::now() > collect($row->transactions)->pluck('due_date_at')[0]) {
-                                return '<span class="badge" style="background-color:#fb3636"> Jatuh Tempo</span>';
+                                return '<span class="badge" style="color:white;font-weight:bold;background-color:red"> 0 Day</span>';
                             }else{
-                                return '<span title="' . $row->id . '">' . $diff_in_days . ' Hari<span>';
+                                if (($diff_in_days + 1) > 1) {
+                                    $day = $diff_in_days + 1 . ' Days';
+                                } else {
+                                    $day = $diff_in_days + 1 . ' Day';
+                                }
+                                return '<span class="badge" title="' . $row->id . '">' . $day . '<span>';
                             }
                         }else{
                            return '';
@@ -214,7 +227,6 @@ class TreasuryController extends Controller
                     }else{
                         return '-';
                     }
-                    
                 })
                 ->editColumn('approval_creator', function ($row) {
                     if (auth()->user()->can('budgeting.approval_as_creator')) {
