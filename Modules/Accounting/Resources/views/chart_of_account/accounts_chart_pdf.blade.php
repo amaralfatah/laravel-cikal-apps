@@ -1,3 +1,4 @@
+@section('css')
 <style>
     body {
         font-size: 9px;
@@ -44,8 +45,9 @@
     a {
         text-decoration: none;
     }
-
 </style>
+
+@endsection
 <h3 class="text-center">{{ Session::get('business.name') }}</h3>
 <h3 class="text-center"> {{ trans_choice('accounting::general.chart_of_accounts_sheet', 1) }}</h3>
 <table id="data-table" class="table table-striped table-condensed table-hover">

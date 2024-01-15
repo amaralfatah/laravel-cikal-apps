@@ -1869,7 +1869,7 @@ table.table-bordered.dataTable th:last-child {
 
 div.dataTables_wrapper div.dataTables_filter input {
     margin-right: 0px !important;
-    margin-left: 43em !important;
+    margin-left: 44em !important;
 }
 
 div.dataTables_wrapper div.dataTables_filter {
@@ -1918,6 +1918,16 @@ div.dataTables_wrapper div.dataTables_filter {
 
 .dataTables_length {
     float: left;
+}
+
+#budget-label
+    > .box-body
+    > .table-responsive
+    > #data-table_wrapper
+    > .row.text-right
+    > .col-sm-2
+    > .dataTables_length {
+    margin-left: -14px;
 }
 
 .btn-success {
@@ -2017,6 +2027,7 @@ tbody {
 }
 
 [role='progressbar']::after {
+    margin-top: -5%;
     counter-reset: percentage var(--progress-value);
     content: counter(percentage) '%';
     font-family: Helvetica, Arial, sans-serif;
@@ -2061,7 +2072,7 @@ tbody {
 .radio input[type='radio'],
 .radio-inline input[type='radio'] {
     position: -webkit-sticky;
-    margin-left: 20px;
+    /* margin-left: 20px; */
 }
 small {
     margin-left: 0px;
@@ -2070,11 +2081,6 @@ small {
 /* end */
 
 /* button */
-.btn-group > .btn:last-child:not(:first-child),
-.btn-group > .dropdown-toggle:not(:first-child) {
-    /* height: 45px; */
-}
-
 .list-group-item.active {
     border-radius: 10px;
 }
@@ -2106,7 +2112,7 @@ small {
 
     .col-md-4.col-sm-6.col-md-offset-6.mb-10 {
         position: relative;
-    z-index: 1;
+        z-index: 1;
         margin-bottom: -46px;
         margin-left: 355px;
     }
@@ -2148,42 +2154,127 @@ small {
         margin-left: 62.1em !important;
     }
 
-    #data-table_filter.dataTables_filter input {
-        margin-left: 59.1em !important;
+    #account
+        > #data-table_wrapper
+        > .row.text-right
+        > .col-sm-3
+        > #data-table_filter.dataTables_filter
+        input {
+        margin-left: 59.3em !important;
     }
 
-    #data-table_wrapper>.row.text-right >.col-sm-3>#data-table_filter.dataTables_filter input {
+    #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
         margin-left: 38em !important;
     }
-    #data-table_wrapper>.row.text-right > .col-sm-7 {
+    #data-table_wrapper > .row.text-right > .col-sm-7 {
         margin-left: 388px;
     }
 
     #transfers_table_filter.dataTables_filter input {
-        margin-left: 61em !important;
+        margin-left: 62em !important;
+    }
+    #sales_order_table_filter.dataTables_filter input {
+        margin-left: 43em !important;
     }
 
-    #DataTables_Table_0_filter.dataTables_filter input {
-        margin-left: 40em !important;
+    #DataTables_Table_0_filter.dataTables_filter input,
+    #DataTables_Table_1_filter.dataTables_filter input,
+    #DataTables_Table_2_filter.dataTables_filter input,
+    #DataTables_Table_3_filter.dataTables_filter input,
+    #DataTables_Table_4_filter.dataTables_filter input,
+    #DataTables_Table_5_filter.dataTables_filter input,
+    #DataTables_Table_6_filter.dataTables_filter input,
+    #DataTables_Table_7_filter.dataTables_filter input,
+    #DataTables_Table_8_filter.dataTables_filter input {
+        margin-left: 38em !important;
     }
+
     #data-table_filter.dataTables_filter input {
         margin-left: 61em !important;
     }
-}
 
-@media (min-width: 768px) {
-   
-
-    /* #data-table_wrapper>.row.text-right > .col-sm-3 {
-        margin-left: 300px;
-    } */
+    #table-tax-budget-report_wrapper .row.text-right > .col-sm-7 {
+        margin-left: 418px;
+    }
+    #table-tax-budget-report_filter.dataTables_filter input {
+        margin-left: 43em !important;
+    }
     .row.text-right > .col-sm-7 {
-        /* position: relative; */
-        /* z-index: 1; */
+        width: 0px;
+        margin-left: 431px;
+    }
+
+    #data-table_wrapper > .row.text-right > .col-sm-2 {
+        /* margin-left: -12px; */
+    }
+
+    #table-tax-budget_wrapper .row.text-right > .col-sm-7,
+    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 420px;
+    }
+    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 410px;
+    }
+
+    #expense_table_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 425px;
+    }
+
+    #expense_table_filter.dataTables_filter input {
+        margin-left: 42em !important;
+    }
+    #category_table_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 426px;
+    }
+    #input_tax_table_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 460px;
+    }
+
+    #input_tax_table_filter.dataTables_filter input {
+        margin-left: 47em !important;
+    }
+
+    #table-tax-budget_filter.dataTables_filter input {
+        margin-left: 43em !important;
+    }
+    #table-payment-budget_filter.dataTables_filter input {
+        margin-left: 40em !important;
+    }
+
+    #product_table_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 435px;
+    }
+
+    #product_table_wrapper {
+        margin-top: 26px;
+    }
+
+    #stock_expiry_report_table_wrapper > .row.text-right > .col-sm-7,
+    #supplier_report_tbl_wrapper > .row.text-right > .col-sm-7,
+    #cg_report_table_wrapper > .row.text-right > .col-sm-7,
+    #stock_report_table_wrapper > .row.text-right > .col-sm-7,
+    #stock_expiry_report_table_wrapper > .row.text-right > .col-sm-7,
+    #lot_report_wrapper > .row.text-right > .col-sm-7,
+    #stock_adjustment_table_wrapper > .row.text-right > .col-sm-7,
+    #items_report_table_wrapper > .row.text-right > .col-sm-7,
+    #product_purchase_report_table_wrapper > .row.text-right > .col-sm-7,
+    #purchase_payment_report_table_wrapper > .row.text-right > .col-sm-7,
+    #sell_payment_report_table_wrapper > .row.text-right > .col-sm-7,
+    #register_report_table_wrapper > .row.text-right > .col-sm-7,
+    #activity_log_table_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 425px;
+    }
+
+    #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
+        width: 0px;
+        margin-left: 440px;
+    }
+    div.dataTables_wrapper div#sell_table_filter input {
+        margin-right: 0px !important;
+        margin-left: 42em !important;
+    }
+    #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
         width: 0px;
         margin-left: 420px;
-        /* margin-top: -48px; */
-        /* z-index: 2; */
     }
 }
-/* end */

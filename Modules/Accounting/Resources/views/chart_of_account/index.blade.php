@@ -102,7 +102,7 @@
 						<section class="content">
 							<div class="card">
 								<div class="card-body p-0">
-									<div class="table-responsive">
+									<div class="table-responsive" id="account">
 										<table id="data-table" class="table table-striped table-condensed table-hover">
 											<thead>
 											<tr>
@@ -284,11 +284,14 @@
 	</section>
 
 @stop
+@section('css')
 <style>
 	ul.dropdown-menu{
 		margin:0 !important;
 	}
 </style>
+
+@endsection
 @section('javascript')
 	<script>
         $(document).ready(function() {

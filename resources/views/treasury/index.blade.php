@@ -75,8 +75,9 @@
         <div class="row">
             <div class="col-sm-12">
                 @component('components.widget', ['class' => 'box-primary', 'title' => __('All Treasury')])
-                    <div class="box box-warning">
-                        <div class="box-body">
+                    {{-- <div class="box box-warning"> --}}
+                        <div class="box-body" style="margin-top: -44px;
+                        margin-left: -21px;">
                             <div class="tab-container">
                                 <ul class="nav nav-tabs nav-tabs-left nav-centered" role="tablist">
                                     <li role="presentation" class="active">
@@ -262,7 +263,7 @@
                             </div>
 
                         </div>
-                    </div>
+                    {{-- </div> --}}
                 @endcomponent
             </div>
         </div>
