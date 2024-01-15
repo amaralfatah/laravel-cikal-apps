@@ -171,9 +171,9 @@ class TreasuryController extends Controller
                             </a>
                         ';
                 })
-                ->setRowClass ( function ($row) {
-                    return !$row->aging ? '' : 'bg-danger';
-                } )
+                ->setRowClass (function ($row) {
+                    return is_null($row->aging) ? 'bg-danger' : '';
+                })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
                     if($row->tax_rate_id ?? false){
