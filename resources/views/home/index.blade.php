@@ -74,14 +74,14 @@
         }
 
         /* .info-box a.white.active {
-            border-bottom: 2px solid white;
-        }
+                border-bottom: 2px solid white;
+            }
 
-        .info-box a.white:hover {
-            color: #fea431;
-            border-bottom: 2px solid white;
+            .info-box a.white:hover {
+                color: #fea431;
+                border-bottom: 2px solid white;
 
-        } */
+            } */
 
 
 
@@ -97,7 +97,7 @@
 
             }
 
-            .select2.select2-container.select2-container--default{
+            .select2.select2-container.select2-container--default {
                 width: 300px inherit;
             }
 
@@ -163,7 +163,7 @@
     <br>
     @if (auth()->user()->can('dashboard.data'))
         @if ($is_admin)
-            <div class="row" style="width:116%"  >
+            <div class="row" style="width:116%">
                 <div class="col-md-3 col-xs-12">
                     @if (count($all_locations) > 1)
                         {!! Form::select('dashboard_location', $all_locations, null, [
@@ -192,19 +192,20 @@
                     @endif
                 </div>
                 <div class="col-md-3 col-xs-12">
-                {{-- <div class="form-group"> --}}
+                    {{-- <div class="form-group"> --}}
                     <div class="input-group">
-                        <button type="button" class="btn btn-primary" id="dashboard_date_filter" style="background-color: navy;border-color:navy">
+                        <button type="button" class="btn btn-primary" id="dashboard_date_filter"
+                            style="background-color: navy;border-color:navy">
                             <span>
                                 <i class="fa fa-calendar" style="padding-right: 6px"></i>
                                 {{ __('messages.filter_by_date') }}
                             </span>
                             <i class="fa fa-caret-down" style="padding-left: 10px"></i>
                         </button>
-                    {{-- </div> --}}
+                        {{-- </div> --}}
+                    </div>
                 </div>
-                </div>
-            
+
 
 
                 <div class="col-md-12 col-xs-12">
@@ -215,7 +216,7 @@
                         </div>
                         <div class="qlok-right">
 
-                           
+
 
                         </div>
                     </div>
@@ -278,7 +279,8 @@
 
                     </div>
                     <div class="col-md-6"style="padding-left: 0%">
-                        <div class="info-box info-box-new-style" style="height: 225px;max-height: 225px;background-color: #ddd;">
+                        <div class="info-box info-box-new-style"
+                            style="height: 225px;max-height: 225px;background-color: #ddd;">
                             <a href="#" onclick="toggleContent('expenseContent')" class="active">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>
@@ -490,7 +492,7 @@
                         @endslot
                         <div class="row">
                             @if (count($all_locations) > 1)
-                                <div class="col-md-4 col-sm-6 col-md-offset-8 mb-10">
+                                <div class="col-md-4 col-sm-6 col-md-offset-6 mb-10">
                                     {!! Form::select('so_location', $all_locations, null, [
                                         'class' => 'form-control select2',
                                         'placeholder' => __('lang_v1.select_location'),
@@ -500,10 +502,12 @@
                             @endif
                             <div class="col-md-12">
                                 <div class="table-responsive">
-                                    <table class="table table-bordered table-striped ajax_view" id="sales_order_table" style="width: 100%">
+
+                                    <table class="table table-bordered table-striped ajax_view" id="sales_order_table"
+                                        style="width: 100%">
                                         <thead>
                                             <tr>
-                                
+
                                                 <th>@lang('messages.action')</th>
                                                 <th>@lang('messages.date')</th>
                                                 <th>@lang('restaurant.order_no')</th>
@@ -603,10 +607,9 @@
         </div>
 
 
-        @if (
-            !empty($common_settings['enable_purchase_requisition']) &&
-                (auth()->user()->can('purchase_requisition.view_all') ||
-                    auth()->user()->can('purchase_requisition.view_own')))
+        {{-- @if (!empty($common_settings['enable_purchase_requisition']) &&
+    (auth()->user()->can('purchase_requisition.view_all') ||
+        auth()->user()->can('purchase_requisition.view_own')))
             <div class="row" @if (!auth()->user()->can('dashboard.data')) style="margin-top: 190px !important;" @endif>
                 <div class="col-sm-12">
                     @component('components.widget', ['class' => 'box-warning'])
@@ -650,10 +653,9 @@
             </div>
         @endif
 
-        @if (
-            !empty($common_settings['enable_purchase_order']) &&
-                (auth()->user()->can('purchase_order.view_all') ||
-                    auth()->user()->can('purchase_order.view_own')))
+        @if (!empty($common_settings['enable_purchase_order']) &&
+    (auth()->user()->can('purchase_order.view_all') ||
+        auth()->user()->can('purchase_order.view_own')))
             <div class="row" @if (!auth()->user()->can('dashboard.data')) style="margin-top: 190px !important;" @endif>
                 <div class="col-sm-12">
                     @component('components.widget', ['class' => 'box-warning'])
@@ -697,7 +699,7 @@
                 </div>
             </div>
         @endif
-
+ --}}
 
         @if (auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
             @component('components.widget', ['class' => 'box-warning'])
@@ -761,52 +763,54 @@
 @endif
 
 <script type="text/javascript">
-$(document).ready(function() {
-    $('.info-box a.white, .info-box a').click(function() {
-        $('.info-box a').removeClass('active');
-        // $('.info-box a.white').removeClass('active');
-
-        $(this).addClass('active');
-    });
-
-
-    var salesLink = $('#salesLink');
-    if (salesLink) {
-        salesLink.click();
-    }
-
     $(document).ready(function() {
-        document.querySelectorAll('.additional-content').forEach(function(content) {
-            content.style.display = 'none';
-            content.classList.remove('active');
+        $('.info-box a.white, .info-box a').click(function() {
+            $('.info-box a').removeClass('active');
+            // $('.info-box a.white').removeClass('active');
+
+            $(this).addClass('active');
         });
 
-        var salesContentElement = document.getElementById('salesContent');
-        if (salesContentElement) {
-            salesContentElement.style.display = 'block';
-            salesContentElement.classList.add('active');
+
+        var salesLink = $('#salesLink');
+        if (salesLink) {
+            salesLink.click();
         }
 
-        function toggle(contentId) {
+        $(document).ready(function() {
             document.querySelectorAll('.additional-content').forEach(function(content) {
                 content.style.display = 'none';
                 content.classList.remove('active');
             });
 
-            var contentElement = document.getElementById(contentId);
-            if (contentElement) {
-                setTimeout(function() {
-                    contentElement.style.display = contentElement.style.display === 'none' ? 'block' : 'none';
-                    contentElement.classList.toggle('active');
-
-                    if (contentId === 'salesContent') {
-                        contentElement.style.borderBottom = contentElement.classList.contains('active');
-                    }
-                }, 100);
+            var salesContentElement = document.getElementById('salesContent');
+            if (salesContentElement) {
+                salesContentElement.style.display = 'block';
+                salesContentElement.classList.add('active');
             }
-        }
+
+            function toggle(contentId) {
+                document.querySelectorAll('.additional-content').forEach(function(content) {
+                    content.style.display = 'none';
+                    content.classList.remove('active');
+                });
+
+                var contentElement = document.getElementById(contentId);
+                if (contentElement) {
+                    setTimeout(function() {
+                        contentElement.style.display = contentElement.style.display === 'none' ?
+                            'block' : 'none';
+                        contentElement.classList.toggle('active');
+
+                        if (contentId === 'salesContent') {
+                            contentElement.style.borderBottom = contentElement.classList
+                                .contains('active');
+                        }
+                    }, 100);
+                }
+            }
+        });
     });
-});
 
     document.querySelectorAll('.additional-content').forEach(function(content) {
         content.style.display = 'none';

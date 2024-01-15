@@ -118,15 +118,17 @@
         </div>
         <div class="row no-print">
             <div class="col-sm-12">
-                <button type="button" class="btn btn-primary pull-right" aria-label="Print" onclick="window.print();"><i
-                        class="fa fa-print"></i> @lang('messages.print')</button>
+                
             </div>
         </div>
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-12" style="padding: 16px">
                 <!-- Custom Tabs -->
                 <div class="nav-tabs-custom">
+                    <button type="button" class="btn btn-primary pull-right" aria-label="Print" onclick="window.print();"><i
+                        class="fa fa-print"></i> @lang('messages.print')</button>
                     <ul class="nav nav-tabs">
+
                         <li class="active">
                             <a href="#input_tax_tab" data-toggle="tab" aria-expanded="true"><i
                                     class="fa fas fa-arrow-circle-down" aria-hidden="true"></i> @lang('report.input_tax')</a>
@@ -550,4 +552,12 @@
         @endforeach
     @endif
     <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+@endsection
+
+@section('css')
+<style>
+    .nav-tabs-custom>.tab-content {
+    overflow-x: auto;
+    }
+</style>
 @endsection

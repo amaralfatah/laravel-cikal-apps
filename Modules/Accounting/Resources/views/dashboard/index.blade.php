@@ -250,10 +250,8 @@
 	.container-fluid .nav>li>a {
         float: left;
         padding-left: 20px;
-        /* padding: 10px 50px; */
         padding-bottom: 10px;
         position: relative;
-        /* margin-left: -100px; */
 
     }
 	div .container-fluid .nav>li>a{

@@ -162,7 +162,7 @@
 						<section class="content">
 							<div class="card">
 								<div class="card-body p-0">
-									<div class="table-responsive">
+									<div class="table-responsive" id="account">
 										<table id="data-table" class="table table-striped table-hover">
 											<thead>
 											<tr>

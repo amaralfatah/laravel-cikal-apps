@@ -117,7 +117,7 @@
 					</div>
 						<div class='box-warning'>
 							<div class="row">
-								<div class="col-sm-12">
+								<div class="col-sm-12" id="budget-label">
 									<div class="box-body">
 										<div class="table-responsive">
 											<table id="data-table"
@@ -297,6 +297,7 @@
                     { data: 'budget_left_over', name: 'budget_requests.payment_type' },
                     { data: 'budget_actual', name: 'budget_requests.payment_type' },
                 ],
+				
             });
         });
 
