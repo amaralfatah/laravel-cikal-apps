@@ -21,39 +21,39 @@
 			<div class="row">
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('location_id', __('Business Entities').':*') !!}
-						{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+						{!! Form::mylabel('location_id', __('Business Entities').':*') !!}
+						{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('Business Entities'), 'required']); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('sites_id', __('Business Sites').':') !!}
-						{!! Form::select('sites_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+						{!! Form::mylabel('sites_id', __('Business Sites').':') !!}
+						{!! Form::select('sites_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('Business Sites')]); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('units_id', __('Business Units').':') !!}
-						{!! Form::select('units_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+						{!! Form::mylabel('units_id', __('Business Units').':') !!}
+						{!! Form::select('units_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('Business Units')]); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('ref_no', __('purchase.ref_no').':') !!}
-						{!! Form::text('ref_no', null, ['class' => 'form-control']); !!}
+						{!! Form::mylabel('ref_no', __('purchase.ref_no').':') !!}
+						{!! Form::text('ref_no', null, ['placeholder' => __('purchase.ref_no'),'class' => 'form-control']); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('transaction_date', __('messages.date') . ':*') !!}
+						{!! Form::mylabel('transaction_date', __('messages.date') . ':*') !!}
 						
 							{!! Form::text('transaction_date', @format_datetime('now'), ['class' => 'form-control', 'readonly', 'required']); !!}
 					</div>
 				</div>
 				<div class="col-sm-3">
 					<div class="form-group">
-						{!! Form::label('adjustment_type', __('stock_adjustment.adjustment_type') . ':*') !!} @show_tooltip(__('tooltip.adjustment_type'))
-						{!! Form::select('adjustment_type', [ 'normal' =>  __('stock_adjustment.normal'), 'abnormal' =>  __('stock_adjustment.abnormal')], null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+						{!! Form::mylabel('adjustment_type', __('stock_adjustment.adjustment_type') . ':*') !!}
+						{!! Form::select('adjustment_type', [ 'normal' =>  __('stock_adjustment.normal'), 'abnormal' =>  __('stock_adjustment.abnormal')], null, ['class' => 'form-control select2', 'placeholder' => __('Adjustment Type'), 'required']); !!}
 					</div>
 				</div>
 			</div>

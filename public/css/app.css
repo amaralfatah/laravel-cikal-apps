@@ -204,6 +204,11 @@ margin-bottom: -35px;
         padding: 20px;
     }
 
+    .dt-button-collection.dropdown-menu{
+        margin-top: 2152.05px;
+        margin-left: -1.0078px ;
+    }
+
     div.container-fluid > .navbar-collapse a {
         color: var(--font-color-black);
     }
@@ -389,7 +394,7 @@ margin-bottom: -35px;
 }
 
 .btn-big {
-    height: 55px;
+    height: 40px;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.3333333;
@@ -896,7 +901,7 @@ div.pos-tab-container {
 div.pos-tab-menu {
     padding-right: 0;
     padding-left: 0;
-    margin-top: 20px;
+    margin-top: 16px;
     padding-bottom: 0;
 }
 
@@ -1869,7 +1874,7 @@ table.table-bordered.dataTable th:last-child {
 
 div.dataTables_wrapper div.dataTables_filter input {
     margin-right: 0px !important;
-    margin-left: 44em !important;
+    margin-left: 40em !important;
 }
 
 div.dataTables_wrapper div.dataTables_filter {
@@ -1881,8 +1886,10 @@ div.dataTables_wrapper div.dataTables_filter {
 }
 
 .checkbox {
-    height: 10px;
+    margin-left: 20px;
+    height: 20px;
 }
+
 
 .pos-tab-content h4 {
     margin-left: 0px;
@@ -2084,6 +2091,21 @@ small {
 .list-group-item.active {
     border-radius: 10px;
 }
+
+/* .list-group-item.active {
+    border-radius: 0px;
+    z-index: 2;
+    color: var(--text-color-orange);
+    border-bottom: 2px solid var(--text-color-orange);
+    background-color: transparent;
+
+}
+.list-group-item.active:hover {
+    color: var(--font-color-orange);
+    background-color: transparent;
+
+} */
+
 /* end */
 
 /*sidebar*/
@@ -2110,11 +2132,11 @@ small {
         flex-wrap: nowrap;
     }
 
-    .col-md-4.col-sm-6.col-md-offset-6.mb-10 {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
         position: relative;
         z-index: 1;
         margin-bottom: -46px;
-        margin-left: 355px;
+        margin-left: 377px;
     }
 
     .col-md-6.col-sm-6.col-md-offset-6.mb-10 {
@@ -2164,17 +2186,17 @@ small {
     }
 
     #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
-        margin-left: 38em !important;
+        margin-left: 35em !important;
     }
     #data-table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 388px;
+        margin-left: 344px;
     }
 
     #transfers_table_filter.dataTables_filter input {
         margin-left: 62em !important;
     }
     #sales_order_table_filter.dataTables_filter input {
-        margin-left: 43em !important;
+        margin-left: 38em !important;
     }
 
     #DataTables_Table_0_filter.dataTables_filter input,
@@ -2194,55 +2216,47 @@ small {
     }
 
     #table-tax-budget-report_wrapper .row.text-right > .col-sm-7 {
-        margin-left: 418px;
+        margin-left: 365px;
     }
     #table-tax-budget-report_filter.dataTables_filter input {
-        margin-left: 43em !important;
+        margin-left: 38em !important;
     }
     .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 431px;
+        margin-left: 380px;
     }
-
-    #data-table_wrapper > .row.text-right > .col-sm-2 {
-        /* margin-left: -12px; */
-    }
-
     #table-tax-budget_wrapper .row.text-right > .col-sm-7,
     #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 420px;
+        margin-left: 367px;
     }
     #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 410px;
+        margin-left: 370px;
     }
 
     #expense_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 425px;
+        margin-left: 376px;
     }
 
     #expense_table_filter.dataTables_filter input {
-        margin-left: 42em !important;
+        margin-left: 39em !important;
     }
     #category_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 426px;
+        margin-left: 377px;
     }
     #input_tax_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 460px;
+        margin-left: 417px;
     }
 
     #input_tax_table_filter.dataTables_filter input {
-        margin-left: 47em !important;
+        margin-left: 44em !important;
     }
 
-    #table-tax-budget_filter.dataTables_filter input {
-        margin-left: 43em !important;
-    }
-    #table-payment-budget_filter.dataTables_filter input {
-        margin-left: 40em !important;
+    #table-tax-budget_filter.dataTables_filter input,#table-payment-budget_filter.dataTables_filter input    {
+        margin-left: 39em !important;
     }
 
     #product_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 435px;
+        margin-left: 385px;
     }
 
     #product_table_wrapper {
@@ -2262,19 +2276,76 @@ small {
     #sell_payment_report_table_wrapper > .row.text-right > .col-sm-7,
     #register_report_table_wrapper > .row.text-right > .col-sm-7,
     #activity_log_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 425px;
+        margin-left: 375px;
     }
 
     #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 440px;
+        margin-left: 390px;
     }
     div.dataTables_wrapper div#sell_table_filter input {
         margin-right: 0px !important;
-        margin-left: 42em !important;
+        margin-left: 40em !important;
     }
     #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 420px;
+        margin-left: 370px;
+        /* //67 */
     }
 }
+
+/* end */
+
+
+/* column */
+
+ul.dt-button-collection{
+    background-color:white;
+}
+
+.dt-button-collection.dropdown-menu>.active>a{
+    font-size: 12px;
+    padding: 12px 12px;
+    cursor: pointer;
+background-color: white;
+color: var(--font-color-black);
+}
+
+
+.dt-button-collection.dropdown-menu>li>a{
+    font-size: 12px;
+    background-color: #ddd;
+}
+.dt-button-collection.dropdown-menu>.active>a{
+font-size: 12px;
+padding: 3px;
+background-color: white;
+color: var(--font-color-black);
+}
+
+.dt-button-collection.dropdown-menu>.active>a:hover{
+background-color: #ddd;
+border-radius: 2px;
+}
+
+.dt-button-collection.dropdown-menu{
+    margin-top: -10px !important;
+    margin-left: 30px !important;
+    min-width: 150px;
+
+}
+
+/* .form-control.input-sm{
+    width: 100% !important;
+} */
+
+/* end */
+
+
+/* invoice label */
+.hidden-label {
+    display: none;
+}
+/* end */
+
+

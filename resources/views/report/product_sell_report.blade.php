@@ -16,7 +16,7 @@
               {!! Form::open(['url' => action([\App\Http\Controllers\ReportController::class, 'getStockReport']), 'method' => 'get', 'id' => 'product_sell_report_form' ]) !!}
                 <div class="col-md-3">
                     <div class="form-group">
-                    {!! Form::label('search_product', __('lang_v1.search_product') . ':') !!}
+                    {!! Form::mylabel('search_product', __('lang_v1.search_product') . ':') !!}
                         <div class="input-group">
                             <span class="input-group-addon">
                                 <i class="fa fa-search"></i>
@@ -28,51 +28,51 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('customer_id', __('contact.customer') . ':') !!}
+                        {!! Form::mylabel('customer_id', __('contact.customer') . ':') !!}
                        
-                            {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+                            {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('contact.customer'), 'required']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('psr_customer_group_id', __( 'lang_v1.customer_group_name' ) . ':') !!}
+                        {!! Form::mylabel('psr_customer_group_id', __( 'lang_v1.customer_group_name' ) . ':') !!}
                         {!! Form::select('psr_customer_group_id', $customer_group, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_customer_group_id']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('location_id', __('purchase.business_location').':') !!}
+                        {!! Form::mylabel('location_id', __('purchase.business_location').':') !!}
                         
-                            {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+                            {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('purchase.business_location'), 'required']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('site_id', __('Business Sites').':') !!}
+                        {!! Form::mylabel('site_id', __('Business Sites').':') !!}
                        
-                            {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+                            {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('Business Sites')]); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('unit_id', __('Business Units') . ':') !!}
+                        {!! Form::mylabel('unit_id', __('Business Units') . ':') !!}
                        
                             {!! Form::select('unit_id', $businessUnits, null, [
                                 'class' => 'form-control select2',
-                                'placeholder' => __('Select Business Sites'),
+                                'placeholder' => __(' Business Sites'),
                             ]) !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('category_id', __('product.category') . ':') !!}
-                        {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_filter_category_id', 'placeholder' => __('lang_v1.all')]); !!}
+                        {!! Form::mylabel('category_id', __('product.category') . ':') !!}
+                        {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_filter_category_id', 'placeholder' => __('product.category')]); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('brand_id', __('product.brand') . ':') !!}
-                        {!! Form::select('brand_id', $brands, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_filter_brand_id', 'placeholder' => __('lang_v1.all')]); !!}
+                        {!! Form::mylabel('brand_id', __('product.brand') . ':') !!}
+                        {!! Form::select('brand_id', $brands, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'psr_filter_brand_id', 'placeholder' => __('product.brand')]); !!}
                     </div>
                 </div>
                 <div class="col-md-3">

@@ -492,7 +492,7 @@
                         @endslot
                         <div class="row">
                             @if (count($all_locations) > 1)
-                                <div class="col-md-4 col-sm-6 col-md-offset-6 mb-10">
+                                <div class="col-md-3 col-sm-6 col-md-offset-6 mb-10">
                                     {!! Form::select('so_location', $all_locations, null, [
                                         'class' => 'form-control select2',
                                         'placeholder' => __('lang_v1.select_location'),

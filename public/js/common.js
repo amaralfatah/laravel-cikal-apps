@@ -150,6 +150,13 @@ $(document).ready(function() {
         //     },
         //     footer: true,
         // },
+
+          // kolom visibility
+         {
+            extend: 'colvis',
+            text: '<img src="/img/column.svg" alt="File Icon">',
+            className: 'btn-sm',
+        },
         {
             extend: 'csv',
             text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
@@ -189,13 +196,9 @@ $(document).ready(function() {
                 __currency_convert_recursively($(win.document.body).find('table'));
             },
         },
+       
 
-        // kolom visibility
-        {
-            extend: 'colvis',
-            text: '<img src="/img/column.svg" alt="File Icon">',
-            className: 'btn-sm',
-        },
+       
     ];
 
     var pdf_btn = {
@@ -204,8 +207,12 @@ $(document).ready(function() {
         className: 'btn-sm',
         exportOptions: {
             columns: ':visible',
+
+            
         },
+        
         footer: true,
+        
     };
 
     if (non_utf8_languages.indexOf(app_locale) == -1) {

@@ -16,40 +16,40 @@
                     {!! Form::open(['url' => '#', 'method' => 'get', 'id' => 'purchase_payment_report_form']) !!}
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('supplier_id', __('purchase.supplier') . ':') !!}
+                            {!! Form::mylabel('supplier_id', __('purchase.supplier') . ':') !!}
                             
                                 {!! Form::select('supplier_id', $suppliers, null, [
                                     'class' => 'form-control select2',
-                                    'placeholder' => __('messages.please_select'),
+                                    'placeholder' => __('purchase.supplier'),
                                     'required',
                                 ]) !!}
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('location_id', __('Business Entities') . ':') !!}
+                            {!! Form::mylabel('location_id', __('Business Entities') . ':') !!}
                            
                                 {!! Form::select('location_id', $business_locations, null, [
                                     'class' => 'form-control select2',
-                                    'placeholder' => __('messages.please_select'),
+                                    'placeholder' => __('Business Entities'),
                                     'required',
                                 ]) !!}
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('site_id', __('Business Sites').':') !!}
+                            {!! Form::mylabel('site_id', __('Business Sites').':') !!}
                           
                                 {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('unit_id', __('Business Units') . ':') !!}
+                            {!! Form::mylabel('unit_id', __('Business Units') . ':') !!}
                            
                                 {!! Form::select('unit_id', $businessUnits, null, [
                                     'class' => 'form-control select2',
-                                    'placeholder' => __('Select Business Sites'),
+                                    'placeholder' => __(' Business Sites'),
                                 ]) !!}
                         </div>
                     </div>
@@ -57,7 +57,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
 
-                            {!! Form::label('ppr_date_filter', __('report.date_range') . ':') !!}
+                            {!! Form::mylabel('ppr_date_filter', __('report.date_range') . ':') !!}
                             {!! Form::text('date_range', null, [
                                 'placeholder' => __('lang_v1.select_a_date_range'),
                                 'class' => 'form-control',

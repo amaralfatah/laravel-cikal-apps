@@ -1,7 +1,7 @@
 <!-- Add Budget Owner Modal -->
 <div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel"
      aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="width: 90%;">
+    <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
         <div class="modal-content">
 
             <div class="modal-header">
@@ -16,12 +16,12 @@
             <div class="modal-body">
                 <div class="row ">
                     {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_add_form' ]) !!}
-                        <div class="row col-md-6">
+                        <div class="row col-md-12">
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                                            {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
                                             {!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
                                         </div>
                                     </div>
@@ -29,7 +29,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                                            {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
                                             {!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                                         </div>
                                     </div>
@@ -38,7 +38,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                            {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
                                             {!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                                         </div>
                                     </div>
@@ -50,8 +50,8 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('category_id', __('Department') . ':') !!}
-                                            {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'required','style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
+                                            {!! Form::mylabel('category_id', __('Department') . ':') !!}
+                                            {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'required','style' => 'width: 100%;', 'placeholder' => __('Department')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -59,8 +59,8 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div class="form-group">
-                                            {!! Form::label('expense_id', __('expense.expense_category').':') !!}
-                                            {!! Form::select('expense_id', $expanseCategories, null, ['class' => 'form-control select2','required','style' => 'width: 100%;',  'placeholder' => __('messages.please_select')]); !!}
+                                            {!! Form::mylabel('expense_id', __('expense.expense_category').':') !!}
+                                            {!! Form::select('expense_id', $expanseCategories, null, ['class' => 'form-control select2','required','style' => 'width: 100%;',  'placeholder' => __('expense.expense_category')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -68,7 +68,7 @@
                                 <div class="col-md-4">
 
                                     <div class="form-group">
-                                        {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                                        {!! Form::mylabel('budget_type', __('Budget Type') . ':') !!}
                                         <div>
                                             {!! Form::select('budget_type', [
                                             'vendor_payment' => 'Vendor Payment',
@@ -87,7 +87,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        {!! Form::label('payment_type', __('Payment Type') . ':') !!}
+                                        {!! Form::mylabel('payment_type', __('Payment Type') . ':') !!}
                                         <div>
                                             {!! Form::select('payment_type', [
                                             'standard' => 'Standard Payment',
@@ -97,39 +97,40 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <hr>
-                            <div class="row">
-                                <div class="col-md-12">
+                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
+                                        {!! Form::mylabel('coa', __('Charts Of Accounts') . ':') !!}
                                         <div>
                                             {!! Form::select('coa', $coa,
                                             null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Charts Of Accounts')]); !!}
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+
+                            </div>
+                            {{-- <hr> --}}
+                            <div class="row">
+                               
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('amount', __('Amount') . ':') !!}
+                                            {!! Form::mylabel('amount', __('Amount') . ':') !!}
                                             {!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;','required', 'placeholder' => __('Amount')]); !!}
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('quantity', __('Quantity') . ':') !!}
+                                        {!! Form::mylabel('quantity', __('Quantity') . ':') !!}
                                         {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'Quantity' )]); !!}
 
                                     </div>
                                 </div>
-                                <div class="col-md-12">
+                                <div class="col-md-4">
                                     <!-- Invoice Type -->
 
                                         <div class="form-group">
-                                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-                                            <div>
+                                            {!! Form::mylabel('invoice_type', __('Invoice Type') . ':') !!}                                            <div>
                                                 {!! Form::select('invoice_type', [
                                                 'all' => 'All',
                                                 'split' => 'Split Bill',
@@ -157,7 +158,7 @@
 
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        {!! Form::label('desc', __('Description') . ':') !!}
+                                        {!! Form::mylabel('desc', __('Description') . ':') !!}
                                         <div style="height: 100px">
                                             {!! Form::textarea('desc', '', ['class' => 'form-control', 'style' => 'width: 100%; height:100px;', 'placeholder' => __('Description')]); !!}
                                         </div>
@@ -171,16 +172,16 @@
                             </div>
                         </div>
                     {!! Form::close() !!}
-                    <div class="row col-md-6">
+                    <div class="row col-md-12" style="margin-top: 30px">
                         {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_create_form' ]) !!}
                         <div class="col-md-12">
-                            <table>
+                            <table style="margin-right: -80px;">
                                 <thead>
                                 <tr>
                                     <th>
                                         coa
                                     </th>
-                                    <th>
+                                    <th style="margin-left: 12px">
                                         qty
                                     </th>
                                     <th>
@@ -735,4 +736,3 @@
         }
     </script>
 @endsection
-
