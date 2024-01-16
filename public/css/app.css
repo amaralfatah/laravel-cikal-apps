@@ -2132,11 +2132,11 @@ small {
         flex-wrap: nowrap;
     }
 
-    .col-md-4.col-sm-6.col-md-offset-6.mb-10 {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
         position: relative;
         z-index: 1;
         margin-bottom: -46px;
-        margin-left: 278px;
+        margin-left: 377px;
     }
 
     .col-md-6.col-sm-6.col-md-offset-6.mb-10 {
@@ -2334,6 +2334,10 @@ border-radius: 2px;
     min-width: 150px;
 
 }
+
+/* .form-control.input-sm{
+    width: 100% !important;
+} */
 
 /* end */
 
