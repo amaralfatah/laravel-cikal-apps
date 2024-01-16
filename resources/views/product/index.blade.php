@@ -21,7 +21,7 @@
                 @component('components.filters', ['title' => __('report.filters')])
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('type', __('product.product_type') . ':') !!}
+                            {!! Form::mylabel('type', __('product.product_type') . ':') !!}
                             {!! Form::select(
                                 'type',
                                 ['single' => __('lang_v1.single'), 'variable' => __('lang_v1.variable'), 'combo' => __('lang_v1.combo')],
@@ -30,83 +30,83 @@
                                     'class' => 'form-control select2',
                                     'style' => 'width:100%',
                                     'id' => 'product_list_filter_type',
-                                    'placeholder' => __('lang_v1.all'),
+                                    'placeholder' => __('product.product_type'),
                                 ],
                             ) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('category_id', __('product.category') . ':') !!}
+                            {!! Form::mylabel('category_id', __('product.category') . ':') !!}
                             {!! Form::select('category_id', $categories, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'product_list_filter_category_id',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('product.category'),
                             ]) !!}
                         </div>
                     </div>
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('unit_id', __('product.unit') . ':') !!}
+                            {!! Form::mylabel('unit_id', __('product.unit') . ':') !!}
                             {!! Form::select('unit_id', $units, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'product_list_filter_unit_id',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('product.unit'),
                             ]) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('tax_id', __('product.tax') . ':') !!}
+                            {!! Form::mylabel('tax_id', __('product.tax') . ':') !!}
                             {!! Form::select('tax_id', $taxes, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'product_list_filter_tax_id',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('product.tax'),
                             ]) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('brand_id', __('product.brand') . ':') !!}
+                            {!! Form::mylabel('brand_id', __('product.brand') . ':') !!}
                             {!! Form::select('brand_id', $brands, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'product_list_filter_brand_id',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('product.brand'),
                             ]) !!}
                         </div>
                     </div>
                     <div class="col-md-3" id="location_filter">
                         <div class="form-group">
-                            {!! Form::label('location_id', __('Business Entities') . ':') !!}
+                            {!! Form::mylabel('location_id', __('Business Entities') . ':') !!}
                             {!! Form::select('location_id', $business_locations, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('Business Entities'),
                             ]) !!}
                         </div>
                     </div>
                     <div class="col-md-3" id="location_filter">
                         <div class="form-group">
-                            {!! Form::label('sites', __('Business Sites') . ':') !!}
+                            {!! Form::mylabel('sites', __('Business Sites') . ':') !!}
                             {!! Form::select('sites', $businessSites, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('Business Sites'),
                             ]) !!}
                         </div>
                     </div>
                     <div class="col-md-3" id="location_filter">
                         <div class="form-group">
-                            {!! Form::label('units', __('Business Units') . ':') !!}
+                            {!! Form::mylabel('units', __('Business Units') . ':') !!}
                             {!! Form::select('units', $businessUnits, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
-                                'placeholder' => __('lang_v1.all'),
+                                'placeholder' => __('Business Units'),
                             ]) !!}
                         </div>
                     </div>

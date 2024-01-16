@@ -20,8 +20,9 @@
                     ]) !!}
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('cg_customer_group_id', __('lang_v1.customer_group_name') . ':') !!}
+                            {!! Form::mylabel('cg_customer_group_id', __('lang_v1.customer_group_name') . ':') !!}
                             {!! Form::select('cg_customer_group_id', $customer_group, null, [
+                                 'placeholder' => __('lang_v1.customer_group_name'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'cg_customer_group_id',
@@ -31,8 +32,10 @@
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('cg_location_id', __('Business Entities') . ':') !!}
+                            {!! Form::mylabel('cg_location_id', __('Business Entities') . ':') !!}
                             {!! Form::select('cg_location_id', $business_locations, null, [
+                             'placeholder' => __('Business Entities'),
+
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                             ]) !!}
@@ -40,8 +43,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('cg_site_id', __('Business Sites') . ':') !!}
+                            {!! Form::mylabel('cg_site_id', __('Business Sites') . ':') !!}
                             {!! Form::select('cg_site_id', $businessSites, null, [
+                             'placeholder' => __('Business Sites'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                             ]) !!}
@@ -49,8 +53,10 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('cg_unit_id', __('Business Units') . ':') !!}
+                            {!! Form::mylabel('cg_unit_id', __('Business Units') . ':') !!}
                             {!! Form::select('cg_unit_id', $businessUnits, null, [
+                                                             'placeholder' => __('Business Units'),
+
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                             ]) !!}
@@ -59,7 +65,7 @@
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('cg_date_range', __('report.date_range') . ':') !!}
+                            {!! Form::mylabel('cg_date_range', __('report.date_range') . ':') !!}
                             {!! Form::text('date_range', null, [
                                 'placeholder' => __('lang_v1.select_a_date_range'),
                                 'class' => 'form-control',

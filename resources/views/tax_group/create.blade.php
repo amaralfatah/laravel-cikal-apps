@@ -10,7 +10,7 @@
 
     <div class="modal-body">
       <div class="form-group">
-        {!! Form::label('name', __( 'tax_rate.name' ) . ':*') !!}
+        {!! Form::mylabel('name', __( 'tax_rate.name' ) . ':*') !!}
           {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.name' )]); !!}
       </div>
 

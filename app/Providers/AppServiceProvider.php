@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use League\Flysystem\Filesystem;
 use Spatie\Dropbox\Client as DropboxClient;
 use Spatie\FlysystemDropbox\DropboxAdapter;
+use Collective\Html\FormFacade as Form;
 
 use Laravel\Passport\Console\ClientCommand;
 use Laravel\Passport\Console\InstallCommand;
@@ -248,7 +249,10 @@ class AppServiceProvider extends ServiceProvider
 	 */
 	public function register()
 	{
-		//
+		Form::macro('mylabel', function ($name, $value = null, $options = []) {
+			$options['class'] = isset($options['class']) ? $options['class'] . ' hidden-label' : 'hidden-label';
+			return Form::label($name, $value, $options);
+		});
 	}
 
 	/**

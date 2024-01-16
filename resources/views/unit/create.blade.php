@@ -11,18 +11,18 @@
     <div class="modal-body">
       <div class="row">
         <div class="form-group col-sm-12">
-          {!! Form::label('actual_name', __( 'unit.name' ) . ':*') !!}
+          {!! Form::mylabel('actual_name', __( 'unit.name' ) . ':*') !!}
             {!! Form::text('actual_name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'unit.name' )]); !!}
         </div>
 
         <div class="form-group col-sm-12">
-          {!! Form::label('short_name', __( 'unit.short_name' ) . ':*') !!}
+          {!! Form::mylabel('short_name', __( 'unit.short_name' ) . ':*') !!}
             {!! Form::text('short_name', null, ['class' => 'form-control', 'placeholder' => __( 'unit.short_name' ), 'required']); !!}
         </div>
 
         <div class="form-group col-sm-12">
-          {!! Form::label('allow_decimal', __( 'unit.allow_decimal' ) . ':*') !!}
-            {!! Form::select('allow_decimal', ['1' => __('messages.yes'), '0' => __('messages.no')], null, ['placeholder' => __( 'messages.please_select' ), 'required', 'class' => 'form-control']); !!}
+          {!! Form::mylabel('allow_decimal', __( 'unit.allow_decimal' ) . ':*') !!}
+            {!! Form::select('allow_decimal', ['1' => __('messages.yes'), '0' => __('messages.no')], null, ['placeholder' => __( 'unit.allow_decimal' ), 'required', 'class' => 'form-control']); !!}
         </div>
         @if(!$quick_add)
           <div class="form-group col-sm-12">

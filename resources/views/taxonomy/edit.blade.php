@@ -20,18 +20,18 @@
         $category_code_help_text = !empty($module_category_data['taxonomy_code_help_text']) ? $module_category_data['taxonomy_code_help_text'] : __('lang_v1.category_code_help');
       @endphp
       <div class="form-group">
-        {!! Form::label('name', $name_label . ':*') !!}
+        {!! Form::mylabel('name', $name_label . ':*') !!}
         {!! Form::text('name', $category->name, ['class' => 'form-control', 'required', 'placeholder' => $name_label]); !!}
       </div>
       @if($cat_code_enabled)
       <div class="form-group">
-        {!! Form::label('short_code', $cat_code_label . ':') !!}
+        {!! Form::mylabel('short_code', $cat_code_label . ':') !!}
         {!! Form::text('short_code', $category->short_code, ['class' => 'form-control', 'placeholder' => $cat_code_label]); !!}
           <p class="help-block">{!! $category_code_help_text !!}</p>
       </div>
       @endif
       <div class="form-group">
-        {!! Form::label('description', __( 'lang_v1.description' ) . ':') !!}
+        {!! Form::mylabel('description', __( 'lang_v1.description' ) . ':') !!}
         {!! Form::textarea('description', $category->description, ['class' => 'form-control', 'placeholder' => __( 'lang_v1.description'), 'rows' => 3]); !!}
       </div>
       @if(!empty($parent_categories) && $enable_sub_category)

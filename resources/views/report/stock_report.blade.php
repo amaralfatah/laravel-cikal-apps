@@ -20,8 +20,9 @@
                     ]) !!}
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('location_id', __('Business Entities') . ':') !!}
+                            {!! Form::mylabel('location_id', __('Business Entities') . ':') !!}
                             {!! Form::select('location_id', $business_locations, null, [
+                                                                'placeholder' => __('Business Entities'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'location_id',
@@ -30,8 +31,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('site_id', __('Business Sites') . ':') !!}
+                            {!! Form::mylabel('site_id', __('Business Sites') . ':') !!}
                             {!! Form::select('site_id', $businessSites, null, [
+                            'placeholder' => __('Business Sites'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'site_id',
@@ -40,8 +42,10 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('unit_id', __('Business Units') . ':') !!}
+                            {!! Form::mylabel('unit_id', __('Business Units') . ':') !!}
                             {!! Form::select('unit_id', $businessUnits, null, [
+                                                                'placeholder' => __('Business Units'),
+
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'unit_id',
@@ -50,9 +54,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('category_id', __('category.category') . ':') !!}
+                            {!! Form::mylabel('category_id', __('category.category') . ':') !!}
                             {!! Form::select('category', $categories, null, [
-                                'placeholder' => __('messages.all'),
+                                'placeholder' => __('category.category'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'category_id',
@@ -61,9 +65,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('sub_category_id', __('product.sub_category') . ':') !!}
+                            {!! Form::mylabel('sub_category_id', __('product.sub_category') . ':') !!}
                             {!! Form::select('sub_category', [], null, [
-                                'placeholder' => __('messages.all'),
+                                'placeholder' => __('product.sub_category'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'sub_category_id',
@@ -72,9 +76,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('brand', __('product.brand') . ':') !!}
+                            {!! Form::mylabel('brand', __('product.brand') . ':') !!}
                             {!! Form::select('brand', $brands, null, [
-                                'placeholder' => __('messages.all'),
+                                'placeholder' => __('product.brand'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                             ]) !!}
@@ -82,9 +86,9 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('unit', __('product.unit') . ':') !!}
+                            {!! Form::mylabel('unit', __('product.unit') . ':') !!}
                             {!! Form::select('unit', $units, null, [
-                                'placeholder' => __('messages.all'),
+                                'placeholder' => __('product.unit'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                             ]) !!}

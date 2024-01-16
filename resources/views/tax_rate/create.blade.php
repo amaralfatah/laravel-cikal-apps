@@ -10,27 +10,27 @@
 
     <div class="modal-body">
       <div class="form-group">
-        {!! Form::label('tax_object_desc', __( 'tax_rate.tax_object_description' ) . ':*') !!}
+        {!! Form::mylabel('tax_object_desc', __( 'tax_rate.tax_object_description' ) . ':*') !!}
           {!! Form::text('tax_object_desc', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_description' )]); !!}
       </div>
 
       <div class="form-group">
-        {!! Form::label('tax_object_code', __( 'tax_rate.tax_object_code' ) . ':*') !!} 
+        {!! Form::mylabel('tax_object_code', __( 'tax_rate.tax_object_code' ) . ':*') !!} 
           {!! Form::text('tax_object_code', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_code' )]); !!}
       </div>
 
       <div class="form-group">
-        {!! Form::label('amount', __( 'tax_rate.tax_rate_npwp' ) . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-          {!! Form::text('amount', null, ['class' => 'form-control input_number', 'required']); !!}
+        {!! Form::mylabel('amount', __( 'tax_rate.tax_rate_npwp' ) . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
+          {!! Form::text('amount', null, ['class' => 'form-control input_number', 'required','placeholder' => __( 'tax_rate.tax_rate_npwp' )]); !!}
       </div>
 
       <div class="form-group">
-        {!! Form::label('amount_non_npwp', __( 'tax_rate.tax_rate_non_npwp' ) . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-          {!! Form::text('amount_non_npwp', null, ['class' => 'form-control input_number', 'required']); !!}
+        {!! Form::mylabel('amount_non_npwp', __( 'tax_rate.tax_rate_non_npwp' ) . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
+          {!! Form::text('amount_non_npwp', null, ['class' => 'form-control input_number', 'required','placeholder' => __( 'tax_rate.tax_rate_non_npwp' )]); !!}
       </div>
 
       <div class="form-group">
-        {!! Form::label('name', __( 'tax_rate.wht_art' ) . ':*') !!}
+        {!! Form::mylabel('name', __( 'tax_rate.wht_art' ) . ':*') !!}
           {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.wht_art' )]); !!}
       </div>
 

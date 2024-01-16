@@ -16,38 +16,38 @@
               {!! Form::open(['url' => action([\App\Http\Controllers\ReportController::class, 'getStockExpiryReport']), 'method' => 'get', 'id' => 'stock_report_filter_form' ]) !!}
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('location_id',  __('purchase.business_location') . ':') !!}
+                        {!! Form::mylabel('location_id',  __('purchase.business_location') . ':') !!}
                         {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('category_id', __('product.category') . ':') !!}
-                        {!! Form::select('category', $categories, null, ['placeholder' => __('lang_v1.all'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'category_id']); !!}
+                        {!! Form::mylabel('category_id', __('product.category') . ':') !!}
+                        {!! Form::select('category', $categories, null, ['placeholder' => __('product.category'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'category_id']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('sub_category_id', __('product.sub_category') . ':') !!}
-                        {!! Form::select('sub_category', array(), null, ['placeholder' => __('lang_v1.all'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'sub_category_id']); !!}
+                        {!! Form::mylabel('sub_category_id', __('product.sub_category') . ':') !!}
+                        {!! Form::select('sub_category', array(), null, ['placeholder' => __('product.sub_category'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'sub_category_id']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('brand', __('product.brand') . ':') !!}
-                        {!! Form::select('brand', $brands, null, ['placeholder' => __('lang_v1.all'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('brand', __('product.brand') . ':') !!}
+                        {!! Form::select('brand', $brands, null, ['placeholder' => __('product.brand'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('unit', __('product.unit') . ':') !!}
-                        {!! Form::select('unit', $units, null, ['placeholder' => __('lang_v1.all'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('unit', __('product.unit') . ':') !!}
+                        {!! Form::select('unit', $units, null, ['placeholder' => __('product.unit'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('view_stock_filter', __('report.view_stocks') . ':') !!}
-                        {!! Form::select('view_stock_filter', $view_stock_filter, null, ['placeholder' => __('messages.all'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('view_stock_filter', __('report.view_stocks') . ':') !!}
+                        {!! Form::select('view_stock_filter', $view_stock_filter, null, ['placeholder' => __('report.view_stocks'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 @if(Module::has('Manufacturing'))

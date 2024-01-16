@@ -15,7 +15,7 @@
             @component('components.filters', ['title' => __('report.filters')])
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('transfer_from_filter', __( 'lang_v1.transfer_from' ) . ':') !!}
+                        {!! Form::mylabel('transfer_from_filter', __( 'lang_v1.transfer_from' ) . ':') !!}
                         {!! Form::select('transfer_from_filter', [], null,
                             ['class' => 'form-control accounts-dropdown', 'style' => 'width:100%', 
                             'id' => 'transfer_from_filter', 'placeholder' => __('lang_v1.all')]); !!}
@@ -23,7 +23,7 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('transfer_to_filter', __( 'account.transfer_to' ) . ':') !!}
+                        {!! Form::mylabel('transfer_to_filter', __( 'account.transfer_to' ) . ':') !!}
                         {!! Form::select('transfer_to_filter', [], null,
                             ['class' => 'form-control accounts-dropdown', 'style' => 'width:100%', 
                             'id' => 'transfer_to_filter', 'placeholder' => __('lang_v1.all')]); !!}
@@ -31,7 +31,7 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('transfer_date_range_filter', __('report.date_range') . ':') !!}
+                        {!! Form::mylabel('transfer_date_range_filter', __('report.date_range') . ':') !!}
                         {!! Form::text('transfer_date_range_filter', null, 
                             ['placeholder' => __('lang_v1.select_a_date_range'), 
                             'class' => 'form-control', 'readonly']); !!}
