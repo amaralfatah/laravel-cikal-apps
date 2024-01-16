@@ -1572,6 +1572,63 @@
             <hr>
             <div class="row check_group">
                 <div class="col-md-1">
+                    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#treasury-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('Treasury')
+                    </button>
+                    {{-- <h4>@lang('Treasury')</h4> --}}
+                </div>
+                <div id="treasury-permissions" class="collapse check-group">
+
+                    <div class="col-md-2">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'treasury.view', in_array('treasury.view', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Treasury View') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'treasury.create', in_array('treasury.create', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Treasury Create') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'treasury.update', in_array('treasury.update', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Treasury Update') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'treasury.delete', in_array('treasury.delete', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Treasury Delete') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row check_group">
+                <div class="col-md-1">
                     <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#unit-permissions">
                         <i class="fa fa-chevron-down"></i> @lang('role.unit')
                     </button>
