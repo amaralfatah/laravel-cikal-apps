@@ -16,7 +16,6 @@ use App\Exports\TaxRateExport;
 use App\User;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
-use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -41,6 +40,7 @@ class TaxRateController extends Controller
      */
     protected TaxUtil $taxUtil;
     protected ContactUtil $contactUtil;
+    protected BudgetService $budgetService;
 
     /**
      * Constructor
@@ -50,11 +50,13 @@ class TaxRateController extends Controller
      */
     public function __construct(
         TaxUtil     $taxUtil,
-        ContactUtil $contactUtil
+        ContactUtil $contactUtil,
+        BudgetService $budgetService
     )
     {
         $this->taxUtil = $taxUtil;
         $this->contactUtil = $contactUtil;
+        $this->budgetService = $budgetService;
     }
 
     /**
@@ -345,6 +347,11 @@ class TaxRateController extends Controller
                 });
             }
 
+            // -- advance
+            if (request()->has('is_advance')) {
+                $query->where('budget_requests.budget_type', 'advance');
+            }
+
             if (isset(request()->business_sites_id)) {
                 $query->where('budget_requests.business_sites_id', request()->business_sites_id);
             }
@@ -465,26 +472,29 @@ class TaxRateController extends Controller
             $budgetRequest = BudgetRequests::findOrFail($id);
             $query = BudgetRequests::query()
                 ->with([
-                    'category:id,name',
-                    // 'codeOfAccount:name,id',
-                    'createdBy:first_name,last_name,id',
-                    'businessLocation:id,name',
-                    'businessSite:id,name',
-                    'businessUnit:name,id',
-                    'expenseCategory:name,id',
-                    'taxRate',
-                    'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id,contact_id',
-                    'transactions.businessUnit:id,name',
-                    'transactions.businessUnit.shareBillRate' => function ($query) use ($budgetRequest) {
+                'category:id,name',
+                'codeOfAccount:name,id',
+                'createdBy:first_name,last_name,id',
+                'businessLocation:id,name',
+                'contact',
+                'businessSite:id,name',
+                'businessUnit:name,id',
+                'expenseCategory:name,id',
+                'taxRate',
+                'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
+                'transactions.businessUnit:id,name',
+                'expenseCategory',
+                'transactions.transactionPayments',
+                'budgetApproval',
+                 'transactions.businessUnit.shareBillRate' => function ($query) use ($budgetRequest) {
                         return $query->where('category_id', $budgetRequest->category_id);
                     },
-                    'expenseCategory',
-                    'vendor'
-                ])
-                ->findOrFail($id);
+                'expenseCategory',
+                'vendor'
+            ])->findOrFail($id);
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
-            $selectedContactType = $contactType == true ? 1 : 0;
+            $selectedContactType = $contactType ? 1 : 0;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
             return view('tax_rate.partials.show_details',
@@ -507,8 +517,7 @@ class TaxRateController extends Controller
             $output = ['success' => true,
                 'msg' => __("lang_v1.success")
             ];
-
-
+            $queryTransaction = BudgetRequests::findOrFail($id);
             try {
                 $payload = Validator::make($request->only('tax_id', 'is_npwp', 'split_bills', 'vendor_id'), [
                     'tax_id' => 'required|string',
@@ -521,12 +530,15 @@ class TaxRateController extends Controller
                     'split_bills.*.final_total' => 'required|numeric|integer',
 
                 ])->validate();
+
                 BudgetRequests::where('id', $id)
                     ->update([
                         'tax_rate_id' => $payload['tax_id'],
                         'vendor_id' => $payload['vendor_id']
                     ]);
-
+                // -- update for supplier
+                Transaction::where('ref_no', $queryTransaction->budget_no)
+                    ->update(['contact_id' => $payload['vendor_id']]);
                 $transactions = Transaction::whereIn('id', collect($payload['split_bills'])->pluck('id')->toArray())->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
                     $payloadData = collect($payload['split_bills'])->where('id', $item['id'])->first();
@@ -789,6 +801,10 @@ class TaxRateController extends Controller
         }
     }
 
+    /**
+     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
+     */
     public function downloadExcel()
     {
         if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
@@ -798,5 +814,31 @@ class TaxRateController extends Controller
         $filename = 'tax-rate-export-' . \Carbon::now()->format('Y-m-d') . '.xlsx';
 
         return Excel::download(new TaxRateExport, $filename);
+    }
+
+    public function advance()
+    {
+        if (!auth()->user()->can('tax_rate.view')) {
+            abort(403, 'Unauthorized action.');
+        }
+        $business_id = request()->session()->get('user.business_id');
+        $countTransactionWithTaxId = Transaction::query()
+            ->where('type', 'expense')
+            ->whereHas('budgetRequest', function (Builder $query) {
+                $query->whereNotNull('tax_rate_id');
+            })
+            ->count();
+        $countTransactionWithoutTaxId = Transaction::query()
+            ->where('type', 'expense')
+            ->whereHas('budgetRequest', function (Builder $query) {
+                $query->whereNull('tax_rate_id');
+            })
+            ->count();
+
+        $business_locations = BusinessLocation::forDropdown($business_id, false);
+        $businessSites = BusinessEntities::forDropdown($business_id, false);
+        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+        return view('tax_rate.advance', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
     }
 }
