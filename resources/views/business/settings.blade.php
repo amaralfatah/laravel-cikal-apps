@@ -100,7 +100,7 @@
 
        
         {!! Form::close() !!}
-    </section>
+    </section>    
     <!-- /.content -->
 @stop
 @section('javascript')

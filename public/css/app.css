@@ -222,14 +222,23 @@ margin-bottom: -35px;
     .select2 {
         width: 90%;
     }
+
 }
 
-@media (min-width: 767px) and (max-width: 1024px) {
+@media (min-width: 821px) and (max-width: 1024px) {
     div.col-sm-7 {
         display: contents;
     }
     .dt-buttons.btn-group {
         padding-top: 50px;
+    }
+
+    .col-md-12.col-xs-12{
+        margin-top: -44px 
+    }
+    .col-md-3.col-xs-12>.input-group{
+        margin-left: -55px;
+        margin-top:57px;
     }
 }
 @media (max-width: 1200px) {
@@ -2231,7 +2240,7 @@ small {
     }
     .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 380px;
+        margin-left: 390px;
     }
     #table-tax-budget_wrapper .row.text-right > .col-sm-7,
     #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
