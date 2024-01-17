@@ -26,7 +26,7 @@
 				<div class="col-xs-12 pos-tab-container"style="margin-top: -20px">
 					<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
 						{{-- <div class="list-group"> --}}
-						<div class="list-group-link" style="display: flex ;margin-left:20px;margin-top:-20px; font-size: 16px;">
+						<div class="list-group-link" style="display: flex ;margin-left:20px;margin-top:-20px; font-size: 16px;gap:4rem;color:#eee">
 							@php
 								$nav_items = [
 									'accounting/transactions/sales?type=payment' => trans_choice('accounting::general.sales', 2),
