@@ -12,6 +12,7 @@ use App\Services\CoreServices;
 use App\Utils\TransactionUtil;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\Transaction;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
@@ -61,12 +62,17 @@ class BudgetViewDataService
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
         $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
 
-//        $coa = $this->dropdown->coa($businessId);
-        $coa = (new CoreServices())->getChartOfAccount([
+       $coa = (new CoreServices())->getChartOfAccount([
             'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
             'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
             'business_units_id'=> null
-        ])->orDoesntHave('coaHasLocations')->pluck('name', 'id') ?? [];;
+        ])
+                ->whereNotNull('gl_code')
+                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->orDoesntHave('coaHasLocations')
+                ->whereNotNull('gl_code')
+                ->pluck('name', 'id') ?? [];
+
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -95,7 +101,108 @@ class BudgetViewDataService
             'expanseCategories',
             'url',
             'budgetOwner',
-            'businessIdentityDefault'
+            'businessIdentityDefault',
+        );
+    }
+
+    public function plan(string $businessId): array
+    {
+        $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
+        $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
+        $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
+        $calendar_year = get_calendar_year();
+        $url = (object)[
+            'monthly' => url("budget/owner?view=monthly&year=$financial_year"),
+            'quarterly' => url("budget/owner?view=quarterly&year=$financial_year"),
+            'semester' => url("budget/owner?view=semester&year=$financial_year"),
+            'yearly' => url("budget/owner?view=yearly&year=$financial_year"),
+        ];
+
+        // Dropdown
+        $categories = $this->dropdown->categories($businessId);
+        $expanseCategories = $this->dropdown->expanseCategories($businessId);
+        $taxRates = $this->dropdown->taxRates($businessId);
+
+        $businessEntities = $this->dropdown->businessEntities($businessId);
+        $businessSites = $this->dropdown->businessSites($businessId);
+        $businessUnits = $this->dropdown->businessUnits($businessId);
+
+        $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+        $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
+        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
+        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+
+        $year = (\Illuminate\Support\Carbon::now()->year);
+        $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
+        $coa = (new CoreServices())->getChartOfAccount([
+                'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+                'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
+                'business_units_id'=> null
+            ])
+                ->whereNotNull('gl_code')
+                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->orDoesntHave('coaHasLocations')
+                ->whereNotNull('gl_code')
+                ->pluck('name', 'id') ?? [];
+
+
+
+        $chart_of_accounts = $this->getBudgetPlan(
+            coaId: collect($coa)->keys()->first(),
+            year: (\Illuminate\Support\Carbon::now()->year),
+            unit: (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null),
+            entity: ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+            site: (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null)
+        );
+
+
+        $isBudgetApprove = Budget::query()
+            ->where('financial_year', $year)
+//            ->where('business_units_id', $defaultUnit)
+            ->where('business_entities_id', $defaultEntity)
+            ->where('business_sites_id', $defaultSite)
+            ->whereHas('budgetApproval.budgetApprovalHistory')
+            ->orderBy('financial_year')
+            ->exists();
+
+        $budgetPlans = Budget::query()
+                ->where('financial_year', $year)
+//            ->where('business_units_id', $defaultUnit)
+                ->where('business_entities_id', $defaultEntity)
+                ->where('business_sites_id', $defaultSite)
+                ->with('budgetApproval.budgetApprovalHistory')
+                ->orderBy('financial_year')
+                ->get();
+
+
+
+
+
+//        dd($budgetPlan->toArray(),$maxBudgetYear, $minBudgetYear);
+
+
+        $budgetOwner = $this->dropdown->budgetOwner($businessId);
+
+
+        return compact(
+            'chart_of_accounts',
+            'months',
+            'calendar_year',
+            'coa',
+            'businessUnits',
+            'businessSites',
+            'businessEntities',
+            'financial_year_start',
+            'financial_year',
+            'categories',
+            'taxRates',
+            'expanseCategories',
+            'url',
+            'budgetOwner',
+            'businessIdentityDefault',
+            'isBudgetApprove',
+            'budgetPlans'
         );
     }
 
