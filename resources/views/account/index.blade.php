@@ -72,6 +72,7 @@
                                         <thead>
                                             <tr>
                                                 <th>@lang( 'lang_v1.name' )</th>
+                                                <th>@lang('lang_v1.account_bank_codes')</th>
                                                 <th>@lang( 'lang_v1.account_type' )</th>
                                                 <th>@lang( 'lang_v1.account_sub_type' )</th>
                                                 <th>@lang('account.account_number')</th>
@@ -299,6 +300,7 @@
                             }],
                         columns: [
                             {data: 'name', name: 'accounts.name'},
+                            { data: 'code', name: 'accounts.account_bank_codes' },
                             {data: 'parent_account_type_name', name: 'pat.name'},
                             {data: 'account_type_name', name: 'ats.name'},
                             {data: 'account_number', name: 'accounts.account_number'},
