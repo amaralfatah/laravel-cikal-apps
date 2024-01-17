@@ -165,11 +165,12 @@
 
             $(document).on('change', '#business_entities_id', function() {
                 getSites();
+                getUnits();
             });
 
             $(document).on('change', '#business_sites_id', function() {
                 getUnits();
-                getUnits('_checkbox');
+
 
             });
 
