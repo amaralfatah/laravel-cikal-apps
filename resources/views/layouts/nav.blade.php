@@ -30,6 +30,15 @@
 				</ul>
 
 				<ul class="nav navbar-nav">
+					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'advance') class="active" @endif>
+						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'advance'])}}"
+						   class="nav_bar_item">
+							{{ __('Advance') }}
+						</a>
+					</li>
+				</ul>
+
+				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'report') class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'reportTax'])}}" class="nav_bar_item">
 							{{ __('Tax Report') }}
@@ -40,7 +49,7 @@
 				<ul class="nav navbar-nav">
 					<li @if (request()->segment(1) == 'tax-rates' && request()->segment(2) == 'setting') class="active" @endif>
 						<a href="{{action([\App\Http\Controllers\TaxRateController::class, 'setting'])}}" class="nav_bar_item">
-							@lang('Setting')
+							{{ __('Settings') }}
 						</a>
 					</li>
 				</ul>

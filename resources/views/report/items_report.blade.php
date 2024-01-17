@@ -17,7 +17,7 @@
                 <div class="form-group">
                     {!! Form::label('ir_supplier_id', __('purchase.supplier') . ':') !!}
                   
-                        {!! Form::select('ir_supplier_id', $suppliers, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all')]); !!}
+                        {!! Form::select('ir_supplier_id', $suppliers, null, ['class' => 'form-control select2', 'placeholder' => __('purchase.supplier')]); !!}
                     </div>
             </div>
             <div class="col-md-3">
@@ -30,34 +30,34 @@
                 <div class="form-group">
                     {!! Form::label('ir_customer_id', __('contact.customer') . ':') !!}
                     
-                        {!! Form::select('ir_customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all')]); !!}
+                        {!! Form::select('ir_customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('contact.customer')]); !!}
                     </div>
             </div>
             <div class="col-md-3">
                 <div class="form-group">
                     {!! Form::label('ir_sale_date_filter', __('lang_v1.sell_date') . ':') !!}
-                    {!! Form::text('ir_sale_date_filter', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
+                    {!! Form::text('ir_sale_date_filter', null, ['placeholder' => __('lang_v1.sell_date'), 'class' => 'form-control', 'readonly']); !!}
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-group">
-                    {!! Form::label('ir_location_id', __('Business Entities').':') !!}
+                    {!! Form::mylabel('ir_location_id', __('Business Entities').':') !!}
                     
-                        {!! Form::select('ir_location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+                        {!! Form::select('ir_location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('Business Entities'), 'required']); !!}
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-group">
-                    {!! Form::label('ir_site_id', __('Business Sites').':') !!}
+                    {!! Form::mylabel('ir_site_id', __('Business Sites').':') !!}
                    
-                        {!! Form::select('ir_site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+                        {!! Form::select('ir_site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('Business Sites')]); !!}
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="form-group">
-                    {!! Form::label('ir_unit_id', __('Business Units').':') !!}
+                    {!! Form::mylabel('ir_unit_id', __('Business Units').':') !!}
                   
-                        {!! Form::select('ir_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
+                        {!! Form::select('ir_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('Business Units')]); !!}
                 </div>
             </div>
             @if(Module::has('Manufacturing'))

@@ -3,20 +3,20 @@
         <div class="col-xs-4">
             <div class="form-group">
                 <div class="form-group">
-                  {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                  {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
 							{!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
                 </div>
             </div>
         </div>
         <div class="col-xs-4">
             <div class="form-group">
-               {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+               {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
 							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
             </div>
         </div>
         <div class="col-xs-4">
             <div class="form-group">
-            	 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+            	 {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
 							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
             </div>
         </div>

@@ -15,26 +15,26 @@
     @component('components.filters', ['title' => __('report.filters')])
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('pr_list_filter_location_id',  __('purchase.business_location') . ':') !!}
-                {!! Form::select('pr_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]); !!}
+                {!! Form::mylabel('pr_list_filter_location_id',  __('purchase.business_location') . ':') !!}
+                {!! Form::select('pr_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('purchase.business_location')]); !!}
             </div>
         </div>
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('pr_list_filter_status',  __('sale.status') . ':') !!}
-                {!! Form::select('pr_list_filter_status', $purchaseRequisitionStatuses, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]); !!}
+                {!! Form::mylabel('pr_list_filter_status',  __('sale.status') . ':') !!}
+                {!! Form::select('pr_list_filter_status', $purchaseRequisitionStatuses, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('sale.status')]); !!}
             </div>
         </div>
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('po_list_filter_date_range', __('report.date_range') . ':') !!}
+                {!! Form::mylabel('po_list_filter_date_range', __('report.date_range') . ':') !!}
                 {!! Form::text('po_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
             </div>
         </div>
 
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('pr_list_filter_required_by_date', __('lang_v1.required_by_date') . ':') !!}
+                {!! Form::mylabel('pr_list_filter_required_by_date', __('lang_v1.required_by_date') . ':') !!}
                 {!! Form::text('pr_list_filter_required_by_date', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control']); !!}
             </div>
         </div>

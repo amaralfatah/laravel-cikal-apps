@@ -16,52 +16,52 @@
               {!! Form::open(['url' => '#', 'method' => 'get', 'id' => 'sell_payment_report_form' ]) !!}
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('customer_id', __('contact.customer') . ':') !!}
+                        {!! Form::mylabel('customer_id', __('contact.customer') . ':') !!}
                      
-                            {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
+                            {!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2', 'placeholder' => __('contact.customer'), 'required']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('location_id', __('Business Entities').':') !!}
+                        {!! Form::mylabel('location_id', __('Business Entities').':') !!}
                         
-                            {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
+                            {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'placeholder' => __('Business Entities'), 'required']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('site_id', __('Business Sites').':') !!}
+                        {!! Form::mylabel('site_id', __('Business Sites').':') !!}
                        
-                            {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
+                            {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'placeholder' => __('Business Sites')]); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('unit_id', __('Business Units').':') !!}
+                        {!! Form::mylabel('unit_id', __('Business Units').':') !!}
                         
-                            {!! Form::select('unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all')]); !!}
+                            {!! Form::select('unit_id', $businessUnits, null, ['class' => 'form-control select2', 'placeholder' => __('Business Units')]); !!}
                     </div>
                 </div>
 
                 
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('payment_types', __('lang_v1.payment_method').':') !!}
+                        {!! Form::mylabel('payment_types', __('lang_v1.payment_method').':') !!}
                        
-                            {!! Form::select('payment_types', $payment_types, null, ['class' => 'form-control select2', 'placeholder' => __('messages.all'), 'required']); !!}
+                            {!! Form::select('payment_types', $payment_types, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.payment_method'), 'required']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('customer_group_filter', __('lang_v1.customer_group').':') !!}
+                        {!! Form::mylabel('customer_group_filter', __('lang_v1.customer_group').':') !!}
                         
-                            {!! Form::select('customer_group_filter', $customer_groups, null, ['class' => 'form-control select2']); !!}
+                            {!! Form::select('customer_group_filter', $customer_groups, null, [ 'placeholder' => __('lang_v1.customer_group'),'class' => 'form-control select2']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
 
-                        {!! Form::label('spr_date_filter', __('report.date_range') . ':') !!}
+                        {!! Form::mylabel('spr_date_filter', __('report.date_range') . ':') !!}
                         {!! Form::text('date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'id' => 'spr_date_filter', 'readonly']); !!}
                     </div>
                 </div>

@@ -20,10 +20,14 @@
 			<div class="row">
 				<div class="col-xs-12">
 					{{-- <pos-tab-container> --}}
-					<div class="col-xs-12 pos-tab-container" style="margin-top: 20px">
+					<div class="col-xs-12 pos-tab-container">
 						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
 							{{-- <div class="list-group"> --}}
-							<div class="list-group-link">
+							<div class="list-group-link" style="display: flex;
+							margin-top: 10px;
+							margin-left: 4px;
+							font-size: 10px;
+							white-space: nowrap;">
 								@php
 									$nav_items = [
 										'accounting/settings/account_subtypes' => ' ' . trans_choice('accounting::general.account_subtype', 2),

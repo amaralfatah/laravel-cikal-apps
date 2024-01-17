@@ -66,7 +66,7 @@
 									@if(empty($only) || in_array('entity_type', $only))
 									<div class="col-md-4">
 										<div class="form-group">
-											{!! Form::label('entity_type', __('Entity type') . ':') !!}
+											{!! Form::mylabel('entity_type', __('Entity type') . ':') !!}
 											<div>
 												{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
 											</div>
@@ -76,15 +76,15 @@
 									@if(empty($only) || in_array('chart_of_account_id', $only))
 									<div class="col-md-4">
 										<div class="form-group">
-											{!! Form::label('chart_of_account_id',  __('Accounts') . ':') !!}
-											{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+											{!! Form::mylabel('chart_of_account_id',  __('Accounts') . ':') !!}
+											{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Accounts') ]); !!}
 										</div>
 									</div>
 									@endif
 									@if(empty($only) || in_array('journal_entry_list_filter_date_range', $only))
 									<div class="col-md-4">
 										<div class="form-group">
-											{!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
+											{!! Form::mylabel('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
 											{!! Form::text('journal_entry_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
 										</div>
 									</div>
@@ -162,7 +162,7 @@
 						<section class="content">
 							<div class="card">
 								<div class="card-body p-0">
-									<div class="table-responsive">
+									<div class="table-responsive" id="account">
 										<table id="data-table" class="table table-striped table-hover">
 											<thead>
 											<tr>

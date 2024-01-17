@@ -107,7 +107,7 @@ class AdminSidebarMenu
 				}
 
 				//Treasury menu
-				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
+				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {
 					$menu->url (
 						action ( [ \App\Http\Controllers\TreasuryController::class, 'index' ] ),
 						__ ( 'lang_v1.treasury_dashboard' ),

@@ -22,46 +22,46 @@
 			<div class="container-fluid">
 				@component('components.filters', ['title' => __('report.filters')])
 				 @if(empty($only) || in_array('coa_list_filter_location_id', $only))
-				<div class="col-md-4">
+				<div class="col-md-3">
 					<div class="form-group">
-						{!! Form::label('business_entities_id',  __('Business Entities') . ':') !!}
-						{!! Form::select('business_entities_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::mylabel('business_entities_id',  __('Business Entities') . ':') !!}
+						{!! Form::select('business_entities_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Business Entities') ]); !!}
 					</div>
 				</div>
 				@endif
 				@if(empty($only) || in_array('coa_list_filter_site_id', $only))
-				<div class="col-md-4">
+				<div class="col-md-3">
 					<div class="form-group">
-						{!! Form::label('business_sites_id',  __('Business Sites') . ':') !!}
-						{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::mylabel('business_sites_id',  __('Business Sites') . ':') !!}
+						{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Business Sites') ]); !!}
 					</div>
 				</div>
 				@endif
 				@if(empty($only) || in_array('coa_list_filter_unit_id', $only))
-				<div class="col-md-4">
+				<div class="col-md-3">
 					<div class="form-group">
-						{!! Form::label('business_units_id',  __('Business Units') . ':') !!}
-						{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+						{!! Form::mylabel('business_units_id',  __('Business Units') . ':') !!}
+						{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Business Units') ]); !!}
 					</div>
 				</div>
 				@endif
 
-				 <div class="col-md-4">
+				 <div class="col-md-3">
 					 <div class="form-group">
-						 {!! Form::label('group',  __('group') . ':') !!}
+						 {!! Form::mylabel('group',  __('group') . ':') !!}
 						 {!! Form::select('group',
 								[
                                     \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
                                      \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA
-                                ], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                                ], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('group') ]); !!}
 					 </div>
 				 </div>
 					@if(!empty($sources))
 						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('',  __('lang_v1.sources') . ':') !!}
+								{!! Form::mylabel('',  __('lang_v1.sources') . ':') !!}
 
-								{!! Form::select('', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								{!! Form::select('', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.sources') ]); !!}
 							</div>
 						</div>
 					@endif
@@ -102,7 +102,7 @@
 						<section class="content">
 							<div class="card">
 								<div class="card-body p-0">
-									<div class="table-responsive">
+									<div class="table-responsive" id="account">
 										<table id="data-table" class="table table-striped table-condensed table-hover">
 											<thead>
 											<tr>
@@ -284,11 +284,14 @@
 	</section>
 
 @stop
+@section('css')
 <style>
 	ul.dropdown-menu{
 		margin:0 !important;
 	}
 </style>
+
+@endsection
 @section('javascript')
 	<script>
         $(document).ready(function() {

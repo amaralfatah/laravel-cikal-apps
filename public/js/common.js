@@ -150,6 +150,13 @@ $(document).ready(function() {
         //     },
         //     footer: true,
         // },
+
+          // kolom visibility
+         {
+            extend: 'colvis',
+            text: '<img src="/img/column.svg" alt="File Icon">',
+            className: 'btn-sm',
+        },
         {
             extend: 'csv',
             text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
@@ -189,13 +196,9 @@ $(document).ready(function() {
                 __currency_convert_recursively($(win.document.body).find('table'));
             },
         },
+       
 
-        // kolom visibility
-        // {
-        //   extend: 'colvis',
-        //   text: '<i class="fa fa-columns" aria-hidden="true"></i> ' + LANG.col_vis,
-        //    className: 'btn-sm',
-        //  },
+       
     ];
 
     var pdf_btn = {
@@ -204,8 +207,12 @@ $(document).ready(function() {
         className: 'btn-sm',
         exportOptions: {
             columns: ':visible',
+
+            
         },
+        
         footer: true,
+        
     };
 
     if (non_utf8_languages.indexOf(app_locale) == -1) {
@@ -220,7 +227,7 @@ $(document).ready(function() {
         //Uncomment below line to enable save state of datatable.
         //stateSave: true,
         fixedHeader: true,
-        dom: '<"row margin-bottom-20 text-center"<"col-sm-2"l><"col-sm-7"B><"col-sm-3"f> r>tip',
+        dom: '<"row text-right"<"col-sm-2"l><"col-sm-3"f><"col-sm-7"B> r>tip',
         buttons: buttons,
         aLengthMenu: [
             [25, 50, 100, 200, 500, 1000, -1],

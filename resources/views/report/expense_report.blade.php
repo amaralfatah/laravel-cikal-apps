@@ -16,32 +16,32 @@
               {!! Form::open(['url' => action([\App\Http\Controllers\ReportController::class, 'getExpenseReport']), 'method' => 'get' ]) !!}
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('location_id',  __('Business Entities') . ':') !!}
-                        {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('location_id',  __('Business Entities') . ':') !!}
+                        {!! Form::select('location_id', $business_locations, null, ['placeholder' => __('Business Entities'),'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('site_id',  __('Business Sites') . ':') !!}
-                        {!! Form::select('site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('site_id',  __('Business Sites') . ':') !!}
+                        {!! Form::select('site_id', $businessSites, null, ['placeholder' => __('Business Sites'),'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('unit_id',  __('Business Units') . ':') !!}
-                        {!! Form::select('unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::mylabel('unit_id',  __('Business Units') . ':') !!}
+                        {!! Form::select('unit_id', $businessUnits, null, ['placeholder' => __('Business Units'),'class' => 'form-control select2', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('category_id', __('category.category').':') !!}
+                        {!! Form::mylabel('category_id', __('category.category').':') !!}
                         {!! Form::select('category', $categories, null, ['placeholder' =>
-                        __('report.all'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'category_id']); !!}
+                        __('category.category'), 'class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'category_id']); !!}
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('trending_product_date_range', __('report.date_range') . ':') !!}
+                        {!! Form::mylabel('trending_product_date_range', __('report.date_range') . ':') !!}
                         {!! Form::text('date_range', null , ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'id' => 'trending_product_date_range', 'readonly']); !!}
                     </div>
                 </div>

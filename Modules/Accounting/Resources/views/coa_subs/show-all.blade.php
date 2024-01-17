@@ -440,9 +440,13 @@
     </script>
 @endsection
 
+@section('css')
 <style>
     .mw-20{
         max-width: 20px;
         width: 20px;
     }
 </style>
+
+@endsection
+

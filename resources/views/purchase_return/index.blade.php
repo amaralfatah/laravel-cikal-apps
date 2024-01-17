@@ -14,13 +14,13 @@
     @component('components.filters', ['title' => __('report.filters')])
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('purchase_list_filter_location_id',  __('purchase.business_location') . ':') !!}
-                {!! Form::select('purchase_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]); !!}
+                {!! Form::mylabel('purchase_list_filter_location_id',  __('purchase.business_location') . ':') !!}
+                {!! Form::select('purchase_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('purchase.business_location')]); !!}
             </div>
         </div>
         <div class="col-md-3">
             <div class="form-group">
-                {!! Form::label('purchase_list_filter_date_range', __('report.date_range') . ':') !!}
+                {!! Form::mylabel('purchase_list_filter_date_range', __('report.date_range') . ':') !!}
                 {!! Form::text('purchase_list_filter_date_range', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
             </div>
         </div>

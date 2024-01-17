@@ -16,10 +16,10 @@
                     @if (auth()->user()->can('all_expense.access'))
                         <div class="col-sm-3">
                             <div class="form-group">
-                                {!! Form::label('location_id', __('Business Entities') . ':*') !!}
+                                {!! Form::mylabel('location_id', __('Business Entities') . ':*') !!}
                                 {!! Form::select('location_id', $business_locations, null, [
                                     'class' => 'form-control select2',
-                                    'placeholder' => __('messages.please_select'),
+                                    'placeholder' => __('Business Entities'),
                                     'required',
                                 ]) !!}
                             </div>
@@ -28,11 +28,11 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <div>
-                                    {!! Form::label('business_sites_id', __('Business Site') . ':') !!}
+                                    {!! Form::mylabel('business_sites_id', __('Business Site') . ':') !!}
                                     {!! Form::select('business_sites_id', $businessSites, null, [
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('messages.please_select'),
+                                        'placeholder' => __('Business Sites'),
                                     ]) !!}
                                 </div>
                             </div>
@@ -41,11 +41,11 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <div>
-                                    {!! Form::label('business_units_id', __('Business Unit') . ':') !!}
+                                    {!! Form::mylabel('business_units_id', __('Business Unit') . ':') !!}
                                     {!! Form::select('business_units_id', $businessUnits, null, [
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('messages.please_select'),
+                                        'placeholder' => __('Business Units'),
                                     ]) !!}
                                 </div>
                             </div>
@@ -53,26 +53,26 @@
 
                         <div class="col-sm-3">
                             <div class="form-group">
-                                {!! Form::label('expense_for', __('expense.expense_for') . ':') !!}
-                                {!! Form::select('expense_for', $users, null, ['class' => 'form-control select2', 'style' => 'width:100%']) !!}
+                                {!! Form::mylabel('expense_for', __('expense.expense_for') . ':') !!}
+                                {!! Form::select('expense_for', $users, null, [  'placeholder' => __('expense.expense_for'),'class' => 'form-control select2', 'style' => 'width:100%']) !!}
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="form-group">
-                                {!! Form::label('expense_contact_filter', __('contact.contact') . ':') !!}
+                                {!! Form::mylabel('expense_contact_filter', __('contact.contact') . ':') !!}
                                 {!! Form::select('expense_contact_filter', $contacts, null, [
                                     'class' => 'form-control select2',
                                     'style' => 'width:100%',
-                                    'placeholder' => __('lang_v1.all'),
+                                    'placeholder' => __('contact.contact'),
                                 ]) !!}
                             </div>
                         </div>
                     @endif
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('expense_category_id', __('expense.expense_category') . ':') !!}
+                            {!! Form::mylabel('expense_category_id', __('expense.expense_category') . ':') !!}
                             {!! Form::select('expense_category_id', $categories, null, [
-                                'placeholder' => __('report.all'),
+                                'placeholder' => __('expense.expense_category'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'expense_category_id',
@@ -82,9 +82,9 @@
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('expense_sub_category_id_filter', __('product.sub_category') . ':') !!}
+                            {!! Form::mylabel('expense_sub_category_id_filter', __('product.sub_category') . ':') !!}
                             {!! Form::select('expense_sub_category_id_filter', $sub_categories, null, [
-                                'placeholder' => __('report.all'),
+                                'placeholder' => __('product.sub_category'),
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'expense_sub_category_id_filter',
@@ -94,7 +94,7 @@
 
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('expense_date_range', __('report.date_range') . ':') !!}
+                            {!! Form::mylabel('expense_date_range', __('report.date_range') . ':') !!}
                             {!! Form::text('date_range', null, [
                                 'placeholder' => __('lang_v1.select_a_date_range'),
                                 'class' => 'form-control',
@@ -105,12 +105,12 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('expense_payment_status', __('purchase.payment_status') . ':') !!}
+                            {!! Form::mylabel('expense_payment_status', __('purchase.payment_status') . ':') !!}
                             {!! Form::select(
                                 'expense_payment_status',
                                 ['paid' => __('lang_v1.paid'), 'due' => __('lang_v1.due'), 'partial' => __('lang_v1.partial')],
                                 null,
-                                ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')],
+                                ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('purchase.payment_status')],
                             ) !!}
                         </div>
                     </div>

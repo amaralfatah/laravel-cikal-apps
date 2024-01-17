@@ -53,7 +53,7 @@
 		@if(empty($only) || in_array('entity_type', $only))
 		<div class="col-md-6">
 			<div class="form-group">
-				{!! Form::label('entity_type', __('Entity type') . ':') !!}
+				{!! Form::mylabel('entity_type', __('Entity type') . ':') !!}
 				<div>
 					{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
 				</div>
@@ -61,12 +61,12 @@
 		</div>
 		@endif
 		<div class="form-group col-md-6">
-			<label for="chart_of_account_id"
-				   class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label>
+			{{-- <label for="chart_of_account_id"
+				   class="control-label">{{ trans_choice('accounting::general.account', 1) }}</label> --}}
 			<select class="form-control @error('chart_of_account_id') is-invalid @enderror" name="chart_of_account_id" id="chart_of_account_id"
 					v-model="chart_of_account_id"
 					required>
-				<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
+				<option value="" disabled selected>{{ trans_choice('accounting::general.account', 1) }}</option>
 				@foreach ($chart_of_accounts as $key)
 					<option value="{{ $key->id }}">{{ $key->name }}</option>
 				@endforeach

@@ -118,7 +118,11 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
-                                {!! Form::select('vendor', $contact, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('vendor', $contact, ($query->vendor ? $query->vendor->id : null),  ['class' => 'form-control select2 ', 'style' => 'width: 100%;', 'required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!}
+
+
+                                {{-- {!! Form::label('vendor', __('tax_rate.vendor') . ':*') !!}
+                                {!! Form::select('vendor', $contact, (@$query->vendor->id ? $query->vendor->id : null),  ['class' => 'form-control select2 ','required', 'placeholder' => __('tax_rate.add_vendor'), 'data-budget-request-id' => $query->id]); !!} --}}
                             </div>
                         </div>
 
@@ -462,7 +466,7 @@
                 });
             });
 
-            // $('#tax_rate_id').select2();
+            $('#vendor').select2();
 
             $('select#tax_rate_id, select#is_npwp').select2().change(function () {
                 // console.log('select tax rate id');
