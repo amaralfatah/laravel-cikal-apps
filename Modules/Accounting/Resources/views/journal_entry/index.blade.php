@@ -68,7 +68,7 @@
 										<div class="form-group">
 											{!! Form::mylabel('entity_type', __('Entity type') . ':') !!}
 											<div>
-												{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
+												{!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
 											</div>
 										</div>
 									</div>
@@ -77,7 +77,7 @@
 									<div class="col-md-4">
 										<div class="form-group">
 											{!! Form::mylabel('chart_of_account_id',  __('Accounts') . ':') !!}
-											{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Accounts') ]); !!}
+											{!! Form::select('chart_of_account_id', $chart_of_accounts, null, ['class' => 'form-control', 'style' => 'width:100%', 'placeholder' => __('Accounts') ]); !!}
 										</div>
 									</div>
 									@endif

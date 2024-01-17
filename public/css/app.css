@@ -80,6 +80,13 @@ div .container-fluid .nav > li > a {
     font-family: 'Francisco Display Pro', sans-serif;
 }
 
+.form-control{
+
+    font-family: 'Francisco Display Pro', sans-serif;
+
+}
+
+
 .btn-xs.btn-danger {
     height: 35px;
 }
@@ -2096,19 +2103,20 @@ small {
     border-radius: 10px;
 }
 
-/* .list-group-item.active {
+.list-group-item.active {
     border-radius: 0px;
     z-index: 2;
     color: var(--text-color-orange);
-    border-bottom: 2px solid var(--text-color-orange);
+    border-bottom: 3px solid var(--text-color-orange);
     background-color: transparent;
+   
 
 }
 .list-group-item.active:hover {
     color: var(--font-color-orange);
     background-color: transparent;
 
-} */
+}
 
 /* end */
 
@@ -2212,7 +2220,7 @@ small {
     #DataTables_Table_6_filter.dataTables_filter input,
     #DataTables_Table_7_filter.dataTables_filter input,
     #DataTables_Table_8_filter.dataTables_filter input {
-        margin-left: 38em !important;
+        margin-left: 51em !important;
     }
 
     #data-table_filter.dataTables_filter input {
@@ -2296,6 +2304,18 @@ small {
         margin-left: 370px;
         /* //67 */
     }
+
+     #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
+        margin-right: 0px !important;
+        margin-left: 54em !important;
+    }
+    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter
+    input {
+        margin-left: 52em !important;
+    }
+
+
+    
 }
 
 /* end */
@@ -2350,6 +2370,30 @@ border-radius: 2px;
 .hidden-label {
     display: none;
 }
+
+/* end */
+
+/* button */
+.btn-group>.btn:first-child:not(:last-child):not(.dropdown-toggle){
+    border: none;
+    
+}
+
+.btn-group>.btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+    border: none;
+}
+
+.btn-group>.btn:last-child:not(:first-child){
+    border: none;
+}
+.btn.btn-danger{
+    font-size: 10px;
+    height: 30px;
+}
+.btn.btn-xs.btn-danger{
+    height: 35px;
+}
+
 /* end */
 
 

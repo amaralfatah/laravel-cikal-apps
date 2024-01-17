@@ -50,7 +50,7 @@
 								<!-- Expense For Filter -->
 								<div class="form-group">
 									{!! Form::mylabel('expense_for', __('expense.expense_for') . ':') !!}
-									{!! Form::select('expense_for', $users, null, ['placeholder' => __('expense.expense_for'),'class' => 'form-control select2', 'style' => 'width:100%']) !!}
+									{!! Form::select('expense_for', $users, null, ['placeholder' => __('expense.expense_category'),'class' => 'form-control select2', 'style' => 'width:100%']) !!}
 								</div>
 							</div>
 						@endif
@@ -85,7 +85,7 @@
 		<div class="row">
 			<div class="col-md-12">
 				@component('components.widget', ['class' => 'box-primary', 'title' => ''])
-					<div class="table-responsive">
+					<div class="table-responsive" id="sales">
 						<table class="table table-bordered table-striped" id="expense_transactions_table">
 							<thead>
 							<tr>
