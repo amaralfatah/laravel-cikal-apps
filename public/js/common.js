@@ -208,7 +208,7 @@ $(document).ready(function() {
        
         {
             extend: 'colvis',
-            text: '<img src="/img/column.svg" alt="File Icon">',
+            text: '<img src="/img/column2.svg" alt="File Icon">',
             className: 'btn-sm',
         },
 

@@ -31,6 +31,12 @@
 						</a>
 					</li>
 
+					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'sub-coa') class="active" @endif>
+						<a href="{{ url('accounting/sub-coa/show-all/0') }}">
+							@lang('COA Sub')
+						</a>
+					</li>
+
 
 					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'journal_entry') class="active" @endif>
 						<a href="{{ url('accounting/journal_entry') }}">

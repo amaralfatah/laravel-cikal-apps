@@ -54,9 +54,8 @@ function getSites() {
                     'transition': 'transform ' + opts.duration + 'ms linear',
                     'transform': 'rotate(' + opts.percent * 3.6 + 'deg)',
                 });
-            }, 1);
-.
-            if (opts.percent > 50) {
+            }, 1)
+            if(opts.percent > 50){
                 var animationRight = 'toggle ' + (opts.duration / opts.percent * 50) + 'ms step-end';
                 var animationLeft = 'toggle ' + (opts.duration / opts.percent * 50) + 'ms step-start';
                 $target.find('.right').css({

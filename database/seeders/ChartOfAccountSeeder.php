@@ -5353,16 +5353,15 @@ class ChartOfAccountSeeder extends Seeder
                 "detail_type_id" => $this->verifyString($item["sub_parent"] ?? null),
                 "account_type" => $accountType,
                 "name" => $item["name"],
-                "accounting_code" => $item["acc_code"] ?? null,
+                "accounting_code" => null,
                 "coa_business_locations" => $this->getCoaLocation($item),
                 'depreciation_period' => $item['depreciation_period'] ?? null,
                 'group'=> $item['group'] ?? null,
-                "gl_code" => $item["gl_code"] ?? null,
+                "gl_code" => $item["acc_code"] ?? null,
 
             ];
         })->toArray();
         return $data;
-
     }
 
     public function verifyString($str)

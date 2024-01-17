@@ -279,16 +279,11 @@ class ChartOfAccount extends Model
     public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true, $entity_type = null): Collection
     {
         $business_id = auth()->user()->business_id;
-        $query = ChartOfAccount::where('business_id', $business_id)
-            ->when($entity_type, function($query) use ($entity_type) {
-            $query->where('entity_type', $entity_type);
-        });
+        $query = ChartOfAccount::where('business_id', $business_id);
 
         if ($append_id) {
-            $query->select(
-                DB::raw("IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name"),
-                'id',
-            );
+            $query->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id"));
+
         }
 
         $result = $query->get();

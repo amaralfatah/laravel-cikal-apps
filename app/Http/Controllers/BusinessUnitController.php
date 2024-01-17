@@ -460,8 +460,11 @@ class BusinessUnitController extends Controller
         ];
 
         $data = $this->coreServices->getChartOfAccount($payload)
+            ->whereNotNull('gl_code')
             ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-            ->orDoesntHave('coaHasLocations')->pluck('name', 'id');
+            ->orDoesntHave('coaHasLocations')
+            ->whereNotNull('gl_code')
+            ->pluck('name', 'id');
 
         return \Illuminate\Support\Facades\View::make('budgeting::core.chart_of_account')
             ->with(compact('data'))

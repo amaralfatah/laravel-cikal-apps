@@ -335,9 +335,8 @@
             @if(isset($header))
                 <div style="display: flex;align-content: center;">
                     <div style="  filter: invert(0) !important; padding-left: 10px; padding-right: 10px;padding-top: 5px;padding-bottom: 5px;" style="background-color:#fff">
-                        <img src="{{ asset('img/icons/default.png') }}" width="150px;" alt="Logo Bukuku Personal" style="padding-bottom:15px;background-color: transparent"/>
-                        {{--        <img src="https://drive.google.com/uc?export=view&id=1QVEr4FQUgNani-9VVSDJYX9o7Oj-vbzc" width="180px" alt="Logo Bukuku Personal" />--}}
-                    </div>
+                        <img src="{{ asset('img/icons/default.png') }}" width="150px;" alt="" style="padding-bottom:15px;background-color: transparent"/>
+                            </div>
                     <div style="align-self:center;margin: 0px;margin: auto;width: 100%;border-bottom: 2px solid #ea5b25; color:#2a3772;">
                         {{ $header }}
                     </div>

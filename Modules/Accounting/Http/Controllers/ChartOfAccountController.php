@@ -407,7 +407,7 @@ class ChartOfAccountController extends Controller
         $query = (new CoreServices())->getChartOfAccount($payload);
 
         if(blank($payload['group'] ?? null) && blank($payload['search'] ?? null)){
-            $query = $query->orDoesntHave('coaHasLocations');
+//            $query = $query->orDoesntHave('coaHasLocations');
         }
 
 //        dd($query->first()->toArray());
@@ -420,9 +420,13 @@ class ChartOfAccountController extends Controller
                 if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit')) {
                     $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
                 }
+                if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit') || Auth::user()->hasRole('Admin#1') ) {
+                    $action .= '<li><a href="' . url('accounting/sub-coa/show-all/' . $data->id) . '" class="">' . trans_choice('Edit sub coa', 2) . '</a></li>';
+                }
                 if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
                     $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/destroy') . '" class="confirm">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
                 }
+
                 $action .= "</ul></li></div>";
                 return $action;
             })->editColumn('id', function ($data) {

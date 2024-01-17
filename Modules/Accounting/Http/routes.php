@@ -45,6 +45,7 @@ Route::group ( [ 'middleware' => [ 'web', 'authh', 'auth', 'SetSessionData', 'la
 //        Route::get('/show/{id}', [CoaSubController::class, 'show'])->name('sub-coa.index');
 //        Route::get('/create', [CoaSubController::class, 'create'])->name('sub-coa.create');
         Route::delete('/delete/{id}', [CoaSubController::class, 'destroy'])->name('sub-coa.delete');
+        Route::get('/coa-sub', [CoaSubController::class, 'getCoaSubs'])->name('sub-coa.selection');
         Route::post('/store', [CoaSubController::class, 'store'])->name('sub-coa.store');
         Route::post('/table-coa-sub', [CoaSubController::class, 'tableCoaSub'])->name('sub-coa.table-coa-sub');
         Route::put('/edit/{id}', [CoaSubController::class, 'edit'])->name('sub-coa.edit');
