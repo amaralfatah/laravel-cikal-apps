@@ -55,7 +55,7 @@ class Transaction extends Model
 
     public function contact(): BelongsTo
     {
-        return $this->belongsTo(Contact::class, 'contact_id');
+        return $this->belongsTo(Contact::class, 'contact_id', 'id');
 	}
 
     public function chartOfAccount(): BelongsTo

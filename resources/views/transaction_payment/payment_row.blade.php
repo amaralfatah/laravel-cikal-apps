@@ -21,9 +21,12 @@
               @lang('purchase.supplier')
             @elseif(in_array($transaction->type, ['sell', 'sell_return']))
               @lang('contact.customer')
+              @elseif(in_array($transaction->type, ['expense']))
+                {{__('tax_rate.vendor')}}
             @endif
-            </strong>:{{ $transaction->contact->full_name_with_business }}<br>
-            <strong>@lang('business.business'): </strong>{{ $transaction->contact->supplier_business_name }}
+            </strong>:
+            <br>{{ $transaction->contact->full_name_with_business }}<br>
+            {{--  <strong>@lang('business.business'): </strong>{{ $transaction->contact->supplier_business_name }}--}}
           </div>
         </div>
         @endif

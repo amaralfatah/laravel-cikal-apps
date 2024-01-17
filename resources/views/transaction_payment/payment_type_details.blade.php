@@ -57,21 +57,21 @@
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("bank_account_number",__('lang_v1.bank_account_number')) !!}
-			{!! Form::text( "bank_account_number", $payment_line->bank_account_number, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_number')]); !!}
+			{!! Form::text( "bank_account_number", $payment_line->bank_account_number ? $payment_line->bank_account_number : $transaction->contact->custom_field1, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_number')]); !!}
 		</div>
 	</div>
 
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("bank_account_name",__('lang_v1.bank_account_name')) !!}
-			{!! Form::text( "bank_account_name", $payment_line->bank_account_name, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_name')]); !!}
+			{!! Form::text( "bank_account_name", $payment_line->bank_account_name ? $payment_line->bank_account_name : $transaction->contact->custom_field2, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_name')]); !!}
 		</div>
 	</div>
 
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("bank_account_holder",__('lang_v1.bank_account_holder')) !!}
-			{!! Form::text( "bank_account_holder", $payment_line->bank_account_holder, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_holder')]); !!}
+			{!! Form::text( "bank_account_holder", $payment_line->bank_account_holder ? $payment_line->bank_account_holder : $transaction->contact->custom_field3, ['class' => 'form-control', 'placeholder' => __('lang_v1.bank_account_holder')]); !!}
 		</div>
 	</div>
 </div>

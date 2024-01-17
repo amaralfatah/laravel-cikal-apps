@@ -192,7 +192,7 @@ class Contact extends Authenticatable
 
 		if ($append_id) {
 			$all_contacts->select (
-				DB::raw ( "IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(contacts.name, ' - ', COALESCE(contacts.supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier" ),
+				DB::raw ( "IF(contacts.id IS NULL OR contacts.id='', name, CONCAT(contacts.supplier_business_name, ' - ', COALESCE(contacts.tax_number, ''), ' - (', contacts.mobile, ')')) AS supplier" ),
 				'contacts.id'
 			);
 		} else {
