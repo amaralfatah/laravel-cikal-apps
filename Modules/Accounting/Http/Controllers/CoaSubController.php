@@ -93,7 +93,7 @@ class CoaSubController extends Controller
 
 
         $coa = ChartOfAccount::where('id', $id)->first();
-        $coas = ChartOfAccount::forDropdown(business_id: $businessId, check_permission: true, entity_type: $coa->entity_type);
+        $coas = ChartOfAccount::forDropdown(business_id: $businessId, check_permission: true);
         $businessEntities = BusinessLocation::forDropdown($businessId) ?? [];
         $businessSites = BusinessEntities::forDropdown(business_id: $businessId, check_permission: true) ?? [];
         $businessUnits = BusinessUnits::forDropdown(business_id: $businessId, check_permission: true) ?? [];
@@ -339,6 +339,11 @@ class CoaSubController extends Controller
         }
 
         return $output;
+    }
+
+
+    public function getCoaSubs(Request $request){
+        return (new CoreServices)->getCoaSubs($request);
     }
 
 

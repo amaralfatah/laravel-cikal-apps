@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
 use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\CoaSub;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Services\BudgetService;
@@ -198,6 +199,30 @@ class CoreServices
         //dynamically generate dropdown
         return View::make('budgeting::core.business_units' . $formType)
             ->with(compact('units'))
+            ->render();
+    }
+
+    public function getCoaSubs($request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $coaId= $request->get('coa_id');
+        $unitId = $request->get('business_units_id');
+        $entityId = $request->get('business_entities_id');
+        $siteId = $request->get('business_sites_id');
+
+        $formType = $request->get('form_type') ?? '';
+
+        $query = CoaSub::query()
+            ->where('business_entities_id', $entityId ?? null)
+            ->where('business_units_id', $unitId ?? null)
+            ->where('business_sites_id', $siteId??null)
+            ->where('coa_id', $coaId);
+
+        $coaSubs = $query->pluck('name', 'id');
+
+        //dynamically generate dropdown
+        return View::make('budgeting::core.coa_subs' . $formType)
+            ->with(compact('coaSubs'))
             ->render();
     }
 
