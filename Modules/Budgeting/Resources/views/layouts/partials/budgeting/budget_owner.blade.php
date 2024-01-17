@@ -239,6 +239,7 @@
             </script>
         @endsection
 
+        @section('css')
         <style>
             .total-nominal {
                 font-weight: normal;
@@ -332,6 +333,7 @@
             }
 
         </style>
+        @endsection
 
 
 

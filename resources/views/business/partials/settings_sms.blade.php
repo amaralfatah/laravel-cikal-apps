@@ -53,13 +53,13 @@
         </div>
     </div>
     <div class="row sms_service_settings @if($sms_service != 'other') hide @endif" data-service="other">
-        <div class="col-xs-3">
+        <div class="col-xs-3" style="margin-top: -20px;">
             <div class="form-group">
             	{!! Form::label('sms_settings_url', 'URL:') !!}
             	{!! Form::text('sms_settings[url]', $sms_settings['url'], ['class' => 'form-control','placeholder' => 'URL', 'id' => 'sms_settings_url']); !!}
             </div>
         </div>
-        <div class="col-xs-3">
+        <div class="col-xs-3"style="margin-top: -20px;">
             <div class="form-group">
                 {!! Form::label('send_to_param_name', __('lang_v1.send_to_param_name') . ':') !!}
                 {!! Form::text('sms_settings[send_to_param_name]', $sms_settings['send_to_param_name'], ['class' => 'form-control','placeholder' => __('lang_v1.send_to_param_name'), 'id' => 'send_to_param_name']); !!}
