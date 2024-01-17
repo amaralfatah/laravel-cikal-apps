@@ -2383,6 +2383,7 @@ border-radius: 2px;
     border: none;
 }
 .btn.btn-danger{
+    font-size: 10px;
     height: 30px;
 }
 .btn.btn-xs.btn-danger{
