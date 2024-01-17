@@ -101,7 +101,7 @@
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         {!! Form::mylabel('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
-                                        {!! Form::select('sales_cmsn_agnt', $commission_agents, null, ['class' => 'form-control select2', 'style' => 'width:100%','placeholder' => __('lang_v1.sales_commission_agent')]) !!}
+                                        {!! Form::select('sales_cmsn_agnt', $commission_agents, null, ['class' => 'form-control select2', 'style' => 'width:100%','placeholder' => __('report.user')]) !!}
                                     </div>
                                 </div>
                             @endif
@@ -111,7 +111,7 @@
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         {!! Form::mylabel('service_staffs', __('restaurant.service_staff') . ':') !!}
-                                        {!! Form::select('service_staffs', $service_staffs, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('restaurant.service_staff')]) !!}
+                                        {!! Form::select('service_staffs', $service_staffs, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
                                     </div>
                                 </div>
                             @endif
@@ -121,7 +121,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     {!! Form::mylabel('sell_list_filter_source', __('lang_v1.sources') . ':') !!}
-                                    {!! Form::select('sell_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.sources')]) !!}
+                                    {!! Form::select('sell_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
                                 </div>
                             </div>
                         @endif

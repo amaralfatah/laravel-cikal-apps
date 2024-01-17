@@ -929,8 +929,10 @@
             }
     </script>
 @endsection
+@section('css')
 <style>
     div.nav-tabs-custom>.tab-content{
         padding: 40px;
     }
 </style>
+@endsection
