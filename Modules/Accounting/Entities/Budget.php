@@ -3,8 +3,10 @@
 namespace Modules\Accounting\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Budgeting\Entities\BudgetApprovals;
+use Modules\Budgeting\Entities\BudgetDetail;
 
 class Budget extends Model
 {
@@ -67,6 +69,11 @@ class Budget extends Model
     public function budgetApproval():HasOne
     {
         return $this->hasOne(BudgetApprovals::class, 'budget_id', 'id');
+    }
+
+    public function budgetDetails(): HasMany
+    {
+        return $this->hasMany(BudgetDetail::class, 'budget_id', 'id');
     }
 
 }

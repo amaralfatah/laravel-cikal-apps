@@ -68,39 +68,24 @@
                             </div>
                             <div class="row col-md-12">
 
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        {!! Form::label('entity_type', __('Entity type') . ':') !!}
-                                        <div>
-                                            {!! Form::select('entity_type', [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN], $coa->entity_type ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Entity type')]); !!}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
+                                <div class="col-md-8">
                                     <div class="form-group">
                                         {!! Form::label('coa_id', __('Charts Of Accounts') . ':') !!}
                                         <div>
                                             {!! Form::select('coa_id', $coas,
-                                            $coa->id ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Charts Of Accounts')]); !!}
+                                            $coa->id ??null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Charts Of Accounts')]); !!}
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        {!! Form::label('is_master', __('Master sub coa') . ':') !!}
-                                        <div>
-                                            {!! Form::select('is_master', [ 1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        {!! Form::label('is_active', __('Active') . ':') !!}
-                                        <div>
-                                            {!! Form::select('is_active', [1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!}
-                                        </div>
-                                    </div>
-                                </div>
+
+{{--                                <div class="col-md-4">--}}
+{{--                                    <div class="form-group">--}}
+{{--                                        {!! Form::label('is_active', __('Active') . ':') !!}--}}
+{{--                                        <div>--}}
+{{--                                            {!! Form::select('is_active', [1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!}--}}
+{{--                                        </div>--}}
+{{--                                    </div>--}}
+{{--                                </div>--}}
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <button
@@ -168,7 +153,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">@lang( 'messages.update' )</button>
+                    <button type="submit" id="sub-coa-create-form-btn" class="btn btn-primary">@lang( 'messages.update' )</button>
                     <button type="button" class="btn btn-default"
                             data-dismiss="modal">@lang( 'messages.close' )</button>
                 </div>
@@ -185,7 +170,7 @@
     <script>
         $(document).ready(function () {
             let coa = @json($coa);
-            console.log(coa, coa['coa_subs']);
+
             let coaSubTable = $('#data-table-sub-coa').DataTable({
                 processing: true,
                 serverSide: true,
@@ -248,7 +233,7 @@
                         } else {
                             toastr.error(result.msg);
                         }
-                        $('#sub-coa-create-form').attr('disabled', false);
+                        $('#sub-coa-create-form-btn').attr('disabled', false);
 
                     },
                 });
