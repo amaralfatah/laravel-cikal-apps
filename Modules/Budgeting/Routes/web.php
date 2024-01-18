@@ -64,8 +64,10 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::prefix('plans')->group( function () {
         Route::get('/', [BudgetingController::class, 'plan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
+        Route::get('/view', [BudgetingController::class, 'viewPlan']);
+        Route::get('/approve', [BudgetingController::class, 'approvePlan']);
         Route::get('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
-        Route::put('/update-status/{id}', [BudgetingController::class, 'updateStatusPlan']);
+        Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
 //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 } );
