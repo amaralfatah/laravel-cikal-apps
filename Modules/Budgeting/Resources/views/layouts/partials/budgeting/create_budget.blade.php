@@ -120,7 +120,7 @@
                             <div class="form-group">
                                 {!! Form::label('coa_sub', __('Sub coa') . ':') !!}
                                 <div>
-                                    {!! Form::select('coa_sub', $coa, blank($coa ?? []) ? null : collect($coa)->keys()->first()  ,  ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
+                                    {!! Form::select('coa_sub', $coaSubs, blank($coaSubs ?? []) ? null : collect($coaSubs)->keys()->first()  ,  ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
                                 </div>
                             </div>
                         </div>
@@ -188,7 +188,8 @@
                                 </div>
                                 @if($isAdmin || $isCanCreateBudget)
                                     <div class="row" id="create-selection"
-                                         style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
+                                         style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"
+                                    >
                                         <div class="col-md-offset-2 col-md-2">
                                             <button
                                                     id="clear-selection"
@@ -213,7 +214,7 @@
                                                     class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
                                                     style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
                                                     data-style="expand-right">
-                                                <span class="ladda-label">@lang( 'Create budget plan' )</span>
+                                                <span class="ladda-label">@lang( 'Create' )</span>
                                             </button>
                                         </div>
                                         <div class="col-md-2">
@@ -268,37 +269,38 @@
                 <hr>
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="budget-table-div">
-                            <table class=" budget-table">
+                        <div class="budget-table-div" id="budget-table-data">
+                            <table class="budget-table" >
                                 <thead class="thead-budget-table">
                                 <tr id="table-budget-thead-tr-1">
+                                    <td class="bg-cikal-blue" rowspan="2" style="max-width:30px"> Select </td>
                                     <td class="bg-cikal-blue" rowspan="2"> COA code</td>
                                     <td class="bg-cikal-blue" rowspan="2"> COA name</td>
                                     <td class="bg-cikal-blue" rowspan="2"> Entities</td>
                                     <td class="bg-cikal-blue" rowspan="2"> Detail</td>
                                     <td class="bg-cikal-blue" rowspan="2"> Amount</td>
-                                    <td class="bg-cikal-blue"> 2023</td>
-                                    {{--                                        <td class="each-year" colspan="2"> 2024 </td>--}}
+                                    <td class="bg-cikal-blue"> -</td>
+{{--                                                                            <td class="each-year" colspan="2"> 2024 </td>--}}
                                 </tr>
                                 <tr id="table-budget-thead-tr-2">
                                     <td class="bg-cikal-blue"> Total</td>
-                                    {{--                                        <td class="each-month"> QTY </td>--}}
-                                    {{--                                        <td class="each-month"> JAN </td>--}}
+{{--                                                                            <td class="each-month"> QTY </td>--}}
+{{--                                                                            <td class="each-month"> JAN </td>--}}
                                 </tr>
                                 </thead>
 
                                 <tbody id="table-budget-tbody">
-                                <tr>
-                                    {{--                                        <td>aa</td>--}}
-                                    {{--                                        <td>bb</td>--}}
-                                    {{--                                        <td>cc</td>--}}
-                                    {{--                                        <td>dd</td>--}}
-                                    {{--                                        <td>ee</td>--}}
-                                    {{--                                        <td>ff</td>--}}
-                                    {{--                                        <td>gg</td>--}}
-                                    {{--                                        <td>hh</td>--}}
+{{--                                <tr>--}}
+{{--                                                                            <td>aa</td>--}}
+{{--                                                                            <td>bb</td>--}}
+{{--                                                                            <td>cc</td>--}}
+{{--                                                                            <td>dd</td>--}}
+{{--                                                                            <td>ee</td>--}}
+{{--                                                                            <td>ff</td>--}}
+{{--                                                                            <td>gg</td>--}}
+{{--                                                                            <td>hh</td>--}}
 
-                                </tr>
+{{--                                </tr>--}}
                                 </tbody>
                                 <tfoot>
 
@@ -308,9 +310,6 @@
 
                     </div>
                 </div>
-
-
-
 
 
 
@@ -330,8 +329,41 @@
         {{--    <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>--}}
         {{--    <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>--}}
         <script>
+            let dataTable = [];
+            let monthsArray = [];
+            let period = [];
+            let listPeriods = [];
+            let groupedData = [];
+            let selections = [];
+
             document.addEventListener('DOMContentLoaded', () => {
                 console.log('dada')
+                const slider = document.querySelector('#budget-table-data');
+                let mouseDown = false;
+                let startX, scrollLeft;
+                let startDragging = function (e) {
+                    mouseDown = true;
+                    startX = e.pageX - slider.offsetLeft;
+                    scrollLeft = slider.scrollLeft;
+                };
+
+                let stopDragging = function (event) {
+                    mouseDown = false;
+                };
+
+                slider.addEventListener('mousemove', (e) => {
+                    e.preventDefault();  if(!mouseDown) {
+                        return;
+                    }
+                    const x = e.pageX - slider.offsetLeft;
+                    const scroll = x - startX;
+                    slider.scrollLeft = scrollLeft - scroll;
+                });
+
+                slider.addEventListener('mousedown', startDragging, false);
+                slider.addEventListener('mouseup', stopDragging, false);
+                slider.addEventListener('mouseleave', stopDragging, false);
+
                 let isBudgetApprove =  @json($isBudgetApprove);
                 let budgetPlans =  @json($budgetPlans);
                 var currentYear = new Date().getFullYear();
@@ -384,6 +416,7 @@
                         'coa_sub_name': coa_sub,
                         'site_name': checkEmptyString(site_name, null),
                         'unit_name': checkEmptyString(unit_name, null),
+                        'is_approve': 0
                     };
 
                     $('.form-add-budget .form-control').each(function () {
@@ -395,26 +428,47 @@
                         } else if (this.name == 'business_units_id') {
                             value = checkEmptyString(value, null)
                             values['unit_name'] = value ? values['unit_name'] : null;
-                        } else {
+                        }else if (this.name == 'business_sites_id') {
+                            value = checkEmptyString(value, null)
+                            values['site_name'] = value ? values['site_name'] : null;
+                        }else if (this.name == 'coa_sub') {
+                            value = checkEmptyString(value, null)
+                            values['coa_sub_name'] = value ? values['coa_sub_name'] : null;
+                        }else if (this.name == 'coa') {
+                            value = checkEmptyString(value, null)
+                            values['coa_name'] = value ? values['coa_name'] : null;
+                        }else {
                             value = checkEmptyString(value, null)
                         }
                         values[this.name] = value;
                     });
+
+                    if((!values['business_sites_id']) || (!values['coa'])||(!values['coa_sub'])||(!values['business_entities_id']) ){
+                        toastr.error('Wrong data format please check again');
+                        return false
+                    }
                     return values;
                 }
 
-                let dataTable = [];
-                let monthsArray = [];
-                let period = [];
-                let listPeriods = [];
-                let groupedData = [];
+
 
                 console.log('budgetPlans', budgetPlans)
                 if (budgetPlans) {
                     budgetPlans.forEach(function (d) {
-                        d.budget_approval.budget_approval_history.data.budget_details.forEach(function (d) {
+                        if(d.budget_details){
+                            d.budget_details.forEach(function (d) {
+                                d.coa_sub_name = d.chart_of_account_sub ? d.chart_of_account_sub.name: null
+                                d.coa_sub= d.coa_sub_id ?? null
+                                d.coa= d.chart_of_account_id?? null
+                                d.coa_name = d.chart_of_account?d.chart_of_account.name: null
+                                d.gl_code = d.chart_of_account?d.chart_of_account.gl_code: null
+                                d.unit_name = d.business_unit?d.business_unit.name: null
+                                d.site_name = d.business_site?d.business_site.name: null
+                                d.financial_month = d.financial_month ?(d.financial_month <10 ? `0${d.financial_month}` : d.financial_month  ): null
                                 dataTable.push(d);
-                        })
+                            })
+                        }
+
 
                     })
                     addSelection()
@@ -426,31 +480,39 @@
                     console.log(id);
                     if (id == 'add-selection') {
                         let data = getAllInput();
-                        dataTable.push(data);
-                        addSelection()
+                        if(data){
+                            dataTable.push(data);
+                            addSelection()
+                        }
+
                     } else if (id == 'clear-selection') {
                         dataTable = [];
                         monthsArray = [];
                         period = [];
                         listPeriods = [];
                         groupedData = [];
+                        selections = [];
                         clearTableHtml()
                     } else if (id == 'delete-selection') {
                         let data = getAllInput();
-                        let filtered = [];
+                        if(data){
+                            let filtered = [];
+                            dataTable.forEach(function (d) {
+                                console.log( d.coa , data.coa ,d.coa_sub , data.coa_sub,d.financial_year ,data.financial_year , d.financial_month , data.financial_month)
+                                if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
+                                    filtered.push(d)
+                                }
+                            });
+                            dataTable = filtered
+                            dataTable = deleteBySelections(dataTable)
 
-                        dataTable.forEach(function (d) {
-                            if (!(d.coa == data.coa && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
-                                filtered.push(d)
-                            }
+                            monthsArray = [];
+                            period = [];
+                            listPeriods = [];
+                            groupedData = [];
+                            addSelection()
+                        }
 
-                        });
-                        dataTable = filtered
-                        monthsArray = [];
-                        period = [];
-                        listPeriods = [];
-                        groupedData = [];
-                        addSelection()
                     } else if (id == 'submit-selection') {
                         $.ajax({
                             method: 'POST',
@@ -478,6 +540,38 @@
                     }
                 });
 
+                $(document).on('click', '#approve-budget', function (e) {
+                    console.log('dasd')
+                    // console.log(e.offsetX , $(this).width());
+                    const year = $('#financial_year').val();
+                    const business_units_id= $('select#business_units_id').val();
+                    const business_entities_id = $('select#business_entities_id').val();
+                    const business_sites_id = $('select#business_sites_id').val();
+                    const coa = $('select#coa').val();
+                    const tableName = $(this).closest('tr').data('table-name');
+                    const period = $(this).closest('tr').data('period');
+
+                    console.log('bbbb');
+                    var url = "/budget/plans/show/modal/update-status?report_range=" +tableName
+                        + "&chart_of_account_id=" + coa
+                        + "&modal=" + true
+                        + "&type=" + 'edit'
+                        + "&period=" + period
+                        + "&business_units_id=" + business_units_id
+                        + "&business_entities_id=" + business_entities_id
+                        + "&business_sites_id=" + business_sites_id
+                        + "&financial_year=" + year;
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function (result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
+
+                })
+
 
                 function clearTableHtml() {
                     $('.thead-budget-table .each-year').each(function () {
@@ -494,44 +588,29 @@
 
                 }
 
-                function addSelection() {
+                function deleteBySelections(dataTable){
+                    let filtered = [];
 
-                    let updateKey = null
-                    groupedData = dataTable.reduce((result, item, i) => {
-                        const key = `${item.financial_year}-${item.coa}-${item.coa_sub}-${item.business_sites_id}-${item.business_units_id ?? ''}`;
-                        listPeriods[`${item.financial_year}-${item.financial_month}`] = null;
-                        if (!result[key]) {
-                            result[key] = [];
-
-                        }
-
-                        const existingItemIndex = result[key].findIndex(function (d) {
-                            return d.financial_year === item.financial_year && d.financial_month === item.financial_month && d.coa_id === item.coa_id && d.coa_sub === item.coa_sub
+                    if(selections.length > 0){
+                        selections.forEach(function (data) {
+                            dataTable.forEach(function (d) {
+                                console.log( d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month)
+                                if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year)) {
+                                    filtered.push(d)
+                                }
+                            });
                         });
-
-                        if (existingItemIndex >= 0) {
-                            result[key][existingItemIndex] = item;
-                            updateKey = key
-
-                        } else {
-                            result[key].push(item);
-                        }
-
-                        if (existingItemIndex >= 0) {
-                            if (result[key][i] ?? false) {
-                                result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
-                            }
-                            console.log('asllll', result, key, i)
-                        }
-                        return result;
-                    }, []);
-
-                    if (updateKey) {
-                        groupedData[updateKey].map(function (d) {
-                            d['amount'] = dataTable[dataTable.length - 1].amount ?? 0
-                            return d
-                        })
+                        dataTable = filtered
+                        monthsArray = [];
+                        period = [];
+                        listPeriods = [];
+                        groupedData = [];
                     }
+
+                    return dataTable;
+                }
+                function addSelection() {
+                    groupedData = getGroupData(dataTable,['financial_year','coa_sub', 'business_sites_id','business_units_id'])
                     monthsArray = Object.keys(listPeriods);
                     console.log('listPeriods', listPeriods)
                     const dateArray = monthsArray.map(month => new Date(month + '-01'));
@@ -577,33 +656,15 @@
                         groupedData[data].forEach(function (d) {
                             dataTable.push(d)
                         })
-                        console.log(data, 'groupedData')
-                        var row = document.createElement('tr');
-                        let total = groupedData[data].reduce(function (s, a) {
-                            return s + (a.quantity * a.amount);
-                        }, 0);
-                        item = groupedData[data][0]
-                        appendTd(tbody, row, item.gl_code ?? '')
-                        appendTd(tbody, row, item.coa_name ?? '')
-                        appendTd(tbody, row, item.unit_name ?? item.site_name ?? '-')
-                        appendTd(tbody, row, item.coa_sub_name ?? '-')
-                        appendTd(tbody, row, formatNumber(item.amount ?? 1))
-                        appendTd(tbody, row, formatNumber(total))
-                        period.forEach(function (value) {
-                            let cellValue = 0;
-                            let cellQty = 0;
-                            let note = '-'
-                            groupedData[data].forEach(function (item) {
-                                if (value == `${item.financial_year}-${item.financial_month}`) {
-                                    cellValue = item.quantity * item.amount;
-                                    cellQty = item.quantity
-                                    note = item.note ?? '-'
-                                }
-                            })
-                            appendTd(tbody, row, cellQty)
-                            appendTd(tbody, row, formatNumber(cellValue))
-                            appendTd(tbody, row, note)
-                        })
+                        addTbodyRow(tbody, groupedData, data)
+                        // let dataLength = groupedData[data].length
+                        // if(dataLength > 1){
+                        //    addTbodyRowWithChild(tbody, groupedData, data)
+                        // }else {
+                        //     addTbodyRow(tbody, groupedData, data)
+                        // }
+
+
                     })
 
                     console.log('ads', groupedData);
@@ -612,6 +673,87 @@
                     console.log(dataTable, monthsArray, period, maxMonth)
                 }
 
+
+                function getGroupData(dataTable, groupBys){
+                    let updateKey = null
+                    groupedData = dataTable.reduce((result, item, i) => {
+                        let  key =  ''
+                        groupBys.forEach(function(d){
+                             key = key + (item[d] ?? '' )+ '-';
+
+                        })
+                        listPeriods[`${item.financial_year}-${item.financial_month}`] = null;
+                        if (!result[key]) {
+                            result[key] = [];
+
+                        }
+
+                        const existingItemIndex = result[key].findIndex(function (d) {
+                            return d.financial_year == item.financial_year && d.financial_month == item.financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub
+                        });
+
+                        if (existingItemIndex >= 0) {
+                            result[key][existingItemIndex] = item;
+                            updateKey = key
+
+                        } else {
+                            result[key].push(item);
+                        }
+
+                        if (existingItemIndex >= 0) {
+                            if (result[key][i] ?? false) {
+                                result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
+                            }
+                            console.log('asllll', result, key, i)
+                        }
+                        return result;
+                    }, []);
+
+                    if (updateKey) {
+                        groupedData[updateKey].map(function (d) {
+                            d['amount'] = dataTable[dataTable.length - 1].amount ?? 0
+                            return d
+                        })
+                    }
+
+                    return groupedData;
+                }
+                function addTbodyRowWithChild(){
+                    appendTdWithChild(tbody, row, (item.coa_name ?? '') + ' (' + (item.gl_code ?? '') + ')')
+                }
+                function addTbodyRow(tbody,groupedData, key) {
+                    let item = groupedData[key][0]
+                    console.log(key, 'groupedData')
+                    var row = document.createElement('tr');
+                    let total = groupedData[key].reduce(function (s, a) {
+                        return s + (a.quantity * a.amount);
+                    }, 0);
+
+                        appendCheckBox(tbody, row, item)
+                        appendTd(tbody, row, item.gl_code ?? '-')
+                        appendTd(tbody, row, item.coa_name ?? '-')
+                        appendTd(tbody, row, item.unit_name ?? item.site_name ?? '-')
+                        appendTd(tbody, row, item.coa_sub_name ?? '-')
+                        appendTd(tbody, row, formatNumber(item.amount ?? 1))
+                        appendTd(tbody, row, formatNumber(total))
+
+
+                    period.forEach(function (value) {
+                        let cellValue = 0;
+                        let cellQty = 0;
+                        let note = '-'
+                        groupedData[key].forEach(function (item) {
+                            if (value == `${item.financial_year}-${item.financial_month}`) {
+                                cellValue = item.quantity * item.amount;
+                                cellQty = item.quantity
+                                note = item.note ?? '-'
+                            }
+                        })
+                        appendTd(tbody, row, cellQty)
+                        appendTd(tbody, row, formatNumber(cellValue))
+                        appendTd(tbody, row, note)
+                    })
+                }
                 function formatNumber(number) {
                     return new Intl.NumberFormat("id-ID", {
                         style: "currency",
@@ -630,8 +772,35 @@
                 }
 
                 function appendTd(tbody, row, value) {
+
                     var cell = document.createElement('td');
                     cell.textContent = value;
+                    row.appendChild(cell);
+                    tbody.appendChild(row);
+                }
+                function appendCheckBox(tbody, row, item){
+                    var cell = document.createElement('td');
+                    cell.innerHTML =`<td>
+                        <input
+                               data-coa="${item.coa}"
+                               data-financial-year="${item.financial_year}"
+                               data-financial-month="${item.financial_month}"
+                               data-coa-sub="${item.coa_sub}"
+                               data-coa="${item.coa}"
+                               class="checkbox-table" type="checkbox" id="sindicate-345">
+                    </td>`
+                    row.appendChild(cell);
+                    tbody.appendChild(row);
+                }
+
+                function appendTdWithChild(tbody, row, value) {
+                    var cell = document.createElement('td');
+                    cell.innerHTML = `<td class="r_head">
+                                                <i class="icon-right-dir collapsed" data-collapse="hides"
+                                                   onclick="collapseRow(this)"></i>
+                                                <span class="acc-name">${value}</span>
+                                                <i class="icon-chart-bar acc-chart hidden md:block"></i>
+                                            </td>`;
                     row.appendChild(cell);
                     tbody.appendChild(row);
                 }
@@ -762,6 +931,20 @@
                     console.log('aaa')
                     getSites();
                     getUnits();
+                });
+                $(document).on('change', '.checkbox-table', function () {
+                    <!--d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month-->
+                    console.log('aaa')
+                    if(this.checked) {
+                        let coa = $(this).data('coa');
+                        let financialYear = $(this).data('financial-year');
+                        let financialMonth = $(this).data('financial-month');
+                        let coaSub = $(this).data('coa-sub');
+
+                        console.log('bb', [coa, financialYear, financialMonth, coaSub])
+                    } else{
+
+                    }
                 });
 
                 $('#business_entities_id').on('change', function () {

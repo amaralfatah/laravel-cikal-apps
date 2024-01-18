@@ -1,6 +1,6 @@
 <div class="modal-dialog" role="document">
 	<div class="modal-content">
-		{!! Form::open(['url' => action('\Modules\Budgeting\Http\Controllers\BudgetingController@updateStatusPlan', [$query->id]), 'method' => 'PUT', 'id' => 'update_status_plan']) !!}
+		{!! Form::open(['url' => action([\Modules\Budgeting\Http\Controllers\BudgetingController::class,'updateStatusPlan']), 'method' => 'POST', 'id' => 'update_status_plan']) !!}
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				<h4 class="modal-title">{{ __('Edit Status') }}</h4>
@@ -29,7 +29,7 @@
 							{!!
                                       Form::textarea('note',
                                       ($query->budgetReject ? $query->budgetReject->note :  ''),
-                                      [$query->budgetReject ? 'block':'hidden',
+                                      [
                                       'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
                                       'cols' => 50, 'rows' =>10]);
                             !!}
@@ -54,18 +54,18 @@
 
 <script>
 	$(document).ready(function () {
-
-
 		$('form#update_status_plan').submit(function(e) {
 			e.preventDefault();
 			var form = $(this);
+			let statusId = $('select#status_id').val();
+			let note = $('#note').val();
 			var data = form.serialize();
 
 			$.ajax({
-				method: 'PUT',
+				method: 'POST',
 				url: $(this).attr('action'),
 				dataType: 'json',
-				data: data,
+				data: {'status_id': statusId, 'note': note, 'budget_details': dataTable},
 				beforeSend: function(xhr) {
 					__disable_submit_button(form.find('button[type="submit"]'));
 				},
@@ -73,9 +73,9 @@
 					if (result.success == true) {
 						$(this).modal('hide');
 						$('#status_modal').modal('hide');
-						const filteredArray = tableConfig.filter((element, index) => index < 4)
-						checkApprove();
-						reloadTable(filteredArray)
+						// const filteredArray = tableConfig.filter((element, index) => index < 4)
+						// checkApprove();
+						// reloadTable(filteredArray)
 						toastr.success(result.msg);
 					} else {
 						toastr.error(result.msg);
