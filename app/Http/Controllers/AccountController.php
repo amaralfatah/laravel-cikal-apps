@@ -62,6 +62,7 @@ class AccountController extends Controller
 			                   ->leftJoin ( 'users AS u', 'accounts.created_by', '=', 'u.id' )
 			                   ->where ( 'accounts.business_id', $business_id )
 			                   ->select ( [
+                                   'accounts.account_bank_codes as code',
 				                   'accounts.name', 'accounts.account_number', 'accounts.note', 'accounts.id', 'accounts.account_type_id',
 				                   'ats.name as account_type_name',
 				                   'pat.name as parent_account_type_name',
@@ -235,7 +236,7 @@ class AccountController extends Controller
 
 		if (request ()->ajax ()) {
 			try {
-				$input                = $request->only ( [ 'name', 'account_number', 'note', 'account_type_id', 'account_details' ] );
+				$input                = $request->only ( [ 'name', 'account_number', 'note', 'account_type_id', 'account_details', 'account_bank_codes'] );
 				$business_id          = $request->session ()->get ( 'user.business_id' );
 				$user_id              = $request->session ()->get ( 'user.id' );
 				$input['business_id'] = $business_id;
@@ -544,7 +545,7 @@ class AccountController extends Controller
 
 		if (request ()->ajax ()) {
 			try {
-				$input = $request->only ( [ 'name', 'account_number', 'note', 'account_type_id', 'account_details' ] );
+				$input = $request->only ( [ 'name', 'account_number', 'note', 'account_type_id', 'account_details', 'account_bank_codes'] );
 
 				$business_id              = request ()->session ()->get ( 'user.business_id' );
 				$account                  = Account::where ( 'business_id', $business_id )

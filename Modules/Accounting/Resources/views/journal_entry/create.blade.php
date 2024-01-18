@@ -82,7 +82,7 @@
 											<div class="col-md-3">
 												<div class="form-group">
 													<div>
-														{!! Form::label('location_id', __('business.business_entities') . ':') !!}
+														{!! Form::mylabel('location_id', __('business.business_entities') . ':') !!}
 														{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
 													</div>
 												</div>
@@ -90,7 +90,7 @@
 											<div class="col-md-3">
 												<div class="form-group">
 													<div>
-														{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+														{!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
 														{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
 													</div>
 												</div>
@@ -99,7 +99,7 @@
 											<div class="col-md-3">
 												<div class="form-group">
 													<div>
-														{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+														{!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
 														{!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
 													</div>
 												</div>
@@ -110,8 +110,8 @@
 
 											<div class="col-md-3">
 												<div class="form-group">
-													<label for="date"
-													       class="control-label">{{ trans_choice('accounting::lang.date', 1) }}</label>
+													{{-- <label for="date"
+													       class="control-label">{{ trans_choice('accounting::lang.date', 1) }}</label> --}}
 													<input type="text" v-model="date"
 													       class="form-control datepicker @error('date') is-invalid @enderror"
 													       name="date" required>

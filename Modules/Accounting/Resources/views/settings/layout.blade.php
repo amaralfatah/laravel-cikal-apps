@@ -19,14 +19,18 @@
 		<section class="content">
 			<div class="row">
 				<div class="col-xs-12">
+					
 					{{-- <pos-tab-container> --}}
 					<div class="col-xs-12 pos-tab-container">
 						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
 							{{-- <div class="list-group"> --}}
 							<div class="list-group-link" style="display: flex;
 							margin-top: 10px;
-							margin-left: 4px;
-							font-size: 10px;
+							margin-left: 180px;
+							font-size: 16px;
+							display:flex;
+							gap:40rem;
+							width:100%;
 							white-space: nowrap;">
 								@php
 									$nav_items = [
@@ -51,7 +55,7 @@
 
 							</div>
 						</div>
-						<div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
+						<div class="col-lg-12 col-md-10 col-sm-10 col-xs-10 pos-tab">
 							@yield('tab-content')
 						</div>
 					</div>

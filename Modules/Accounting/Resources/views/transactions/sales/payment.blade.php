@@ -22,7 +22,7 @@
 				@php
 					$custom_labels = json_decode(session('business.custom_labels'), true);
 				@endphp
-				<div class="table-responsive">
+				<div class="table-responsive" id="sales">
 					<table class="table table-bordered table-striped" id="sell_table">
 						<thead>
 						<tr>

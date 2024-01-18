@@ -8,7 +8,7 @@
 	<section class="content no-print">
 		<div class="row">
 
-			<h3 style="padding: 0px 24px;">{{ trans_choice('accounting::general.account_subtype', 2) }}</h3>
+			{{-- <h3 style="padding: 0px 24px;">{{ trans_choice('accounting::general.account_subtype', 2) }}</h3> --}}
 
 			<!-- Main content -->
 			<section class="content">

@@ -411,9 +411,6 @@
 	div.container-fluid {
             margin-top: 15px;
         }
-
-
-
 </style>
 @endsection
 @section('css')

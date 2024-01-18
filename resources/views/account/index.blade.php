@@ -72,6 +72,7 @@
                                         <thead>
                                             <tr>
                                                 <th>@lang( 'lang_v1.name' )</th>
+                                                <th>@lang('lang_v1.account_bank_codes')</th>
                                                 <th>@lang( 'lang_v1.account_type' )</th>
                                                 <th>@lang( 'lang_v1.account_sub_type' )</th>
                                                 <th>@lang('account.account_number')</th>
@@ -84,7 +85,7 @@
                                         </thead>
                                         <tfoot>
                                             <tr class="bg-gray font-17 footer-total text-center">
-                                                <td colspan="5"><strong>@lang('sale.total'):</strong></td>
+                                                <td colspan="6"><strong>@lang('sale.total'):</strong></td>
                                                 <td class="footer_total_balance"></td>
                                                 <td colspan="3"></td>
                                             </tr>
@@ -299,6 +300,7 @@
                             }],
                         columns: [
                             {data: 'name', name: 'accounts.name'},
+                            { data: 'code', name: 'accounts.account_bank_codes' },
                             {data: 'parent_account_type_name', name: 'pat.name'},
                             {data: 'account_type_name', name: 'ats.name'},
                             {data: 'account_number', name: 'accounts.account_number'},

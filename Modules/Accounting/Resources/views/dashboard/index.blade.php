@@ -159,7 +159,7 @@
                     @endslot
 
                     @slot('body')
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="margin-left: -20px">
                             <table class="table table-striped table-condensed table-hover">
                                 <thead>
                                     <tr>
@@ -191,7 +191,7 @@
                             </table>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="margin-left: 80px;width:40%!important;">
                             <canvas id="balance_summary_chart"></canvas>
                         </div>
                     @endslot
@@ -262,6 +262,11 @@
 		margin-bottom: -12px;
 		margin-left: -46px;
 	}
+
+    h4{
+        margin-top: 16px;
+    margin-left: 6px;
+    }
 </style>
 
 @endsection

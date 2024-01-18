@@ -152,11 +152,7 @@ $(document).ready(function() {
         // },
 
           // kolom visibility
-         {
-            extend: 'colvis',
-            text: '<img src="/img/column.svg" alt="File Icon">',
-            className: 'btn-sm',
-        },
+        
         {
             extend: 'csv',
             text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
@@ -174,6 +170,19 @@ $(document).ready(function() {
                 columns: ':visible',
             },
             footer: true,
+        },
+         {
+            extend: 'pdf',
+            text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
+            className: 'btn-sm',
+            exportOptions: {
+                columns: ':visible',
+    
+                
+            },
+            
+            footer: true,
+            
         },
         {
             extend: 'print',
@@ -197,27 +206,32 @@ $(document).ready(function() {
             },
         },
        
+        {
+            extend: 'colvis',
+            text: '<img src="/img/column2.svg" alt="File Icon">',
+            className: 'btn-sm',
+        },
 
        
     ];
 
-    var pdf_btn = {
-        extend: 'pdf',
-        text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
-        className: 'btn-sm',
-        exportOptions: {
-            columns: ':visible',
+    // var pdf_btn = {
+    //     extend: 'pdf',
+    //     text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
+    //     className: 'btn-sm',
+    //     exportOptions: {
+    //         columns: ':visible',
 
             
-        },
+    //     },
         
-        footer: true,
+    //     footer: true,
         
-    };
+    // };
 
-    if (non_utf8_languages.indexOf(app_locale) == -1) {
-        buttons.push(pdf_btn);
-    }
+    // if (non_utf8_languages.indexOf(app_locale) == -1) {
+    //     buttons.push(pdf_btn);
+    // }
 
     if ($('#view_export_buttons').length < 1) {
         buttons = [];
