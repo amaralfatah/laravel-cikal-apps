@@ -524,12 +524,13 @@
                             },
                             success: function (result) {
                                 if (result.success == true) {
-                                    $('#create_budget_plan').modal('hide');
+                                    // $('#create_budget_plan').modal('hide');
                                     toastr.success(result.msg);
+                                    location.reload();
                                     // const filteredArray = tableConfig.filter((element, index) => index < 4)
                                     // reloadTable(filteredArray);
                                     // checkApprove();
-                                    console.log(tableConfig, filteredArray)
+                                    // console.log(tableConfig, filteredArray)
                                 } else {
                                     toastr.error(result.msg);
                                     // form.find('button[type="submit"]').attr('disabled', false);
