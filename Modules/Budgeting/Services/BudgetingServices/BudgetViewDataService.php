@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Entities\Transaction;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
@@ -68,7 +69,7 @@ class BudgetViewDataService
             'business_units_id'=> null
         ])
                 ->whereNotNull('gl_code')
-                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->orDoesntHave('coaHasLocations')
                 ->whereNotNull('gl_code')
                 ->pluck('name', 'id') ?? [];
@@ -141,11 +142,16 @@ class BudgetViewDataService
                 'business_units_id'=> null
             ])
                 ->whereNotNull('gl_code')
-                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->orDoesntHave('coaHasLocations')
                 ->whereNotNull('gl_code')
                 ->pluck('name', 'id') ?? [];
 
+        $coaSubs = CoaSub::query()
+            ->where('coa_id', collect($coa)->keys()->first())
+            ->where('business_entities_id', $defaultEntity)
+            ->where('business_sites_id', $defaultSite)
+            ->where('business_units_id', $defaultUnit)->pluck('name', 'id') ?? [];
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -171,7 +177,14 @@ class BudgetViewDataService
 //            ->where('business_units_id', $defaultUnit)
                 ->where('business_entities_id', $defaultEntity)
                 ->where('business_sites_id', $defaultSite)
-                ->with('budgetApproval.budgetApprovalHistory')
+                ->with(['budgetApproval',
+                    'budgetDetails',
+                    'budgetDetails.chartOfAccount:id,name,gl_code',
+                    'budgetDetails.chartOfAccountSub:id,name',
+                    'budgetDetails.businessLocation:id,name',
+                    'budgetDetails.businessSite:id,name',
+                    'budgetDetails.businessUnit:id,name',
+                ])
                 ->orderBy('financial_year')
                 ->get();
 
@@ -202,7 +215,8 @@ class BudgetViewDataService
             'budgetOwner',
             'businessIdentityDefault',
             'isBudgetApprove',
-            'budgetPlans'
+            'budgetPlans',
+            'coaSubs'
         );
     }
 

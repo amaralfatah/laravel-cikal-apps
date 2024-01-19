@@ -20,6 +20,10 @@
                             <th>@lang('account.account_name'): </th>
                             <td>{{$account->name}}</td>
                         </tr>
+	                    <tr>
+		                    <th>@lang('lang_v1.account_bank_codes'):</th>
+		                    <td>{{$account->account_bank_codes}}</td>
+                        </tr>
                         <tr>
                             <th>@lang('lang_v1.account_type'):</th>
                             <td>@if(!empty($account->account_type->parent_account)) {{$account->account_type->parent_account->name}} - @endif {{$account->account_type->name ?? ''}}</td>

@@ -65,18 +65,23 @@ class BudgetService
         return BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
 
-    public function createBudgetApprovalHistory(BudgetApprovals $budgetApproval, string|null $changeBy, string|null $note, null|array $data = null)
+    public function createBudgetApprovalHistory( $budgetApproval, string|null $changeBy, string|null $note, null|array $data = null)
     {
         BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
+
         $budgetApprovalHistory = collect($budgetApproval)
             ->put('note', $note ?? null)
             ->put('change_by', $changeBy ?? null)
             ->put('data', $data ?? null)
             ->put('budget_approval_id', $budgetApproval->id ?? null)
-            ->except(['id'])
+            ->except(['id','budget_approval_history',
+                "deleted_at","created_at", "update_at"])
             ->toArray();
+
         BudgetApprovalHistory::create($budgetApprovalHistory);
     }
+
+
 
     public function getMonths(): \Illuminate\Support\Collection
     {

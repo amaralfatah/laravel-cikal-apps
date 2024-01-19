@@ -14,6 +14,11 @@
                 {!! Form::text('name', $account->name, ['class' => 'form-control', 'required','placeholder' => __( 'lang_v1.name' ) ]); !!}
             </div>
 
+        <div class="form-group">
+            {!! Form::label('account_bank_codes', __( 'lang_v1.account_bank_codes' ) .":*") !!}
+            {!! Form::text('account_bank_codes', $account->account_bank_codes, ['class' => 'form-control', 'required','placeholder' => __( 'lang_v1.account_bank_codes' ) ]); !!}
+            </div>
+
              <div class="form-group">
                 {!! Form::label('account_number', __( 'account.account_number' ) .":*") !!}
                 {!! Form::text('account_number', $account->account_number, ['class' => 'form-control', 'required','placeholder' => __( 'account.account_number' ) ]); !!}

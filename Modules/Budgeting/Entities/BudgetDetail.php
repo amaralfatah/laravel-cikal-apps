@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Accounting\Entities\Budget;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
 
 class BudgetDetail extends Model
@@ -29,12 +30,12 @@ class BudgetDetail extends Model
         return $this->belongsTo(Budget::class, 'budget_id', 'id');
     }
 
-    public function coa(): BelongsTo
+    public function chartOfAccount(): BelongsTo
     {
-        return $this->belongsTo(BudgetRequests::class, 'coa_id', 'id');
+        return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
 
-    public function coaSub(): BelongsTo
+    public function chartOfAccountSub(): BelongsTo
     {
         return $this->belongsTo(CoaSub::class, 'coa_sub_id', 'id');
     }

@@ -29,6 +29,7 @@ use Modules\Budgeting\Entities\ShareBillRate;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
+use PhpOffice\PhpSpreadsheet\Exception;
 use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use Excel;
@@ -536,9 +537,10 @@ class TaxRateController extends Controller
                         'tax_rate_id' => $payload['tax_id'],
                         'vendor_id' => $payload['vendor_id']
                     ]);
-                // -- update for supplier
+                // -- update for supplier / vendor
                 Transaction::where('ref_no', $queryTransaction->budget_no)
                     ->update(['contact_id' => $payload['vendor_id']]);
+
                 $transactions = Transaction::whereIn('id', collect($payload['split_bills'])->pluck('id')->toArray())->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
                     $payloadData = collect($payload['split_bills'])->where('id', $item['id'])->first();
@@ -802,7 +804,7 @@ class TaxRateController extends Controller
     }
 
     /**
-     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws Exception
      * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
      */
     public function downloadExcel()
