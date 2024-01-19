@@ -797,7 +797,9 @@ class TaxRateController extends Controller
 //                        ';
 //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
-                })
+                })->setRowClass (function ($row) {
+                    return is_null($row->tax_rate_id) ? 'bg-danger' : '';
+               })
                 ->rawColumns(['budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
                 ->make(true);
         }

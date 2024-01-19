@@ -207,9 +207,14 @@ class PaymentController extends Controller
 
                             $diff_in_days = $to->diffInDays($from);
 			                if(\Illuminate\Support\Carbon::now() > collect($row->transactions)->pluck('due_date_at')[0]) {
-                                return '<span class="badge" style="background-color:#fb3636"> Jatuh Tempo</span>';
+                                return '<span class="badge" style="color:white;font-weight:bold;background-color:red"> 0 Day</span>';
                             }else{
-                                return '<span title="' . $row->id . '">' . $diff_in_days . ' Hari<span>';
+                                if (($diff_in_days + 1) > 1) {
+                                    $day = $diff_in_days + 1 . ' Days';
+                                } else {
+                                    $day = $diff_in_days + 1 . ' Day';
+                                }
+                                return '<span class="badge" title="' . $row->id . '">' . $day . '<span>';
                             }
                         }else{
                            return '';

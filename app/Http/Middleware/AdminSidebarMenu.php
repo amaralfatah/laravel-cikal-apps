@@ -115,6 +115,24 @@ class AdminSidebarMenu
 					)->order ( 13 );
 				}
 
+				//Enrollment menu
+				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {
+					$menu->url (
+						action ( [ \App\Http\Controllers\EnrollmentController::class, 'index' ] ),
+						__ ( 'lang_v1.enrollment_dashboard' ),
+						[ 'icon' => 'fa fal fa-id-card', 'active' => request ()->segment ( 1 ) == 'enrollment-dashboard' ]
+					)->order ( 15 );
+				}
+
+				//Tuition menu
+				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {
+					$menu->url (
+						action ( [ \App\Http\Controllers\TuitionController::class, 'index' ] ),
+						__ ( 'lang_v1.tuition_dashboard' ),
+						[ 'icon' => 'fa fal fa-id-card', 'active' => request ()->segment ( 1 ) == 'tuition-dashboard' ]
+					)->order ( 16 );
+				}
+
 			//Contacts dropdown
 			// if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'customer.view' ) || auth ()->user ()->can ( 'supplier.view_own' ) || auth ()->user ()->can ( 'customer.view_own' )) {
 			// 	$menu->dropdown (
@@ -475,13 +493,13 @@ class AdminSidebarMenu
 		
 
 			//Payment Dashboard
-			if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
-				$menu->url (
-					action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
-					__ ( 'lang_v1.payment_dashboard' ),
-					[ 'icon' => 'fa fal fa-money', 'active' => request ()->segment ( 1 ) == 'payment-dashboard' ]
-				)->order ( 14 );
-			}
+			// if (auth ()->user ()->can ( 'payment.view' ) || auth ()->user ()->can ( 'payment.create' ) || auth ()->user ()->can ( 'sell.payments' )) {
+			// 	$menu->url (
+			// 		action ( [ \App\Http\Controllers\PaymentController::class, 'index' ] ),
+			// 		__ ( 'lang_v1.payment_dashboard' ),
+			// 		[ 'icon' => 'fa fal fa-money', 'active' => request ()->segment ( 1 ) == 'payment-dashboard' ]
+			// 	)->order ( 14 );
+			// }
 
 			//Accounts dropdown
 			if (auth ()->user ()->can ( 'account.access' ) && in_array ( 'account', $enabled_modules )) {

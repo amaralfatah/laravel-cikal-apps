@@ -267,7 +267,7 @@ class TransactionPaymentController extends Controller
      */
     public function edit($id)
     {
-        if (!auth()->user()->can('edit_purchase_payment') && !auth()->user()->can('edit_sell_payment') && !auth()->user()->can('payment.update')) {
+        if (!auth()->user()->can('edit_purchase_payment') && !auth()->user()->can('edit_sell_payment') && !auth()->user()->can('payment.update') && !auth()->user()->can('treasury.update')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -301,7 +301,7 @@ class TransactionPaymentController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (!auth()->user()->can('edit_purchase_payment') && !auth()->user()->can('edit_sell_payment') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense') && !auth()->user()->can('payment.update')) {
+        if (!auth()->user()->can('edit_purchase_payment') && !auth()->user()->can('edit_sell_payment') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense') && !auth()->user()->can('payment.update') && !auth()->user()->can('treasury.update')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -403,7 +403,7 @@ class TransactionPaymentController extends Controller
      */
     public function destroy(int $id)
     {
-        if (!auth()->user()->can('delete_purchase_payment') && !auth()->user()->can('delete_sell_payment') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense') && !auth()->user()->can('payment.delete')) {
+        if (!auth()->user()->can('delete_purchase_payment') && !auth()->user()->can('delete_sell_payment') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense') && !auth()->user()->can('payment.delete') && !auth()->user()->can('treasury.delete')) {
             abort(403, 'Unauthorized action.');
         }
 

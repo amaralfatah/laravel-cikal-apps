@@ -43,13 +43,13 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$budgetRequest->amount,
 				$budgetRequest->contact->is_npwp == 1 ? $budgetRequest->taxRate->amount * 100 .'%' : $budgetRequest->taxRate->amount_non_npwp * 100 .'%',
 				$budgetRequest->contact->is_npwp == 1 ? $amountNPWP : $amountNonNPWP,
-				'', //VAT
+				'', //VAT -> amount dari table tax
 				$budgetRequest->budget_no, // Tax Invoice NO
 				'', //VAT Creditd
 				$budgetRequest->transactions->first()->final_total,
-				'', //Invoice / Document No.
-				'', //Invoice / Document Date
-				'', //Paid Date
+				'', //Invoice / Document No. -> budget no
+				'', //Invoice / Document Date -> budget date
+				'', //Paid Date -> transaksi date
 				$budgetRequest->businessSite->name,
 				$budgetRequest->codeOfAccount->name,
 			];
