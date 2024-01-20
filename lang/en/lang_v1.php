@@ -1556,5 +1556,7 @@ return [
 	'site_locations'                               => 'Site Locations',
 	'payment_dashboard'                            => 'Payment Dashboard',
 	'treasury_dashboard'                           => 'Treasury Dashboard',
-    'account_bank_codes'                            => 'Bank Code'
+	'enrollment_dashboard'                         => 'Enrollment Dashboard',
+	'tuition_dashboard'                            => 'Tuition Dashboard',
+    'account_bank_codes'                           => 'Bank Code'
 ];

@@ -5,7 +5,7 @@
 
         <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            <h4 class="modal-title">Set Due Date At</h4>
+            <h4 class="modal-title">Set Processing Date</h4>
         </div>
 
         <div class="modal-body">
@@ -13,11 +13,11 @@
                 <div class="col-sm-12">
                     <div class="form-group">
                         <label class="control-label"
-                        for="due_date_at">Due Date At: </label>
+                        for="processing_date">Processing Date At: </label>
                         <input type="text" value="{{ date('Y-m-d') }}"
-                                class="form-control datepicker @error('due_date_at') is-invalid @enderror"
-                                name="due_date_at"
-                                id="due_date_at" required>
+                                class="form-control datepicker @error('processing_date') is-invalid @enderror"
+                                name="processing_date"
+                                id="processing_date" required>
                     </div>
                 </div>
             </div>
@@ -35,5 +35,5 @@
 
 <script src="{{ Module::asset('accounting:js/plugins/datepicker.custom.js') }}"></script>
 <script>
-    // $('#due_date_at').datepicker();
+    // $('#processing_date').datepicker();
 </script>

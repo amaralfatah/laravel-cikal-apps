@@ -60,8 +60,11 @@
                                                        class="table table-striped table-condensed table-hover">
                                                     <thead>
                                                     <tr>
-                                                        {{-- <th>Action</th> --}}
                                                         <th>Budget No</th>
+                                                        <th>Amount</th>
+                                                        <th>{{ __('Tax Selection') }}</th>
+                                                        <th>Budget Type</th>
+                                                        <th>CoA</th>
                                                         <th>Date</th>
                                                         <th>Added By</th>
                                                         <th>Requiring attention</th>
@@ -69,17 +72,12 @@
                                                         <th>{{ __('Approve by owner') }}</th>
                                                         <th>{{ __('Approve by controller') }}</th>
                                                         <th>{{ __('Reported Documents') }}</th>
-                                                        <th>{{ __('Tax Selection') }}</th>
                                                         <th>{{ __('Payment status')}}</th>
                                                         <th>Business Entities</th>
                                                         <th>Business Sites</th>
                                                         <th>Business Units</th>
                                                         <th>Description</th>
-                                                        <th>Budget Type</th>
-                                                        <th>CoA</th>
                                                         <th>Invoice</th>
-                                                        <th>Amount</th>
-                                                        {{--<th>Action</th>--}}
                                                     </tr>
                                                     </thead>
                                                     {{--<tbody>
@@ -230,8 +228,11 @@
                     },
                 },
                 columns: [
-                    // {data: 'action', name: 'action'},
                     {data: 'budget_no', name: 'budget_no'},
+                    { data: 'amount', name: 'budget_requests.amount' },
+                    { data: 'tax_rate_name', name: 'budget_requests.tax_rate_name' },
+                    { data: 'budget_type', name: 'budget_requests.budget_type' },
+                    { data: 'coa_name', name: 'budget_requests.coa' },
                     {data: 'date', name: 'date'},
                     {data: 'added_by', name: 'added_by'},
                     {data: 'payment_type', name: 'budget_requests.payment_type'},
@@ -239,16 +240,12 @@
                     {data: 'approval_owner', name: 'approval_owner'},
                     {data: 'approval_controller', name: 'approval_controller'},
                     {data: 'report_documents', name: 'report_documents'},
-                    {data: 'tax_rate_name', name: 'budget_requests.tax_rate_name'},
                     {data: 'status', name: 'budget_requests.status'},
                     {data: 'entities_name', name: 'entities_name'},
                     {data: 'sites_name', name: 'sites_name'},
                     {data: 'units_name', name: 'units_name'},
                     {data: 'desc', name: 'budget_requests.desc'},
-                    {data: 'budget_type', name: 'budget_requests.budget_type'},
-                    {data: 'coa_name', name: 'budget_requests.coa'},
                     {data: 'invoice_type', name: 'budget_requests.invoice_type'},
-                    {data: 'amount', name: 'budget_requests.amount'},
                 ],
             });
 
