@@ -348,6 +348,7 @@ Route::middleware (
     Route::get('business-entities/get-entities', [ BusinessEntitiesController::class, 'getEntities' ]);
     Route::post('business-entities/approve-by', [ BudgetingController::class, 'getApproveBy' ]);
     Route::get('business-units/get-units', [ BusinessUnitController::class, 'getUnits' ]);
+    Route::get('business-units/get-split-units', [ BusinessUnitController::class, 'getSplitUnits' ]);
     Route::get('business-units/get-coa', [ BusinessUnitController::class, 'getChartOfAccount' ]);
 	Route::get('business-units/get-balance-coa', [ BusinessUnitController::class, 'getBalanceCoa' ]);
 	Route::resource ( 'business-location', BusinessLocationController::class );

@@ -221,78 +221,37 @@ class BudgetService
     /**
      * @throws \Exception
      */
-    public function verifyStoreInput(array $inputs, string $userId, bool $withValidation = false): array
+    public function createBudgetRequestData(array $payloads, string $userId, bool $withValidation = false): array
     {
         try {
-            $input = collect($inputs)->only([
-                'business_entities_id',
-                'business_sites_id',
-                'amount',
-                'coa',
-                'budget_type',
-                'invoice_type',
-                'business_units_id',
-                'split_business_units',
-                'tax_rate_id',
-                'payment_type',
-                'category_id',
-                'desc',
-                'expense_id',
+            $budgetRequest = collect(collect($payloads['budget_requests'])->first())
+                ->except(['quantity'])->toArray();
+            $budgetRequest['status'] = 2;
+            $budgetRequest['created_by'] = $userId;
+            $budgetRequest['expense_for'] = $userId;
+            $budgetRequest['budget_no'] = $this->getBudgetNo();;
+            $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function($budgetRequest){
+                return $budgetRequest['quantity'] * $budgetRequest['amount'];
+            });
+            $businessUnitIds = collect($payloads['budget_requests'])->whereNotNull('business_units_id')->pluck('business_units_id')->toArray();
+            $businessSiteIds = collect($payloads['budget_requests'])->pluck('business_sites_id')->toArray();
 
-//                'split_business_entities_id',
-//                'split_business_sites_id',
-//                'split_business_units_id',
-                'is_split',
-                'status',
-                'created_by',
-//                'creator',
-//                'owner',
-//                'requester',
-//                'controller'
-            ])->toArray();
-
-            if ($withValidation) {
-                $validation = \Validator::make($input, [
-                    'amount' => 'required|numeric',
-                    'split_business_units' => 'nullable|array|required_if:invoice_type,split',
-                    'business_entities_id' => 'string|required',
-                    'business_sites_id' => 'string|required',
-                    'coa' => 'string|required',
-                    'budget_type' => 'string|required',
-//                    'invoice_type' => 'string|required',
-                    'business_units_id' => 'string|required',
-                    'tax_rate_id' => 'string|nullable',
-                    'payment_type' => 'string|required',
-                    'category_id' => 'string|required',
-                    'desc' => 'string|nullable',
-                    'expense_id' => 'string|required',
-                ]);
-
-                $validation->validate();
-            }
-
-            $input['budget_no'] = $this->getBudgetNo();
-
-            $input['status'] = 2;
-            $input['created_by'] = $userId;
-            $input['expense_for'] = $userId;
-            $input['is_split'] = (count($input['split_business_units'] ?? []) <= 1) ? 0 : 1;
 
             $userPermissions = BudgetUserPermissions::query()
                 ->select(['owner', 'creator', 'requester'])
-                ->where('business_entities_id', $input['business_entities_id'])
-                ->where('business_sites_id', $input['business_sites_id'])
-                ->whereIn('business_units_id', $input['split_business_units'] ?? [$input['business_units_id']])
+                ->where('business_entities_id', $budgetRequest['business_entities_id'])
+                ->whereIn('business_sites_id', $businessSiteIds)
+                ->whereIn('business_units_id', $businessUnitIds)
                 ->get();
 
 
             $approveList = $this->getApproveListData($userPermissions, true);
-            $input['is_has_permission'] = !blank($userPermissions);
-            $input['recipient'] = $approveList['creator'] ?? null;
-            $input['recipient_owner'] = $approveList['owner'] ?? null;
-            $input['recipient_controller'] = $approveList['requester'] ?? null;
+            $budgetRequest['is_has_permission'] = !blank($userPermissions);
+            $budgetRequest['recipient'] = $approveList['creator'] ?? null;
+            $budgetRequest['recipient_owner'] = $approveList['owner'] ?? null;
+            $budgetRequest['recipient_controller'] = $approveList['requester'] ?? null;
 
-            return $input;
+            return $budgetRequest;
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
