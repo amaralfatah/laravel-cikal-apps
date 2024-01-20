@@ -62,8 +62,10 @@ class BudgetViewDataService
         $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
         $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $year = (\Illuminate\Support\Carbon::now()->year);
+        $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
 
-       $coa = (new CoreServices())->getChartOfAccount([
+        $coa = (new CoreServices())->getChartOfAccount([
             'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
             'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
             'business_units_id'=> null
@@ -74,6 +76,11 @@ class BudgetViewDataService
                 ->whereNotNull('gl_code')
                 ->pluck('name', 'id') ?? [];
 
+       $coaSubs = CoaSub::query()
+                ->where('coa_id', collect($coa)->keys()->first())
+                ->where('business_entities_id', $defaultEntity)
+                ->where('business_sites_id', $defaultSite)
+                ->where('business_units_id', $defaultUnit)->pluck('name', 'id') ?? [];
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -101,6 +108,7 @@ class BudgetViewDataService
             'taxRates',
             'expanseCategories',
             'url',
+            'coaSubs',
             'budgetOwner',
             'businessIdentityDefault',
         );
