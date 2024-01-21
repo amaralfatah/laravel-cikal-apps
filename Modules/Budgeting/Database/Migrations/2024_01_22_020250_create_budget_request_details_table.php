@@ -13,6 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
+        Schema::dropIfExists('budget_request_details');
         Schema::create('budget_request_details', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('business_entities_id')->nullable();
