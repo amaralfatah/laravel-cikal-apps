@@ -634,7 +634,7 @@ class BudgetingController extends Controller
                 ->to($taxUser)->send();
             Notification::send($creator, new NotifyUserRequests($notification));
 
-            if (($payload['is_has_permission']) && ($saveBudgetRequest ?? false)) {
+            if (($budgetRequestData['is_has_permission']) && ($saveBudgetRequest ?? false)) {
                 $notificationMail->title('New Budget Request Approval')
                     ->text('There is a new budget request, please approve this:');
 
