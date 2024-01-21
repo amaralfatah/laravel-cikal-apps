@@ -269,45 +269,86 @@
                 <hr>
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="budget-table-div" id="budget-table-data">
-                            <table class="budget-table" >
+                        {{--                        <div class="budget-table-div" id="budget-table-data">--}}
+                        {{--                            <table class="budget-table" id="budget-plan-table">--}}
+                        {{--                                <thead class="thead-budget-table">--}}
+                        {{--                                <tr id="table-budget-thead-tr-1">--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2" style="max-width:30px"> Select </td>--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2"> COA code</td>--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2"> COA name</td>--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2"> Entities</td>--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2"> Detail</td>--}}
+                        {{--                                    <td class="bg-cikal-blue" rowspan="2"> Amount</td>--}}
+                        {{--                                    <td class="bg-cikal-blue"> -</td>--}}
+                        {{--                                                                            <td class="each-year" colspan="2"> 2024 </td>--}}
+                        {{--                                </tr>--}}
+                        {{--                                <tr id="table-budget-thead-tr-2">--}}
+                        {{--                                    <td class="bg-cikal-blue"> Total</td>--}}
+                        {{--                                                                            <td class="each-month"> QTY </td>--}}
+                        {{--                                                                            <td class="each-month"> JAN </td>--}}
+                        {{--                                </tr>--}}
+                        {{--                                </thead>--}}
+
+                        {{--                                <tbody id="table-budget-tbody">--}}
+                        {{--                                <tr>--}}
+                        {{--                                                                            <td>aa</td>--}}
+                        {{--                                                                            <td>bb</td>--}}
+                        {{--                                                                            <td>cc</td>--}}
+                        {{--                                                                            <td>dd</td>--}}
+                        {{--                                                                            <td>ee</td>--}}
+                        {{--                                                                            <td>ff</td>--}}
+                        {{--                                                                            <td>gg</td>--}}
+                        {{--                                                                            <td>hh</td>--}}
+
+                        {{--                                </tr>--}}
+                        {{--                                </tbody>--}}
+                        {{--                                <tfoot>--}}
+
+                        {{--                                </tfoot>--}}
+                        {{--                            </table>--}}
+                        {{--                        </div>--}}
+
+                    </div>
+                    <div class="col-md-12">
+                        <div class="budget-table-div  " id="budget-table-data">
+                            <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
+                                   id="budget-plan-table">
                                 <thead class="thead-budget-table">
                                 <tr id="table-budget-thead-tr-1">
-                                    <td class="bg-cikal-blue" rowspan="2" style="max-width:30px"> Select </td>
-                                    <td class="bg-cikal-blue" rowspan="2"> COA code</td>
-                                    <td class="bg-cikal-blue" rowspan="2"> COA name</td>
-                                    <td class="bg-cikal-blue" rowspan="2"> Entities</td>
-                                    <td class="bg-cikal-blue" rowspan="2"> Detail</td>
-                                    <td class="bg-cikal-blue" rowspan="2"> Amount</td>
-                                    <td class="bg-cikal-blue"> -</td>
-{{--                                                                            <td class="each-year" colspan="2"> 2024 </td>--}}
-                                </tr>
-                                <tr id="table-budget-thead-tr-2">
-                                    <td class="bg-cikal-blue"> Total</td>
-{{--                                                                            <td class="each-month"> QTY </td>--}}
-{{--                                                                            <td class="each-month"> JAN </td>--}}
+                                    <td class=""> COA code</td>
+                                    <td class=""> COA name</td>
+                                    <td class=""> Entities</td>
+                                    <td class=""> COA code</td>
+                                    <td class=""> COA name</td>
+                                    <td class=""> Detail</td>
+                                    <td class=""> Year</td>
+                                    <td class=""> Month</td>
+                                    <td class=""> Note</td>
+                                    <td class=""> Quantity</td>
+                                    <td class=""> Amount</td>
+                                    <td class=""> Total</td>
+                                    {{--                                                                            <td class="each-year" colspan="2"> 2024 </td>--}}
                                 </tr>
                                 </thead>
 
                                 <tbody id="table-budget-tbody">
-{{--                                <tr>--}}
-{{--                                                                            <td>aa</td>--}}
-{{--                                                                            <td>bb</td>--}}
-{{--                                                                            <td>cc</td>--}}
-{{--                                                                            <td>dd</td>--}}
-{{--                                                                            <td>ee</td>--}}
-{{--                                                                            <td>ff</td>--}}
-{{--                                                                            <td>gg</td>--}}
-{{--                                                                            <td>hh</td>--}}
+                                {{--                                <tr>--}}
+                                {{--                                                                            <td>aa</td>--}}
+                                {{--                                                                            <td>bb</td>--}}
+                                {{--                                                                            <td>cc</td>--}}
+                                {{--                                                                            <td>dd</td>--}}
+                                {{--                                                                            <td>ee</td>--}}
+                                {{--                                                                            <td>ff</td>--}}
+                                {{--                                                                            <td>gg</td>--}}
+                                {{--                                                                            <td>hh</td>--}}
 
-{{--                                </tr>--}}
+                                {{--                                </tr>--}}
                                 </tbody>
                                 <tfoot>
 
                                 </tfoot>
                             </table>
                         </div>
-
                     </div>
                 </div>
 
@@ -352,7 +393,8 @@
                 };
 
                 slider.addEventListener('mousemove', (e) => {
-                    e.preventDefault();  if(!mouseDown) {
+                    e.preventDefault();
+                    if (!mouseDown) {
                         return;
                     }
                     const x = e.pageX - slider.offsetLeft;
@@ -428,22 +470,22 @@
                         } else if (this.name == 'business_units_id') {
                             value = checkEmptyString(value, null)
                             values['unit_name'] = value ? values['unit_name'] : null;
-                        }else if (this.name == 'business_sites_id') {
+                        } else if (this.name == 'business_sites_id') {
                             value = checkEmptyString(value, null)
                             values['site_name'] = value ? values['site_name'] : null;
-                        }else if (this.name == 'coa_sub') {
+                        } else if (this.name == 'coa_sub') {
                             value = checkEmptyString(value, null)
                             values['coa_sub_name'] = value ? values['coa_sub_name'] : null;
-                        }else if (this.name == 'coa') {
+                        } else if (this.name == 'coa') {
                             value = checkEmptyString(value, null)
                             values['coa_name'] = value ? values['coa_name'] : null;
-                        }else {
+                        } else {
                             value = checkEmptyString(value, null)
                         }
                         values[this.name] = value;
                     });
 
-                    if((!values['business_sites_id']) || (!values['coa'])||(!values['coa_sub'])||(!values['business_entities_id']) ){
+                    if ((!values['business_sites_id']) || (!values['coa']) || (!values['coa_sub']) || (!values['business_entities_id'])) {
                         toastr.error('Wrong data format please check again');
                         return false
                     }
@@ -451,27 +493,147 @@
                 }
 
 
-
                 console.log('budgetPlans', budgetPlans)
                 if (budgetPlans) {
                     budgetPlans.forEach(function (d) {
-                        if(d.budget_details){
+                        if (d.budget_details) {
                             d.budget_details.forEach(function (d) {
-                                d.coa_sub_name = d.chart_of_account_sub ? d.chart_of_account_sub.name: null
-                                d.coa_sub= d.coa_sub_id ?? null
-                                d.coa= d.chart_of_account_id?? null
-                                d.coa_name = d.chart_of_account?d.chart_of_account.name: null
-                                d.gl_code = d.chart_of_account?d.chart_of_account.gl_code: null
-                                d.unit_name = d.business_unit?d.business_unit.name: null
-                                d.site_name = d.business_site?d.business_site.name: null
-                                d.financial_month = d.financial_month ?(d.financial_month <10 ? `0${d.financial_month}` : d.financial_month  ): null
+                                d.coa_sub_name = d.chart_of_account_sub ? d.chart_of_account_sub.name : null
+                                d.coa_sub = d.coa_sub_id ?? null
+                                d.coa = d.chart_of_account_id ?? null
+                                d.coa_name = d.chart_of_account ? d.chart_of_account.name : null
+                                d.gl_code = d.chart_of_account ? d.chart_of_account.gl_code : null
+                                d.unit_name = d.business_unit ? d.business_unit.name : null
+                                d.site_name = d.business_site ? d.business_site.name : null
+                                d.financial_month = d.financial_month ? (d.financial_month < 10 ? `0${d.financial_month}` : d.financial_month) : null
                                 dataTable.push(d);
                             })
                         }
 
 
                     })
-                    addSelection()
+
+                    var groupColumn = [1, 2];
+                    var table = $('#budget-plan-table').DataTable({
+                        data: dataTable.sort((a, b) => {
+                            // Compare financial_year first
+                            if (a.financial_year !== b.financial_year) {
+                                return a.financial_year - b.financial_year;
+                            }
+
+                            // If financial_year is the same, compare financial_month
+                            return a.financial_month - b.financial_month;
+                        }),
+                        'searching': false,
+                        'paging': false,
+                        'info': false,
+                        "columns": [
+                            {"data": "coa"},
+                            {"data": "business_units_id"},
+                            {
+                                "data": "unit_name",
+                                'render': function (data, type, rowData, meta) {
+                                    if (type === 'display') {
+                                        data = data ?? rowData.site_name
+                                    }
+                                    return data;
+                                }
+                            },
+                            {"data": "gl_code", 'orderable': false},
+                            {"data": "coa_name", 'orderable': false},
+                            {"data": "coa_sub_name", 'orderable': false},
+                            {"data": "financial_year", 'orderable': false},
+                            {"data": "financial_month", 'orderable': false},
+                            {"data": "note", 'orderable': false, 'defaultContent': '-'},
+                            {"data": "quantity", 'orderable': false},
+                            {
+                                "data": "amount",
+                                'orderable': false,
+                                'render': function (data, type, rowData, meta) {
+                                    if (type === 'display') {
+                                        data = formatNumber(data)
+                                    }
+                                    return data;
+                                }
+                            },
+                            {
+                                "data": "amount",
+                                'orderable': false,
+                                'render': function (data, type, rowData, meta) {
+                                    if (type === 'display') {
+                                        data = formatNumber(rowData.amount * rowData.quantity)
+                                    }
+                                    return data;
+                                }
+                            },
+                        ],
+
+                        columnDefs: [
+                            {
+                                targets: [0, 1, 2],
+                                visible: false,
+                            },
+                            {
+                                'targets': 'no-sort',
+                                'orderable': false,
+                                'searchable': false,
+                            }
+                        ],
+                        order: [],
+                        stripeClasses: [],
+                        drawCallback: function (settings) {
+                            var api = this.api();
+                            var rows = api.rows({page: 'current'}).nodes();
+                            var last = null;
+                            var tbodyData = this.api().data()
+                            console.log('tbodyData', tbodyData)
+                            api.columns(groupColumn, {page: "current"}).every(function (groupIndex) {
+                                this.data().each(function (group, i) {
+                                    if (last !== group) {
+                                        if (groupIndex == groupColumn[groupColumn.length - 1]) {
+                                            let total = tbodyData.reduce(function (s, a) {
+                                                if (a.unit_name == group) {
+                                                    return s + (a.quantity * a.amount);
+                                                } else {
+                                                    return s
+                                                }
+                                            }, 0);
+
+                                            $(rows)
+                                                .eq(i)
+                                                .before(
+                                                    '<tr class="group bg-cikal-blue">' +
+                                                    '<td colspan="8">' +
+                                                    (group ?? tbodyData[i]['site_name']) + ' | ' + tbodyData[i]['financial_year'] + ' ' + tbodyData[i]['financial_month'] +
+                                                    '</td>' +
+                                                    '<td colspan="8">' +
+                                                    formatNumber(total) +
+                                                    '</td>' +
+                                                    '</tr>'
+                                                );
+                                            // console.log(group, i, groupIndex, total, tbodyData[i])
+                                        }
+                                        last = group;
+
+                                    } else {
+
+                                    }
+                                });
+                            });
+                        },
+                    });
+
+                    $('#budget-plan-table').on('click', 'tr.group', function () {
+                        console.log('aaa')
+                        $(this).nextUntil('.group').toggle();
+                        table.draw(false);
+                    });
+
+                    table.on('click', 'tbody tr', function (e) {
+                        e.currentTarget.classList.toggle('selected');
+                    });
+
+                    // addSelection()
                 }
 
 
@@ -480,37 +642,47 @@
                     console.log(id);
                     if (id == 'add-selection') {
                         let data = getAllInput();
-                        if(data){
+                        if (data) {
                             dataTable.push(data);
                             addSelection()
                         }
 
                     } else if (id == 'clear-selection') {
                         dataTable = [];
-                        monthsArray = [];
-                        period = [];
-                        listPeriods = [];
-                        groupedData = [];
-                        selections = [];
-                        clearTableHtml()
+                        // monthsArray = [];
+                        // period = [];
+                        // listPeriods = [];
+                        // groupedData = [];
+                        // selections = [];
+                        reloadTable()
+                        // clearTableHtml()
                     } else if (id == 'delete-selection') {
-                        let data = getAllInput();
-                        if(data){
+                        let selectionRows = table.rows('.selected').data().toArray();
+                        console.log(selectionRows)
+                        // let data = getAllInput();
+                        if (selectionRows) {
                             let filtered = [];
                             dataTable.forEach(function (d) {
-                                console.log( d.coa , data.coa ,d.coa_sub , data.coa_sub,d.financial_year ,data.financial_year , d.financial_month , data.financial_month)
-                                if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
+                                // console.log(d.coa, data.coa, d.coa_sub, data.coa_sub, d.financial_year, data.financial_year, d.financial_month, data.financial_month)
+                                let selectedRow = selectionRows.find(row => row.coa == d.coa && row.coa_sub == d.coa_sub && row.financial_year == d.financial_year && row.financial_month == d.financial_month)
+                                if(!selectedRow){
                                     filtered.push(d)
                                 }
+                                // if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
+                                //     filtered.push(d)
+                                // }
                             });
-                            dataTable = filtered
-                            dataTable = deleteBySelections(dataTable)
 
-                            monthsArray = [];
-                            period = [];
-                            listPeriods = [];
-                            groupedData = [];
-                            addSelection()
+                            dataTable = filtered
+                            console.log(dataTable)
+                            reloadTable()
+                            // dataTable = deleteBySelections(dataTable)
+                            //
+                            // monthsArray = [];
+                            // period = [];
+                            // listPeriods = [];
+                            // groupedData = [];
+                            // addSelection()
                         }
 
                     } else if (id == 'submit-selection') {
@@ -524,12 +696,13 @@
                             },
                             success: function (result) {
                                 if (result.success == true) {
-                                    $('#create_budget_plan').modal('hide');
+                                    // $('#create_budget_plan').modal('hide');
                                     toastr.success(result.msg);
+                                    location.reload();
                                     // const filteredArray = tableConfig.filter((element, index) => index < 4)
                                     // reloadTable(filteredArray);
                                     // checkApprove();
-                                    console.log(tableConfig, filteredArray)
+                                    // console.log(tableConfig, filteredArray)
                                 } else {
                                     toastr.error(result.msg);
                                     // form.find('button[type="submit"]').attr('disabled', false);
@@ -544,7 +717,7 @@
                     console.log('dasd')
                     // console.log(e.offsetX , $(this).width());
                     const year = $('#financial_year').val();
-                    const business_units_id= $('select#business_units_id').val();
+                    const business_units_id = $('select#business_units_id').val();
                     const business_entities_id = $('select#business_entities_id').val();
                     const business_sites_id = $('select#business_sites_id').val();
                     const coa = $('select#coa').val();
@@ -552,7 +725,7 @@
                     const period = $(this).closest('tr').data('period');
 
                     console.log('bbbb');
-                    var url = "/budget/plans/show/modal/update-status?report_range=" +tableName
+                    var url = "/budget/plans/show/modal/update-status?report_range=" + tableName
                         + "&chart_of_account_id=" + coa
                         + "&modal=" + true
                         + "&type=" + 'edit'
@@ -588,13 +761,13 @@
 
                 }
 
-                function deleteBySelections(dataTable){
+                function deleteBySelections(dataTable) {
                     let filtered = [];
 
-                    if(selections.length > 0){
+                    if (selections.length > 0) {
                         selections.forEach(function (data) {
                             dataTable.forEach(function (d) {
-                                console.log( d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month)
+                                console.log(d.coa, data.coa, d.financial_year, data.financial_year, d.financial_month, data.financial_month)
                                 if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year)) {
                                     filtered.push(d)
                                 }
@@ -609,77 +782,83 @@
 
                     return dataTable;
                 }
+
+                function reloadTable() {
+                    table.clear();
+                    table.rows.add(dataTable);
+                    table.draw();
+                }
+
                 function addSelection() {
-                    groupedData = getGroupData(dataTable,['financial_year','coa_sub', 'business_sites_id','business_units_id'])
-                    monthsArray = Object.keys(listPeriods);
-                    console.log('listPeriods', listPeriods)
-                    const dateArray = monthsArray.map(month => new Date(month + '-01'));
-                    const maxMonth = Math.max(...dateArray);
-                    const minMonth = Math.min(...dateArray);
-                    period = getAllMonths(minMonth, maxMonth)
-                    var theadFirst = document.getElementById('table-budget-thead-tr-1');
-                    var theadSecond = document.getElementById('table-budget-thead-tr-2');
-                    var tbody = document.getElementById('table-budget-tbody');
+                    groupedData = getGroupData(dataTable, ['financial_year', 'coa_sub', 'business_sites_id', 'business_units_id'])
 
-                    clearTableHtml()
-
-                    period.forEach(function (value) {
-                        var cellFirst = document.createElement('td');
-                        cellFirst.textContent = new Date(value + '-01').getFullYear();
-                        cellFirst.className = 'each-year';
-                        cellFirst.colSpan = 3;
-                        theadFirst.appendChild(cellFirst);
-
-                        var cellThree = document.createElement('td');
-                        cellThree.className = 'each-month';
-                        cellThree.textContent = 'QTY'
-                        theadSecond.appendChild(cellThree);
-
-                        var cellSecond = document.createElement('td');
-                        const options = {month: 'short'};
-                        const formattedDate = new Intl.DateTimeFormat('id-ID', options).format(new Date(value + '-01'));
-                        cellSecond.textContent = formattedDate
-                        cellSecond.className = 'each-month';
-                        theadSecond.appendChild(cellSecond);
-
-                        var cellFour = document.createElement('td');
-                        cellFour.className = 'each-month';
-                        cellFour.textContent = 'Note'
-                        theadSecond.appendChild(cellFour);
-
-
-                    })
-
-                    console.log('groupedData', groupedData)
+                    // monthsArray = Object.keys(listPeriods);
+                    // console.log('listPeriods', listPeriods)
+                    // const dateArray = monthsArray.map(month => new Date(month + '-01'));
+                    // const maxMonth = Math.max(...dateArray);
+                    // const minMonth = Math.min(...dateArray);
+                    // period = getAllMonths(minMonth, maxMonth)
+                    // var theadFirst = document.getElementById('table-budget-thead-tr-1');
+                    // var theadSecond = document.getElementById('table-budget-thead-tr-2');
+                    // var tbody = document.getElementById('table-budget-tbody');
+                    //
+                    // clearTableHtml()
+                    //
+                    // period.forEach(function (value) {
+                    //     var cellFirst = document.createElement('td');
+                    //     cellFirst.textContent = new Date(value + '-01').getFullYear();
+                    //     cellFirst.className = 'each-year';
+                    //     cellFirst.colSpan = 3;
+                    //     theadFirst.appendChild(cellFirst);
+                    //
+                    //     var cellThree = document.createElement('td');
+                    //     cellThree.className = 'each-month';
+                    //     cellThree.textContent = 'QTY'
+                    //     theadSecond.appendChild(cellThree);
+                    //
+                    //     var cellSecond = document.createElement('td');
+                    //     const options = {month: 'short'};
+                    //     const formattedDate = new Intl.DateTimeFormat('id-ID', options).format(new Date(value + '-01'));
+                    //     cellSecond.textContent = formattedDate
+                    //     cellSecond.className = 'each-month';
+                    //     theadSecond.appendChild(cellSecond);
+                    //
+                    //     var cellFour = document.createElement('td');
+                    //     cellFour.className = 'each-month';
+                    //     cellFour.textContent = 'Note'
+                    //     theadSecond.appendChild(cellFour);
+                    //
+                    //
+                    // })
+                    //
+                    // console.log('groupedData', groupedData)
                     dataTable = [];
                     Object.keys(groupedData).forEach(function (data) {
                         groupedData[data].forEach(function (d) {
                             dataTable.push(d)
                         })
-                        addTbodyRow(tbody, groupedData, data)
+                        // addTbodyRow(tbody, groupedData, data)
                         // let dataLength = groupedData[data].length
                         // if(dataLength > 1){
                         //    addTbodyRowWithChild(tbody, groupedData, data)
                         // }else {
                         //     addTbodyRow(tbody, groupedData, data)
                         // }
-
-
                     })
-
-                    console.log('ads', groupedData);
-
-
-                    console.log(dataTable, monthsArray, period, maxMonth)
+                    reloadTable();
+                    //
+                    // console.log('ads', groupedData);
+                    //
+                    console.log(dataTable, monthsArray, period)
                 }
 
 
-                function getGroupData(dataTable, groupBys){
+                function getGroupData(dataTable, groupBys) {
                     let updateKey = null
                     groupedData = dataTable.reduce((result, item, i) => {
-                        let  key =  ''
-                        groupBys.forEach(function(d){
-                             key = key + (item[d] ?? '' )+ '-';
+                        let key = ''
+                        groupBys.forEach(function (d) {
+                            key = key + (item[d] ?? '') + '-';
 
                         })
                         listPeriods[`${item.financial_year}-${item.financial_month}`] = null;
@@ -689,7 +868,7 @@
                         }
 
                         const existingItemIndex = result[key].findIndex(function (d) {
-                            return d.financial_year == item.financial_year && d.financial_month == item.financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub
+                            return d.financial_year == item.financial_year && d.financial_month == item.financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub && d.business_sites_id == item.business_sites_id && d.business_units_id == item.business_units_id
                         });
 
                         if (existingItemIndex >= 0) {
@@ -718,10 +897,12 @@
 
                     return groupedData;
                 }
-                function addTbodyRowWithChild(){
+
+                function addTbodyRowWithChild() {
                     appendTdWithChild(tbody, row, (item.coa_name ?? '') + ' (' + (item.gl_code ?? '') + ')')
                 }
-                function addTbodyRow(tbody,groupedData, key) {
+
+                function addTbodyRow(tbody, groupedData, key) {
                     let item = groupedData[key][0]
                     console.log(key, 'groupedData')
                     var row = document.createElement('tr');
@@ -729,13 +910,13 @@
                         return s + (a.quantity * a.amount);
                     }, 0);
 
-                        appendCheckBox(tbody, row, item)
-                        appendTd(tbody, row, item.gl_code ?? '-')
-                        appendTd(tbody, row, item.coa_name ?? '-')
-                        appendTd(tbody, row, item.unit_name ?? item.site_name ?? '-')
-                        appendTd(tbody, row, item.coa_sub_name ?? '-')
-                        appendTd(tbody, row, formatNumber(item.amount ?? 1))
-                        appendTd(tbody, row, formatNumber(total))
+                    appendCheckBox(tbody, row, item)
+                    appendTd(tbody, row, item.gl_code ?? '-')
+                    appendTd(tbody, row, item.coa_name ?? '-')
+                    appendTd(tbody, row, item.unit_name ?? item.site_name ?? '-')
+                    appendTd(tbody, row, item.coa_sub_name ?? '-')
+                    appendTd(tbody, row, formatNumber(item.amount ?? 1))
+                    appendTd(tbody, row, formatNumber(total))
 
 
                     period.forEach(function (value) {
@@ -754,6 +935,7 @@
                         appendTd(tbody, row, note)
                     })
                 }
+
                 function formatNumber(number) {
                     return new Intl.NumberFormat("id-ID", {
                         style: "currency",
@@ -778,9 +960,10 @@
                     row.appendChild(cell);
                     tbody.appendChild(row);
                 }
-                function appendCheckBox(tbody, row, item){
+
+                function appendCheckBox(tbody, row, item) {
                     var cell = document.createElement('td');
-                    cell.innerHTML =`<td>
+                    cell.innerHTML = `<td>
                         <input
                                data-coa="${item.coa}"
                                data-financial-year="${item.financial_year}"
@@ -935,14 +1118,14 @@
                 $(document).on('change', '.checkbox-table', function () {
                     <!--d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month-->
                     console.log('aaa')
-                    if(this.checked) {
+                    if (this.checked) {
                         let coa = $(this).data('coa');
                         let financialYear = $(this).data('financial-year');
                         let financialMonth = $(this).data('financial-month');
                         let coaSub = $(this).data('coa-sub');
 
                         console.log('bb', [coa, financialYear, financialMonth, coaSub])
-                    } else{
+                    } else {
 
                     }
                 });

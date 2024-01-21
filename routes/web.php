@@ -64,6 +64,8 @@ use App\Http\Controllers\BusinessEntitiesController;
 use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TreasuryController;
+use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\TuitionController;
 use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 
@@ -348,6 +350,7 @@ Route::middleware (
     Route::get('business-entities/get-entities', [ BusinessEntitiesController::class, 'getEntities' ]);
     Route::post('business-entities/approve-by', [ BudgetingController::class, 'getApproveBy' ]);
     Route::get('business-units/get-units', [ BusinessUnitController::class, 'getUnits' ]);
+    Route::get('business-units/get-split-units', [ BusinessUnitController::class, 'getSplitUnits' ]);
     Route::get('business-units/get-coa', [ BusinessUnitController::class, 'getChartOfAccount' ]);
 	Route::get('business-units/get-balance-coa', [ BusinessUnitController::class, 'getBalanceCoa' ]);
 	Route::resource ( 'business-location', BusinessLocationController::class );
@@ -471,6 +474,18 @@ Route::middleware (
 	Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
 	Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
 	Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
+
+	//Enrollment Dashboard
+	Route::get ( '/enrollment-dashboard', [ EnrollmentController::class, 'index' ] );
+	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
+	// Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
+	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
+
+	//Tuition Dashboard
+	Route::get ( '/tuition-dashboard', [ TuitionController::class, 'index' ] );
+	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
+	// Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
+	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
 
 	Route::resource ( 'account-types', AccountTypeController::class );
 

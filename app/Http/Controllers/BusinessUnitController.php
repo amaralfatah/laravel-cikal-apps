@@ -19,9 +19,12 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use JetBrains\PhpStorm\NoReturn;
+use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\Category;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Budgeting\Entities\ShareBillRate;
 use Spatie\Permission\Models\Permission;
 use App\Services\CoreServices;
@@ -450,6 +453,11 @@ class BusinessUnitController extends Controller
         return $this->coreServices->getBusinessUnits($request);
     }
 
+    public function getSplitUnits(Request $request)
+    {
+        return $this->coreServices->getSplitBusinessUnits($request);
+    }
+
     public function getChartOfAccount(Request $request)
     {
         $payload = [
@@ -457,14 +465,32 @@ class BusinessUnitController extends Controller
             'business_sites_id' => $request->get('sites_id'),
             'business_units_id' => $request->get('units_id'),
             'entity_type' => $request->get('entity_type'),
+            'type' => $request->get('type') ?? null,
         ];
 
-        $data = $this->coreServices->getChartOfAccount($payload)
-            ->whereNotNull('gl_code')
-            ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-            ->orDoesntHave('coaHasLocations')
-            ->whereNotNull('gl_code')
-            ->pluck('name', 'id');
+
+        if($payload['type'] == 'budget_request'){
+            $budgets = Budget::query()
+                ->where('financial_year', Carbon::now()->year)
+                ->where('business_entities_id', $payload['business_entities_id'])
+                ->where('business_sites_id', $payload['business_sites_id'])
+                ->where('business_units_id', $payload['business_units_id'])
+                ->doesntHave('budgetApproval.budgetApprovalHistory')
+                ->get();
+            $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
+            $query = ChartOfAccount::query()
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->whereIn('id', $coaIds);
+
+        } else{
+            $query = $this->coreServices->getChartOfAccount($payload)
+                ->whereNotNull('gl_code')
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->orDoesntHave('coaHasLocations')
+                ->whereNotNull('gl_code');
+        }
+
+        $data = $query->pluck('name', 'id');
 
         return \Illuminate\Support\Facades\View::make('budgeting::core.chart_of_account')
             ->with(compact('data'))

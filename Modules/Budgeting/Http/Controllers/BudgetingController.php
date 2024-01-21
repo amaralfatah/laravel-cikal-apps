@@ -35,6 +35,7 @@ use Modules\Accounting\Entities\Transaction;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetDetail;
+use Modules\Budgeting\Entities\BudgetRequestDetail;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetStatus;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
@@ -535,23 +536,58 @@ class BudgetingController extends Controller
             abort(403, 'Tidak ada akses');
         }
 
+
+
+
         DB::beginTransaction();
         try {
+            $validation = \Validator::make($request->all(), [
+                'budget_requests' => 'required|array',
+                'budget_requests.*.business_entities_id' => 'string|required',
+                'budget_requests.*.business_sites_id' => 'string|required',
+                'budget_requests.*.business_units_id' => 'string|nullable',
+                'budget_requests.*.amount' => 'required|numeric',
+                'budget_requests.*.quantity' => 'required|numeric',
+                'budget_requests.*.coa' => 'string|required',
+                'budget_requests.*.coa_sub' => 'string|required',
+                'budget_requests.*.category_id' => 'string|required',
+                'budget_requests.*.expense_id' => 'string|required',
+                'budget_requests.*.invoice_type' => 'string|required',
+                'budget_requests.*.payment_type' => 'string|required',
+                'budget_requests.*.budget_type' => 'string|required',
+                'budget_requests.*.desc' => 'string|nullable',
+                'budget_requests.*.split_business_units' => 'nullable|array|required_if:invoice_type,split',
+            ]);
+
+            $payloads = $validation->validate();
+
             // create budget
-            $payload = $this->budgetService->verifyStoreInput(
-                inputs: $request->all(),
+            $budgetRequestData = $this->budgetService->createBudgetRequestData(
+                payloads: $payloads,
                 userId: auth()->user()->id,
                 withValidation: true
             );
-            $this->budgetService->validateHasUploadedDocument($payload);
-            $this->budgetService->validateBudgetAmount($payload);
+
+            $this->budgetService->validateHasUploadedDocument($budgetRequestData);
+//            $this->budgetService->validateBudgetAmount($payload);
 
             $saveBudgetRequest = $this->budgetService->create(
-                input: $payload,
+                input: $budgetRequestData,
                 businessId: auth()->user()->business_id,
                 userId: auth()->user()->id
             );
+            $budgetRequestDetails = collect($payloads['budget_requests'])->map(function($budgetRequest) use ($saveBudgetRequest) {
+                $note = $budgetRequest['desc'];
+                $data = collect($budgetRequest)->except(['desc','coa','coa_sub','payment_type','vendor_type','budget_type'])->toArray();
+                $data['note'] = $note;
+                $data['coa_id'] = $budgetRequest['coa'];
+                $data['coa_sub_id'] = $budgetRequest['coa_sub'];
+                $data['budget_request_id'] = $saveBudgetRequest->id;
+                $data['id'] = Str::uuid()->toString();
+                return $data;
+            })->toArray();
 
+            BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
             $output = [
                 'success' => true,
                 'msg' => __('Successfully added !'),

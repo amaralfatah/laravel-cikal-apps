@@ -5,11 +5,14 @@ namespace App\Services;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
+use App\Enums\ApprovalStatusEnum;
 use App\User;
 use DB;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
+use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
 use Modules\Budgeting\Entities\BudgetApprovals;
@@ -202,21 +205,59 @@ class CoreServices
             ->render();
     }
 
+    public function getSplitBusinessUnits($request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $sites_id = $request->get('sites_id');
+        $formType = $request->get('form_type') ?? '';
+
+        $query = BusinessUnits::where('business_sites_id', $sites_id);
+
+        $units = $query->pluck('name', 'id');
+
+        //dynamically generate dropdown
+        return View::make('budgeting::core.business_units' . $formType)
+            ->with(compact('units'))
+            ->render();
+    }
+
     public function getCoaSubs($request)
     {
         $business_id = request()->session()->get('user.business_id');
-        $coaId= $request->get('coa_id');
+        $coaId = $request->get('coa_id');
         $unitId = $request->get('business_units_id');
         $entityId = $request->get('business_entities_id');
         $siteId = $request->get('business_sites_id');
+        $type = $request->get('type');
+
 
         $formType = $request->get('form_type') ?? '';
-
         $query = CoaSub::query()
             ->where('business_entities_id', $entityId ?? null)
             ->where('business_units_id', $unitId ?? null)
-            ->where('business_sites_id', $siteId??null)
+            ->where('business_sites_id', $siteId ?? null)
             ->where('coa_id', $coaId);
+
+
+        if($type == 'budget_request'){
+            $budget = Budget::query()
+                ->where('financial_year', Carbon::now()->year)
+                ->where('business_entities_id', $entityId)
+                ->where('business_sites_id', $siteId)
+                ->where('business_units_id', $unitId)
+                ->where('chart_of_account_id', $coaId)
+                ->doesntHave('budgetApproval.budgetApprovalHistory')
+                ->with(['budgetDetails' => function($query){
+                    $query->where('status_id', ApprovalStatusEnum::APPROVED);
+                }])
+                ->first();
+
+
+            $coaIds = collect($budget->budgetDetails)->pluck('coa_sub_id')->toArray();
+            $query = $query->whereIn('id', $coaIds);
+        }
+
+
 
         $coaSubs = $query->pluck('name', 'id');
 

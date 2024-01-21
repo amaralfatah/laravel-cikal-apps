@@ -264,84 +264,84 @@
                 });
             }
 
-            // @if(auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
-            // $(document).on('click', '.edit_budget_status', function () {
-            //     var url = $(this).data('href');
-            //     $.ajax({
-            //         method: 'GET',
-            //         url: url,
-            //         dataType: 'html',
-            //         success: function (result) {
-            //             $('#status_modal').html(result).modal('show');
-            //         }
-            //     });
-            // });
+            @if(auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
+            $(document).on('click', '.edit_budget_status', function () {
+                var url = $(this).data('href');
+                $.ajax({
+                    method: 'GET',
+                    url: url,
+                    dataType: 'html',
+                    success: function (result) {
+                        $('#status_modal').html(result).modal('show');
+                    }
+                });
+            });
 
-            // $(document).on('click', '.view_payment_modal ', function () {
-            //     $('#status_modal').modal('hide');
-            // });
+            $(document).on('click', '.view_payment_modal ', function () {
+                $('#status_modal').modal('hide');
+            });
 
-            // @endif
+            @endif
 
-            // $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
-            //     e.preventDefault();
-            //     var data = $(this).serialize();
-            //     var ladda = Ladda.create(document.querySelector('.ladda-button'));
-            //     ladda.start();
-            //     $.ajax({
-            //         method: $(this).attr("method"),
-            //         url: $(this).attr("action"),
-            //         dataType: "json",
-            //         data: data,
-            //         success: function (result) {
-            //             ladda.stop();
-            //             if (result.success == true) {
-            //                 $('#status_modal').modal('hide');
-            //                 if (result.msg) {
-            //                     toastr.success(result.msg);
-            //                 }
-            //                 budget_table.ajax.reload();
-            //             } else {
-            //                 toastr.error(result.msg);
-            //             }
-            //         }
-            //     });
-            // });
+            $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
+                e.preventDefault();
+                var data = $(this).serialize();
+                var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                ladda.start();
+                $.ajax({
+                    method: $(this).attr("method"),
+                    url: $(this).attr("action"),
+                    dataType: "json",
+                    data: data,
+                    success: function (result) {
+                        ladda.stop();
+                        if (result.success == true) {
+                            $('#status_modal').modal('hide');
+                            if (result.msg) {
+                                toastr.success(result.msg);
+                            }
+                            budget_table.ajax.reload();
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    }
+                });
+            });
 
-            // $('.budget_add_modal').on('shown.bs.modal', function (e) {
-            //     $('form#budgeting_add_form')
-            //         .submit(function (e) {
-            //             e.preventDefault();
-            //         })
-            //         .validate({
-            //             submitHandler: function (form) {
-            //                 e.preventDefault();
-            //                 var data = $(form).serialize();
-            //                 // const result = urlEncodedStringToJson(data);
-            //                 // console.log(JSON.stringify(result, null, 2));
-            //                 // console.log(data, $(form))
-            //                 $.ajax({
-            //                     method: 'POST',
-            //                     url: $(form).attr('action'),
-            //                     dataType: 'json',
-            //                     data: data,
-            //                     beforeSend: function (xhr) {
-            //                         __disable_submit_button($(form).find('button[type="submit"]'));
-            //                     },
-            //                     success: function (result) {
-            //                         if (result.success == true) {
-            //                             $('div.budget_add_modal').modal('hide');
-            //                             // $('div.location_edit_modal').modal('hide');
-            //                             toastr.success(result.msg);
-            //                             budget_table.ajax.reload();
-            //                         } else {
-            //                             toastr.error(result.msg);
-            //                         }
-            //                     },
-            //                 });
-            //             },
-            //         });
-            // });
+            $('.budget_add_modal').on('shown.bs.modal', function (e) {
+                $('form#budgeting_add_form')
+                    .submit(function (e) {
+                        e.preventDefault();
+                    })
+                    .validate({
+                        submitHandler: function (form) {
+                            e.preventDefault();
+                            var data = $(form).serialize();
+                            // const result = urlEncodedStringToJson(data);
+                            // console.log(JSON.stringify(result, null, 2));
+                            // console.log(data, $(form))
+                            $.ajax({
+                                method: 'POST',
+                                url: $(form).attr('action'),
+                                dataType: 'json',
+                                data: data,
+                                beforeSend: function (xhr) {
+                                    __disable_submit_button($(form).find('button[type="submit"]'));
+                                },
+                                success: function (result) {
+                                    if (result.success == true) {
+                                        $('div.budget_add_modal').modal('hide');
+                                        // $('div.location_edit_modal').modal('hide');
+                                        toastr.success(result.msg);
+                                        budget_table.ajax.reload();
+                                    } else {
+                                        toastr.error(result.msg);
+                                    }
+                                },
+                            });
+                        },
+                    });
+            });
 
         });
 
