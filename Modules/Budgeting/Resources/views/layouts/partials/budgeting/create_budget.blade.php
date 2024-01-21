@@ -357,7 +357,9 @@
 
                 @include('budgeting::budget.modals.budget_settings_modal')
                 {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
-                @include('budgeting::budget.modals.add_budget_owner_modal_wizard')
+                @if (!(request()->segment(1) == 'budget' && request()->segment(2) == 'plans'))
+                    @include('budgeting::budget.modals.add_budget_owner_modal_wizard')
+                @endif
             @endslot
         @endcomponent
 
@@ -1199,6 +1201,7 @@
             }
 
             function getCoaSubs() {
+                console.log('aaaaa');
                 var data = {
                     business_sites_id: $("#business_sites_id").val(),
                     business_units_id: $("#business_units_id").val(),
