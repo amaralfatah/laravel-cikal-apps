@@ -2215,13 +2215,13 @@ small {
         margin-left: 62.1em !important;
     }
 
-    #account
+    div#account
         > #data-table_wrapper
         > .row.text-right
         > .col-sm-3
         > #data-table_filter.dataTables_filter
         input {
-        margin-left: 59.3em !important;
+        margin-left: 59em !important;
     }
 
     #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
