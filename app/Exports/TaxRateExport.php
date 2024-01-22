@@ -35,7 +35,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$budgetRequest->transactions->first()->id,
 				Date::stringToExcel($budgetRequest->transactions->first()->transaction_date),
 				$budgetRequest->contact->supplier_business_name == null ? $budgetRequest->contact->name ?? '' : $budgetRequest->contact->supplier_business_name ?? '',
-				'', // $budgetRequest->contact->is_npwp == 1 ? $budgetRequest->contact->tax_number : '',
+				$budgetRequest->contact->tax_number, // $budgetRequest->contact->is_npwp == 1 ? $budgetRequest->contact->tax_number : '',
 				$budgetRequest->contact->tax_number,  // $budgetRequest->contact->is_npwp == 0 ?$budgetRequest->contact->tax_number : '',
 				$budgetRequest->taxRate->name,
 				$budgetRequest->taxRate->tax_object_code,
@@ -43,13 +43,13 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$budgetRequest->amount,
 				$budgetRequest->contact->is_npwp == 1 ? $budgetRequest->taxRate->amount * 100 .'%' : $budgetRequest->taxRate->amount_non_npwp * 100 .'%',
 				$budgetRequest->contact->is_npwp == 1 ? $amountNPWP : $amountNonNPWP,
-				'', //VAT -> amount dari table tax
+				$budgetRequest->taxRate->amount, //VAT -> amount dari table tax
 				$budgetRequest->budget_no, // Tax Invoice NO
-				'', //VAT Creditd
+				$budgetRequest->taxRate->amount_non_npwp, //VAT Creditd
 				$budgetRequest->transactions->first()->final_total,
-				'', //Invoice / Document No. -> budget no
-				'', //Invoice / Document Date -> budget date
-				'', //Paid Date -> transaksi date
+				$budgetRequest->budget_no, //Invoice / Document No. -> budget no
+				Date::stringToExcel($budgetRequest->created_at), //Invoice / Document Date -> budget date
+				Date::stringToExcel($budgetRequest->transactions->first()->transaction_date), //Paid Date -> transaksi date
 				$budgetRequest->businessSite->name,
 				$budgetRequest->codeOfAccount->name,
 			];
@@ -65,7 +65,10 @@ class TaxRateExport implements FromArray, WithColumnFormatting
     {
         return [
 			'B' => NumberFormat::FORMAT_DATE_DDMMYYYY,
-            'E' => NumberFormat::FORMAT_NUMBER,
+			'Q' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+			'R' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            'D' => NumberFormat::FORMAT_NUMBER,
+			'E' => NumberFormat::FORMAT_NUMBER,
 			'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
