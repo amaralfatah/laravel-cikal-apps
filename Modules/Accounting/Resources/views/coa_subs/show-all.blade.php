@@ -142,11 +142,11 @@
 
                 <div class="modal-body">
                     <div class="form-group">
-                        {!! Form::label('name', __( 'Sub coa name' ) . ':*') !!}
+                        {!! Form::mylabel('name', __( 'Sub coa name' ) . ':*') !!}
                         {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'sub coa name' )]); !!}
                     </div>
                     <div class="form-group">
-                        {!! Form::label('description', __( 'description' ) . ':') !!}
+                        {!! Form::mylabel('description', __( 'description' ) . ':') !!}
                         {!! Form::textarea('description', null, ['class' => 'form-control', 'placeholder' => __( 'description' )]); !!}
                     </div>
 

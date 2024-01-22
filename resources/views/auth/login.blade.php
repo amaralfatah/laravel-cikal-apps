@@ -1,21 +1,131 @@
 <!DOCTYPE html>
 <html lang='en'>
+
 <head>
-	<meta charset='UTF-8'>
-	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-	<title>@yield('title')</title>
-	<link rel='stylesheet' href="{{asset('css/style-login.css')}}">
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>@yield('title')</title>
+    <link rel='stylesheet' href="{{ asset('css/style-login.css') }}">
 </head>
 <style>
     @import url('https://fonts.googleapis.com/css?family=Roboto');
-
+    @import url("https://fonts.googleapis.com/css?family=Raleway:400,700");
     /* BASIC */
+
+    *,
+    *:before,
+    *:after {
+        box-sizing: border-box;
+    }
+
+    .container {
+        margin-top: -9px;
+        margin-left: -9px;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+
+        &:hover,
+        &:active {
+
+            .top,
+            .bottom {
+
+                &:before,
+                &:after {
+                    margin-left: 348px;
+                    transform-origin: -350px 50%;
+                    transition-delay: 0s;
+                }
+            }
+
+            .center {
+                opacity: 1;
+                transition-delay: 0.2s;
+            }
+        }
+    }
+
+    .top,
+    .bottom {
+
+        &:before,
+        &:after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 200vmax;
+            height: 200vmax;
+            top: 50%;
+            left: 50%;
+            margin-top: -100vmax;
+            transform-origin: 0 50%;
+            transition: all 0.5s cubic-bezier(0.445, 0.05, 0, 1);
+            z-index: 10;
+            opacity: 0.65;
+            transition-delay: 0.2s;
+        }
+    }
+
+    .top {
+        &:before {
+            transform: rotate(45deg);
+            background: #fea431;
+        }
+
+        &:after {
+            transform: rotate(135deg);
+            background: white;
+        }
+    }
+
+    .bottom {
+        &:before {
+            transform: rotate(-45deg);
+            background: white;
+        }
+
+        &:after {
+            transform: rotate(-135deg);
+            background: #fea431;
+        }
+    }
+
+    .center {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        top: 50%;
+        left: 50%;
+        margin-left: -200px;
+        margin-top: -200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+        opacity: 0;
+        transition: all 0.5s cubic-bezier(0.445, 0.05, 0, 1);
+        transition-delay: 0s;
+        color: #333;
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 5px;
+            border-radius: 1px;
+            border: 1px solid #ccc;
+            font-family: inherit;
+        }
+    }
 
     html {
         background-color: #ffc640;
     }
 
     body {
+        overflow: hidden;
         font-family: "Roboto", sans-serif;
         height: 100vh;
     }
@@ -96,7 +206,9 @@
 
     /* FORM TYPOGRAPHY*/
 
-    input[type=button], input[type=submit], input[type=reset] {
+    input[type=button],
+    input[type=submit],
+    input[type=reset] {
         background-color: #fea431;
         border: none;
         color: white;
@@ -118,11 +230,15 @@
         transition: all 0.3s ease-in-out;
     }
 
-    input[type=button]:hover, input[type=submit]:hover, input[type=reset]:hover {
+    input[type=button]:hover,
+    input[type=submit]:hover,
+    input[type=reset]:hover {
         background-color: #ffc640;
     }
 
-    input[type=button]:active, input[type=submit]:active, input[type=reset]:active {
+    input[type=button]:active,
+    input[type=submit]:active,
+    input[type=reset]:active {
         -moz-transform: scale(0.95);
         -webkit-transform: scale(0.95);
         -o-transform: scale(0.95);
@@ -153,7 +269,7 @@
 
     input[type=text]:focus {
         background-color: #fff;
-		border-bottom: none;
+        border-bottom: none;
         border-bottom: 2px solid #fea431;
     }
 
@@ -210,6 +326,7 @@
             -webkit-transform: translate3d(0, -100%, 0);
             transform: translate3d(0, -100%, 0);
         }
+
         100% {
             opacity: 1;
             -webkit-transform: none;
@@ -223,6 +340,7 @@
             -webkit-transform: translate3d(0, -100%, 0);
             transform: translate3d(0, -100%, 0);
         }
+
         100% {
             opacity: 1;
             -webkit-transform: none;
@@ -235,6 +353,7 @@
         from {
             opacity: 0;
         }
+
         to {
             opacity: 1;
         }
@@ -244,6 +363,7 @@
         from {
             opacity: 0;
         }
+
         to {
             opacity: 1;
         }
@@ -253,6 +373,7 @@
         from {
             opacity: 0;
         }
+
         to {
             opacity: 1;
         }
@@ -338,88 +459,96 @@
     * {
         box-sizing: border-box;
     }
-	.help-block{
-		display: block;
-		color: red;
-		padding: 0;
-		font-size: 11px;
-	}
-	.has-error input{
-		border: 1px solid red;
-	}
-</style>
-<body>
-<div class='wrapper fadeInDown'>
-	<div id='formContent'>
 
-		<!-- Icon
+    .help-block {
+        display: block;
+        color: red;
+        padding: 0;
+        font-size: 11px;
+    }
+
+    .has-error input {
+        border: 1px solid red;
+    }
+</style>
+
+<body>
+    <div class="container" onclick="onclick">
+        <div class='wrapper fadeInDown'>
+            <div id='formContent'>
+
+                <!-- Icon
     <div class="fadeIn first">
-      <img src="{{ asset( 'uploads/business_logos/1693758125_qlok-logo-lg.png' . Session::get('business.logo') ) }}" alt="QLOK Apps" class="qlok-logo">
+      <img src="{{ asset('uploads/business_logos/1693758125_qlok-logo-lg.png' . Session::get('business.logo')) }}" alt="QLOK Apps" class="qlok-logo">
     </div> -->
 
 
-		<div class='fadeIn first'>
-			@if(!empty($user->media))
-			<img src="{{ $user->media->thumbnail([150, 150], 'img-circle') }}" alt='Avatar Pengguna' class='qlok-logo'>
-			@else
-			<img src="{{ asset('img/icons/default.png') }}" alt='Avatar Default' class='qlok-logo'>
-			@endif
-		</div>
+                <div class='fadeIn first'>
+                    @if (!empty($user->media))
+                        <img src="{{ $user->media->thumbnail([150, 150], 'img-circle') }}" alt='Avatar Pengguna'
+                            class='qlok-logo'>
+                    @else
+                        <img src="{{ asset('img/icons/default.png') }}" alt='Avatar Default' class='qlok-logo'>
+                    @endif
+                </div>
 
-		<!-- Tabs Titles -->
+                <!-- Tabs Titles -->
+                <div class="top"></div>
+                <div class="bottom"></div>
+                <div style='color:#fea431; margin: 30px 0'>Silahkan Login</div>
 
-		<div style='color:#fea431; margin: 30px 0'>Silahkan Login</div>
 
-		<form method='POST' action="{{ route('login') }}">
-			{{ csrf_field() }}
+                <form method='POST' action="{{ route('login') }}">
+                    {{ csrf_field() }}
 
-			<div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
-				@php
-					$username = old('username');
-                    $password = null;
-				@endphp
-				<input class='form-control' type='text' name='username' required autofocus
-				       placeholder="@lang('lang_v1.username')">
-				@if ($errors->has('username'))
-				<span class='help-block'>
-                        <strong>{{ $errors->first('username') }}</strong>
-                    </span>
-				@endif
-			</div>
-			<div>
-				<input class='form-control' type='password' name='password' placeholder='Password' required>
-			</div>
-			<div><p class='fadeIn third'><input type='checkbox' name='remember' {{ old('remember') ? 'checked' : '' }}>
-				Ingat Saya</p></div>
-			<div>
-				<input type='submit' class='fadeIn fourth' value='MASUK'>
-			</div>
-			<div id='formFooter'>
+                    <div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
+                        @php
+                            $username = old('username');
+                            $password = null;
+                        @endphp
+                        <input class='form-control' type='text' name='username' required autofocus
+                            placeholder="@lang('lang_v1.username')">
+                        @if ($errors->has('username'))
+                            <span class='help-block'>
+                                <strong>{{ $errors->first('username') }}</strong>
+                            </span>
+                        @endif
+                    </div>
+                    <div>
+                        <input class='form-control' type='password' name='password' placeholder='Password' required>
+                    </div>
+                    <div>
+                        <p class='fadeIn third'><input type='checkbox' name='remember'
+                                {{ old('remember') ? 'checked' : '' }}>
+                            Ingat Saya</p>
+                    </div>
+                    <div>
+                        <input type='submit' class='fadeIn fourth' value='MASUK'>
+                    </div>
+                    <div id='formFooter'>
 
-			</div>
-		</form>
+                    </div>
+                </form>
 
-	</div>
-</div>
-<script type='text/javascript'>
-    $(document).ready(function() {
-        $('#change_lang').change(function() {
-            window.location = "{{ route('login') }}?lang=" + $(this).val();
+            </div>
+        </div>
+    </div>
+    <script type='text/javascript'>
+        $(document).ready(function() {
+            $('#change_lang').change(function() {
+                window.location = "{{ route('login') }}?lang=" + $(this).val();
+            });
+
+            $('a.demo-login').click(function(e) {
+                e.preventDefault();
+                $('#username').val($(this).data('admin'));
+                $('#password').val("{{ $password }}");
+                $('form#login-form').submit();
+            });
         });
-
-        $('a.demo-login').click(function(e) {
-            e.preventDefault();
-            $('#username').val($(this).data('admin'));
-            $('#password').val("{{$password}}");
-            $('form#login-form').submit();
-        });
-    });
-</script>
+    </script>
 
 
 </body>
+
 </html>
-
-
-
-  

@@ -26,26 +26,33 @@
             </div>
             <div class="box-body">
                 <div class="form-group">
-                    {!! Form::label('current_password', __('user.current_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
-                    <div class="col-sm-9">
+                    {!! Form::mylabel('current_password', __('user.current_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
+                    <div class="col-sm-4">
                         
                             {!! Form::password('current_password', ['class' => 'form-control','placeholder' => __('user.current_password'), 'required']); !!}
                     </div>
-                </div>
-                <div class="form-group">
-                    {!! Form::label('new_password', __('user.new_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
-                    <div class="col-sm-9">
+
+                    {!! Form::mylabel('new_password', __('user.new_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
+                    <div class="col-sm-4">
                        
                             {!! Form::password('new_password', ['class' => 'form-control','placeholder' => __('user.new_password'), 'required']); !!}
                     </div>
-                </div>
-                <div class="form-group">
-                    {!! Form::label('confirm_password', __('user.confirm_new_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
-                    <div class="col-sm-9">
+
+                    {!! Form::mylabel('confirm_password', __('user.confirm_new_password') . ':', ['class' => 'col-sm-3 control-label']) !!}
+                    <div class="col-sm-4">
                         
                             {!! Form::password('confirm_password', ['class' => 'form-control','placeholder' =>  __('user.confirm_new_password'), 'required']); !!}
                     </div>
                 </div>
+
+
+                <div class="form-group">
+                   
+                </div>
+                <div class="form-group">
+                    
+                </div>
+
                 <button type="submit" class="btn btn-primary pull-right">@lang('messages.update')</button>
             </div>
         </div>

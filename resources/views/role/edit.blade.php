@@ -39,8 +39,14 @@
 
             <div class="row check_group">
                 <div class="col-md-1">
-                    <h4>@lang('lang_v1.others')</h4>
+                    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#others-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.others')
+                    </button>
+          
+                    {{-- <h4>@lang('lang_v1.others')</h4> --}}
                 </div>
+                <div id="others-permissions" class="collapse check-group">
+
                 <div class="col-md-2">
                     <div class="checkbox">
                         <label>
@@ -71,11 +77,10 @@
                     </div>
                 </div>
             </div>
+            </div>
             <hr>
 
             <div class="row check_group">
-
-
                 <div class="col-md-1">
                     <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#user-permissions">
                         <i class="fa fa-chevron-down"></i> @lang('role.user')
@@ -2212,6 +2217,12 @@
         text-decoration: none;
         background-color: transparent;
     }
+    button.btn-link:active {
+        color: #1d1d1f;
+        border-bottom: none;
+        text-decoration: none;
+        
+    }
     h4{
         margin-left: 0px;
     }
@@ -2226,10 +2237,10 @@
     margin-bottom: 0px;
    
 }
-.checkbox label, .radio label{
+/* .checkbox label, .radio label{
          margin-top: -13px;
          margin-left:60px;
-}
+} */
   </style>
   
 @endsection

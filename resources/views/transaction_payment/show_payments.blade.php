@@ -196,7 +196,7 @@
                               @if($accounts_enabled)
                                 <td>{{$payment->payment_account->name ?? ''}}</td>
                               @endif
-                              <td class="no-print" style="display: flex;">
+                              <td class="no-print">
                               @if((auth()->user()->can('edit_purchase_payment') && (in_array($transaction->type, ['purchase', 'purchase_return']))) || (auth()->user()->can('edit_sell_payment') && (in_array($transaction->type, ['sell', 'sell_return']))) || ((auth()->user()->can('all_expense.access') || auth()->user()->can('view_own_expense')) && $transaction->type == 'expense') || auth()->user()->can('payment.update') )
                                     @if($payment->method != 'advance')
                                         <button type="button" class="btn btn-info btn-xs edit_payment"

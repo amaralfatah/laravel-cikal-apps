@@ -1,12 +1,11 @@
-// $(document).ready(function(){
-//     var currentUrl = window.location.href;
 
-//     $('.nav>li>a:hover').each(function(){
-//         if(this.href === currentUrl){
-//             $(this).addClass('active');
-//         }
-//     });
-// });
+$(document).ready(function() {
+    $('.sidebar-toggle').click(function() {
+        $('.select2-container--default .select2-selection--single').css('width', '85%');
+        $('.select2-container--default .select2-selection--single .select2-selection__arrow').css('width', '40%');
+    });
+});
+
 
 $(document).ready(function(){
     var path = window.location.href; 
@@ -19,18 +18,14 @@ $(document).ready(function(){
 });
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Dapatkan semua tautan di dalam info-box
     var links = document.querySelectorAll('.info-box a');
 
-    // Tambahkan event listener untuk setiap tautan
     links.forEach(function(link) {
         link.addEventListener('click', function(event) {
-            // Hapus class 'active-link' dari semua tautan
             links.forEach(function(innerLink) {
                 innerLink.classList.remove('active-link');
             });
 
-            // Tambahkan class 'active-link' pada tautan yang diklik
             link.classList.add('active-link');
         });
     });
