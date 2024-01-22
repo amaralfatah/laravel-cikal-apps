@@ -8,14 +8,116 @@
 </head>
 <style>
     @import url('https://fonts.googleapis.com/css?family=Roboto');
-
+    @import url("https://fonts.googleapis.com/css?family=Raleway:400,700");
     /* BASIC */
+
+    *,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
+.container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  &:hover,
+  &:active {
+    .top,
+    .bottom {
+      &:before,
+      &:after {
+        margin-left: 348px;
+    transform-origin: -350px 50%;
+    transition-delay: 0s;
+      }
+    }
+
+    .center {
+      opacity: 1;
+      transition-delay: 0.2s;
+    }
+  }
+}
+
+.top,
+.bottom {
+  &:before,
+  &:after {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 200vmax;
+    height: 200vmax;
+    top: 50%;
+    left: 50%;
+    margin-top: -100vmax;
+    transform-origin: 0 50%;
+    transition: all 0.5s cubic-bezier(0.445, 0.05, 0, 1);
+    z-index: 10;
+    opacity: 0.65;
+    transition-delay: 0.2s;
+  }
+}
+
+.top {
+  &:before {
+    transform: rotate(45deg);
+    background: #fea431;
+  }
+  &:after {
+    transform: rotate(135deg);
+    background: white;
+  }
+}
+
+.bottom {
+  &:before {
+    transform: rotate(-45deg);
+    background: white;
+  }
+  &:after {
+    transform: rotate(-135deg);
+    background: #fea431;
+  }
+}
+
+.center {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  top: 50%;
+  left: 50%;
+  margin-left: -200px;
+  margin-top: -200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  opacity: 0;
+  transition: all 0.5s cubic-bezier(0.445, 0.05, 0, 1);
+  transition-delay: 0s;
+  color: #333;
+
+  input {
+    width: 100%;
+    padding: 15px;
+    margin: 5px;
+    border-radius: 1px;
+    border: 1px solid #ccc;
+    font-family: inherit;
+  }
+}
 
     html {
         background-color: #ffc640;
     }
 
     body {
+        overflow: hidden;
         font-family: "Roboto", sans-serif;
         height: 100vh;
     }
@@ -349,8 +451,9 @@
 	}
 </style>
 <body>
-<div class='wrapper fadeInDown'>
-	<div id='formContent'>
+    <div class="container" onclick="onclick">
+    <div class='wrapper fadeInDown'>
+        <div id='formContent'>
 
 		<!-- Icon
     <div class="fadeIn first">
@@ -367,8 +470,10 @@
 		</div>
 
 		<!-- Tabs Titles -->
+        <div class="top"></div>
+        <div class="bottom"></div>
+		<div  style='color:#fea431; margin: 30px 0'>Silahkan Login</div>
 
-		<div style='color:#fea431; margin: 30px 0'>Silahkan Login</div>
 
 		<form method='POST' action="{{ route('login') }}">
 			{{ csrf_field() }}
@@ -400,6 +505,7 @@
 		</form>
 
 	</div>
+    </div>
 </div>
 <script type='text/javascript'>
     $(document).ready(function() {

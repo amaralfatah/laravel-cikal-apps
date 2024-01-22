@@ -107,7 +107,7 @@
                                         </div>
                                         <br>
                                         <div class="row">
-                                            <div class="table-responsive tbl-own">
+                                            <div class="table-responsive tbl-own" id="enrol">
                                                 <table id="table-payment-budget"
                                                        class="table table-striped table-condensed table-hover">
                                                     <thead>

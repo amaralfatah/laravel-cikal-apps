@@ -5,7 +5,6 @@
     --cikal-blue: #29376f;
     --cikal-orange: #fea431;
     --cikal-red: #e85c32;
-
 }
 
 .row {
@@ -80,12 +79,9 @@ div .container-fluid .nav > li > a {
     font-family: 'Francisco Display Pro', sans-serif;
 }
 
-.form-control{
-
+.form-control {
     font-family: 'Francisco Display Pro', sans-serif;
-
 }
-
 
 .btn-xs.btn-danger {
     height: 35px;
@@ -219,9 +215,9 @@ margin-bottom: -35px;
         margin-left: 0em !important;
     }
 
-    .dt-button-collection.dropdown-menu{
+    .dt-button-collection.dropdown-menu {
         margin-top: 2152.05px;
-        margin-left: -1.0078px ;
+        margin-left: -1.0078px;
     }
 
     div.container-fluid > .navbar-collapse a {
@@ -230,7 +226,6 @@ margin-bottom: -35px;
     .select2 {
         width: 90%;
     }
-
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -241,20 +236,20 @@ margin-bottom: -35px;
         padding-top: 50px;
     }
 
-    .col-md-12.col-xs-12{
-        margin-top: -44px 
+    .col-md-12.col-xs-12 {
+        margin-top: -44px;
     }
-    .col-md-3.col-xs-12>.input-group{
+    .col-md-3.col-xs-12 > .input-group {
         margin-left: -55px;
-        margin-top:57px;
+        margin-top: 57px;
     }
     .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
-        margin-bottom:-50px;
+        margin-bottom: -50px;
         position: relative;
         z-index: 1;
     }
 
-    div.dataTables_wrapper div.dataTables_filter input{
+    div.dataTables_wrapper div.dataTables_filter input {
         margin-left: 31em !important;
     }
 }
@@ -283,6 +278,23 @@ margin-bottom: -35px;
     .info-box {
         font-size: 9px;
     }
+    .info-box2 {
+        font-size: 9px;
+    }
+}
+
+div.info-box2 {
+    height: 225px;
+    min-height: 130px;
+    display: block;
+    background: #fff;
+    width: 100%;
+    border-radius: 18px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #eee !important;
+
+
 }
 
 @media (max-width: 450px) {
@@ -1928,7 +1940,6 @@ div.dataTables_wrapper div.dataTables_filter {
     height: 20px;
 }
 
-
 .pos-tab-content h4 {
     margin-left: 0px;
     padding-top: 21px;
@@ -2136,13 +2147,10 @@ small {
     color: var(--text-color-orange);
     border-bottom: 3px solid var(--text-color-orange);
     background-color: transparent;
-   
-
 }
 .list-group-item.active:hover {
     color: var(--font-color-orange);
     background-color: transparent;
-
 }
 
 /* end */
@@ -2174,6 +2182,7 @@ small {
     .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
         position: relative;
         z-index: 1;
+        display: block;
         margin-bottom: -46px;
         margin-left: 390px;
     }
@@ -2272,6 +2281,19 @@ small {
         margin-left: 410px;
     }
 
+    #enrol > #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+        margin-left: 380px;
+    }
+
+    #enrol
+        > #table-payment-budget_wrapper
+        > .row.text-right
+        > .col-sm-3
+        > #table-payment-budget_filter.dataTables_filter
+        input {
+        margin-left: 40em !important;
+    }
+
     #expense_table_wrapper > .row.text-right > .col-sm-7 {
         margin-left: 385px;
     }
@@ -2290,12 +2312,11 @@ small {
         margin-left: 44em !important;
     }
 
-    #table-tax-budget_filter.dataTables_filter input  {
+    #table-tax-budget_filter.dataTables_filter input {
         margin-left: 40em !important;
     }
-    #table-payment-budget_filter.dataTables_filter input  {
+    #table-payment-budget_filter.dataTables_filter input {
         margin-left: 43em !important;
-
     }
 
     #product_table_wrapper > .row.text-right > .col-sm-7 {
@@ -2336,63 +2357,65 @@ small {
         /* //67 */
     }
 
-     #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
+    #sales > .dataTables_wrapper > .row.text-right > .col-sm-3 > div#sell_table_filter input {
         margin-right: 0px !important;
         margin-left: 54em !important;
     }
-    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter
-    input {
+    #sales
+        > .dataTables_wrapper
+        > .row.text-right
+        > .col-sm-3
+        > div#expense_transactions_table_filter
+        input {
         margin-left: 52em !important;
     }
 
-
-    .card-body>#data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input{
+    .card-body
+        > #data-table_wrapper
+        > .row.text-right
+        > .col-sm-3
+        > #data-table_filter.dataTables_filter
+        input {
         margin-left: 60em !important;
-
     }
-
-    
 }
 
 /* end */
 
-
 /* column */
 
-ul.dt-button-collection{
-    background-color:white;
+ul.dt-button-collection {
+    background-color: white;
 }
 
-.dt-button-collection.dropdown-menu>.active>a{
+.dt-button-collection.dropdown-menu > .active > a {
     font-size: 12px;
     padding: 12px 12px;
     cursor: pointer;
-background-color: white;
-color: var(--font-color-black);
+    background-color: white;
+    color: var(--font-color-black);
 }
 
-
-.dt-button-collection.dropdown-menu>li>a{
+.dt-button-collection.dropdown-menu > li > a {
     font-size: 12px;
     background-color: #ddd;
 }
-.dt-button-collection.dropdown-menu>.active>a{
-font-size: 12px;
-padding: 3px;
-background-color: white;
-color: var(--font-color-black);
+.dt-button-collection.dropdown-menu > .active > a {
+    font-size: 12px;
+    padding: 3px;
+    background-color: white;
+    color: var(--font-color-black);
 }
 
-.dt-button-collection.dropdown-menu>.active>a:hover{
-background-color: #ddd;
-border-radius: 2px;
+.dt-button-collection.dropdown-menu > .active > a:hover {
+    background-color: #ddd;
+    border-radius: 2px;
 }
 
-.dt-button-collection.dropdown-menu{
+.dt-button-collection.dropdown-menu {
     margin-top: -10px !important;
     margin-left: 30px !important;
     min-width: 150px;
-
 }
 
 /* .form-control.input-sm{
@@ -2400,7 +2423,6 @@ border-radius: 2px;
 } */
 
 /* end */
-
 
 /* invoice label */
 .hidden-label {
@@ -2410,26 +2432,34 @@ border-radius: 2px;
 /* end */
 
 /* button */
-.btn-group>.btn:first-child:not(:last-child):not(.dropdown-toggle){
-    border: none;
-    
-}
-
-.btn-group>.btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
     border: none;
 }
 
-.btn-group>.btn:last-child:not(:first-child){
+.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
     border: none;
 }
-.btn.btn-danger{
+
+.btn-group > .btn:last-child:not(:first-child) {
+    border: none;
+}
+.btn.btn-danger {
     font-size: 10px;
     height: 30px;
 }
-.btn.btn-xs.btn-danger{
+.btn.btn-xs.btn-danger {
     height: 35px;
 }
 
 /* end */
+/* .select2-selection__arrow {
+    width: 30%;
+}
 
+.select2-container--default .select2-selection--single {
+    width: 85% !important;
+}
 
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    width: 40%;
+} */

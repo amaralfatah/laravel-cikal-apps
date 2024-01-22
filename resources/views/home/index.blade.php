@@ -28,22 +28,53 @@
             transition: border-bottom 0.3s;
         }
 
+        .info-box2 a {
+            text-decoration: none;
+            color: #4d4d4d;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 5px solid transparent;
+            transition: border-bottom 0.3s;
+        }
+
         .info-box a.white {
+            color: #4d4d4d;
+        }
+
+        .info-box2 a.white {
             color: #4d4d4d;
         }
 
 
         .info-box {
-            padding: 20px
+            padding: 20px;
+        }
+
+        .info-box2 {
+            padding: 20px;
         }
 
         .info-box a:hover {
             color: #fea431;
             border-bottom: 2px solid #4d4d4d;
+            /* padding: 3px; */
+
+
+        }
+
+        .info-box2 a:hover {
+            color: #fea431;
+            border-bottom: 2px solid #4d4d4d;
+            /* padding: 3px; */
+
 
         }
 
         .info-box a+a {
+            margin-left: 15px;
+        }
+
+        .info-box2 a+a {
             margin-left: 15px;
         }
 
@@ -62,27 +93,18 @@
 
 
         .info-box a.active {
+            padding: 3px;
             border-bottom: 2px solid #4d4d4d;
             color: #fea431;
 
         }
 
-        .info-box a.white.active {
+        .info-box2 a.active {
+            padding: 3px;
             border-bottom: 2px solid #4d4d4d;
             color: #fea431;
 
         }
-
-        /* .info-box a.white.active {
-                border-bottom: 2px solid white;
-            }
-
-            .info-box a.white:hover {
-                color: #fea431;
-                border-bottom: 2px solid white;
-
-            } */
-
 
 
 
@@ -91,10 +113,16 @@
                 width: 94%;
             }
 
+            .info-box2 {
+                width: 94%;
+            }
+
             .info-box a {
-
                 font-size: 10px;
+            }
 
+            .info-box2 a {
+                font-size: 10px;
             }
 
             .select2.select2-container.select2-container--default {
@@ -103,6 +131,10 @@
 
 
             .info-box a+a {
+                margin-left: 10px;
+            }
+
+            .info-box2 a+a {
                 margin-left: 10px;
             }
 
@@ -117,6 +149,10 @@
                 margin-left: 20px;
             }
 
+            .info-box2 a+a {
+                margin-left: 20px;
+            }
+
         }
 
         @media (min-width: 1023px) and (max-width: 1280px) {
@@ -125,7 +161,15 @@
                 margin-left: 20px;
             }
 
+            .info-box2 a+a {
+                margin-left: 20px;
+            }
+
             .info-box a {
+                font-size: 12px;
+            }
+
+            .info-box2 a {
                 font-size: 12px;
             }
 
@@ -143,11 +187,19 @@
                 font-size: -4px;
             }
 
+            .info-box2 {
+                font-size: -4px;
+            }
+
             .info-box-new-style .info-box-icon {
                 width: 300px;
             }
 
             .info-box a+a {
+                margin-left: 3px;
+            }
+
+            .info-box2 a+a {
                 margin-left: 3px;
             }
         }
@@ -225,10 +277,10 @@
 
             </div>
             <div class="conten">
-                <div class="row">
+                <div class="row" >
                     <div class="col-md-6" style="padding-left: 0%">
                         <div class="info-box  info-box-new-style"
-                            style=" height: 225px;max-height: 225px;color: #4d4d4d; background-color: #ddd;">
+                            style=" height: 225px;color: #4d4d4d; background-color: #ddd;width: 100%;">
                             <a href="#" onclick="toggle('salesContent')" class="white active">Sales</a>
                             <a href="#" onclick="toggle('netProfitContent')" class="white">Net Profit</a>
                             <a href="#" onclick="toggle('salesReturnContent')"class="white">Sales Return</a>
@@ -278,9 +330,8 @@
 
 
                     </div>
-                    <div class="col-md-6"style="padding-left: 0%">
-                        <div class="info-box info-box-new-style"
-                            style="height: 225px;max-height: 225px;background-color: #ddd;">
+                    <div class="col-md-6"style="padding-left: 0%;max-height:225px;">
+                        <div class="info-box  info-box-new-style" style="height:225px; background-color: #ddd; min-height: 100px;width:100%">
                             <a href="#" onclick="toggleContent('expenseContent')" class="active">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>
@@ -764,9 +815,8 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        $('.info-box a.white, .info-box a').click(function() {
+        $('.info-box a').click(function() {
             $('.info-box a').removeClass('active');
-            // $('.info-box a.white').removeClass('active');
 
             $(this).addClass('active');
         });
@@ -777,43 +827,22 @@
             salesLink.click();
         }
 
-        $(document).ready(function() {
-            document.querySelectorAll('.additional-content').forEach(function(content) {
-                content.style.display = 'none';
-                content.classList.remove('active');
-            });
+    });
 
-            var salesContentElement = document.getElementById('salesContent');
-            if (salesContentElement) {
-                salesContentElement.style.display = 'block';
-                salesContentElement.classList.add('active');
-            }
+    $(document).ready(function() {
+        $('.info-box2 a').click(function() {
+            $('.info-box2 a').removeClass('active');
 
-            function toggle(contentId) {
-                document.querySelectorAll('.additional-content').forEach(function(content) {
-                    content.style.display = 'none';
-                    content.classList.remove('active');
-                });
-
-                var contentElement = document.getElementById(contentId);
-                if (contentElement) {
-                    setTimeout(function() {
-                        contentElement.style.display = contentElement.style.display === 'none' ?
-                            'block' : 'none';
-                        contentElement.classList.toggle('active');
-
-                        if (contentId === 'salesContent') {
-                            contentElement.style.borderBottom = contentElement.classList
-                                .contains('active');
-                        }
-                    }, 100);
-                }
-            }
+            $(this).addClass('active');
         });
     });
 
+
+
+
     document.querySelectorAll('.additional-content').forEach(function(content) {
         content.style.display = 'none';
+        
     });
     document.getElementById('salesContent').style.display = 'block';
 
@@ -835,6 +864,7 @@
 
     document.querySelectorAll('.additional').forEach(function(content) {
         content.style.display = 'none';
+
     });
 
     document.getElementById('expenseContent').style.display = 'block';
