@@ -311,6 +311,7 @@
 {{--        <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>--}}
         @stop
 
+        @section('javascript')
             <script type='text/javascript'>
                 document.addEventListener('DOMContentLoaded', () => {
                     let dataTable = [];
@@ -1121,7 +1122,7 @@
                     return jsonData;
                 }
             </script>
-
+    @endsection
 
             <style>
                 .total-nominal {
