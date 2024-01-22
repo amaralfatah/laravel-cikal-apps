@@ -13,27 +13,50 @@
 							{{ __('Description') }}:
 						</strong>
 						<span>
-							{{$query->desc}}
+{{--							@if($budgetApprovalHistories->count() == 1)--}}
+{{--								{{$budgetApprovalHistories->desc}}--}}
+{{--							@endif--}}
 						</span>
 					</div>
 				</div>
 				<div class="row mt-15">
 					<div class="col-md-12">
-						<div class="form-group">
-							{!! Form::label('status_id',  __('sale.status') . ':*') !!}
-							{!! Form::select('status_id', $status, $query->approval_by_budget_controller, ['data-rejected-id' => ($rejectedStatus->id ?? 0),'class' => 'form-control select2', 'required', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'status_id']); !!}
-						</div>
+						@if($budgetApprovalHistories->count() == 1)
+							@foreach($budgetApprovalHistories as $budgetApprovalHistory)
+								<div class="form-group">
+									{!! Form::label('status_id',  __('sale.status') . ':*') !!}
+									{!! Form::select('status_id', $status, $budgetApprovalHistory->approval_by_budget_controller, ['class' => 'form-control select2', 'data-rejected-id' => (\App\Enums\ApprovalStatusEnum::REJECTED?? 0), 'required', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'status_id']); !!}
+								</div>
 
-						<div class="form-group" id ="note_box" {{$query->budgetReject ? 'block':'hidden'}}>
-							{!! Form::label('note',  __('Note') . ':*') !!}
-							{!!
-                                      Form::textarea('note',
-                                      ($query->budgetReject ? $query->budgetReject->note :  ''),
-                                      [
-                                      'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
-                                      'cols' => 50, 'rows' =>10]);
-                            !!}
-						</div>
+								<div class="form-group" id ="note_box" {{($budgetApprovalHistory->approval_by_budget_controller == \App\Enums\ApprovalStatusEnum::REJECTED) ? 'block':'hidden'}}>
+									{!! Form::label('note',  __('Note') . ':*') !!}
+									{!!
+											  Form::textarea('note',
+											  (($budgetApprovalHistory->approval_by_budget_controller == \App\Enums\ApprovalStatusEnum::REJECTED) ? $budgetApprovalHistory->note :  ''),
+											  [
+											  'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
+											  'cols' => 50, 'rows' =>10]);
+									!!}
+								</div>
+								@endforeach
+						@else
+							<div class="form-group">
+								{!! Form::label('status_id',  __('sale.status') . ':*') !!}
+								{!! Form::select('status_id', $status, null, ['class' => 'form-control select2', 'data-rejected-id' => (\App\Enums\ApprovalStatusEnum::REJECTED?? 0), 'required', 'style' => 'width:100%', 'placeholder' => __('messages.please_select'), 'required', 'id' => 'status_id']); !!}
+							</div>
+
+							<div class="form-group" id ="note_box" hidden>
+								{!! Form::label('note',  __('Note') . ':*') !!}
+								{!!
+                                          Form::textarea('note',
+                                           '',
+                                          [
+                                          'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
+                                          'cols' => 50, 'rows' =>10]);
+                                !!}
+							</div>
+						@endif
+
 					</div>
 				</div>
 			</div>
@@ -60,12 +83,13 @@
 			let statusId = $('select#status_id').val();
 			let note = $('#note').val();
 			var data = form.serialize();
+			let budgetApprovalHistories = @json($budgetApprovalHistories)
 
 			$.ajax({
 				method: 'POST',
 				url: $(this).attr('action'),
 				dataType: 'json',
-				data: {'status_id': statusId, 'note': note, 'budget_details': dataTable},
+				data: {'status_id': statusId, 'note': note, 'budget_details': budgetApprovalHistories},
 				beforeSend: function(xhr) {
 					__disable_submit_button(form.find('button[type="submit"]'));
 				},

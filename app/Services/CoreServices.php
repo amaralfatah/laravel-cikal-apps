@@ -253,7 +253,7 @@ class CoreServices
                 ->first();
 
 
-            $coaIds = collect($budget->budgetDetails)->pluck('coa_sub_id')->toArray();
+            $coaIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
             $query = $query->whereIn('id', $coaIds);
         }
 

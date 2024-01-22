@@ -17,6 +17,7 @@ use Modules\Budgeting\Http\Controllers\BudgetingSettingsController;
 Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix ( 'budget' )->group ( function () {
 	Route::get ( '/', 'BudgetingController@index' );
 	Route::get ( '/requests', 'BudgetingController@owner' );
+	Route::get ( '/create-budget-request', 'BudgetingController@createBudgetRequest' );
     Route::get('/get-dashboard-data', [BudgetingController::class, 'dashboardBudgeting']);
 	Route::get ( 'install', 'InstallController@index' );
 	Route::get ( '/install/uninstall', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'uninstall' ] );
@@ -66,7 +67,7 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
         Route::post('/create', [BudgetingController::class, 'createPlan']);
         Route::get('/view', [BudgetingController::class, 'viewPlan']);
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
-        Route::get('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
+        Route::post('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
         Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
 //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });

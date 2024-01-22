@@ -5,6 +5,7 @@ namespace Modules\Budgeting\Services;
 use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessUnits;
+use App\Enums\PaymentTypeEnum;
 use App\Transaction;
 use App\User;
 use Carbon\Carbon;
@@ -81,6 +82,24 @@ class BudgetService
         BudgetApprovalHistory::create($budgetApprovalHistory);
     }
 
+    public function createBudgetDetailApprovalHistory($budgetDetailHistories, $approval, $changeBy = null, $note =null)
+    {
+        $budgetDetails = collect($budgetDetailHistories)->map(function ($budgetDetailHistory) use ($note, $changeBy, $approval) {
+            return collect($budgetDetailHistory)->only([
+                'budget_id',
+            ])
+                ->put('id', \Str::uuid()->toString())
+                ->put('approval_by_budget_controller', $approval)
+                ->put('change_by', $changeBy)
+                ->put('note', $note)
+                ->put('budget_detail_id', $budgetDetailHistory['id'])
+                ->put('data',  json_encode($budgetDetailHistory))
+                ->toArray();
+        })->toArray();
+
+        BudgetApprovalHistory::upsert($budgetDetails,['budget_id', 'budget_detail_id'],['approval_by_budget_controller', 'note', 'change_by', 'data']);
+//        dd($budgetDetails);
+    }
 
 
     public function getMonths(): \Illuminate\Support\Collection
@@ -224,13 +243,17 @@ class BudgetService
     public function createBudgetRequestData(array $payloads, string $userId, bool $withValidation = false): array
     {
         try {
-            $budgetRequest = collect(collect($payloads['budget_requests'])->first())
-                ->except(['quantity'])->toArray();
+
+            $firstData = collect($payloads['budget_requests'])->first();
+            $budgetRequest = collect($firstData)
+                ->except(['quantity','business_units_id', 'business_units_from_id'])
+                ->put('business_units_id' , $firstData['business_units_id'])
+                ->toArray();
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
             $budgetRequest['expense_for'] = $userId;
             $budgetRequest['budget_no'] = $this->getBudgetNo();;
-            $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function($budgetRequest){
+            $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {
                 return $budgetRequest['quantity'] * $budgetRequest['amount'];
             });
             $businessUnitIds = collect($payloads['budget_requests'])->whereNotNull('business_units_id')->pluck('business_units_id')->toArray();
@@ -297,7 +320,9 @@ class BudgetService
         //$this->mappingToAccounting($saveBudgetRequest);
 
         // -- budgeting multi levels
+
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
+
         return $saveBudgetRequest;
 
     }
@@ -314,6 +339,7 @@ class BudgetService
             'business_id' => $businessId,
             'type' => 'expense',
             'status' => 'final',
+            'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => $budgetRequest->tax_rate_id ?? null,
             'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
@@ -562,7 +588,7 @@ class BudgetService
             $map_type = 'debit';
             $transaction_number = get_uniqid();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
-          //  $budget = BudgetRequests::where('budget_no', $request->budget_no)->first();
+            //  $budget = BudgetRequests::where('budget_no', $request->budget_no)->first();
             $payment_detail = new PaymentDetail();
             $payment_detail->created_by_id = $request->created_by;
             $payment_detail->payment_type_id = 1; //cash
@@ -761,6 +787,7 @@ class BudgetService
         $isExistBudgetRequests = BudgetRequests::query()
             ->where('business_units_id', $payload['business_units_id'])
             ->whereNull('deleted_at')->first();
+
         if ($isExistBudgetRequests) {
             $emptyAttachment = BudgetRequests::query()
                 ->doesntHave('attachments')
@@ -779,6 +806,7 @@ class BudgetService
                 );
             }
         }
+
     }
 
     public function validateBudgetAmount($payload)
@@ -787,8 +815,8 @@ class BudgetService
         $year = Carbon::now()->year;
         $month = Carbon::now()->month;
         $rowMonth = 'month_' . $month;
-        $rowQuarter = 'quarter_' . ceil($month/3);
-        $rowSemester = 'semester_' . ceil($month/2);
+        $rowQuarter = 'quarter_' . ceil($month / 3);
+        $rowSemester = 'semester_' . ceil($month / 2);
 
         $budget = $this->viewData->getReportUsedBudgetMonthly(
             year: $year,
@@ -863,74 +891,74 @@ class BudgetService
 
     public function dashboardAnalytics($isFilter = null): Builder
     {
-       $query = $this->getDetailBudgetRequest()
-                    ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
-                    ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
-                    ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
-                    ->whereHas('budget')
-                    ->whereHas('transactions', function ($query) {
-                        $query->where('payment_status', 'paid');
-                        $query->where('ref_no', 'like', '%BDT%');
-                    })
-                    ->whereHas('chartOfAccount')
-                    ->where('transactions.ref_no', 'like', '%BDT%')
-                    ->groupBy('expense_categories.id')
-                    ->select(
-                        'expense_categories.code as expense_code',
-                        'expense_categories.name as expense_name',
-                        DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
+        $query = $this->getDetailBudgetRequest()
+            ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
+            ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
+            ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+            ->whereHas('budget')
+            ->whereHas('transactions', function ($query) {
+                $query->where('payment_status', 'paid');
+                $query->where('ref_no', 'like', '%BDT%');
+            })
+            ->whereHas('chartOfAccount')
+            ->where('transactions.ref_no', 'like', '%BDT%')
+            ->groupBy('expense_categories.id')
+            ->select(
+                'expense_categories.code as expense_code',
+                'expense_categories.name as expense_name',
+                DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
                                   budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
                                   budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
-                        DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
-                        DB::raw('SUM(transactions.final_total) as actual_sum')
-                    );
-       if ($isFilter == 'yes') {
-           $query->where('expense_categories.id', request()->expense_id);
-           $query->where('budget_requests.business_entities_id', request()->entities_id);
-           $query->where('budget_requests.business_sites_id', request()->sites_id);
-           $query->where('budget_requests.business_units_id', request()->units_id);
-           $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
-       }
-       return $query;
+                DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
+                DB::raw('SUM(transactions.final_total) as actual_sum')
+            );
+        if ($isFilter == 'yes') {
+            $query->where('expense_categories.id', request()->expense_id);
+            $query->where('budget_requests.business_entities_id', request()->entities_id);
+            $query->where('budget_requests.business_sites_id', request()->sites_id);
+            $query->where('budget_requests.business_units_id', request()->units_id);
+            $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+        }
+        return $query;
     }
 
     public function dashboardCount($isAssets = null, $isFilter = null): Builder
     {
-       $query = $this->getDetailBudgetRequest()
-                    ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
-                    ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
-                    ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
-                    ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
-                    ->whereHas('budget')->groupBy('budget_requests.coa')
-                    ->whereHas('transactions', function ($query) {
-                        $query->where('payment_status', 'paid');
-                        $query->where('ref_no', 'like', '%BDT%');
-                    })
-                    ->where('transactions.ref_no', 'like', '%BDT%')
+        $query = $this->getDetailBudgetRequest()
+            ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
+            ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
+            ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+            ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
+            ->whereHas('budget')->groupBy('budget_requests.coa')
+            ->whereHas('transactions', function ($query) {
+                $query->where('payment_status', 'paid');
+                $query->where('ref_no', 'like', '%BDT%');
+            })
+            ->where('transactions.ref_no', 'like', '%BDT%')
             ->groupBy('budget_requests.coa')
-                    ->AddSelect(
-                        'expense_categories.code as expense_code',
-                        'expense_categories.name as expense_name',
-                        'chart_of_accounts.account_type',
-                        DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
+            ->AddSelect(
+                'expense_categories.code as expense_code',
+                'expense_categories.name as expense_name',
+                'chart_of_accounts.account_type',
+                DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
                                   budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
                                   budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
-                        DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
-                        DB::raw('SUM(transactions.final_total) as actual_sum')
-                    );
-       if ($isAssets == 'yes') {
-           $query->where('chart_of_accounts.account_type', 'asset');
-       }elseif($isAssets == 'no') {
-           $query->where('chart_of_accounts.account_type', '!=', 'asset');
-       }
-       if ($isFilter == 'yes') {
-           $query->where('expense_categories.id', request()->expense_id);
-           $query->where('budget_requests.business_entities_id', request()->entities_id);
-           $query->where('budget_requests.business_sites_id', request()->sites_id);
-           $query->where('budget_requests.business_units_id', request()->units_id);
+                DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
+                DB::raw('SUM(transactions.final_total) as actual_sum')
+            );
+        if ($isAssets == 'yes') {
+            $query->where('chart_of_accounts.account_type', 'asset');
+        } elseif ($isAssets == 'no') {
+            $query->where('chart_of_accounts.account_type', '!=', 'asset');
+        }
+        if ($isFilter == 'yes') {
+            $query->where('expense_categories.id', request()->expense_id);
+            $query->where('budget_requests.business_entities_id', request()->entities_id);
+            $query->where('budget_requests.business_sites_id', request()->sites_id);
+            $query->where('budget_requests.business_units_id', request()->units_id);
             $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
-       }
+        }
 
-       return $query;
+        return $query;
     }
 }

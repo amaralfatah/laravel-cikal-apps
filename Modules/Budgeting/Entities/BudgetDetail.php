@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Entities;
 
+use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
@@ -54,4 +56,10 @@ class BudgetDetail extends Model
     {
         return $this->belongsTo(BusinessUnits::class, 'business_units_id');
     }
+
+    public function budgetApprovalHistory(): HasOne
+    {
+        return $this->hasOne(BudgetApprovalHistory::class, 'budget_detail_id', 'id');
+    }
+
 }

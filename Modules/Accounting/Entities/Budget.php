@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Entities;
 
+use App\BudgetApprovalHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -69,6 +70,16 @@ class Budget extends Model
     public function budgetApproval():HasOne
     {
         return $this->hasOne(BudgetApprovals::class, 'budget_id', 'id');
+    }
+
+    public function budgetApprovalHistory():HasOne
+    {
+        return $this->hasOne(BudgetApprovalHistory::class, 'budget_id', 'id');
+    }
+
+    public function budgetApprovalHistories():HasMany
+    {
+        return $this->hasMany(BudgetApprovalHistory::class, 'budget_id', 'id');
     }
 
     public function budgetDetails(): HasMany

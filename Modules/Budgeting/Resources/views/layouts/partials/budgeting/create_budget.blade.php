@@ -357,9 +357,9 @@
 
                 @include('budgeting::budget.modals.budget_settings_modal')
                 {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
-{{--                @if (!(request()->segment(1) == 'budget' && request()->segment(2) == 'plans'))--}}
-{{--                    @include('budgeting::budget.modals.add_budget_owner_modal_wizard')--}}
-{{--                @endif--}}
+                {{--                @if (!(request()->segment(1) == 'budget' && request()->segment(2) == 'plans'))--}}
+                {{--                    @include('budgeting::budget.modals.add_budget_owner_modal_wizard')--}}
+                {{--                @endif--}}
             @endslot
         @endcomponent
 
@@ -380,7 +380,7 @@
             let selections = [];
 
             document.addEventListener('DOMContentLoaded', () => {
-                console.log('dada')
+
                 const slider = document.querySelector('#budget-table-data');
                 let mouseDown = false;
                 let startX, scrollLeft;
@@ -442,7 +442,7 @@
                     console.log($(this).val())
                 });
 
-                function getAllInput() {
+                function getAllInput(check = false) {
                     let coa_name = ($('#coa  option:selected').text())
                     let site_name = ($('#business_sites_id  option:selected').text())
                     let unit_name = ($('#business_units_id  option:selected').text())
@@ -487,10 +487,14 @@
                         values[this.name] = value;
                     });
 
-                    if ((!values['business_sites_id']) || (!values['coa']) || (!values['coa_sub']) || (!values['business_entities_id'])) {
-                        toastr.error('Wrong data format please check again');
-                        return false
+                    if(check){
+                        if ((!values['business_sites_id']) || (!values['coa']) || (!values['coa_sub']) || (!values['business_entities_id'])) {
+                            toastr.error('Wrong data format please check again');
+                            return false
+                        }
                     }
+
+
                     return values;
                 }
 
@@ -659,23 +663,8 @@
                         reloadTable()
                         // clearTableHtml()
                     } else if (id == 'delete-selection') {
-                        let selectionRows = table.rows('.selected').data().toArray();
-                        console.log(selectionRows)
-                        // let data = getAllInput();
-                        if (selectionRows) {
-                            let filtered = [];
-                            dataTable.forEach(function (d) {
-                                // console.log(d.coa, data.coa, d.coa_sub, data.coa_sub, d.financial_year, data.financial_year, d.financial_month, data.financial_month)
-                                let selectedRow = selectionRows.find(row => row.coa == d.coa && row.coa_sub == d.coa_sub && row.financial_year == d.financial_year && row.financial_month == d.financial_month)
-                                if(!selectedRow){
-                                    filtered.push(d)
-                                }
-                                // if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
-                                //     filtered.push(d)
-                                // }
-                            });
 
-                            dataTable = filtered
+                            dataTable = removeDataTableBySelections()
                             console.log(dataTable)
                             reloadTable()
                             // dataTable = deleteBySelections(dataTable)
@@ -685,7 +674,7 @@
                             // listPeriods = [];
                             // groupedData = [];
                             // addSelection()
-                        }
+
 
                     } else if (id == 'submit-selection') {
                         $.ajax({
@@ -700,7 +689,7 @@
                                 if (result.success == true) {
                                     // $('#create_budget_plan').modal('hide');
                                     toastr.success(result.msg);
-                                    location.reload();
+                                    // location.reload();
                                     // const filteredArray = tableConfig.filter((element, index) => index < 4)
                                     // reloadTable(filteredArray);
                                     // checkApprove();
@@ -716,29 +705,23 @@
                 });
 
                 $(document).on('click', '#approve-budget', function (e) {
-                    console.log('dasd')
-                    // console.log(e.offsetX , $(this).width());
-                    const year = $('#financial_year').val();
-                    const business_units_id = $('select#business_units_id').val();
-                    const business_entities_id = $('select#business_entities_id').val();
-                    const business_sites_id = $('select#business_sites_id').val();
-                    const coa = $('select#coa').val();
-                    const tableName = $(this).closest('tr').data('table-name');
-                    const period = $(this).closest('tr').data('period');
+                    // console.log('dasd')
+                    // // console.log(e.offsetX , $(this).width());
+                    // const year = $('#financial_year').val();
+                    // const business_units_id = $('select#business_units_id').val();
+                    // const business_entities_id = $('select#business_entities_id').val();
+                    // const business_sites_id = $('select#business_sites_id').val();
+                    // const coa = $('select#coa').val();
+                    // const tableName = $(this).closest('tr').data('table-name');
+                    // const period = $(this).closest('tr').data('period');
+                    //
+                    // console.log('bbbb');
 
-                    console.log('bbbb');
-                    var url = "/budget/plans/show/modal/update-status?report_range=" + tableName
-                        + "&chart_of_account_id=" + coa
-                        + "&modal=" + true
-                        + "&type=" + 'edit'
-                        + "&period=" + period
-                        + "&business_units_id=" + business_units_id
-                        + "&business_entities_id=" + business_entities_id
-                        + "&business_sites_id=" + business_sites_id
-                        + "&financial_year=" + year;
+                    var url = "/budget/plans/show/modal/update-status";
                     $.ajax({
-                        method: 'GET',
+                        method: 'POST',
                         url: url,
+                        data: {'budget_details' : getApprovalData()},
                         dataType: 'html',
                         success: function (result) {
                             $('#status_modal').html(result).modal('show');
@@ -747,7 +730,38 @@
 
                 })
 
+                function getApprovalData(){
+                    let selectionRows = table.rows('.selected').data().toArray();
+                    console.log(selectionRows)
+                    if (selectionRows.length > 0) {
+                        return selectionRows
+                    } else{
+                        return dataTable
+                    }
+                }
 
+                function removeDataTableBySelections(){
+                    let selectionRows = table.rows('.selected').data().toArray();
+                    console.log(selectionRows)
+                    // let data = getAllInput();
+                    if (selectionRows.length > 0) {
+                        let filtered = [];
+                        dataTable.forEach(function (d) {
+                            // console.log(d.coa, data.coa, d.coa_sub, data.coa_sub, d.financial_year, data.financial_year, d.financial_month, data.financial_month)
+                            let selectedRow = selectionRows.find(row => row.coa == d.coa && row.coa_sub == d.coa_sub && row.financial_year == d.financial_year && row.financial_month == d.financial_month)
+                            if (!selectedRow) {
+                                filtered.push(d)
+                            }
+                            // if (!(d.business_sites_id == data.business_sites_id && d.business_units_id == data.business_units_id && d.coa == data.coa && d.coa_sub == data.coa_sub && d.financial_year == data.financial_year && d.financial_month == data.financial_month)) {
+                            //     filtered.push(d)
+                            // }
+                        });
+                        return filtered;
+
+                    } else{
+                        return dataTable
+                    }
+                }
                 function clearTableHtml() {
                     $('.thead-budget-table .each-year').each(function () {
                         $(this).remove()
@@ -789,6 +803,57 @@
                     table.clear();
                     table.rows.add(dataTable);
                     table.draw();
+                }
+
+                function reloadTableAjax(data) {
+                    if(data){
+                        console.log(new URLSearchParams(data).toString());
+                        $.ajax({
+                            method: 'GET',
+                            url: '/budget/plans',
+                            dataType:'json',
+                            data: data,
+                            success: function (result) {
+                                let budgetPlans =  result['budgetPlans'];
+                                if(result ? result['isBudgetApprove'] : false) {
+
+                                    $('#submit-selection').attr('disabled', true);
+                                    $('#submit-selection').css('background-color', 'red')
+                                    $('#approve-selection').css('display', 'block')
+                                    $('#create-selection').css('display', 'none')
+                                    $('#submit-selection span').html('waiting for approve')
+                                } else{
+                                    console.log('manan 2')
+                                    $('#submit-selection span').html('CREATE')
+                                    $('#approve-selection').css('display', 'none')
+                                    $('#create-selection').css('display', 'block')
+                                    $('#submit-selection').css('background-color', '#fea431')
+                                    $('#submit-selection').attr('disabled', false);
+                                }
+
+                                dataTable = [];
+                                if (budgetPlans) {
+                                    budgetPlans.forEach(function (d) {
+                                        if (d.budget_details) {
+                                            d.budget_details.forEach(function (d) {
+                                                d.coa_sub_name = d.chart_of_account_sub ? d.chart_of_account_sub.name : null
+                                                d.coa_sub = d.coa_sub_id ?? null
+                                                d.coa = d.chart_of_account_id ?? null
+                                                d.coa_name = d.chart_of_account ? d.chart_of_account.name : null
+                                                d.gl_code = d.chart_of_account ? d.chart_of_account.gl_code : null
+                                                d.unit_name = d.business_unit ? d.business_unit.name : null
+                                                d.site_name = d.business_site ? d.business_site.name : null
+                                                d.financial_month = d.financial_month ? (d.financial_month < 10 ? `0${d.financial_month}` : d.financial_month) : null
+                                                dataTable.push(d);
+                                            })
+                                        }
+                                    })
+                                    reloadTable()
+                                }
+                            }
+                        });
+                    }
+
                 }
 
                 function addSelection() {
@@ -1009,6 +1074,117 @@
                 }
 
 
+                $(document).on('change', '.checkbox-table', function () {
+                    <!--d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month-->
+                    console.log('aaa')
+                    if (this.checked) {
+                        let coa = $(this).data('coa');
+                        let financialYear = $(this).data('financial-year');
+                        let financialMonth = $(this).data('financial-month');
+                        let coaSub = $(this).data('coa-sub');
+
+                        console.log('bb', [coa, financialYear, financialMonth, coaSub])
+                    } else {
+
+                    }
+                });
+
+                $('#business_entities_id').on('change', function () {
+                    console.log('clik business_entities')
+                    getSites();
+                    getUnits();
+                    reloadTableAjax(false)
+                    console.log('clik done')
+                });
+
+                $('#business_sites_id').on('change', function () {
+                    getUnits();
+                    reloadTableAjax(getAllInput())
+                });
+                $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function () {
+                    getCoa();
+                    reloadTableAjax(getAllInput())
+                });
+
+                $('#coa').on('change', function () {
+                    getCoaSubs();
+                });
+
+                function getSites() {
+                    console.log('dasdad')
+                    const data = {
+                        entities_id: $('#business_entities_id').val(),
+                    };
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/business-entities/get-entities',
+                        dataType: 'html',
+                        data: data,
+                        success: function (result) {
+                            console.log('s', result)
+                            $('select#business_sites_id').html(result);
+                        },
+                    });
+                }
+
+                function getUnits() {
+                    var data = {
+                        sites_id: $("#business_sites_id").val()
+                    };
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/business-units/get-units',
+                        dataType: 'html',
+                        data: data,
+                        success: function (result) {
+                            $('select#business_units_id').html(result);
+                        }
+                    });
+                }
+
+                function getCoa() {
+                    var data = {
+                        sites_id: $("#business_sites_id").val(),
+                        units_id: $("#business_units_id").val(),
+                        entities_id: $("#business_entities_id").val(),
+                    };
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/business-units/get-coa',
+                        dataType: 'html',
+                        data: data,
+                        success: function (result) {
+                            $('select#coa').html(result);
+                            getCoaSubs()
+                        }
+                    })
+
+                }
+
+                function getCoaSubs() {
+                    console.log('aaaaa');
+                    var data = {
+                        business_sites_id: $("#business_sites_id").val(),
+                        business_units_id: $("#business_units_id").val(),
+                        business_entities_id: $("#business_entities_id").val(),
+                        coa_id: $("#coa").val(),
+                    };
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/accounting/sub-coa/coa-sub',
+                        dataType: 'html',
+                        data: data,
+                        success: function (result) {
+                            console.log(result)
+                            $('select#coa_sub').html(result);
+
+                        }
+                    })
+                }
             });
         </script>
         @stop
@@ -1109,123 +1285,6 @@
         </style>
 
 
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-
-                $(document).on('change', '.checkbox-table', function () {
-                    <!--d.coa , data.coa , d.financial_year ,data.financial_year , d.financial_month , data.financial_month-->
-                    console.log('aaa')
-                    if (this.checked) {
-                        let coa = $(this).data('coa');
-                        let financialYear = $(this).data('financial-year');
-                        let financialMonth = $(this).data('financial-month');
-                        let coaSub = $(this).data('coa-sub');
-
-                        console.log('bb', [coa, financialYear, financialMonth, coaSub])
-                    } else {
-
-                    }
-                });
-
-                $('#business_entities_id').on('change', function () {
-                    console.log('clik business_entities')
-                    getSites();
-                    getUnits();
-                    console.log('clik done')
-                });
-
-                $('#business_sites_id').on('change', function () {
-                    getUnits();
-                });
-                $('#coa').on('change', function () {
-                    getCoaSubs();
-                });
-
-                $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function () {
-                    getCoa();
-                });
-
-                function getSites() {
-                    console.log('dasdad')
-                    const data = {
-                        entities_id: $('#business_entities_id').val(),
-                    };
-
-                    $.ajax({
-                        method: 'GET',
-                        url: '/business-entities/get-entities',
-                        dataType: 'html',
-                        data: data,
-                        success: function (result) {
-                            console.log('s',result)
-                            $('select#business_sites_id').html(result);
-                        },
-                    });
-                }
-
-                function getUnits() {
-                    var data = {
-                        sites_id: $("#business_sites_id").val()
-                    };
-
-                    $.ajax({
-                        method: 'GET',
-                        url: '/business-units/get-units',
-                        dataType: 'html',
-                        data: data,
-                        success: function (result) {
-                            $('select#business_units_id').html(result);
-                        }
-                    });
-                }
-
-                function getCoa() {
-                    var data = {
-                        sites_id: $("#business_sites_id").val(),
-                        units_id: $("#business_units_id").val(),
-                        entities_id: $("#business_entities_id").val(),
-                    };
-
-                    $.ajax({
-                        method: 'GET',
-                        url: '/business-units/get-coa',
-                        dataType: 'html',
-                        data: data,
-                        success: function (result) {
-                            $('select#coa').html(result);
-                            getCoaSubs()
-                        }
-                    })
-
-                }
-
-                function getCoaSubs() {
-                    console.log('aaaaa');
-                    var data = {
-                        business_sites_id: $("#business_sites_id").val(),
-                        business_units_id: $("#business_units_id").val(),
-                        business_entities_id: $("#business_entities_id").val(),
-                        coa_id: $("#coa").val(),
-                    };
-
-                    $.ajax({
-                        method: 'GET',
-                        url: '/accounting/sub-coa/coa-sub',
-                        dataType: 'html',
-                        data: data,
-                        success: function (result) {
-                            console.log(result)
-                            $('select#coa_sub').html(result);
-
-                        }
-                    })
-                }
-            });
-
-
-
-
-        </script>
 
 
         @section('css')
