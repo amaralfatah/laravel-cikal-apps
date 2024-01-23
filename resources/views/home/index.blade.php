@@ -331,7 +331,7 @@
 
                     </div>
                     <div class="col-md-6"style="padding-left: 0%;max-height:225px;">
-                        <div class="info-box  info-box-new-style" style="height:225px; background-color: #ddd; min-height: 100px;width:100%">
+                        <div class="info-box2 info-box-new-style" style="background-color: #ddd; max-height: 225px; overflow: hidden; width: 100%;">
                             <a href="#" onclick="toggleContent('expenseContent')" class="active">Expense</a>
                             <a href="#" onclick="toggleContent('purchaseContent')">Purchase</a>
                             <a href="#" onclick="toggleContent('purchaseDueContent')">Purchase Due</a>

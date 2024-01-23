@@ -226,6 +226,10 @@ margin-bottom: -35px;
     .select2 {
         width: 90%;
     }
+
+    div.table-responsive > div.dataTables_wrapper > div.row > div[class^='col-']:first-child {
+        padding-left: 60px;
+    }
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -293,8 +297,6 @@ div.info-box2 {
     margin-top: 20px;
     margin-bottom: 20px;
     border: 1px solid #eee !important;
-
-
 }
 
 @media (max-width: 450px) {
@@ -2173,7 +2175,7 @@ small {
     div.dt-buttons.btn-group {
         max-width: 100%;
         box-sizing: border-box;
-        float: right; /* atau float: left; */
+        float: right;
         display: flex;
         margin-top: -5px;
         flex-wrap: nowrap;
@@ -2230,7 +2232,7 @@ small {
         > .col-sm-3
         > #data-table_filter.dataTables_filter
         input {
-        margin-left: 59em !important;
+        margin-left: 59.4em !important;
     }
 
     #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
@@ -2269,6 +2271,18 @@ small {
     #table-tax-budget-report_filter.dataTables_filter input {
         margin-left: 38em !important;
     }
+
+    #contact_table_wrapper > .row.text-right > .col-sm-7,
+    #purchase_requisition_table_wrapper > .row.text-right > .col-sm-7,
+    #purchase_order_table_wrapper > .row.text-right > .col-sm-7,
+    #purchase_table_wrapper> .row.text-right > .col-sm-7{
+
+           margin-left: 395px;
+    }
+    #sell_table_wrapper> .row.text-right > .col-sm-7{
+        margin-left: 393px;
+    }
+
     .row.text-right > .col-sm-7 {
         width: 0px;
         margin-left: 390px;
@@ -2340,7 +2354,7 @@ small {
     #sell_payment_report_table_wrapper > .row.text-right > .col-sm-7,
     #register_report_table_wrapper > .row.text-right > .col-sm-7,
     #activity_log_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 386px;
+        margin-left: 382px;
     }
 
     #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
@@ -2418,10 +2432,6 @@ ul.dt-button-collection {
     min-width: 150px;
 }
 
-/* .form-control.input-sm{
-    width: 100% !important;
-} */
-
 /* end */
 
 /* invoice label */
@@ -2452,14 +2462,7 @@ ul.dt-button-collection {
 }
 
 /* end */
-/* .select2-selection__arrow {
-    width: 30%;
-}
 
-.select2-container--default .select2-selection--single {
-    width: 85% !important;
-}
-
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-    width: 40%;
+/* .modal-header{
+    border-bottom: none;
 } */

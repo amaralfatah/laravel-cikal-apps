@@ -608,7 +608,7 @@
                     <div id="requisition-permissions" class="collapse check-group">
 
                     <div class="col-md-2">
-                        <div class="checkbox">
+                        <div class="checkbox" style="margin-left: 79px">
                             <label>
                                 <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
                             </label>
@@ -681,7 +681,7 @@
                     <div id="requisition-order" class="collapse check-group">
 
                     <div class="col-md-2">
-                        <div class="checkbox">
+                        <div class="checkbox" style="margin-left: 79px;">
                             <label>
                                 <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
                             </label>

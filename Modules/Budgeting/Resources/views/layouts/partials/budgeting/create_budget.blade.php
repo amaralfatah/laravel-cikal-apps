@@ -1189,6 +1189,7 @@
         </script>
         @stop
 
+        @section('css')
 
         <style>
             .total-nominal {
@@ -1283,6 +1284,7 @@
             }
 
         </style>
+        @endsection
 
 
 
