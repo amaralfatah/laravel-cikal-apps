@@ -361,7 +361,7 @@ class BudgetingController extends Controller
             ->where('business_entities_id', $request->business_entities_id)
             ->where('business_sites_id', $request->business_sites_id)
             ->where('business_units_id', $request->business_units_id)
-            ->whereHas('budgetApprovalHistory')
+            ->whereHas('budgetDetails.budgetApprovalHistory')
             ->orderBy('financial_year')
             ->exists();
 
@@ -1142,7 +1142,7 @@ class BudgetingController extends Controller
 //                        ->toArray();
 //                })
 //                ->toArray();
-            $payloads = [];
+//            $payloads = [];
 //            $budgetIds = collect($payload['budget_details'])->unique('budget_id')->pluck('budget_id')->toArray();
 //            $budgetDetailIds = collect($payload['budget_details'])->unique('id')->pluck('id')->toArray();
             $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function($item){

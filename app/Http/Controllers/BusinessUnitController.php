@@ -8,6 +8,7 @@ use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessSchoolType;
 use App\BusinessUnits;
+use App\Enums\ApprovalStatusEnum;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\SellingPriceGroup;
@@ -475,7 +476,12 @@ class BusinessUnitController extends Controller
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 ->where('business_units_id', $payload['business_units_id'])
-                ->doesntHave('budgetApproval.budgetApprovalHistory')
+                ->doesntHave('budgetDetails.budgetApprovalHistory')
+                ->with([
+                    'budgetDetails' => function ($query) {
+                        $query->where('status_id', ApprovalStatusEnum::APPROVED);
+                    },
+                ])
                 ->get();
             $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
             $query = ChartOfAccount::query()

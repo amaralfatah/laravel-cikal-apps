@@ -239,24 +239,24 @@ class CoreServices
             ->where('coa_id', $coaId);
 
 
-        if($type == 'budget_request'){
+        if ($type == 'budget_request') {
             $budget = Budget::query()
                 ->where('financial_year', Carbon::now()->year)
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
                 ->where('business_units_id', $unitId)
                 ->where('chart_of_account_id', $coaId)
-                ->doesntHave('budgetApproval.budgetApprovalHistory')
-                ->with(['budgetDetails' => function($query){
-                    $query->where('status_id', ApprovalStatusEnum::APPROVED);
-                }])
+                ->doesntHave('budgetDetails.budgetApprovalHistory')
+                ->with([
+                    'budgetDetails' => function ($query) {
+                        $query->where('status_id', ApprovalStatusEnum::APPROVED);
+                    }
+                ])
                 ->first();
-
 
             $coaIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
             $query = $query->whereIn('id', $coaIds);
         }
-
 
 
         $coaSubs = $query->pluck('name', 'id');

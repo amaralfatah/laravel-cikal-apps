@@ -254,7 +254,7 @@ class BudgetViewDataService
 //            ->where('business_units_id', $defaultUnit)
             ->where('business_entities_id', $defaultEntity)
             ->where('business_sites_id', $defaultSite)
-            ->whereHas('budgetApproval.budgetApprovalHistory')
+            ->whereHas('budgetDetails.budgetApprovalHistory')
             ->orderBy('financial_year')
             ->exists();
 
@@ -273,12 +273,6 @@ class BudgetViewDataService
                 ])
                 ->orderBy('financial_year')
                 ->get();
-
-
-
-
-
-//        dd($budgetPlan->toArray(),$maxBudgetYear, $minBudgetYear);
 
 
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
@@ -423,7 +417,7 @@ class BudgetViewDataService
                 entity: $entity,
                 site: $site
             )
-            ->whereHas('budgetPlan.budgetApproval.budgetApprovalHistory')
+            ->whereHas('budgetPlan.budgetDetails.budgetApprovalHistory')
             ->where('active', 1)
             ->where('id', $coaId)
             ->first();
