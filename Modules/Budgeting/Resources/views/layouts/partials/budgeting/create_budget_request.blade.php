@@ -63,7 +63,6 @@
                                             'vendor_payment' => 'Vendor Payment',
                                             'reimbursement' => 'Reimbursement',
                                             'runds_receipt' => 'Funds Receipt',
-                                            'lpj' => 'LPJ',
                                             ],
                                             null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
                                         </div>
