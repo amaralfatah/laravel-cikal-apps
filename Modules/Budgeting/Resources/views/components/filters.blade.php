@@ -1,5 +1,5 @@
 <div class="box @if (!empty($class)) {{ $class }} @else box-solid @endif" id="accordion">
-	<div class="box-header with-border" style="cursor: pointer;">
+	<div class="box-header" style="cursor: pointer;margin-top: 16px;margin-bottom: -10px;margin-left: 27px;">
 		<h3 class="box-title">
 			<a data-toggle="collapse" data-parent="#accordion" href="#collapseFilter">
 				@if (!empty($icon))
