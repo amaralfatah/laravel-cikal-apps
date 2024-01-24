@@ -120,12 +120,12 @@ class ManageUserController extends Controller
         $locations              = $this->coreService->entitiesForDropdown($business_id);
 		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
 		$locationsUnits         = $this->coreService->unitsForDropdown($business_id);
-
+        $businessEntities = BusinessLocation::forDropdown($business_id);
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData ( 'moduleViewPartials', [ 'view' => 'manage_user.create' ] );
 
 		return view ( 'manage_user.create' )
-			->with ( compact ( 'roles', 'username_ext', 'locations', 'form_partials', 'locationsEntities', 'locationsUnits' ) )
+			->with ( compact ( 'businessEntities','roles', 'username_ext', 'locations', 'form_partials', 'locationsEntities', 'locationsUnits' ) )
 		;
 	}
 
@@ -157,6 +157,7 @@ class ManageUserController extends Controller
 			$output = [
 				'success' => 1,
 				'msg'     => __ ( 'user.user_added' ),
+                'redirect' => url('users'),
 			];
 		}
 		catch ( Exception $e ) {
@@ -167,7 +168,8 @@ class ManageUserController extends Controller
 				'msg'     => $e->getMessage(). $e->getFile() //__ ( 'messages.something_went_wrong' ),
 			];
 		}
-		return redirect ( 'users' )->with ( 'status', $output );
+        return response()->json($output);
+//		return redirect ( 'users' )->with ( 'status', $output );
 	}
 
 	/**
@@ -232,20 +234,52 @@ class ManageUserController extends Controller
 			$is_checked_checkbox = false;
 		}
 
-		$locations              = $this->coreService->entitiesForDropdown($business_id);
-		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
-		$locationsUnits         = $this->coreService->unitsForDropdown($business_id, true);
+		$locations              = $this->coreService->entitiesForDropdown($business_id) ?? [];
+		$locationsEntities      = $this->coreService->sitesForDropdown($business_id) ?? [];
+		$locationsUnits         = $this->coreService->unitsForDropdown($business_id, true)??[];
 
 		$permitted_locations = $user->permitted_locations ();
 		$permitted_locations_entities = $user->permitted_locations_entities();
 		$permitted_locations_units = $user->permitted_locations_units();
 		$username_ext        = $this->moduleUtil->getUsernameExtension ();
 
+
+        $businessLocations = BusinessUnits::query()
+            ->whereIn('id', $permitted_locations_units)
+            ->select(['id', 'alias', 'name','business_sites_id'])
+            ->with([
+                'businessEntity' => function($query) use ($permitted_locations_entities) {
+                    $query
+                        ->whereIn('id', $permitted_locations_entities)
+                        ->select('id', 'alias', 'name','business_sites_id');
+                },
+                'businessEntity.businessLocation' => function($query) use ($permitted_locations) {
+                    $query->whereIn('id', $permitted_locations)
+                        ->select('id', 'name','alias');
+                }
+            ])->get();
+
+        $userPermittedLocations = collect($businessLocations)->map(function ($query){
+            $query->business_units_id = $query->id ?? null;
+            $query->unit_name = $query->name ?? null;
+            $query->business_sites_id = $query->businessEntity->id ?? null;
+            $query->site_name = $query->businessEntity->name ?? null;
+            $query->is_from_db = true;
+            $query->business_entities_id = $query->businessEntity->businessLocation->id ?? null;
+            $query->entity_name = $query->businessEntity->businessLocation->name ?? null;
+
+            return collect($query)->except('business_entity')->toArray();
+        })
+            ->sortBy('business_entities_id')
+            ->values()
+            ->toArray();
+
+        $businessEntities = BusinessLocation::forDropdown($business_id);
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData ( 'moduleViewPartials', [ 'view' => 'manage_user.edit', 'user' => $user ] );
 
 		return view ( 'manage_user.edit' )
-			->with ( compact ( 'roles', 'user', 'permitted_locations_units', 'locationsUnits', 'locationsEntities', 'permitted_locations_entities', 'contact_access', 'is_checked_checkbox', 'locations', 'permitted_locations', 'form_partials', 'username_ext' ) )
+			->with ( compact ( 'businessEntities','userPermittedLocations','roles', 'user', 'permitted_locations_units', 'locationsUnits', 'locationsEntities', 'permitted_locations_entities', 'contact_access', 'is_checked_checkbox', 'locations', 'permitted_locations', 'form_partials', 'username_ext' ) )
 		;
 	}
 
@@ -371,10 +405,11 @@ class ManageUserController extends Controller
 
 			event ( new UserCreatedOrModified( $user, 'updated' ) );
 
-			$output = [
-				'success' => 1,
-				'msg'     => __ ( 'user.user_update_success' ),
-			];
+            $output = [
+                'success' => 1,
+                'msg'     => __ ( 'user.user_added' ),
+                'redirect' => url('users'),
+            ];
 
 			DB::commit ();
 		}
@@ -389,7 +424,10 @@ class ManageUserController extends Controller
 			];
 		}
 
-		return redirect ( 'users' )->with ( 'status', $output );
+
+        return response()->json($output);
+
+//		return redirect ( 'users' )->with ( 'status', $output );
 	}
 
 	private function getAdmins()
