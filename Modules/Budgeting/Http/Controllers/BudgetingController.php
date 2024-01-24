@@ -264,6 +264,7 @@ class BudgetingController extends Controller
                     foreach ($item['budget_details'] as $budgetDetail) {
                         $id = Str::uuid()->toString();
                         $budgetDetail['budget_id'] =  $budget->id;
+                        $budgetDetail['budget_date'] =  $budgetDetail['financial_year']. '-'. $budgetDetail['financial_month']. '-01';
                         $budgetDetail['id'] =   $budgetDetail['id'] ??$id;
                         $budgetDetailHistories[] = $budgetDetail;
                         $budgetDetails[] = collect($budgetDetail)->only([
@@ -276,6 +277,7 @@ class BudgetingController extends Controller
                             'coa_sub_id',
                             'financial_year',
                             'financial_month',
+                            'budget_date',
                             'business_id',
                             'amount',
                             'quantity',
