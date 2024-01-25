@@ -1023,7 +1023,6 @@ return [
 	'sunday'                                         => 'Sunday',
 	'card'                                           => 'Card|Cards',
 	'expiration'                                     => 'Expiration',
-	'settings'                                       => "Settings",
 	'for_period'                                     => 'for period',
 	'as_at'                                          => 'as at',
 	'payment_type'                                   => 'Payment Type|Payment Types',
@@ -1049,4 +1048,6 @@ return [
 	'delete_accounts'                                => 'Delete Budgeting',
 	'budget_approval'                                => 'Approval budgeting',
 	'request_budgeting'                              => 'Request Budgeting',
+	'view_dashboard'                              => 'View Dashboard',
+	'access_budgeting'                              => 'Access Budgeting',
 ];

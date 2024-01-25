@@ -59,6 +59,16 @@ class DataController extends Controller
 	{
 		return [
 			[
+				'value'   => 'budgeting.access_budgeting',
+				'label'   => __ ( 'budgeting::lang.access_budgeting' ),
+				'default' => false
+			],
+            [
+				'value'   => 'budgeting.view_dashboard',
+				'label'   => __ ( 'budgeting::lang.view_dashboard' ),
+				'default' => false
+			],
+            [
 				'value'   => 'budgeting.create',
 				'label'   => __ ( 'budgeting::lang.create_accounts' ),
 				'default' => false
@@ -165,12 +175,12 @@ class DataController extends Controller
 	/**
 	 * Adds cms menus
 	 *
-	 * @return null
+	 * @return void
 	 * @throws ContainerExceptionInterface
 	 * @throws NotFoundExceptionInterface
 	 */
-	public function modifyAdminMenu()
-	{
+	public function modifyAdminMenu(): void
+    {
 		$business_id = session ()->get ( 'user.business_id' );
 		$module_util = new ModuleUtil();
 
@@ -179,12 +189,18 @@ class DataController extends Controller
 		$commonUtil = new Util();
 		$is_admin   = $commonUtil->is_admin ( auth ()->user (), $business_id );
 
-		if (auth ()->user ()->can ( 'budgeting.view' ) && $isBudgetingEnable) {
+        if (!auth()->user()->can('budgeting.view_dashboard')) {
+            $url = [BudgetingController::class, 'owner'];
+        }else {
+            $url = [BudgetingController::class, 'index' ];
+        }
+
+		if (auth ()->user ()->can ( 'budgeting.access_budgeting' ) && $isBudgetingEnable) {
 			Menu::modify (
 				'admin-sidebar-menu',
-				function ($menu) use ($is_admin) {
-					if (auth ()->user ()->can( 'budgeting.view' )) {
-						$menu->url ( action ( [ BudgetingController::class, 'index' ] ), '' . __ ( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fal fa-money-check', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request ()->segment ( 1 ) == 'budget' ] )->order ( 11 );
+				function ($menu) use ($is_admin, $url) {
+					if (auth ()->user ()->can( 'budgeting.access_budgeting' )) {
+						$menu->url ( action ( $url ), '' . __ ( 'e-Budgeting' ), [ 'icon' => 'fa fa-lg fal fa-money-check', 'style' => config ( 'app.env' ) == 'demo' ? 'background-color: #D483D9;' : '', 'active' => request ()->segment ( 1 ) == 'budget' ] )->order ( 11 );
 					}
 				}
 			);

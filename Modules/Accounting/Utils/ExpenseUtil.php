@@ -17,12 +17,12 @@ use Yajra\DataTables\Facades\DataTables;
 class ExpenseUtil
 {
 
-	/**
-	 * Constructor
-	 *
-	 * @param TransactionUtil $transactionUtil
-	 * @return void
-	 */
+    /**
+     * Constructor
+     *
+     * @param  TransactionUtil  $transactionUtil
+     * @param  ModuleUtil  $moduleUtil
+     */
 	public function __construct(TransactionUtil $transactionUtil, ModuleUtil $moduleUtil)
 	{
 		$this->transactionUtil = $transactionUtil;
@@ -430,13 +430,9 @@ class ExpenseUtil
 		}
         return datatables()->eloquent( $expenses )
                          ->addColumn ( 'mapping', function ($row) {
-			                 if (!empty( $row->journal_entry_id )) {
-				                 return '<span class="label label-success">' . trans ( 'accounting::general.has_been_mapped' ) . '</span>';
-			                 } else {
-				                 return '<button class="btn btn-xs btn-success" onclick="setTransactionId(' . $row->id . ')" data-toggle="modal" data-target="#mapTransactionsModal">
+			                 return '<button class="btn btn-xs btn-success" onclick="setTransactionId(' . $row->id . ')" data-toggle="modal" data-target="#mapTransactionsModal">
                             MAP <span class="fas fa-share"></span>
                         </button>';
-			                 }
 		                 } )
                          ->addColumn ( 'chart_of_account', function ($row) {
 			                 if (!empty( $row->journal_entry_id )) {

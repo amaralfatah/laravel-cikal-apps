@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
+use Auth;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class LoginController extends Controller
 		$this->businessUtil->activityLog ( auth ()->user (), 'logout' );
 
 		request ()->session ()->flush ();
-		\Auth::logout ();
+		Auth::logout ();
 
 		return redirect ( '/login' );
 	}
@@ -91,7 +92,7 @@ class LoginController extends Controller
 		$this->businessUtil->activityLog ( $user, 'login', null, [], false, $user->business_id );
 
 		if (!$user->business->is_active) {
-			\Auth::logout ();
+			Auth::logout ();
 
 			return redirect ( '/login' )
 				->with (
@@ -100,7 +101,7 @@ class LoginController extends Controller
 				)
 			;
 		} elseif ($user->status != 'active') {
-			\Auth::logout ();
+			Auth::logout ();
 
 			return redirect ( '/login' )
 				->with (
@@ -109,7 +110,7 @@ class LoginController extends Controller
 				)
 			;
 		} elseif (!$user->allow_login) {
-			\Auth::logout ();
+			Auth::logout ();
 
 			return redirect ( '/login' )
 				->with (
@@ -118,7 +119,7 @@ class LoginController extends Controller
 				)
 			;
 		} elseif (($user->user_type == 'user_customer') && !$this->moduleUtil->hasThePermissionInSubscription ( $user->business_id, 'crm_module' )) {
-			\Auth::logout ();
+			Auth::logout ();
 
 			return redirect ( '/login' )
 				->with (
@@ -131,10 +132,29 @@ class LoginController extends Controller
 
 	protected function redirectTo()
 	{
-		$user = \Auth::user ();
+		$user = Auth::user ();
 		if (!$user->can ( 'dashboard.data' ) && $user->can ( 'sell.create' )) {
 			return '/pos/create';
 		}
+
+        // -- accounting
+        if (!$user->can ( 'dashboard.data' ) && $user->can ( 'accounting.dashboard' )) {
+			return '/accounting/dashboard';
+		}
+
+        //-- budgeting
+        if (!$user->can ( 'dashboard.data' ) && $user->can('budgeting.view_dashboard')){
+            return '/budget/dashboard';
+        }
+        if (!$user->can ( 'dashboard.data' ) && $user->can('budgeting.create')){
+            return '/budget/requests';
+        }
+        // -- end budgeting
+
+        //-- treasury
+        if (!$user->can ( 'dashboard.data' ) && $user->can('treasury.view')){
+            return '/treasury-dashboard';
+        }
 
 		if ($user->user_type == 'user_customer') {
 			return 'contact/contact-dashboard';

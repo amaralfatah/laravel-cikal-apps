@@ -16,6 +16,7 @@ class DataController extends Controller
 	public function user_permissions()
 	{
 		return [
+			[ 'value' => 'accounting.dashboard', 'label' => 'View Dashboard' ],
 			[ 'value' => 'accounting.view', 'label' => 'View Accounting' ],
 			[ 'value' => 'accounting.chart_of_accounts.index', 'label' => 'View Chart of accounts' ],
 			[ 'value' => 'accounting.chart_of_accounts.create', 'label' => 'Create Chart of accounts' ],

@@ -10,6 +10,7 @@ use App\Transaction;
 use App\User;
 use Carbon\Carbon;
 use DB;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\JournalEntry;
@@ -201,7 +202,7 @@ class BudgetService
                 'budget_requests.created_at as date', 'budget_requests.status',
                 'budget_requests.invoice_type', 'coas.name as coa_name',
                 'budget_requests.tax_rate_id', 'tr.tax_object_desc as tax_rate_name', 'tr.tax_object_code as tax_rate_code',
-                'budget_requests.budget_no', 'tc.due_date_at as due_date', 'tc.create_due_date_at as aging',
+                'budget_requests.budget_no', 'budget_requests.created_at as budget_date_at',
                 'budget_requests.payment_type',
                 'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
                 'budget_statuses.color as status_color', 'budget_approvals.approval_type',
@@ -238,7 +239,7 @@ class BudgetService
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public function createBudgetRequestData(array $payloads, string $userId, bool $withValidation = false): array
     {
@@ -275,8 +276,8 @@ class BudgetService
             $budgetRequest['recipient_controller'] = $approveList['requester'] ?? null;
 
             return $budgetRequest;
-        } catch (\Exception $e) {
-            throw new \Exception($e->getMessage());
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage());
         }
     }
 
@@ -429,8 +430,8 @@ class BudgetService
             $input['status'] = 2;
             $input['created_by'] = $userId;
             return $input;
-        } catch (\Exception $e) {
-            throw new \Exception($e->getMessage());
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage());
         }
     }
 
@@ -630,7 +631,7 @@ class BudgetService
                 ->log("Map expense budget request transaction to journal entry");
 
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
         } catch (\Throwable $e) {
 
@@ -797,7 +798,7 @@ class BudgetService
                 ->first();
 
             if ($emptyAttachment) {
-                throw new \Exception('Budget request cannot be create because '
+                throw new Exception('Budget request cannot be create because '
                     . ($emptyAttachment->createdBy->first_name ?? 'user_first_name')
                     . ' '
                     . ($emptyAttachment->createdBy->last_name ?? 'user_last_name')
@@ -809,6 +810,9 @@ class BudgetService
 
     }
 
+    /**
+     * @throws Exception
+     */
     public function validateBudgetAmount($payload)
     {
         Carbon::setLocale('id');
@@ -842,14 +846,14 @@ class BudgetService
 
         // Validate if budget plan not found
         if (blank($budgetPlan ?? null)) {
-            throw new \Exception('Budget Plan for this COA not Found');
+            throw new Exception('Budget Plan for this COA not Found');
         }
 
         // Validate if budget plan not been seet
         $isDefault = !(($budgetPlan->budgetPlan->id ?? false));
         if ($isDefault) {
             $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
-            throw new \Exception(
+            throw new Exception(
                 'Budget Plan for COA '
                 . $budgetPlan->name
                 . 'on '
@@ -869,7 +873,7 @@ class BudgetService
         $isHigherThanBudgetPlan = $totalBudgetUsed > $totalBudgetPlan;
         if ($isHigherThanBudgetPlan) {
             $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
-            throw new \Exception(
+            throw new Exception(
 
                 'Your request is rejected, '
                 . ' higher ('

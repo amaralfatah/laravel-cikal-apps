@@ -70,7 +70,9 @@ class TransactionPaymentController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
+     * @param  Request  $request
+     * @return array|RedirectResponse
+     * @throws Throwable
      */
     public function store(Request $request)
     {
@@ -81,7 +83,9 @@ class TransactionPaymentController extends Controller
 
             $transaction_before = $transaction->replicate();
 
-            if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') || auth()->user()->can('all_expense.access') || auth()->user()->can('view_own_expense'))) {
+            if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') ||
+                auth()->user()->can('all_expense.access') || auth()->user()->can('view_own_expense')
+            )) {
                 abort(403, 'Unauthorized action.');
             }
 
@@ -144,7 +148,8 @@ class TransactionPaymentController extends Controller
                 }
 
                 //update payment status
-                $payment_status = $this->transactionUtil->updatePaymentStatus($transaction_id, $transaction->final_total);
+                $payment_status = $this->transactionUtil->updatePaymentStatus($transaction_id,
+                    $transaction->final_total_custom ?? $transaction->final_total);
                 $transaction->payment_status = $payment_status;
 
                 $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);

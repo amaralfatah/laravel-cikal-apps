@@ -34,27 +34,26 @@
 <div class="row">
 	<div class="col-sm-3">
 		<div class="form-group">
-		
-			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
+
+			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control select2 input-sm',
 			'id' => 'select_location_id',
 			'required', 'autofocus'], $bl_attributes); !!}
 		</div>
 	</div>
-
 	<div class="col-sm-3">
 		<div class="form-group">
-			
-			{!! Form::select('select_business_site', [], null, ['class' => 'form-control input-sm',
-			'id' => 'select_business_site'], $bl_attributes); !!}
+
+			{!! Form::select('select_business_site', $business_sites, $default_site->id ?? null, ['class' => 'form-control select2 input-sm',
+			'id' => 'select_business_site'], $bl_attributes_sites); !!}
 			
 		</div>
 	</div>
 
 	<div class="col-sm-3">
 		<div class="form-group">
-			
-			{!! Form::select('select_business_unit', [],null, ['class' => 'form-control input-sm',
-			'id' => 'select_business_unit'], $bl_attributes); !!}
+
+			{!! Form::select('select_business_unit', $business_units, $default_units->id ?? null, ['class' => 'form-control select2 input-sm',
+			'id' => 'select_business_unit'], $bl_attributes_units); !!}
 			
 		</div>
 	</div>
@@ -963,7 +962,7 @@
     	});
 
 
-		$(document).ready(function () {
+        /*$(document).ready(function () {
 			getDefaultBusinessIdentity();
 
 			$(document).on('change', '#select_location_id', function () {
@@ -973,7 +972,7 @@
 			$(document).on('change', '#select_business_site', function () {
 				getUnits();
 			});
-		});
+		});*/
 
 		function getSites() {
 			var data = {

@@ -1,56 +1,45 @@
 @extends('layouts.app')
-@section('title', __( 'tax_rate.tax_rates' ))
+@section('title', __( 'lang_v1.accountability_menu' ))
 
 @section('content')
 	<!-- Content Header (Page header) -->
 	<section class="content-header no-print">
 		<section class="content-header">
-			<h1>{{ __('Tax System') }}
-				{{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
-
+			<h1>{{ __('lang_v1.fta') }}
 			</h1>
-			@include('layouts.nav')
-
 		</section>
 	</section>
 
 	<section class="content" style="min-height:110px">
 		@component('components.filters', ['title' => __('report.filters')])
-			@include('tax_rate.partials.tax_list_filters')
+			@include('fta.partials.filters')
 			@if(!empty($sources))
 				<div class="col-md-3">
 					<div class="form-group">
 						{!! Form::label('tax_list_filter_source',  __('lang_v1.sources') . ':') !!}
-
 						{!! Form::select('tax_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 					</div>
 				</div>
 			@endif
 			<div class="col-sm-12" style='padding-top: 5% !important;'>
 				<div class="row">
-					<div class="table-responsive tbl-own">
-						<table id="table-tax-budget"
-						       class="table table-striped table-condensed table-hover">
+					<div class="table-responsive">
+						<table id="advance" class="table table-striped table-condensed table-hover">
 							<thead>
 							<tr>
-								<th>Budget No</th>
+								<th>Action</th>
+								<th>@lang('budgeting::general.budget_no')</th>
+								<th>@lang('lang_v1.description')</th>
+								<th>@lang('lang_v1.documents')</th>
+								<th>@lang('lang_v1.date')</th>
+								<th>Verify</th>
+								<th>Payment Method</th>
+								<th>Status</th>
+								<th>Actual</th>
 								<th>Amount</th>
-								<th>{{ __('Tax Selection') }}</th>
-								<th>Budget Type</th>
-								<th>CoA</th>
-								<th>Date</th>
-								<th>Added By</th>
-								<th>Requiring attention</th>
-								<th>{{ __('Approve by creator') }}</th>
-								<th>{{ __('Approve by owner') }}</th>
-								<th>{{ __('Approve by controller') }}</th>
-								<th>{{ __('Reported Documents') }}</th>
-								<th>{{ __('Payment status')}}</th>
-								<th>Business Entities</th>
-								<th>Business Sites</th>
-								<th>Business Units</th>
-								<th>Description</th>
-								<th>Invoice</th>
+								<th>@lang('budgeting::general.budget_type')</th>
+								<th>@lang('business.business_units')</th>
+								<th>@lang('essentials::lang.employee')</th>
 							</tr>
 							</thead>
 						</table>
@@ -60,37 +49,55 @@
 		@endcomponent
 	</section>
 
-	<!-- Main content -->
-	<section class="content" style="padding-top: 0px">
-		<div class="row">
-
-		</div>
-	</section>
-
 	<div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+	<div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 
 @stop
 
 @section('javascript')
 	<script>
         $(document).ready(function() {
+            // -- modal
+            $('.fta_modal').on('shown.bs.modal', function(e) {
+                $('form#fta_set')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'POST',
+                            url: $('form#fta_set').attr('action'),
+                            dataType: 'json',
+                            data: $('form#fta_set').serialize(),
+                            success: function(result) {
+                                if (result.success == true) {
+                                    $('div.fta_modal').modal('hide');
+                                    toastr.success(result.msg);
+                                    advance_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#fta_set button[type="submit"]').prop('disabled', false);
+                            },
+                        });
+                    });
+            });
+
             //Date range as a button
             $('#tax_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
                 function(start, end) {
                     $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
-                    budget_table.ajax.reload();
+                    advance_table.ajax.reload();
                 },
             );
             $('#tax_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
                 $('#tax_list_filter_date_range').val('');
-                budget_table.ajax.reload();
+                advance_table.ajax.reload();
             });
-            budget_table = $('#table-tax-budget').DataTable({
+            const advance_table = $('#advance').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
-                    url: '/tax-rates/budget-request-table',
+                    url: '/fta',
                     data: function(d) {
                         if ($('#tax_list_filter_date_range').val()) {
                             var start = $('#tax_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
@@ -100,10 +107,10 @@
                             d.is_advance = 1;
                         }
                         d.is_direct_sale = 1;
-
                         d.business_sites_id = $('#tax_list_filter_site_id').val();
                         d.location_id = $('#tax_list_filter_location_id').val();
                         d.business_units_id = $('#tax_list_filter_unit_id').val();
+                        d.fta_filter_payment_method = $('#fta_filter_payment_method').val();
 
                         if ($('#tax_list_filter_source').length) {
                             d.source = $('#tax_list_filter_source').val();
@@ -113,24 +120,19 @@
                     },
                 },
                 columns: [
+                    { data: 'action', name: 'action' },
                     { data: 'budget_no', name: 'budget_no' },
-                    { data: 'amount', name: 'budget_requests.amount' },
-                    { data: 'tax_rate_name', name: 'budget_requests.tax_rate_name' },
-                    { data: 'budget_type', name: 'budget_requests.budget_type' },
-                    { data: 'coa_name', name: 'budget_requests.coa' },
-                    { data: 'date', name: 'date' },
-                    { data: 'added_by', name: 'added_by' },
-                    { data: 'payment_type', name: 'budget_requests.payment_type' },
-                    { data: 'approval_creator', name: 'approval_creator' },
-                    { data: 'approval_owner', name: 'approval_owner' },
-                    { data: 'approval_controller', name: 'approval_controller' },
-                    { data: 'report_documents', name: 'report_documents' },
-                    { data: 'status', name: 'budget_requests.status' },
-                    { data: 'entities_name', name: 'entities_name' },
-                    { data: 'sites_name', name: 'sites_name' },
-                    { data: 'units_name', name: 'units_name' },
                     { data: 'desc', name: 'budget_requests.desc' },
-                    { data: 'invoice_type', name: 'budget_requests.invoice_type' },
+                    { data: 'reported_document', name: 'tc.document', search: false },
+                    { data: 'date', name: 'budget_requests.created_at' },
+                    { data: 'is_verify', name: 'budget_requests.created_at' },
+                    { data: 'payment_method', name: 'budget_requests.created_at' },
+                    { data: 'status', name: 'status', search: false },
+                    { data: 'actual', name: 'tc.final_total_custom', search: false },
+                    { data: 'amount', name: 'budget_requests.amount' },
+                    { data: 'budget_type', name: 'budget_requests.budget_type' },
+                    { data: 'units_name', name: 'bu.name  ', search: false },
+                    { data: 'added_by', name: 'budget_requests.created_by' },
                 ],
             });
 
@@ -143,12 +145,18 @@
                 getUnits('_checkbox');
             });
 
-            $(document).on('change', '#tax_list_filter_unit_id,#tax_list_filter_source', function() {
-                budget_table.ajax.reload();
-            });
+            $(document).on('change',
+                '#tax_list_filter_unit_id,' +
+                '#tax_list_filter_location_id,' +
+                '#tax_list_filter_site_id,' +
+                '#fta_filter_payment_method,' +
+                '#tax_list_filter_source', function() {
+                    advance_table.ajax.reload();
+                },
+            );
 
             function getSites() {
-                var data = {
+                const data = {
                     entities_id: $('#tax_list_filter_location_id').val(),
                 };
 
@@ -164,7 +172,7 @@
             }
 
             function getUnits(formType = null) {
-                var data = {
+                const data = {
                     sites_id: $('#tax_list_filter_site_id').val(),
                     entities_id: $('#tax_list_filter_location_id').val(),
                 };
@@ -180,7 +188,19 @@
                 });
             }
 
-            $(document).on('click', '.edit_budget_status', function() {
+            $(document).on('click', '.upload_documents', function() {
+                var url = $(this).data('href');
+                $.ajax({
+                    method: 'GET',
+                    url: url,
+                    dataType: 'html',
+                    success: function(result) {
+                        $('#status_modal').html(result).modal('show');
+                    },
+                });
+            });
+
+            $(document).on('click', '.show_detail_budget', function() {
                 var url = $(this).data('href');
                 $.ajax({
                     method: 'GET',
@@ -194,25 +214,14 @@
 
             $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
-                var form = $(this);
-                var data = form.serialize();
-                var url = $(this).attr('action');
-
-                // Use form data
-                var formData = new FormData(form[0]);  // Create FormData object from the form
-
-                // Additional data can be appended to formData if needed
-                // formData.append('key', 'value');
-
-                // Access the file input element
-                var inputFile = form.find('input[type="file"]')[0];
-
-                // Check if a file is selected
+                const form = $(this);
+                const data = form.serialize();
+                const url = $(this).attr('action');
+                const formData = new FormData(form[0]);
+                const inputFile = form.find('input[type="file"]')[0];
                 if (inputFile.files.length > 0) {
-                    formData.append('document', inputFile.files[0]);  // 'document' should match the name attribute of your file input
+                    formData.append('document', inputFile.files[0]);
                 }
-
-
                 $.ajax({
                     method: 'POST',
                     url: $(this).attr('action'),
@@ -224,31 +233,28 @@
                         __disable_submit_button(form.find('button[type="submit"]'));
                     },
                     success: function(result) {
-                        if (result.success == true) {
+                        if (result.success === true) {
                             $('div.payment_modal').modal('hide');
                             $('div.edit_payment_modal').modal('hide');
                             $('div.brands_modal').modal('hide');
                             toastr.success(result.msg);
-                            reloadDataTable();
-                            var evt = new CustomEvent('brandAdded', { detail: result.data });
+                            advance_table.ajax().reload();
+                            const evt = new CustomEvent('brandAdded', { detail: result.data });
                             window.dispatchEvent(evt);
-                            //event can be listened as
-                            //window.addEventListener("brandAdded", function(evt) {}
-
                         } else {
                             toastr.error(result.msg);
                         }
                     },
                 });
                 $('#status_modal').modal('hide');
-                budget_table.ajax.reload();
+                advance_table.ajax.reload();
                 console.log(url);
             });
 
             $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function(e) {
                 e.preventDefault();
-                var data = $(this).serialize();
-                var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                const data = $(this).serialize();
+                const ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
                     method: $(this).attr('method'),
@@ -257,12 +263,12 @@
                     data: data,
                     success: function(result) {
                         ladda.stop();
-                        if (result.success == true) {
+                        if (result.success === true) {
                             $('#status_modal').modal('hide');
                             if (result.msg) {
                                 toastr.success(result.msg);
                             }
-                            budget_table.ajax.reload();
+                            advance_table.ajax.reload();
                         } else {
                             toastr.error(result.msg);
                         }

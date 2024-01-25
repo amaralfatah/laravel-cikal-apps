@@ -177,6 +177,29 @@ if (!function_exists ( 'str_ordinal' )) {
         }
     }
 
+    if (!function_exists ( 'format_datetime_new' )) {
+        /**
+         * Append an ordinal indicator to a numeric value.
+         *
+         * @param $date
+         * @return string|null
+         */
+
+function format_datetime_new($date): ?string
+{
+    if (!empty($date)) {
+        $time_format = 'h:i A';
+        if (session('business.time_format') == 24) {
+            $time_format = 'H:i';
+        }
+        return Carbon::parse($date)->format(session('business.date_format') . ' ' . $time_format);
+    } else {
+        return null;
+    }
+}
+
+    }
+
     if (!function_exists ( 'format_time' )) {
         /**
          * Append an ordinal indicator to a numeric value.

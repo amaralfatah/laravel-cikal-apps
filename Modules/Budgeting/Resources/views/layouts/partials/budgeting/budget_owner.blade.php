@@ -18,15 +18,15 @@
                                 <h3> {{ __('List Budget Requests') }} </h3>
                             </div>
                             <div class="col-md-8"><br>
-{{--                                <div style="float: right">--}}
-{{--                                    @if( auth()->user()->can('budgeting.request') )--}}
-{{--                                        <button type="button" class="btn btn-success"--}}
-{{--                                                data-toggle="modal"--}}
-{{--                                                data-target=".budget_add_modal"--}}
-{{--                                                data-container=".budget_add_modal">--}}
-{{--                                            <i class="fas fa-plus"></i> {{ __('Request Budget') }}--}}
-{{--                                        </button>--}}
-{{--                                    @endif--}}
+	                            <div style="float: right">
+		                            @if( auth()->user()->can('budgeting.request') )
+			                            <button type="button" class="btn btn-success"
+			                                    data-toggle="modal"
+			                                    data-target=".budget_add_modal"
+			                                    data-container=".budget_add_modal">
+				                            <i class="fas fa-plus"></i> {{ __('Request Budget') }}
+			                            </button>
+		                            @endif
 
 {{--                                </div>--}}
                             </div>

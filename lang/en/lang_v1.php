@@ -658,7 +658,6 @@ return [
 	'edited'                                       => 'Edited',
 	'by'                                           => 'By',
 	'upload_documents'                             => 'Upload Documents',
-	'documents'                                    => 'Documents',
 	'click_to_print'                               => 'Click to print',
 	'deactivated_success'                          => 'Deactivated successfully',
 	'products_could_not_be_deleted'                => "Some products couldn't be deleted because it has transactions related to it.",
@@ -1554,9 +1553,15 @@ return [
 	'enter_dropdown_values'                        => 'Enter dropdown options, one option per line',
 	'today_is'                                     => 'Today',
 	'site_locations'                               => 'Site Locations',
-	'payment_dashboard'                            => 'Payment Dashboard',
-	'treasury_dashboard'                           => 'Treasury Dashboard',
-	'enrollment_dashboard'                         => 'Enrollment Dashboard',
-	'tuition_dashboard'                            => 'Tuition Dashboard',
-    'account_bank_codes'                           => 'Bank Code'
+	'payment_dashboard'                            => 'Payment',
+	'treasury_dashboard'                           => 'Treasury',
+    'account_bank_codes'                           => 'Bank Code',
+    'accountability_menu'                          => 'Accountability',
+    'enrollment_dashboard'                         => 'Enrollment',
+	'tuition_dashboard'                            => 'Tuition',
+    'budget_no'                                    => 'Budget No',
+    'budget_created_at'                            => 'Budget Date',
+    'budget_paid_date'                             => 'Budget Paid Date',
+    'budget_processing_date'                       => 'Budget Processing Date',
+    'fta'                                          => 'FTA'
 ];

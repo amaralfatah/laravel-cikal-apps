@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountabilityController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountReportsController;
 use App\Http\Controllers\AccountTypeController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentAndNoteController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\FTAController;
 use App\Http\Controllers\GroupTaxController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportOpeningStockController;
@@ -237,7 +239,6 @@ Route::middleware (
 	Route::get ( '/sells/convert-to-proforma/{id}', 'SellPosController@convertToProforma' );
 	Route::get ( '/sells/quotations', 'SellController@getQuotations' );
 	Route::get ( '/sells/draft-dt', 'SellController@getDraftDatables' );
-	Route::resource ( 'sells', 'SellController' )->except ( [ 'show' ] );
 	Route::get ( '/sells/copy-quotation/{id}', [ SellPosController::class, 'copyQuotation' ] );
 
 	Route::post ( '/import-purchase-products', [ PurchaseController::class, 'importPurchaseProducts' ] );
@@ -253,6 +254,7 @@ Route::middleware (
 	Route::get ( '/sells/subscriptions', [ SellPosController::class, 'listSubscriptions' ] );
 	Route::get ( '/sells/duplicate/{id}', [ SellController::class, 'duplicateSell' ] );
 	Route::get ( '/sells/drafts', [ SellController::class, 'getDrafts' ] );
+	Route::get ( '/sells/creates', [ SellController::class, 'create' ] );
 	Route::get ( '/sells/convert-to-draft/{id}', [ SellPosController::class, 'convertToInvoice' ] );
 	Route::get ( '/sells/convert-to-proforma/{id}', [ SellPosController::class, 'convertToProforma' ] );
 	Route::get ( '/sells/quotations', [ SellController::class, 'getQuotations' ] );
@@ -469,12 +471,6 @@ Route::middleware (
 	Route::get ( '/payment-dashboard', [ PaymentController::class, 'index' ] );
 	Route::get ( '/payment-dashboard/list-budget-request', [ PaymentController::class, 'listBudgetRequest' ] );
 
-	//Treasury Dashboard
-	Route::get ( '/treasury-dashboard', [ TreasuryController::class, 'index' ] );
-	Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
-	Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
-	Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
-
 	//Enrollment Dashboard
 	Route::get ( '/enrollment-dashboard', [ EnrollmentController::class, 'index' ] );
 	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
@@ -552,7 +548,29 @@ Route::middleware (
 	Route::put ( 'update-sales-orders/{id}/status', [ SalesOrderController::class, 'postEditSalesOrderStatus' ] );
 	Route::get ( 'reports/activity-log', [ ReportController::class, 'activityLog' ] );
 	Route::get ( 'user-location/{latlng}', [ HomeController::class, 'getUserLocation' ] );
-} );
+
+    // -- Accountability / LPJ
+    Route::prefix ( 'accountability' )->group(function(){
+        Route::get('/', [AccountabilityController::class, 'index'])->name('accountability.advance');
+        Route::get('/create/{id}', [AccountabilityController::class, 'create']);
+        Route::put('/update/{id}', [AccountabilityController::class, 'update']);
+        Route::get('list-data', [AccountabilityController::class, 'listingData'])->name('accountability.data');
+    });
+    // -- Treasury
+    Route::prefix('treasury-dashboard')->group(function () {
+    Route::get('/', [TreasuryController::class, 'index']);
+    Route::get('/list-budget-request', [TreasuryController::class, 'listBudgetRequest']);
+    Route::get('/set-treasury/{id}', [TreasuryController::class, 'modalSetTreasury']);
+    Route::put('/save-treasury/{id}', [TreasuryController::class, 'update']);
+    });
+    // -- fta
+    Route::prefix('fta')->group(function () {
+        Route::get('/', [FTAController::class, 'index']);
+        Route::get('/create/{id}', [FTAController::class, 'create']);
+        Route::put('/update/{id}', [FTAController::class, 'update']);
+    });
+
+    });
 
 // Route::middleware(['EcomApi'])->prefix('api/ecom')->group(function () {
 //     Route::get('products/{id?}', [ProductController::class, 'getProductsApi']);

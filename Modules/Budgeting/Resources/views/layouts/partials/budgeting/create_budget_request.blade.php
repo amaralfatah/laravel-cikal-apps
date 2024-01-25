@@ -20,12 +20,7 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                            {!! Form::select('business_entities_id', $businessEntities, null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('business.business_entities'),
-                                            ]) !!}
+	                                        {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -33,12 +28,7 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-                                            {!! Form::select('business_sites_id', $businessSites, null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('business.business_locations'),
-                                            ]) !!}
+	                                        {!! Form::select('business_sites_id', $sites, $sites_default->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -46,11 +36,7 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::mylabel('business_units_from_id', __('business.business_units') . ':') !!}
-                                            {!! Form::select('business_units_from_id', $businessSites, null, [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('business.business_units'),
-                                            ]) !!}
+	                                        {!! Form::select('business_units_from_id', $units, $units_default->id ?? null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                                         </div>
                                     </div>
                                 </div>
@@ -72,12 +58,18 @@
                                     <div class="form-group">
                                         {!! Form::mylabel('budget_type', __('Budget Type') . ':') !!}
                                         <div>
-                                            {!! Form::select('budget_type', [
-                                            'vendor_payment' => 'Vendor Payment',
-                                            'reimbursement' => 'Reimbursement',
-                                            'runds_receipt' => 'Funds Receipt',
-                                            ],
-                                            null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
+	                                        {!! Form::select(
+												'budget_type',
+												[
+													'vendor_payment' => 'Vendor Payment',
+													'advance'   => 'Advance',
+													'reimbursement' => 'Reimbursement',
+													'runds_receipt' => 'Funds Receipt',
+
+												],
+												null,
+												['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
+											) !!}
                                         </div>
 
                                     </div>

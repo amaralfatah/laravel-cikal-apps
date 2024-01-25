@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('title', __('role.add_role'))
-
+@php
+    error_reporting(0);
+@endphp
 @section('content')
 
     <!-- Content Header (Page header) -->
@@ -1236,6 +1238,7 @@
                     <i class="fa fa-chevron-down"></i> @lang('Payment')
                 </button>
             </div>
+
             <div id="Payment-permissions" class="collapse check-group">
 
                     {{-- <h4>@lang('Payment')</h4>
@@ -1329,6 +1332,137 @@
                 </div>
             </div>
           </div>
+
+            <hr>
+
+            <div class="row check_group">
+                <div class="col-md-1">
+                    <button class="btn btn-link" type="button" data-toggle="collapse"
+                            data-target="#accountability-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.accountability_menu')
+                    </button>
+                </div>
+                <div id="accountability-permissions" class="collapse check-group">
+                    <div class="col-md-2">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view', false, ['class' => 'input-icheck']) !!} {{ __('Accountability View') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.create', false, ['class' => 'input-icheck']) !!} {{ __('Accountability Create') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.update', false, ['class' => 'input-icheck']) !!} {{ __('Accountability Update') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.delete', false, ['class' => 'input-icheck']) !!} {{ __('Accountability Delete') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_entities_self', false, ['class' => 'input-icheck']) !!} {{ __('Accountability View Entities Data') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_only_self', false, ['class' => 'input-icheck']) !!} {{ __('Accountability View Self Only') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row check_group">
+                <div class="col-md-1">
+                    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#fta-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.fta')
+                    </button>
+                </div>
+                <div id="fta-permissions" class="collapse check-group">
+                    <div class="col-md-2">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.view', false, ['class' => 'input-icheck']) !!} {{ __('FTA View') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.create', false, ['class' => 'input-icheck']) !!} {{ __('FTA Create') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.update', false, ['class' => 'input-icheck']) !!} {{ __('FTA Update') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.delete', false, ['class' => 'input-icheck']) !!} {{ __('FTA Delete') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.view_entities_self', false, ['class' => 'input-icheck']) !!} {{ __('FTA View Entities Data') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.view_only_self', false, ['class' => 'input-icheck']) !!} {{ __('FTA View Self Only') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <hr>
             <div class="row check_group">
                 <div class="col-md-1">
@@ -1336,7 +1470,9 @@
                     <i class="fa fa-chevron-down"></i> @lang('role.unit')
                 </button>
             </div>
-            <div id="unit-permissions" class="collapse check-group">
+
+
+                <div id="unit-permissions" class="collapse check-group">
 
                   
                     {{-- <h4>@lang('role.unit')</h4>

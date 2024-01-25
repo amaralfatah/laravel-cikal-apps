@@ -1577,6 +1577,162 @@
             <hr>
             <div class="row check_group">
                 <div class="col-md-1">
+                    <button class="btn btn-link" type="button" data-toggle="collapse"
+                            data-target="#accountability-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.accountability_menu')
+                    </button>
+                    {{-- <h4>@lang('Treasury')</h4> --}}
+                </div>
+                <div id="accountability-permissions" class="collapse check-group">
+
+                    <div class="col-md-2">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view', in_array('accountability.view', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability View') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.create', in_array('accountability.create', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability Create') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.update', in_array('accountability.update', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability Update') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.delete', in_array('accountability.delete', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability Delete') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_entities_self', in_array('accountability.view_entities_self', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability View Entities Data') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_only_self', in_array('accountability.view_only_self', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('Accountability View Self Only') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row check_group">
+                <div class="col-md-1">
+                    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#fta-permissions">
+                        <i class="fa fa-chevron-down"></i> @lang('lang_v1.fta')
+                    </button>
+                    {{-- <h4>@lang('Treasury')</h4> --}}
+                </div>
+                <div id="fta-permissions" class="collapse check-group">
+
+                    <div class="col-md-2">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" class="check_all input-icheck"> {{ __('role.select_all') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.view', in_array('fta.view', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA View') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.create', in_array('fta.create', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA Create') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.update', in_array('fta.update', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA Update') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'fta.delete', in_array('fta.delete', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA Delete') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_entities_self', in_array('accountability.view_entities_self', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA View Entities Data') }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="checkbox">
+                                <label>
+                                    {!! Form::checkbox('permissions[]', 'accountability.view_only_self', in_array('accountability.view_only_self', $role_permissions), [
+                                        'class' => 'input-icheck',
+                                    ]) !!} {{ __('FTA View Self Only') }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+            <div class="row check_group">
+                <div class="col-md-1">
                     <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#treasury-permissions">
                         <i class="fa fa-chevron-down"></i> @lang('Treasury')
                     </button>

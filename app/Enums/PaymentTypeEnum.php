@@ -4,8 +4,8 @@ namespace App\Enums;
 
 class PaymentTypeEnum
 {
-    const STANDARD = 'standard';
-    const URGENT = 'urgent';
-    const STANDARD_DAY = 10;
-    const URGENT_DAY = 5;
+    public const STANDARD = 'standard';
+    public const URGENT   = 'urgent';
+    public const STANDARD_DAY = 10;
+    public const URGENT_DAY = 5;
 }

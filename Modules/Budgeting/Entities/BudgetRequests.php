@@ -6,11 +6,13 @@ use App\Attachment;
 use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\TransactionPayment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
@@ -47,7 +49,7 @@ class BudgetRequests extends Model
 
     public function approval(): BelongsToMany
     {
-        return $this->belongsToMany(BudgetRequests::class, 'budget_approvals', 'budget_id', 'id');
+        return $this->belongsToMany(__CLASS__, 'budget_approvals', 'budget_id', 'id');
     }
 
     public function budgetApprovals(): HasMany
@@ -99,6 +101,18 @@ class BudgetRequests extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
+    }
+
+     public function transactionPayments(): HasManyThrough
+     {
+        return $this->hasManyThrough(
+            TransactionPayment::class,
+            Transaction::class,
+            'ref_no',
+            'transaction_id',
+            'budget_no',
+            'id'
+        );
     }
 
     public function budgetApproval(): HasOne

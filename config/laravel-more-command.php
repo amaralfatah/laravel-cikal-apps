@@ -26,5 +26,5 @@ return [
     | 'App/Http/Services/{ClassName}'.
     |
     */
-    'service-namespace' => 'Services',
+    'service-namespace' => 'App/Services',
 ];

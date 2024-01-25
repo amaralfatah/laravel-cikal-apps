@@ -25,8 +25,14 @@ use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use App\Warranty;
 use DB;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Spatie\Activitylog\Models\Activity;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -114,7 +120,7 @@ class SellController extends Controller
 			}
 			$permitted_locations = auth ()->user ()->permitted_locations_units ();
 			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'transactions.business_units_id', $permitted_locations );
+				$sells->whereIn ( 'transactions.business_units_id', $permitted_locations );
 			}
 			//Add condition for created_by,used in sales representative sales report
 			if (request ()->has ( 'created_by' )) {
@@ -662,13 +668,16 @@ class SellController extends Controller
 		;
 	}
 
-	/**
-	 * Show the form for creating a new resource.
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return Application|Factory|View|array
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
 	public function create()
 	{
+       // return 'ok';
 		$sale_type = request ()->get ( 'sale_type', '' );
 
 		if ($sale_type == 'sales_order') {
@@ -699,9 +708,12 @@ class SellController extends Controller
 		$bl_attributes      = $business_locations['attributes'];
 		$business_locations = $business_locations['locations'];
 		$businessSites = BusinessEntities::forDropdown($business_id, false, true);
-		$bl_attributes      = $businessSites['attributes'];
+        $business_sites = $businessSites['locations'];
+		$bl_attributes_sites      = $businessSites['attributes'];
 		$businessSites = $businessSites['locations'];
         $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
+        $business_units = $businessUnits['locations'];
+        $bl_attributes_units      = $businessUnits['attributes'];
 
 		$default_location = null;
 		foreach ($business_locations as $id => $name) {
@@ -710,13 +722,13 @@ class SellController extends Controller
 		}
 
 		$default_site = null;
-		foreach ($businessSites as $id => $name) {
+		foreach ($business_sites as $id => $name) {
 			$default_site = BusinessEntities::findOrFail ( $id );
 			break;
 		}
 		
 		$default_unit = null;
-		foreach ($businessUnits as $id => $name) {
+		foreach ($business_units as $id => $name) {
 			$default_unit = BusinessUnits::findOrFail ( $id );
 			break;
 		}
@@ -832,7 +844,11 @@ class SellController extends Controller
 				'is_order_request_enabled',
 				'users',
 				'default_price_group_id',
-				'change_return'
+				'change_return',
+                'business_units',
+                'business_sites',
+                'bl_attributes_sites',
+                'bl_attributes_units'
 			) )
 		;
 	}

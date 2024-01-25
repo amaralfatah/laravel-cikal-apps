@@ -80,22 +80,17 @@
                                class="table table-striped table-condensed table-hover">
                             <thead>
                             <tr>
-                                <th>@lang( 'messages.action' )</th>
+                                <th>{{__('messages.action')}}</th>
                                 <th>Budget No</th>
                                 <th>{{ __('Aging')}}</th>
                                 <th>Amount</th>
-                                <th>Date</th>
+                                <th>{{ __('Payment status')}}</th>
+                                <th>{{ __('lang_v1.budget_created_at')}}</th>
+                                <th>{{ __('lang_v1.budget_processing_date')}}</th>
+                                <th>{{ __('lang_v1.budget_paid_date')}}</th>
+                                <th>{{ __('Due Date At')}}</th>
                                 <th>Added By</th>
                                 <th>Requiring attention</th>
-                                <th>{{ __('Approve by creator') }}</th>
-                                <th>{{ __('Approve by owner') }}</th>
-                                <th>{{ __('Approve by controller') }}</th>
-                                <th>{{ __('Reported Documents') }}</th>
-                                <th>{{ __('Tax Selection') }}</th>
-                                <th>{{ __('Payment status')}}</th>
-                                <th>{{ __('Due Date At')}}</th>
-                                <th>Business Entities</th>
-                                <th>Business Sites</th>
                                 <th>Business Units</th>
                                 <th>Description</th>
                                 <th>Budget Type</th>
@@ -172,6 +167,7 @@
                         d.business_sites_id = $('#payment_list_filter_site_id').val();
                         d.location_id = $('#payment_list_filter_location_id').val();
                         d.business_units_id = $('#payment_list_filter_unit_id').val();
+                        d.treasury_filter_payment_status = $('#treasury_filter_payment_status').val();
 
                         if($('#payment_list_filter_source').length) {
                             d.source = $('#payment_list_filter_source').val();
@@ -183,21 +179,16 @@
                 columns: [
                     { data: 'action', name: 'action' },
                     {data: 'budget_no', name: 'budget_no'},
-                    { data: 'aging', name: 'aging' },
+                    { data: 'aging', name: 'budget_no', search: false },
                     {data: 'amount', name: 'budget_requests.amount'},
-                    {data: 'date', name: 'date'},
-                    {data: 'added_by', name: 'added_by'},
+                    { data: 'status', name: 'budget_requests.status' },
+                    { data: 'date', name: 'budget_requests.created_at' },
+                    { data: 'processing_date', name: 'transactions.processing_date' },
+                    { data: 'transaction_dates', name: 'transactions.transaction_date' },
+                    { data: 'due_date', name: 'transactions.due_date_at' },
+                    { data: 'added_by', name: 'users.first_name' },
                     {data: 'payment_type', name: 'budget_requests.payment_type'},
-                    {data: 'approval_creator', name: 'approval_creator'},
-                    {data: 'approval_owner', name: 'approval_owner'},
-                    {data: 'approval_controller', name: 'approval_controller'},
-                    {data: 'report_documents', name: 'report_documents'},
-                    {data: 'tax_rate_name', name: 'budget_requests.tax_rate_name'},
-                    {data: 'status', name: 'budget_requests.status'},
-                    {data: 'due_date', name: 'due_date'},
-                    {data: 'entities_name', name: 'entities_name'},
-                    {data: 'sites_name', name: 'sites_name'},
-                    {data: 'units_name', name: 'units_name'},
+                    { data: 'units_name', name: 'bu.name' },
                     {data: 'desc', name: 'budget_requests.desc'},
                     {data: 'budget_type', name: 'budget_requests.budget_type'},
                     {data: 'coa_name', name: 'budget_requests.coa'},
@@ -227,7 +218,12 @@
                 getUnits('_checkbox');
             });
 
-            $(document).on('change', '#payment_list_filter_unit_id,#payment_list_filter_source',  function() {
+            $(document).on('change',
+                    '#payment_list_filter_unit_id,' +
+                    '#payment_list_filter_source,' +
+                    '#treasury_filter_payment_status,' +
+                    '#payment_list_filter_site_id,' +
+                    '#payment_list_filter_location_id', function() {
                 budget_table.ajax.reload();
             });
 

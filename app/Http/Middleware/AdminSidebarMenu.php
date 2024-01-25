@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\AccountabilityController;
+use App\Http\Controllers\FTAController;
 use App\Utils\ModuleUtil;
 use Closure;
 use Menu;
@@ -28,9 +30,12 @@ class AdminSidebarMenu
 			$pos_settings    = !empty( session ( 'business.pos_settings' ) ) ? json_decode ( session ( 'business.pos_settings' ), true ) : [];
 
 			$is_admin = auth ()->user ()->hasRole ( 'Admin#' . session ( 'business.id' ) ) ? true : false;
-			//Home
+
+            if (auth()->user()->can('dashboard.data')) {
+              //Home
 			$menu->url ( action ( [ \App\Http\Controllers\HomeController::class, 'index' ] ), __ ( 'home.home' ), [ 'icon' => 'fa fal fa-th-large', 'active' => request ()->segment ( 1 ) == 'home' ] )->order ( 5 );
 
+            }
 			//User management dropdown
 			if (auth ()->user ()->can ( 'user.view' ) || auth ()->user ()->can ( 'user.create' ) || auth ()->user ()->can ( 'roles.view' )) {
 				$menu->dropdown (
@@ -131,6 +136,23 @@ class AdminSidebarMenu
 						__ ( 'lang_v1.tuition_dashboard' ),
 						[ 'icon' => 'fa fal fa-id-card', 'active' => request ()->segment ( 1 ) == 'tuition-dashboard' ]
 					)->order ( 16 );
+				}
+                 //Advance menu
+				if (auth ()->user ()->can ( 'accountability.view' ) || auth ()->user ()->can ( 'accountability.create' )) {
+					$menu->url (
+						action ( [ AccountabilityController::class, 'index' ] ),
+						__ ( 'lang_v1.accountability_menu' ),
+						[ 'icon' => 'fa fal fa-file-circle-check', 'active' => request ()->segment ( 1 ) == 'accountability' ]
+					)->order ( 17 );
+				}
+
+                //FTA menu
+				if (auth ()->user ()->can ( 'fta.view' ) || auth ()->user ()->can ( 'fta.create' ) || auth()->user()->hasRole('Cashier#1')) {
+					$menu->url (
+						action ( [ FTAController::class, 'index' ] ),
+						__ ( 'lang_v1.fta' ),
+						[ 'icon' => 'fa fal fa-books', 'active' => request ()->segment ( 1 ) == 'fta' ]
+					)->order ( 17 );
 				}
 
 			//Contacts dropdown
@@ -404,11 +426,11 @@ class AdminSidebarMenu
 			}
 
             if ($is_admin || auth ()->user ()->hasAnyPermission ( [ 'sell.view', 'sell.create', 'direct_sell.access', 'view_own_sell_only', 'view_commission_agent_sell', 'access_shipping', 'access_own_shipping', 'access_commission_agent_shipping', 'access_sell_return', 'direct_sell.view', 'direct_sell.update', 'access_own_sell_return' ] )) {
-            $menu->url (
+           /* $menu->url (
 					action ( [ \App\Http\Controllers\SellController::class, 'index' ] ),
 					__ ( 'e-Billing' ),
 					[ 'icon' => 'fa fal fa-receipt', 'active' => request ()->segment ( 1 ) == 'sell' ]
-				)->order ( 31 );
+				)->order ( 31 );*/
 }
 			//Stock transfer dropdown/
 			// if (in_array ( 'stock_transfers', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {

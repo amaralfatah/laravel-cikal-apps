@@ -84,6 +84,10 @@ class BudgetingController extends Controller
      */
     public function index()
     {
+        if (!auth()->user()->can('budgeting.view_dashboard')) {
+            abort(404);
+        }
+
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             if (request()->is_filter == 1) {
@@ -115,8 +119,6 @@ class BudgetingController extends Controller
      */
     public function owner()
     {
-
-        // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
@@ -363,7 +365,7 @@ class BudgetingController extends Controller
             ->where('business_entities_id', $request->business_entities_id)
             ->where('business_sites_id', $request->business_sites_id)
             ->where('business_units_id', $request->business_units_id)
-            ->whereHas('budgetDetails.budgetApprovalHistory')
+            ->whereHas('budgetApprovalHistory')
             ->orderBy('financial_year')
             ->exists();
 
@@ -635,6 +637,7 @@ class BudgetingController extends Controller
                 userId: auth()->user()->id,
                 withValidation: true
             );
+
 
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
 //            $this->budgetService->validateBudgetAmount($payload);
@@ -1299,7 +1302,7 @@ class BudgetingController extends Controller
                     'sumMonths' => number_format($sumMonths, 2),
                     'sumRequests' => number_format($sumRequests, 2),
                     'sumActual' => number_format($sumActual, 2),
-                    'percentage' => intval($percentage),
+                    'percentage' => (int) $percentage,
                     'leftover' => number_format($leftOver, 2)
                 ],
                 'dashboardAssets' => [
@@ -1307,7 +1310,7 @@ class BudgetingController extends Controller
                     'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
                     'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
                     'sumActualAssets' => number_format($sumActualAssets, 2),
-                    'percentageAssets' => intval($percentageAssets),
+                    'percentageAssets' => (int) $percentageAssets,
                 ],
                 'data' => $dataTable
             ]);
@@ -1317,7 +1320,7 @@ class BudgetingController extends Controller
                 'sumMonths' => number_format($sumMonths, 2),
                 'sumRequests' => number_format($sumRequests, 2),
                 'sumActual' => number_format($sumActual, 2),
-                'percentage' => intval($percentage),
+                'percentage' => (int) $percentage,
                 'leftover' => number_format($leftOver, 2)
             ],
             'dashboardAssets' => [
@@ -1325,7 +1328,7 @@ class BudgetingController extends Controller
                 'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
                 'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
                 'sumActualAssets' => number_format($sumActualAssets, 2),
-                'percentageAssets' => intval($percentageAssets),
+                'percentageAssets' => (int) $percentageAssets,
             ],
         ]);
     }

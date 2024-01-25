@@ -8,6 +8,7 @@ use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
 use App\User;
 use DB;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -23,17 +24,18 @@ use View;
 class CoreServices
 {
 
-    /**
-     * @param Request $request
-     * @return string
-     */
     public function getBusinessSites($request)
     {
         $business_id = request()->session()->get('user.business_id');
         $entities_id = $request->get('entities_id');
 
-        $query = BusinessEntities::where('business_id', $business_id)
+        $query = BusinessEntities::where ( 'business_id', $business_id )->Active ()
             ->where('business_sites_id', $entities_id);
+        $permitted_locations = auth ()->user ()->permitted_locations_entities ();
+
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'id', $permitted_locations );
+			}
 
         $entities = $query->pluck('name', 'id');
 
@@ -151,10 +153,6 @@ class CoreServices
     }
 
 
-    /**
-     * @param Request $request
-     * @return string
-     */
     public function getApproveBy($request)
     {
         $businessId = request()->session()->get('user.business_id');
@@ -184,11 +182,6 @@ class CoreServices
 
     }
 
-
-    /**
-     * @param Request $request
-     * @return string
-     */
     public function getBusinessUnits($request)
     {
         $business_id = request()->session()->get('user.business_id');
@@ -196,6 +189,10 @@ class CoreServices
         $formType = $request->get('form_type') ?? '';
 
         $query = BusinessUnits::where('business_sites_id', $sites_id);
+        $permitted_locations = auth ()->user ()->permitted_locations_units ();
+			if ($permitted_locations != 'all') {
+				$query->whereIn ( 'id', $permitted_locations );
+			}
 
         $units = $query->pluck('name', 'id');
 
@@ -355,4 +352,54 @@ class CoreServices
         return $locations;
     }
 
+
+    public function getEntitiesSitesUnitsDefault($business_id): array
+    {
+        try {
+            // -- default entities
+            $business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+            $business_locations = $business_locations['locations'];
+            // -- end default entities
+
+            // -- default sites
+            $businessSites = BusinessEntities::forDropdown($business_id, false, true);
+            $business_sites = $businessSites['locations'];
+            // -- end default sites
+
+            // -- default units
+            $businessUnits = BusinessUnits::forDropdown($business_id, false, true);
+            $business_units = $businessUnits['locations'];
+            // -- end default units
+
+            $default_location = null;
+            foreach ($business_locations as $id => $name) {
+                $default_location = BusinessLocation::findOrFail ( $id );
+                break;
+            }
+
+            $default_site = null;
+            foreach ($business_sites as $id => $name) {
+                $default_site = BusinessEntities::findOrFail ( $id );
+                break;
+            }
+
+            $default_unit = null;
+            foreach ($business_units as $id => $name) {
+                $default_unit = BusinessUnits::findOrFail ( $id );
+                break;
+            }
+        } catch (Exception $e) {
+             dd($e->getMessage());
+        }
+
+        return [
+            'business_entities' => $business_locations,
+            'default_business_entities' => $default_location,
+            'business_sites' => $business_sites,
+            'default_business_sites' => $default_site,
+            'business_units' => $business_units,
+            'default_business_units' => $default_unit,
+        ];
+
+    }
 }

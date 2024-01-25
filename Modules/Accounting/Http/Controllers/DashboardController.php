@@ -4,6 +4,9 @@ namespace Modules\Accounting\Http\Controllers;
 
 use App\Charts\CommonChart;
 use App\Utils\TransactionUtil;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Modules\Accounting\Entities\AccountType;
@@ -21,10 +24,14 @@ class DashboardController extends Controller
 
 	/**
 	 * Display a listing of the resource.
-	 * @return Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function index()
 	{
+        if (!auth()->user()->can('accounting.dashboard')) {
+            abort(403);
+        }
+
 		$chart_of_accounts = ChartOfAccount::with ( 'parent' )
 		                                   ->forBusiness ()
 		                                   ->with ( 'currency' )

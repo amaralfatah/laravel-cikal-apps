@@ -160,7 +160,7 @@ class User extends Authenticatable
 	{
 		$user = $this;
 
-		if ($user->can ( 'access_all_locations_entities' )) {
+		if ($user->can ( 'access_all_locations_units' )) {
 			return 'all';
 		} else {
 			$business_id = !is_null ( $business_id ) ? $business_id : null;
