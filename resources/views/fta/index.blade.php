@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __( 'lang_v1.accountability_menu' ))
+@section('title', __( 'lang_v1.fta' ))
 
 @section('content')
 	<!-- Content Header (Page header) -->
