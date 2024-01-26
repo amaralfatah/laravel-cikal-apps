@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Log;
 use Modules\Budgeting\Services\BudgetService;
 use App\Services\Services\AccountabilityService;
+use Mpdf\Mpdf;
+use Mpdf\MpdfException;
 
 class AccountabilityController extends Controller
 {
@@ -116,5 +118,37 @@ class AccountabilityController extends Controller
             return $this->accountabilityService->datatables($query);
         }
         return false;
+    }
+
+    /**
+     * @throws MpdfException
+     */
+    public function downloads($id)
+    {
+         $query  = (new BudgetService())
+                ->getDetailBudgetRequest()
+                ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
+                ->where('budget_requests.budget_type', 'advance')
+                ->findOrFail($id);
+
+         $html = view('accountability.partials.pdf.print', compact('query'))->render();
+         $mpdf = new Mpdf([
+            'tempDir' => public_path('uploads/temp'),
+                    'mode' => 'utf-8',
+                    'autoScriptToLang' => true,
+                    'autoLangToFont' => true,
+                    'autoVietnamese' => true,
+                    'autoArabic' => true,
+                    'margin_top' => 8,
+                    'margin_bottom' => 8,
+                    'debug' => true
+                ]);
+         $mpdf->useSubstitutions = true;
+         $mpdf->curlAllowUnsafeSslRequests = true;
+         $mpdf->SetTitle(__('lang_v1.accountability_menu'). '-'. $query->added_by);
+         $mpdf->WriteHTML($html);
+         $mpdf->Output(__('lang_v1.accountability_menu'). '-'. $query->added_by.'.pdf');
+
+         return view('accountability.partials.pdf.print', compact('query'));
     }
 }

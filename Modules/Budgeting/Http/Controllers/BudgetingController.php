@@ -25,6 +25,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Log;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\Category;
@@ -335,7 +336,7 @@ class BudgetingController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
                 'success' => false,
                 'errors' => $e->getPrevious(),
@@ -575,7 +576,7 @@ class BudgetingController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = ['success' => false,
                 'errors' => $e->getPrevious(),
                 'msg' => __('messages.something_went_wrong')
@@ -671,7 +672,7 @@ class BudgetingController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
                 'success' => false,
                 'errors' => $e->getPrevious(),
@@ -729,7 +730,7 @@ class BudgetingController extends Controller
                 $notificationMail->subject('Budget Request Approval (Controller)')->to($recipientsController)->send();
             }
         } catch (Exception $e) {
-            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
         }
 
         return $output;
@@ -975,6 +976,7 @@ class BudgetingController extends Controller
                     'msg' => __("lang_v1.success")
                 ];
             } catch (Exception $e) {
+                Log::error($e->getMessage());
                 $output = ['success' => false,
                     'msg' => __('messages.something_went_wrong')
                 ];
