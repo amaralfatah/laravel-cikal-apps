@@ -29,7 +29,7 @@ class AccountabilityController extends Controller
         if (!auth()->user()->can('accountability.view')) {
             abort(403, 'Unauthorized action.');
         }
-        $businessId       = request()->session()->get('user.business_id');
+        $businessId        = request()->session()->get('user.business_id');
         $businessLocations = BusinessLocation::forDropdown($businessId);
         $businessSites     = BusinessEntities::forDropdown($businessId);
         $businessUnits     = BusinessUnits::forDropdown($businessId);
