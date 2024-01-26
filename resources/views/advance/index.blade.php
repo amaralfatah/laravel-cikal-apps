@@ -55,6 +55,21 @@
 
 @section('javascript')
 	<script>
+
+        $(document).on('click', 'a.print-advance', function(e) {
+            e.preventDefault();
+            var href = $(this).data('href');
+
+            $.ajax({
+                method: 'GET',
+                url: href,
+                dataType: 'json',
+                success: function(result) {
+                    window.print();
+                },
+            });
+        });
+
         $(document).ready(function() {
             // -- modal
             $('.accountability_modal').on('shown.bs.modal', function(e) {

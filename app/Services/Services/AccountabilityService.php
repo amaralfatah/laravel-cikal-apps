@@ -77,7 +77,7 @@ class AccountabilityService
     /**
      * @throws MpdfException
      */
-    public function generateReport($query)
+    public function generateReport($query): Mpdf
     {
         $html = view('accountability.partials.pdf.print', compact('query'))->render();
         $mpdf = new Mpdf([

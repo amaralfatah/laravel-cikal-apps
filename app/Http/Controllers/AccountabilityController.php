@@ -29,15 +29,15 @@ class AccountabilityController extends Controller
         if (!auth()->user()->can('accountability.view')) {
             abort(403, 'Unauthorized action.');
         }
-        $business_id       = request()->session()->get('user.business_id');
-        $businessLocations = BusinessLocation::forDropdown($business_id);
-        $businessSites     = BusinessEntities::forDropdown($business_id);
-        $businessUnits     = BusinessUnits::forDropdown($business_id);
+        $id       = request()->session()->get('user.business_id');
+        $businessLocations = BusinessLocation::forDropdown($id);
+        $businessSites     = BusinessEntities::forDropdown($id);
+        $businessUnits     = BusinessUnits::forDropdown($id);
 
         return view('advance.index', compact('businessLocations', 'businessSites', 'businessUnits'));
     }
 
-    public function create(Request $request, $id)
+    public function create($id)
     {
         $query  = (new BudgetService())
             ->getDetailBudgetRequest()
@@ -49,7 +49,7 @@ class AccountabilityController extends Controller
         return view('accountability.create', compact('id', 'actual'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): ?array
     {
         $query = (new BudgetService())
             ->getDetailBudgetRequest()
@@ -73,7 +73,6 @@ class AccountabilityController extends Controller
                 'msg'     => $e->getMessage()
             ];
         }
-        // abort(403);
     }
 
     public function listingData()
@@ -126,10 +125,11 @@ class AccountabilityController extends Controller
     public function downloads($id)
     {
          $query  = (new BudgetService())
-                ->getDetailBudgetRequest()
-                ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
-                ->where('budget_requests.budget_type', 'advance')
-                ->findOrFail($id);
+            ->getDetailBudgetRequest()
+            ->with(['transactions', 'attachments', 'transactionPayments'])
+            ->where('budget_requests.budget_type', 'advance')
+            ->findOrFail($id)
+        ;
          $this->accountabilityService->generateReport($query);
 
          return view('accountability.partials.pdf.print', compact('query'));

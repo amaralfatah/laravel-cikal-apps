@@ -4,7 +4,196 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>LAPORAN PERTANGGUNGJAWABAN</title>
+	<style type="text/css">
+        * {
+            padding: 5px;
+            font-family: "Francisco Display Pro", sans-serif;
+        }
 
+        h2 {
+            font-family: Arial Rounded MT Bodoni;
+            color: rgb(24, 24, 132);
+        }
+
+        h5 {
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        img {
+            width: 50px;
+            height: 50px;
+        }
+
+        .img {
+            width: 0%;
+            margin-top: -80px;
+            margin-left: 81%;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        .kotak-cek {
+            padding: 0px;
+            margin-top: 21px;
+            border: 1px solid black;
+        }
+
+        .kotak {
+            margin-left: 60%;
+            margin-top: -30px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .satu,
+        .dua {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 11pt;
+            display: flex;
+            gap: 1rem;
+            height: 26px;
+        }
+
+        .kotak2 {
+            display: flex;
+            gap: 1rem;
+            height: 40px;
+        }
+
+        .kotak3 > .kotak-cek {
+            height: 550px;
+            margin-bottom: 20px;
+            width: 100%;
+            border: 1px solid black;
+        }
+
+        table {
+            margin-top: 0px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .form-control {
+            display: flex;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 12px;
+            font-size: 10pt;
+            text-align: left;
+        }
+
+        th {
+            background-color: #ddd;
+            font-weight: bold;
+        }
+
+        tfoot {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .title {
+            max-width: 80%;
+            margin-bottom: 20px;
+            border: 1px solid black;
+            padding: 0px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .note {
+            max-width: 100%;
+            border: 1px solid black;
+            padding: 10px;
+            height: 40px;
+            display: flex;
+            justify-content: start;
+        }
+
+        .footer {
+            margin-top: 0%;
+        }
+
+
+        @media print {
+
+            body {
+                font-size: 8pt;
+            }
+
+            label {
+                font-size: 8pt;
+            }
+
+            th, td, table, .kotak-cek, .kotak, .kotak2 {
+                page-break-inside: avoid;
+            }
+
+            div.kotak2.ktk {
+                margin-top: 30%;
+                padding: 100%;
+            }
+
+            .kotak2 {
+                margin-top: -23px;
+                height: 46px;
+            }
+
+            .kotak-cek {
+                padding: 0px;
+                margin-top: 15px;
+                border: 1px solid black;
+            }
+
+            div.kotak3 > .kotak-cek {
+                height: 370px;
+            }
+
+            .cek2 > .kotak2 > .kotak-cek {
+                width: 40%;
+                height: 40px;
+            }
+
+            div.cek3 {
+                display: flex;
+                gap: 6rem;
+                white-space: nowrap;
+            }
+
+            img {
+                width: 40px;
+                height: 40px;
+            }
+
+            .img {
+                margin-top: -70px;
+            }
+
+            div.tiga {
+                margin-left: -40%;
+            }
+
+            .kotak3 {
+                margin-top: -3%;
+            }
+
+            .footer > .foot > .additional-info {
+                margin-top: -8px !important;
+            }
+
+        }
+
+	</style>
 </head>
 <body>
 <div class="header">
@@ -19,12 +208,10 @@
 	</div>
 	<div class="additional-info" style="display: flex">
 		<div class="satu">
+			<label for="">NO. ADVANCE : {{ $query->budget_no }}
+				<p></p></label>
 			<label for=""
-			>NO. ADVANCE :
-				<p></p
-				></label>
-			<label for=""
-			>NAMA :
+			>NAMA : {{ $query->added_by }}
 				<p></p
 				></label>
 
@@ -38,8 +225,8 @@
 				</thead>
 				<tbody>
 				<tr>
-					<td></td>
-					<td></td>
+					<td>{{$query->units_name }}</td>
+					<td> {{ collect( $query->transactions)->pluck('settlement_date')->join('') }}</td>
 				</tr>
 				</tbody>
 			</table>
@@ -49,23 +236,29 @@
 		<div class="dua" style="margin-left: 150px;
           margin-top: 26px;">
 			<label for=""
-			>TANGGAL :
+			>TANGGAL : {{ format_datetime($query->budget_date_at) }}
 				<p></p
 				></label>
 
 			<table>
 				<thead>
 				<tr>
-					<th>Lokasi</th>
-					<th>Tgl. Penerimaan
+					@php
+						$status = collect($query->transactions)->pluck('payment_status')->unique();
+							  if (collect($status)->contains('paid') && !blank($query->attachments??[])){
+								  $statusAccountability = 'Open';
+							  }else { 'Close'; }
+					@endphp
+					<th>Status</th>
+					<th>Total Penerimaan
 					</th>
 				</tr>
 				</thead>
 
 				<tbody>
 				<tr>
-					<td></td>
-					<td></td>
+					<td>{{ $statusAccountability }}</td>
+					<td> {{ format_currency(collect($query->transactionPayments)->pluck('amount')->join('')) }}</td>
 				</tr>
 				</tbody>
 			</table>
@@ -78,12 +271,11 @@
 <table>
 	<thead>
 	<tr>
-		<th colspan="7" style="align-items: center; text-align: center;
+		<th colspan="6" style="align-items: center; text-align: center;
           vertical-align: middle; padding: 8px;">Detail
 		</th>
 	</tr>
 	<tr>
-		<th>No.</th>
 		<th>BUSINESS UNIT</th>
 		<th>DESCRIPTION</th>
 		<th>UNIT</th>
@@ -94,9 +286,8 @@
 	</thead>
 	<tbody>
 	<tr>
-		<td></td>
-		<td></td>
-		<td></td>
+		<td>{{ $query->units_name }}</td>
+		<td> {{ $query->desc }}</td>
 		<td></td>
 		<td></td>
 		<td></td>
@@ -106,7 +297,7 @@
 	<tfoot>
 	<tr>
 		<td colspan="1"></td>
-		<td colspan="3" style="text-align: right">TOTAL:</td>
+		<td colspan="2" style="text-align: right">TOTAL:</td>
 		<td>0</td>
 		<td>0</td>
 		<td>0</td>
@@ -307,200 +498,11 @@
 	<h6 style="display: flex; justify-content: space-between;">***Disarankan untuk men-scan semua dokumen dan supporting
 		nya dalam satu file sebelum disubmit ke FTA
 		<label for="" style="font-size: 10px;">Update:<p></p></label></h6>
-
-
+	<script>
+        window.onload = function() {
+            window.print();
+        };
+	</script>
 </body>
 
 </html>
-
-
-<style>
-    * {
-        padding: 5px;
-        font-family: "Francisco Display Pro", sans-serif;
-    }
-
-    h2 {
-        font-family: Arial Rounded MT Bodoni;
-        color: rgb(24, 24, 132);
-    }
-
-    h5 {
-        margin-top: 8px;
-        margin-bottom: 8px;
-    }
-
-    img {
-        width: 50px;
-        height: 50px;
-    }
-
-    .img {
-        width: 0%;
-        margin-top: -80px;
-        margin-left: 81%;
-        -webkit-align-items: center;
-        align-items: center;
-    }
-
-    .kotak-cek {
-        padding: 0px;
-        margin-top: 21px;
-        border: 1px solid black;
-    }
-
-    .kotak {
-        margin-left: 60%;
-        margin-top: -30px;
-        margin-bottom: 10px;
-        display: flex;
-        gap: 1rem;
-    }
-
-    .satu,
-    .dua {
-        width: 50%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    label {
-        font-size: 11pt;
-        display: flex;
-        gap: 1rem;
-        height: 26px;
-    }
-
-    .kotak2 {
-        display: flex;
-        gap: 1rem;
-        height: 40px;
-    }
-
-    .kotak3 > .kotak-cek {
-        height: 550px;
-        margin-bottom: 20px;
-        width: 100%;
-        border: 1px solid black;
-    }
-
-    table {
-        margin-top: 0px;
-        border-collapse: collapse;
-        width: 100%;
-    }
-
-    .form-control {
-        display: flex;
-    }
-
-    th,
-    td {
-        border: 1px solid black;
-        padding: 12px;
-        font-size: 10pt;
-        text-align: left;
-    }
-
-    th {
-        background-color: #ddd;
-        font-weight: bold;
-    }
-
-    tfoot {
-        font-weight: bold;
-        font-size: 14px;
-    }
-
-    .title {
-        max-width: 80%;
-        margin-bottom: 20px;
-        border: 1px solid black;
-        padding: 0px;
-        display: flex;
-        justify-content: center;
-    }
-
-    .note {
-        max-width: 100%;
-        border: 1px solid black;
-        padding: 10px;
-        height: 40px;
-        display: flex;
-        justify-content: start;
-    }
-
-    .footer {
-        margin-top: 0%;
-    }
-
-
-    @media print {
-
-        body {
-            font-size: 8pt;
-        }
-
-        label {
-            font-size: 8pt;
-        }
-
-        th, td, table, .kotak-cek, .kotak, .kotak2 {
-            page-break-inside: avoid;
-        }
-
-        div.kotak2.ktk {
-            margin-top: 30%;
-            padding: 100%;
-        }
-
-        .kotak2 {
-            margin-top: -23px;
-            height: 46px;
-        }
-
-        .kotak-cek {
-            padding: 0px;
-            margin-top: 15px;
-            border: 1px solid black;
-        }
-
-        div.kotak3 > .kotak-cek {
-            height: 370px;
-        }
-
-        .cek2 > .kotak2 > .kotak-cek {
-            width: 40%;
-            height: 40px;
-        }
-
-        div.cek3 {
-            display: flex;
-            gap: 6rem;
-            white-space: nowrap;
-        }
-
-        img {
-            width: 40px;
-            height: 40px;
-        }
-
-        .img {
-            margin-top: -70px;
-        }
-
-        div.tiga {
-            margin-left: -40%;
-        }
-
-        .kotak3 {
-            margin-top: -3%;
-        }
-
-        .footer > .foot > .additional-info {
-            margin-top: -8px !important;
-        }
-
-    }
-
-</style>
