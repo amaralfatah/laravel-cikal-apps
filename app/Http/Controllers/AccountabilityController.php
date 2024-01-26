@@ -130,24 +130,7 @@ class AccountabilityController extends Controller
                 ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
                 ->where('budget_requests.budget_type', 'advance')
                 ->findOrFail($id);
-
-         $html = view('accountability.partials.pdf.print', compact('query'))->render();
-         $mpdf = new Mpdf([
-            'tempDir' => public_path('uploads/temp'),
-                    'mode' => 'utf-8',
-                    'autoScriptToLang' => true,
-                    'autoLangToFont' => true,
-                    'autoVietnamese' => true,
-                    'autoArabic' => true,
-                    'margin_top' => 8,
-                    'margin_bottom' => 8,
-                    'debug' => true
-                ]);
-         $mpdf->useSubstitutions = true;
-         $mpdf->curlAllowUnsafeSslRequests = true;
-         $mpdf->SetTitle(__('lang_v1.accountability_menu'). '-'. $query->added_by);
-         $mpdf->WriteHTML($html);
-         $mpdf->Output(__('lang_v1.accountability_menu'). '-'. $query->added_by.'.pdf');
+         $this->accountabilityService->generateReport($query);
 
          return view('accountability.partials.pdf.print', compact('query'));
     }
