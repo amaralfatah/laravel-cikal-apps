@@ -155,7 +155,8 @@ class JournalEntryController extends Controller
 	 * Store a newly created resource in storage.
 	 * @param Request $request
 	 * @return Response
-	 */
+     * @throws \Throwable
+     */
 	public function store(Request $request)
 	{
 		$request->validate ( [
@@ -245,10 +246,10 @@ class JournalEntryController extends Controller
 	{
 		$data = JournalEntry::where ( 'transaction_number', $id )
 		                    ->with ( 'chart_of_account' )
-		                    ->with ( 'business_location' ) //Filtered by business_id session
-		                    ->with ( 'entities' ) //Filtered by business_id session
-		                    ->with ( 'units' ) //Filtered by business_id session
-		                    ->with ( 'transactions' ) //Filtered by business_id session
+		                    ->with ( 'business_location' )
+		                    ->with ( 'entities' )
+		                    ->with ( 'units' )
+		                    ->with ( 'transactions' )
 		                    ->get ()
 		;
 		return view ( 'accounting::journal_entry.show', compact ( 'data' ) );
