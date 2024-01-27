@@ -112,8 +112,6 @@ class AccountabilityController extends Controller
                           [request()->start_date . ' 00:00:01', request()->end_date . ' 23:59:59']);
                   })
             ;
-
-
             return $this->accountabilityService->datatables($query);
         }
         return false;
