@@ -7,12 +7,8 @@
 
     <div class="row">
         @component('budgeting::components.box')
-
-
             @slot('body')
-
                 <div class="row">
-
                             <div class="table-responsive tbl-own">
                                 <table id="data-table-recent"
                                        class="table table-striped table-condensed table-hover">
