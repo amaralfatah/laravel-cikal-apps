@@ -1,5 +1,5 @@
 <section class="row-15 no-print">
-	<nav class="navbar navbar-default bg-white m-4">
+	<nav class="navbar">
 		<div class="container-fluid">
 			<!-- Brand and toggle get grouped for better mobile display -->
 			<div class="navbar-header">
@@ -10,9 +10,9 @@
 					<span class="icon-bar"></span>
 					<span class="icon-bar"></span>
 				</button>
-				<a class="navbar-brand"
+				<a class="navbar-brand" style="margin-top: -2%;margin-bottom: 1%;margin-left: 2%;font-size: 20px;"
 				   href="{{action([\Modules\AssetManagement\Http\Controllers\AssetController::class, 'dashboard'])}}">
-					<i class="fas fa fa-boxes"></i>
+{{--					<i class="fas fa fa-boxes"></i>--}}
 					{{__('assetmanagement::lang.asset_management')}}
 				</a>
 			</div>
@@ -24,11 +24,6 @@
 						<li @if(request()->segment(2) == 'assets') class="active" @endif>
 							<a href="{{action([\Modules\AssetManagement\Http\Controllers\AssetController::class, 'index'])}}">
 								@lang('assetmanagement::lang.assets')
-							</a>
-						</li>
-						<li @if(request()->segment(2) == 'allocation') class="active" @endif>
-							<a href="{{action([\Modules\AssetManagement\Http\Controllers\AssetAllocationController::class, 'index'])}}">
-								@lang('assetmanagement::lang.asset_allocated')
 							</a>
 						</li>
 						<li @if(request()->segment(2) == 'revocation') class="active" @endif>
