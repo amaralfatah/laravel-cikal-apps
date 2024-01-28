@@ -554,6 +554,7 @@ Route::middleware (
         Route::get('/', [AccountabilityController::class, 'index'])->name('accountability.advance');
         Route::get('/create/{id}', [AccountabilityController::class, 'create']);
         Route::put('/update/{id}', [AccountabilityController::class, 'update']);
+        Route::get('/download-pdf/{id}', [AccountabilityController::class, 'downloads']);
         Route::get('list-data', [AccountabilityController::class, 'listingData'])->name('accountability.data');
     });
     // -- Treasury
