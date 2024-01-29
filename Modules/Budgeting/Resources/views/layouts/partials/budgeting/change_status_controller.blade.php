@@ -15,6 +15,10 @@
 						<span>
 							{{$query->desc}}
 						</span>
+						@php
+							$jid = collect($query->transactions)->pluck('journal_entry_id')->join('');
+						@endphp
+						{!! Form::hidden('journal_id', $query->id) !!}
 					</div>
 				</div>
 				@include('budgeting::layouts.partials.budgeting.edit_status_form_controller')

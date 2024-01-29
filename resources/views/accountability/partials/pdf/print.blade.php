@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>LAPORAN PERTANGGUNGJAWABAN</title>
+	<title>LPJ - {{ $query->added_by. '- '. $query->units_name }}</title>
 	<style type="text/css">
         * {
             padding: 5px;
@@ -208,12 +208,8 @@
 	</div>
 	<div class="additional-info" style="display: flex">
 		<div class="satu">
-			<label for="">NO. ADVANCE : {{ $query->budget_no }}
-				<p></p></label>
-			<label for=""
-			>NAMA : {{ $query->added_by }}
-				<p></p
-				></label>
+			<label for="">NO. ADVANCE : {{ $query->budget_no }}</label>
+			<label for="">NAMA : {{ $query->added_by }}</label>
 
 			<table>
 				<thead>

@@ -1,4 +1,4 @@
-<a href="{{ url('accounting/journal_entry/' . $row->transaction_number . '/show') }}">
-	<span>{{ $row->id }}</span> <i
+<a href="{{ action([Modules\Accounting\Http\Controllers\JournalEntryController::class, 'show'], ['id' => $row->transaction_number]) }}">
+	<span>{{ $row->transaction_number }}</span> <i
 			class="fas fa-external-link-alt"></i>
 </a>

@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\BusinessLocation as entitiesBusinessLocation;
 use App\BusinessLocation;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
+use Throwable;
 use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Facades\DataTables;
@@ -50,24 +52,10 @@ class JournalEntryController extends Controller
 	public function index(Request $request)
 	{
 		$business_id              = request ()->session ()->get ( 'user.business_id' );
-
-		$perPage             = $request->per_page ?: 20;
-		$orderBy             = $request->order_by;
-		$orderByDir          = $request->order_by_dir;
-		$search              = $request->s;
-		$start_date          = $request->start_date;
-		$end_date            = $request->end_date;
-		$location_id         = $request->location_id;
-		$chart_of_account_id = $request->chart_of_account_id;
-
-		$chart_of_account = ChartOfAccount::all ( [ 'id', 'name' ] );
-
         if ($request->ajax()) {
             $query = $this->journalEntryService->journalEntryData(request());
             return $this->journalDataTablesService->dataTableJournal($query);
         }
-
-		
 		$chart_of_accounts = ChartOfAccount::forDropdown ( $business_id, false );
 		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
@@ -76,67 +64,10 @@ class JournalEntryController extends Controller
 		return view ( 'accounting::journal_entry.index', compact ( 'business_locations', 'businessSites', 'businessUnits', 'chart_of_accounts' ) );
 	}
 
-	public function get_journal_entries(Request $request)
-	{
-		$start_date          = $request->start_date;
-		$end_date            = $request->end_date;
-		$location_id         = $request->location_id;
-		$chart_of_account_id = $request->chart_of_account_id;
-
-		$query = DB::table ( "journal_entries" )
-		           ->leftJoin ( "business_locations", "business_locations.id", "journal_entries.location_id" )
-		           ->leftJoin ( "chart_of_accounts", "chart_of_accounts.id", "journal_entries.chart_of_account_id" )
-		           ->leftJoin ( "users", "users.id", "journal_entries.created_by_id" )
-		           ->when ( $end_date, function ($query) use ($start_date, $end_date) {
-			           $query->whereBetween ( "journal_entries.date", [ $start_date, $end_date ] );
-		           } )
-		           ->when ( $location_id, function ($query) use ($location_id) {
-			           $query->where ( "journal_entries.location_id", $location_id );
-		           } )
-		           ->when ( $chart_of_account_id, function ($query) use ($chart_of_account_id) {
-			           $query->where ( "journal_entries.chart_of_account_id", $chart_of_account_id );
-		           } )
-		           ->where ( 'business_locations.business_id', session ( 'business.id' ) )
-		           ->selectRaw ( "journal_entries.id,journal_entries.date,journal_entries.debit,journal_entries.credit,journal_entries.transaction_number,business_locations.name business_location,chart_of_accounts.account_type,chart_of_accounts.name account_name,concat(users.first_name,' ',users.last_name) created_by" )
-		;
-		return DataTables::of ( $query )->editColumn ( 'debit', function ($data) {
-			if (!empty( $data->debit )) {
-				return number_format ( $data->debit, 2 );
-			}
-		} )->editColumn ( 'credit', function ($data) {
-			if (!empty( $data->credit )) {
-				return number_format ( $data->credit, 2 );
-			}
-		} )->editColumn ( 'account_type', function ($data) {
-			if ($data->account_type == 'asset') {
-				return trans_choice ( 'accounting::general.asset', 1 );
-			}
-			if ($data->account_type == 'expense') {
-				return trans_choice ( 'accounting::general.expense', 1 );
-			}
-			if ($data->account_type == 'equity') {
-				return trans_choice ( 'accounting::general.equity', 1 );
-			}
-			if ($data->account_type == 'liability') {
-				return trans_choice ( 'accounting::general.liability', 1 );
-			}
-			if ($data->account_type == 'income') {
-				return trans_choice ( 'accounting::general.income', 1 );
-			}
-		} )->editColumn ( 'action', function ($data) {
-			$action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
-			$action .= '<li><a href="' . url ( 'accounting/journal_entry/' . $data->transaction_number . '/show' ) . '" class="">' . trans_choice ( 'accounting::lang.detail', 2 ) . '</a></li>';
-			$action .= "</ul></li></div>";
-			return $action;
-		} )->editColumn ( 'id', function ($data) {
-			return '<a href="' . url ( 'accounting/journal_entry/' . $data->transaction_number . '/show' ) . '">' . $data->id . '</a>';
-		} )->rawColumns ( [ 'id', 'action' ] )->make ( true );
-	}
-
 	/**
 	 * Show the form for creating a new resource.
-	 * @return Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function create()
 	{
 		$chart_of_accounts  = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
@@ -151,14 +82,14 @@ class JournalEntryController extends Controller
 		return view ( 'accounting::journal_entry.create', compact ( 'chart_of_accounts', 'payment_types', 'business_locations', 'currencies', 'businessSites', 'businessUnits' ) );
 	}
 
-	/**
-	 * Store a newly created resource in storage.
-	 * @param Request $request
-	 * @return Response
-     * @throws \Throwable
+    /**
+     * Store a newly created resource in storage.
+     * @param  Request  $request
+     * @return RedirectResponse|Response
+     * @throws Throwable
      */
-	public function store(Request $request)
-	{
+	public function store(Request $request): RedirectResponse|Response
+    {
 		$request->validate ( [
 			'location_id'        => [ 'required' ],
 			'business_sites_id'  => [ 'required' ],
@@ -179,7 +110,7 @@ class JournalEntryController extends Controller
 				$payment_detail->save ();
 
 				//debit account
-				$transaction_number                 = get_uniqid ();
+				$transaction_number                 = generateUniqueNumber ();
 				$journal_entry                      = new JournalEntry();
 				$journal_entry->created_by_id       = Auth::id ();
 				$journal_entry->payment_detail_id   = $payment_detail->id;
@@ -239,11 +170,11 @@ class JournalEntryController extends Controller
 
 	/**
 	 * Show the specified resource.
-	 * @param int $id
-	 * @return Response
-	 */
-	public function show($id)
-	{
+	 * @param string $id
+	 * @return Application|Factory|View
+     */
+	public function show(string $id): Application|Factory|View
+    {
 		$data = JournalEntry::where ( 'transaction_number', $id )
 		                    ->with ( 'chart_of_account' )
 		                    ->with ( 'business_location' )
@@ -274,7 +205,7 @@ class JournalEntryController extends Controller
 
 		$journal_entry->update ( [ 'reversed' => 1, 'reversible' => 0 ] );
 		//create new transactions to reverse these
-		$new_transaction_number = uniqid ();
+		$new_transaction_number = generateUniqueNumber ();
 
 		foreach ($journal_entry->get () as $key) {
 			if (empty( $key->debit )) {

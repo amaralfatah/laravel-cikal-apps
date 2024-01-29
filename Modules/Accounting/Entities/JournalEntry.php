@@ -12,7 +12,7 @@ use Modules\Accounting\Entities\User;
 class JournalEntry extends Model
 {
 	protected $table    = "journal_entries";
-	protected $fillable = [ 'reversed' ];
+	protected $guarded = [];
 
 	public function chart_of_account(): HasOne
     {

@@ -2,10 +2,12 @@
 
 use App\Business;
 use App\Utils\ModuleUtil;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Accounting\Entities\Contact;
+use Modules\Accounting\Entities\JournalEntry;
 
 function accounting($ul, $pt, $lc, $em, $un, $type = 1, $pid = null)
 {
@@ -14,16 +16,14 @@ function accounting($ul, $pt, $lc, $em, $un, $type = 1, $pid = null)
 
 
 if (!function_exists ( 'theme_view_file' )) {
-	/**
-	 * Get the evaluated view contents for the given view.
-	 *
-	 * @param string|null $view
-	 * @param \Illuminate\Contracts\Support\Arrayable|array $data
-	 * @param array $mergeData
-	 * @return \Illuminate\Contracts\View\View|Factory
-	 */
-	function theme_view_file($view = null)
-	{
+    /**
+     * Get the evaluated view contents for the given view.
+     *
+     * @param  null  $view
+     * @return array|string|string[]|null
+     */
+	function theme_view_file($view = null): array|string|null
+    {
 		$factory      = app ( Factory::class );
 		$active_theme = strtolower ( config ( 'active_theme' ) );
 		if ($factory->exists ( str_replace ( "::", "::themes.$active_theme.", $view ) )) {
@@ -40,8 +40,8 @@ if (!function_exists ( 'table_order_link' )) {
 	 * @param string $column
 	 * @return string
 	 */
-	function table_order_link($column)
-	{
+	function table_order_link($column): string
+    {
 		$link = request ()->fullUrlWithQuery ( [ 'order_by' => $column, 'order_by_dir' => (request ( 'order_by_dir' ) === 'asc') ? 'desc' : 'asc' ] );
 		return $link;
 	}
@@ -337,3 +337,20 @@ if (!function_exists ( 'get_decimal_places' )) {
 		return 2;
 	}
 }
+
+
+function generateUniqueNumber($year = null, $length = 3): string
+{
+    $year = $year ?? date('Y');
+    $prefix = 'JE-';
+    $lastNumber = getLastNumberFromDatabase($year);
+    $nextNumber = str_pad($lastNumber + 1, $length, '0', STR_PAD_LEFT);
+    return "$prefix{$year}-{$nextNumber}";
+}
+
+function getLastNumberFromDatabase($year): int
+{
+    $lastRecord = JournalEntry::whereYear('created_at', $year)->latest('id')->first();
+    return $lastRecord ? (int) substr($lastRecord->id, -3) : 0;
+}
+
