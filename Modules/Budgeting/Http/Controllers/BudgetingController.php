@@ -829,6 +829,7 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()
+                ->with('transactions')
                 ->getBudgetReject('approval_by_budget_controller')
                 ->findOrFail($id);
 
@@ -1003,7 +1004,8 @@ class BudgetingController extends Controller
                             ->getDetailBudgetRequest()
                             ->addSelect(
                                 'budget_requests.business_units_id',
-                                'budget_requests.business_entities_id')
+                                'budget_requests.business_entities_id',
+                            'tc.journal_entry_id as journal_id')
                             ->findOrFail($id);
                         // -- save journal entry to accounting
                         $this->budgetService->mappingToAccounting($budgetDetail);
@@ -1020,7 +1022,7 @@ class BudgetingController extends Controller
                 ];
             } catch (Exception $e) {
                 $output = ['success' => false,
-                    'msg' => __('messages.something_went_wrong')
+                    'msg' =>  $e->getMessage().$e->getFile().$e->getLine() //__('messages.something_went_wrong')
                 ];
             }
             return $output;

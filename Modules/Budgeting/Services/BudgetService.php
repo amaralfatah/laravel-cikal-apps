@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use DB;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
@@ -62,7 +63,7 @@ class BudgetService
         return $this;
     }
 
-    public function getRejectedStatus()
+    public function getRejectedStatus(): BudgetApprovalStatus
     {
         return BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
@@ -233,7 +234,7 @@ class BudgetService
             ->orderBy('budget_requests.id', 'desc');
     }
 
-    public function findTaxRate($id)
+    public function findTaxRate($id): Model|Builder|null
     {
         return TaxRate::query()->where('id', $id)->first();
     }
@@ -253,7 +254,7 @@ class BudgetService
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
             $budgetRequest['expense_for'] = $userId;
-            $budgetRequest['budget_no'] = $this->getBudgetNo();;
+            $budgetRequest['budget_no'] = $this->getBudgetNo();
             $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {
                 return $budgetRequest['quantity'] * $budgetRequest['amount'];
             });
@@ -277,7 +278,7 @@ class BudgetService
 
             return $budgetRequest;
         } catch (Exception $e) {
-            throw new Exception($e->getMessage());
+            throw new \RuntimeException($e->getMessage());
         }
     }
 
@@ -583,29 +584,64 @@ class BudgetService
 
     public function mappingToAccounting($request): void
     {
-        try {
-            DB::beginTransaction();
-            $business = Business::where('id', session('business.id'))->select('currency_id')->firstOrFail();
-            $map_type = 'debit';
-            $transaction_number = get_uniqid();
-            $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
-            //  $budget = BudgetRequests::where('budget_no', $request->budget_no)->first();
-            $payment_detail = new PaymentDetail();
-            $payment_detail->created_by_id = $request->created_by;
-            $payment_detail->payment_type_id = 1; //cash
-            $payment_detail->transaction_type = $transaction_type;
-            $payment_detail->cheque_number = null;
-            $payment_detail->receipt = null;
-            $payment_detail->account_number = null;
-            $payment_detail->bank_name = null;
-            $payment_detail->routing_code = null;
-            $payment_detail->save();
+       DB::beginTransaction();
 
-            $today = date('Y-m-d');
+       try {
+           $business = Business::where('id', session('business.id'))
+                               ->select('currency_id')->firstOrFail();
+            $transaction_number = generateUniqueNumber();
+            $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
+
+            // -- new logic
+            $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
+            $payDetail = PaymentDetail::where('id', $journalEntry->payment_detail_id)
+                                      ->firstOrCreate();
+
+            if (!$journalEntry) {
+                $journalEntry = new JournalEntry();
+            }
+
+            if (!$payDetail) {
+                $payDetail = new PaymentDetail();
+            }
+
+            $journalEntry->fill([
+                'created_by_id' => $request->created_by,
+                'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                'payment_detail_id' => $payDetail->id,
+                'location_id' => $request->business_entities_id,
+                'business_sites_id' => $request->business_sites_id,
+                'business_units_id' => $request->business_units_id,
+                'currency_id' => $business->currency_id,
+                'chart_of_account_id' => $request->coa,
+                'transaction_type' => $transaction_type,
+                'date' => Carbon::now()->toDateString(),
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
+                'debit' => $request->amount,
+                'manual_entry' => 0,
+                'notes' => $request->desc,
+            ])->save();
+
+            // -- Payment detail
+            $payDetail->fill([
+                    'created_by_id' => $request->created_by,
+                    'payment_type_id' => 1,
+                    'transaction_type' => $transaction_type,
+                    'cheque_number' => null,
+                    'receipt' => null,
+                    'account_number' => null,
+                    'bank_name' => null,
+                    'routing_code' => null,
+                ])->save();
+
+            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id]);
+
+           /* $today = date('Y-m-d');
             $journal_entry = new JournalEntry();
             $journal_entry->created_by_id = $request->created_by;
             $journal_entry->transaction_number = $transaction_number;
-            $journal_entry->payment_detail_id = $payment_detail->id;
+            $journal_entry->payment_detail_id = $payDetail->id;
             $journal_entry->location_id = $request->business_entities_id;
             $journal_entry->business_sites_id = $request->business_sites_id;
             $journal_entry->business_units_id = $request->business_units_id;
@@ -623,19 +659,14 @@ class BudgetService
             $journal_entry->notes = $request->desc;
             $journal_entry->save();
 
-            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journal_entry->id]);
-
-            activity()
-                ->on($journal_entry)
-                ->withProperties(['id' => $journal_entry->id])
-                ->log("Map expense budget request transaction to journal entry");
+            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journal_entry->id]);*/
 
             DB::commit();
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
-        } catch (\Throwable $e) {
-
+            throw $e;
         }
+
     }
 
     public function validatePayloadBudget(array $payload): array
@@ -950,18 +981,19 @@ class BudgetService
                 DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                 DB::raw('SUM(transactions.final_total) as actual_sum')
             );
-        if ($isAssets == 'yes') {
-            $query->where('chart_of_accounts.account_type', 'asset');
-        } elseif ($isAssets == 'no') {
-            $query->where('chart_of_accounts.account_type', '!=', 'asset');
+
+        if ($isAssets) {
+            $query->where('chart_of_accounts.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
         }
-        if ($isFilter == 'yes') {
-            $query->where('expense_categories.id', request()->expense_id);
-            $query->where('budget_requests.business_entities_id', request()->entities_id);
-            $query->where('budget_requests.business_sites_id', request()->sites_id);
-            $query->where('budget_requests.business_units_id', request()->units_id);
-            $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+
+        if ($isFilter) {
+            $query->where('expense_categories.id', request()->expense_id)
+                  ->where('budget_requests.business_entities_id', request()->entities_id)
+                  ->where('budget_requests.business_sites_id', request()->sites_id)
+                  ->where('budget_requests.business_units_id', request()->units_id)
+                  ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
         }
+
 
         return $query;
     }

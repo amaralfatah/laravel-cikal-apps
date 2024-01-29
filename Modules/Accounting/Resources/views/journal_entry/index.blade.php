@@ -166,7 +166,6 @@
 										<table id="data-table" class="table table-striped table-hover">
 											<thead>
 											<tr>
-												<th>{{ trans_choice('accounting::lang.action', 1) }}</th>
 												<th>
 													{{ trans_choice('accounting::lang.entry', 1) }} {{ trans_choice('accounting::lang.id', 1) }}
 												</th>
@@ -322,7 +321,7 @@
                 processing: true,
                 serverSide: true,
                 ajax: {
-                    url: '/accounting/journal_entry',
+                    url: '/accounting/journal-entry',
                     data: function(d) {
 						if($('#journal_entry_list_filter_date_range').val()) {
                             var start = $('#journal_entry_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
@@ -345,7 +344,6 @@
                     },
                 },
                 columns: [
-                    { data: 'action', name: 'action' },
                     { data: 'entry', name: 'entry' },
                     { data: 'business_location', name: 'business_location' },
                     { data: 'entities_name', name: 'entities_name' },

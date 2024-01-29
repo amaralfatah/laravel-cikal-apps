@@ -40,7 +40,7 @@
 
 
 					<li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'journal_entry') class="active" @endif>
-						<a href="{{ url('accounting/journal_entry') }}">
+						<a href="{{ action([\Modules\Accounting\Http\Controllers\JournalEntryController::class, 'index']) }}">
 							@lang('accounting::lang.journal_of_entries')
 						</a>
 					</li>
