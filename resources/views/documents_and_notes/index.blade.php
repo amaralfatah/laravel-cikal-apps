@@ -1,6 +1,6 @@
 <div class="table-responsive">
     @if(in_array('create', $permissions))
-        <div class="pull-right">
+        <div class="pull-right" style="margin-top: 10%">
             <button type="button" class="btn btn-sm btn-primary docs_and_notes_btn pull-right" data-href="{{action([\App\Http\Controllers\DocumentAndNoteController::class, 'create'], ['notable_id' => $notable_id, 'notable_type' => $notable_type])}}">
                 @lang('messages.add')&nbsp;
                 <i class="fa fa-plus"></i>

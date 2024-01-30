@@ -330,11 +330,21 @@
 
 @stop
 
+@section('css')
     <style>
-        .not-from-db{
+        .not-from-db {
             background-color: navajowhite;
         }
+
+        h4 {
+            margin-left: 0%;
+            margin-top: 14%;
+        }
+        .checkbox>label{
+            margin-left: -6%;
+        }
     </style>
+@endsection
 
 @section('javascript')
     <script type="text/javascript">

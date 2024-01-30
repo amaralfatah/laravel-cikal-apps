@@ -10,7 +10,7 @@
 					<span class="icon-bar"></span>
 					<span class="icon-bar"></span>
 				</button>
-				<a class="navbar-brand" style="margin-top: -2%;margin-bottom: 1%;margin-left: 2%;font-size: 20px;"
+				<a class="navbar-brand" style="margin-top: -2%;margin-bottom: 1%;margin-left: 1%;font-size: 20px;"
 				   href="{{action([\Modules\AssetManagement\Http\Controllers\AssetController::class, 'dashboard'])}}">
 {{--					<i class="fas fa fa-boxes"></i>--}}
 					{{__('assetmanagement::lang.asset_management')}}
@@ -19,7 +19,7 @@
 
 			<!-- Collect the nav links, forms, and other content for toggling -->
 			<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-				<ul class="nav navbar-nav">
+				<ul class="nav navbar-nav" style="margin-left: 0%;margin-bottom: -2%">
 					@can('asset.view')
 						<li @if(request()->segment(2) == 'assets') class="active" @endif>
 							<a href="{{action([\Modules\AssetManagement\Http\Controllers\AssetController::class, 'index'])}}">

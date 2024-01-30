@@ -3,11 +3,11 @@
 @section('content')
 	@includeIf('assetmanagement::layouts.nav')
 	<!-- Content Header (Page header) -->
-	<section class="content-header no-print">
-		<h1>
-			@lang('assetmanagement::lang.asset_maintenance')
-		</h1>
-	</section>
+{{--	<section class="content-header no-print">--}}
+{{--		<h1>--}}
+{{--			@lang('assetmanagement::lang.asset_maintenance')--}}
+{{--		</h1>--}}
+{{--	</section>--}}
 	<!-- Main content -->
 	<section class="content no-print">
 		@component('components.filters', ['title' => __('report.filters')])
