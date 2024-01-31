@@ -177,6 +177,6 @@ class BudgetRequests extends Model
 
     public function budgetRequestDetails(): HasMany
     {
-        return $this->hasMany(BudgetRequestDetail::class, 'budget_detail_id', 'id');
+        return $this->hasMany(BudgetRequestDetail::class, 'budget_request_id', 'id');
     }
 }

@@ -11,8 +11,10 @@
 		</section>
 	</section>
 
-	<section class="content" style="min-height:110px">
-		@component('components.filters', ['title' => __('report.filters')])
+	<div class='col-md-12'>
+		<div class='box'>
+			<div class='box-body'>
+				<section class="content" style="min-height:110px">
 			@include('advance.partials.accountabilityFilters')
 			@if(!empty($sources))
 				<div class="col-md-3">
@@ -45,8 +47,10 @@
 					</div>
 				</div>
 			</div>
-		@endcomponent
 	</section>
+			</div>
+		</div>
+	</div>
 
 	<div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	<div class="modal fade accountability_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
