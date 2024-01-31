@@ -22,11 +22,6 @@ class BudgetDetail extends Model
 
     protected $guarded = [];
 
-    public function budgetRequestDetails(): HasMany
-    {
-        return $this->hasMany(BudgetRequestDetail::class, 'budget_detail_id', 'id');
-    }
-
     public function budget(): BelongsTo
     {
         return $this->belongsTo(Budget::class, 'budget_id', 'id');

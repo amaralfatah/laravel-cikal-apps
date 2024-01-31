@@ -174,4 +174,9 @@ class BudgetRequests extends Model
     {
         return $this->hasOne(Budget::class, 'chart_of_account_id', 'coa');
     }
+
+    public function budgetRequestDetails(): HasMany
+    {
+        return $this->hasMany(BudgetRequestDetail::class, 'budget_detail_id', 'id');
+    }
 }
