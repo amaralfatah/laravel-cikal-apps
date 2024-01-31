@@ -5,7 +5,6 @@ namespace Modules\AssetManagement\Http\Controllers;
 use App\Utils\ModuleUtil;
 use Illuminate\Routing\Controller;
 use Menu;
-use function Termwind\style;
 
 class DataController extends Controller
 {

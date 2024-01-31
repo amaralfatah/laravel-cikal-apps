@@ -225,7 +225,7 @@ margin-bottom: -35px;
         width: 100% !important;
     }
     .skin-blue-light .content-wrapper .content-custom {
-        padding: 6%;
+
         margin-left: -0.5%;
     }
     div.dt-buttons.btn-group{
@@ -269,9 +269,45 @@ margin-bottom: -35px;
     }
 }
 
+@media (max-width: 1280px) and (min-width: 1024px){
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
+        width: 88% !important;
+        margin-left: 12%;
+        margin-bottom: -8%;
+    }
+
+
+}
+@media (min-width: 1022px) and (max-width: 1024px) {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+        width: 97% !important;
+        margin-left: -121%;
+        margin-bottom: -63%;
+    }
+}
+
+@media (min-width: 1278px) and (max-width: 1280px) {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+        width: 88% !important;
+        margin-left: 11%;
+        margin-bottom: -44%;
+    }
+}
+
+
+
 @media (min-width: 768px) and (max-width: 1024px) {
+    .dt-buttons.btn-group >.btn.btn-default{
+        padding: 0%;
+    }
     div.col-sm-7 {
         display: contents;
+    }
+    #purchase_payment_dues_table_wrapper>.dt-buttons.btn-group {
+        padding-top: 2%;
+    }
+    #sales_payment_dues_table_wrapper>.dt-buttons.btn-group {
+        padding-top: 2%;
     }
     .dt-buttons.btn-group {
         padding-top: 50px;
@@ -294,10 +330,11 @@ margin-bottom: -35px;
     }
 
     div.dataTables_wrapper div.dataTables_filter input {
-        margin-left: 31em !important;
+        margin-left: 256% !important;
     }
 }
 @media (max-width: 1200px) {
+
     h1.fy-amoun {
         font-size: 2.5rem;
     }
@@ -317,7 +354,18 @@ margin-bottom: -35px;
         width: 100%;
         float: none;
     }
+
+    .content-wrapper {
+        padding: 3%;
+    }
 }
+
+@media (min-width: 538px) and (max-width: 540px) {
+    .row.sales {
+        margin-left: -6% !important;
+    }
+}
+
 @media (min-width: 1023px) and (max-width: 1200px) {
     .info-box {
         font-size: 9px;
