@@ -29,13 +29,13 @@ class CoreServices
         $business_id = request()->session()->get('user.business_id');
         $entities_id = $request->get('entities_id');
 
-        $query = BusinessEntities::where ( 'business_id', $business_id )->Active ()
+        $query = BusinessEntities::where('business_id', $business_id)->Active()
             ->where('business_sites_id', $entities_id);
-        $permitted_locations = auth ()->user ()->permitted_locations_entities ();
+        $permitted_locations = auth()->user()->permitted_locations_entities();
 
-			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'id', $permitted_locations );
-			}
+        if ($permitted_locations != 'all') {
+            $query->whereIn('id', $permitted_locations);
+        }
 
         $entities = $query->pluck('name', 'id');
 
@@ -189,10 +189,10 @@ class CoreServices
         $formType = $request->get('form_type') ?? '';
 
         $query = BusinessUnits::where('business_sites_id', $sites_id);
-        $permitted_locations = auth ()->user ()->permitted_locations_units ();
-			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'id', $permitted_locations );
-			}
+        $permitted_locations = auth()->user()->permitted_locations_units();
+        if ($permitted_locations != 'all') {
+            $query->whereIn('id', $permitted_locations);
+        }
 
         $units = $query->pluck('name', 'id');
 
@@ -206,15 +206,42 @@ class CoreServices
     {
         $business_id = request()->session()->get('user.business_id');
         $sites_id = $request->get('sites_id');
+        $entities_id = $request->get('entities_id');
         $formType = $request->get('form_type') ?? '';
+
+        $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budget' => function ($query) {
+            $query->where('financial_year', 2024)->with(['budgetDetails.chartOfAccount']);
+        }])->get();
+
+        $unitWithBudget = collect($unitWithBudget)->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'name' => $item->name,
+                'budget' => collect($item->budget->budgetDetails ?? [])->unique('chart_of_account_id')->map(function ($item) {
+                    return ['id' => $item->chartOfAccount->id , 'name' =>$item->chartOfAccount->name];
+                })->pluck('name','id')->toArray()
+            ];
+        })->toArray();
 
         $query = BusinessUnits::where('business_sites_id', $sites_id);
 
+
         $units = $query->pluck('name', 'id');
+
+        $coa = (new CoreServices())->getChartOfAccount([
+                'business_entities_id'=> $entities_id ?? null,
+                'business_sites_id'=> $sites_id ?? null,
+                'business_units_id'=> null
+            ])
+                ->whereNotNull('gl_code')
+                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->orDoesntHave('coaHasLocations')
+                ->whereNotNull('gl_code')
+                ->pluck('name', 'id') ?? [];
 
         //dynamically generate dropdown
         return View::make('budgeting::core.business_units' . $formType)
-            ->with(compact('units'))
+            ->with(compact('units','unitWithBudget', 'coa'))
             ->render();
     }
 
@@ -357,7 +384,7 @@ class CoreServices
     {
         try {
             // -- default entities
-            $business_locations = BusinessLocation::forDropdown ( $business_id, false, true );
+            $business_locations = BusinessLocation::forDropdown($business_id, false, true);
             $business_locations = $business_locations['locations'];
             // -- end default entities
 
@@ -373,23 +400,23 @@ class CoreServices
 
             $default_location = null;
             foreach ($business_locations as $id => $name) {
-                $default_location = BusinessLocation::findOrFail ( $id );
+                $default_location = BusinessLocation::findOrFail($id);
                 break;
             }
 
             $default_site = null;
             foreach ($business_sites as $id => $name) {
-                $default_site = BusinessEntities::findOrFail ( $id );
+                $default_site = BusinessEntities::findOrFail($id);
                 break;
             }
 
             $default_unit = null;
             foreach ($business_units as $id => $name) {
-                $default_unit = BusinessUnits::findOrFail ( $id );
+                $default_unit = BusinessUnits::findOrFail($id);
                 break;
             }
         } catch (Exception $e) {
-             dd($e->getMessage());
+            dd($e->getMessage());
         }
 
         return [

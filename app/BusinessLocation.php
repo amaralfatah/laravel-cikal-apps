@@ -71,7 +71,10 @@ class BusinessLocation extends Model
 		if ($receipt_printer_type_attribute) {
 			$attributes = collect ( $result )->mapWithKeys ( function ($item) use ($price_groups) {
 				$default_payment_accounts            = json_decode ( $item->default_payment_accounts, true );
-				$default_payment_accounts['advance'] = [
+                if (empty( $default_payment_accounts )) {
+                    $default_payment_accounts = [];
+                }
+                $default_payment_accounts['advance'] = [
 					'is_enabled' => 1,
 					'account'    => null,
 				];
