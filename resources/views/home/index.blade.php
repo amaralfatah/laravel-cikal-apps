@@ -541,7 +541,7 @@
                         @slot('title')
                             {{ __('lang_v1.sales_order') }}
                         @endslot
-                        <div class="row">
+                        <div class="row sales">
                             @if (count($all_locations) > 1)
                                 <div class="col-md-3 col-sm-6 col-md-offset-6 mb-10">
                                     {!! Form::select('so_location', $all_locations, null, [

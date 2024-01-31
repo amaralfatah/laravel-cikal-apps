@@ -5,193 +5,226 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>LPJ - {{ $query->added_by. '- '. $query->units_name }}</title>
 	<style type="text/css">
-        * {
-            padding: 5px;
-            font-family: "Francisco Display Pro", sans-serif;
-        }
+		* {
+			padding: 5px;
+			font-family: "Francisco Display Pro", sans-serif;
+		}
+		h2{
+			font-family: Arial Rounded MT Bodoni;
+			color: rgb(24, 24, 132);
+		}
 
-        h2 {
-            font-family: Arial Rounded MT Bodoni;
-            color: rgb(24, 24, 132);
-        }
+		h5{
+			margin-top: 8px;
+			margin-bottom: 8px;
+		}
 
-        h5 {
-            margin-top: 8px;
-            margin-bottom: 8px;
-        }
+		img{
+			width: 50px;
+			height: 50px;
+		}
 
-        img {
-            width: 50px;
-            height: 50px;
-        }
+		.img {
+			width: 0%;
+			margin-top: -80px;
+			margin-left: 81%;
+			-webkit-align-items: center;
+			align-items: center;
+		}
 
-        .img {
-            width: 0%;
-            margin-top: -80px;
-            margin-left: 81%;
-            -webkit-align-items: center;
-            align-items: center;
-        }
+		.kotak-cek{
+			border-radius: 10px;
+			padding: 0px;
+			margin-top: 23px;
+			border:1px solid #ddd ;
+		}
 
-        .kotak-cek {
-            padding: 0px;
-            margin-top: 21px;
-            border: 1px solid black;
-        }
+		.kotak{
+			margin-left: 60%;
+			margin-top: -30px;
+			margin-bottom: 10px;
+			display: flex;
+			gap: 1rem;
+		}
+		.satu,
+		.dua {
+			width: 50%;
+			display: flex;
+			flex-direction: column;
+		}
 
-        .kotak {
-            margin-left: 60%;
-            margin-top: -30px;
-            margin-bottom: 10px;
-            display: flex;
-            gap: 1rem;
-        }
+		label {
+			font-size: 9pt;
+			display: flex;
+			gap: 1rem;
+			height: 16px;
+		}
+		.kotak2 {
+			display: flex;
+			gap: 0rem;
+			height: 40px;
+		}
 
-        .satu,
-        .dua {
-            width: 50%;
-            display: flex;
-            flex-direction: column;
-        }
+		.kotak3>.kotak-cek{
+			height: 550px; margin-bottom:20px; width:  100%;border: 1px solid #ddd;
+		}
 
-        label {
-            font-size: 11pt;
-            display: flex;
-            gap: 1rem;
-            height: 26px;
-        }
+		table {
+			margin-top: 0px;
+			border-collapse: collapse;
+			width: 100%;
+		}
+		.form-control {
+			display: flex;
+		}
 
-        .kotak2 {
-            display: flex;
-            gap: 1rem;
-            height: 40px;
-        }
+		th,
+		td {
+			/* tambah */
+			border: 1px solid #ddd;
+			padding:12px;
+			font-size: 9pt;
+			text-align: left;
+		}
 
-        .kotak3 > .kotak-cek {
-            height: 550px;
-            margin-bottom: 20px;
-            width: 100%;
-            border: 1px solid black;
-        }
-
-        table {
-            margin-top: 0px;
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        .form-control {
-            display: flex;
-        }
-
-        th,
-        td {
-            border: 1px solid black;
-            padding: 12px;
-            font-size: 10pt;
-            text-align: left;
-        }
-
-        th {
-            background-color: #ddd;
-            font-weight: bold;
-        }
-
-        tfoot {
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .title {
-            max-width: 80%;
-            margin-bottom: 20px;
-            border: 1px solid black;
-            padding: 0px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .note {
-            max-width: 100%;
-            border: 1px solid black;
-            padding: 10px;
-            height: 40px;
-            display: flex;
-            justify-content: start;
-        }
-
-        .footer {
-            margin-top: 0%;
-        }
+		tr:nth-child(odd) {
+			background-color: #eee; /* Ubah warna sesuai keinginan Anda */
+		}
 
 
-        @media print {
+		th {
+			background-color: #ddd;
+			font-weight: bold;
+		}
 
-            body {
-                font-size: 8pt;
-            }
+		tfoot {
+			font-weight: bold;
+			font-size: 14px;
+		}
 
-            label {
-                font-size: 8pt;
-            }
+		.title {
+			max-width: 80%;
+			margin: -1%;
+			margin-bottom: 3%;
+			background-color: #ddd;
+			padding: 0px;
+			display: flex;
+			justify-content: center;
+		}
 
-            th, td, table, .kotak-cek, .kotak, .kotak2 {
-                page-break-inside: avoid;
-            }
+		.note {
+			max-width: 100%;
+			border: 1px solid #ddd;
+			padding: 10px;
+			height: 40px;
+			display: flex;
+			justify-content: start;
+		}
 
-            div.kotak2.ktk {
-                margin-top: 30%;
-                padding: 100%;
-            }
+		.footer{
+			display: flex;
+			justify-content: space-between;
+			margin-top: 0%;
+		}
 
-            .kotak2 {
-                margin-top: -23px;
-                height: 46px;
-            }
 
-            .kotak-cek {
-                padding: 0px;
-                margin-top: 15px;
-                border: 1px solid black;
-            }
+		#folderName {
+			display: none;
+		}
 
-            div.kotak3 > .kotak-cek {
-                height: 370px;
-            }
+		@media print {
 
-            .cek2 > .kotak2 > .kotak-cek {
-                width: 40%;
-                height: 40px;
-            }
 
-            div.cek3 {
-                display: flex;
-                gap: 6rem;
-                white-space: nowrap;
-            }
+			body {
+				padding: 0px;
+				font-size: 9pt;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
 
-            img {
-                width: 40px;
-                height: 40px;
-            }
 
-            .img {
-                margin-top: -70px;
-            }
 
-            div.tiga {
-                margin-left: -40%;
-            }
+			.satu,
+			.dua {
+				margin: -1%;
+			}
+			label{
+				font-size: 8pt;
+			}
 
-            .kotak3 {
-                margin-top: -3%;
-            }
+			th,
+			td {
+				font-size: 7pt;
+			}
+			th, td,table,.kotak-cek,.kotak,.kotak2{
+				page-break-inside: avoid;
+			}
 
-            .footer > .foot > .additional-info {
-                margin-top: -8px !important;
-            }
+			div.kotak2.ktk{
+				margin-top: 30%;
+				padding: 100%;
+			}
+			.kotak2{
+				margin-top: -23px;
+				height: 46px;
+			}
 
-        }
+			.kotak-cek{
+				padding: 0px;
+				margin-top: 15px;
+				/* tambah */
+				border:1px solid #ddd ;
+			}
+
+			.footer {
+				font-size: 6pt;
+				margin-top: -3%;
+			}
+
+			.h6{
+				margin-top: 0% !important;
+			}
+			.footer>.kotak-cek>p{
+				text-align: center;
+				padding: -40px !important;
+				margin-top: -40%;
+				margin-left: -5% !important;
+				margin-bottom: 0% !important;
+
+			}
+			div.kotak3>.kotak-cek{
+				height: 370px;
+			}
+			.cek2>.kotak2>.kotak-cek{
+				width: 40%;
+				height: 40px;
+			}
+			div.cek3{
+				display: flex;
+				gap: 6rem;
+				white-space: nowrap;
+			}
+			img{
+				width: 40px;
+				height: 40px;
+			}
+
+			.img
+			{
+				margin-top: -75px;
+			}
+			div.tiga{
+				margin-left: -40%;
+			}
+			.kotak3{
+				margin-top: -3%;
+			}
+
+			.footer>.foot>.additional-info{
+				margin-top: -8px !important;
+			}
+
+		}
 
 	</style>
 </head>
@@ -206,7 +239,7 @@
 			<h2>CIKAL</h2>
 		</div>
 	</div>
-	<div class="additional-info" style="display: flex">
+	<div class="additional-info" style="display: flex;margin: -1%">
 		<div class="satu">
 			<label for="">NO. ADVANCE : {{ $query->budget_no }}</label>
 			<label for="">NAMA : {{ $query->added_by }}</label>
@@ -267,7 +300,7 @@
 	<thead>
 	<tr>
 		<th colspan="6" style="align-items: center; text-align: center;
-          vertical-align: middle; padding: 8px;">Detail
+          vertical-align: middle; padding: 8px; border: 1px solid #b6b3b3;">Detail
 		</th>
 	</tr>
 	<tr>
@@ -327,14 +360,14 @@
 				<div class="kotak2">
 					<div
 							class="kotak-cek"
-							style="height: 30px; width: 30px"
+							style="height: 25px; width: 25px"
 					></div>
 					<h6>Copy approved Permintaan Anggaran dari advance ybs</h6>
 				</div>
 				<div class="kotak2">
 					<div
 							class="kotak-cek"
-							style="height: 30px; width: 30px"
+							style="height: 25px; width: 25px"
 					></div>
 					<h6>Supporting document (ASLI), pilih satu/lebih</h6>
 				</div>
@@ -343,28 +376,28 @@
 					<div class="kotak2">
 						<div
 								class="kotak-cek"
-								style="height: 30px; width: 30px"
+								style="height: 25px; width: 25px"
 						></div>
 						<h6>Invoice dari vendor, hotels, dll</h6>
 					</div>
 					<div class="kotak2">
 						<div
 								class="kotak-cek"
-								style="height: 30px; width: 30px"
+								style="height: 25px; width: 25px"
 						></div>
 						<h6>Faktur pajak, jika ada PPN</h6>
 					</div>
 					<div class="kotak2">
 						<div
 								class="kotak-cek"
-								style="height: 30px; width: 30px"
+								style="height: 25px; width: 25px"
 						></div>
 						<h6>Bills/Kwitansi, misal: pembelian barang, makan, dll</h6>
 					</div>
 					<div class="kotak2">
 						<div
 								class="kotak-cek"
-								style="height: 30px; width: 30px"
+								style="height: 25px; width: 25px"
 						></div>
 						<h6>Ticket, misal: pesawat, kereta</h6>
 					</div>
@@ -375,7 +408,7 @@
 						<div class="kotak2">
 							<div
 									class="kotak-cek"
-									style="height: 30px; width: 30px"
+									style="height: 25px; width: 25px"
 							></div>
 							<h6>Ada Sisa Lebih Advance ?:</h6>
 						</div>
@@ -384,14 +417,14 @@
 							<div class="kotak2">
 								<div
 										class="kotak-cek"
-										style="height: 30px; width: 30px"
+										style="height: 25px; width: 25px"
 								></div>
 								<h6>Bukti bank transfer ke HO</h6>
 							</div>
 							<div class="kotak2">
 								<div
 										class="kotak-cek"
-										style="height: 30px; width: 30px"
+										style="height: 25px; width: 25px"
 								></div>
 								<h6>Petty Cash In receipt</h6>
 							</div>
@@ -402,7 +435,7 @@
 						<div class="kotak2">
 							<div
 									class="kotak-cek"
-									style="height: 30px; width: 30px"
+									style="height: 25px; width: 25px"
 							></div>
 							<h6>Ada Sisa Lebih Advance ?:</h6>
 						</div>
@@ -411,14 +444,14 @@
 							<div class="kotak2">
 								<div
 										class="kotak-cek"
-										style="height: 30px; width: 30px"
+										style="height: 25px; width: 25px"
 								></div>
 								<h6>Bukti bank transfer ke HO</h6>
 							</div>
 							<div class="kotak2">
 								<div
 										class="kotak-cek"
-										style="height: 30px; width: 30px"
+										style="height: 25px; width: 25px"
 								></div>
 								<h6>Petty Cash In receipt</h6>
 							</div>
@@ -429,12 +462,13 @@
 
 			<div class="tiga">
 				<div class="mb-3">
-              <textarea
-		              placeholder="Note"
-		              class="kotak-cek" style="padding: 20px;"
-		              id="exampleFormControlTextarea1"
-		              rows="3"
-              ></textarea>
+					<div
+							class="kotak-cek" style="padding: 40px;"
+							id="exampleFormControlTextarea1"
+							rows="3"
+					><p style="margin-left: -38px;
+              margin-top: -38px ">Note:</p></div>
+
 					<h6>
 						** Jika nominal transaksi < 1,000,000,- disarankan melalui Kasir
 					</h6>
@@ -443,57 +477,51 @@
 		</div>
 	</div>
 </div>
-</div>
+
 
 
 <div class="footer">
-	<div class="foot"
-	     style="height: 100%; width: 100%;border:1px solid black"
-	     readonly
-	>
-		<div class="additional-info" style="display: flex;width: 100%;">
-			<div class="satu">
-				<label for=""
-				>Diajukan oleh,</label>
-			</div>
-
-			<div class="dua">
-				<label for="">
-					Disetujui oleh,</label>
-			</div>
-
-			<div class="tiga" style="margin-left: 10px;">
-				<label for="" style="white-space: nowrap;">
-					Diterima oleh,</label>
-			</div>
-		</div>
-		<div class="additional-info" style="display: flex;width: 100%;margin-top: 60px;
-  margin-left: -1%;">
-			<div class="satu">
-				<label for=""
-				>(Yang Mengajukan Advance)
-				</label>
-			</div>
-
-			<div class="dua">
-				<label for="">
-					(Budget Owner)
-				</label>
-			</div>
-
-			<div class="tiga" style="margin-left: 10px;">
-				<label for="" style="white-space: nowrap;">
-					(FTA / Kasir)
-				</label>
-			</div>
-
-
-		</div>
+	<div
+			class="kotak-cek" style="padding: 40px;width: 19%;"
+			id="exampleFormControlTextarea1"
+			rows="3"
+	><p style="margin-left: 44px;
+    margin-top: -17px  ">Diajukan oleh:</p>
+		<p style="margin-bottom: -9%;
+    margin-top: 15%;">
+			(Yang Mengajukan Advance)
+		</p>
 	</div>
-	<h6 style="display: flex; justify-content: space-between;">***Disarankan untuk men-scan semua dokumen dan supporting
-		nya dalam satu file sebelum disubmit ke FTA
-		<label for="" style="font-size: 10px;">Update:<p></p></label></h6>
-	<script>
+
+	<div
+			class="kotak-cek" style="padding: 40px;width: 19%;"
+			id="exampleFormControlTextarea1"
+			rows="3"
+	><p style="margin-left: 44px;
+    margin-top: -17px  ">Disetujui oleh:</p>
+		<p style="margin-bottom: -9%;
+    margin-top: 15%;margin-left: 18%;">
+			(Budget Owner)
+		</p>
+	</div>
+
+	<div
+			class="kotak-cek" style="padding: 40px;width: 19%;"
+			id="exampleFormControlTextarea1"
+			rows="3"
+	><p style="margin-left: 44px;
+    margin-top: -17px  ">Diterima oleh:</p>
+		<p style="margin-bottom: -9%;
+    margin-top: 15%;margin-left: 18%;">
+			(FTA / Kasir)
+		</p>
+	</div>
+
+</div>
+<h6 class="h6" style="display: flex; justify-content: space-between;margin-top: 0%;">***Disarankan untuk men-scan semua dokumen dan supporting nya dalam satu file sebelum disubmit ke FTA
+	<label for="" style="font-size: 10px;">Update:<p></p></label> </h6>
+
+<script>
         window.onload = function() {
             window.print();
         };

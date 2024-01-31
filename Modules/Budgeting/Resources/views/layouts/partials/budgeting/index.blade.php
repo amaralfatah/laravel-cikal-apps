@@ -85,7 +85,7 @@
 					</div>
 
 					<div class="col-sm-6">
-						<div class="box box-warning">
+						<div class="box">
 							<div class="box-body" style="padding: 0px !important">
 								<div class="col-sm-5">
 

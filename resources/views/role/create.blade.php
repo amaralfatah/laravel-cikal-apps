@@ -343,7 +343,7 @@
                   </button>
               </div>
               <div id="product-permissions" class="collapse check-group">
-  
+
                     {{-- <h4>@lang('business.product')</h4>
                 </div> --}}
                 <div class="col-md-2">
@@ -410,7 +410,7 @@
                       </button>
                   </div>
                   <div id="purchase-permissions" class="collapse check-group">
-    
+
                         {{-- <h4>@lang('role.purchase')</h4>
                     </div> --}}
                     <div class="col-md-2">
@@ -887,7 +887,7 @@
                     </button>
                 </div>
                 <div id="sales_order-permissions" class="collapse check-group">
-    
+
                         {{-- <h4>@lang('lang_v1.sales_order')</h4>
                     </div> --}}
                     <div class="col-md-2">
@@ -1474,7 +1474,7 @@
 
                 <div id="unit-permissions" class="collapse check-group">
 
-                  
+
                     {{-- <h4>@lang('role.unit')</h4>
                 </div> --}}
                 <div class="col-md-2">
@@ -1726,7 +1726,7 @@
                     </button>
                 </div>
                 <div id="expense-permissions" class="collapse check-group">
-    
+
                         {{-- <h4>@lang('lang_v1.expense')</h4>
                     </div> --}}
                     <div class="col-md-2">
@@ -1846,7 +1846,7 @@
                     </button>
                 </div>
                 <div id="restaurant-permissions" class="collapse check-group">
-    
+
                         {{-- <h4>@lang('restaurant.bookings')</h4>
                     </div> --}}
                     <div class="col-md-2">

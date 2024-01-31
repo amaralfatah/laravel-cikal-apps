@@ -205,6 +205,39 @@ margin-bottom: -35px;
 }
 
 @media (max-width: 767px) {
+    /*.col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default{*/
+    /*    width: 100% !important;*/
+    /*}*/
+    .row.sales{
+        margin-left: -11% !important;
+    }
+
+
+    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default{
+        width: 90% !important;
+    }
+
+    .box.box-warning {
+        padding: 2%;
+    }
+
+    .select2.select2-container.select2-container--default{
+        width: 100% !important;
+    }
+    .skin-blue-light .content-wrapper .content-custom {
+
+        margin-left: -0.5%;
+    }
+    div.dt-buttons.btn-group{
+        display: flex;
+        justify-content: center;
+
+    }
+
+    .box.box-body{
+        margin-left: 0%;
+    }
+
     div.container-fluid > .navbar-collapse {
         margin-right: -15px;
         margin-left: -15px;
@@ -228,16 +261,59 @@ margin-bottom: -35px;
     }
 
     div.table-responsive > div.dataTables_wrapper > div.row > div[class^='col-']:first-child {
-        padding-left: 60px;
+        padding-left: 27%
+    }
+
+    .info-box-icon>img{
+        margin-left: 100%;
     }
 }
 
+@media (max-width: 1280px) and (min-width: 1024px){
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
+        width: 88% !important;
+        margin-left: 12%;
+        margin-bottom: -8%;
+    }
+
+
+}
+@media (min-width: 1022px) and (max-width: 1024px) {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+        width: 97% !important;
+        margin-left: -121%;
+        margin-bottom: -63%;
+    }
+}
+
+@media (min-width: 1278px) and (max-width: 1280px) {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+        width: 88% !important;
+        margin-left: 11%;
+        margin-bottom: -44%;
+    }
+}
+
+
+
 @media (min-width: 768px) and (max-width: 1024px) {
+    .dt-buttons.btn-group >.btn.btn-default{
+        padding: 0%;
+    }
     div.col-sm-7 {
         display: contents;
     }
+    #purchase_payment_dues_table_wrapper>.dt-buttons.btn-group {
+        padding-top: 2%;
+    }
+    #sales_payment_dues_table_wrapper>.dt-buttons.btn-group {
+        padding-top: 2%;
+    }
     .dt-buttons.btn-group {
         padding-top: 50px;
+        display: flex;
+        flex-wrap: wrap;
+        float: right;
     }
 
     .col-md-12.col-xs-12 {
@@ -254,10 +330,11 @@ margin-bottom: -35px;
     }
 
     div.dataTables_wrapper div.dataTables_filter input {
-        margin-left: 31em !important;
+        margin-left: 256% !important;
     }
 }
 @media (max-width: 1200px) {
+
     h1.fy-amoun {
         font-size: 2.5rem;
     }
@@ -277,7 +354,18 @@ margin-bottom: -35px;
         width: 100%;
         float: none;
     }
+
+    .content-wrapper {
+        padding: 3%;
+    }
 }
+
+@media (min-width: 538px) and (max-width: 540px) {
+    .row.sales {
+        margin-left: -6% !important;
+    }
+}
+
 @media (min-width: 1023px) and (max-width: 1200px) {
     .info-box {
         font-size: 9px;
@@ -285,6 +373,47 @@ margin-bottom: -35px;
     .info-box2 {
         font-size: 9px;
     }
+}
+
+
+
+@media (min-width: 1221px) and (max-width: 1280px){
+    #sales_order_table_filter.dataTables_filter input {
+        margin-left: 157% !important;
+    }
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10{
+        margin-bottom: -5%;
+        margin-left: 22%;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 913px){
+    .table-responsive{
+       display: contents;
+    }
+    div.dataTables_wrapper div.dataTables_filter input {
+        margin-left: 205% !important;
+    }
+
+    .col-md-12.col-xs-12{
+        margin-top: -14%;
+    }
+    .col-md-3.col-xs-12 > .input-group {
+        margin-left: 64%;
+        margin-top: 4%;
+        margin-bottom: 7%;
+    }
+
+    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default{
+
+        width: 503.875px !important;
+    }
+
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default{
+        width: 180px !important;
+
+    }
+
 }
 
 div.info-box2 {
@@ -305,6 +434,9 @@ div.info-box2 {
         display: flex;
         flex-direction: row;
         flex: 1;
+    }
+    .row.sales{
+        margin-left: -9% !important;
     }
     div.dataTables_wrapper div.dataTables_filter input {
         margin-right: 0px !important;
@@ -391,6 +523,9 @@ div.info-box2 {
 }
 
 @media (max-width: 767px) {
+    .info-box.info-box-new-style{
+        height: 215px !important;
+    }
     .nav-tabs-custom > .tab-content {
         background: #fff;
         margin: 20px;
@@ -1926,7 +2061,7 @@ table.table-bordered.dataTable th:last-child {
 
 .dataTables_wrapper div.dataTables_filter input {
     margin-right: 0px !important;
-    margin-left: 41em !important;
+    margin-left: 240% !important;
 }
 
 div.dataTables_wrapper div.dataTables_filter {
@@ -1964,6 +2099,13 @@ div.dataTables_wrapper div.dataTables_filter {
 .box-body {
     margin-left: 16px;
     margin-top: 0px;
+}
+.table-responsive {
+    margin: -0.5% !important;
+}
+
+.col-sm-6>.box.box-warning>.box-body{
+    margin: 0% !important;
 }
 .box.box-solid {
     border-top: 1px solid #eee;
@@ -2171,7 +2313,16 @@ small {
 
 /* select home */
 
-@media (min-width: 1223px) {
+
+/*@media(max-width: 1285px) and (min-width: 1280px){*/
+/*    #sales_order_table_filter.dataTables_filter input {*/
+/*        margin-left: 200% !important;*/
+/*    }*/
+/*    .row.text-right > .col-sm-7 {*/
+/*        margin-left: 35%;*/
+/*    }*/
+/*}*/
+@media (min-width: 1289px) {
     div.dt-buttons.btn-group {
         max-width: 100%;
         box-sizing: border-box;
@@ -2185,8 +2336,8 @@ small {
         position: relative;
         z-index: 1;
         display: block;
-        margin-bottom: -46px;
-        margin-left: 390px;
+        margin-bottom: -3.5%;
+        margin-left: 34%;
     }
 
     .col-md-6.col-sm-6.col-md-offset-6.mb-10 {
@@ -2201,30 +2352,22 @@ small {
     }
 
     #roles_table_filter.dataTables_filter input {
-        margin-left: 62.7em !important;
+        margin-left: 410% !important;
     }
 
     #business_entities_table_filter.dataTables_filter input {
-        margin-left: 62.1em !important;
+        margin-left: 412% !important;
     }
-    #business_location_table_filter.dataTables_filter input {
-        margin-left: 62.1em !important;
+    #business_location_table_filter.dataTables_filter input ,  #printer_table_filter.dataTables_filter input, #barcode_table_filter.dataTables_filter input,#business_units_table_filter.dataTables_filter input{
+        margin-left: 412% !important;
     }
 
-    #business_units_table_filter.dataTables_filter input {
-        margin-left: 62.1em !important;
-    }
     #invoice_table_filter.dataTables_filter input {
-        margin-left: 63em !important;
+        margin-left: 415% !important;
     }
 
-    #barcode_table_filter.dataTables_filter input {
-        margin-left: 62.1em !important;
-    }
 
-    #printer_table_filter.dataTables_filter input {
-        margin-left: 62.1em !important;
-    }
+
 
     div#account
         > #data-table_wrapper
@@ -2232,21 +2375,21 @@ small {
         > .col-sm-3
         > #data-table_filter.dataTables_filter
         input {
-        margin-left: 59.4em !important;
+        margin-left: 395% !important;
     }
 
     #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
-        margin-left: 35em !important;
+        margin-left: 220% !important;
     }
     #data-table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 344px;
+        margin-left: 35%;
     }
 
     #transfers_table_filter.dataTables_filter input {
-        margin-left: 62em !important;
+        margin-left: 400% !important;
     }
     #sales_order_table_filter.dataTables_filter input {
-        margin-left: 39em !important;
+        margin-left: 235% !important;
     }
 
     #DataTables_Table_0_filter.dataTables_filter input,
@@ -2258,7 +2401,7 @@ small {
     #DataTables_Table_6_filter.dataTables_filter input,
     #DataTables_Table_7_filter.dataTables_filter input,
     #DataTables_Table_8_filter.dataTables_filter input {
-        margin-left: 51em !important;
+        margin-left: 346% !important;
     }
 
     #data-table_filter.dataTables_filter input {
@@ -2266,10 +2409,10 @@ small {
     }
 
     #table-tax-budget-report_wrapper .row.text-right > .col-sm-7 {
-        margin-left: 365px;
+        margin-left: 34.5%;
     }
     #table-tax-budget-report_filter.dataTables_filter input {
-        margin-left: 38em !important;
+        margin-left: 235% !important;
     }
 
     #contact_table_wrapper > .row.text-right > .col-sm-7,
@@ -2277,26 +2420,27 @@ small {
     #purchase_order_table_wrapper > .row.text-right > .col-sm-7,
     #purchase_table_wrapper> .row.text-right > .col-sm-7{
 
-           margin-left: 395px;
+           margin-left: 35%;
     }
     #sell_table_wrapper> .row.text-right > .col-sm-7{
-        margin-left: 393px;
+        margin-left: 35.2%;
     }
+
 
     .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 390px;
+        margin-left: 35.3%;
     }
     #table-tax-budget_wrapper .row.text-right > .col-sm-7,
     #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 380px;
+        margin-left: 34%;
     }
     #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 410px;
+        margin-left: 36%;
     }
 
     #enrol > #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 380px;
+        margin-left: 35%;
     }
 
     #enrol
@@ -2305,36 +2449,36 @@ small {
         > .col-sm-3
         > #table-payment-budget_filter.dataTables_filter
         input {
-        margin-left: 40em !important;
+        margin-left: 235% !important;
     }
 
     #expense_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 385px;
+        margin-left: 35.3%;
     }
 
     #expense_table_filter.dataTables_filter input {
-        margin-left: 39em !important;
+        margin-left: 240% !important;
     }
     #category_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 389px;
+        margin-left: 35.5%;
     }
     #input_tax_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 417px;
+        margin-left: 36.3%;
     }
 
     #input_tax_table_filter.dataTables_filter input {
-        margin-left: 44em !important;
+        margin-left: 253%!important;
     }
 
     #table-tax-budget_filter.dataTables_filter input {
-        margin-left: 40em !important;
+        margin-left: 227% !important;
     }
     #table-payment-budget_filter.dataTables_filter input {
-        margin-left: 43em !important;
+        margin-left: 255% !important;
     }
 
     #product_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 395px;
+        margin-left: 35.5%;
     }
 
     #product_table_wrapper {
@@ -2354,7 +2498,7 @@ small {
     #sell_payment_report_table_wrapper > .row.text-right > .col-sm-7,
     #register_report_table_wrapper > .row.text-right > .col-sm-7,
     #activity_log_table_wrapper > .row.text-right > .col-sm-7 {
-        margin-left: 382px;
+        margin-left: 35.4%;
     }
 
     #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
@@ -2363,17 +2507,25 @@ small {
     }
     div.dataTables_wrapper div#sell_table_filter input {
         margin-right: 0px !important;
-        margin-left: 40em !important;
+        margin-left: 240% !important;
+    }
+
+    div.dataTables_wrapper div#documents_and_notes_table_filter input{
+        margin-left: 140% !important;
+
+    }
+    #documents_and_notes_table_wrapper> .row.text-right > .col-sm-7 {
+        margin-left: 27.4%;
     }
     #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
         width: 0px;
-        margin-left: 378px;
-        /* //67 */
+        margin-left: 35%;
+
     }
 
     #sales > .dataTables_wrapper > .row.text-right > .col-sm-3 > div#sell_table_filter input {
         margin-right: 0px !important;
-        margin-left: 54em !important;
+        margin-left: 361% !important;
     }
     #sales
         > .dataTables_wrapper
@@ -2461,8 +2613,26 @@ ul.dt-button-collection {
     height: 35px;
 }
 
-/* end */
 
-/* .modal-header{
-    border-bottom: none;
-} */
+
+/*select*/
+select {
+
+    background-image: url('../img/icons/arrow.svg') !important;
+    background-repeat: no-repeat;
+    background-size: 12px;
+    background-position: 95% 50% !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+select.form-control.input-sm{
+    background-position: 80% 50% !important;
+}
+
+select.input-sm {
+    line-height: 10px;
+}
+
+/*end*/
