@@ -1,6 +1,7 @@
 
 $(document).ready(function() {
     $('.sidebar-toggle').click(function() {
+        // $('.col-md-3.col-sm-6.col-md-offset-6.mb-10').css('margin-bottom','-3.5%');
         $('.select2-container--default .select2-selection--single').css('width', '85%');
         $('.select2-container--default .select2-selection--single .select2-selection__arrow').css('width', '40%');
     });

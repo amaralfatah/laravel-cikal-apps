@@ -3,11 +3,11 @@
 @section('content')
 	@includeIf('assetmanagement::layouts.nav')
 	<!-- Content Header (Page header) -->
-	<section class="content-header no-print">
-		<h1>
-			@lang('assetmanagement::lang.asset_settings')
-		</h1>
-	</section>
+{{--	<section class="content-header no-print">--}}
+{{--		<h1>--}}
+{{--			@lang('assetmanagement::lang.asset_settings')--}}
+{{--		</h1>--}}
+{{--	</section>--}}
 	<!-- Main content -->
 	<section class="content no-print">
 		{!! Form::open(['action' => '\Modules\AssetManagement\Http\Controllers\AssetSettingsController@store', 'id' => 'asset_settings_form', 'method' => 'post']) !!}

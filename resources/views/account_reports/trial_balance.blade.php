@@ -20,7 +20,7 @@
                     {!! Form::select('trial_bal_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
                 </div>
             </div>
-            <div class="col-sm-3 col-xs-6">
+            <div class="col-sm-3 col-xs-6" style="margin-top: 1.8%">
                     <label for="end_date">@lang('messages.filter_by_date'):</label>
                    
                         <input type="text" id="end_date" value="{{@format_date('now')}}" class="form-control" readonly>

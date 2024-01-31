@@ -4,7 +4,7 @@
 @section('content')
 	<!-- Content Header (Page header) -->
 	<section class="content-header no-print">
-		<section class="content-header">
+		<section class="content-header" style="margin-top: -2%; margin-left: -2%; margin-bottom: -2%;">
 			<h1>{{ __('lang_v1.accountability_menu') }}
 				<small>@lang( 'lang_v1.accountability_menu' )</small>
 			</h1>

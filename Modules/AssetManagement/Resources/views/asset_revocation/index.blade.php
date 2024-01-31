@@ -3,11 +3,11 @@
 @section('content')
 	@includeIf('assetmanagement::layouts.nav')
 	<!-- Content Header (Page header) -->
-	<section class="content-header no-print">
-		<h1>
-			@lang('assetmanagement::lang.revoked_asset')
-		</h1>
-	</section>
+{{--	<section class="content-header no-print">--}}
+{{--		<h1>--}}
+{{--			@lang('assetmanagement::lang.revoked_asset')--}}
+{{--		</h1>--}}
+{{--	</section>--}}
 	<!-- Main content -->
 	<section class="content no-print">
 		<div class="box box-solid">

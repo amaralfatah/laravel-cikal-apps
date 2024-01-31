@@ -6,7 +6,7 @@
     <!-- Main content -->
     <section class="content">
         <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-4" style="margin-left: 3%">
                 <h3>@lang( 'lang_v1.view_user' )</h3>
             </div>
             <div class="col-md-4 col-xs-12 mt-15 pull-right">

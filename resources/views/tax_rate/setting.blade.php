@@ -85,6 +85,7 @@
 <!-- /.content -->
 @endsection
 
+@section('css')
 <style>
     .no-print{
         margin-left: 34px;
@@ -98,6 +99,8 @@
     }
 }
 </style>
+
+@endsection
 
 
 

@@ -6,62 +6,36 @@
 	<section class="content no-print">
 		<div class="row">
 			<div class="col-md-4">
-				<div class="info-box info-box-new-style">
-					<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>
+				<div class="info-box info-box-new-style bg-gray">
+{{--					<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>--}}
 
-					<div class="info-box-content">
+					<div class="info-box-content" >
 						<span class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated_to_you')</span>
 						<span class="info-box-number">{{@num_format($total_assets_allocated)}}</span>
 					</div>
 					<!-- /.info-box-content -->
 				</div>
 			</div>
-
-			<div class="col-md-4">
-				<div class="box box-solid">
-					<div class="box-body">
-						<table class="table">
-							<thead>
-							<tr>
-								<th>@lang('product.category')</th>
-								<th>@lang('assetmanagement::lang.total_assets_allocated_to_you')</th>
-							</tr>
-							</thead>
-							<tbody>
-							@foreach($asset_allocation_by_category as $asset)
-								<tr>
-									<td>{{$asset->category}}</td>
-									<td>{{@num_format($asset->total_quantity_allocated)}}</td>
-								</tr>
-							@endforeach
-
-							@if(count($asset_allocation_by_category) == 0)
-								<tr>
-									<td colspan="2" class="text-center">@lang('lang_v1.no_data')</td>
-								</tr>
-							@endif
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
 		</div>
 
+
+
+
 		@if($is_admin)
-			<hr>
-			<div class="row">
+			<div class="row" style="margin-top: -15%">
 				<div class="col-md-4">
-					<div class="info-box info-box-new-style">
-						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>
+					<div class="info-box info-box-new-style bg-gray">
+{{--						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>--}}
 
 						<div class="info-box-content">
 							<span class="info-box-text">@lang('assetmanagement::lang.total_assets')</span>
 							<span class="info-box-number">{{@num_format($total_assets)}}</span>
 						</div>
 					</div>
-
-					<div class="info-box info-box-new-style">
-						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>
+				</div>
+				<div class="col-md-4">
+					<div class="info-box info-box-new-style bg-gray">
+						{{--						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span>--}}
 
 						<div class="info-box-content">
 							<span class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated')</span>
@@ -145,7 +119,64 @@
 				</div>
 
 
-			</div>
+
+
 		@endif
+
+			</div>
+				<div class="col-md-4 cat" style="margin-top: -27%; margin-left: 67%;">
+					<div class="box box-solid">
+						<div class="box-body">
+							<table class="table">
+								<thead>
+								<tr>
+									<th>@lang('product.category')</th>
+									<th>@lang('assetmanagement::lang.total_assets_allocated_to_you')</th>
+								</tr>
+								</thead>
+								<tbody>
+								@foreach($asset_allocation_by_category as $asset)
+									<tr>
+										<td>{{$asset->category}}</td>
+										<td>{{@num_format($asset->total_quantity_allocated)}}</td>
+									</tr>
+								@endforeach
+
+								@if(count($asset_allocation_by_category) == 0)
+									<tr>
+										<td colspan="2" class="text-center">@lang('lang_v1.no_data')</td>
+									</tr>
+								@endif
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+
 	</section>
 @endsection
+
+@section('css')
+
+	<style>
+		@media (max-width: 767px) {
+			.row {
+				margin-top: 0% !important;
+			}
+			.col-md-4.cat{
+				margin-top: 0% !important;
+				margin-left: 0% !important;
+			}
+		}
+
+
+			.info-box-text{
+			color: var(--font-color-black);
+			margin-left: -12%;
+			margin-bottom: 3%;
+		}
+	</style>
+	@endsection
+
+

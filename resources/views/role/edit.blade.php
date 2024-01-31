@@ -42,7 +42,7 @@
                     <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#others-permissions">
                         <i class="fa fa-chevron-down"></i> @lang('lang_v1.others')
                     </button>
-          
+
                     {{-- <h4>@lang('lang_v1.others')</h4> --}}
                 </div>
                 <div id="others-permissions" class="collapse check-group">
@@ -2377,13 +2377,13 @@
         color: #1d1d1f;
         border-bottom: none;
         text-decoration: none;
-        
+
     }
     h4{
         margin-left: 0px;
     }
 
-  
+
     .check-group {
         display: none;
     }
@@ -2391,14 +2391,14 @@
     .row {
     margin-top: 0px;
     margin-bottom: 0px;
-   
+
 }
 /* .checkbox label, .radio label{
          margin-top: -13px;
          margin-left:60px;
 } */
   </style>
-  
+
 @endsection
 
 {{-- <script>
