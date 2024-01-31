@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Accounting\Entities\Budget;
 use Modules\Budgeting\Entities\ShareBillRate;
 
 class BusinessUnits extends Model
@@ -226,6 +227,9 @@ class BusinessUnits extends Model
         if ($receipt_printer_type_attribute) {
 			$attributes = collect ( $result )->mapWithKeys ( function ($item) use ($price_groups) {
 				$default_payment_accounts            = json_decode ( $item->default_payment_accounts, true );
+                if (empty( $default_payment_accounts )) {
+                    $default_payment_accounts = [];
+                }
 				$default_payment_accounts['advance'] = [
 					'is_enabled' => 1,
 					'account'    => null,
@@ -263,6 +267,11 @@ class BusinessUnits extends Model
     public function businessEntity(): BelongsTo
     {
         return $this->belongsTo(BusinessEntities::class, 'business_sites_id', 'id');
+    }
+
+    public function budget(): HasOne
+    {
+        return $this->HasOne(Budget::class, 'business_units_id', 'id');
     }
 
 }
