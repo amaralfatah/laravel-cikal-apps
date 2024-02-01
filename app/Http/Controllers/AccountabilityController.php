@@ -124,7 +124,7 @@ class AccountabilityController extends Controller
     {
          $query  = (new BudgetService())
             ->getDetailBudgetRequest()
-            ->with(['transactions', 'attachments', 'transactionPayments'])
+            ->with(['transactions', 'attachments', 'transactionPayments','budgetRequestDetails'])
             ->where('budget_requests.budget_type', 'advance')
             ->findOrFail($id)
         ;

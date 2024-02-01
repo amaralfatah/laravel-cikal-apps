@@ -313,22 +313,32 @@
 	</tr>
 	</thead>
 	<tbody>
-	<tr>
+	@foreach($query->budgetRequestDetails as $budgetDetail)
+		<tr>
 		<td>{{ $query->units_name }}</td>
-		<td> {{ $query->desc }}</td>
-		<td></td>
-		<td></td>
-		<td></td>
-		<td></td>
+			<td> {{ $budgetDetail->note }}</td>
+			<td> {{ $budgetDetail->quantity }} </td>
+			<td>{{ format_currency($budgetDetail->amount * $budgetDetail->quantity) }}</td>
+			<td>{{ format_currency(collect($query->transactions)->pluck('final_total')->join('')) }}</td>
+			<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->join('') - collect($query->transactions)->pluck('actual_br')->join('')) ) }}</td>
 	</tr>
+	@endforeach
 	</tbody>
 	<tfoot>
 	<tr>
 		<td colspan="1"></td>
 		<td colspan="2" style="text-align: right">TOTAL:</td>
-		<td>0</td>
-		<td>0</td>
-		<td>0</td>
+		@php
+			$amounts = collect($query->budgetRequestDetails)->pluck('amount');
+			$quantities = collect($query->budgetRequestDetails)->pluck('quantity');
+
+			$totalAmount = $amounts->sum();
+			$totalQuantity = $quantities->sum();
+			$result = $totalAmount * $totalQuantity;
+		@endphp
+		<td>{{ $totalAmount }}</td>
+		<td>{{ format_currency(collect($query->transactions)->pluck('actual_br')->sum()) }}</td>
+		<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->sum() - collect($query->transactions)->pluck('actual_br')->sum())) }}</td>
 	</tr>
 	</tfoot>
 </table>
@@ -489,7 +499,7 @@
     margin-top: -17px  ">Diajukan oleh:</p>
 		<p style="margin-bottom: -9%;
     margin-top: 15%;">
-			(Yang Mengajukan Advance)
+			( {{ $query->added_by }} )
 		</p>
 	</div>
 

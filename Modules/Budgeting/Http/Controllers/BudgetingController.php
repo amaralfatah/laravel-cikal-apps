@@ -1090,7 +1090,7 @@ class BudgetingController extends Controller
         $budgetApprovalHistories = collect($request->budget_details)->map(function ($item) {
             return $item['budget_approval_history'];
         })->toArray();
-        dd($request->budget_details);
+
         $budgetApprovalHistoryIds = collect($budgetApprovalHistories)->pluck('id')->toArray();
         $budgetApprovalHistories = BudgetApprovalHistory::query()
             ->whereIn('id', $budgetApprovalHistoryIds)
