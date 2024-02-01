@@ -34,7 +34,7 @@
                             {!! Form::select(
                                 'select_location_id',
                                 $business_locations, null,
-                                ['class' => 'form-control input-sm', 'id' => 'select_location_id', 'placeholder' => __('Select Business Entities'), 'required', 'autofocus'],
+                                ['class' => 'form-control', 'id' => 'select_location_id', 'placeholder' => __('Select Business Entities'), 'required', 'autofocus'],
                                 $bl_attributes,
                             ) !!}
                         </div>
@@ -43,7 +43,7 @@
                                 'select_business_site',
                                 $businessSites,
                                 null,
-                                ['class' => 'form-control input-sm', 'id' => 'select_business_site',  'placeholder' => __('Select Business Sites'),'required', 'autofocus']
+                                ['class' => 'form-control', 'id' => 'select_business_site',  'placeholder' => __('Select Business Sites'),'required', 'autofocus']
                             ) !!}
                         </div>
 
@@ -52,7 +52,7 @@
                                 'select_business_unit',
                                 $businessUnits,
                                 null,
-                                ['class' => 'form-control input-sm', 'id' => 'select_business_unit',  'placeholder' => __('Select Business Units'),'required', 'autofocus']
+                                ['class' => 'form-control', 'id' => 'select_business_unit',  'placeholder' => __('Select Business Units'),'required', 'autofocus']
                             ) !!}
                         </div>
                     @else
