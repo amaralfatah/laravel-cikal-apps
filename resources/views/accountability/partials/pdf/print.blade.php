@@ -499,7 +499,7 @@
     margin-top: -17px  ">Diajukan oleh:</p>
 		<p style="margin-bottom: -9%;
     margin-top: 15%;">
-			(Yang Mengajukan Advance)
+			( {{ $query->added_by }} )
 		</p>
 	</div>
 
