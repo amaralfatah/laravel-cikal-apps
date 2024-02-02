@@ -310,7 +310,7 @@ margin-bottom: -35px;
 
     }
     div.row.sales {
-        margin-left: -4% !important;
+        margin-left: -5% !important;
     }
 
     .col-md-6.col-sm-6.col-md-offset-6.mb-10 {
@@ -3017,7 +3017,7 @@ small {
         #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
             width: 58%;
             margin-top: -4.5%;
-            margin-left: 42% !important;
+            margin-left: 44% !important;
         }
 
     #sales > .dataTables_wrapper > .row.text-right > .col-sm-3 > div#sell_table_filter input {
