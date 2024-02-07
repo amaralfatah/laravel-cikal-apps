@@ -133,13 +133,13 @@
                                 '1' => 'Yes',
                                 '0' => 'No',
                                 ],
-                                1, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
+                                $query->vendor->is_npwp ?? null, ['class' => 'form-control select2', 'disabled' => true, 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
                             </div>
                         </div>
 
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no') . ':') !!}
-                            {!! Form::text('tax_number', $query->vendor->tax_number ?? null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
+                            {!! Form::text('tax_number', $query->vendor->tax_number ?? null, ['class' => 'form-control', 'disabled' => true, 'placeholder' => __('contact.tax_no')]); !!}
                           </div>
 
                         <div class="form-group">
@@ -149,25 +149,43 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_npwp', @num_format($query->taxRate ? $query->taxRate->amount * $query->amount : 0) ,
-                                    ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
-                                    'data-amount' => ($query->taxRate ? $query->taxRate->amount * $query->amount : 0)]);
-                                !!}
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('tax_value', __('Tax Rates Value') . ':') !!}
+                                        {!! Form::text('tax_value', @num_format($query->taxRate ? $query->taxRate->amount * $query->amount : 0) ,
+                                            ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
+                                            'data-tax-value' => ($query->taxRate ? $query->taxRate->amount * $query->amount : 0)]);
+                                        !!}
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_amount_non_npwp', __('Tax amount non NPWP') . ':') !!}
-                                {!! Form::text('tax_amount_non_npwp',   @num_format($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0),
-                                    ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,
-                                    'data-amount' => ($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0)]);
-                                !!}
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div id="tax_npwp" style="display: none;">
+                                        {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
+                                        {!! Form::text('tax_amount_npwp', @num_format($query->taxRate ? $query->taxRate->amount * $query->amount : 0) ,
+                                            ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
+                                            'data-amount' => ($query->taxRate ? $query->taxRate->amount * $query->amount : 0)]);
+                                        !!}
+                                    </div>
+                                </div>
                             </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div id="tax_non_npwp" style="display: none;">
+                                        {!! Form::label('tax_amount_non_npwp', __('Tax amount non NPWP') . ':') !!}
+                                        {!! Form::text('tax_amount_non_npwp',   @num_format($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0),
+                                            ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,
+                                            'data-amount' => ($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0)]);
+                                        !!}
+                                    </div>
+                                </div>
+                            </div>
+                            
                         </div>
+                        <a href="{{ url('tax-rates/setting') }}" target="_blank" class="button">Edit Tax Value</a>
                     </div>
 
                     <div class="col-md-12" style="margin-bottom: 20px; margin-top: 20px;">
@@ -261,11 +279,15 @@
         </div>
         <div class="modal-footer">
             {{-- @if($job_sheet->status->is_completed_status != 1)
-                <button type="submit" class="btn btn-danger ladda-button update_status_button hide mark-as-complete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.add_parts_and_mark_complete' )</button>
-            @endif
+                <button type="submit" class="btn btn-danger ladda-button update_status_button hide mark-as-complete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">
+                    @lang( 'repair::lang.add_parts_and_mark_complete' ) 
+                </button>
+            @endif --}}
 
 
-            <button type="submit" class="btn btn-success ladda-button update_status_button mark-as-incomplete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.save_and_add_parts' )</button> --}}
+            {{-- <button type="submit" class="btn btn-success ladda-button update_status_button mark-as-incomplete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">
+                @lang( 'repair::lang.save_and_add_parts' )
+            </button>  --}}
             <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
                     data-href="">@lang( 'messages.update' )</button>
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
@@ -484,6 +506,16 @@
                         // console.log(result);
                         if (result.success == true) {
                             changeTaxAmount(result)
+                            if ($('select#is_npwp').val() == 1) {
+                                $('#tax_value').val(result.tax_rates.amount);
+                                $('#tax_npwp').css('display', 'block')
+                                $('#tax_non_npwp').css('display', 'none')
+                            }else{
+                                $('#tax_value').val(result.tax_rates.amount_non_npwp);
+                                $('#tax_npwp').css('display', 'none')
+                                $('#tax_non_npwp').css('display', 'block')
+                            }
+                            
                             // console.log(result)
                         } else {
                             toastr.error(result.msg);
@@ -508,8 +540,16 @@
 
                     }
                 });
-                
-                
+            });
+
+            $(document).on('change', '#is_npwp', function () {
+                if ($('select#is_npwp').val() == 1) {
+                    $('#tax_npwp').css('display', 'block')
+                    $('#tax_non_npwp').css('display', 'none')
+                }else{
+                    $('#tax_npwp').css('display', 'none')
+                    $('#tax_non_npwp').css('display', 'block')
+                }
 
             });
 
