@@ -367,7 +367,7 @@
 	}
 
 	.fy-amoun {
-		font-size: 3.5rem;
+		font-size: 2.9rem;
 		color: var(--font-color-black);
 		font-weight: bold;
 	}

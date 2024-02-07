@@ -402,3 +402,13 @@
 <!-- /.content -->
 
 @endsection
+@section('css')
+    <style>
+        @media (min-width: 776px) and (max-width: 1024px){
+            .col-sm-5{
+                width: 100%;
+                float: none !important;
+            }
+        }
+    </style>
+@endsection
