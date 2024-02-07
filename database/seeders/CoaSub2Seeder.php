@@ -40,17 +40,17 @@ class CoaSub2Seeder extends Seeder
         
         foreach ($coaSubs as $coaSub){
             $coaId = $this->getCoa($coaSub['gl_code']);
-            $getCategoryId = $this->getCategory($coaSub['category_id']);
-            $businessEntityId = $this->getEntity($coaSub['business_entities_id']);
-            $businessSiteId = $this->getSite($businessEntityId,$coaSub['business_sites_id']);
-            $businessUnitId = $this->getUnit($businessSiteId, $coaSub['business_units_id']);
+            $getCategoryId = $this->getCategory($coaSub['department']);
+            $businessEntityId = $this->getEntity($coaSub['entity']);
+            $businessSiteId = $this->getSite($businessEntityId,$coaSub['site']);
+            $businessUnitId = $this->getUnit($businessSiteId, $coaSub['unit']);
 
             $this->command->info('----------------------------------------------');
             $this->command->info('Seeder Permission Sub coa');
             $this->command->info(
-                $coaSub['business_entities_id'] . ', '.
-                $coaSub['business_sites_id'] . ', '.
-                $coaSub['business_units_id'] . ', '.
+                $coaSub['entity'] . ', '.
+                $coaSub['site'] . ', '.
+                $coaSub['unit'] . ', '.
                 $coaSub['gl_code'] . ', '.
                 $coaSub['name']
             );
@@ -59,7 +59,7 @@ class CoaSub2Seeder extends Seeder
                         'business_entities_id' => $businessEntityId,
                         'business_sites_id'    => $businessSiteId,
                         'business_units_id'    => $businessUnitId,
-                        'category_id'          => $coaSub['category_id'] ?? null,
+                        'categories_id'        => $getCategoryId ?? null,
                         'name'                 => $coaSub['name'],
                         'coa_id'               => $coaId,
                         'business_id'          => $businessId,
@@ -81,15 +81,16 @@ class CoaSub2Seeder extends Seeder
         $businessId = 1;
         $category = Category::query()->where('name', $name)->first();
         if (blank($category)){
-            [
-              'name' => $name,
-                'business_id' => $businessId,
-                'short_code' => $name,
-//                'category_type' =>
+//             $data = [
+//                 'name' => $name,
+//                 'business_id' => $businessId,
+//                 'short_code' => $name,
+// //                'category_type' =>
 
-            ];
+//             ];
 
-            $category = Category::create();
+//             $category = Category::create($data);
+        $category = Category::query()->where('short_code', $name)->first();
         }
         return $category->id ?? null;
     }
@@ -108,7 +109,7 @@ class CoaSub2Seeder extends Seeder
             ->where('business_entities_id', $data['business_entities_id'])
             ->where('business_sites_id', $data['business_sites_id'])
             ->where('business_units_id', $data['business_units_id'])
-            ->where('category_id', $data['category_id'])
+            ->where('categories_id', $data['categories_id'])
             ->where('name', $data['name'])
             ->where('coa_id', $data['coa_id'])
             ->where('business_id', $data['business_id'])
@@ -138,6 +139,18 @@ class CoaSub2Seeder extends Seeder
         $business = BusinessUnits::query()
             ->where('business_sites_id', $businessSiteId)
             ->where('name', $name)->first();
+        if (!blank($businessSiteId)) {
+            if (blank($business)) {
+                $data = [
+                    'business_sites_id' => $businessSiteId,
+                    'share_rate' => 0,
+                    'unit_school_type' => 0,
+                    'name' => $name,
+                ];
+
+                $business = BusinessUnits::create($data);
+            }
+        }
         return $business->id ?? null;
     }
 }
