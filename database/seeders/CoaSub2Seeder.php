@@ -8,6 +8,7 @@ use App\Category;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
@@ -22,7 +23,9 @@ class CoaSub2Seeder extends Seeder
     public function run()
     {
             try {
-                $coaSubs = [];
+                $contents = File::get('database/seeders/data/SubCoaMasterData.json');
+                $coaSubs = json_decode(json: $contents, associative: true);
+
                 DB::beginTransaction();
                 $this->createCoaSub($coaSubs);
                 DB::commit();
@@ -82,7 +85,7 @@ class CoaSub2Seeder extends Seeder
               'name' => $name,
                 'business_id' => $businessId,
                 'short_code' => $name,
-                'category_type' => 
+//                'category_type' =>
 
             ];
 
