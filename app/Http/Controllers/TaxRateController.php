@@ -92,14 +92,14 @@ class TaxRateController extends Controller
      *
      * @return Application|Factory|View
      */
-    public function create()
-    {
-        if (!auth()->user()->can('tax_rate.create')) {
-            abort(403, 'Unauthorized action.');
-        }
+   public function create()
+   {
+       if (!auth()->user()->can('tax_rate.create')) {
+           abort(403, 'Unauthorized action.');
+       }
 
-        return view('tax_rate.create');
-    }
+       return view('tax_rate.create');
+   }
 
     /**
      * Store a newly created resource in storage.
@@ -300,20 +300,33 @@ class TaxRateController extends Controller
                 ->where('is_tax_group', '0')
                 ->select(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'id', 'for_tax_group']);
 
-
             return Datatables::of($tax_rates)
                 ->addColumn(
                     'action',
-                    ' @can("tax_rate.delete")
+                    ' @can("tax_rate.update")
                     <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>
                         &nbsp;
                     @endcan
                     @can("tax_rate.delete")
                         <button data-href="{{action(\'App\Http\Controllers\TaxRateController@destroy\', [$id])}}" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i></button>
-                    @endcan'
+                    @endcan
+                    '
                 )
-                ->editColumn('name', '@if($for_tax_group == 1) {{$name}} <small>(@lang("lang_v1.for_tax_group_only"))</small> @else {{$name}} @endif')
-                ->editColumn('amount', '{{@num_format($amount)}}')
+                ->editColumn('name', '
+                    @if($for_tax_group == 1) 
+                    {{$name}} 
+                        <small>
+                            (
+                            @lang("lang_v1.for_tax_group_only")
+                            )
+                        </small> 
+                        @else {{$name}} 
+                    @endif
+                    '
+                    )
+                // ->editColumn('amount', '
+                // {{@num_format($amount)}}
+                // ') 
                 ->removeColumn('for_tax_group')
                 ->removeColumn('id')
                 ->rawColumns([0, 5])
@@ -466,23 +479,23 @@ class TaxRateController extends Controller
                 if ($isHasAccess) {
                     Transaction::upsert($transactionData, ['id'], ['tax_amount', 'total_before_tax', 'final_total']);
                 }
-
-                if (!blank($budgetReq)) {
-                    $paymentUser = User::whereHas('roles', function ($q) {
-                        return $q->whereIn('name', [RoleEnum::Payment . auth()->user()->business_id . ' ']); // If the user has one of the roles
-                    })->get();
-
-                    (new EmailService())
-                        ->to($paymentUser)
-                        ->subject('Budget Request Need Payment')
-                        ->title('Budget Request')
-                        ->text('There is a new budget request, please add payment')
-                        ->data([
-                            ['name' => 'Attention', 'value' => $budgetReq->payment_type],
-                            ['name' => 'Budget number', 'value' => $budgetReq->budget_no],
-                            ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($budgetReq->updated_at)->format('d-m-Y / H:i:s')]
-                        ])->send();
-                }
+// ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
+//                if (!blank($budgetReq)) {
+//                    $paymentUser = User::whereHas('roles', function ($q) {
+//                        return $q->whereIn('name', [RoleEnum::Payment . auth()->user()->business_id . ' ']); // If the user has one of the roles
+//                    })->get();
+//
+//                    (new EmailService())
+//                        ->to($paymentUser)
+//                        ->subject('Budget Request Need Payment')
+//                        ->title('Budget Request')
+//                        ->text('There is a new budget request, please add payment')
+//                        ->data([
+//                            ['name' => 'Attention', 'value' => $budgetReq->payment_type],
+//                            ['name' => 'Budget number', 'value' => $budgetReq->budget_no],
+//                            ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($budgetReq->updated_at)->format('d-m-Y / H:i:s')]
+//                        ])->send();
+//                }
 
                 DB::commit();
 
