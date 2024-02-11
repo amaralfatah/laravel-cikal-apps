@@ -52,12 +52,12 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
-                            <div>
-                                {!! Form::select('coa', [$query->codeOfAccount->id => $query->codeOfAccount->name], $query->codeOfAccount->id,  ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}
-                            </div>
-                        </div>
+{{--                        <div class="form-group">--}}
+{{--                            {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}--}}
+{{--                            <div>--}}
+{{--                                {!! Form::select('coa', [$query->codeOfAccount->id => $query->codeOfAccount->name], $query->codeOfAccount->id,  ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Charts Of Accounts')]); !!}--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
 
                         <div class="form-group">
                             {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
