@@ -157,10 +157,11 @@
                                                     'invoice_type',
                                                     [
                                                         'all' => 'All',
-                                                        'split' => 'Split Bill',
+                                                        'split_by_amount' => 'Split By Amount',
+                                                        'split_by_percent' => 'Split By Percent',
                                                     ],
-                                                    null,
-                                                    ['class' => 'form-control select2','style' => 'width: 100%;', 'required', 'placeholder' => __('Invoice Type')],
+                                                    'all',
+                                                    ['class' => 'form-control select2','style' => 'width: 100%;', 'required'],
                                                 ) !!}
                                             </div>
                                         </div>
@@ -215,7 +216,7 @@
                                                  style="margin: 0px; margin-top: -12px; float: right ">
                                                 <br>
                                                 <label>
-                                                    {!! Form::checkbox('is_unplan', false, false, ['class' => 'input-icheck ', 'id'=>'is_unplan']); !!} {{ __('is unplan?') }}
+                                                    {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck ', 'id'=>'is_unplan']); !!} {{ __('is unplan?') }}
                                                 </label>
                                                 @show_tooltip('Unplan budget request')
                                             </div>
@@ -353,8 +354,10 @@
                                         <th> Chart of account name</th>
                                         <th> Description</th>
                                         <th> Acc Code</th>
-                                        <th> COA name</th>
-                                        <th>Description</th>
+                                        <th> Budget COA name</th>
+                                        <th> Budget COA Detail</th>
+                                        <th> Request COA for</th>
+                                        <th> Request COA Detail for</th>
                                         <th>Category</th>
                                         <th>Expense type</th>
                                         <th>Budget type</th>
@@ -401,6 +404,109 @@
         {{--        <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div> --}}
         @stop
 
+
+
+
+
+
+        @section('css')
+            <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
+            <style>
+                table.split-table thead {
+                    background-color: aliceblue;
+                    padding: 10px;
+                    text-align: center;
+                    font-weight: 700;
+                }
+
+                table.split-table {
+                    width: 100%;
+                    text-align: center;
+                }
+
+                .select2-container .select2-selection--multiple {
+                    min-height: 45px;
+                }
+
+                .sub-title {
+                    text-align: center;
+                    font-size: 16px;
+                    border-bottom: 1px solid;
+                    font-weight: 600;
+                    padding: 5px;
+                    margin-bottom: 30px;
+                }
+
+                .select2-selection--multiple {
+                    overflow: hidden !important;
+                    height: auto !important;
+                }
+
+                .budgeting_header_form {
+                    background-color: aliceblue;
+                    height: fit-content;
+                    display: inline-block;
+                    border-radius: 10px;
+                }
+
+                .form-item {
+                    background-color: aliceblue;
+                    height: fit-content;
+                    display: inline-block;
+                    border-radius: 10px;
+                }
+
+                .total-nominal {
+                    font-weight: normal;
+                }
+
+                .total-label {
+                    font-size: 12px;
+                    float: right;
+                    font-weight: 600;
+                    padding: 0px;
+                    margin-top: -23px;
+                }
+
+                .budget-table-div {
+                    width: 100%;
+                    margin-bottom: 20px;
+                    overflow-x: scroll;
+                    position: relative;
+                }
+
+                .budget-table {
+                    min-width: 100%;
+                    width: max-content;
+                    border-collapse: collapse;
+                }
+
+                .budget-table td {
+                    min-width: 150px;
+                }
+
+                .budget-table thead td {
+                    font-size: 12px;
+                    border: 1px solid black;
+                    text-align: center;
+                    vertical-align: middle !important;
+                }
+
+                .budget-table tbody td {
+                    font-size: 12px;
+                    padding: 0px 10px;
+                    border: 1px solid black;
+                    text-align: center;
+                    vertical-align: middle !important;
+                }
+
+                .bg-cikal-blue {
+                    border: 1px solid white !important;
+                    background-color: var(--cikal-blue);
+                    color: white;
+                }
+            </style>
+        @endsection
         @section('javascript')
             <script type='text/javascript'>
                 document.addEventListener('DOMContentLoaded', () => {
@@ -452,6 +558,14 @@
                             },
                             {
                                 "data": "coa_sub_name",
+                                'orderable': false
+                            },
+                            {
+                                "data": "request_coa_name",
+                                'orderable': false
+                            },
+                            {
+                                "data": "request_coa_sub_name",
                                 'orderable': false
                             },
                             {
@@ -537,7 +651,7 @@
                                                 .eq(i)
                                                 .before(
                                                     '<tr class="group bg-cikal-blue">' +
-                                                    '<td colspan="9">' +
+                                                    '<td colspan="11">' +
                                                     (group ?? tbodyData[i]['site_name']) +
                                                     '</td>' +
                                                     '<td colspan="">' +
@@ -571,8 +685,8 @@
                     $(document).on('change', '#business_sites_id', function () {
                         getUnits();
                         getUnits('_checkbox');
-                        getUnits('_multiple_selections');
-                        getCoa();
+                        // getUnits('_multiple_selections');
+                        // getCoa();
                     });
 
                     $(document).on('change', '#business_units_id', function (e) {
@@ -628,19 +742,19 @@
                     //     alert('aaa')
                     // });
 
-                    $('.request-item').each(function (indexDiv, div) {
-                        console.log($(div).find('.input#is_unplan'))
-                        $(div).find('.input-icheck').each(function (index, el) {
-                            $(el).on('ifChecked', function (event) {
-                                getRequestCoa()
-                                $(div).find('.unplan-form').show();
-                            });
-                            $(el).on('ifUnchecked', function (event) {
-                                $(div).find('.unplan-form').hide();
-                            });
-
-                        });
-                    })
+                    // $('.request-item').each(function (indexDiv, div) {
+                    //     console.log($(div).find('.input#is_unplan'))
+                    //     $(div).find('.input-icheck').each(function (index, el) {
+                    //         $(el).on('ifChecked', function (event) {
+                    //             getRequestCoa()
+                    //             $(div).find('.unplan-form').show();
+                    //         });
+                    //         $(el).on('ifUnchecked', function (event) {
+                    //             $(div).find('.unplan-form').hide();
+                    //         });
+                    //
+                    //     });
+                    // })
 
 
                     $(document).on('change', '#invoice_type', function () {
@@ -648,29 +762,8 @@
                             .closest('.qlok-form').hide();
 
                         var selectedInvoiceType = $(this).val();
-                        if (selectedInvoiceType === 'split') {
+                        if (selectedInvoiceType === 'split_by_amount' || selectedInvoiceType === 'split_by_percent') {
                             $('#split_business_units_checkbox').closest('.qlok-form').show();
-                            console.log('timeout')
-                            setTimeout(function () {
-                                console.log('timeout')
-                                $('.split-units').each(function (indexDiv, div) {
-                                    $(div).find('.is_unplan').each(function (index, el) {
-                                        $(el).on('change', function (event) {
-                                            console.log(this.value)
-                                            getSplitRequestCoa($(this).data('id'))
-                                            $(div).find('.unplan-form').toggle();
-                                        });
-                                    });
-
-                                    $(div).find('#coa').on('change', function () {
-                                        getSplitCoaSubs($(this).data('id'));
-                                    });
-                                    $(div).find('#request_coa').on('change', function () {
-                                        getSplitRequestCoaSubs($(this).data('id'));
-                                    });
-
-                                })
-                            }, 500)
                             // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
                         }
                         if (selectedInvoiceType === 'all') {
@@ -825,6 +918,9 @@
                         if (formType == '_checkbox') {
                             url = '/business-units/get-split-units';
                         }
+
+
+
                         $.ajax({
                             method: 'GET',
                             url: url,
@@ -832,7 +928,44 @@
                             data: data,
                             success: function (result) {
                                 if (formType == '_checkbox') {
-                                    $('#split_business_units_checkbox').html(result);
+                                     $('#split_business_units_checkbox').html(result);
+                                    setTimeout(function () {
+                                        console.log('timeout')
+                                        $('.split-units').each(function (indexDiv, div) {
+                                            $(div).find('.is_unplan').each(function (index, el) {
+                                                $(el).on('change', function (event) {
+                                                    console.log(this.value)
+                                                    getSplitRequestCoa($(this).data('id'))
+                                                    $(div).find('.unplan-form').toggle();
+                                                });
+                                            });
+
+                                            $(div).find('#coa').on('change', function () {
+                                                getSplitCoaSubs($(this).data('id'));
+                                            });
+                                            $(div).find('#request_coa').on('change', function () {
+                                                getSplitRequestCoaSubs($(this).data('id'));
+                                            });
+
+                                        })
+
+                                        $('.request-item').each(function (indexDiv, div) {
+                                            console.log('aaacs')
+                                            console.log($(div).find('.input#is_unplan'))
+                                            $(div).find('.input-icheck').each(function (index, el) {
+                                                $(el).on('ifChecked', function (event) {
+                                                    getRequestCoa()
+                                                    $(div).find('.unplan-form').show();
+                                                });
+                                                $(el).on('ifUnchecked', function (event) {
+                                                    $(div).find('.unplan-form').hide();
+                                                    $(div).find('.unplan-form select#request_coa').html('');
+                                                    $(div).find('.unplan-form select#request_coa_sub').html('');
+                                                });
+
+                                            });
+                                        })
+                                    }, 500)
                                 } else if (formType == '_multiple_selections') {
                                     $('select#split_units').html(result);
 
@@ -1016,10 +1149,11 @@
                                         <thead>
                                             <tr>
                                                 <td> Unit </td>
-                                                <td> COA Budget plan</td>
-                                                <td> Budget plan Detail  </td>
+                                                <td> Budget COA name</td>
+                                                <td> Budget COA Detail</td>
                                                 <td> Quantity </td>
                                                 <td> amount </td>
+                                                <td> Description </td>
                                                 <td> total </td>
                                             </tr>
                                         </thead>
@@ -1031,12 +1165,13 @@
                                 splitData.forEach(function (d) {
                                     tableSplit = tableSplit + '<tr>'
 
-                                        tableSplit = tableSplit + '<td>' + d.unit_name ?? '-' + '</td>'
-                                        tableSplit = tableSplit + '<td>' + d.coa_name ?? '-' + '</td>'
-                                        tableSplit = tableSplit + '<td>' + d.coa_sub_name ?? '-' + '</td>'
-                                        tableSplit = tableSplit + '<td>' + d.quantity ?? '-' + '</td>'
-                                        tableSplit = tableSplit + '<td>' + d.amount ?? '-' + '</td>'
-                                        tableSplit = tableSplit + '<td>' + d.quantity * d.amount ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.unit_name ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.coa_name ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.coa_sub_name ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.quantity ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.amount ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.desc ?? '-' + '</td>'
+                                    tableSplit = tableSplit + '<td>' + d.quantity * d.amount ?? '-' + '</td>'
 
                                     tableSplit = tableSplit + '</tr>'
                                 })
@@ -1149,7 +1284,9 @@
                             values[this.name] = value;
 
                         });
+
                         $('.request-item .form-control').each(function () {
+
                             let value = this.value;
                             let text = $(this).find('option:selected').text();
                             if (this.name == 'quantity') {
@@ -1165,6 +1302,8 @@
                             } else if (this.name == 'coa_sub') {
                                 value = checkEmptyString(value, null)
                                 values['coa_sub_name'] = value ? text : null;
+                                values['request_coa_sub_name'] = value ? text : null;
+                                values['request_coa_sub'] = value;
                             } else if (this.name == 'coa') {
                                 value = checkEmptyString(value, null)
                                 const match = text.match(/\(([^)]+)\)/);
@@ -1175,6 +1314,9 @@
                                 }
                                 values['coa_name'] = value ? text : null;
                                 values['gl_code'] = gl_code;
+                                values['request_coa'] = value;
+                                values['request_coa_name'] = value ? text : null;
+                                values['request_coa_gl_code'] = gl_code;
                             } else if (this.name == 'category_id') {
                                 value = checkEmptyString(value, null)
                                 values['category_name'] = value ? text : null;
@@ -1184,11 +1326,44 @@
                             } else if (this.name == 'budget_type') {
                                 value = checkEmptyString(value, null)
                                 values['budget_type_name'] = value ? text : null;
+                            }else if (this.name == 'request_coa') {
+                                value = checkEmptyString(value, null)?? values['request_coa'];
+                            }else if (this.name == 'request_coa_sub') {
+                                value = checkEmptyString(value, null) ?? values['request_coa_sub']
                             } else {
                                 value = checkEmptyString(value, null)
                             }
                             values[this.name] = value;
                         });
+
+
+                        $('.request-item  .unplan-form .form-control').each(function () {
+                            let value = this.value;
+                            let text = $(this).find('option:selected').text();
+                            if (this.name == 'request_coa') {
+                                value = checkEmptyString(value, null)
+                                const match = text.match(/\(([^)]+)\)/);
+                                text = text.replace(/\([^)]+\)/g, '').trim();
+
+                                if (match) {
+                                    gl_code = match[1].trim();
+                                }
+                                console.log(this.name,value)
+                                values['request_coa_name'] = value ? text : values['request_coa_name'];
+                                values['request_coa'] = value ? text : values['request_coa'];
+                                values['request_coa_gl_code'] = gl_code ?? values['request_coa_gl_code'];
+                            } else if(this.name == 'request_coa_sub'){
+                                value = checkEmptyString(value, null)
+                                values['request_coa_sub_name'] = value ? text : values['request_coa_sub_name'];
+                                values['request_coa_sub'] = value ? text : values['request_coa_sub'];
+                            } else{
+                                value = checkEmptyString(value, null)
+                                values[this.name] = value;
+                            }
+
+                        })
+
+
 
                         if (check) {
                             if ((!values['business_sites_id']) || (!values['coa']) || (!values['coa_sub']) || (!values[
@@ -1468,109 +1643,5 @@
                     return jsonData;
                 }
             </script>
-        @endsection
-
-
-
-
-        @section('css')
-            <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
-            <style>
-                table.split-table thead {
-                    background-color: aliceblue;
-                    padding: 10px;
-                    text-align: center;
-                    font-weight: 700;
-                }
-
-                table.split-table {
-                    width: 100%;
-                    text-align: center;
-                }
-
-                .select2-container .select2-selection--multiple {
-                    min-height: 45px;
-                }
-
-                .sub-title {
-                    text-align: center;
-                    font-size: 16px;
-                    border-bottom: 1px solid;
-                    font-weight: 600;
-                    padding: 5px;
-                    margin-bottom: 30px;
-                }
-
-                .select2-selection--multiple {
-                    overflow: hidden !important;
-                    height: auto !important;
-                }
-
-                .budgeting_header_form {
-                    background-color: aliceblue;
-                    height: fit-content;
-                    display: inline-block;
-                    border-radius: 10px;
-                }
-
-                .form-item {
-                    background-color: aliceblue;
-                    height: fit-content;
-                    display: inline-block;
-                    border-radius: 10px;
-                }
-
-                .total-nominal {
-                    font-weight: normal;
-                }
-
-                .total-label {
-                    font-size: 12px;
-                    float: right;
-                    font-weight: 600;
-                    padding: 0px;
-                    margin-top: -23px;
-                }
-
-                .budget-table-div {
-                    width: 100%;
-                    margin-bottom: 20px;
-                    overflow-x: scroll;
-                    position: relative;
-                }
-
-                .budget-table {
-                    min-width: 100%;
-                    width: max-content;
-                    border-collapse: collapse;
-                }
-
-                .budget-table td {
-                    min-width: 150px;
-                }
-
-                .budget-table thead td {
-                    font-size: 12px;
-                    border: 1px solid black;
-                    text-align: center;
-                    vertical-align: middle !important;
-                }
-
-                .budget-table tbody td {
-                    font-size: 12px;
-                    padding: 0px 10px;
-                    border: 1px solid black;
-                    text-align: center;
-                    vertical-align: middle !important;
-                }
-
-                .bg-cikal-blue {
-                    border: 1px solid white !important;
-                    background-color: var(--cikal-blue);
-                    color: white;
-                }
-            </style>
-        @endsection
-        @section('javascript')
             <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
 @endsection

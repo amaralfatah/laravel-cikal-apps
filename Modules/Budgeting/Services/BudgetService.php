@@ -248,7 +248,7 @@ class BudgetService
 
             $firstData = collect($payloads['budget_requests'])->first();
             $budgetRequest = collect($firstData)
-                ->except(['quantity','business_units_id', 'business_units_from_id'])
+                ->except(['quantity','business_units_id', 'business_units_from_id', 'coa'])
                 ->put('business_units_id' , $firstData['business_units_id'])
                 ->toArray();
             $budgetRequest['status'] = 2;
@@ -329,46 +329,29 @@ class BudgetService
 
     }
 
-    private function createTransaction(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest, array $shareBillAmount, int|float $taxRate)
+    public function createTransactionData(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest)
     {
 
-        $commonData = [
+        return  [
             'business_entities_id' => $budgetRequest->business_entities_id,
             'business_units_id' => $budgetRequest->business_units_id,
-            'business_sites_id' => $budgetRequest->business_sites_id,
-            'coa_id' => $budgetRequest->coa,
+            'business_sites_id' => $budgetSplitBills['business_units_id'],
+            'coa_id' => $budgetSplitBills['coa_id'],
             'ref_no' => $budgetRequest->budget_no,
             'business_id' => $businessId,
             'type' => 'expense',
             'status' => 'final',
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
-            'tax_id' => $budgetRequest->tax_rate_id ?? null,
+            'tax_id' =>  null,
             'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
-            'total_before_tax' => $budgetRequest->is_split ? 0 : $budgetRequest->amount,
+            'total_before_tax' => $budgetSplitBills['final_amount'],
             'payment_status' => 'due',
             'created_by' => $userId,
             'created_at' => $budgetRequest->created_at,
             'updated_at' => $budgetRequest->updated_at,
             'transaction_date' => date('Y-m-d H:i:s')
         ];
-
-        if ($budgetRequest->is_split) {
-            $transactionData = collect($budgetSplitBills)->map(function ($item) use ($budgetRequest, $commonData, $shareBillAmount, $taxRate) {
-                return array_merge($commonData, [
-                    'tax_amount' => $budgetRequest->tax_rate_id ? ($shareBillAmount[$item] * $taxRate) : 0,
-                    'final_total' => $budgetRequest->amount - ($shareBillAmount[$item] * $taxRate),
-                    'business_units_id' => $item
-                ]);
-            })->toArray();
-        } else {
-            $transactionData = array_merge($commonData, [
-                'tax_amount' => $budgetRequest->tax_rate_id ? $budgetRequest->amount * ($item['tax_amount'] ?? 0) : 0,
-                'final_total' => $budgetRequest->amount - $budgetRequest->amount * ($item['tax_amount'] ?? 0),
-            ]);
-        }
-
-        Transaction::insert($transactionData);
     }
 
     private function createBudgetApproval()

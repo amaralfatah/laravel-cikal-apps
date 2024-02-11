@@ -59,28 +59,29 @@ class BudgetViewDataService
 
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
-        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
         $year = (\Illuminate\Support\Carbon::now()->year);
         $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
 
         $coa = (new CoreServices())->getChartOfAccount([
-            'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-            'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
-            'business_units_id'=> null
-        ])
+                'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+                'business_sites_id' => (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
+                'business_units_id' => null
+            ])
                 ->whereNotNull('gl_code')
                 ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->orDoesntHave('coaHasLocations')
                 ->whereNotNull('gl_code')
                 ->pluck('name', 'id') ?? [];
 
-       $coaSubs = CoaSub::query()
+        $coaSubs = CoaSub::query()
                 ->where('coa_id', collect($coa)->keys()->first())
                 ->where('business_entities_id', $defaultEntity)
                 ->where('business_sites_id', $defaultSite)
-                ->where('business_units_id', $defaultUnit)->pluck('name', 'id') ?? [];
+                ->where('business_units_id', $defaultUnit)
+                ->pluck('name', 'id') ?? [];
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -113,6 +114,7 @@ class BudgetViewDataService
             'businessIdentityDefault',
         );
     }
+
     public function createBudget(string $businessId): array
     {
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
@@ -137,28 +139,29 @@ class BudgetViewDataService
 
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
-        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
         $year = (\Illuminate\Support\Carbon::now()->year);
         $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
 
         $coa = (new CoreServices())->getChartOfAccount([
-            'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-            'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
-            'business_units_id'=> null
-        ])
+                'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+                'business_sites_id' => (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
+                'business_units_id' => null
+            ])
                 ->whereNotNull('gl_code')
                 ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->orDoesntHave('coaHasLocations')
                 ->whereNotNull('gl_code')
                 ->pluck('name', 'id') ?? [];
 
-       $coaSubs = CoaSub::query()
+        $coaSubs = CoaSub::query()
                 ->where('coa_id', collect($coa)->keys()->first())
                 ->where('business_entities_id', $defaultEntity)
                 ->where('business_sites_id', $defaultSite)
-                ->where('business_units_id', $defaultUnit)->pluck('name', 'id') ?? [];
+                ->where('business_units_id', $defaultUnit)
+                ->pluck('name', 'id') ?? [];
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -232,16 +235,16 @@ class BudgetViewDataService
 
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
-        $defaultSite= collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites =  BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
 
         $year = (\Illuminate\Support\Carbon::now()->year);
         $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
         $coa = (new CoreServices())->getChartOfAccount([
-                'business_entities_id'=> ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-                'business_sites_id'=> (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
-                'business_units_id'=> null
+                'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
+                'business_sites_id' => (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
+                'business_units_id' => null
             ])
                 ->whereNotNull('gl_code')
                 ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
@@ -250,10 +253,11 @@ class BudgetViewDataService
                 ->pluck('name', 'id') ?? [];
 
         $coaSubs = CoaSub::query()
-            ->where('coa_id', collect($coa)->keys()->first())
-            ->where('business_entities_id', $defaultEntity)
-            ->where('business_sites_id', $defaultSite)
-            ->where('business_units_id', $defaultUnit)->pluck('name', 'id') ?? [];
+                ->where('coa_id', collect($coa)->keys()->first())
+                ->where('business_entities_id', $defaultEntity)
+                ->where('business_sites_id', $defaultSite)
+                ->where('business_units_id', $defaultUnit)
+                ->pluck('name', 'id') ?? [];
 
 
         $chart_of_accounts = $this->getBudgetPlan(
@@ -275,20 +279,20 @@ class BudgetViewDataService
             ->exists();
 
         $budgetPlans = Budget::query()
-                ->where('financial_year', $year)
+            ->where('financial_year', $year)
 //            ->where('business_units_id', $defaultUnit)
-                ->where('business_entities_id', $defaultEntity)
-                ->where('business_sites_id', $defaultSite)
-                ->with(['budgetApproval',
-                    'budgetDetails',
-                    'budgetDetails.chartOfAccount:id,name,gl_code',
-                    'budgetDetails.chartOfAccountSub:id,name',
-                    'budgetDetails.businessLocation:id,name',
-                    'budgetDetails.businessSite:id,name',
-                    'budgetDetails.businessUnit:id,name',
-                ])
-                ->orderBy('financial_year')
-                ->get();
+            ->where('business_entities_id', $defaultEntity)
+            ->where('business_sites_id', $defaultSite)
+            ->with(['budgetApproval',
+                'budgetDetails',
+                'budgetDetails.chartOfAccount:id,name,gl_code',
+                'budgetDetails.chartOfAccountSub:id,name',
+                'budgetDetails.businessLocation:id,name',
+                'budgetDetails.businessSite:id,name',
+                'budgetDetails.businessUnit:id,name',
+            ])
+            ->orderBy('financial_year')
+            ->get();
 
 
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
@@ -316,17 +320,81 @@ class BudgetViewDataService
         );
     }
 
+    public function mapBudgetRequestToDataTableData($budgetRequest)
+    {
+        return collect($budgetRequest->budgetRequestDetails ?? [])
+            ->map(function ($budgetRequestDetail) use ($budgetRequest) {
+                $data = collect($budgetRequestDetail)->except(['split_bills'])->toArray();
+                $data['business_units_from_id'] = $budgetRequest->business_units_id;
+                $data['category_name'] = $budgetRequest->category->name;
+                $data['coa'] = $budgetRequestDetail->coa_id;
+                $data['coa_name'] = $budgetRequestDetail->coa->name;
+                $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
+                $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
+                $data['coa_sub_name'] = $budgetRequestDetail->coaSub->name;
+                $data['request_coa'] = $budgetRequestDetail->request_coa_id;
+                $data['request_coa_name'] = $budgetRequestDetail->request_coa;
+                $data['request_coa_sub'] = $budgetRequestDetail->request_coa_sub_id;
+                $data['request_coa_sub_name'] = $budgetRequestDetail->request_coa_sub;
+                $data['expense_name'] = $budgetRequest->expenseCategory->name;
+                $data['entity_name'] = $budgetRequest->businessLocation->name;
+                $data['site_name'] = $budgetRequest->businessSite->name;
+                $data['unit_from_name'] = $budgetRequest->businessUnit->name;
+                $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
+                $data['budget_type_name'] = $budgetRequest->budget_type;
+                $data['desc'] = $budgetRequestDetail->note;
+                $data['split_units'] = collect($budgetRequestDetail->splitBills ?? [])
+                    ->map(function ($budgetRequestDetail) use ($budgetRequest) {
+                        $data = collect($budgetRequestDetail)->except(['split_bills'])->toArray();
+                        $data['business_units_from_id'] = $budgetRequest->business_units_id;
+                        $data['category_name'] = $budgetRequest->category->name;
+                        $data['coa'] = $budgetRequestDetail->coa_id;
+                        $data['coa_name'] = $budgetRequestDetail->coa->name;
+                        $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
+                        $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
+                        $data['coa_sub_name'] = $budgetRequestDetail->coaSub->name;
+                        $data['request_coa'] = $budgetRequestDetail->request_coa_id;
+                        $data['request_coa_name'] = $budgetRequestDetail->request_coa;
+                        $data['request_coa_sub'] = $budgetRequestDetail->request_coa_sub_id;
+                        $data['request_coa_sub_name'] = $budgetRequestDetail->request_coa_sub;
+                        $data['expense_name'] = $budgetRequest->expenseCategory->name;
+                        $data['entity_name'] = $budgetRequest->businessLocation->name;
+                        $data['site_name'] = $budgetRequest->businessSite->name;
+                        $data['unit_from_name'] = $budgetRequest->businessUnit->name;
+                        $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
+                        $data['desc'] = $budgetRequestDetail->note;
+                        $data['budget_type_name'] = $budgetRequest->budget_type;
+                        return $data;
+                    })->toArray();
+                return $data;
+            })->toArray();
+    }
+
     public function showDetails($id): array
     {
         $query = BudgetRequests::query()->where('id', $id)
             ->with([
+                'budgetRequestDetails' => function ($query) {
+                    $query->whereNull('parent_id')
+                        ->with([
+                            'coa:name,gl_code,id',
+                            'coaSub:name,id',
+                            'requestCoa:name,gl_code,id',
+                            'requestCoaSub:name,id',
+                            'splitBills',
+                            'splitBills.coa:name,gl_code,id',
+                            'splitBills.coaSub:name,id',
+                            'splitBills.businessUnit:name,id,share_rate'
+                        ]);
+                },
+                'budgetRequestDetails.businessUnit:name,id,share_rate',
                 'category:id,name',
-                'codeOfAccount:name,id',
+                'codeOfAccount:name,gl_code,id',
                 'createdBy:first_name,last_name,id',
                 'businessLocation:id,name',
                 'contact',
                 'businessSite:id,name',
-                'businessUnit:name,id',
+                'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
                 'taxRate',
                 'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
@@ -339,12 +407,16 @@ class BudgetViewDataService
                 },
             ])
             ->first();
+
+        $dataTable = $this->mapBudgetRequestToDataTableData($query);
         $budgetApprovalStatus = BudgetApprovalStatus::query()->get();
+
 
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'shareRate', 'paymentTypes', 'budgetApprovalStatus');
+//        dd($dataTable, $query->toArray());
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus');
 
     }
 
@@ -364,7 +436,52 @@ class BudgetViewDataService
             $shares[$friend] = $share;
         }
 
-        return $shares;
+        return $this->adjustCalculateShares($shares, $amount);
+    }
+
+    function adjustCalculateShares($array, $targetSum)
+    {
+        // Check if the input array is empty
+        if (empty($array)) {
+            return [];
+        }
+
+        // Step 1: Calculate the sum of the array
+        $sum = array_sum($array);
+// Handle the case where the sum of the array is zero
+        if ($sum == 0) {
+            // If the sum is zero, distribute the target sum equally among elements
+            $numElements = count($array);
+            $adjustedValue = $targetSum / $numElements;
+            return array_fill(0, $numElements, $adjustedValue);
+        }
+
+        // Step 2: Adjust the array elements if the sum is not equal to the target sum
+        if ($sum != $targetSum) {
+            // Calculate the ratio to distribute the difference
+            $difference = $targetSum - $sum;
+            $ratio = $difference / $sum;
+
+            // Adjust each element proportionally
+            foreach ($array as &$element) {
+                $element += $element * $ratio;
+            }
+        }
+
+        // Step 3: Round the elements of the array to the nearest integer
+        $array = array_map('round', $array);
+
+        // Step 4: Check if the sum is equal to the target sum after rounding
+        $sum = array_sum($array);
+
+        // Step 5: Distribute remaining difference if the sum is still not equal to the target sum
+        if ($sum != $targetSum) {
+            $remaining_difference = $targetSum - $sum;
+            // Distribute remaining difference to the first element of the array
+            $array[0] += $remaining_difference;
+        }
+
+        return $array;
     }
 
     public function getReportUsedBudgetMonthly($year, $site, $entity, $unit, $coaId, $month = null)
@@ -412,7 +529,7 @@ class BudgetViewDataService
 //                site: $site
 //            )
             ->with([
-                'budgetPlan' => function ($query) use ( $site, $entity, $unit, $year) {
+                'budgetPlan' => function ($query) use ($site, $entity, $unit, $year) {
                     $query->where('financial_year', $year)
                         ->where('business_units_id', $unit)
                         ->where('business_entities_id', $entity)
@@ -450,7 +567,7 @@ class BudgetViewDataService
             ->orderBy('created_at', 'DESC')
             ->first();
 
-        $reports = $this->calculateReportBudget($year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory);
+        $reports = $this->calculateReportBudget($year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory);
         return $reports[$reportRange];
 
         // Distribute quarterly amounts across months
@@ -473,14 +590,14 @@ class BudgetViewDataService
 
     }
 
-    public function calculateReportBudget($year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory):array
+    public function calculateReportBudget($year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory): array
     {
         $payloadHistoryData = $budgetApprovalHistory ? $budgetApprovalHistory->data : null;
         $arrayData = [
-            'monthly' => $this->calculatedUsedBudgetPlan('monthly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
-            'quarterly' => $this->calculatedUsedBudgetPlan('quarterly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
-            'semester' => $this->calculatedUsedBudgetPlan('semester',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
-            'yearly' => $this->calculatedUsedBudgetPlan('yearly',$year,$query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'monthly' => $this->calculatedUsedBudgetPlan('monthly', $year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'quarterly' => $this->calculatedUsedBudgetPlan('quarterly', $year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'semester' => $this->calculatedUsedBudgetPlan('semester', $year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
+            'yearly' => $this->calculatedUsedBudgetPlan('yearly', $year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory),
         ];
 
         $monthlyData = collect($arrayData["monthly"]);
@@ -493,20 +610,20 @@ class BudgetViewDataService
 
         // Sum the used_amount for each quarter
         $quarterlySum = $groupedData->map(function ($quarterData, $key) {
-            return ["quarter_$key"=>$quarterData->where('balance', '<', 0)->sum('balance')];
+            return ["quarter_$key" => $quarterData->where('balance', '<', 0)->sum('balance')];
         })->collapse();
 
         $quarterlyData = collect($arrayData["quarterly"])->map(function ($q) use ($payloadHistoryData, $quarterlySum) {
             $valueUsed = abs($quarterlySum[$q['period']]);
             $amount = $q['amount'];
-            $q['used_amount'] =  $valueUsed;
-            $q['balance'] =  $amount - $valueUsed;
+            $q['used_amount'] = $valueUsed;
+            $q['balance'] = $amount - $valueUsed;
             return $q;
         });
 
-        if ($payloadHistoryData ?? false){
+        if ($payloadHistoryData ?? false) {
             $quarterlySumApproval = $groupedData->map(function ($quarterData, $key) {
-                return ["quarter_$key"=>$quarterData->where('approval_balance', '<', 0)->sum('balance')];
+                return ["quarter_$key" => $quarterData->where('approval_balance', '<', 0)->sum('balance')];
             })->collapse();
 
             $quarterlyData = collect($quarterlyData)->map(function ($q) use ($quarterlySumApproval) {
@@ -526,21 +643,21 @@ class BudgetViewDataService
 
         // Sum the used_amount for each semester
         $semesterSum = $groupedQuarterlyData->map(function ($semesterData, $key) {
-            return ["semester_$key"=>$semesterData->where('balance', '<', 0)->sum('balance')];
+            return ["semester_$key" => $semesterData->where('balance', '<', 0)->sum('balance')];
         })->collapse();
 
         $semesterData = collect($arrayData["semester"])->map(function ($q) use ($semesterSum) {
             $valueUsed = abs($semesterSum[$q['period']]);
             $amount = $q['amount'];
-            $q['used_amount'] =  $valueUsed;
-            $q['balance'] =  $amount - $valueUsed;
+            $q['used_amount'] = $valueUsed;
+            $q['balance'] = $amount - $valueUsed;
             return $q;
         });
 
 
-        if ($payloadHistoryData ?? false){
+        if ($payloadHistoryData ?? false) {
             $semesterSumApproval = $groupedData->map(function ($semesterData, $key) {
-                return ["semester_$key"=>$semesterData->where('approval_balance', '<', 0)->sum('approval_balance')];
+                return ["semester_$key" => $semesterData->where('approval_balance', '<', 0)->sum('approval_balance')];
             })->collapse();
 
             $semesterData = collect($semesterData)->map(function ($q) use ($semesterSumApproval) {
@@ -558,12 +675,12 @@ class BudgetViewDataService
                 ->where('balance', '<', 0)
                 ->sum('balance'));
             $amount = $q['amount'];
-            $q['used_amount'] =  $valueUsed;
-            $q['balance'] =  $amount - $valueUsed;
+            $q['used_amount'] = $valueUsed;
+            $q['balance'] = $amount - $valueUsed;
             return $q;
         });
 
-        if ($payloadHistoryData ?? false){
+        if ($payloadHistoryData ?? false) {
             $yearData = collect($yearData)->map(function ($q) use ($semesterData) {
                 $valueUsed = abs(collect($semesterData)
                     ->where('approval_balance', '<', 0)
@@ -582,7 +699,7 @@ class BudgetViewDataService
         return $arrayData;
     }
 
-    public function calculatedUsedBudgetPlan($reportRange, $year, $query,$reportUsedBudgetMonthly, $budgetApprovalHistory)
+    public function calculatedUsedBudgetPlan($reportRange, $year, $query, $reportUsedBudgetMonthly, $budgetApprovalHistory)
     {
         // Set default amount
         $yearlyAmount = ['yearly' => $query->budgetPlan->yearly ?? 0];

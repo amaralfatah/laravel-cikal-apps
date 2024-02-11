@@ -559,8 +559,8 @@
                 processing: true,
                 serverSide: true,
                 fixedColumns: {
-                    left: 1,
-                    right: 1
+                    left: 2,
+                    right: 2
                 },
                 scrollCollapse: true,
                 scrollX: true,

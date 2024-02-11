@@ -7,6 +7,7 @@ use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
+use App\Enums\PaymentTypeEnum;
 use App\Enums\RoleEnum;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
@@ -622,13 +623,31 @@ class BudgetingController extends Controller
                 'budget_requests.*.quantity' => 'required|numeric',
                 'budget_requests.*.coa' => 'string|required',
                 'budget_requests.*.coa_sub' => 'string|required',
+                'budget_requests.*.request_coa' => 'string|required',
+                'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.category_id' => 'string|required',
                 'budget_requests.*.expense_id' => 'string|required',
                 'budget_requests.*.invoice_type' => 'string|required',
                 'budget_requests.*.payment_type' => 'string|required',
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
-                'budget_requests.*.split_business_units' => 'nullable|array|required_if:invoice_type,split',
+//                'budget_requests.*.split_business_units' => 'nullable|array|required_if:budget_requests.*.invoice_type,split_by_amount',
+
+                'budget_requests.*.split_units' => 'nullable|array|required_if:invoice_type,split',
+                'budget_requests.*.split_units.*.business_entities_id' => 'string|required',
+                'budget_requests.*.split_units.*.business_sites_id' => 'string|required',
+                'budget_requests.*.split_units.*.business_units_from_id' => 'required|nullable',
+                'budget_requests.*.split_units.*.business_units_id' => 'string|nullable',
+                'budget_requests.*.split_units.*.amount' => 'nullable|numeric|required_if:budget_requests.*.invoice_type,split_by_amount',
+                'budget_requests.*.split_units.*.quantity' => 'required|numeric',
+                'budget_requests.*.split_units.*.coa' => 'string|required',
+                'budget_requests.*.split_units.*.coa_sub' => 'string|required',
+                'budget_requests.*.split_units.*.category_id' => 'string|required',
+                'budget_requests.*.split_units.*.expense_id' => 'string|required',
+                'budget_requests.*.split_units.*.invoice_type' => 'string|required',
+                'budget_requests.*.split_units.*.payment_type' => 'string|required',
+                'budget_requests.*.split_units.*.budget_type' => 'string|required',
+                'budget_requests.*.split_units.*.desc' => 'string|nullable',
             ]);
 
             $payloads = $validation->validate();
@@ -643,32 +662,102 @@ class BudgetingController extends Controller
 
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
 //            $this->budgetService->validateBudgetAmount($payload);
+            $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
+            $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
 
-            $saveBudgetRequest = $this->budgetService->create(
-                input: $budgetRequestData,
-                businessId: auth()->user()->business_id,
-                userId: auth()->user()->id
-            );
+//            $saveBudgetRequest = $this->budgetService->create(
+//                input: $budgetRequestData,
+//                businessId: auth()->user()->business_id,
+//                userId: auth()->user()->id
+//            );
 
-            $budgetRequestDetails = collect($payloads['budget_requests'])->map(function($budgetRequest) use ($saveBudgetRequest) {
+
+
+            $budgetRequestDetails = [];
+            $transactions = [];
+            $finalAmount = collect($payloads['budget_requests'] ?? [])
+                ->sum(function($item){
+                    return $item['amount'] * $item['quantity'];
+                });
+            foreach ($payloads['budget_requests'] ?? [] as $budgetRequest){
                 $note = $budgetRequest['desc'];
                 $data = collect($budgetRequest)->except([
-                    'desc','coa','coa_sub','payment_type','vendor_type','budget_type','business_units_from_id'
+                    'desc','coa','coa_sub','payment_type',
+                    'vendor_type','budget_type','business_units_from_id', 'split_units',
+                    'request_coa','request_coa_sub'
                 ])
                     ->toArray();
+                $parentId = Str::uuid()->toString();
                 $data['note'] = $note;
                 $data['coa_id'] = $budgetRequest['coa'];
                 $data['coa_sub_id'] = $budgetRequest['coa_sub'];
+                $data['request_coa_id'] = $budgetRequest['request_coa'];
+                $data['request_coa_sub_id'] = $budgetRequest['request_coa_sub'];
                 $data['budget_request_id'] = $saveBudgetRequest->id;
-                $data['id'] = Str::uuid()->toString();
-                return $data;
-            })->toArray();
+                $data['final_amount'] = $finalAmount;
+                $data['id'] = $parentId;
+                $data['parent_id'] = null;
+                $budgetRequestData = $data;
+                $budgetRequestDetails[] =  $budgetRequestData;
+
+
+                if($budgetRequest['invoice_type'] == 'split_by_percent'){
+                    $splitUnitIds = collect($budgetRequest['split_units'])->pluck('business_units_id')->toArray();
+                    $businessUnits = BusinessUnits::query()->whereIn('id',$splitUnitIds)->get();
+                    $shareRates = collect($businessUnits)->pluck('share_rate')->toArray();
+                    $shareBillAmount = $this->budgetService->viewData->calculateShares($shareRates, $finalAmount);
+                }
+
+                if(blank($budgetRequest['split_units'])){
+                    $transactions[] = $this->budgetService->createTransactionData(
+                        userId: auth()->user()->id,
+                        budgetSplitBills: $budgetRequestData,
+                        businessId: auth()->user()->business_id,
+                        budgetRequest: $saveBudgetRequest);
+                }
+
+
+                foreach ($budgetRequest['split_units'] ?? [] as $index => $split){
+                    $note = $split['desc'];
+                    $finalAmount = $split['amount'] * $split['quantity'];
+                    $data = collect($split)->except([
+                        'desc','coa','coa_sub','payment_type',
+                        'vendor_type','budget_type','business_units_from_id'
+                    ])
+                        ->toArray();
+                    $data['note'] = $note;
+                    $data['coa_id'] = $split['coa'];
+                    $data['coa_sub_id'] = $split['coa_sub'];
+                    $data['request_coa_id'] = $budgetRequestData['request_coa_id'];
+                    $data['request_coa_sub_id'] = $budgetRequestData['request_coa_sub_id'];
+                    $data['budget_request_id'] = $saveBudgetRequest->id;
+                    $data['id'] = Str::uuid()->toString();
+                    $data['parent_id'] = $parentId;
+                    $data['final_amount'] = $finalAmount;
+                    if($budgetRequest['invoice_type'] == 'split_by_percent'){
+                        $data['amount'] = 0;
+                        $data['final_amount'] = $shareBillAmount[$index] ?? 0;
+                    }
+                    $budgetRequestDetails[] =  $data;
+
+                    $transactions[] = $this->budgetService->createTransactionData(
+                        userId: auth()->user()->id,
+                        budgetSplitBills: $data,
+                        businessId: auth()->user()->business_id,
+                        budgetRequest: $saveBudgetRequest);
+                }
+            }
+
+
 
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
+            Transaction::insert($transactions);
+
             $output = [
                 'success' => true,
                 'msg' => __('Successfully added !'),
             ];
+
 
             DB::commit();
         } catch (Exception $e) {
@@ -1344,6 +1433,12 @@ class BudgetingController extends Controller
                 'percentageAssets' => (int) $percentageAssets,
             ],
         ]);
+    }
+
+    public function downloads($id)
+    {
+        $data = $this->budgetService->viewData->showDetails($id);
+        return view('budgeting::partials.pdf.budget_request', $data);
     }
 
 }

@@ -69,8 +69,14 @@ class BudgetDataTableService
 
 
             return datatables()->eloquent($query)
+                ->addColumn('action', function ($row){
+                    return view('budgeting::partials.datatables.actions', compact('row'))
+                        ->render();
+                })
                 ->editColumn('budget_no', function ($row) {
-                    return '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
+                    $action = view('budgeting::partials.datatables.actions', compact('row'))
+                        ->render();
+                    return $action . '<a data-href="' . action([BudgetingController::class, 'showDetails'], ['id' => $row->id]) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '
                             </a>
                         ';
