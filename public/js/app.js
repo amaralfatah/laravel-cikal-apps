@@ -604,9 +604,11 @@ $(document).ready(function() {
         contact_table.ajax.reload();
     });
 
+
+
     //On display of add contact modal
     $('.contact_modal').on('shown.bs.modal', function(e) {
-        $('input[type=radio][name="contact_type_radio"]').on('change', function() {
+        $('select#contact_type_select').on('change', function() {
             if (this.value == 'individual') {
                 $('div.individual').show();
                 $('div.business').hide();
@@ -669,7 +671,9 @@ $(document).ready(function() {
         });
 
         $('.contact_modal').find('.select2').each(function() {
-            $(this).select2();
+            $(this).select2({
+                dropdownParent: $('.contact_modal')
+            });
         });
 
         $('form#contact_add_form, form#contact_edit_form')

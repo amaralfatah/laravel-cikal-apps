@@ -26,24 +26,46 @@
 
     <div class="modal-body">
         <div class="row">            
-            <div class="col-md-4 contact_type_div">
+            <div class="col-md-3 contact_type_div">
                 <div class="form-group">
                     {!! Form::label('type', __('contact.contact_type') . ':*' ) !!}
                     
                         {!! Form::select('type', $types, $type , ['class' => 'form-control', 'id' => 'contact_type','placeholder' => __('messages.please_select'), 'required']); !!}
                 </div>
             </div>
-            <div class="col-md-4 mt-15">
-                <label class="radio-inline">
+            <div class="col-md-3">
+                <div class="form-group">
+                    {!! Form::label('contact_type_select', __('Individual - Business') . ':*') !!}
+                        <div>
+                            {!! Form::select('contact_type_select', [
+                            'individual' => 'Individual',
+                            'business' => 'Business',
+                            ],
+                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Select Individual - Business')]); !!}
+                        </div>
+                </div>
+                {{-- <label class="radio-inline">
                     <input type="radio" name="contact_type_radio" id="inlineRadio1" value="individual">
                     @lang('lang_v1.individual')
                 </label>
                 <label class="radio-inline">
                     <input type="radio" name="contact_type_radio" id="inlineRadio2" value="business">
                     @lang('business.business')
-                </label>
+                </label> --}}
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <div class="form-group">
+                    {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                    <div>
+                        {!! Form::select('is_npwp', [
+                        '1' => 'Yes',
+                        '0' => 'No',
+                        ],
+                        null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')]); !!}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
                 <div class="form-group">
                     {!! Form::label('contact_id', __('lang_v1.contact_id') . ':') !!}
                     
@@ -192,33 +214,12 @@
                 {!! Form::hidden('position', null, ['id' => 'position']); !!}
                 <div class="col-md-12"><hr/></div>
 
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <div class="form-group">
                       {!! Form::label('tax_number', __('contact.tax_no') . ':') !!}
                        
                           {!! Form::text('tax_number', null, ['class' => 'form-control', 'placeholder' => __('contact.tax_no')]); !!}
                     </div>
-                </div>
-
-                <div class="col-md-4 opening_balance" style="width: 100%">
-                  <div class="form-group">
-                      {!! Form::label('opening_balance', __('lang_v1.opening_balance') . ':') !!}
-                      <div class="input-group">
-                         
-                          {!! Form::text('opening_balance', 0, ['class' => 'form-control input_number']); !!}
-                  </div>
-                </div>
-
-                <div class="col-md-4 pay_term">
-                  <div class="form-group">
-                    <div class="multi-input">
-                      {!! Form::label('pay_term_number', __('contact.pay_term') . ':') !!} @show_tooltip(__('tooltip.pay_term'))
-                      <br/>
-                      {!! Form::number('pay_term_number', null, ['class' => 'form-control width-40 pull-left', 'placeholder' => __('contact.pay_term')]); !!}
-
-                      {!! Form::select('pay_term_type', ['months' => __('lang_v1.months'), 'days' => __('lang_v1.days')], '', ['class' => 'form-control width-60 pull-left','placeholder' => __('messages.please_select')]); !!}
-                    </div>
-                  </div>
                 </div>
 
                 <div class="col-md-6">
@@ -228,21 +229,29 @@
                             {!! Form::select('tax_rates_id', ($taxRates??[]), null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('tax_rate.add_tax_rate_desc')]); !!}
                         </div>
                     </div>
-
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-6 opening_balance">
                     <div class="form-group">
-                        {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
-                        <div>
-                            {!! Form::select('is_npwp', [
-                            '1' => 'Yes',
-                            '0' => 'No',
-                            ],
-                            null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')]); !!}
+                        {!! Form::label('opening_balance', __('lang_v1.opening_balance') . ':') !!}
+                        <div class="input-group">
+                            {!! Form::text('opening_balance', 0, ['class' => 'form-control input_number']); !!}
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-6 pay_term">
+                    <div class="form-group">
+                        <div class="multi-input">
+                            {!! Form::label('pay_term_number', __('contact.pay_term') . ':') !!} @show_tooltip(__('tooltip.pay_term'))
+                            <br/>
+                            {!! Form::number('pay_term_number', null, ['class' => 'form-control width-40 pull-left', 'placeholder' => __('contact.pay_term')]); !!}
+
+                            {!! Form::select('pay_term_type', ['months' => __('lang_v1.months'), 'days' => __('lang_v1.days')], '', ['class' => 'form-control width-60 pull-left','placeholder' => __('messages.please_select')]); !!}
+                        </div>
+                    </div>    
+                </div>
+                
                 <div class="clearfix"></div>
                 @php
                   $common_settings = session()->get('business.common_settings');
