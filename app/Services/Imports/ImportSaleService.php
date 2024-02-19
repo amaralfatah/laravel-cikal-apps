@@ -78,19 +78,21 @@ class ImportSaleService
         return $file_name;
     }
 
-    private function getFilePath(){
+    private function getFilePath()
+    {
         return $this->filePath;
     }
 
-    public function unlinkFile(){
+    public function unlinkFile()
+    {
         @unlink($this->getFilePath());
         $this->filePath = null;
     }
 
     public function getExelData($file_name)
     {
-        $this->filePath  = public_path($this->path . $file_name);
-        $array = Excel::toArray([], $this->filePath )[0];
+        $this->filePath = public_path($this->path . $file_name);
+        $array = Excel::toArray([], $this->filePath)[0];
 
         // Remove blank columns from headers
         $headers = array_filter($array[0]);
@@ -175,8 +177,9 @@ class ImportSaleService
         $order_total_key = array_search('order_total', $import_fields);
         $unit_key = array_search('unit', $import_fields);
         $tos_key = array_search('types_of_service', $import_fields);
-        $student_id = array_search('grade', $import_fields);
+        $student_id = array_search('student_id', $import_fields);
         $grade = array_search('grade', $import_fields);
+        $payTermType = array_search('pay_term_type', $import_fields);
         $period = array_search('period', $import_fields);
         $discount_ctm = array_search('discount_ctm', $import_fields);
         $discount_sibling = array_search('discount_sibling', $import_fields);
@@ -238,6 +241,7 @@ class ImportSaleService
 
             $formatted_array[$key]['student_id'] = $student_id !== false ? $value[$student_id] : null;
             $formatted_array[$key]['grade'] = $grade !== false ? $value[$grade] : null;
+            $formatted_array[$key]['pay_term_type'] = $payTermType !== false ? $value[$payTermType] : null;
             $formatted_array[$key]['period'] = $period !== false ? $value[$period] : null;
             $formatted_array[$key]['discount_ctm'] = $discount_ctm !== false ? $value[$discount_ctm] : null;
             $formatted_array[$key]['discount_sibling'] = $discount_sibling !== false ? $value[$discount_sibling] : null;
@@ -312,6 +316,7 @@ class ImportSaleService
             'order_total' => ['label' => __('lang_v1.order_total')],
             'student_id' => ['label' => __('lang_v1.student_id')],
             'grade' => ['label' => __('lang_v1.grade')],
+            'pay_term_type' => ['label' => __('lang_v1.pay_term_type')],
             'period' => ['label' => __('lang_v1.period')],
             'discount_ctm' => ['label' => __('lang_v1.discount_ctm')],
             'discount_sibling' => ['label' => __('lang_v1.discount_sibling')],
@@ -382,7 +387,7 @@ class ImportSaleService
             $sell_lines[] = $sellLine;
             $order_total += ($sellLine['unit_price_inc_tax'] * ($line_data['quantity'] ?? 0));
             $row_index++;
-            $sellTransaction = $this->getSellTransaction($business_id, $line_data, $row_index, $import_batch, $order_total, $location_id, $business_sites_id , $business_units_id );
+            $sellTransaction = $this->getSellTransaction($business_id, $line_data, $row_index, $import_batch, $order_total, $location_id, $business_sites_id, $business_units_id);
 
 
             $invoiceTotal = [
@@ -407,7 +412,7 @@ class ImportSaleService
 
             ];
             $transactionPayment = $this->getTransactionPaymentData($transaction);
-            $this->transactionUtil->storePayment($transaction,$transactionPayment);
+            $this->transactionUtil->storePayment($transaction, $transactionPayment);
             $this->transactionUtil->mapPurchaseSell($business, $transaction->sell_lines, 'purchase');
         }
     }
@@ -433,7 +438,9 @@ class ImportSaleService
         }
         return $sellLine;
     }
-    private function getTransactionPaymentData ($transaction){
+
+    private function getTransactionPaymentData($transaction)
+    {
         return [
             "amount" => $transaction->final_total,
             "method" => "cash",
@@ -457,6 +464,7 @@ class ImportSaleService
             "document" => null,
         ];
     }
+
     private function checkDateFormat($date, $row_index)
     {
         if (!empty($date)) {
@@ -468,7 +476,8 @@ class ImportSaleService
         }
     }
 
-    private function descraseQuantity($line, $location_id, $business_sites_id = null, $business_units_id = null){
+    private function descraseQuantity($line, $location_id, $business_sites_id = null, $business_units_id = null)
+    {
         if ($line['enable_stock']) {
             $this->productUtil->decreaseProductQuantity(
                 product_id: $line['product_id'],
@@ -519,24 +528,17 @@ class ImportSaleService
 
     private function getProductAndVariation($business_id, $line_data, $row_index)
     {
-        if (!empty($line_data['sku'])) {
-            $variation = Variation::where('sub_sku', $line_data['sku'])->with(['product'])->first();
-
-            $product = !empty($variation) ? $variation->product : null;
-        } else {
-            $product = Product::where('business_id', $business_id)
-                ->where('name', $line_data['product'])
-                ->with(['variations'])
-                ->first();
-            $variation = !empty($product) ? $product->variations->first() : null;
-        }
-
+        $product = Product::where('business_id', $business_id)
+            ->where('name', $line_data['product'])
+            ->with(['variations'])
+            ->first();
+        $variation = !empty($product) ? $product->variations->first() : null;
 
         if (empty($variation)) {
             throw new ProductNotFoundException(__('lang_v1.import_sale_product_not_found', ['row' => $row_index, 'product_name' => $line_data['product'], 'sku' => $line_data['sku']]));
         }
 
-        return ['product' => $product, 'variation' => $variation];
+        return ['product' => $product, 'variation' => $variation, 'product_sku' => $product->sku];
     }
 
     private function getTax($business_id, $line_data, $row_index)
@@ -661,6 +663,7 @@ class ImportSaleService
         // Product
         $product = $productAndVariation['product'];
         $variation = $productAndVariation['variation'];
+        $line_data['sku'] = $productAndVariation['product_sku'];
 
 
         //check if date is correct
@@ -703,7 +706,7 @@ class ImportSaleService
     {
         $now = \Carbon::now()->toDateTimeString();
 
-        $totalDiscount =  ($line_data['discount_amount'] ?? 0) + ($line_data['discount_sibling'] ?? 0)+ ($line_data['discount_annual'] ?? 0)+ ($line_data['discount_other'] ?? 0);
+        $totalDiscount = ($line_data['discount_amount'] ?? 0) + ($line_data['discount_sibling'] ?? 0) + ($line_data['discount_annual'] ?? 0) + ($line_data['discount_other'] ?? 0);
         $priceItem = ($line_data['unit_price'] - ($line_data['item_discount'] ?? 0)) * ($line_data['quantity'] ?? 1);
         $finalTotal = $priceItem - $totalDiscount;
         $payTermType = $line_data['pay_term_type'] ?? 'monthly';

@@ -992,6 +992,7 @@ return [
 
 	'student_id'                                   => 'Student Id',
 	'grade'                                        => 'Grade',
+	'pay_term_type'                                        => 'Pay Term Type',
 	'period'                                        => 'Period',
 	'discount_ctm'                                        => 'Discount ctm',
 	'discount_sibling'                                        => 'Discount Sibling',
