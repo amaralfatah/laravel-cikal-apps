@@ -171,7 +171,7 @@
                                         <div class="form-group">
                                             {!! Form::label('split_units', __('Split by units') . ':') !!}
                                             <div>
-                                                {!! Form::select('split_units[]', [],  null, [ 'disabled','class' => 'form-control select2', 'multiple', 'required', 'style' => 'width: 100%;', 'id' => 'split_units']); !!}
+                                                {!! Form::select('split_units', [],  null, [ 'disabled','class' => 'form-control select2', 'multiple', 'required', 'style' => 'width: 100%;', 'id' => 'split_units']); !!}
                                             </div>
                                         </div>
 
@@ -678,6 +678,13 @@
                     });
 
                     $(document).on('change', '#invoice_type', function () {
+                        if (this.value == 'split_by_percent') {
+                            $('.form-amount').hide()
+                        } else {
+                            $('.form-amount').show()
+                        }
+                        console.log(this.value)
+                        console.log($('.form-amount'))
                         getUnits('_checkbox');
                         getUnits('_multiple_selections');
                     });
@@ -712,6 +719,7 @@
 
                         $(".split-units").each(function (i, sel) {
                             let unitId = $(sel).data('id')
+
 
                             if (multipleSelect.indexOf(unitId) !== -1) {
                                 $(sel).show()
@@ -801,13 +809,15 @@
                             }
                         })
                     }
+
                     function getRequestCoaSubs() {
 
                         var data = {
                             business_sites_id: $("#business_sites_id").val(),
                             business_units_id: $("#business_units_id").val(),
                             business_entities_id: $("#business_entities_id").val(),
-                            coa_id: $("#request_coa").val()
+                            coa_id: $("#request_coa").val(),
+                            'type': 'budget'
                         };
 
                         $.ajax({
@@ -867,6 +877,7 @@
                             }
                         })
                     }
+
                     function getSplitRequestCoaSubs(dataId = false) {
                         console.log('getrequestcoasub')
 
@@ -920,7 +931,6 @@
                         }
 
 
-
                         $.ajax({
                             method: 'GET',
                             url: url,
@@ -928,7 +938,7 @@
                             data: data,
                             success: function (result) {
                                 if (formType == '_checkbox') {
-                                     $('#split_business_units_checkbox').html(result);
+                                    $('#split_business_units_checkbox').html(result);
                                     setTimeout(function () {
                                         console.log('timeout')
                                         $('.split-units').each(function (indexDiv, div) {
@@ -965,6 +975,22 @@
 
                                             });
                                         })
+
+                                        $(document).on('change', '#invoice_type', function () {
+                                            var selectedInvoiceType = $(this).val();
+                                            setTimeout(function () {
+                                                $('.form-amount').each(function (i, sel) {
+                                                    console.log('asem2', $(sel).attr('id'), $(sel).prop('disabled'), selectedInvoiceType)
+
+                                                    if (selectedInvoiceType == 'split_by_percent') {
+                                                        $(sel).prop('disabled', true)
+                                                    } else {
+                                                        $(sel).prop('disabled', false)
+                                                    }
+                                                    console.log('asem2', $(sel).attr('id'), $(sel).prop('disabled'))
+                                                })
+                                            }, 500)
+                                        });
                                     }, 500)
                                 } else if (formType == '_multiple_selections') {
                                     $('select#split_units').html(result);
@@ -997,12 +1023,14 @@
                             }
                         })
                     }
+
                     function getRequestCoa(dataId = false) {
                         let unit = $("#business_units_id").val();
                         var data = {
                             'sites_id': $("#business_sites_id").val(),
                             'units_id': unit,
                             'entities_id': $("#business_entities_id").val(),
+                            'type': 'budget'
                         };
 
                         $.ajax({
@@ -1068,6 +1096,16 @@
                             let data = getAllInput();
                             let splitData = getAllSplitInput(data);
                             data['split_units'] = splitData;
+
+                            console.log('----------------', data)
+
+                            if (data['invoice_type'] != 'all') {
+                                if (splitData.length <= 0) {
+                                    var $validator = $("select#split_units").validate().showErrors('Split bill cannot be empty');
+                                    toastr.error('Split bill cannot be empty');
+                                }
+                            }
+
                             console.log(data, splitData);
                             if (data) {
                                 dataTable.push(data);
@@ -1158,7 +1196,6 @@
                                             </tr>
                                         </thead>
                                         <tbody>`
-
 
 
                                 let splitData = data['split_units'] ?? []
@@ -1326,9 +1363,9 @@
                             } else if (this.name == 'budget_type') {
                                 value = checkEmptyString(value, null)
                                 values['budget_type_name'] = value ? text : null;
-                            }else if (this.name == 'request_coa') {
-                                value = checkEmptyString(value, null)?? values['request_coa'];
-                            }else if (this.name == 'request_coa_sub') {
+                            } else if (this.name == 'request_coa') {
+                                value = checkEmptyString(value, null) ?? values['request_coa'];
+                            } else if (this.name == 'request_coa_sub') {
                                 value = checkEmptyString(value, null) ?? values['request_coa_sub']
                             } else {
                                 value = checkEmptyString(value, null)
@@ -1348,21 +1385,20 @@
                                 if (match) {
                                     gl_code = match[1].trim();
                                 }
-                                console.log(this.name,value)
+                                console.log(this.name, value)
                                 values['request_coa_name'] = value ? text : values['request_coa_name'];
                                 values['request_coa'] = value ? text : values['request_coa'];
                                 values['request_coa_gl_code'] = gl_code ?? values['request_coa_gl_code'];
-                            } else if(this.name == 'request_coa_sub'){
+                            } else if (this.name == 'request_coa_sub') {
                                 value = checkEmptyString(value, null)
                                 values['request_coa_sub_name'] = value ? text : values['request_coa_sub_name'];
                                 values['request_coa_sub'] = value ? text : values['request_coa_sub'];
-                            } else{
+                            } else {
                                 value = checkEmptyString(value, null)
                                 values[this.name] = value;
                             }
 
                         })
-
 
 
                         if (check) {
