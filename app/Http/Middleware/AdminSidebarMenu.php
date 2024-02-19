@@ -173,7 +173,7 @@ class AdminSidebarMenu
 				auth ()->user ()->can ( 'category.view' ) || auth ()->user ()->can ( 'brand.create' ) ||
 				auth ()->user ()->can ( 'unit.create' ) || auth ()->user ()->can ( 'category.create' )) {
 				$menu->dropdown (
-					__ ( 'sale.products' ),
+					__ ( 'Inventory' ),
 					function ($sub) {
 						if (auth ()->user ()->can ( 'product.view' )) {
 							$sub->url (

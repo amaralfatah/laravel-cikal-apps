@@ -25,6 +25,7 @@ class TreasuryController extends Controller
 
     public function index()
     {
+//        dd($this->treasuryServices->getDatatablesQuery()->get()->toArray());
         $business_id = request ()->session ()->get ( 'user.business_id' );
         $countPaymentDue = $this->treasuryServices->summaryDashboard()['payment_due'];
         $totalBudgetRequest = $this->treasuryServices->summaryDashboard()['total_budget'];

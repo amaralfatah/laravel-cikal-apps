@@ -280,6 +280,7 @@ class BudgetService
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
+            ->groupBy('budget_no')
             ->orderBy('budget_requests.id', 'desc');
     }
 
@@ -303,6 +304,8 @@ class BudgetService
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
             $budgetRequest['expense_for'] = $userId;
+            $statusFta = (new FTAService())->getFtaStatusByName('Unverified');
+            $budgetRequest['status_fta_id'] = $statusFta->status_id;
             $budgetRequest['budget_no'] = $this->getBudgetNo();
             $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {
                 return $budgetRequest['quantity'] * $budgetRequest['amount'];
@@ -973,7 +976,7 @@ class BudgetService
             ->whereHas('chartOfAccount')
             ->where('transactions.ref_no', 'like', '%BDT%')
             ->groupBy('expense_categories.id')
-            ->select(
+            ->AddSelect(
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
                 DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +

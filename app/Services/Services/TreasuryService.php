@@ -63,7 +63,7 @@ class TreasuryService
                                ]);
                            })
                            ->editColumn('due_date', function ($row) {
-                               $date = collect($row->transactions)->pluck('due_date_at')->join('');
+                               $date = collect($row->transactions)->first()->due_date_at;
                                if ($date !== null) {
                                    return '<span class="text-center" title="' . $row->id . '">' . format_date($date) . '<span>';
                                }
@@ -72,7 +72,7 @@ class TreasuryService
                            ->editColumn('aging', function ($row) {
                                $status = collect($row->transactions)->pluck('payment_status')->unique();
                                if ($status->contains(PaymentStatusEnum::DOE)) {
-                                   $date = collect($row->transactions)->pluck('due_date_at')->join('');
+                                   $date = collect($row->transactions)->first()->due_date_at;
                                    $from = $row->budget_date_at;
                                    $to = Carbon::parse($date);
                                    $diff_in_days = $to->diffInDays($from);
@@ -124,11 +124,11 @@ class TreasuryService
                                '{{@format_date($date)}}'
                            )
                            ->editColumn('transaction_dates', function ($row) {
-                               $date = collect($row->transactionPayments)->pluck('paid_on')->join('');
+                               $date = collect($row->transactionPayments)->first()->paid_on ?? null;
                                return format_datetime($date) ?? '<span class="badge bg-red">Waiting For Payment</span>';
                            })
                            ->editColumn('processing_date', function ($row) {
-                               $date = collect($row->transactions)->pluck('processing_date')->join('');
+                               $date = collect($row->transactions)->first()->processing_date;
                                return format_date($date) ?? '<span class="badge bg-warning">Waiting For Process</span>';
                            })
                            ->editColumn('payment_type', function ($row) {
@@ -169,10 +169,10 @@ class TreasuryService
                                 return $row->ftaStatuses->name;
                             })
                            ->addColumn('schedule', function ($row){
-                                return format_date(collect($row->transactions)->pluck('schedule_on')->join(''));
+                                return format_date(collect($row->transactions)->first()->schedule_on);
                             })
                            ->editColumn('payment_method', function ($row) {
-                               $paymentMethod = collect($row->transactionPayments)->pluck('method')->join('');
+                               $paymentMethod = collect($row->transactionPayments)->first()->method ?? '-';
                                if ($paymentMethod == 'bank_transfer') {
                                    return 'Bank Transfer';
                                }

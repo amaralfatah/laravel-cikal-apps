@@ -401,7 +401,7 @@ class TaxRateController extends Controller
                 'businessLocation:id,name',
                 'contact',
                 'businessSite:id,name',
-                'businessUnit:name,id',
+                'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
                 'taxRate',
                 'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
@@ -409,11 +409,9 @@ class TaxRateController extends Controller
                 'expenseCategory',
                 'transactions.transactionPayments',
                 'budgetApproval',
-                 'transactions.businessUnit.shareBillRate' => function ($query) use ($budgetRequest) {
-                        return $query->where('category_id', $budgetRequest->category_id);
-                    },
                 'expenseCategory',
-                'vendor'
+                'vendor',
+                'budgetRequestDetails'
             ])->findOrFail($id);
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
@@ -524,13 +522,12 @@ class TaxRateController extends Controller
 
             $splitBusinessUnits = collect($budgetRequest->transactions)->pluck('business_units_id');
 
-            $shareBillRate = ShareBillRate::query()->whereIn('business_unit_id', $splitBusinessUnits)
-                ->where('category_id', $budgetRequest->category_id)
-                ->get();
+            $shareBillRate = BusinessUnits::whereIn('id', $splitBusinessUnits)
+                                          ->get();
             $budgetSplitBills = [];
             foreach ($splitBusinessUnits ?? [] as $id) {
-                $tax = collect($shareBillRate)->where('business_unit_id', $id)->first();
-                $budgetSplitBills[$id] = $tax->share_rate ?? 0;
+                $tax = collect($shareBillRate)->where('id', $id)->first();
+                $budgetSplitBills[$id] = $tax->share_rate == 0 ? 1 : 0;
             }
             $shareAmount = $this->calculateShares(
                 $budgetSplitBills, $budgetRequest->amount,

@@ -23,6 +23,7 @@ class TaxService
                                    ->where('type', 'expense')
                                    ->whereHas('budgetRequest', function (Builder $query) {
                                        $query->whereNotNull('tax_rate_id');
+                                       $query->groupBy('budget_no');
                                    })
                                    ->count()
         ;
@@ -31,6 +32,7 @@ class TaxService
                                       ->where('type', 'expense')
                                       ->whereHas('budgetRequest', function (Builder $query) {
                                           $query->whereNull('tax_rate_id');
+                                          $query->groupBy('budget_no');
                                       })
                                       ->count()
         ;
