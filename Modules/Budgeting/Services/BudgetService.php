@@ -7,7 +7,9 @@ use App\Business;
 use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
 use App\Enums\PaymentTypeEnum;
+use App\FtaStatus;
 use App\Services\CoreServices;
+use App\Services\Services\FTAService;
 use App\Transaction;
 use App\User;
 use Carbon\Carbon;
@@ -259,6 +261,8 @@ class BudgetService
                 'budget_approval_statuses.name as approval_name_creator',
                 'budget_requests.created_by as created_by',
                 'budget_requests.business_sites_id',
+                'budget_requests.status_fta_id',
+                'users.email as user_mail',
                 'bo.color as approval_color_owner',
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
@@ -610,6 +614,9 @@ class BudgetService
         ];
     }
 
+    /**
+     * @throws \Throwable
+     */
     public function mappingToAccounting($request): void
     {
         DB::beginTransaction();
@@ -999,7 +1006,7 @@ class BudgetService
             })
             ->where('transactions.ref_no', 'like', '%BDT%')
             ->groupBy('budget_requests.coa')
-            ->AddSelect(
+            ->addSelect(
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
                 'chart_of_accounts.account_type',
@@ -1022,7 +1029,23 @@ class BudgetService
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
         }
 
-
         return $query;
+    }
+
+    public function getBudgetType(): array
+    {
+        return [
+            'vendor_payment'    => 'Vendor Payment',
+            'advance'           => 'Advance',
+            'reimbursement'     => 'Reimbursement',
+            'funds_receipt'     => 'Funds Receipt'
+        ];
+    }
+
+    public function updateFtaWhenPaid($transactions): bool
+    {
+        $status = (new FTAService())->getFtaStatusByName('Completed');
+        return BudgetRequests::where('budget_no', $transactions->ref_no)
+            ->update(['status_fta_id' => $status->status_id]);
     }
 }

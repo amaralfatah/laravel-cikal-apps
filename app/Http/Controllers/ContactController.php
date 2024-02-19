@@ -18,8 +18,18 @@ use App\Utils\TransactionUtil;
 use App\Utils\Util;
 use DB;
 use Excel;
+use Exception;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Mpdf\MpdfException;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Spatie\Activitylog\Models\Activity;
+use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\ContactCreatedOrModified;
 use App\TaxRate;
@@ -37,12 +47,16 @@ class ContactController extends Controller
 
 	protected $notificationUtil;
 
-	/**
-	 * Constructor
-	 *
-	 * @param Util $commonUtil
-	 * @return void
-	 */
+    /**
+     * Constructor
+     *
+     * @param  Util  $commonUtil
+     * @param  ModuleUtil  $moduleUtil
+     * @param  TransactionUtil  $transactionUtil
+     * @param  NotificationUtil  $notificationUtil
+     * @param  ContactUtil  $contactUtil
+     */
+
 	public function __construct(
 		Util             $commonUtil,
 		ModuleUtil       $moduleUtil,
@@ -58,11 +72,13 @@ class ContactController extends Controller
 		$this->notificationUtil = $notificationUtil;
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Display a listing of the resource.
+     *
+     * @return Application|Factory|View|RedirectResponse|Response
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
 	public function index()
 	{
 		$business_id = request ()->session ()->get ( 'user.business_id' );
@@ -99,11 +115,12 @@ class ContactController extends Controller
 		;
 	}
 
-	/**
-	 * Returns the database object for supplier
-	 *
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Returns the database object for supplier
+     *
+     * @return Response
+     * @throws Exception
+     */
 	private function indexSupplier()
 	{
 		if (!auth ()->user ()->can ( 'supplier.view' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
@@ -295,7 +312,7 @@ class ContactController extends Controller
 	/**
 	 * Returns the database object for customer
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	private function indexCustomer()
 	{
@@ -550,8 +567,8 @@ class ContactController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return Application|Factory|View
+     */
 	public function create()
 	{
 		
@@ -591,12 +608,14 @@ class ContactController extends Controller
 		;
 	}
 
-	/**
-	 * Store a newly created resource in storage.
-	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  Request  $request
+     * @return array|string
+     * @throws Throwable
+     */
+
 	public function store(Request $request)
 	{
 		// dd($request->all());
@@ -634,6 +653,10 @@ class ContactController extends Controller
 
 			$input['name'] = trim ( implode ( ' ', $name_array ) );
 
+            if ($input['type'] == 'customer') {
+                $input['is_npwp'] = 0;
+            }
+
 			if (!empty( $request->input ( 'is_export' ) )) {
 				$input['is_export']             = true;
 				$input['export_custom_field_1'] = $request->input ( 'export_custom_field_1' );
@@ -665,25 +688,27 @@ class ContactController extends Controller
 
 			DB::commit ();
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			DB::rollBack ();
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 			$output = [
 				'success' => false,
-				'msg'     => __ ( 'messages.something_went_wrong' ),
+				'msg'     => 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage ()  //__ ( 'messages.something_went_wrong' ),
 			];
 		}
 
 		return $output;
 	}
 
-	/**
-	 * Display the specified resource.
-	 *
-	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return Application|Factory|View
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
 	public function show($id)
 	{
 		if (!auth ()->user ()->can ( 'supplier.view' ) && !auth ()->user ()->can ( 'customer.view' ) && !auth ()->user ()->can ( 'customer.view_own' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
@@ -739,7 +764,7 @@ class ContactController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
 	public function edit($id)
 	{
@@ -797,9 +822,9 @@ class ContactController extends Controller
 	/**
 	 * Update the specified resource in storage.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param  Request  $request
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
+	 * @return array
 	 */
 	public function update(Request $request, $id)
 	{
@@ -857,7 +882,7 @@ class ContactController extends Controller
 
 				$this->contactUtil->activityLog ( $output['data'], 'edited' );
 			}
-			catch ( \Exception $e ) {
+			catch ( Exception $e ) {
 				\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 				$output = [
@@ -874,8 +899,8 @@ class ContactController extends Controller
 	 * Remove the specified resource from storage.
 	 *
 	 * @param int $id
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return array
+     */
 	public function destroy($id)
 	{
 		if (!auth ()->user ()->can ( 'supplier.delete' ) && !auth ()->user ()->can ( 'customer.delete' ) && !auth ()->user ()->can ( 'customer.view_own' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
@@ -921,7 +946,7 @@ class ContactController extends Controller
 					];
 				}
 			}
-			catch ( \Exception $e ) {
+			catch ( Exception $e ) {
 				\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 				$output = [
@@ -1007,8 +1032,8 @@ class ContactController extends Controller
 	/**
 	 * Checks if the given contact id already exist for the current business.
 	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @return \Illuminate\Http\Response
+	 * @param  Request  $request
+	 * @return Response
 	 */
 	public function checkContactId(Request $request)
 	{
@@ -1037,8 +1062,8 @@ class ContactController extends Controller
 	/**
 	 * Shows import option for contacts
 	 *
-	 * @param \Illuminate\Http\Request
-	 * @return \Illuminate\Http\Response
+	 * @param  Request
+	 * @return Response|View
 	 */
 	public function getImportContacts()
 	{
@@ -1065,10 +1090,9 @@ class ContactController extends Controller
 
 	/**
 	 * Imports contacts
-	 *
-	 * @param \Illuminate\Http\Request
-	 * @return \Illuminate\Http\Response
-	 */
+	 * @return Response
+     * @throws Throwable
+     */
 	public function postImportContacts(Request $request)
 	{
 		if (!auth ()->user ()->can ( 'supplier.create' ) && !auth ()->user ()->can ( 'customer.create' )) {
@@ -1255,7 +1279,7 @@ class ContactController extends Controller
 					$formated_data[] = $contact_array;
 				}
 				if (!$is_valid) {
-					throw new \Exception( $error_msg );
+					throw new Exception( $error_msg );
 				}
 
 				if (!empty( $formated_data )) {
@@ -1293,7 +1317,7 @@ class ContactController extends Controller
 				DB::commit ();
 			}
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			DB::rollBack ();
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
@@ -1309,12 +1333,12 @@ class ContactController extends Controller
 		return redirect ()->action ( [ \App\Http\Controllers\ContactController::class, 'index' ], [ 'type' => $type ] )->with ( 'status', $output );
 	}
 
-	/**
-	 * Shows ledger for contacts
-	 *
-	 * @param \Illuminate\Http\Request
-	 * @return \Illuminate\Http\Response
-	 */
+    /**
+     * Shows ledger for contacts
+     *
+     * @return Application|Factory|View
+     * @throws MpdfException
+     */
 	public function getLedger()
 	{
 		if (!auth ()->user ()->can ( 'supplier.view' ) && !auth ()->user ()->can ( 'customer.view' ) && !auth ()->user ()->can ( 'supplier.view_own' ) && !auth ()->user ()->can ( 'customer.view_own' )) {
@@ -1425,7 +1449,7 @@ class ContactController extends Controller
 				$customer = Contact::create ( $data );
 			}
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 			return $this->respondWentWrong ( $e );
@@ -1507,7 +1531,7 @@ class ContactController extends Controller
 
 			$output = [ 'success' => 1, 'msg' => __ ( 'lang_v1.notification_sent_successfully' ) ];
 		}
-		catch ( \Exception $e ) {
+		catch ( Exception $e ) {
 			\Log::emergency ( 'File:' . $e->getFile () . 'Line:' . $e->getLine () . 'Message:' . $e->getMessage () );
 
 			$output = [

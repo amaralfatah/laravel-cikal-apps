@@ -71,7 +71,7 @@ class TaxRate extends Model
 	public static function forBusiness($business_id)
 	{
 		$tax_rates = TaxRate::where ( 'business_id', $business_id )
-		                    ->select ( [ 'id', 'name', 'amount' ] )
+		                    ->select ( [ 'id', 'name', 'amount', 'tax_object_desc', 'tax_object_code' ] )
 		                    ->get ()
 		                    ->toArray ()
 		;

@@ -29,17 +29,17 @@
 							<tr>
 								<th>Action</th>
 								<th>@lang('budgeting::general.budget_no')</th>
+								<th>@lang('budgeting::general.budget_type')</th>
+								<th>@lang('budgeting::core.status')</th>
+								<th>@lang('business.business_units')</th>
+								<th>@lang('essentials::lang.employee')</th>
+								<th>@lang('lang_v1.email_address')</th>
 								<th>@lang('lang_v1.description')</th>
 								<th>@lang('lang_v1.documents')</th>
 								<th>@lang('lang_v1.date')</th>
-								<th>Verify</th>
 								<th>Payment Method</th>
-								<th>Status</th>
 								<th>Actual</th>
 								<th>Amount</th>
-								<th>@lang('budgeting::general.budget_type')</th>
-								<th>@lang('business.business_units')</th>
-								<th>@lang('essentials::lang.employee')</th>
 							</tr>
 							</thead>
 						</table>
@@ -51,6 +51,7 @@
 
 	<div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	<div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+	<div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 
 @stop
 
@@ -76,6 +77,29 @@
                                     toastr.error(result.msg);
                                 }
                                 $('form#fta_set button[type="submit"]').prop('disabled', false);
+                            },
+                        });
+                    });
+            });
+
+            $('.verify_status').on('shown.bs.modal', function(e) {
+                $('form#fta_set_status')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'PUT',
+                            url: $('form#fta_set_status').attr('action'),
+                            dataType: 'json',
+                            data: $('form#fta_set_status').serialize(),
+                            success: function(result) {
+                                if (result.success == true) {
+                                    $('div.verify_status').modal('hide');
+                                    toastr.success(result.msg);
+                                    advance_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#fta_set_status button[type="submit"]').prop('disabled', false);
                             },
                         });
                     });
@@ -111,6 +135,7 @@
                         d.location_id = $('#tax_list_filter_location_id').val();
                         d.business_units_id = $('#tax_list_filter_unit_id').val();
                         d.fta_filter_payment_method = $('#fta_filter_payment_method').val();
+                        d.budget_type = $('#budget_type').val();
 
                         if ($('#tax_list_filter_source').length) {
                             d.source = $('#tax_list_filter_source').val();
@@ -122,17 +147,17 @@
                 columns: [
                     { data: 'action', name: 'action' },
                     { data: 'budget_no', name: 'budget_no' },
+                    { data: 'budget_type', name: 'budget_requests.budget_type' },
+                    { data: 'status', name: 'status', search: false },
+                    { data: 'units_name', name: 'bu.name  ', search: false },
+                    { data: 'added_by', name: 'budget_requests.created_by' },
+                    { data: 'email', name: 'users.email' },
                     { data: 'desc', name: 'budget_requests.desc' },
                     { data: 'reported_document', name: 'tc.document', search: false },
                     { data: 'date', name: 'budget_requests.created_at' },
-                    { data: 'is_verify', name: 'budget_requests.created_at' },
                     { data: 'payment_method', name: 'budget_requests.created_at' },
-                    { data: 'status', name: 'status', search: false },
                     { data: 'actual', name: 'tc.final_total_custom', search: false },
                     { data: 'amount', name: 'budget_requests.amount' },
-                    { data: 'budget_type', name: 'budget_requests.budget_type' },
-                    { data: 'units_name', name: 'bu.name  ', search: false },
-                    { data: 'added_by', name: 'budget_requests.created_by' },
                 ],
             });
 
@@ -150,6 +175,7 @@
                 '#tax_list_filter_location_id,' +
                 '#tax_list_filter_site_id,' +
                 '#fta_filter_payment_method,' +
+                '#budget_type,' +
                 '#tax_list_filter_source', function() {
                     advance_table.ajax.reload();
                 },
@@ -171,22 +197,6 @@
                 });
             }
 
-            function getUnits(formType = null) {
-                const data = {
-                    sites_id: $('#tax_list_filter_site_id').val(),
-                    entities_id: $('#tax_list_filter_location_id').val(),
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#tax_list_filter_unit_id').html(result);
-                    },
-                });
-            }
 
             $(document).on('click', '.upload_documents', function() {
                 var url = $(this).data('href');

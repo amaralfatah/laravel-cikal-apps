@@ -10,14 +10,14 @@
 					<div class="row">
 						<div class="col-md-4">
 							<div class="form-group">
-								{!! Form::mylabel('budget_range_dashboard', __('report.date_range') . ':') !!}
+								{!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
 								{!! Form::text('budget_range_dashboard', null, ['placeholder' => __('lang_v1.select_a_date_range'), 'class' => 'form-control', 'readonly']); !!}
 							</div>
 						</div>
 						<div class="col-md-2">
 							<div class="form-group">
 								<div>
-									{!! Form::mylabel('expense_id', __('lang_v1.expense') . ':') !!}
+									{!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
 									{!! Form::select('expense_id',
 											$expense, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('lang_v1.expense')]); !!}
 								</div>
@@ -26,7 +26,7 @@
 						<div class="col-md-2">
 							<div class="form-group">
 								<div>
-									{!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
+									{!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
 									{!! Form::select('business_entities_id', $businessEntities,  $businessIdentityDefault->id, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
 								</div>
 							</div>
@@ -34,7 +34,7 @@
 						<div class="col-md-2">
 							<div class="form-group">
 								<div>
-									{!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
+									{!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
 									{!! Form::select('business_sites_id'
 											, $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
 											, collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
@@ -45,7 +45,7 @@
 						<div class="col-md-2">
 							<div class="form-group">
 								<div>
-									{!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
+									{!! Form::label('business_units_id', __('business.business_units') . ':') !!}
 									{!! Form::select('business_units_id'
 											, $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
 											, collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}

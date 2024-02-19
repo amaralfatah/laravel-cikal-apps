@@ -67,7 +67,7 @@
                                                     'vendor_payment' => 'Vendor Payment',
                                                     'advance'   => 'Advance',
                                                     'reimbursement' => 'Reimbursement',
-                                                    'runds_receipt' => 'Funds Receipt',
+                                                    'funds_receipt' => 'Funds Receipt',
 
                                                 ],
                                                 null,

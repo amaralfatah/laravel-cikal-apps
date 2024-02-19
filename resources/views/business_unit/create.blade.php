@@ -156,26 +156,16 @@
                 </div>
                 <div class="clearfix"></div>
                 <hr>
-                @foreach($categories ?? [] as $key => $category)
-                    <div class="row">
-                        <div class="col-sm-6">
+                <div class="row">
+                    <div class="col-sm-12">
                             <div class="form-group">
-                                <div>
-
-                                    {!! Form::label('category_id', __('category.category_name') . ':') !!}
-                                    {!! Form::select('category_id', $categories, $key, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('category.add_category')]); !!}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                {!! Form::label('share_bill_rates', 'Share bill rate (%)' . ':') !!}
-                                {!! Form::text('share_bill_rates['.$key.']', 0, ['class' => 'form-control',
+                                {!! Form::label('share_rate', 'Share bill rate (%)' . ':') !!}
+                                {!! Form::number('share_rate', 0, ['class' => 'form-control',
                                 'placeholder' => 'Share bill rate']); !!}
                             </div>
                         </div>
                     </div>
-                @endforeach
+
                 <div class="clearfix"></div>
                 <hr>
                 <div class="col-sm-12">

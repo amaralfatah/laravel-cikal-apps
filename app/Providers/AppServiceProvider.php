@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\System;
 use App\Utils\ModuleUtil;
+use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
@@ -30,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
 	 */
 	public function boot()
 	{
+        setlocale(LC_TIME, 'id_ID');
+        Carbon::setLocale('id');
 		ini_set ( 'memory_limit', '-1' );
 		set_time_limit ( 0 );
 

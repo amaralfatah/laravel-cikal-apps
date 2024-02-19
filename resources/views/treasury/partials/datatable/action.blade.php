@@ -11,7 +11,7 @@
 		   data-href="{{ action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id, 'type' => 'treasury']) }}"
 		   data-container=".treasury_add_modal">
 			<i class="fa fa-plus"></i>
-			Set Treasury
+			Set Processing Date
 		</a>
 		<div class="dropdown-divider"></div>
 		<a class="btn text-center btn-block btn-primary btn-modal"
@@ -19,6 +19,13 @@
 		   data-container=".treasury_add_modal">
 			<i class="fa fa-plus"></i>
 			Set Due Date
+		</a>
+		<div class="dropdown-divider"></div>
+		<a class="btn text-center btn-block btn-primary btn-modal"
+		   data-href="{{ action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id, 'type' => 'payment_schedule']) }}"
+		   data-container=".treasury_add_modal">
+			<i class="fa fa-plus"></i>
+			Set Payment Schedule
 		</a>
 	</div>
 </div>

@@ -6,6 +6,7 @@ use App\Attachment;
 use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\FtaStatus;
 use App\TransactionPayment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -178,5 +179,10 @@ class BudgetRequests extends Model
     public function budgetRequestDetails(): HasMany
     {
         return $this->hasMany(BudgetRequestDetail::class, 'budget_request_id', 'id');
+    }
+
+    public function ftaStatuses(): belongsTo
+    {
+        return $this->belongsTo(FtaStatus::class, 'status_fta_id', 'status_id');
     }
 }

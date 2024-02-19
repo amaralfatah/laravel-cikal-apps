@@ -12,6 +12,7 @@ use App\Contact;
 use App\Transaction;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
+use App\Utils\Util;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -70,12 +71,12 @@ class EnrollmentController extends Controller
             ->count();
 
         $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
-
+        $getPaymentMethod = (new Util())->payment_types($business_id);
         $business_locations = BusinessLocation::forDropdown ( $business_id, false );
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
 
-        return view('enrollment.index', compact('business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
+        return view('enrollment.index', compact( 'getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }
 
     public function modalSetTreasury(int $id)

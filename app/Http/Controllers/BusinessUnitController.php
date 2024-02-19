@@ -40,8 +40,9 @@ class BusinessUnitController extends Controller
     /**
      * Constructor
      *
-     * @param ModuleUtil $moduleUtil
-     * @param Util $commonUtil
+     * @param  ModuleUtil  $moduleUtil
+     * @param  Util  $commonUtil
+     * @param  CoreServices  $coreServices
      */
     public function __construct(ModuleUtil $moduleUtil, Util $commonUtil, CoreServices $coreServices)
     {
@@ -204,11 +205,11 @@ class BusinessUnitController extends Controller
             $input = $request->only([
                 'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country', 'zip_code', 'invoice_scheme_id',
                 'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'website', 'custom_field1', 'custom_field2', 'custom_field3',
-                'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id', 'share_bill_rates'
+                'custom_field4', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id', 'share_rate'
             ]);
 
             $input['business_id'] = $business_id;
-
+            $input['share_rate'] = ($input['share_rate'] ?? 100) / 100;
             $input['default_payment_accounts'] = !empty($input['default_payment_accounts']) ? json_encode($input['default_payment_accounts']) : null;
 
             //Update reference count
@@ -219,17 +220,6 @@ class BusinessUnitController extends Controller
             }
 
             $location = BusinessUnits::create($input);
-            if (!blank($input['share_bill_rates'] ?? null)) {
-                $shareBillRateData = [];
-                foreach ($input['share_bill_rates'] as $key => $shareRate) {
-                    $shareBillRateData[] = [
-                        'category_id' => $key,
-                        'business_unit_id' => $location->id,
-                        'share_rate' => $shareRate/100
-                    ];
-                }
-                ShareBillRate::insert($shareBillRateData);
-            }
 
             //Create a new permission related to the created location
             Permission::create(['name' => 'location_units.' . $location->id]);
@@ -326,37 +316,17 @@ class BusinessUnitController extends Controller
             $input = $request->only([
                 'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country',
                 'zip_code', 'invoice_scheme_id',
-                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id','share_bill_rates'
+                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id','share_rate'
             ]);
             $business_id = $request->session()->get('user.business_id');
 
             $input['default_payment_accounts'] = !empty($input['default_payment_accounts']) ? json_encode($input['default_payment_accounts']) : null;
 
             $input['featured_products'] = !empty($input['featured_products']) ? json_encode($input['featured_products']) : null;
-
+            $input['share_rate'] = ($input['share_rate'] ?? 100) / 100;
             BusinessUnits::where('business_id', $business_id)
                 ->where('id', $id)
-                ->update((collect($input)->except(['share_bill_rates'])->toArray()));
-
-
-
-            if (!blank($input['share_bill_rates'] ?? null)) {
-
-                $shareBillRateData = [];
-                $shareBill = ShareBillRate::query()
-                    ->whereIn('category_id',collect($input['share_bill_rates'] ??[])->keys()->toArray())
-                    ->where('business_unit_id',$id)
-                    ->get();
-                foreach ($input['share_bill_rates'] as $key => $shareRate) {
-                    $shareBillRateData[] = [
-                        'id' => collect($shareBill)->where('category_id', $key)->pluck('id')->first(),
-                        'category_id' => $key,
-                        'business_unit_id' => $id,
-                        'share_rate' => $shareRate/100
-                    ];
-                }
-                ShareBillRate::upsert($shareBillRateData,['id'], ['share_rate']);
-            }
+                ->update((collect($input)->toArray()));
 
             $output = [
                 'success' => true,

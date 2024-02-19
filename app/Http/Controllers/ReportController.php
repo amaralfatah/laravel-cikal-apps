@@ -691,11 +691,11 @@ class ReportController extends Controller
 				$sells->whereIn ( 'transactions.location_id', $permitted_locations );
 			}
 
-			$permitted_locations = auth ()->user ()->permitted_entities ();
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
 			if ($permitted_locations != 'all') {
 				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
 			}
-			$permitted_locations = auth ()->user ()->permitted_units ();
+			$permitted_locations = auth ()->user ()->permitted_locations_units();
 			if ($permitted_locations != 'all') {
 				$sells->whereIn ( 'transactions.business_sites_id', $permitted_locations );
 			}

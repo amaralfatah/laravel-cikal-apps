@@ -276,7 +276,10 @@
 						$status = collect($query->transactions)->pluck('payment_status')->unique();
 							  if (collect($status)->contains('paid') && !blank($query->attachments??[])){
 								  $statusAccountability = 'Open';
-							  }else { 'Close'; }
+							  }
+                              else {
+                                  $statusAccountability = 'Close';
+                              }
 					@endphp
 					<th>Status</th>
 					<th>Total Penerimaan
@@ -287,7 +290,7 @@
 				<tbody>
 				<tr>
 					<td>{{ $statusAccountability }}</td>
-					<td> {{ format_currency(collect($query->transactionPayments)->pluck('amount')->join('')) }}</td>
+					<td> {{ format_currency(collect($query->transactionPayments)->pluck('amount')->join('') ?? 0) }}</td>
 				</tr>
 				</tbody>
 			</table>
@@ -320,7 +323,7 @@
 			<td> {{ $budgetDetail->quantity }} </td>
 			<td>{{ format_currency($budgetDetail->amount * $budgetDetail->quantity) }}</td>
 			<td>{{ format_currency(collect($query->transactions)->pluck('final_total')->join('')) }}</td>
-			<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->join('') - collect($query->transactions)->pluck('actual_br')->join('')) ) }}</td>
+			<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->join('') - collect($query->transactions)->pluck('actual_br')->join('')) ?? 0 ) }}</td>
 	</tr>
 	@endforeach
 	</tbody>

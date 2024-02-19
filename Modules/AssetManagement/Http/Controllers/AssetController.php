@@ -9,6 +9,7 @@ use App\Category;
 use App\Media;
 use App\Utils\ModuleUtil;
 use App\Utils\Util;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
@@ -49,11 +50,13 @@ class AssetController extends Controller
 		];
 	}
 
-	/**
-	 * Display a listing of the resource.
-	 *
-	 * @return Response
-	 */
+    /**
+     * Display a listing of the resource.
+     *
+     * @param  Request  $request
+     * @return Response
+     * @throws Exception
+     */
 	public function index(Request $request)
 	{
 		$business_id = request ()->session ()->get ( 'user.business_id' );

@@ -6,6 +6,7 @@ use App\Contact;
 use App\Events\TransactionPaymentAdded;
 use App\Events\TransactionPaymentUpdated;
 use App\Exceptions\AdvanceBalanceNotAvailable;
+use App\FtaStatus;
 use App\Transaction;
 use App\TransactionPayment;
 use App\Utils\ModuleUtil;
@@ -79,7 +80,9 @@ class TransactionPaymentController extends Controller
         try {
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');
-            $transaction = Transaction::where('business_id', $business_id)->with(['contact'])->findOrFail($transaction_id);
+            $transaction = Transaction::where('business_id', $business_id)
+                                      ->with(['contact', 'budgetRequest'])
+                                      ->findOrFail($transaction_id);
 
             $transaction_before = $transaction->replicate();
 
@@ -119,12 +122,11 @@ class TransactionPaymentController extends Controller
 
             }
 
-           /* if ($transaction->payment_status == 'paid') {
-                // -- create journal entry & coa
+           if ($transaction->payment_status == 'paid') {
                 if (str_contains($transaction->ref_no, 'BDT')) {
-                    $this->budgetService->mappingToAccounting($transaction);
+                    $this->budgetService->updateFtaWhenPaid($transaction);
                 }
-            }*/
+            }
 
             $output = [
                 'success' => true,
@@ -142,7 +144,7 @@ class TransactionPaymentController extends Controller
 
             $output = [
                 'success' => false,
-                'msg' => $msg,
+                'msg' => $e->getMessage(),
             ];
         }
 

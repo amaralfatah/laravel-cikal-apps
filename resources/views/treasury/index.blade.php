@@ -85,10 +85,13 @@
                                 <th>{{ __('Aging')}}</th>
                                 <th>Amount</th>
                                 <th>{{ __('Payment status')}}</th>
+                                <th>{{ __('lang_v1.payment_method')}}</th>
+                                <th>{{ __(' FTA Status')}}</th>
                                 <th>{{ __('lang_v1.budget_created_at')}}</th>
+                                <th>{{ __('Budget Payment Schedule')}}</th>
                                 <th>{{ __('lang_v1.budget_processing_date')}}</th>
                                 <th>{{ __('lang_v1.budget_paid_date')}}</th>
-                                <th>{{ __('Due Date At')}}</th>
+                                <th>{{ __('budget Due Date At')}}</th>
                                 <th>Added By</th>
                                 <th>Requiring attention</th>
                                 <th>Business Units</th>
@@ -96,6 +99,13 @@
                                 <th>Budget Type</th>
                                 <th>CoA</th>
                                 <th>Invoice</th>
+                                <th>{{ __('Vendor Name') }}</th>
+                                <th>{{ __('Vendor Email') }}</th>
+                                <th>{{ __('Vendor Phone Number') }}</th>
+                                <th>{{ __('Vendor Tax Number') }}</th>
+                                <th>{{ __('Vendor Bank Name') }}</th>
+                                <th>{{ __('Vendor Bank No') }}</th>
+                                <th>{{ __('Vendor Bank Account Holder') }}</th>
                             </tr>
                             </thead>
                         </table>
@@ -116,16 +126,57 @@
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
         $(document).ready(function () {
+            $(document).on('submit', 'form#upload_attachments', function(e) {
+                e.preventDefault();
+                const form = $(this);
+                const data = form.serialize();
+                const url = $(this).attr('action');
+                const formData = new FormData(form[0]);
+                const inputFile = form.find('input[type="file"]')[0];
+                if (inputFile.files.length > 0) {
+                    formData.append('document', inputFile.files[0]);
+                }
+                $.ajax({
+                    method: 'POST',
+                    url: $(this).attr('action'),
+                    dataType: 'json',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    beforeSend: function(xhr) {
+                        __disable_submit_button(form.find('button[type="submit"]'));
+                    },
+                    success: function(result) {
+                        if (result.success === true) {
+                            $('div.payment_modal').modal('hide');
+                            $('div.edit_payment_modal').modal('hide');
+                            $('div.brands_modal').modal('hide');
+                            toastr.success(result.msg);
+                            budget_table.ajax.reload();
+                            const evt = new CustomEvent('brandAdded', { detail: result.data });
+                            window.dispatchEvent(evt);
+                        } else {
+                            toastr.error(result.msg);
+                        }
+                    },
+                });
+                $('#status_modal').modal('hide');
+                budget_table.ajax.reload();
+            });
+
+
+
         $('.treasury_add_modal').on('shown.bs.modal', function(e) {
             $('form#treasury_set')
             .submit(function(e) {
                 e.preventDefault();
                 $.ajax({
-                    method: 'POST',
+                    method: 'PUT',
                     url: $('form#treasury_set').attr('action'),
                     dataType: 'json',
                     data: $('form#treasury_set').serialize(),
                     success: function(result) {
+                        console.log(this.data);
                         if (result.success == true) {
                             $('div.treasury_add_modal').modal('hide');
                             toastr.success(result.msg);
@@ -162,12 +213,11 @@
                             d.start_date = start;
                             d.end_date = end;
                         }
-                        d.is_direct_sale = 1;
-
                         d.business_sites_id = $('#payment_list_filter_site_id').val();
                         d.location_id = $('#payment_list_filter_location_id').val();
                         d.business_units_id = $('#payment_list_filter_unit_id').val();
                         d.treasury_filter_payment_status = $('#treasury_filter_payment_status').val();
+                        d.payment_method = $('#payment_method').val();
 
                         if($('#payment_list_filter_source').length) {
                             d.source = $('#payment_list_filter_source').val();
@@ -182,7 +232,10 @@
                     { data: 'aging', name: 'budget_no', search: false },
                     {data: 'amount', name: 'budget_requests.amount'},
                     { data: 'status', name: 'budget_requests.status' },
+                    { data: 'payment_method', name: 'payment_method' },
+                    { data: 'fta_status', name: 'fta_status' },
                     { data: 'date', name: 'budget_requests.created_at' },
+                    { data: 'schedule', name: 'schedule' },
                     { data: 'processing_date', name: 'transactions.processing_date' },
                     { data: 'transaction_dates', name: 'transactions.transaction_date' },
                     { data: 'due_date', name: 'transactions.due_date_at' },
@@ -193,6 +246,13 @@
                     {data: 'budget_type', name: 'budget_requests.budget_type'},
                     {data: 'coa_name', name: 'budget_requests.coa'},
                     {data: 'invoice_type', name: 'budget_requests.invoice_type'},
+                    { data: 'vendor_name', name: 'vendor_name' },
+                    { data: 'vendor_email', name: 'vendor_email' },
+                    { data: 'vendor_phone_number', name: 'vendor_phone_number' },
+                    { data: 'vendor_tax_number', name: 'vendor_tax_number' },
+                    { data: 'vendor_bank_accounts', name: 'vendor_bank_accounts' },
+                    { data: 'vendor_bank_name', name: 'vendor_bank_name' },
+                    { data: 'vendor_bank_account_holder', name: 'vendor_bank_account_holder' },
                 ],
             });
 
@@ -223,6 +283,7 @@
                     '#payment_list_filter_source,' +
                     '#treasury_filter_payment_status,' +
                     '#payment_list_filter_site_id,' +
+                    '#payment_method,' +
                     '#payment_list_filter_location_id', function() {
                 budget_table.ajax.reload();
             });
@@ -313,9 +374,6 @@
                         submitHandler: function (form) {
                             e.preventDefault();
                             var data = $(form).serialize();
-                            // const result = urlEncodedStringToJson(data);
-                            // console.log(JSON.stringify(result, null, 2));
-                            // console.log(data, $(form))
                             $.ajax({
                                 method: 'POST',
                                 url: $(form).attr('action'),

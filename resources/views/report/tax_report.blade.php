@@ -171,7 +171,7 @@
                                         <th>@lang('receipt.discount')</th>
                                         @foreach ($taxes as $tax)
                                             <th>
-                                                {{ $tax['name'] }}
+	                                            {{ $tax['tax_object_code'] }}
                                             </th>
                                         @endforeach
                                     </tr>
@@ -206,7 +206,7 @@
                                         <th>@lang('receipt.discount')</th>
                                         @foreach ($taxes as $tax)
                                             <th>
-                                                {{ $tax['name'] }}
+	                                            {{ $tax['tax_object_code'] }}
                                             </th>
                                         @endforeach
                                     </tr>
@@ -239,7 +239,7 @@
                                         <th>@lang('lang_v1.payment_method')</th>
                                         @foreach ($taxes as $tax)
                                             <th>
-                                                {{ $tax['name'] }}
+	                                            {{ $tax['tax_object_code'] }}
                                             </th>
                                         @endforeach
                                     </tr>
@@ -300,6 +300,7 @@
                 serverSide: true,
                 ajax: {
                     url: '/reports/tax-details',
+                    method: 'POST',
                     data: function(d) {
                         d.type = 'purchase';
                         d.location_id = $('#tax_report_location_id').val();
@@ -381,6 +382,7 @@
                             ],
                             ajax: {
                                 url: '/reports/tax-details',
+                                method: 'POST',
                                 data: function(d) {
                                     d.type = 'sell';
                                     d.location_id = $('#tax_report_location_id').val();
@@ -460,6 +462,7 @@
                             serverSide: true,
                             ajax: {
                                 url: '/reports/tax-details',
+                                method: 'POST',
                                 data: function(d) {
                                     d.type = 'expense';
                                     d.location_id = $('#tax_report_location_id').val();

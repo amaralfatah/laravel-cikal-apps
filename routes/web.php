@@ -310,7 +310,7 @@ Route::middleware (
 	Route::get ( '/reports/stock-report', [ ReportController::class, 'getStockReport' ] );
 	Route::get ( '/reports/stock-details', [ ReportController::class, 'getStockDetails' ] );
 	Route::get ( '/reports/tax-report', [ ReportController::class, 'getTaxReport' ] );
-	Route::get ( '/reports/tax-details', [ ReportController::class, 'getTaxDetails' ] );
+	Route::post ( '/reports/tax-details', [ ReportController::class, 'getTaxDetails' ] );
 	Route::get ( '/reports/trending-products', [ ReportController::class, 'getTrendingProducts' ] );
 	Route::get ( '/reports/expense-report', [ ReportController::class, 'getExpenseReport' ] );
 	Route::get ( '/reports/stock-adjustment-report', [ ReportController::class, 'getStockAdjustmentReport' ] );
@@ -569,6 +569,8 @@ Route::middleware (
         Route::get('/', [FTAController::class, 'index']);
         Route::get('/create/{id}', [FTAController::class, 'create']);
         Route::put('/update/{id}', [FTAController::class, 'update']);
+        Route::get('/status/{id}', [FTAController::class, 'status']);
+        Route::put('/update-status/{id}', [FTAController::class, 'changeStatus']);
     });
 
     });

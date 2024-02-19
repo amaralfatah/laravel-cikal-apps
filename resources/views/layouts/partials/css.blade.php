@@ -23,6 +23,10 @@
         margin-top: -20px !important;
     }
 
+    .box-body {
+        overflow-y: clip !important;
+    }
+
     @media (max-width: 450px) {
         ul.dropdown-menu {
             margin-top: 24px !important;
