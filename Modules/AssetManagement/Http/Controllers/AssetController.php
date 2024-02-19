@@ -272,7 +272,7 @@ class AssetController extends Controller
 		$business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
-		$asset_category = Category::forDropdown ( $business_id, 'hrm_department' );
+		$asset_category = Category::forDropdown ( $business_id, 'asset' );
 		// dd($asset_category);
 
 		return view ( 'assetmanagement::asset.index' )
@@ -298,7 +298,7 @@ class AssetController extends Controller
 		}
 
 		if ($request->ajax ()) {
-			$asset_category     = Category::forDropdown ( $business_id, 'hrm_department' );
+			$asset_category     = Category::forDropdown ( $business_id, 'asset' );
 			$business_locations = BusinessLocation::forDropdown ( $business_id, true );
 			$businessSites = BusinessEntities::forDropdown($business_id, true);
         	$businessUnits = BusinessUnits::forDropdown($business_id, true);
@@ -450,7 +450,7 @@ class AssetController extends Controller
 			              ->findOrfail ( $id )
 			;
 
-			$asset_category     = Category::forDropdown ( $business_id, 'hrm_department' );
+			$asset_category     = Category::forDropdown ( $business_id, 'asset' );
 			$business_locations = BusinessLocation::forDropdown ( $business_id, true );
 			$businessSites = BusinessEntities::forDropdown($business_id, true);
         	$businessUnits = BusinessUnits::forDropdown($business_id, true);
