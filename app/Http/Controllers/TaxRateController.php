@@ -529,6 +529,7 @@ class TaxRateController extends Controller
                 $tax = collect($shareBillRate)->where('id', $id)->first();
                 $budgetSplitBills[$id] = $tax->share_rate == 0 ? 1 : 0;
             }
+
             $shareAmount = $this->calculateShares(
                 $budgetSplitBills, $budgetRequest->amount,
                 ($budgetRequest->amount * $taxRate->amount),
@@ -546,6 +547,7 @@ class TaxRateController extends Controller
 
     private function calculateShares($percentages, $amount, $amountNpwp, $amountNonNpwp)
     {
+//        dd($percentages, $amount, $amountNpwp, $amountNonNpwp);
         // Normalize percentages to ensure the sum is 100%
         $totalPercentage = array_sum($percentages);
         $totalPercentage = $totalPercentage == 0 ? 100 : $totalPercentage;

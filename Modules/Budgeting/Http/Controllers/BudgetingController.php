@@ -708,7 +708,7 @@ class BudgetingController extends Controller
                     $shareBillAmount = $this->budgetService->viewData->calculateShares($shareRates, $finalAmount);
                 }
 
-                if(blank($budgetRequest['split_units'])){
+                if(blank($budgetRequest['split_units'] ?? [])){
                     $transactions[] = $this->budgetService->createTransactionData(
                         userId: auth()->user()->id,
                         budgetSplitBills: $budgetRequestData,
