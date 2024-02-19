@@ -170,12 +170,16 @@
                 getSites();
             });
 
-            $(document).on('change', '#payment_list_filter_site_id', function () {
+            $(document).on('change', '#tax_list_filter_site_id', function () {
                 getUnits();
                 getUnits('_checkbox');
             });
 
-            $(document).on('change', '#tax_list_filter_unit_id,#tax_list_filter_source',  function() {
+            $(document).on('change',
+                    '#tax_list_filter_unit_id,' +
+                    '#tax_list_filter_source,' +
+                    '#tax_list_filter_site_id,' +
+                    '#tax_list_filter_location_id', function() {
                 budget_table.ajax.reload();
             });
 
@@ -211,6 +215,39 @@
                         }
                 });
             }
+
+            $(document).on('change', '#show_all_entities', function () {
+                var entitiesDropdown = $('#business_entities_id');
+                entitiesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_sites', function () {
+                var sitesDropdown = $('#business_sites_id');
+                sitesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_units', function () {
+                var unitsDropdown = $('#business_units_id');
+                unitsDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).ready(function () {
+            $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox').closest('.qlok-form').hide();
+
+            $(document).on('change', '#invoice_type', function () {
+                var selectedInvoiceType = $(this).val();
+                if (selectedInvoiceType === 'split') {
+                    $('#split_business_units_checkbox').closest('.qlok-form').show();
+                    // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
+                }
+                if (selectedInvoiceType === 'all') {
+
+                    $('#split_business_units_checkbox').closest('.qlok-form').hide();
+                    // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').hide();
+                }
+            });
+
+        });
 
             $(document).on('click', '.edit_budget_status', function () {
                 var url = $(this).data('href');

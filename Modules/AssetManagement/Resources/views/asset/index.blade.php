@@ -11,21 +11,43 @@
 	<!-- Main content -->
 	<section class="content no-print">
 		@component('components.filters', ['title' => __('report.filters')])
-			<div class="col-md-3">
+            @if(empty($only) || in_array('asset_list_filter_location_id', $only))
+			<div class="col-md-4">
 				<div class="form-group">
 					{!! Form::label('asset_list_filter_location_id',  __('purchase.business_location') . ':') !!}
 					{!! Form::select('asset_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]); !!}
 				</div>
 			</div>
-			<div class="col-md-3" style="margin-top: 2%">
+            @endif
+            @if(empty($only) || in_array('asset_list_filter_site_id', $only))
+            <div class="col-md-4">
+                <div class="form-group">
+                    {!! Form::label('asset_list_filter_site_id',  __('Business Sites') . ':') !!}
+                    {!! Form::select('asset_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Business Sites') ]); !!}
+                </div>
+            </div>
+            @endif
+            @if(empty($only) || in_array('asset_list_filter_unit_id', $only))
+            <div class="col-md-4">
+                <div class="form-group">
+                    {!! Form::label('asset_list_filter_unit_id',  __('Business Units') . ':') !!}
+                    {!! Form::select('asset_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Business Units') ]); !!}
+                </div>
+            </div>
+            @endif
+            @if(empty($only) || in_array('asset_list_filter_category_id', $only))
+			<div class="col-md-4" style="margin-top: 2%">
 				{!! Form::label('asset_list_filter_category_id', __('assetmanagement::lang.asset_category') . ':' )!!}
 				{!! Form::select('asset_list_filter_category_id', $asset_category, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all'), 'style' => 'width: 100%;']); !!}
 			</div>
-			<div class="col-md-3" style="margin-top: 2%">
+            @endif
+            @if(empty($only) || in_array('asset_list_filter_purchase_type', $only))
+			<div class="col-md-4" style="margin-top: 2%">
 				{!! Form::label('asset_list_filter_purchase_type', __('assetmanagement::lang.purchase_type') . ':' )!!}
 				{!! Form::select('asset_list_filter_purchase_type', $purchase_types, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.all'), 'style' => 'width: 100%;']); !!}
 			</div>
-			<div class="col-md-3" style="margin-top: 3%">
+            @endif
+			<div class="col-md-4" style="margin-top: 3%">
 				<div class="form-group">
 					<div class="checkbox">
 						<label>
@@ -71,7 +93,9 @@
 							<th>
 								@lang('lang_v1.image')
 							</th>
-							<th>@lang('business.business_location')</th>
+							<th>@lang('business.business_entities')</th>
+                            <th>@lang('business.business_locations')</th>
+                            <th>@lang('business.business_units')</th>
 							<th>@lang('assetmanagement::lang.asset_category')</th>
 							<th>
 								@lang('lang_v1.description')
@@ -101,6 +125,8 @@
                     url: '/asset/assets',
                     'data': function(d) {
                         d.location_id = $('#asset_list_filter_location_id').val();
+                        d.business_sites_id = $('#asset_list_filter_site_id').val();
+                        d.business_units_id = $('#asset_list_filter_unit_id').val();
                         d.category_id = $('#asset_list_filter_category_id').val();
                         d.purchase_type = $('#asset_list_filter_purchase_type').val();
                         if ($('#asset_list_filter_allocatable').is(':checked')) {
@@ -122,6 +148,8 @@
                     { data: 'model', name: 'model' },
                     { data: 'image', name: 'image', searchable: false, orderable: false },
                     { data: 'location', name: 'BL.name' },
+                    { data: 'business_sites', name: 'BS.name' },
+                    { data: 'business_units', name: 'BU.name' },
                     { data: 'category', name: 'CAT.name' },
                     { data: 'description', name: 'assets.description' },
                 ],
@@ -130,9 +158,75 @@
                 },
             });
 
-            $(document).on('change', '#asset_list_filter_location_id, #asset_list_filter_category_id, #asset_list_filter_purchase_type', function() {
+            $(document).on('change', '#asset_list_filter_location_id', function () {
+                getSites();
+            });
+            
+            $(document).on('change', '#asset_list_filter_site_id', function () {
+                getUnits();
+                getUnits('_checkbox');
+            });
+
+            $(document).on('change',
+                    '#asset_list_filter_unit_id,' +
+                    '#asset_list_filter_category_id,' +
+                    '#asset_list_filter_purchase_type,' +
+                    '#asset_list_filter_site_id,' +
+                    '#asset_list_filter_location_id', function() {
                 assest_datatable.ajax.reload();
             });
+
+            function getSites() {
+                var data = {
+                    entities_id: $("#asset_list_filter_location_id").val()
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-entities/get-entities',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                        $('select#asset_list_filter_site_id').html(result);
+                    }
+                });
+            }
+
+            function getUnits(formType = null) {
+                var data = {
+                    sites_id: $("#asset_list_filter_site_id").val(),
+                    entities_id: $("#asset_list_filter_location_id").val(),
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/business-units/get-units',
+                    dataType: 'html',
+                    data: data,
+                    success: function (result) {
+                            $('select#asset_list_filter_unit_id').html(result);
+                        }
+                });
+            }
+
+            $(document).on('change', '#show_all_entities', function () {
+                var entitiesDropdown = $('#business_entities_id');
+                entitiesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_sites', function () {
+                var sitesDropdown = $('#business_sites_id');
+                sitesDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            $(document).on('change', '#show_all_units', function () {
+                var unitsDropdown = $('#business_units_id');
+                unitsDropdown.prop('disabled', $(this).is(':checked'));
+            });
+
+            // $(document).on('change', '#asset_list_filter_location_id, #asset_list_filter_category_id, #asset_list_filter_purchase_type', function() {
+            //     assest_datatable.ajax.reload();
+            // });
 
             $(document).on('ifChanged', '#asset_list_filter_allocatable', function() {
                 assest_datatable.ajax.reload();
@@ -248,27 +342,27 @@
         });
 
         $(document).on('click', '#add_more_warranty', function() {
-            var html = '<tr>\
-			    <td>\
+            var html = `<tr>
+			    <td>
 			        <input type="text" name="start_dates[]" class="form-control datepicker" readonly placeholder="{{__('business.start_date')}}';
-            required >\
-        </td>\
-			    <td>\
+            required >
+        </td>
+			    <td>
                     <input type='text' name='months[]' class='form-control input_number'
-                           placeholder='{{__('assetmanagement::lang.warranty_months')}}' required>\
+                           placeholder='{{__('assetmanagement::lang.warranty_months')}}' required>
                 </td>;
-        \
-            <td>\
+        
+            <td>
                 <input type='text' name='additional_cost[]' class='form-control input_number'
-                       placeholder='{{__('assetmanagement::lang.additional_cost')}}' value='0'>\
+                       placeholder='{{__('assetmanagement::lang.additional_cost')}}' value='0'>
             </td>;
-        \
-            <td>\
+        
+            <td>
                 <textarea name='additional_note[]' class='form-control' rows='3'
-                          placeholder='{{__('purchase.additional_notes')}}"></textarea>\
-			    </td>\
-			    <td><button type="button" class="btn btn-danger btn-sm remove-warranty"><i class="fas fa-times"></i></button></td>\
-			</tr>';
+                          placeholder='{{__('purchase.additional_notes')}}"></textarea>
+			    </td>
+			    <td><button type="button" class="btn btn-danger btn-sm remove-warranty"><i class="fas fa-times"></i></button></td>
+			</tr>`;
 
                 $('#asset_warranty_table tbody').append(html);
                 var tr = $('#asset_warranty_table tbody').find('tr:last');

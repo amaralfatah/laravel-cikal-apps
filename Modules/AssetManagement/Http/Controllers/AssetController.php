@@ -3,6 +3,8 @@
 namespace Modules\AssetManagement\Http\Controllers;
 
 use App\BusinessLocation;
+use App\BusinessEntities;
+use App\BusinessUnits;
 use App\Category;
 use App\Media;
 use App\Utils\ModuleUtil;
@@ -68,6 +70,10 @@ class AssetController extends Controller
 				               '=', 'CAT.id' )
 			               ->leftJoin ( 'business_locations as BL', 'assets.location_id',
 				               '=', 'BL.id' )
+							->leftJoin ( 'business_locations_sites as BS', 'assets.business_sites_id',
+							'=', 'BS.id' )
+							->leftJoin ( 'business_units as BU', 'assets.business_units_id',
+							'=', 'BU.id' )
 			               ->leftJoin ( 'asset_transactions as AT', function ($join) {
 				               $join->on ( 'assets.id', '=', 'AT.asset_id' )
 				                    ->where ( 'transaction_type', 'allocate' )
@@ -77,7 +83,10 @@ class AssetController extends Controller
 			               ->select ( 'asset_code', 'assets.name as asset', 'assets.quantity as quantity',
 				               'model', 'purchase_date',
 				               'unit_price', 'is_allocatable',
-				               'CAT.name as category', 'BL.name as location',
+				               'CAT.name as category', 
+							   'BL.name as location',
+							   'BS.name as business_sites',
+							   'BU.name as business_units',
 				               'assets.id as id', DB::raw ( 'SUM(COALESCE(AT.quantity, 0)) as allocated_qty' ),
 				               DB::raw ( '(SELECT SUM(COALESCE(AR.quantity, 0)) FROM asset_transactions AS AR WHERE(AR.asset_id=assets.id AND AR.transaction_type=\'revoke\')) as revoked_qty' ),
 				               'assets.description as description'
@@ -91,8 +100,26 @@ class AssetController extends Controller
 				$assets->whereIn ( 'assets.location_id', $permitted_locations );
 			}
 
+			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+
+			if ($permitted_locations != 'all') {
+				$assets->whereIn ( 'assets.business_sites_id', $permitted_locations );
+			}
+			
+			$permitted_locations = auth ()->user ()->permitted_locations_units ();
+
+			if ($permitted_locations != 'all') {
+				$assets->whereIn ( 'assets.business_units_id', $permitted_locations );
+			}
+
 			if (!empty( request ()->input ( 'location_id' ) )) {
 				$assets->where ( 'assets.location_id', request ()->input ( 'location_id' ) );
+			}
+			if (!empty( request ()->input ( 'business_sites_id' ) )) {
+				$assets->where ( 'assets.business_sites_id', request ()->input ( 'business_sites_id' ) );
+			}
+			if (!empty( request ()->input ( 'business_units_id' ) )) {
+				$assets->where ( 'assets.business_units_id', request ()->input ( 'business_units_id' ) );
 			}
 			if (!empty( request ()->input ( 'category_id' ) )) {
 				$assets->where ( 'assets.category_id', request ()->input ( 'category_id' ) );
@@ -242,11 +269,14 @@ class AssetController extends Controller
 			;
 		}
 
-		$business_locations = BusinessLocation::forDropdown ( $business_id );
-		$asset_category     = Category::forDropdown ( $business_id, 'asset' );
+		$business_locations = BusinessLocation::forDropdown($business_id, true);
+        $businessSites = BusinessEntities::forDropdown($business_id, true);
+        $businessUnits = BusinessUnits::forDropdown($business_id, true);
+		$asset_category = Category::forDropdown ( $business_id, 'asset' );
+		// dd($asset_category);
 
 		return view ( 'assetmanagement::asset.index' )
-			->with ( compact ( 'purchase_types', 'business_locations', 'asset_category' ) )
+			->with ( compact ( 'purchase_types', 'business_locations', 'businessSites', 'businessUnits', 'asset_category' ) )
 		;
 	}
 
@@ -269,12 +299,14 @@ class AssetController extends Controller
 
 		if ($request->ajax ()) {
 			$asset_category     = Category::forDropdown ( $business_id, 'asset' );
-			$business_locations = BusinessLocation::forDropdown ( $business_id );
+			$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+			$businessSites = BusinessEntities::forDropdown($business_id, true);
+        	$businessUnits = BusinessUnits::forDropdown($business_id, true);
 
 			$purchase_types = $this->purchaseTypes;
 
 			return view ( 'assetmanagement::asset.create' )
-				->with ( compact ( 'asset_category', 'business_locations', 'purchase_types' ) )
+				->with ( compact ( 'asset_category', 'business_locations', 'businessSites', 'businessUnits', 'purchase_types' ) )
 			;
 		}
 	}
@@ -299,7 +331,7 @@ class AssetController extends Controller
 
 		try {
 			$input = $request->only ( 'asset_code', 'name', 'quantity', 'model',
-				'serial_no', 'category_id', 'location_id', 'purchase_date',
+				'serial_no', 'category_id', 'location_id', 'business_sites_id', 'business_units_id', 'purchase_date',
 				'unit_price', 'depreciation', 'is_allocatable', 'description', 'purchase_type' );
 
 			$input['business_id']    = $business_id;
@@ -419,12 +451,14 @@ class AssetController extends Controller
 			;
 
 			$asset_category     = Category::forDropdown ( $business_id, 'asset' );
-			$business_locations = BusinessLocation::forDropdown ( $business_id );
+			$business_locations = BusinessLocation::forDropdown ( $business_id, true );
+			$businessSites = BusinessEntities::forDropdown($business_id, true);
+        	$businessUnits = BusinessUnits::forDropdown($business_id, true);
 
 			$purchase_types = $this->purchaseTypes;
 
 			return view ( 'assetmanagement::asset.edit' )
-				->with ( compact ( 'asset_category', 'business_locations', 'asset', 'purchase_types' ) )
+				->with ( compact ( 'asset_category', 'business_locations', 'businessSites', 'businessUnits', 'asset', 'purchase_types' ) )
 			;
 		}
 	}
@@ -450,7 +484,7 @@ class AssetController extends Controller
 
 		try {
 			$input                   = $request->only ( 'name', 'quantity', 'model',
-				'category_id', 'location_id', 'purchase_date', 'unit_price', 'depreciation',
+				'category_id', 'location_id', 'business_sites_id', 'business_units_id', 'purchase_date', 'unit_price', 'depreciation',
 				'is_allocatable', 'description', 'purchase_type', 'serial_no' );
 			$input['is_allocatable'] = !empty( $input['is_allocatable'] ) ? 1 : 0;
 
