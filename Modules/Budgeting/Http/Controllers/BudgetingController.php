@@ -288,7 +288,6 @@ class BudgetingController extends Controller
                             'note'
                         ])->toArray();
                     }
-                    $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
                 } else {
                     foreach ($item['budget_details'] as $budgetDetail) {
                         $id = Str::uuid()->toString();
@@ -303,9 +302,10 @@ class BudgetingController extends Controller
                             ->first();
                         $budgetDetailId = $budgetDetailId ? $budgetDetailId->id : null;
                         $budgetDetail['budget_id'] =  $budget->id;
+                        $budgetDetail['budget_date'] =  $budgetDetail['financial_year']. '-'. $budgetDetail['financial_month']. '-01';
                         $budgetDetail['id'] =  $budgetDetail['id'] ?? $budgetDetailId ?? $id;
                         $budgetDetailHistories[] = $budgetDetail;
-                        $budgetDetails[] = collect($budgetDetail)->only([
+                        $data = collect($budgetDetail)->only([
                             'business_entities_id',
                             'budget_id',
                             'id',
@@ -318,17 +318,17 @@ class BudgetingController extends Controller
                             'business_id',
                             'amount',
                             'quantity',
-                            'note'
+                            'quantity',
+                            'note',
+                            'budget_date'
                         ])->toArray();
+                        $budgetDetails[] = $data;
                     }
-                    $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
+
                 }
             }
-
-
-
-            BudgetDetail::query()->upsert($budgetDetails,[
-                'id'],['note', 'quantity','amount']);
+            $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
+            BudgetDetail::query()->upsert($budgetDetails,['id'],['note', 'quantity','amount']);
 
             $output = [
                 'success' => true,
@@ -1261,7 +1261,6 @@ class BudgetingController extends Controller
             $budgetDetailIds = collect($payload['budget_details'])->map(function($item){
                 return $item['budget_detail_id'];
             })->toArray();
-
 
             DB::beginTransaction();
             try {

@@ -4,6 +4,7 @@ namespace Modules\Accounting\Entities;
 
 use App\BudgetApprovalHistory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Budgeting\Entities\BudgetApprovals;
@@ -85,6 +86,11 @@ class Budget extends Model
     public function budgetDetails(): HasMany
     {
         return $this->hasMany(BudgetDetail::class, 'budget_id', 'id');
+    }
+
+    public function chartOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
 
 }

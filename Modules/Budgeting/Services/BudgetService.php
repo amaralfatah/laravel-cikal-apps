@@ -5,7 +5,9 @@ namespace Modules\Budgeting\Services;
 use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessUnits;
+use App\Enums\ApprovalStatusEnum;
 use App\Enums\PaymentTypeEnum;
+use App\Services\CoreServices;
 use App\Transaction;
 use App\User;
 use Carbon\Carbon;
@@ -14,6 +16,8 @@ use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
+use Modules\Accounting\Entities\Budget;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Entities\TaxRate;
@@ -43,6 +47,49 @@ class BudgetService
         $this->viewData = (new BudgetViewDataService());
     }
 
+    public function getChartOfAccountForBudgeting($payload)
+    {
+        if($payload['type'] == 'budget_request'){
+            $budgets = Budget::query()
+                ->where('financial_year', \Illuminate\Support\Carbon::now()->year)
+                ->where('business_entities_id', $payload['business_entities_id'])
+                ->where('business_sites_id', $payload['business_sites_id'])
+                ->where('business_units_id', $payload['business_units_id'])
+                ->doesntHave('budgetDetails.budgetApprovalHistory')
+                ->with([
+                    'budgetDetails' => function ($query) {
+                        $query->where('status_id', ApprovalStatusEnum::APPROVED);
+                    },
+                ])
+                ->get();
+
+            $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
+            $query = ChartOfAccount::query()
+                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->whereIn('id', $coaIds);
+
+        } else if($payload['type'] == 'budget'){
+            $query = (new CoreServices())->getChartOfAccount($payload)
+                ->whereNotNull('gl_code')
+                ->whereHas('coaSubs')
+                ->orWhere(function ($query) {
+                    return $query ->orDoesntHave('coaHasLocations')->whereHas('coaSubs');
+                })
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->whereNotNull('gl_code');
+        }else{
+            $query = (new CoreServices())->getChartOfAccount($payload)
+                ->whereNotNull('gl_code')
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->orDoesntHave('coaHasLocations')
+                ->whereNotNull('gl_code');
+        }
+
+        $data = $query->pluck('name', 'id');
+
+        return $data;
+    }
+
     public static function getCurrentFinancialYear($start_month): string
     {
         $current_month = date('Y-m');
@@ -68,7 +115,7 @@ class BudgetService
         return BudgetApprovalStatus::where('name', 'Rejected')->first();
     }
 
-    public function createBudgetApprovalHistory( $budgetApproval, string|null $changeBy, string|null $note, null|array $data = null)
+    public function createBudgetApprovalHistory($budgetApproval, string|null $changeBy, string|null $note, null|array $data = null)
     {
         BudgetApprovalHistory::where('budget_approval_id', $budgetApproval->id)->delete();
 
@@ -77,14 +124,14 @@ class BudgetService
             ->put('change_by', $changeBy ?? null)
             ->put('data', $data ?? null)
             ->put('budget_approval_id', $budgetApproval->id ?? null)
-            ->except(['id','budget_approval_history',
-                "deleted_at","created_at", "update_at"])
+            ->except(['id', 'budget_approval_history',
+                "deleted_at", "created_at", "update_at"])
             ->toArray();
 
         BudgetApprovalHistory::create($budgetApprovalHistory);
     }
 
-    public function createBudgetDetailApprovalHistory($budgetDetailHistories, $approval, $changeBy = null, $note =null)
+    public function createBudgetDetailApprovalHistory($budgetDetailHistories, $approval, $changeBy = null, $note = null)
     {
         $budgetDetails = collect($budgetDetailHistories)->map(function ($budgetDetailHistory) use ($note, $changeBy, $approval) {
             return collect($budgetDetailHistory)->only([
@@ -95,12 +142,10 @@ class BudgetService
                 ->put('change_by', $changeBy)
                 ->put('note', $note)
                 ->put('budget_detail_id', $budgetDetailHistory['id'])
-                ->put('data',  json_encode($budgetDetailHistory))
+                ->put('data', json_encode($budgetDetailHistory))
                 ->toArray();
         })->toArray();
-
-        BudgetApprovalHistory::upsert($budgetDetails,['budget_id', 'budget_detail_id'],['approval_by_budget_controller', 'note', 'change_by', 'data']);
-//        dd($budgetDetails);
+        BudgetApprovalHistory::upsert($budgetDetails, ['budget_id', 'budget_detail_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data']);
     }
 
 
@@ -248,8 +293,8 @@ class BudgetService
 
             $firstData = collect($payloads['budget_requests'])->first();
             $budgetRequest = collect($firstData)
-                ->except(['quantity','business_units_id', 'business_units_from_id', 'coa'])
-                ->put('business_units_id' , $firstData['business_units_id'])
+                ->except(['quantity', 'business_units_id', 'business_units_from_id', 'coa'])
+                ->put('business_units_id', $firstData['business_units_id'])
                 ->toArray();
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
@@ -332,7 +377,7 @@ class BudgetService
     public function createTransactionData(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest)
     {
 
-        return  [
+        return [
             'business_entities_id' => $budgetRequest->business_entities_id,
             'business_units_id' => $budgetRequest->business_units_id,
             'business_sites_id' => $budgetSplitBills['business_units_id'],
@@ -343,7 +388,7 @@ class BudgetService
             'status' => 'final',
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
-            'tax_id' =>  null,
+            'tax_id' => null,
             'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
             'total_before_tax' => $budgetSplitBills['final_amount'],
             'payment_status' => 'due',
@@ -507,7 +552,7 @@ class BudgetService
         $budgetApproval = BudgetApprovals::create($approvals);
         $this->createBudgetApprovalHistory(
             budgetApproval: $budgetApproval,
-            changeBy : null,
+            changeBy: null,
             note: null,
             data: $data
         );
@@ -567,18 +612,18 @@ class BudgetService
 
     public function mappingToAccounting($request): void
     {
-       DB::beginTransaction();
+        DB::beginTransaction();
 
-       try {
-           $business = Business::where('id', session('business.id'))
-                               ->select('currency_id')->firstOrFail();
+        try {
+            $business = Business::where('id', session('business.id'))
+                ->select('currency_id')->firstOrFail();
             $transaction_number = generateUniqueNumber();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
 
             // -- new logic
             $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
             $payDetail = PaymentDetail::where('id', $journalEntry->payment_detail_id)
-                                      ->firstOrCreate();
+                ->firstOrCreate();
 
             if (!$journalEntry) {
                 $journalEntry = new JournalEntry();
@@ -608,41 +653,41 @@ class BudgetService
 
             // -- Payment detail
             $payDetail->fill([
-                    'created_by_id' => $request->created_by,
-                    'payment_type_id' => 1,
-                    'transaction_type' => $transaction_type,
-                    'cheque_number' => null,
-                    'receipt' => null,
-                    'account_number' => null,
-                    'bank_name' => null,
-                    'routing_code' => null,
-                ])->save();
+                'created_by_id' => $request->created_by,
+                'payment_type_id' => 1,
+                'transaction_type' => $transaction_type,
+                'cheque_number' => null,
+                'receipt' => null,
+                'account_number' => null,
+                'bank_name' => null,
+                'routing_code' => null,
+            ])->save();
 
             Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id]);
 
-           /* $today = date('Y-m-d');
-            $journal_entry = new JournalEntry();
-            $journal_entry->created_by_id = $request->created_by;
-            $journal_entry->transaction_number = $transaction_number;
-            $journal_entry->payment_detail_id = $payDetail->id;
-            $journal_entry->location_id = $request->business_entities_id;
-            $journal_entry->business_sites_id = $request->business_sites_id;
-            $journal_entry->business_units_id = $request->business_units_id;
-            $journal_entry->currency_id = $business->currency_id;
-            $journal_entry->chart_of_account_id = $request->coa;
-            $journal_entry->transaction_type = $transaction_type;
-            $journal_entry->date = $today;
-            $date = explode('-', $today);
-            $journal_entry->month = $date[1];
-            $journal_entry->year = $date[0];
-            $map_type == 'credit' ?
-                $journal_entry->credit = $request->amount :
-                $journal_entry->debit = $request->amount;
-            $journal_entry->manual_entry = 0;
-            $journal_entry->notes = $request->desc;
-            $journal_entry->save();
+            /* $today = date('Y-m-d');
+             $journal_entry = new JournalEntry();
+             $journal_entry->created_by_id = $request->created_by;
+             $journal_entry->transaction_number = $transaction_number;
+             $journal_entry->payment_detail_id = $payDetail->id;
+             $journal_entry->location_id = $request->business_entities_id;
+             $journal_entry->business_sites_id = $request->business_sites_id;
+             $journal_entry->business_units_id = $request->business_units_id;
+             $journal_entry->currency_id = $business->currency_id;
+             $journal_entry->chart_of_account_id = $request->coa;
+             $journal_entry->transaction_type = $transaction_type;
+             $journal_entry->date = $today;
+             $date = explode('-', $today);
+             $journal_entry->month = $date[1];
+             $journal_entry->year = $date[0];
+             $map_type == 'credit' ?
+                 $journal_entry->credit = $request->amount :
+                 $journal_entry->debit = $request->amount;
+             $journal_entry->manual_entry = 0;
+             $journal_entry->notes = $request->desc;
+             $journal_entry->save();
 
-            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journal_entry->id]);*/
+             Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journal_entry->id]);*/
 
             DB::commit();
         } catch (\Exception $e) {
@@ -971,10 +1016,10 @@ class BudgetService
 
         if ($isFilter) {
             $query->where('expense_categories.id', request()->expense_id)
-                  ->where('budget_requests.business_entities_id', request()->entities_id)
-                  ->where('budget_requests.business_sites_id', request()->sites_id)
-                  ->where('budget_requests.business_units_id', request()->units_id)
-                  ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+                ->where('budget_requests.business_entities_id', request()->entities_id)
+                ->where('budget_requests.business_sites_id', request()->sites_id)
+                ->where('budget_requests.business_units_id', request()->units_id)
+                ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
         }
 
 

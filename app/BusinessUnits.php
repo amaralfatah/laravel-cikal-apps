@@ -274,4 +274,9 @@ class BusinessUnits extends Model
         return $this->HasOne(Budget::class, 'business_units_id', 'id');
     }
 
+    public function budgets(): HasMany
+    {
+        return $this->HasMany(Budget::class, 'business_units_id', 'id');
+    }
+
 }

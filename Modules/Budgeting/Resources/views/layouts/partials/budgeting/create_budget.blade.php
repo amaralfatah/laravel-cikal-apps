@@ -1260,6 +1260,7 @@
                                 sites_id: $("#business_sites_id").val(),
                                 units_id: $("#business_units_id").val(),
                                 entities_id: $("#business_entities_id").val(),
+                                type: 'budget',
                             };
 
                             $.ajax({
@@ -1282,6 +1283,7 @@
                                 business_units_id: $("#business_units_id").val(),
                                 business_entities_id: $("#business_entities_id").val(),
                                 coa_id: $("#coa").val(),
+                                type: 'budget',
                             };
 
                             $.ajax({

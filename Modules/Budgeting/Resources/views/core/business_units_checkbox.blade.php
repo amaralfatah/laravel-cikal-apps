@@ -26,7 +26,7 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
-                                        {!! Form::select('coa', $unit['budget'] ?? [], null, [
+                                        {!! Form::select('coa', $unit['budgets'] ?? [], null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'data-id' => $unit['id'],
@@ -88,8 +88,8 @@
                                     <div>
                                         {!! Form::label('amount', __('Amount') . ':') !!}
                                         {!! Form::number('amount', '', [
-                                            'class' => 'form-control',
-                                            'style' => 'width: 100%;',
+                                            'class' => 'form-control form-amount',
+                                            'style' => 'width: 100%; ',
                                             'required',
                                             'placeholder' => __('Amount'),
                                         ]) !!}

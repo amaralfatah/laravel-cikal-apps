@@ -209,29 +209,27 @@ class CoreServices
         $entities_id = $request->get('entities_id');
         $formType = $request->get('form_type') ?? '';
 
-        $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budget' => function ($query) {
-            $query->where('financial_year', 2024)->with(['budgetDetails.chartOfAccount']);
+        $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budgets' => function ($query) {
+            $query->where('financial_year', Carbon::now()->year)->with(['chartOfAccount']);
         }])->get();
 
         $unitWithBudget = collect($unitWithBudget)->map(function ($item) {
             return [
                 'id' => $item->id,
                 'name' => $item->name,
-                'budget' => collect($item->budget->budgetDetails ?? [])->unique('chart_of_account_id')->map(function ($item) {
+                'budgets' => collect($item->budgets ?? [])->unique('chart_of_account_id')->map(function ($item) {
                     return ['id' => $item->chartOfAccount->id , 'name' =>$item->chartOfAccount->name];
                 })->pluck('name','id')->toArray()
             ];
         })->toArray();
 
         $query = BusinessUnits::where('business_sites_id', $sites_id);
-
-
         $units = $query->pluck('name', 'id');
-
         $coa = (new CoreServices())->getChartOfAccount([
                 'business_entities_id'=> $entities_id ?? null,
                 'business_sites_id'=> $sites_id ?? null,
-                'business_units_id'=> null
+                'business_units_id'=> null,
+                'type'=> 'budget_request',
             ])
                 ->whereNotNull('gl_code')
                 ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
@@ -253,17 +251,12 @@ class CoreServices
         $entityId = $request->get('business_entities_id');
         $siteId = $request->get('business_sites_id');
         $type = $request->get('type');
-
-
         $formType = $request->get('form_type') ?? '';
-        $query = CoaSub::query()
-            ->where('business_entities_id', $entityId ?? null)
-            ->where('business_units_id', $unitId ?? null)
-            ->where('business_sites_id', $siteId ?? null)
-            ->where('coa_id', $coaId);
-
 
         if ($type == 'budget_request') {
+            if (blank($coaId)){
+                return [];
+            }
             $budget = Budget::query()
                 ->where('financial_year', Carbon::now()->year)
                 ->where('business_entities_id', $entityId)
@@ -278,8 +271,19 @@ class CoreServices
                 ])
                 ->first();
 
-            $coaIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
-            $query = $query->whereIn('id', $coaIds);
+            $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
+            $query = CoaSub::query()->where('id', $coaSubIds);
+        } elseif ($type == 'budget'){
+            if (blank($coaId)){
+                return [];
+            }
+            $query = CoaSub::query()->where('coa_id', $coaId);
+        } else{
+            $query = CoaSub::query()
+                ->where('business_entities_id', $entityId ?? null)
+                ->where('business_units_id', $unitId ?? null)
+                ->where('business_sites_id', $siteId ?? null)
+                ->where('coa_id', $coaId);
         }
 
 
