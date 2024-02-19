@@ -21,11 +21,23 @@
 				</div>
 				<div class="col-md-4">
 					<div class="form-group">
+						{!! Form::label('business_sites_id', __('business.business_location') . ':*' )!!}
+						{!! Form::select('business_sites_id', $businessSites, $asset->business_sites_id, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'style' => 'width: 100%;']); !!}
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="form-group">
+						{!! Form::label('business_units_id', __('business.business_location') . ':*' )!!}
+						{!! Form::select('business_units_id', $businessUnits, $asset->business_units_id, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'style' => 'width: 100%;']); !!}
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
 						{!! Form::label('name', __('assetmanagement::lang.asset_name') . ':*' )!!}
 						{!! Form::text('name', $asset->name, ['class' => 'form-control', 'placeholder' => __('assetmanagement::lang.asset_name'), 'required']); !!}
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-6">
 					<div class="form-group">
 						{!! Form::label('quantity', __('lang_v1.quantity') . ':*' )!!}
 						{!! Form::text('quantity', !empty($asset->quantity) ? @format_quantity($asset->quantity): null, ['class' => 'form-control input_number', 'placeholder' => __('lang_v1.quantity'), 'required', 'min' => 1]); !!}
@@ -161,3 +173,49 @@
 	</div>
 	{!! Form::close() !!}
 </div>
+<script>
+	$(document).on('change', '#location_id', function () {
+		getSites();
+	});
+
+	$(document).on('change', '#business_sites_id', function () {
+		getUnits();
+	});
+
+	$(document).on('change', '#business_units_id', function () {
+		getCoa();
+	});
+
+	function getSites() {
+		var data = {
+			entities_id: $("#location_id").val()
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-entities/get-entities',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#business_sites_id').html(result);
+			}
+		});
+	}
+
+	function getUnits(formType = null) {
+		var data = {
+			sites_id: $("#business_sites_id").val(),
+			entities_id: $("#location_id").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-units',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('select#business_units_id').html(result);
+				}
+		});
+	}
+</script>

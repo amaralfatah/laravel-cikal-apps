@@ -22,12 +22,34 @@
 							$default_location = null;
 						@endphp
 					@endif
+					@if(empty($only) || in_array('location_id', $only))
 					<div class="form-group">
 						{!! Form::label('location_id', __('business.business_location') . ':*' )!!}
 						{!! Form::select('location_id', $business_locations, $default_location, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'style' => 'width: 100%;']); !!}
 					</div>
+					@endif
 				</div>
 				<div class="col-md-4">
+					@if(empty($only) || in_array('business_sites_id', $only))
+					<div>
+						<div class="form-group">
+							{!! Form::label('business_sites_id',  __('Business Sites') . ':') !!}
+							{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'style' => 'width: 100%;']); !!}
+						</div>
+					</div>
+					@endif
+				</div>
+				<div class="col-md-4">
+					@if(empty($only) || in_array('business_units_id', $only))
+					<div>
+						<div class="form-group">
+							{!! Form::label('business_units_id',  __('Business Units') . ':') !!}
+							{!! Form::select('business_units_id', $businessUnits, null, ['class' => 'form-control', 'placeholder' => __('messages.please_select'), 'required', 'style' => 'width: 100%;']) !!}
+						</div>
+					</div>
+					@endif
+				</div>
+				<div class="col-md-6">
 					<div class="form-group">
 						{!! Form::label('asset_code', __('assetmanagement::lang.asset_code') . ':' )!!}
 						{!! Form::text('asset_code', null, ['class' => 'form-control', 'placeholder' => __('assetmanagement::lang.asset_code')]); !!}
@@ -36,7 +58,7 @@
 						</p>
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-6">
 					<div class="form-group">
 						{!! Form::label('name', __('assetmanagement::lang.asset_name') . ':*' )!!}
 						{!! Form::text('name', null, ['class' => 'form-control', 'placeholder' => __('assetmanagement::lang.asset_name'), 'required']); !!}
@@ -170,3 +192,49 @@
 	</div>
 	{!! Form::close() !!}
 </div>
+<script>
+	$(document).on('change', '#location_id', function () {
+		getSites();
+	});
+
+	$(document).on('change', '#business_sites_id', function () {
+		getUnits();
+	});
+
+	$(document).on('change', '#business_units_id', function () {
+		getCoa();
+	});
+
+	function getSites() {
+		var data = {
+			entities_id: $("#location_id").val()
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-entities/get-entities',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#business_sites_id').html(result);
+			}
+		});
+	}
+
+	function getUnits(formType = null) {
+		var data = {
+			sites_id: $("#business_sites_id").val(),
+			entities_id: $("#location_id").val(),
+		};
+
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-units',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+					$('select#business_units_id').html(result);
+				}
+		});
+	}
+</script>

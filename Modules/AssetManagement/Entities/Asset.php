@@ -30,6 +30,15 @@ class Asset extends Model
 		return $this->belongsTo ( \App\BusinessLocation::class, 'location_id' );
 	}
 
+	public function entities()
+    {
+        return $this->belongsTo( \App\BusinessEntities::class, 'business_sites_id');
+    }
+	public function unit()
+	{
+		return $this->belongsTo ( \App\BusinessUnits::class, 'business_units_id' );
+	}
+
 	public function media()
 	{
 		return $this->morphMany ( \App\Media::class, 'model' );
