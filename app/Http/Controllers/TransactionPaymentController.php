@@ -112,49 +112,11 @@ class TransactionPaymentController extends Controller
                 if (!empty($request->input('account_id')) && $inputs['method'] != 'advance') {
                     $inputs['account_id'] = $request->input('account_id');
                 }
-
-                $prefix_type = 'purchase_payment';
-                if (in_array($transaction->type, ['sell', 'sell_return'])) {
-                    $prefix_type = 'sell_payment';
-                } elseif (in_array($transaction->type, ['expense', 'expense_refund'])) {
-                    $prefix_type = 'expense_payment';
-                }
-
-                DB::beginTransaction();
-
-                $ref_count = $this->transactionUtil->setAndGetReferenceCount($prefix_type);
-                //Generate reference number
-                $inputs['payment_ref_no'] = $this->transactionUtil->generateReferenceNumber($prefix_type, $ref_count);
-
                 $inputs['business_id'] = $request->session()->get('business.id');
                 $inputs['document'] = $this->transactionUtil->uploadFile($request, 'document', 'documents');
 
-                //Pay from advance balance
-                $payment_amount = $inputs['amount'];
-                $contact_balance = !empty($transaction->contact) ? $transaction->contact->balance : 0;
-                if ($inputs['method'] == 'advance' && $inputs['amount'] > $contact_balance) {
-                    throw new AdvanceBalanceNotAvailable(__('lang_v1.required_advance_balance_not_available'));
-                }
+                $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
 
-                if (!empty($inputs['amount'])) {
-                    $tp = TransactionPayment::create($inputs);
-
-                    if (!empty($request->input('denominations'))) {
-                        $this->transactionUtil->addCashDenominations($tp, $request->input('denominations'));
-                    }
-
-                    $inputs['transaction_type'] = $transaction->type;
-                    event(new TransactionPaymentAdded($tp, $inputs));
-                }
-
-                //update payment status
-                $payment_status = $this->transactionUtil->updatePaymentStatus($transaction_id,
-                    $transaction->final_total_custom ?? $transaction->final_total);
-                $transaction->payment_status = $payment_status;
-
-                $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
-
-                DB::commit();
             }
 
            /* if ($transaction->payment_status == 'paid') {
@@ -166,7 +128,7 @@ class TransactionPaymentController extends Controller
 
             $output = [
                 'success' => true,
-                'msg' => $transaction->ref_no //__('purchase.payment_added_success'),
+                'msg' => !blank($transaction->ref_no) ? $transaction->ref_no : __('purchase.payment_added_success'),
             ];
         } catch (\Exception $e) {
             DB::rollBack();
