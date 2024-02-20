@@ -443,7 +443,7 @@ class AdminSidebarMenu
 			// }
 
 			//stock adjustment dropdown
-			if (in_array ( 'stock_adjustment', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
+			/*if (in_array ( 'stock_adjustment', $enabled_modules ) && (auth ()->user ()->can ( 'purchase.view' ) || auth ()->user ()->can ( 'purchase.create' ))) {
 				$menu->dropdown (
 					__ ( 'stock_adjustment.stock_adjustment' ),
 					function ($sub) {
@@ -479,7 +479,7 @@ class AdminSidebarMenu
 					},
 					[ 'icon' => 'fa fal fa-pallet' ]
 				)->order ( 40 );
-			}
+			}*/
 
 			//Expense dropdown
 			if (in_array ( 'expenses', $enabled_modules ) && (auth ()->user ()->can ( 'all_expense.access' ) || auth ()->user ()->can ( 'view_own_expense' ))) {
