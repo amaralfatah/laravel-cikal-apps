@@ -18,44 +18,38 @@
         {!! Form::hidden('file_name', $file_name) !!}
         @component('components.widget')
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-group">
-                        {!! Form::label('group_by', __('lang_v1.group_sale_line_by') . ':*') !!} @show_tooltip(__('lang_v1.group_by_tooltip'))
-                        {!! Form::select('group_by', $parsed_array[0], null, [
-                            'class' => 'form-control select2',
+                        {!! Form::label('location_id', __('Business Entities') . ':*') !!}
+                        {!! Form::select('location_id', $business_locations, null, [
+                            'class' => 'form-control',
                             'required',
                             'placeholder' => __('messages.please_select'),
                         ]) !!}
                     </div>
                 </div>
-                <div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            {!! Form::label('location_id', __('Business Entities') . ':*') !!}
-                            {!! Form::select('location_id', $business_locations, null, [
-                                'class' => 'form-control',
-                                'required',
-                                'placeholder' => __('messages.please_select'),
-                            ]) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('sites_id', __('Business Sites') . ':') !!}
-                            {!! Form::select('sites_id', $businessSites, null, [
-                                'class' => 'form-control',
-                                'placeholder' => __('messages.please_select'),
-                            ]) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('units_id', __('Business Units') . ':') !!}
-                            {!! Form::select('units_id', $businessUnits, null, [
-                                'class' => 'form-control',
-                                'placeholder' => __('messages.please_select'),
-                            ]) !!}
-                        </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        {!! Form::label('sites_id', __('Business Sites') . ':') !!}
+                        {!! Form::select('sites_id', $businessSites, null, [
+                            'class' => 'form-control',
+                            'placeholder' => __('messages.please_select'),
+                        ]) !!}
                     </div>
-
-
                 </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        {!! Form::label('units_id', __('Business Units') . ':') !!}
+                        {!! Form::select('units_id', $businessUnits, null, [
+                            'class' => 'form-control',
+                            'placeholder' => __('messages.please_select'),
+                        ]) !!}
+                    </div>
+                </div>
+
+
             </div>
         @endcomponent
         @component('components.widget')
@@ -114,14 +108,14 @@
 @stop
 @section('javascript')
     <script type="text/javascript">
-        $(document).ready(function() {
+        $(document).ready(function () {
 
-            $(document).on('change', '#location_id', function() {
+            $(document).on('change', '#location_id', function () {
 
                 getSites();
             });
 
-            $(document).on('change', '#sites_id', function() {
+            $(document).on('change', '#sites_id', function () {
                 getUnits();
             });
         });
@@ -136,11 +130,11 @@
                 url: '/business-entities/get-entities',
                 dataType: 'html',
                 data: data,
-                success: function(result) {
+                success: function (result) {
                     console.log(result);
                     $('select#sites_id').html(result);
                 },
-                error: function(error) {
+                error: function (error) {
                     console.error('Error fetching sites_id:', error);
                 }
             });
@@ -156,17 +150,17 @@
                 url: '/business-units/get-units',
                 dataType: 'html',
                 data: data,
-                success: function(result) {
+                success: function (result) {
                     $('select#units_id').html(result);
                 }
             });
         }
 
-        $(document).on('submit', 'form#import_sale_form', function(e) {
+        $(document).on('submit', 'form#import_sale_form', function (e) {
             var import_fields = [];
 
             $(e).preventDefault();
-            $('.import_fields').each(function() {
+            $('.import_fields').each(function () {
                 if ($(this).val()) {
                     import_fields.push($(this).val());
                 }

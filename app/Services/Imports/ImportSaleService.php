@@ -710,15 +710,17 @@ class ImportSaleService
         $totalDiscount = ($line_data['discount_amount'] ?? 0) + ($line_data['discount_sibling'] ?? 0) + ($line_data['discount_annual'] ?? 0) + ($line_data['discount_other'] ?? 0);
         $priceItem = ($line_data['unit_price'] - ($line_data['item_discount'] ?? 0)) * ($line_data['quantity'] ?? 1);
         $finalTotal = $priceItem - $totalDiscount;
-        $payTermType = $line_data['pay_term_type'] ?? 'monthly';
+        $payTermType = $line_data['pay_term_type'] ?? 'days';
 
         $payTermNumbers = [
             'monthly' => 1,
             'annual' => 12,
             'term' => 3,
         ];
-        $payTermType = ($payTermNumbers[$payTermType] ?? false) ? $payTermType : 'monthly';
+        $payTermType = !blank($payTermNumbers[$payTermType] ?? null) ? $payTermType : 'days';
         $payTermNumber = $payTermNumbers[$payTermType] ?? 1;
+        $payTermType = !blank($payTermNumbers[$payTermType] ?? null) ? 'months' : 'days';
+
         $sale_data = [
             'invoice_no' => $line_data['invoice_no'],
             'location_id' => $location_id,
