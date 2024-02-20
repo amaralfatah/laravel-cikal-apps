@@ -42,7 +42,7 @@ class CleanDatabase extends Seeder
         TransactionPayment::truncate();//	transaction payment
         JournalEntry::truncate();//	journal enties
         Product::truncate();
-        Contact::where('type', 'customer')->truncate();
+        Contact::where('type', 'customer')->delete();
         TransactionSellLine::truncate();
         Variation::truncate();
         VariationLocationDetails::truncate();

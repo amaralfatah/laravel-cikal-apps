@@ -65,7 +65,7 @@ class ProductUtil extends Util
 
 		Media::uploadMedia ( $product->business_id, $variation, request (), 'variation_images' );
 
-		return true;
+		return $variation;
 	}
 
 	/**

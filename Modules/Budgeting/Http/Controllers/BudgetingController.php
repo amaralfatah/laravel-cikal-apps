@@ -675,12 +675,10 @@ class BudgetingController extends Controller
 
             $budgetRequestDetails = [];
             $transactions = [];
-            $finalAmount = collect($payloads['budget_requests'] ?? [])
-                ->sum(function($item){
-                    return $item['amount'] * $item['quantity'];
-                });
+
             foreach ($payloads['budget_requests'] ?? [] as $budgetRequest){
                 $note = $budgetRequest['desc'];
+                $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
                     'desc','coa','coa_sub','payment_type',
                     'vendor_type','budget_type','business_units_from_id', 'split_units',
@@ -700,8 +698,17 @@ class BudgetingController extends Controller
                 $budgetRequestData = $data;
                 $budgetRequestDetails[] =  $budgetRequestData;
 
+                if($budgetRequest['invoice_type'] == 'split_by_amount'){
+                    $splitTotalAmount = collect($budgetRequest['split_units'] ?? [])->sum(function ($split) {
+                        return $split['quantity'] * $split['amount'];
+                    });
 
-                if($budgetRequest['invoice_type'] == 'split_by_percent'){
+                    if($splitTotalAmount != $finalAmount){
+                        throw new Exception('Split bill amount not equal to request amount');
+                    }
+                }
+
+                if(($budgetRequest['invoice_type'] ?? 'all') == 'split_by_percent'){
                     $splitUnitIds = collect($budgetRequest['split_units'])->pluck('business_units_id')->toArray();
                     $businessUnits = BusinessUnits::query()->whereIn('id',$splitUnitIds)->get();
                     $shareRates = collect($businessUnits)->pluck('share_rate')->toArray();
@@ -715,7 +722,6 @@ class BudgetingController extends Controller
                         businessId: auth()->user()->business_id,
                         budgetRequest: $saveBudgetRequest);
                 }
-
 
                 foreach ($budgetRequest['split_units'] ?? [] as $index => $split){
                     $note = $split['desc'];
@@ -735,7 +741,7 @@ class BudgetingController extends Controller
                     $data['parent_id'] = $parentId;
                     $data['final_amount'] = $finalAmount;
                     if($budgetRequest['invoice_type'] == 'split_by_percent'){
-                        $data['amount'] = 0;
+                        $data['amount'] = $shareBillAmount[$index]/$split['quantity'];
                         $data['final_amount'] = $shareBillAmount[$index] ?? 0;
                     }
                     $budgetRequestDetails[] =  $data;
@@ -747,7 +753,6 @@ class BudgetingController extends Controller
                         budgetRequest: $saveBudgetRequest);
                 }
             }
-
 
 
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);

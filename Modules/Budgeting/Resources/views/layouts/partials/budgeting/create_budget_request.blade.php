@@ -804,7 +804,7 @@
                             data: data,
                             success: function (result) {
                                 console.log(result)
-                                $('select#coa_sub').html(result);
+                                $('select#coa_sub:not([data-id])').html(result);
 
                             }
                         })
@@ -1387,12 +1387,12 @@
                                 }
                                 console.log(this.name, value)
                                 values['request_coa_name'] = value ? text : values['request_coa_name'];
-                                values['request_coa'] = value ? text : values['request_coa'];
+                                values['request_coa'] = value ?? values['request_coa'];
                                 values['request_coa_gl_code'] = gl_code ?? values['request_coa_gl_code'];
                             } else if (this.name == 'request_coa_sub') {
                                 value = checkEmptyString(value, null)
                                 values['request_coa_sub_name'] = value ? text : values['request_coa_sub_name'];
-                                values['request_coa_sub'] = value ? text : values['request_coa_sub'];
+                                values['request_coa_sub'] = value ?? values['request_coa_sub'];
                             } else {
                                 value = checkEmptyString(value, null)
                                 values[this.name] = value;
@@ -1416,14 +1416,19 @@
                     function getAllSplitInput(input, check = false) {
                         let multipleSelect = [];
                         let data = [];
-                        let values = {}
-                        Object.keys(input).forEach(function (data) {
-                            values[data] = input[data]
-                        })
+
 
                         $("select#split_units option:selected").each(function (i, sel) {
+                            let values = {}
+                            Object.keys(input).forEach(function (data) {
+                                values[data] = input[data]
+                            })
+
+                            console.log('-----------')
+
                             let val = $(sel).val() * 1
                             let text = $(sel).text()
+                            console.log(val, text)
                             let coa_name = ($('#coa[data-id="' + val + '"] option:selected').text())
                             let coa_sub = ($('#coa_sub[data-id="' + val + '"] option:selected').text())
                             let gl_code = '-'
@@ -1453,7 +1458,7 @@
                             values['gl_code'] = gl_code;
                             data.push(values)
                         })
-
+                        console.log('imbicile, data., ', data)
                         return data
                     }
 

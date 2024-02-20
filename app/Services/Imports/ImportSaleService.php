@@ -18,6 +18,7 @@ use App\Utils\ModuleUtil;
 use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use App\Variation;
+use App\VariationLocationDetails;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -710,12 +711,13 @@ class ImportSaleService
         $priceItem = ($line_data['unit_price'] - ($line_data['item_discount'] ?? 0)) * ($line_data['quantity'] ?? 1);
         $finalTotal = $priceItem - $totalDiscount;
         $payTermType = $line_data['pay_term_type'] ?? 'monthly';
+
         $payTermNumbers = [
             'monthly' => 1,
-            'annum' => 12,
+            'annual' => 12,
             'term' => 3,
         ];
-        $payTermType = $payTermNumbers[$payTermType] ? $payTermType : 'monthly';
+        $payTermType = ($payTermNumbers[$payTermType] ?? false) ? $payTermType : 'monthly';
         $payTermNumber = $payTermNumbers[$payTermType] ?? 1;
         $sale_data = [
             'invoice_no' => $line_data['invoice_no'],
@@ -792,7 +794,7 @@ class ImportSaleService
         $product->product_sites()->sync($this->businessSiteId);
         $product->product_units()->sync($this->businessUnitId);
 
-        $this->productUtil->createSingleProductVariation(
+        $variation = $this->productUtil->createSingleProductVariation(
             product: $product->id,
             sku: $product->sku,
             purchase_price: $this->unitPrice,
@@ -801,6 +803,16 @@ class ImportSaleService
             selling_price: $this->priceIncTax,
             selling_price_inc_tax: $this->priceIncTax
         );
+        $data = [
+            'product_id' => $product->id,
+            'location_id' => $this->locationId,
+            'variation_id' => $variation->id,
+            'business_sites_id' => $this->businessSiteId,
+            'business_units_id' => $this->businessUnitId,
+            'qty_available' => 0,
+        ];
+
+        VariationLocationDetails::create($data);
 
         return $product;
     }

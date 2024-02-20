@@ -298,13 +298,14 @@ class BudgetService
 
             $firstData = collect($payloads['budget_requests'])->first();
             $budgetRequest = collect($firstData)
-                ->except(['quantity', 'business_units_id', 'business_units_from_id', 'coa'])
+                ->except(['quantity', 'business_units_id', 'business_units_from_id'])
                 ->put('business_units_id', $firstData['business_units_id'])
                 ->toArray();
+            $statusFta = (new FTAService())->getFtaStatusByName('Unverified');
+
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
             $budgetRequest['expense_for'] = $userId;
-            $statusFta = (new FTAService())->getFtaStatusByName('Unverified');
             $budgetRequest['status_fta_id'] = $statusFta->status_id;
             $budgetRequest['budget_no'] = $this->getBudgetNo();
             $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {
@@ -386,8 +387,8 @@ class BudgetService
 
         return [
             'business_entities_id' => $budgetRequest->business_entities_id,
-            'business_units_id' => $budgetRequest->business_units_id,
-            'business_sites_id' => $budgetSplitBills['business_units_id'],
+            'business_units_id' => $budgetSplitBills['business_units_id'],
+            'business_sites_id' => $budgetRequest->business_sites_id,
             'coa_id' => $budgetSplitBills['coa_id'],
             'ref_no' => $budgetRequest->budget_no,
             'business_id' => $businessId,
@@ -398,6 +399,7 @@ class BudgetService
             'tax_id' => null,
             'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
             'total_before_tax' => $budgetSplitBills['final_amount'],
+            'final_total' => $budgetSplitBills['final_amount'],
             'payment_status' => 'due',
             'created_by' => $userId,
             'created_at' => $budgetRequest->created_at,
