@@ -75,7 +75,9 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                                {!! Form::select('business_entities_id', $businessEntities,  $businessIdentityDefault->id, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                {!! Form::select('business_entities_id', $businessEntities,
+ null,//$businessIdentityDefault->id,
+ ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
                             </div>
                         </div>
                     </div>
@@ -85,7 +87,8 @@
                                 {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                 {!! Form::select('business_sites_id'
                                         , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_sites ?? $businessSites) : $businessSites
-                                        , collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                        ,null,//, collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null,
+                                         ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
                             </div>
                         </div>
 
@@ -96,7 +99,8 @@
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                 {!! Form::select('business_units_id'
                                         , $businessIdentityDefault ? ($businessIdentityDefault->default_dropdown_units ?? $businessUnits) : $businessUnits
-                                        , collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                        , null//, collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null
+                                        , ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
                             </div>
                         </div>
 
@@ -175,7 +179,9 @@
                 <div class="row form-add-budget">
                     <div class="col-md-12">
                         <div class="form-group">
+
                             @if($isAdmin || $isCanApproveBudget)
+
                                 <div class="row" id="approve-selection"
                                      style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                     <button
@@ -186,7 +192,7 @@
                                         <span class="ladda-label">@lang( 'Update Status' )</span>
                                     </button>
                                 </div>
-                                @if($isAdmin || $isCanCreateBudget)
+                            @endif
                                     <div class="row" id="create-selection"
                                          style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"
                                     >
@@ -227,8 +233,10 @@
                                             </button>
                                         </div>
                                     </div>
-                                @endif
-                            @elseif($isCanCreateBudget)
+
+
+                            @if($isCanCreateBudget)
+
                                 <div id="create-selection"
                                      style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                     <button
@@ -239,16 +247,16 @@
                                         <span class="ladda-label">@lang( 'Waiting for approve' )</span>
                                     </button>
                                 </div>
-                                <div id="create-selection"
-                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
-                                    <button
-                                            id="submit-selection"
-                                            class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;"
-                                            data-style="expand-right">
-                                        <span class="ladda-label">@lang( 'Update budget plan' )</span>
-                                    </button>
-                                </div>
+                                {{--                                <div id="create-selection"--}}
+                                {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">--}}
+                                {{--                                    <button--}}
+                                {{--                                            id="submit-selection"--}}
+                                {{--                                            class="btn  btn-primary ladda-button width-100 create-budget-plan"--}}
+                                {{--                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;"--}}
+                                {{--                                            data-style="expand-right">--}}
+                                {{--                                        <span class="ladda-label">@lang( 'Update budget plan' )</span>--}}
+                                {{--                                    </button>--}}
+                                {{--                                </div>--}}
                             @else
                                 {{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">--}}
                                 {{--                                        <button--}}
@@ -519,7 +527,7 @@
                         slider.addEventListener('mouseleave', stopDragging, false);
 
                         let isBudgetApprove =  @json($isBudgetApprove);
-                        let budgetPlans =  @json($budgetPlans);
+                        let budgetPlans = [];//@json($budgetPlans);
                         var currentYear = new Date().getFullYear();
                         var currentMonth = new Date().getMonth();
                         budgetPlans = budgetPlans ?? [];

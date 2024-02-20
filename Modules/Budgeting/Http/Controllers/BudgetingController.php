@@ -360,6 +360,7 @@ class BudgetingController extends Controller
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
         $isCanApproveBudget = auth()->user()->hasAnyPermission('budgeting.approval_budget_plan');
         $isCanCreateBudget = auth()->user()->hasAnyPermission('budgeting.create_budget_plan');
+
         if ($isAjax) {
             $viewData = [];
         $isBudgetApprove = Budget::query()
