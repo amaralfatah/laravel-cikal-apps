@@ -25,9 +25,17 @@ use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
 use Yajra\DataTables\Facades\DataTables;
+use App\Utils\TransactionUtil;
 
 class TuitionController extends Controller
 {
+    protected TransactionUtil $transactionUtil;
+
+    public function __construct(TransactionUtil $transactionUtil)
+	{
+        $this->transactionUtil = $transactionUtil;
+    }
+
     public function index()
     {
        /* if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
@@ -76,6 +84,23 @@ class TuitionController extends Controller
         $business_locations = BusinessLocation::forDropdown ( $business_id, false );
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
+        if (\request()->ajax()) {
+            $sell = $this->transactionUtil->getListSells($business_id, 'sell');
+            $sell->where('transactions.invoice_type', 'tuition_fee');
+            $sell->addSelect('transactions.invoice_type', 'transactions.grade', 'transactions.period', 'transactions.discount_ctm', 'transactions.discount_sibling', 'transactions.discount_annual', 'transactions.discount_other');
+
+            // -- datatable
+            return \datatables()->eloquent($sell)
+                ->addColumn('student_id',function ($row){
+                    return $row->contact_id;
+                })
+                ->addColumn('student_name',function ($row){
+                    return $row->name;
+                })
+                ->toJson()
+            ;
+        }
 
         return view('tuition.index', compact( 'getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }

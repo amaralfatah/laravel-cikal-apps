@@ -82,11 +82,18 @@ class FTAController extends Controller
             // -- update status FTA
             $this->ftaService->changeStatusFta($id);
             $setDate = $this->ftaService->getDataFta()->find($id);
-            if ($setDate->ftaStatuses->name == 'Verify To Payment') {
+
+            if (str_contains($setDate->ftaStatuses->name, 'Verify To Payment')) {
                 $transaction = $setDate->transactions();
                 $scheduleDate = $this->ftaService->calculateSchedulePayments($setDate);
                 $transaction->update(['schedule_on' =>  $scheduleDate]);
             }
+
+            if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')){
+                $transaction = $setDate->transactions();
+                $transaction->update(['received_date_by_fta' => date('Y-m-d')]);
+            }
+
             }catch (Exception $e) {
                 \Log::warning($e->getFile() . ' '. $e->getMessage());
                 return [
@@ -96,7 +103,7 @@ class FTAController extends Controller
             }
             return [
                 'success' => true,
-                'msg'     => 'Set Successfully'
+                'msg'     => __('lang_v1.success')
             ];
         }
     }

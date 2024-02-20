@@ -121,13 +121,13 @@ class AdminSidebarMenu
 				}
 
 				//Enrollment menu
-				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {
+				/*if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {
 					$menu->url (
 						action ( [ \App\Http\Controllers\EnrollmentController::class, 'index' ] ),
 						__ ( 'lang_v1.enrollment_dashboard' ),
 						[ 'icon' => 'fa fal fa-id-card', 'active' => request ()->segment ( 1 ) == 'enrollment-dashboard' ]
 					)->order ( 15 );
-				}
+				}*/
 
 				//Tuition menu
 				if (auth ()->user ()->can ( 'treasury.view' ) || auth ()->user ()->can ( 'treasury.create' )) {

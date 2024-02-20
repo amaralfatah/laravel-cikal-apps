@@ -255,7 +255,7 @@
 				<tbody>
 				<tr>
 					<td>{{$query->units_name }}</td>
-					<td> {{ collect( $query->transactions)->pluck('settlement_date')->join('') }}</td>
+					<td>{{ format_date(collect( $query->transactions)->first()->settlement_date) }}</td>
 				</tr>
 				</tbody>
 			</table>
@@ -323,14 +323,14 @@
 			<td> {{ $budgetDetail->quantity }} </td>
 			<td>{{ format_currency($budgetDetail->amount * $budgetDetail->quantity) }}</td>
 			<td>{{ format_currency(collect($query->transactions)->pluck('final_total')->join('')) }}</td>
-			<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->join('') - collect($query->transactions)->pluck('actual_br')->join('')) ?? 0 ) }}</td>
+			<td>{{ format_currency( (collect($query->transactions)->sum('final_total') - collect($query->transactions)->first()->actual_br) ?? 0 ) }}</td>
 	</tr>
 	@endforeach
 	</tbody>
 	<tfoot>
 	<tr>
 		<td colspan="1"></td>
-		<td colspan="2" style="text-align: right">TOTAL:</td>
+		<td colspan="2" style="text-align: right"></td>
 		@php
 			$amounts = collect($query->budgetRequestDetails)->pluck('amount');
 			$quantities = collect($query->budgetRequestDetails)->pluck('quantity');
@@ -339,9 +339,9 @@
 			$totalQuantity = $quantities->sum();
 			$result = $totalAmount * $totalQuantity;
 		@endphp
-		<td>{{ $totalAmount }}</td>
-		<td>{{ format_currency(collect($query->transactions)->pluck('actual_br')->sum()) }}</td>
-		<td>{{ format_currency( (collect($query->transactions)->pluck('final_total')->sum() - collect($query->transactions)->pluck('actual_br')->sum())) }}</td>
+		<td>{{ '-' }}</td>
+		<td>{{ '-' }}</td>
+		<td>{{ '-' }}</td>
 	</tr>
 	</tfoot>
 </table>

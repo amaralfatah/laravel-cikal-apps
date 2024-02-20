@@ -29,7 +29,7 @@ class FtaStatusSeeder extends Seeder
             ],
             [
                 'status_id'  => Str::uuid(),
-                'name'       => 'Received by FTA',
+                'name'       => 'Received By FTA',
                 'color'      => '#ff0000',
                 'is_show'    => '1',
                 'created_at' => now(),

@@ -91,7 +91,7 @@ class FTAService
                                return '<a class="text-red text-bold verify_status ">Unverified</a>';
                            })
                            ->editColumn('payment_method', function ($row) {
-                               $paymentMethod = collect($row->transactionPayments)->pluck('method')->join('');
+                               $paymentMethod = collect($row->transactionPayments)->first()->method;//->pluck('method')->join(',');
                                if ($paymentMethod == 'bank_transfer') {
                                    return 'Bank Transfer';
                                }

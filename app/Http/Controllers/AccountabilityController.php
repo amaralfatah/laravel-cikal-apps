@@ -42,10 +42,9 @@ class AccountabilityController extends Controller
         $query  = (new BudgetService())
             ->getDetailBudgetRequest()
             ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
-            ->where('budget_requests.budget_type', 'advance')
             ->findOrFail($id)
         ;
-        $actual = collect($query->transactions)->pluck('actual_br')->join('');
+        $actual = collect($query->transactions)->first()->actual_br;
         return view('accountability.create', compact('id', 'actual'));
     }
 
@@ -54,7 +53,6 @@ class AccountabilityController extends Controller
         $query = (new BudgetService())
             ->getDetailBudgetRequest()
             ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
-            ->where('budget_requests.budget_type', 'advance')
             ->findOrFail($id)
         ;
         try {
@@ -81,7 +79,7 @@ class AccountabilityController extends Controller
             $query             = (new BudgetService())
                 ->getDetailBudgetRequest()
                 ->with(['transactions:id,ref_no,payment_status,actual_br,document', 'attachments'])
-                ->where('budget_requests.budget_type', 'advance')
+//->where('budget_requests.budget_type', 'advance')
             ;
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
@@ -125,7 +123,6 @@ class AccountabilityController extends Controller
          $query  = (new BudgetService())
             ->getDetailBudgetRequest()
             ->with(['transactions', 'attachments', 'transactionPayments','budgetRequestDetails'])
-            ->where('budget_requests.budget_type', 'advance')
             ->findOrFail($id)
         ;
          $this->accountabilityService->generateReport($query);

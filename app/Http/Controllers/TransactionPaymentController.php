@@ -122,11 +122,9 @@ class TransactionPaymentController extends Controller
 
             }
 
-           if ($transaction->payment_status == 'paid') {
-                if (str_contains($transaction->ref_no, 'BDT')) {
-                    $this->budgetService->updateFtaWhenPaid($transaction);
-                }
-            }
+           if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
+               $this->budgetService->updateFtaWhenPaid($transaction);
+           }
 
             $output = [
                 'success' => true,
@@ -334,6 +332,9 @@ class TransactionPaymentController extends Controller
             //update payment status
             $payment_status = $this->transactionUtil->updatePaymentStatus($payment->transaction_id);
             $transaction->payment_status = $payment_status;
+            if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
+               $this->budgetService->updateFtaWhenPaid($transaction);
+           }
 
             $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
 
