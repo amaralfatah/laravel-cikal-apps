@@ -81,7 +81,7 @@ class FTAService
                                if (blank($row->attachments ?? [])) {
                                    return 'Not uploaded by ' . $row->added_by;
                                }
-                               return '<a class="text-center text-green" target="_blank" href="/storage' . $attachmentsLink . ' ">Uploaded By ' . $row->added_by . '</a>';
+                               return '<a class="text-center text-green" target="_blank" href="/storage/' . $attachmentsLink . ' ">Uploaded By ' . $row->added_by . '</a>';
                            })
                            ->editColumn('is_verify', function ($row) {
                                $settleDate = collect($row->transactions)->pluck('settlement_date')->join('');
