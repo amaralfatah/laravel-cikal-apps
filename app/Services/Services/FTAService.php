@@ -75,18 +75,13 @@ class FTAService
                            })
                            ->addColumn('reported_document', function ($row) {
 
-                               if (empty($row->attachments)) {
-                                return 'Not uploaded by ' . $row->added_by;
-                               }
-
                                if (blank($row->attachments ?? [])) {
                                     return 'Not uploaded by ' . $row->added_by;
                                 }
 
-                                $attachmentsHTML = collect($row->attachments)->map(function($attachment) {
-                                    return '<a class="badge badge-primary text-center" target="_blank" href="/storage/' . $attachment->path . '">' . $attachment->file_name . '</a>';
-                                })->implode('<br>');
-                                return $attachmentsHTML;
+                               return collect($row->attachments)->map(function($attachment) {
+                                   return '<a class="badge badge-primary text-center" target="_blank" href="/storage/' . $attachment->path . '">' . $attachment->file_name . '</a>';
+                               })->implode('<br>');
 
                            })
                            ->editColumn('is_verify', function ($row) {
