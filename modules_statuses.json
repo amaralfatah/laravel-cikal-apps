@@ -16,5 +16,6 @@
   "Woocommerce": true,
   "AiAssistance": true,
   "WhatsApp": true,
-  "Budgeting": true
+  "Budgeting": true,
+  "Installment": true
 }

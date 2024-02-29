@@ -56,7 +56,7 @@ class ModulesController extends Controller
 				$modules[$module]['install_link'] = action ( '\Modules\\' . $details['name'] . '\Http\Controllers\InstallController@index' );
 			}
 			catch ( \Exception $e ) {
-				dd ( $e->getMessage () . $e->getCode () );
+			//	dd ( $e->getMessage () . $e->getCode () );
 				$modules[$module]['install_link'] = '#';
 			}
 
@@ -65,7 +65,7 @@ class ModulesController extends Controller
 				$modules[$module]['update_link'] = action ( '\Modules\\' . $details['name'] . '\Http\Controllers\InstallController@update' );
 			}
 			catch ( \Exception $e ) {
-				dd ( $e->getMessage () . $e->getCode () );
+			//	dd ( $e->getMessage () . $e->getCode () );
 				$modules[$module]['update_link'] = '#';
 			}
 
@@ -74,7 +74,7 @@ class ModulesController extends Controller
 				$modules[$module]['uninstall_link'] = action ( '\Modules\\' . $details['name'] . '\Http\Controllers\InstallController@uninstall' );
 			}
 			catch ( \Exception $e ) {
-				dd ( $e->getMessage () . $e->getCode () );
+			//	dd ( $e->getMessage () . $e->getCode () );
 				$modules[$module]['uninstall_link'] = '#';
 			}
 		}
