@@ -7,18 +7,23 @@ use App\Business;
 use App\Contact;
 use App\InvoiceLayout;
 use App\AccountTransaction;
-use App\Transaction;
 use App\TransactionPayment;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use DB;
 use Modules\Installment\Entities\installmentdb;
 use Modules\Installment\Entities\Installments;
+use Modules\Installment\Services\InstallmentService;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
+use Throwable;
 use Yajra\DataTables\DataTables;
 use App\Utils\ModuleUtil;
 use App\Utils\TransactionUtil;
@@ -26,7 +31,8 @@ use App\Utils\TransactionUtil;
 class InstallmentController extends Controller
 {
     protected TransactionUtil $transactionUtil;
-    protected ModuleUtil      $moduleUtil;
+    protected ModuleUtil         $moduleUtil;
+    protected InstallmentService $installmentService;
 
     /**
      * Constructor
@@ -34,159 +40,39 @@ class InstallmentController extends Controller
      * @param  TransactionUtil  $transactionUtil
      * @param  ModuleUtil  $moduleUtil
      */
-    public function __construct (TransactionUtil $transactionUtil, ModuleUtil $moduleUtil)
+    public function __construct(TransactionUtil $transactionUtil, ModuleUtil $moduleUtil)
     {
         $this->transactionUtil = $transactionUtil;
         $this->moduleUtil      = $moduleUtil;
+        $this->installmentService = (new InstallmentService());
     }
 
     /**
      * Display a listing of the resource.
      * @return Application|Factory|View|\Illuminate\View\View
      */
-    public function index (Request $request)
+    public function index(Request $request)
     {
         $business_id = auth()->user()->business_id;
-        $customers   = Contact::where('business_id', '=', $business_id)
-                              ->where('type', '!=', 'supplier')
-                              ->where('created_by', session('user.id'))
-                              ->pluck('name', 'id')
-        ;
-        $customers->prepend(__('lang_v1.select_all'), '0');
+        $customers   = $this->installmentService->customer($business_id);
         return view('installment::reports.index', ['customers' => $customers, 'installment_id' => $request->id]);
     }
 
-
-    public function instalments (Request $request)
+    /**
+     * @param  Request  $request
+     * @return JsonResponse|null
+     */
+    public function installments(Request $request): ?JsonResponse
     {
-        $business_id = request()->session()->get('user.business_id');
-
-
-        $installments = Installments::where('installments.business_id', $business_id)
-                                    ->join('transactions as t', 't.id', 'installments.transaction_id')
-                                    ->where(function ($query) use ($request) {
-                                        if ($request->id > 0) {
-                                            $query->where('installments.contact_id', '=', $request->id);
-                                        }
-
-
-                                        if ($request->installment_id) {
-                                            $query->where('installment_id', '=', $request->installment_id);
-                                        }
-
-                                        if ($request->installment_status == 1) {
-                                            $query->where('payment_id', '>', 0);
-                                        }
-
-                                        if ($request->installment_status == 2) {
-                                            $query->where('installmentdate', '>=', Carbon::now()->addDays(-1));
-                                            $query->where('payment_id', '=', 0);
-                                        }
-                                        $is_admin = auth()->user()->hasRole('Admin#' . session('business.id')) ? true : false;
-                                        if (!$is_admin) {
-                                            $query->where('t.created_by', '=', session('user.id'));
-                                        }
-
-                                        if ($request->installment_status == 3) {
-                                            $query->where('installmentdate', '<', Carbon::now()->addDays(-1));
-                                            $query->where('payment_id', '=', 0);
-                                        }
-
-
-                                        if (!$request->installment_id) {
-                                            if ($request->datefrom && $request->dateto) {
-                                                $query->whereBetween('installmentdate',
-                                                    [$request->datefrom, $request->dateto]);
-                                            }
-                                        }
-                                    })
-                                    ->join('contacts', 'installments.contact_id', '=', 'contacts.id')
-                                    ->select([
-                                        'payment_id', 'installment_number', 'contacts.name', 'installmentdate',
-                                        'installment_value', 'benefit_value',
-                                        DB::raw('installment_value+benefit_value as total_value'), 'paid_date',
-                                        'installments.id'
-                                    ])
-                                    ->orderby('installmentdate')
-        ;
-
-        return datatables()->eloquent($installments)
-                           ->editcolumn('paid_date', function ($row) {
-                               $daylats    = 0;
-                               $currentdat = Carbon::now();
-
-                               $daylats = Carbon::parse($row->installmentdate)->diffInDays($currentdat);
-                               if (Carbon::parse($row->installmentdate) > $currentdat) {
-                                   $monthlats = Carbon::parse($row->installmentdate)->diffInMonths($currentdat);
-                               }
-                               $yearlats = Carbon::parse($row->installmentdate)->diffInYears($currentdat);
-
-                               if ($daylats > 0 && $row->payment_id == 0 && $row->installmentdate < date("Y-m-d")) {
-                                   $st = 'Delayed';
-                                   return $daylats;
-                               } else {
-                                   return '-';
-                               }
-
-
-                           })
-                           ->addColumn('payment_status', function ($row) {
-                               $daylats = 0;
-                               if ($row->payment_id > 0) {
-                                   $st = 'Paid';
-                               }
-
-
-                               if ($daylats > 0 && $row->payment_id == 0) {
-                                   $st = 'Late';
-                               }
-
-
-                               if ($daylats == 0 && $row->payment_id == 0) {
-                                   $st = 'Due';
-                               }
-
-
-                               return $st;
-
-                           })
-                           ->addColumn(
-                               'latdays', function ($row) {
-                               return $row->paid_date;
-                           }
-                           )
-                           ->addColumn(
-                               'action',
-
-                               '<button type="button" class="btn btn-xs btn-primary" onclick="tprint({{$id}})"  >
-                                    <i class="fa fa-print"></i> @lang( \'messages.print\' )</button>
-                     @if($payment_id==0)
-                       @can("installment.add_Collection")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@addpayment\', [$id])}}" class="btn btn-xs btn-primary add_payment"><i class="glyphicon glyphicon-edit"></i> @lang("installment::lang.pebt_Collection")</button>
-                            &nbsp;
-                        @endcan
-                    @endif
-                    @if($payment_id>0)
-                       @can("installment.delete_Collection")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@paymentdelete\', [$id])}}" class="btn btn-xs  btn-danger paymentdelete"><i class="glyphicon glyphicon-edit"></i> @lang("installment::lang.de1_Collection")</button>
-                            &nbsp;
-                        @endcan
-                    @endif
-                    
-                    
-                    @can("installment.delete")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@installmentdelete\', [$id])}}" class="btn btn-xs btn-danger installmentdelete"><i class="glyphicon glyphicon-trash"></i> @lang("messages.delete")</button>
-                    @endcan'
-                           )
-                           ->removeColumn('id')
-                           ->removeColumn('payment_id')
-                           ->rawColumns([9])
-                           ->make(false)
-        ;
+        if ($request->ajax()){
+            $business_id = request()->session()->get('user.business_id');
+            $installments = $this->installmentService->installment($business_id, $request);
+            return $this->installmentService->tableInstallment($installments);
+        }
     }
 
 
-    public function installments_for_home (Request $request)
+    public function installments_for_home(Request $request)
     {
 
         $business_id = request()->session()->get('user.business_id');
@@ -261,7 +147,7 @@ class InstallmentController extends Controller
 
     }
 
-    public function cal_days_diff ($first_date, $second_date)
+    public function cal_days_diff($first_date, $second_date)
     {
         $date1    = new \DateTime($first_date);
         $date2    = new \DateTime($second_date);
@@ -275,7 +161,7 @@ class InstallmentController extends Controller
     /*
      * show payment.blade.php
      * */
-    public function addpayment (Request $request)
+    public function addpayment(Request $request)
     {
 
         $data = Installments::where('id', '=', $request->id)->first();
@@ -323,7 +209,14 @@ class InstallmentController extends Controller
         ]);
     }
 
-    public function storepayment (Request $request)
+    /**
+     * @param  Request  $request
+     * @return array
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     * @throws Throwable
+     */
+    public function storepayment(Request $request)
     {
 
 
@@ -372,7 +265,7 @@ class InstallmentController extends Controller
                 'msg'     => 'Added Successfully'
             ];
             \DB::commit();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
             $result = [
                 'success' => false,
@@ -386,12 +279,12 @@ class InstallmentController extends Controller
      * Show the form for creating a new resource.
      * @return Response
      */
-    public function create ()
+    public function create()
     {
 
     }
 
-    public function updateinstallmentdb ($id)
+    public function updateinstallmentdb($id)
     {
         $paidnumber = Installments::where('installment_id', '=', $id)->where('payment_id', '>', 0)->count();
 
@@ -402,7 +295,7 @@ class InstallmentController extends Controller
 
     }
 
-    public function installmentdelete (Request $request)
+    public function installmentdelete(Request $request)
     {
 
         if (!auth()->user()->can('installment.delete')) {
@@ -427,7 +320,11 @@ class InstallmentController extends Controller
 
     }
 
-    public function paymentdelete (Request $request)
+    /**
+     * @param  Request  $request
+     * @return array
+     */
+    public function paymentdelete(Request $request): array
     {
 
         if (!auth()->user()->can('installment.delete_Collection')) {
@@ -453,9 +350,8 @@ class InstallmentController extends Controller
             'success' => true,
             'msg'     => __('installment:lang.deleted_success')
         ];
+
         return $result;
-
-
     }
 
     /**
@@ -463,7 +359,7 @@ class InstallmentController extends Controller
      * @param  Request  $request
      * @return Response
      */
-    public function store (Request $request)
+    public function store(Request $request)
     {
         //
     }
@@ -473,7 +369,7 @@ class InstallmentController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function show ($id)
+    public function show($id)
     {
 
     }
@@ -483,7 +379,7 @@ class InstallmentController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function edit ($id)
+    public function edit($id)
     {
 
     }
@@ -494,7 +390,7 @@ class InstallmentController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function update (Request $request, $id)
+    public function update(Request $request, $id)
     {
         //
     }
@@ -504,23 +400,26 @@ class InstallmentController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function destroy ($id)
+    public function destroy($id)
     {
         //
     }
 
-    public function system ()
+    public function system()
     {
 
         return view('installment::systems.index');
     }
 
-    public function system_create ()
+    public function system_create()
     {
         return view('installment::systems.create');
     }
 
-    public function printinstallment ($id)
+    /**
+     * @throws Throwable
+     */
+    public function printinstallment($id)
     {
 
         $receipt_details = Installments::findorfail($id);
@@ -537,13 +436,11 @@ class InstallmentController extends Controller
         $installments = Installments::where('installment_id', '=', $receipt_details->installment_id)->get();
 
 
-        $html = view('installment::print.installment',
+        return view('installment::print.installment',
             compact(['receipt_details', 'client', 'installments']))->render();
-
-        return $html;
     }
 
-    public function business ()
+    public function business()
     {
         $data = Business::select('business.id', 'business.name',
             DB::raw('count(products.id) as total'))->join('products', 'business.id', '=',

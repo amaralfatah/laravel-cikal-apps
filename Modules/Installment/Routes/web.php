@@ -30,7 +30,7 @@ Route::middleware([
 
 
     Route::resource('/installment', InstallmentController::class);
-    Route::get('/installments', [InstallmentController::class, 'instalments']);
+    Route::get('/installments', [InstallmentController::class, 'installments']);
     Route::get('/installments_for_home', [InstallmentController::class, 'installments_for_home']);
 
     Route::get('/installmentdelete/{id}', [InstallmentController::class, 'installmentdelete']);
