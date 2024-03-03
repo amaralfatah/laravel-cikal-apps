@@ -133,7 +133,7 @@
                                 '1' => 'Yes',
                                 '0' => 'No',
                                 ],
-                                $query->vendor->is_npwp ?? null, ['class' => 'form-control select2', 'disabled' => true, 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
+                                $query->vendor->is_npwp ?? null, ['class' => 'form-control select2', 'disabled' => false, 'style' => 'width: 100%;','required', 'placeholder' => __('Select NPWP')]); !!}
                             </div>
                         </div>
 
@@ -214,6 +214,13 @@
 
                                         <div class="col-md-2">
                                             <div class="form-group">
+                                                {{-- <div class="checkbox"
+                                                     style="position: absolute;right: 0;transform: translate(-29px, -15px);">
+
+                                                    {!!  Form::checkbox('change_total_before_tax', null, (null),[ 'class' => 'input-icheck', 'id' =>'change_total_before_tax']); !!}
+                                                    {{($transaction->total_before_tax - $transaction->tax_amount - $transaction->final_total  != 0) ?'Uncheck to update': 'update' }}
+                                                </div> --}}
+
                                                 <div>
                                                     {!! Form::label('total_before_tax', __('Total before tax') . ':') !!}
                                                     {!! Form::text('total_before_tax', (int)$transaction->total_before_tax, ['class' => 'form-control split-transaction-amount','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),'data-unit-id' => $transaction->business_units_id, 'data-id' => $transaction->id]); !!}
@@ -347,6 +354,22 @@
                 __write_number($('input#tax_amount_non_npwp'), taxAmountNonNpwp);
 
             }
+
+            $('.input-icheck#change_total_before_tax').each(function (index, el) {
+                $(el).on('click', function (event) {
+                    $('.form-control-icheck').each(function (i, el) {
+                        if (i == index) {
+                            if ($(el).prop('disabled')) {
+                                $(el).prop('disabled', false)
+                            } else {
+                                $(el).prop('disabled', true)
+                            }
+
+                        }
+                    })
+                    console.log('test');
+                });
+            });
 
             $('.input-icheck#change_final_total').each(function (index, el) {
                 $(el).on('click', function (event) {
@@ -533,10 +556,10 @@
                         'contact_id': this.value
                     },
                     success: function (result) {
-                        // console.log(result);
-                        $('select#is_npwp').val(result.is_npwp)
+                        console.log(result.is_npwp);
+                        $('#is_npwp').val(result.is_npwp)
                         $('#tax_number').val(result.tax_number);
-                        $('select#is_npwp').prop('enabled', true)
+                        $('#is_npwp').prop('enabled', true)
 
                     }
                 });

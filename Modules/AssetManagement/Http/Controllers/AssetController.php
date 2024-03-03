@@ -412,10 +412,11 @@ class AssetController extends Controller
 			];
 		}
 
-		return redirect ()
-			->action ( [ \Modules\AssetManagement\Http\Controllers\AssetController::class, 'index' ] )
-			->with ( 'status', $output )
-		;
+		// return redirect ()
+		// 	->action ( [ \Modules\AssetManagement\Http\Controllers\AssetController::class, 'index' ] )
+		// 	->with ( 'status', $output )
+		//;
+		return $output;
 	}
 
 	/**
@@ -486,7 +487,7 @@ class AssetController extends Controller
 		}
 
 		try {
-			$input                   = $request->only ( 'name', 'quantity', 'model',
+			$input = $request->only ( 'name', 'quantity', 'model',
 				'category_id', 'location_id', 'business_sites_id', 'business_units_id', 'purchase_date', 'unit_price', 'depreciation',
 				'is_allocatable', 'description', 'purchase_type', 'serial_no' );
 			$input['is_allocatable'] = !empty( $input['is_allocatable'] ) ? 1 : 0;
@@ -582,10 +583,11 @@ class AssetController extends Controller
 			];
 		}
 
-		return redirect ()
-			->action ( [ \Modules\AssetManagement\Http\Controllers\AssetController::class, 'index' ] )
-			->with ( 'status', $output )
-		;
+		// return redirect ()
+		// 	->action ( [ \Modules\AssetManagement\Http\Controllers\AssetController::class, 'index' ] )
+		// 	->with ( 'status', $output )
+		// ;
+		return $output;
 	}
 
 	/**

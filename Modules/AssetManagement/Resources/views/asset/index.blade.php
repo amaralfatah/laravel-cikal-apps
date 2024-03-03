@@ -291,10 +291,48 @@
                     format: datepicker_date_format,
                 });
 
-                $('form#asset_form').validate({
-                    submitHandler: function(form) {
-                        form.submit();
-                    },
+                $('form#asset_form')
+                .submit(function(e) {
+                    e.preventDefault();
+                    $.ajax({
+                        method: 'POST',
+                        url: $('form#asset_form').attr('action'),
+                        dataType: 'json',
+                        data: $('form#asset_form').serialize(),
+                        success: function(result) {
+                            // console.log(this.data);
+                            if (result.success == true) {
+                                $('#asset_modal').modal('toggle')
+                                toastr.success(result.msg);
+                                assest_datatable.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
+                            }
+                        $('form#asset_form button[type="submit"]').prop('enable', true);
+                        },
+                    });
+                });
+
+                $('form#asset_form_edit')
+                .submit(function(e) {
+                    e.preventDefault();
+                    $.ajax({
+                        method: 'PUT',
+                        url: $('form#asset_form_edit').attr('action'),
+                        dataType: 'json',
+                        data: $('form#asset_form_edit').serialize(),
+                        success: function(result) {
+                            // console.log(this.data);
+                            if (result.success == true) {
+                                $('#asset_modal').modal('toggle')
+                                toastr.success(result.msg);
+                                assest_datatable.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
+                            }
+                        $('form#asset_form_edit button[type="submit"]').prop('enable', true);
+                        },
+                    });
                 });
             });
 
