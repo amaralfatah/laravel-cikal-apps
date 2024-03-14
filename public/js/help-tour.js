@@ -5,9 +5,9 @@ $(document).ready(function() {
         template:
             '<div class=\'popover tour\'><div class=\'arrow\'></div><h3 class=\'popover-title text-bold\'></h3><div class=\'popover-content\'></div><div class=\'popover-navigation\'><button class=\'btn btn-success btn-sm\' data-role=\'prev\'>« ' +
             LANG.prev +
-            '</button>&nbsp;<button class=\'btn btn-success btn-sm\' data-role=\'next\'>' +
+            '</button>&nbsp;<button class=\'btn btn-success btn-primary btn-sm\' data-role=\'next\'>' +
             LANG.next +
-            ' »</button><button class=\'btn btn-default btn-sm\' data-role=\'end\'>' +
+            ' »</button><button class=\'btn btn-default btn-danger btn-sm\' data-role=\'end\'>' +
             LANG.end_tour +
             '</button></div></div>',
         orphan: true,

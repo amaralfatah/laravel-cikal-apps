@@ -93,6 +93,19 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        {!! Form::label('vendor_id', __('Vendor') . ':') !!}
+                                        <div>
+                                            {!! Form::select(
+                                                'vendor_id',
+                                                $vendor,
+                                                null,
+                                                ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;'],
+                                            ) !!}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                         </div>

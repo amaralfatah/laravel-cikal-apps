@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
+use Modules\Accounting\Entities\Contact;
 use Modules\Accounting\Entities\Transaction;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetRequests;
@@ -185,6 +186,7 @@ class BudgetViewDataService
 
         $units = $allLocation['business_units'];
         $units_default = $allLocation['default_business_units'];
+        $vendor = Contact::suppliersDropdown($businessId);
 
         return compact(
             'chart_of_accounts',
@@ -208,7 +210,8 @@ class BudgetViewDataService
             'sites',
             'sites_default',
             'units',
-            'units_default'
+            'units_default',
+            'vendor'
         );
     }
 

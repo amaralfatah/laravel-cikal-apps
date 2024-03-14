@@ -290,7 +290,10 @@ class BudgetService
     }
 
     /**
-     * @throws Exception
+     * @param  array  $payloads
+     * @param  string  $userId
+     * @param  bool  $withValidation
+     * @return array
      */
     public function createBudgetRequestData(array $payloads, string $userId, bool $withValidation = false): array
     {
@@ -335,6 +338,12 @@ class BudgetService
         }
     }
 
+    /**
+     * @param  array  $input
+     * @param  string  $businessId
+     * @param  string  $userId
+     * @return BudgetRequests|null
+     */
     public function create(array $input, string $businessId, string $userId): null|BudgetRequests
     {
 

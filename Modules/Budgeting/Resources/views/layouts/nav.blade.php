@@ -29,7 +29,7 @@
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.create_budget_plan'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget') }}</a>
+                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget Plan') }}</a>
                     </li>
                 @endif
             </ul>

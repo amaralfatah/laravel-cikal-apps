@@ -137,6 +137,11 @@ class BudgetingController extends Controller
     }
 
 
+    /**
+     * @param  Request  $request
+     * @return array{success: bool, errors: null|\Throwable, msg: mixed|string}
+     * @throws Throwable
+     */
     public function createPlan(Request $request)
     {
 
@@ -632,6 +637,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.payment_type' => 'string|required',
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
+                'budget_requests.*.vendor_id' => 'integer|nullable',
 //                'budget_requests.*.split_business_units' => 'nullable|array|required_if:budget_requests.*.invoice_type,split_by_amount',
 
                 'budget_requests.*.split_units' => 'nullable|array|required_if:invoice_type,split',
