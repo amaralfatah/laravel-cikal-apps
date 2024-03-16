@@ -17,5 +17,6 @@
   "AiAssistance": true,
   "WhatsApp": true,
   "Budgeting": true,
-  "Installment": true
+  "Installment": true,
+  "EnrollmentManagements": true
 }

@@ -1,0 +1,12 @@
+{
+  "name": "EnrollmentManagements",
+  "alias": "enrollmentmanagements",
+  "author": "Satrio Dwi Prabowo at Qlok",
+  "description": "Enrollment for Sekolah Cikal",
+  "keywords": [],
+  "priority": 0,
+  "providers": [
+    "Modules\\EnrollmentManagements\\Providers\\EnrollmentManagementsServiceProvider"
+  ],
+  "files": []
+}
