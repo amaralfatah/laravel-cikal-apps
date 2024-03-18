@@ -1,9 +1,30 @@
-@extends('enrollmentmanagements::layouts.master')
+@extends('layouts.app')
+
+@section('title', __('enrollmentmanagements::lang.enrollment'))
 
 @section('content')
-	<h1>Hello World</h1>
+    @include('enrollmentmanagements::layouts.nav')
+    <!-- Content Header (Page header) -->
+    <!-- Main content -->
+    <section class="content no-print">
+        @component('components.widget', ['class' => 'box-solid'])
+            <div class="row">
+                <div class="col-md-12">
+                    @slot('tool')
+                        <div class="box-tools">
 
-	<p>
-		This view is loaded from module: {!! config('enrollmentmanagements.name') !!}
-	</p>
-@endsection
+                        </div>
+                    @endslot
+
+                </div>
+            </div>
+            <div class="modal fade whatsapp_add_modal" role="dialog"
+                 aria-labelledby="gridSystemModalLabel">
+            </div>
+            <div class="modal fade whatsapp_edit_modal" role="dialog"
+                 aria-labelledby="gridSystemModalLabel">
+            </div>
+        @endcomponent
+    </section>
+    <!-- /.content -->
+@stop
