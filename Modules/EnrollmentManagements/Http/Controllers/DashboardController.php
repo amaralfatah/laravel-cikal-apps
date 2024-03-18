@@ -5,16 +5,26 @@ namespace Modules\EnrollmentManagements\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\EnrollmentManagements\Services\DashboardService;
 
 class DashboardController extends Controller
 {
+    public DashboardService $dashboardService;
+
+    public function __construct() {
+        $this->dashboardService = (new DashboardService());
+    }
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index()
     {
-        return view('enrollmentmanagements::dashboard.index');
+        $dataSet = $this->dashboardService->enrollmentStudentChart();
+        $chart = $dataSet['chart'];
+        $highCart = $dataSet['highcart'];
+        return view('enrollmentmanagements::dashboard.index',
+        compact('chart', 'highCart'));
     }
 
     /**
