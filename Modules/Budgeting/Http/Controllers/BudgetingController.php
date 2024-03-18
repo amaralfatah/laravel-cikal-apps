@@ -689,7 +689,7 @@ class BudgetingController extends Controller
                 $data = collect($budgetRequest)->except([
                     'desc','coa','coa_sub','payment_type',
                     'vendor_type','budget_type','business_units_from_id', 'split_units',
-                    'request_coa','request_coa_sub'
+                    'request_coa','request_coa_sub', 'vendor_id'
                 ])
                     ->toArray();
                 $parentId = Str::uuid()->toString();

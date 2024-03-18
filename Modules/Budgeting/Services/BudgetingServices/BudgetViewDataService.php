@@ -328,9 +328,25 @@ class BudgetViewDataService
     {
         return collect($budgetRequest->budgetRequestDetails ?? [])
             ->map(function ($budgetRequestDetail) use ($budgetRequest) {
+                if(blank($budgetRequestDetail->splitBills ?? null)) {
+                    $transaction = collect($budgetRequest->transactions)
+                        ->where('business_units_id', $budgetRequestDetail->business_units_id)
+                        ->where('coa_id', $budgetRequestDetail->coa_id)
+                        ->first();
+                    $taxAmount = $transaction->tax_amount ?? 0;
+                } else{
+                    $taxAmount = collect($budgetRequest->transactions)
+                        ->whereIn('business_units_id', $budgetRequestDetail->splitBills->pluck('business_units_id')->toArray())
+                        ->sum('tax_amount');
+                    $transaction = null;
+                }
+
+
                 $data = collect($budgetRequestDetail)->except(['split_bills'])->toArray();
                 $data['business_units_from_id'] = $budgetRequest->business_units_id;
                 $data['category_name'] = $budgetRequest->category->name;
+                $data['tax_amount'] = $taxAmount;
+                $data['transaction_id'] = $transaction ? $transaction->id : null;
                 $data['coa'] = $budgetRequestDetail->coa_id;
                 $data['coa_name'] = $budgetRequestDetail->coa->name;
                 $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
@@ -347,26 +363,35 @@ class BudgetViewDataService
                 $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
                 $data['budget_type_name'] = $budgetRequest->budget_type;
                 $data['desc'] = $budgetRequestDetail->note;
+
                 $data['split_units'] = collect($budgetRequestDetail->splitBills ?? [])
-                    ->map(function ($budgetRequestDetail) use ($budgetRequest) {
-                        $data = collect($budgetRequestDetail)->except(['split_bills'])->toArray();
-                        $data['business_units_from_id'] = $budgetRequest->business_units_id;
+                    ->map(function ($splitBill) use ($budgetRequest, $budgetRequestDetail) {
+                        $transaction = collect($budgetRequest->transactions)
+                            ->where('business_units_id', $splitBill->business_units_id)
+                            ->where('coa_id', $splitBill->coa_id)
+                            ->first();
+                        $taxAmount = $transaction->tax_amount ?? 0;
+
+                        $data = collect($splitBill)->except(['split_bills'])->toArray();
+                        $data['business_units_from_id'] = $splitBill->business_units_id;
                         $data['category_name'] = $budgetRequest->category->name;
-                        $data['coa'] = $budgetRequestDetail->coa_id;
-                        $data['coa_name'] = $budgetRequestDetail->coa->name;
-                        $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
-                        $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
-                        $data['coa_sub_name'] = $budgetRequestDetail->coaSub->name;
-                        $data['request_coa'] = $budgetRequestDetail->request_coa_id;
-                        $data['request_coa_name'] = $budgetRequestDetail->request_coa;
-                        $data['request_coa_sub'] = $budgetRequestDetail->request_coa_sub_id;
-                        $data['request_coa_sub_name'] = $budgetRequestDetail->request_coa_sub;
+                        $data['tax_amount'] = $taxAmount;
+                        $data['transaction_id'] = $transaction ? $transaction->id : null;
+                        $data['coa'] = $splitBill->coa_id;
+                        $data['coa_name'] = $splitBill->coa->name;
+                        $data['gl_code'] = $splitBill->coa->gl_code;
+                        $data['coa_sub'] = $splitBill->coa_sub_id;
+                        $data['coa_sub_name'] = $splitBill->coaSub->name;
+                        $data['request_coa'] = $splitBill->request_coa_id;
+                        $data['request_coa_name'] = $splitBill->request_coa;
+                        $data['request_coa_sub'] = $splitBill->request_coa_sub_id;
+                        $data['request_coa_sub_name'] = $splitBill->request_coa_sub;
                         $data['expense_name'] = $budgetRequest->expenseCategory->name;
                         $data['entity_name'] = $budgetRequest->businessLocation->name;
                         $data['site_name'] = $budgetRequest->businessSite->name;
                         $data['unit_from_name'] = $budgetRequest->businessUnit->name;
-                        $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
-                        $data['desc'] = $budgetRequestDetail->note;
+                        $data['unit_name'] = $splitBill->businessUnit->name;
+                        $data['desc'] = $splitBill->note;
                         $data['budget_type_name'] = $budgetRequest->budget_type;
                         return $data;
                     })->toArray();
@@ -401,7 +426,7 @@ class BudgetViewDataService
                 'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
                 'taxRate',
-                'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
+                'transactions:id,total_before_tax,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id',
                 'transactions.businessUnit:id,name',
                 'expenseCategory',
                 'transactions.transactionPayments',

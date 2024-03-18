@@ -393,33 +393,16 @@ class TaxRateController extends Controller
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
             $budgetRequest = BudgetRequests::findOrFail($id);
-            $query = BudgetRequests::query()
-                ->with([
-                'category:id,name',
-                'codeOfAccount:name,id',
-                'createdBy:first_name,last_name,id',
-                'businessLocation:id,name',
-                'contact',
-                'businessSite:id,name',
-                'businessUnit:name,id,share_rate',
-                'expenseCategory:name,id',
-                'taxRate',
-                'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
-                'transactions.businessUnit:id,name',
-                'expenseCategory',
-                'transactions.transactionPayments',
-                'budgetApproval',
-                'expenseCategory',
-                'vendor',
-                'budgetRequestDetails'
-            ])->findOrFail($id);
+            $data = $this->budgetService->viewData->showDetails($id);
+            $query = $data['query'];
+            $dataTable = $data['dataTable'];
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
             $selectedContactType = $contactType ? 1 : 0;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
             return view('tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType'));
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable'));
         }
         return false;
     }
@@ -440,42 +423,39 @@ class TaxRateController extends Controller
             ];
             $queryTransaction = BudgetRequests::findOrFail($id);
             try {
-                $payload = Validator::make($request->only('tax_id', 'is_npwp', 'split_bills', 'vendor_id'), [
+                $payload = Validator::make($request->only('tax_id', 'is_npwp', 'transaction_tax_rates', 'vendor_id'), [
                     'tax_id' => 'required|string',
                     'vendor_id' => 'nullable',
                     'is_npwp' => 'required|numeric|min:0|max:1',
-                    'split_bills' => 'required|array',
-                    'split_bills.*.id' => 'required|string',
-                    'split_bills.*.tax_amount' => 'required|numeric',
-                    'split_bills.*.total_before_tax' => 'required|numeric',
-                    'split_bills.*.final_total' => 'required|numeric|integer',
+                    'transaction_tax_rates' => 'required|array',
+                    'transaction_tax_rates.*.id' => 'required|string',
+                    'transaction_tax_rates.*.tax_amount' => 'required|numeric',
+
+//                    'split_bills' => 'required|array',
+//                    'split_bills.*.id' => 'required|string',
+//                    'split_bills.*.tax_amount' => 'required|numeric',
+//                    'split_bills.*.total_before_tax' => 'required|numeric',
+//                    'split_bills.*.final_total' => 'required|numeric|integer',
 
                 ])->validate();
 
                 BudgetRequests::where('id', $id)
                     ->update([
-                        'tax_rate_id' => $payload['tax_id'],
-                        'vendor_id' => $payload['vendor_id']
+                        'tax_rate_id' => $payload['tax_id']
                     ]);
-                // -- update for supplier / vendor
-                Transaction::where('ref_no', $queryTransaction->budget_no)
-                    ->update(['contact_id' => $payload['vendor_id']]);
 
-                $transactions = Transaction::whereIn('id', collect($payload['split_bills'])->pluck('id')->toArray())->get()->toArray();
+                $transactions = Transaction::whereIn('id', collect($payload['transaction_tax_rates'])->pluck('id')->toArray())->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
-                    $payloadData = collect($payload['split_bills'])->where('id', $item['id'])->first();
-                    $item['tax_amount'] = $payloadData['tax_amount'];
-                    $item['total_before_tax'] = $payloadData['total_before_tax'];
-                    $item['final_total'] = $payloadData['final_total'];
+                    $transactionPayloadData = collect($payload['transaction_tax_rates'])->where('id', $item['id'])->first();
+                    $item['tax_amount'] = $transactionPayloadData['tax_amount'];
+                    $item['final_total'] = $item['total_before_tax'] - $transactionPayloadData['tax_amount'];
+                    $item['tax_id'] = $payload['tax_id'];
                     return $item;
                 })->toArray();
 
-                // -- update transaction table tax_id for budget
-                $budgetReq = BudgetRequests::where('id', $id)->first();
-                Transaction::where('ref_no', $budgetReq->budget_no)->update(['tax_id' => $payload['tax_id']]);
 
                 if ($isHasAccess) {
-                    Transaction::upsert($transactionData, ['id'], ['tax_amount', 'total_before_tax', 'final_total']);
+                    Transaction::upsert($transactionData, ['id'], ['tax_amount', 'tax_id', 'final_total']);
                 }
 // ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
 //                if (!blank($budgetReq)) {
@@ -501,7 +481,7 @@ class TaxRateController extends Controller
                 DB::rollBack();
                 \Log::warning($e->getMessage());
                 $output = ['success' => false,
-                    'msg' => __('messages.something_went_wrong')
+                    'msg' => $e->getMessage()//__('messages.something_went_wrong')
                 ];
             }
             return $output;
@@ -515,10 +495,14 @@ class TaxRateController extends Controller
             abort(403, 'Unauthorized action.');
         }
         if (request()->ajax()) {
-
+            $taxAmount = $request->tax_amount;
             $business_id = request()->session()->get('user.business_id');
             $taxRate = TaxRate::where('business_id', $business_id)->find($request->tax_rate_id);
-            $budgetRequest = BudgetRequests::where('id', $request->budget_request_id)->with(['transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id'])->first();
+            $budgetRequest = BudgetRequests::where('id', $request->budget_request_id)
+                ->with([
+                    'transactions:id,total_before_tax,tax_amount,final_total,ref_no,business_units_id',
+                    'vendor:id,name,is_npwp'
+                ])->first();
 
             $splitBusinessUnits = collect($budgetRequest->transactions)->pluck('business_units_id');
 
@@ -530,22 +514,39 @@ class TaxRateController extends Controller
                 $budgetSplitBills[$id] = $tax->share_rate == 0 ? 1 : 0;
             }
 
+            $taxAmountNpwp = ($budgetRequest->amount * $taxRate->amount);
+            $taxAmountNonNpwp = ($budgetRequest->amount * $taxRate->amount_non_npwp);
+
+            if($budgetRequest->vendor->is_npwp == 1){
+                $taxAmountNpwp = blank($taxAmount) ?  $taxAmountNpwp : $taxAmount;
+                $taxAmount = $taxAmountNpwp;
+            } else{
+                $taxAmountNonNpwp = blank($taxAmount) ? $taxAmountNonNpwp : $taxAmount;
+                $taxAmount = $taxAmountNonNpwp;
+            }
+
             $shareAmount = $this->calculateShares(
-                $budgetSplitBills, $budgetRequest->amount,
-                ($budgetRequest->amount * $taxRate->amount),
-                ($budgetRequest->amount * $taxRate->amount_non_npwp));
+                $budgetSplitBills,
+                $budgetRequest->amount,
+                $taxAmountNpwp,
+                $taxAmountNonNpwp,
+                collect($budgetRequest->transactions)->toArray(),
+                $taxAmount
+            );
+
 
             return [
                 'success' => true,
                 'data' => $shareAmount,
-                'tax_rates' => $taxRate
+                'tax_rates' => $taxRate,
+                'test' => $budgetSplitBills
             ];
 
 
         }
     }
 
-    private function calculateShares($percentages, $amount, $amountNpwp, $amountNonNpwp)
+    private function calculateShares($percentages, $amount, $amountNpwp, $amountNonNpwp, $transactions, $taxAmount)
     {
 //        dd($percentages, $amount, $amountNpwp, $amountNonNpwp);
         // Normalize percentages to ensure the sum is 100%
@@ -560,19 +561,57 @@ class TaxRateController extends Controller
             $shareAmount = ($normalizedPercentage / 100) * $amount;
             $shareAmountNonNpwp = ($normalizedPercentage / 100) * $amountNonNpwp;
             $shareAmountNpwp = ($normalizedPercentage / 100) * $amountNpwp;
-            $shares[$friend] = [
+            $shares = [
                 'amount' => $shareAmount,
                 'final_npwp' => $shareAmount - $shareAmountNpwp,
                 'final_non_npwp' => $shareAmount - $shareAmountNonNpwp,
                 'npwp_amount' => $shareAmountNpwp,
                 'non_npwp_amount' => $shareAmountNonNpwp,
                 'tax' => ($normalizedPercentage / 100),
-                'details' => [$amount, $amountNonNpwp, $amountNpwp]
+                'details' => [$amount, $amountNonNpwp, $amountNpwp],
+                'distributed_tax_amount' => $this->distributeTax($transactions, $taxAmount)
             ];
         }
 
         return $shares;
     }
+
+    public function distributeTax($persons, $totalTax)
+    {
+        // Calculate the total final amount
+        $totalFinalAmount = array_reduce($persons, function ($carry, $person) {
+            return $carry + $person['final_total'];
+        }, 0);
+
+        // Calculate the total tax amount needed
+        $totalTaxNeeded = floor(($totalTax / $totalFinalAmount) * array_sum(array_column($persons, 'final_total')));
+
+        // Distribute tax amount proportionally
+        foreach ($persons as &$person) {
+            $person['tax_amount'] = floor(($person['final_total'] / $totalFinalAmount) * $totalTax);
+        }
+
+        // Distribute remaining tax if any
+        $remainingTax = $totalTaxNeeded - array_sum(array_column($persons, 'tax_amount'));
+
+        // Distribute remaining tax evenly among persons
+        if ($remainingTax > 0) {
+            // Sort persons by final amount ascending
+            usort($persons, function ($a, $b) {
+                return $a['final_total'] <=> $b['final_total'];
+            });
+
+            // Distribute remaining tax evenly among persons
+            for ($i = 0; $i < $remainingTax; $i++) {
+                $persons[$i % count($persons)]['tax_amount']++;
+            }
+        }
+
+        // Output the result
+        return$persons;
+    }
+
+
 
     public function reportTax()
     {

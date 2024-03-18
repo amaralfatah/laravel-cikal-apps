@@ -13,7 +13,8 @@
                     {{ Form::tabNav('first_name', [
                             ['name' => 'Budget Details' , 'id' => 'budget_detail', 'class' => 'text-black'],
                             ['name' => 'Bill Details' , 'id' => 'bill_detail'],
-                            ['name' => 'Approve Details', 'id' => 'approve_detail']
+                            ['name' => 'Approve Details', 'id' => 'approve_detail'],
+                            ['name' => 'Documents', 'id' => 'documents']
                            ])
                      }}
                 </div>
@@ -532,6 +533,25 @@
                 <br>
             </div>
         </div>
+        <!-- Documents -->
+        <div class="modal-body tab-item-detail hidden">
+
+            <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px"
+                 id="documents">
+
+                <div class="row">
+                    @foreach($query->attachments as $document)
+                        <div class="col-sm-3 col-md-3 invoice-col">
+                            <a class="thumbnail" href="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}" target="blank">
+                                <img src="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}" alt="attachment image">
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+                <br>
+            </div>
+        </div>
+
         <div class="modal-footer">
             {{-- @if($job_sheet->status->is_completed_status != 1)
                 <button type="submit" class="btn btn-danger ladda-button update_status_button hide mark-as-complete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.add_parts_and_mark_complete' )</button>
