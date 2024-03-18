@@ -9,7 +9,9 @@ class AddCoaSubId extends Migration
     public function up(): void
     {
         Schema::table('budget_requests', function (Blueprint $table) {
-            $table->foreignUuid('coa_sub_id')->after('coa')->nullable();
+            if (!Schema::hasColumn('budget_requests', 'coa_sub_id')) {
+                $table->uuid('coa_sub_id')->after('coa')->nullable();
+            }
         });
     }
 }
