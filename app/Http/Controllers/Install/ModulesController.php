@@ -56,7 +56,7 @@ class ModulesController extends Controller
 				$modules[$module]['install_link'] = action ( '\Modules\\' . $details['name'] . '\Http\Controllers\InstallController@index' );
 			}
 			catch ( \Exception $e ) {
-			//	dd ( $e->getMessage () . $e->getCode () );
+				dd ( $e->getMessage () . $e->getCode () );
 				$modules[$module]['install_link'] = '#';
 			}
 

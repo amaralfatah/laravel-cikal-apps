@@ -1,5 +1,6 @@
 <?php
 
 return [
-    'name' => 'EnrollmentManagements'
+    'name' => 'Enrollment Managements',
+    'version' => '1.0'
 ];
