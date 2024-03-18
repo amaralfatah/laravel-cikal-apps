@@ -105,7 +105,7 @@ class DataController extends Controller
             Menu::modify(
                 'admin-sidebar-menu',
                 function ($menu) use ($is_admin) {
-                    $menu->url(action([EnrollmentManagementsController::class, 'index']),
+                    $menu->url(action([DashboardController::class, 'index']),
                         '&nbsp;&nbsp;' . __('Enrollment'), [
                             'icon'   => 'fa fal fa-id-card',
                             'style'  => config('app.env') == 'demo' ? 'background-color: #D483D9;' : '',
