@@ -5,16 +5,35 @@ namespace Modules\EnrollmentManagements\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\EnrollmentManagements\Services\SettingServices\SettingsService;
+use Validator;
 
 class SettingsController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->settingService = new SettingsService();
+    }
+
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index()
     {
-        return view('enrollmentmanagements::index');
+
+        if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+
+
+        if (request()->ajax()) {
+            $businessId = request()->session()->get('user.business_id');
+            return $this->settingService->ajax()->getTable($businessId);
+        }
+            return view('enrollmentmanagements::settings.index');
     }
 
     /**
@@ -23,7 +42,7 @@ class SettingsController extends Controller
      */
     public function create()
     {
-        return view('enrollmentmanagements::create');
+        return view('enrollmentmanagements::settings.modal.create');
     }
 
     /**
@@ -33,7 +52,25 @@ class SettingsController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        try {
+            $payload = Validator::make($request->all(), [
+                'name' => 'required|string',
+            ])->validate();
+
+            $this->settingService->store($payload);
+            $output = [
+                'success' => true,
+                'msg' =>  __ ( 'messages.save' ),
+            ];
+        } catch (\Exception $e) {
+            $output = [
+                'success' => false,
+                'msg' =>  $e->getMessage() //__ ( 'messages.something_went_wrong' ),
+            ];
+        }
+
+        return $output;
     }
 
     /**
@@ -53,7 +90,7 @@ class SettingsController extends Controller
      */
     public function edit($id)
     {
-        return view('enrollmentmanagements::edit');
+        return view('enrollmentmanagements::settings.modal.edit',['record' => $this->settingService->find($id)]);
     }
 
     /**
@@ -64,7 +101,24 @@ class SettingsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        try {
+            $payload = Validator::make($request->all(), [
+                'name' => 'required|string',
+            ])->validate();
+
+            $this->settingService->update($id, $payload);
+            $output = [
+                'success' => true,
+                'msg' =>  __ ( 'messages.save' ),
+            ];
+        } catch (\Exception $e) {
+            $output = [
+                'success' => false,
+                'msg' =>  $e->getMessage() //__ ( 'messages.something_went_wrong' ),
+            ];
+        }
+
+        return $output;
     }
 
     /**
@@ -74,6 +128,19 @@ class SettingsController extends Controller
      */
     public function destroy($id)
     {
-        //
+        try {
+            $this->settingService->delete($id);
+            $output = [
+                'success' => true,
+                'msg' =>  __ ( 'messages.save' ),
+            ];
+        } catch (\Exception $e) {
+            $output = [
+                'success' => false,
+                'msg' =>  $e->getMessage() //__ ( 'messages.something_went_wrong' ),
+            ];
+        }
+
+        return $output;
     }
 }

@@ -51,6 +51,11 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
     // -- Settings Data
     Route::prefix('settings')->group(function () {
         Route::get('/', [SettingsController::class, 'index']);
+        Route::get('/create', [SettingsController::class, 'create']);
+        Route::post('/store', [SettingsController::class, 'store']);
+        Route::get('/edit/{id}', [SettingsController::class, 'edit']);
+        Route::put('/edit/{id}', [SettingsController::class, 'update']);
+        Route::delete('/delete/{id}', [SettingsController::class, 'destroy']);
     });
 });
 
