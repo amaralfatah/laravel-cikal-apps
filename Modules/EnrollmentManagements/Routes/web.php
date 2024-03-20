@@ -36,11 +36,13 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
     // -- Master Data
     Route::prefix('master')->group(function () {
         Route::get('/', [MasterDataController::class, 'index']);
+        Route::post('store', [MasterDataController::class, 'store']);
     });
 
     // -- Import Data
     Route::prefix('import')->group(function () {
         Route::get('/', [ImportController::class, 'index']);
+        Route::post('store', [ImportController::class, 'store']);
     });
 
     // -- Monitoring Data

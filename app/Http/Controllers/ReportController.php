@@ -4213,7 +4213,7 @@ class ReportController extends Controller
 				                 $query->whereRaw ( "CONCAT(COALESCE(surname, ''), ' ', COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) like ?", [ "%{$keyword}%" ] );
 			                 } )
 			                 ->editColumn ( 'description', function ($row) {
-				                 return __ ( 'lang_v1.' . $row->description );
+				                 return __ ( 'lang_v1.imported'). ' '. '('.$row->description.')';
 			                 } )
 			                 ->rawColumns ( [ 'note' ] )
 			                 ->make ( true )

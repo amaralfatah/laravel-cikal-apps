@@ -104,9 +104,9 @@ class DataController extends Controller
         if (auth()->user()->can('enrollment.view') && $isEnrollmentEnabled) {
             Menu::modify(
                 'admin-sidebar-menu',
-                function ($menu) use ($is_admin) {
+                static function ($menu) use ($is_admin) {
                     $menu->url(action([DashboardController::class, 'index']),
-                        '&nbsp;&nbsp;' . __('Enrollment'), [
+                        '' . __('Enrollment'), [
                             'icon'   => 'fa fal fa-id-card',
                             'style'  => config('app.env') == 'demo' ? 'background-color: #D483D9;' : '',
                             'active' => request()->segment(1) == 'enrollment'

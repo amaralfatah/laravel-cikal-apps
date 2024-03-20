@@ -14,7 +14,7 @@ class MonitoringController extends Controller
      */
     public function index()
     {
-        return view('enrollmentmanagements::index');
+        return view('enrollmentmanagements::monitoring.index');
     }
 
     /**

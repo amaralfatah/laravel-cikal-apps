@@ -7,7 +7,7 @@
 	<!-- Content Header (Page header) -->
 	<!-- Main content -->
 	<section class="content no-print">
-		@component('components.widget', ['class' => 'box-solid'])
+		@component('components.widget', ['class' => 'box-solid', 'title' => 'Import'])
 			<div class="row">
 				<div class="col-md-12">
 					@slot('tool')
@@ -15,7 +15,15 @@
 
 						</div>
 					@endslot
+						{!! Form::open(['url' => action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'store']), 'method' => 'post', 'files' => true]) !!}
+						<div class="form-group">
+							{!! Form::label('enrollment_files', 'Upload File') !!}
+							{!! Form::file('enrollment_files', ['class' => 'form-control-file']) !!}
+						</div>
 
+						{!! Form::submit('Upload', ['class' => 'btn btn-primary']) !!}
+
+						{!! Form::close() !!}
 				</div>
 			</div>
 			<div class="modal fade whatsapp_add_modal" role="dialog"

@@ -7,7 +7,7 @@
     <!-- Content Header (Page header) -->
     <!-- Main content -->
     <section class="content no-print">
-        @component('components.widget', ['class' => 'box-solid'])
+	    @component('components.widget', ['class' => 'box-solid', 'title' => 'Master Data Enrollment'])
             <div class="row">
                 <div class="col-md-12">
                     @slot('tool')

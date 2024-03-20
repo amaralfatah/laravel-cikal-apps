@@ -2,9 +2,8 @@
 
 namespace Modules\EnrollmentManagements\Services;
 
-
 use ConsoleTVs\Charts\Classes\Chartjs\Chart;
-use ConsoleTVs\Charts\Classes\Highcharts\Chart as Hightcarts;
+use ConsoleTVs\Charts\Classes\Highcharts\Chart as HighChart;
 
 class DashboardService
 {
@@ -13,7 +12,7 @@ class DashboardService
         //
     }
 
-    public function enrollmentStudentChart()
+    public function enrollmentStudentChart(): array
     {
          $enrollmentData = [
             '2020' => 100,
@@ -32,19 +31,59 @@ class DashboardService
         $years = array_keys($enrollmentData);
         $totals = array_values($enrollmentData);
         $totalsStudent = array_values($student);
+
         $chart = new Chart();
         $chart->title('Enrollment Chart');
         $chart->labels($years)
-              ->dataset('Total Enrollment', 'bar', $totals);
+              ->dataset('Total Enrollment', 'pie', $totals)
+              ->options([
+                  'color' => '#ff0000',
+                  ]);
+        $chart->options($this->chartOptions('Enrollment Chart'));
+        $chart->api();
 
-        $highCart = new Hightcarts();
+        $highCart = new HighChart();
         $highCart->title('Summary of enrollment');
 
         // Menambahkan data ke chart
         $highCart->labels($years);
-             $highCart->dataset('Total Enrollment', 'area', $totals);
-              $highCart->dataset('Student', 'area', $totalsStudent);
-
+        $highCart->dataset('Total Enrollment', 'area', $totals);
+        $highCart->dataset('Student', 'area', $totalsStudent);
+        $highCart->api();
         return ['chart' => $chart, 'highcart' => $highCart];
     }
+
+    private function chartOptions($title): array
+    {
+		return [
+            [
+            'x' => [
+            'type' => 'time',
+            'ticks' => [
+            'autoSkip' => true,
+            'maxTicksLimit' => 20
+            ],
+            'display' => true,
+            'scaleLabel' => [
+            'display' => true,
+            'labelString' => 'Point'
+            ]
+            ],
+            'y' => [
+            'display' => true,
+            'scaleLabel' => [
+            'display' => true,
+            'labelString' => 'Value'
+            ]
+            ]
+            ],
+            'legend' => [
+				'align'         => 'right',
+				'verticalAlign' => 'top',
+				'floating'      => true,
+				'layout'        => 'vertical',
+				'padding'       => 20,
+			],
+		];
+	}
 }
