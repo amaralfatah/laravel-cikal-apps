@@ -81,7 +81,7 @@
                         name: 'grade', defaultContent: 1, orderable: false, "searchable": false,
                         'render': function (data, type, rowData, meta) {
                             if (type === 'display') {
-                                data = rowData?.grade?.name ?? ''
+                                data = rowData?.enrollment_student_grade?.name ?? ''
                             }
                             return data;
                         }
