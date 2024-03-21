@@ -14,8 +14,6 @@ return new class extends Migration {
     {
         Schema::table('enrollment_student_registrations', static function (Blueprint $table) {
             $table->text('database')->after('term')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
         });
     }
 

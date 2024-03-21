@@ -11,6 +11,10 @@ class EnrollmentStudentTests extends Model
 
     protected $guarded = ['id'];
 
+    public function enrollmentStudentRegister()
+    {
+        return $this->belongsTo(EnrollmentStudentRegistrations::class, 'registration_student_id');
+    }
     protected static function newFactory()
     {
         return \Modules\EnrollmentManagements\Database\factories\EnrollmentStudentTestsFactory::new();

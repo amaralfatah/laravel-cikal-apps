@@ -23,9 +23,9 @@ class SettingsController extends Controller
     public function index()
     {
 
-        if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
-            abort(403, 'Unauthorized action.');
-        }
+//        if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
+//            abort(403, 'Unauthorized action.');
+//        }
 
 
 

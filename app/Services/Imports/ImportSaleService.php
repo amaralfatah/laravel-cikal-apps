@@ -382,6 +382,7 @@ class ImportSaleService
         $sell_transactions = [];
         $invoice_total = [];
         $order_total = 0;
+
         foreach ($data as $line_data) {
             $order_total = $this->getOrderTotal($data, $line_data);
             $sellLine = $this->syncSellLineImportData($business_id, $line_data, $row_index, $location_id, $business_sites_id, $business_units_id);

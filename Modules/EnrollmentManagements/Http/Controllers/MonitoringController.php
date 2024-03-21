@@ -5,15 +5,27 @@ namespace Modules\EnrollmentManagements\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\EnrollmentManagements\Entities\EnrollmentManagements;
+use Modules\EnrollmentManagements\Services\MonitoringServices\MonitoringService;
+use Yajra\DataTables\Facades\DataTables;
 
 class MonitoringController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->monitoringService = new MonitoringService();
+    }
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index()
     {
+        if (request()->ajax()) {
+            $businessId = request()->session()->get('user.business_id');
+            return $this->monitoringService->ajax()->getTable($businessId);
+        }
         return view('enrollmentmanagements::monitoring.index');
     }
 
