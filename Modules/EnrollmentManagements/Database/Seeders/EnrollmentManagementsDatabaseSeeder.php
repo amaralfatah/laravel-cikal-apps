@@ -16,6 +16,9 @@ class EnrollmentManagementsDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-         $this->call(EnrollmentStudentGradeTableSeeder::class);
+         $this->call([
+             EnrollmentStudentGradeTableSeeder::class,
+             DiscountTableSeeder::class
+         ]);
     }
 }
