@@ -9,12 +9,12 @@ $(document).ready(function() {
 
 
 $(document).ready(function(){
-    var path = window.location.href; 
+    var path = window.location.href;
     var breadcrumb = path.split('/');
     var breadcrumb_last_item = breadcrumb[breadcrumb.length-1];
-    
+
     var anchor = $(".nav.navbar-nav li a[href$='"+breadcrumb_last_item+"']");
-    
+
     anchor.parent().addClass("active");
 });
 
@@ -492,6 +492,7 @@ $(document).ready(function() {
             { data: 'contact_id', name: 'contact_id' },
             { data: 'supplier_business_name', name: 'supplier_business_name' },
             { data: 'name', name: 'name' },
+            { data: 'parent_name', name: 'parent_name', defaultContent : 1 },
             { data: 'email', name: 'email' },
             { data: 'tax_number', name: 'tax_number' },
             { data: 'credit_limit', name: 'credit_limit' },

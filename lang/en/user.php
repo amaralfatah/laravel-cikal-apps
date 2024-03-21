@@ -31,6 +31,7 @@ return [
 	'manage_users'         => 'Manage users',
 	'all_users'            => 'All users',
 	'name'                 => 'Name',
+	'parent_name'          => 'Parent Name',
 	'role'                 => 'Role',
 	'add_user'             => 'Add user',
 	'user_added'           => 'User added successfully',

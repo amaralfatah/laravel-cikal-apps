@@ -132,6 +132,7 @@
                         @elseif( $type == 'customer')
                             <th>@lang('business.business_name')</th>
                             <th>@lang('user.name')</th>
+                            <th>@lang('user.parent_name')</th>
                             <th>@lang('business.email')</th>
                             <th>@lang('contact.tax_no')</th>
                             <th>@lang('lang_v1.credit_limit')</th>
