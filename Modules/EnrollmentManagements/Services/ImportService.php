@@ -31,9 +31,9 @@ use Modules\EnrollmentManagements\Entities\EnrollmentStudentRegistrations;
 class ImportService
 {
     protected TransactionUtil $transactionUtil;
-    protected Util        $commonUtil;
-    protected ProductUtil $productUtil;
-    protected ModuleUtil  $moduleUtil;
+    protected Util            $commonUtil;
+    protected ProductUtil     $productUtil;
+    protected ModuleUtil      $moduleUtil;
 
     public function __construct()
     {
@@ -115,25 +115,25 @@ class ImportService
             }
 
             // -- Package / Product Data
-            $productData['name'] = $value[15].' '.trim($value[0]);
-            $package = $this->productCreateOrFirst($productData);
+            $productData['name'] = $value[15] . ' ' . trim($value[0]);
+            $package             = $this->productCreateOrFirst($productData);
 
             // -- Transaction Data
-            $transactions['discount_name'] = $value[16];
-            $transactions['invoice_no'] = $value[17];
-            $transactions['amount'] = $value[18];
-            $transactions['total_be_paid'] = $value[19];
-            $transactions['discount_amount'] = $value[20];
-            $transactions['invoice_date'] = $value[21];
-            $transactions['invoice_due_date'] = $value[22];
-            $transactions['enrollment_period'] = $value[23];
-            $transactions['multiple_channel'] = $value[24];
-            $transactions['payment_method'] = $value[25];
-            $transactions['installment_period'] = $value[26];
+            $transactions['discount_name']                   = $value[16];
+            $transactions['invoice_no']                      = $value[17];
+            $transactions['amount']                          = $value[18];
+            $transactions['total_be_paid']                   = $value[19];
+            $transactions['discount_amount']                 = $value[20];
+            $transactions['invoice_date']                    = $value[21];
+            $transactions['invoice_due_date']                = $value[22];
+            $transactions['enrollment_period']               = $value[23];
+            $transactions['multiple_channel']                = $value[24];
+            $transactions['payment_method']                  = $value[25];
+            $transactions['installment_period']              = $value[26];
             $transactions['payment_status_enrollment_notes'] = $value[27];
-            $transactions['remark_by_amr'] = $value[28];
-            $transactions['remark_by_fta'] = $value[29];
-            $transactions['product'] = $package;
+            $transactions['remark_by_amr']                   = $value[28];
+            $transactions['remark_by_fta']                   = $value[29];
+            $transactions['product']                         = $package;
 
             // --  Enrollment main data
             $isAccepted                            = $value[7];
@@ -150,7 +150,7 @@ class ImportService
             // -- Enrollment detail data
             $enrollmentDetails['academic_year']           = $value[0];
             $enrollmentDetails['registration_student_id'] = $this->generateRegistrationId();
-            $enrollmentDetails['product_id'] = $package?->id;
+            $enrollmentDetails['product_id']              = $package?->id;
 
             // -- Enrollment Student Registration
             // -- TODO: first_start_year, first_end_year, term is not completed task
@@ -168,13 +168,14 @@ class ImportService
                 'enrollment_detail'           => $enrollmentDetails,
                 'enrollment_student_register' => $enrollmentStudentRegister,
                 'product_name'                => $productData,
-                'transactions' => $transactions
+                'transactions'                => $transactions
             ];
             // var_dump(Date::excelToDateTimeObject($value[11])->format('Y-m-d'));
         }
 
         $this->saveBulkContactWithTransactions($enrollmentData);
     }
+
     /**
      * @param $data
      * @return void
@@ -228,8 +229,13 @@ class ImportService
      * @param $registerData
      * @return void
      */
-    public function saveEnrollmentDetailsBulk($contact, $enrollmentDetail, $masterData, $registerData, $transaction): void
-    {
+    public function saveEnrollmentDetailsBulk(
+        $contact,
+        $enrollmentDetail,
+        $masterData,
+        $registerData,
+        $transaction
+    ): void {
         try {
             // -- Enrollment master data detail
             $detailRegisters = $this->saveStudentRegister($registerData, $transaction);
@@ -263,7 +269,7 @@ class ImportService
                 'pic_membership'  => $registerData['pic_membership'],
             ];
         } catch (\Exception $e) {
-             dd($e->getMessage());
+            dd($e->getMessage());
         }
         return EnrollmentStudentRegistrations::create($register);
     }
@@ -271,11 +277,11 @@ class ImportService
     public function productCreateOrFirst($productData): ?Product
     {
         // -- Package / Product
-        $packageName = $productData['name'];
+        $packageName  = $productData['name'];
         $checkPackage = Product::where('name', $packageName)->exists();
         if ($checkPackage) {
             $packages = $this->productQuery($packageName);
-        }else {
+        } else {
             $packages = $this->createProduct($packageName);
         }
         return $packages;
@@ -287,54 +293,56 @@ class ImportService
      */
     public function productQuery(string $name = null): ?Product
     {
-         $query = Product::join('units', 'products.unit_id', '=', 'units.id')
-                ->join('variations as v', 'v.product_id', '=', 'products.id')
-                ->whereNull('v.deleted_at')
-                ->where('products.type', '!=', 'modifier');
-         $query->with('product_locations');
-         $query->with('product_sites');
-         $query->with('product_units');
-         $query->with('product_variations');
-         $query->select(
-               'products.id',
-               'v.id as variation_id',
-               'products.name as product',
-               'products.type',
-               'units.actual_name as unit',
-               'products.sku',
-               'products.image',
-               'products.enable_stock',
-               'products.is_inactive',
-               'products.not_for_selling',
-               'products.product_custom_field1', 'products.product_custom_field2', 'products.product_custom_field3', 'products.product_custom_field4', 'products.product_custom_field5', 'products.product_custom_field6',
-               'products.product_custom_field7', 'products.product_custom_field8', 'products.product_custom_field9',
-               'products.product_custom_field10', 'products.product_custom_field11', 'products.product_custom_field12',
-               'products.product_custom_field13', 'products.product_custom_field14', 'products.product_custom_field15',
-               'products.product_custom_field16', 'products.product_custom_field17', 'products.product_custom_field18',
-               'products.product_custom_field19', 'products.product_custom_field20',
-               'products.alert_quantity'
-               );
-         if ($name != null) {
-             $query->where('products.name', $name);
-         }
-         return $query?->first();
+        $query = Product::join('units', 'products.unit_id', '=', 'units.id')
+                        ->join('variations as v', 'v.product_id', '=', 'products.id')
+                        ->whereNull('v.deleted_at')
+                        ->where('products.type', '!=', 'modifier')
+        ;
+        $query->with('product_locations');
+        $query->with('product_sites');
+        $query->with('product_units');
+        $query->with('product_variations');
+        $query->select(
+            'products.id',
+            'v.id as variation_id',
+            'products.name as product',
+            'products.type',
+            'units.actual_name as unit',
+            'products.sku',
+            'products.image',
+            'products.enable_stock',
+            'products.is_inactive',
+            'products.not_for_selling',
+            'products.product_custom_field1', 'products.product_custom_field2', 'products.product_custom_field3',
+            'products.product_custom_field4', 'products.product_custom_field5', 'products.product_custom_field6',
+            'products.product_custom_field7', 'products.product_custom_field8', 'products.product_custom_field9',
+            'products.product_custom_field10', 'products.product_custom_field11', 'products.product_custom_field12',
+            'products.product_custom_field13', 'products.product_custom_field14', 'products.product_custom_field15',
+            'products.product_custom_field16', 'products.product_custom_field17', 'products.product_custom_field18',
+            'products.product_custom_field19', 'products.product_custom_field20',
+            'products.alert_quantity'
+        );
+        if ($name != null) {
+            $query->where('products.name', $name);
+        }
+        return $query?->first();
     }
 
     public function createProduct($data): Product
     {
-        $package                = [];
-        $package['business_id'] = auth()->user()->business_id;
-        $package['created_by']  = auth()->user()->id;
-        $package['name'] = $data;
-        $package['location_id'] = request()->location_id;
-        $package['business_sites_id'] = request()->sites_id;
-        $package['business_units_id'] = request()->units_id;
-        $package['image'] = '';
+        $package                        = [];
+        $package['business_id']         = auth()->user()->business_id;
+        $package['created_by']          = auth()->user()->id;
+        $package['name']                = $data;
+        $package['location_id']         = request()->location_id;
+        $package['business_sites_id']   = request()->sites_id;
+        $package['business_units_id']   = request()->units_id;
+        $package['image']               = '';
         $package['product_description'] = $data;
-        $package['enable_stock'] = 0;
-        $package['type'] = 'single';
-        $package['unit_id'] = 1;
-        $package['barcode_type'] = 'C128';
+        $package['enable_stock']        = 0;
+        $package['type']                = 'single';
+        $package['unit_id']             = 1;
+        $package['barcode_type']        = 'C128';
         //Create new product
         $product = Product::create($package);
 
@@ -345,21 +353,21 @@ class ImportService
         $product->product_sites()->sync($package['business_sites_id']);
         $product->product_units()->sync($package['business_units_id']);
         $this->productUtil->createSingleProductVariation($product, $product->sku,
-               0, 0, 0, 0, 0);
+            0, 0, 0, 0, 0);
         $variationId = Variation::where('product_id', $product->id)
                                 ->first()->id;
 
         $data = [
-            'product_id' => $product->id,
-            'location_id' => request()->location_id,
-            'variation_id' => $variationId,
+            'product_id'        => $product->id,
+            'location_id'       => request()->location_id,
+            'variation_id'      => $variationId,
             'business_sites_id' => request()->sites_id,
             'business_units_id' => request()->units_id,
-            'qty_available' => 0,
+            'qty_available'     => 0,
         ];
 
         VariationLocationDetails::create($data);
-         event ( new ProductsCreatedOrModified( $product, 'added' ) );
+        event(new ProductsCreatedOrModified($product, 'added'));
 
         return $product;
     }
@@ -370,10 +378,10 @@ class ImportService
      */
     private function saveTransactions($contact, $sellData)
     {
-        $requireData =  $this->transactionWithPaymentData($contact, $sellData);
+        $requireData      = $this->transactionWithPaymentData($contact, $sellData);
         $transactionFinal = $requireData['transaction_data'];
-        $sellFinal = $requireData['sell_lines_data'];
-        $notes = $requireData['notes'];
+        $sellFinal        = $requireData['sell_lines_data'];
+        $notes            = $requireData['notes'];
         $this->storeTransactions($transactionFinal, $sellFinal, $notes);
     }
 
@@ -386,13 +394,13 @@ class ImportService
     {
         $products = $sellData['product'];
         // -- check discount name & get id
-        $discountData = Category::where('name', $sellData['discount_name'])?->first();
-        $discount['name'] = $discountData->name;
-        $discount['business_id'] = auth()->user()->id;
-        $discount['category_id'] = $discountData->id;
-        $discount['discount_type'] = 'fixed';
+        $discountData                = Category::where('name', $sellData['discount_name'])?->first();
+        $discount['name']            = $discountData->name;
+        $discount['business_id']     = auth()->user()->id;
+        $discount['category_id']     = $discountData->id;
+        $discount['discount_type']   = 'fixed';
         $discount['discount_amount'] = $sellData['discount_amount'];
-        $discountId = Discount::create($discount);
+        $discountId                  = Discount::create($discount);
 
         $totalDiscount = $sellData['discount_amount'];
 
@@ -400,34 +408,34 @@ class ImportService
 
         $finalTotal = $priceItem - $totalDiscount;
 
-        $variationId = Variation::where('product_id', $products->id)
-                                ->first()->id;
+        $variationId      = Variation::where('product_id', $products->id)
+                                     ->first()->id;
         $transactionsData = [
-            'invoice_no' => $sellData['invoice_no'],
-            'business_id' => auth()->user()->business_id,
-            'created_by' => auth()->user()->id,
-            'location_id' => request()->location_id,
+            'invoice_no'           => $sellData['invoice_no'],
+            'business_id'          => auth()->user()->business_id,
+            'created_by'           => auth()->user()->id,
+            'location_id'          => request()->location_id,
             'business_entities_id' => request()->location_id,
-            'business_sites_id' => request()->sites_id,
-            'business_units_id' => request()->units_id,
-            'status' => 'final',
-            'payment_status' => 'due',
-            'contact_id' => $contact->id,
-            'final_total' => $finalTotal,
-            'transaction_date' => convert_date_excel($sellData['invoice_date']),
-            'discount_type' => 'fixed',
-            'discount_amount' => $totalDiscount,
-            'commission_agent' => null,
-            'pay_term_type' => null,
-            'pay_term_number' => null,
-            'discount_sibling' => 0,
-            'discount_annual' => 0,
-            'discount_other' => 0,
-            'grade' => null,
-            'period' => null,
-            'invoice_type' => 'sell',
-            'type' => 'sell',
-            'due_date_at' => convert_date_excel($sellData['invoice_due_date'])
+            'business_sites_id'    => request()->sites_id,
+            'business_units_id'    => request()->units_id,
+            'status'               => 'final',
+            'payment_status'       => 'due',
+            'contact_id'           => $contact->id,
+            'final_total'          => $finalTotal,
+            'transaction_date'     => convert_date_excel($sellData['invoice_date']),
+            'discount_type'        => 'fixed',
+            'discount_amount'      => $totalDiscount,
+            'commission_agent'     => null,
+            'pay_term_type'        => null,
+            'pay_term_number'      => null,
+            'discount_sibling'     => 0,
+            'discount_annual'      => 0,
+            'discount_other'       => 0,
+            'grade'                => null,
+            'period'               => null,
+            'invoice_type'         => 'sell',
+            'type'                 => 'sell',
+            'due_date_at'          => convert_date_excel($sellData['invoice_due_date'])
         ];
 
         $sellLinesData = [
@@ -450,16 +458,16 @@ class ImportService
             'secondary_unit_quantity'    => 0,
         ];
 
-        $notes['note'] = '';
+        $notes['note']        = '';
         $notes['note_by_amr'] = $sellData['remark_by_amr'];
         $notes['note_by_fta'] = $sellData['remark_by_fta'];
-        $notes['paid_on'] = convert_date_excel($sellData['invoice_date']);
+        $notes['paid_on']     = convert_date_excel($sellData['invoice_date']);
         $notes['paid_amount'] = $sellData['amount'];
 
         return [
             'transaction_data' => $transactionsData,
-            'sell_lines_data' => $sellLinesData,
-            'notes' => $notes
+            'sell_lines_data'  => $sellLinesData,
+            'notes'            => $notes
         ];
     }
 
@@ -470,12 +478,12 @@ class ImportService
      */
     public function storeTransactions($transactions, $formattedData, $notes = null)
     {
-        $transaction =  Transaction::create($transactions);
+        $transaction = Transaction::create($transactions);
         // -- update employee_register_id
-        $enrollmentDetail = EnrollmentDetails::where('contact_id', $transaction->contact_id)->first();
-        $enrollmentRegister = EnrollmentStudentRegistrations::find($enrollmentDetail->registration_student_id);
+        $enrollmentDetail                   = EnrollmentDetails::where('contact_id', $transaction->contact_id)->first();
+        $enrollmentRegister                 = EnrollmentStudentRegistrations::find($enrollmentDetail->registration_student_id);
         $enrollmentRegister->transaction_id = $transaction->id;
-        $enrollmentRegister->is_billed = 1;
+        $enrollmentRegister->is_billed      = 1;
         $enrollmentRegister->save();
         $this->storeSellTransactions($transaction, $formattedData, $notes);
     }
@@ -487,8 +495,8 @@ class ImportService
      */
     public function storeSellTransactions($transactions, $line, $notes = null)
     {
-        $sellLinesFormatted[] = new TransactionSellLine( $line );
-        $transactions->sell_lines()->saveMany ( $sellLinesFormatted );
+        $sellLinesFormatted[] = new TransactionSellLine($line);
+        $transactions->sell_lines()->saveMany($sellLinesFormatted);
         $this->storeTransactionPayments($transactions, $notes);
     }
 
@@ -499,20 +507,21 @@ class ImportService
      */
     public function storeTransactionPayments($transactions, $notes)
     {
-        $refCount = $this->productUtil->setAndGetReferenceCount( 'sell_payment', auth()->user()->business_id );
+        $refCount                   = $this->productUtil->setAndGetReferenceCount('sell_payment',
+            auth()->user()->business_id);
         $payments['transaction_id'] = $transactions->id;
-        $payments['business_id'] = $transactions->business_id;
-        $payments['amount'] = $notes['paid_amount'];
-        $payments['method'] = 'bank_transfer';
-        $payments['payment_type'] = 'credit';
-        $payments['card_type'] = 'credit';
-        $payments['paid_on'] = $notes['paid_on'];
-        $payments['note'] = $notes['note'] ?? $notes['note_by_amr'];
-        $payments['note_by_amr'] = $notes['note_by_amr'];
-        $payments['note_by_fta'] = $notes['note_by_fta'];
-        $payments['payment_ref_no'] = $this->productUtil->generateReferenceNumber('sell_payment',$refCount);
+        $payments['business_id']    = $transactions->business_id;
+        $payments['amount']         = $notes['paid_amount'];
+        $payments['method']         = 'bank_transfer';
+        $payments['payment_type']   = 'credit';
+        $payments['card_type']      = 'credit';
+        $payments['paid_on']        = $notes['paid_on'];
+        $payments['note']           = $notes['note'] ?? $notes['note_by_amr'];
+        $payments['note_by_amr']    = $notes['note_by_amr'];
+        $payments['note_by_fta']    = $notes['note_by_fta'];
+        $payments['payment_ref_no'] = $this->productUtil->generateReferenceNumber('sell_payment', $refCount);
         // -- saving
-        $paymentsFormatted[] = new TransactionPayment( $payments );
-        $transactions->payment_lines ()->saveMany($paymentsFormatted);
+        $paymentsFormatted[] = new TransactionPayment($payments);
+        $transactions->payment_lines()->saveMany($paymentsFormatted);
     }
 }

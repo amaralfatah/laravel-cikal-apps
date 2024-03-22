@@ -50,7 +50,7 @@
 								</div>
 							</div>
 						{!! Form::submit('Upload', ['class' => 'btn btn-primary']) !!}
-							<a href="{{ asset('files/import_sales_template.xlsx') }}" class="btn btn-success"
+							<a href="{{ asset('files/enrollments_template.xlsx') }}" class="btn btn-success"
 							   download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
 						</div>
 					</div>
