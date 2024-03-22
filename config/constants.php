@@ -1,7 +1,7 @@
 <?php
 
 $appVersion = '1.0.0';
-$version = env('APP_DEBUG') ? rand(10000, 99999) : $appVersion;
+$version = env('APP_DEBUG') ? $appVersion : rand(10000, 99999) ;
 
 return [
 
