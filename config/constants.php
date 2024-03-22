@@ -1,5 +1,8 @@
 <?php
 
+$appVersion = '1.0.0';
+$version = env('APP_DEBUG') ? rand(10000, 99999) : $appVersion;
+
 return [
 
 	/*
@@ -33,7 +36,7 @@ return [
 	'document_size_limit' => '5000000', //in Bytes,
 	'image_size_limit'    => '5000000', //in Bytes
 
-	'asset_version' => rand ( 1000, 9888 ),
+	'asset_version' => $version,
 
 	'disable_purchase_in_other_currency' => true,
 
