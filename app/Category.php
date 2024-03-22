@@ -99,6 +99,11 @@ class Category extends Model
 		return $this->hasMany ( \App\Category::class, 'parent_id' );
 	}
 
+    public function subCategory()
+    {
+        return $this->belongsTo ( \App\Category::class, 'parent_id' );
+    }
+
 	/**
 	 * Scope a query to only include main categories.
 	 *

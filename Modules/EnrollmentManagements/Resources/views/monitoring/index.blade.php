@@ -33,6 +33,19 @@
 @section('javascript')
     <script>
         $(document).ready(function () {
+
+            function formatNumber(number, withCurrency = true) {
+                if (withCurrency) {
+                    return new Intl.NumberFormat("id-ID", {
+                        style: "currency",
+                        currency: "IDR"
+                    }).format(number);
+                } else {
+                    return new Intl.NumberFormat("id-ID", {}).format(number);
+                }
+
+            };
+
             var monitoringTable = $('#monitoring-table').DataTable({
                 processing: true,
                 serverSide: true,
@@ -116,6 +129,9 @@
                     { name: 'ctm_discount_package', defaultContent: 'TBD', orderable: false, "searchable": false},
                     { name: 'ctm_discount_level', defaultContent: 'TBD', orderable: false, "searchable": false},
 
+                    { name: 'mkt_discount_1_package', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    { name: 'mkt_discount_1_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+
                     { name: 'mkt_discount_2_package', defaultContent: 'TBD', orderable: false, "searchable": false},
                     { name: 'mkt_discount_2_level', defaultContent: 'TBD', orderable: false, "searchable": false},
 
@@ -125,9 +141,34 @@
                     { name: 'special_discount_package', defaultContent: 'TBD', orderable: false, "searchable": false},
                     { name: 'special_discount_level', defaultContent: 'TBD', orderable: false, "searchable": false},
 
-                    { name: 'total_discount', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'enrollment_fee', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'total_be_paid', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    { name: 'total_discount', defaultContent: '0', orderable: false, "searchable": false,
+                        'render': function (data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.transaction?.discount_amount ?? 0
+                                data = formatNumber(data)
+                            }
+                            return data;
+                        }
+                    },
+                    { name: 'enrollment_fee', defaultContent: '0', orderable: false, "searchable": false,
+                        'render': function (data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.unit_price_before_discount ?? 0
+                                data = formatNumber(data)
+                            }
+                            return data;
+                        }
+                        },
+                    {
+                        name: 'total_be_paid', defaultContent: '0', orderable: false, "searchable": false,
+                        'render': function (data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.transaction?.final_total ?? 0
+                                data = formatNumber(data)
+                            }
+                            return data;
+                        }
+                    },
 
                     // { data: 'action', name: 'action', orderable: false, "searchable": false },
                 ]

@@ -29,6 +29,7 @@
 
                         <th colspan="2" class="text-center"> Status </th>
                         <th colspan="2" class="text-center"> CTM Discount </th>
+                        <th colspan="2" class="text-center"> MKT Discount 1 </th>
                         <th colspan="2" class="text-center"> MKT Discount 2 </th>
                         <th colspan="2" class="text-center"> BD Discount </th>
                         <th colspan="2" class="text-center"> Special Discount </th>
@@ -40,6 +41,8 @@
                     <tr>
                         <th class="text-center" style="background-color: #c9daf6">Student/New</th>
                         <th class="text-center" style="background-color: #cccccc">PIC</th>
+                        <th class="text-center" style="background-color: #c9daf6">Option</th>
+                        <th class="text-center" style="background-color: #cccccc">Amount</th>
                         <th class="text-center" style="background-color: #c9daf6">Option</th>
                         <th class="text-center" style="background-color: #cccccc">Amount</th>
                         <th class="text-center" style="background-color: #c9daf6">Option</th>

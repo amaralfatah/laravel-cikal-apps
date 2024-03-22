@@ -3,6 +3,7 @@
 namespace Modules\Accounting\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TransactionSellLine extends Model
 {
@@ -56,13 +57,18 @@ class TransactionSellLine extends Model
 		return $this->belongsTo ( \App\PurchaseLine::class, 'lot_no_line_id' );
 	}
 
+    public function discount():BelongsTo
+    {
+        return $this->belongsTo(Discount::class, 'discount_id');
+    }
+
 	public function get_discount_amount()
 	{
 		$discount_amount = 0;
 		if (!empty( $this->line_discount_type ) && !empty( $this->line_discount_amount )) {
 			if ($this->line_discount_type == 'fixed') {
 				$discount_amount = $this->line_discount_amount;
-			} elseif ($this->line_discount_type == 'percentage') {
+			} elseif ($this->line_discount_type === 'percentage') {
 				$discount_amount = ($this->unit_price_before_discount * $this->line_discount_amount) / 100;
 			}
 		}

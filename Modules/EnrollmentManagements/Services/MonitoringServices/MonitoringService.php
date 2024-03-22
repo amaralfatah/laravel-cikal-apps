@@ -14,7 +14,8 @@ class MonitoringService
             return EnrollmentManagements::query()->with([
                 'enrollmentDetail',
                 'enrollmentDetail.contact',
-                'enrollmentDetail.product',
+                'enrollmentDetail.product.transactionSellLine.transaction',
+                'enrollmentDetail.product.transactionSellLine.discount.category.subCategory',
                 'enrollmentDetail.enrolmentStudentRegistration.enrollmentStudentTests',
                 'enrollmentStudentGrade',
             ]);
@@ -22,7 +23,8 @@ class MonitoringService
         return EnrollmentManagements::query()->with([
             'enrollmentDetail',
             'enrollmentDetail.contact',
-            'enrollmentDetail.product',
+            'enrollmentDetail.product.transactionSellLine.transaction',
+            'enrollmentDetail.product.transactionSellLine.discount.category.subCategory',
             'enrollmentDetail.enrolmentStudentRegistration.enrollmentStudentTests',
             'enrollmentStudentGrade',
         ])->get();

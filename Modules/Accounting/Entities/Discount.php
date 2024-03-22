@@ -3,6 +3,7 @@
 namespace Modules\Accounting\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Discount extends Model
 {
@@ -24,4 +25,9 @@ class Discount extends Model
 	{
 		return $this->belongsToMany ( \App\Variation::class, 'discount_variations', 'discount_id', 'variation_id' );
 	}
+
+    public function category():BelongsTo
+    {
+        return $this->belongsTo(\App\Category::class);
+    }
 }
