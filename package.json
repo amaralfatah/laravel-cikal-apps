@@ -12,7 +12,7 @@
     "clean" : "composer dumpautoload && php artisan optimize:clear && php artisan cache:clear"
   },
   "devDependencies": {
-    "axios": "^1.6.2",
+    "axios": "^1.6.8",
     "jquery": "^3.5.1",
     "laravel-mix": "^6.0.12",
     "lodash": "^4.17.19",
