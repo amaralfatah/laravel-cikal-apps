@@ -1,9 +1,8 @@
 @extends('layouts.app')
+@section('title',__('installment::lang.installment_report'))
 
 @section('content')
-
 	@include('installment::layouts.partials.style')
-
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
 		<h1>{{ __('installment::lang.installment_report')}}</h1>
@@ -13,28 +12,25 @@
 		<div class="row">
 			<div class="col-md-12">
 				@component('components.filters', ['title' => __('report.filters')])
-
 					<input type="hidden" id="installment_id" value="{{$installment_id}}">
+
 					<div class="row">
-						<div class="col-md-2">
+						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('customer_id',  __('installment::lang.customers') . ' : ') !!}
-								{!! Form::select('customer_id',$customers, null, ['class' => 'form-control select2 getinstallment','id'=>'customer_id','style' => 'width:100%']); !!}
+								{!! Form::label('customer_id', __('installment::lang.customers') . ' : ') !!}
+								{!! Form::select('customer_id', $customers, null, ['class' => 'form-control select2 getinstallment', 'id' => 'customer_id', 'style' => 'width:100%']) !!}
 							</div>
 						</div>
-						<div class="col-lg-2">
+						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('balance_due',' Total Money Owed:') !!}
-								<input type="balance_due" name='balance_due' id="balance_due" value="00.00"
+								{!! Form::label('balance_due', ' Total Money Owed:') !!}
+								<input type="balance_due" name="balance_due" id="balance_due" value="00.00"
 								       class="form-control text-disabled" readonly>
 							</div>
 						</div>
-					</div>
-
-					<div class="row">
-						<div class="col-md-2">
+						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('installment_status',  __('installment::lang.installment_status') . ' : ') !!}
+								{!! Form::label('installment_status', __('installment::lang.installment_status') . ' : ') !!}
 								<select name="installment_status" id="installment_status" class="form-control">
 									<option value="0">@lang('installment::lang.all_installment')</option>
 									<option value="1">@lang('installment::lang.paid_installment')</option>
@@ -44,13 +40,13 @@
 							</div>
 						</div>
 
-						<div class="col-md-2">
+						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('datefrom',  __('installment::lang.datefrom') . ' : ') !!}
+								{!! Form::label('datefrom', __('installment::lang.datefrom') . ' : ') !!}
 								<div class="input-group">
-                                <span class="input-group-addon">
-                                            <i class="fa fa-calendar"></i>
-                                        </span>
+                        <span class="input-group-addon">
+                            <i class="fal fa-calendar"></i>
+                        </span>
 									<input type="text" name="datefrom" id="datefrom"
 									       value="{{Carbon::now()->startOfYear()->format('Y-m-d')}}"
 									       class="form-control date-picker" readonly>
@@ -58,13 +54,13 @@
 							</div>
 						</div>
 
-						<div class="col-md-2">
+						<div class="col-md-3">
 							<div class="form-group">
-								{!! Form::label('dateto',  __('installment::lang.datefrom') . ' : ') !!}
+								{!! Form::label('dateto', __('installment::lang.dateto') . ' : ') !!}
 								<div class="input-group">
-                                <span class="input-group-addon">
-                                            <i class="fa fa-calendar"></i>
-                                        </span>
+                        <span class="input-group-addon">
+                            <i class="fal fa-calendar"></i>
+                        </span>
 									<input type="text" name="dateto" id="dateto"
 									       value="{{Carbon::now()->endOfYear()->format('Y-m-d')}}"
 									       class="form-control date-picker" readonly>
@@ -73,8 +69,12 @@
 						</div>
 					</div>
 
+					<div class="row">
+
+					</div>
 				@endcomponent
 			</div>
+
 		</div>
 
 
@@ -85,7 +85,6 @@
 						<table class="table table-bordered table-striped " id="installments_table">
 							<thead>
 							<tr>
-								<th style="width: 60px">SN</th>
 								<th style="width: 160px">Customer</th>
 								<th style="width: 140px">due date</th>
 								<th style="width: 140px">Installment value</th>
@@ -110,15 +109,12 @@
 
 
 	</section>
-	<!-- /.content -->
 
+	<div class="modal fade div_modal" tabindex="-1" role="dialog"
+	     aria-labelledby="gridSystemModalLabel">
+	</div>
 @endsection
 
-<div class="modal fade div_modal" tabindex="-1" role="dialog"
-     aria-labelledby="gridSystemModalLabel">
-</div>
-<section class="invoice print_section" id="installment_section">
-</section>
 
 @section('javascript')
 	@include('installment::layouts.partials.javascripts')
@@ -130,20 +126,23 @@
                 ajax: {
                     url: '/installment/installments',
                     data: function(d) {
-                        d.id = $('#customer_id').val();
+                        d.ids = $('#customer_id').val();
                         d.installment_status = $('#installment_status').val();
                         d.datefrom = $('#datefrom').val();
                         d.dateto = $('#dateto').val();
                         d.installment_id = $('#installment_id').val();
                     },
                 },
-                columnDefs: [
-
-                    {
-                        targets: 9,
-                        orderable: false,
-                        searchable: false,
-                    },
+                columns: [
+                    { data: 'name', name: 'name' },
+                    { data: 'installmentdate', name: 'installmentdate' },
+                    { data: 'installment_value', name: 'installment_value' },
+                    { data: 'benefit_value', name: 'benefit_value' },
+                    { data: 'total_value', name: 'total_value' },
+                    { data: 'payment_status', name: 'payment_status' },
+                    { data: 'latdays', name: 'latdays' },
+                    { data: 'paid_date', name: 'paid_date' },
+                    { data: 'action', name: 'action', orderable: false, 'searchable': false },
                 ],
             });
 
@@ -152,7 +151,7 @@
 
                 $.ajax({
                     method: 'GET',
-                    url: '/installment/getcustomerdata/' + customer_id,
+                    url: '/installment/getcustomerdata',
                     data: {
                         id: customer_id,
                     },
@@ -287,5 +286,3 @@
 	</script>
 
 @endsection
-
-

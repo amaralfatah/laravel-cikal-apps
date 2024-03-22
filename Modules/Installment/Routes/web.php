@@ -45,7 +45,7 @@ Route::middleware([
     Route::get('/getsystemdata', [InstallmentSystemController::class, 'getsystemdata']);
 
     Route::resource('/customer', CustomerController::class);
-    Route::get('/getcustomerdata/{id}', [CustomerController::class, 'getcustomerdata']);
+    Route::get('/getcustomerdata', [CustomerController::class, 'getcustomerdata']);
 
     Route::get('/createinstallment2/{id}/{total}/{paid?}', [CustomerController::class, 'createinstallment2']);
     Route::post('/createinstallment', [CustomerController::class, 'createinstallment']);

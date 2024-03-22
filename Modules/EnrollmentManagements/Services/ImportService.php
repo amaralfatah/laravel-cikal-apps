@@ -93,8 +93,8 @@ class ImportService
 
         $totalRows      = count($importedData);
         $enrollmentData = [];
-        $businessId     = request()->session()->get('user.business_id');
-        $userId         = request()->session()->get('user.id');
+        $businessId     = request()?->session()->get('user.business_id');
+        $userId         = request()?->session()->get('user.id');
 
         foreach ($importedData as $key => $value) {
             // -- Contact data
@@ -523,5 +523,15 @@ class ImportService
         // -- saving
         $paymentsFormatted[] = new TransactionPayment($payments);
         $transactions->payment_lines()->saveMany($paymentsFormatted);
+    }
+
+    public function createOrSelectDiscounts($discounts)
+    {
+        $idExists = $discounts->exists();
+        if ($idExists) {
+            $discount = Discount::where('id', $discounts->id)->first();
+        }else {
+
+        }
     }
 }

@@ -36,7 +36,7 @@ class InstallmentService
      * @param $request
      * @return Installments|JsonResponse
      */
-    public function installment($business_id, $request): Installments|JsonResponse
+    public function installment($business_id, $request)
     {
         return Installments::where('installments.business_id', $business_id)
                            ->join('transactions as t', 't.id', 'installments.transaction_id')
@@ -136,34 +136,41 @@ class InstallmentService
                            ->addColumn(
                                'latdays', function ($row) {
                                return $row->paid_date;
-                           }
-                           )
+                           })->editColumn('installment_value',function ($row){
+                               return format_currency($row->installment_value);
+                           })
+                             ->editColumn('benefit_value',function ($row){
+                               return format_currency($row->benefit_value);
+                           })
+                             ->editColumn('total_value',function ($row){
+                               return format_currency($row->total_value);
+                           })
                            ->addColumn(
                                'action',
 
-                               '<button type="button" class="btn btn-xs btn-primary" onclick="tprint({{$id}})"  >
-                                    <i class="fa fa-print"></i> @lang( \'messages.print\' )</button>
+                               '<button type="button" class="btn btn-sm btn-primary" onclick="tprint({{$id}})"  >
+                                    <i class="fa fa-print"></i></button>
                      @if($payment_id==0)
                        @can("installment.add_Collection")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@addpayment\', [$id])}}" class="btn btn-xs btn-primary add_payment"><i class="glyphicon glyphicon-edit"></i> @lang("installment::lang.pebt_Collection")</button>
-                            &nbsp;
+                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@addpayment\', [$id])}}" class="btn btn-sm btn-primary add_payment"><i class="glyphicon glyphicon-edit"></i></button>
+                        
                         @endcan
                     @endif
                     @if($payment_id>0)
                        @can("installment.delete_Collection")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@paymentdelete\', [$id])}}" class="btn btn-xs  btn-danger paymentdelete"><i class="glyphicon glyphicon-edit"></i> @lang("installment::lang.de1_Collection")</button>
-                            &nbsp;
+                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@paymentdelete\', [$id])}}" class="btn btn-xs  btn-danger paymentdelete"><i class="glyphicon glyphicon-edit"></i></button>
+                         
                         @endcan
                     @endif
                     
                     
                     @can("installment.delete")
-                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@installmentdelete\', [$id])}}" class="btn btn-xs btn-danger installmentdelete"><i class="glyphicon glyphicon-trash"></i> @lang("messages.delete")</button>
+                        <button data-href="{{action(\'\Modules\Installment\Http\Controllers\InstallmentController@installmentdelete\', [$id])}}" class="btn btn-xs btn-danger installmentdelete"><i class="glyphicon glyphicon-trash"></i></button>
                     @endcan'
                            )
                            ->removeColumn('id')
                            ->removeColumn('payment_id')
-                           ->rawColumns([9])
+                           ->rawColumns(['action', 'installment_value', 'benefit_value', 'total_value'])
                            ->toJson()
         ;
     }
