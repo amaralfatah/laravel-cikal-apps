@@ -53,6 +53,9 @@ Route::middleware([
     Route::get('/contacts', [CustomerController::class, 'contacts']);
     Route::get('/contactwithinstallment', [CustomerController::class, 'contactwithinstallment']);
 
-    Route::get('/sells', [SellController::class, 'index']);
-
+   // Route::get('/sells', [SellController::class, 'index']);
+    Route::prefix('/sells')->group(function () {
+        Route::get('/', [SellController::class, 'index']);
+        Route::get('/{id}', [SellController::class, 'show']);
+    });
 });

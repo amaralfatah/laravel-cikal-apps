@@ -27,25 +27,26 @@
 				@endif
 			</ul>
 
-			<ul class="nav navbar-nav">
+			{{--<ul class="nav navbar-nav">
 				@if (auth()->user()->can('enrollment.master_data'))
 					<li @if (request()->segment(1) == 'master') class="active" @endif><a
 								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\MasterDataController::class, 'index']) }}">{{ __('Master Data') }}</a>
 					</li>
 				@endif
-			</ul>
-			<ul class="nav navbar-nav">
-				@if (auth()->user()->can('enrollment.create_import'))
-					<li @if (request()->segment(1) == 'import') class="active" @endif><a
-								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'index']) }}">{{ __('Import') }}</a>
-					</li>
-				@endif
-			</ul>
+			</ul>--}}
 
 			<ul class="nav navbar-nav">
 				@if (auth()->user()->can('enrollment.monitoring'))
 					<li @if (request()->segment(1) == 'monitoring') class="active" @endif><a
 								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\MonitoringController::class, 'index']) }}">{{ __('Monitoring') }}</a>
+					</li>
+				@endif
+			</ul>
+
+			<ul class="nav navbar-nav">
+				@if (auth()->user()->can('enrollment.create_import'))
+					<li @if (request()->segment(1) == 'import') class="active" @endif><a
+								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'index']) }}">{{ __('Import') }}</a>
 					</li>
 				@endif
 			</ul>

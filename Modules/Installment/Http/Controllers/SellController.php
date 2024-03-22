@@ -277,86 +277,6 @@ class SellController extends Controller
                                                        ]) . '" class="add_installment_modal"><i class="fas fa-money-bill-alt"></i> ' . __("installment::lang.sell_installment") . '</a></li>';
                                            }
 
-
-                                           if (auth()->user()->can("sell.view") || auth()->user()->can("direct_sell.access") || auth()->user()->can("view_own_sell_only")) {
-                                               $html .= '<li><a href="#" data-href="' . action("SellController@show",
-                                                       [$row->id]) . '" class="btn-modal" data-container=".view_modal"><i class="fas fa-eye" aria-hidden="true"></i> ' . __("messages.view") . '</a></li>';
-                                           }
-
-                                           if (!$only_shipments) {
-                                               if ($row->is_direct_sale == 0) {
-                                                   if (auth()->user()->can("sell.update")) {
-                                                       $html .= '<li><a target="_blank" href="' . action('SellPosController@edit',
-                                                               [$row->id]) . '"><i class="fas fa-edit"></i> ' . __("messages.edit") . '</a></li>';
-                                                   }
-                                               } else {
-                                                   if (auth()->user()->can("direct_sell.access")) {
-                                                       $html .= '<li><a target="_blank" href="' . action('SellController@edit',
-                                                               [$row->id]) . '"><i class="fas fa-edit"></i> ' . __("messages.edit") . '</a></li>';
-                                                   }
-                                               }
-
-                                               if (auth()->user()->can("direct_sell.delete") || auth()->user()->can("sell.delete")) {
-                                                   $html .= '<li><a href="' . action('SellPosController@destroy',
-                                                           [$row->id]) . '" class="delete-sale"><i class="fas fa-trash"></i> ' . __("messages.delete") . '</a></li>';
-                                               }
-                                           }
-                                           if (auth()->user()->can("sell.view") || auth()->user()->can("direct_sell.access")) {
-                                               if (!empty($row->document)) {
-                                                   $document_name = !empty(explode("_", $row->document,
-                                                       2)[1]) ? explode("_", $row->document, 2)[1] : $row->document;
-                                                   $html          .= '<li><a href="' . url('uploads/documents/' . $row->document) . '" download="' . $document_name . '"><i class="fas fa-download" aria-hidden="true"></i>' . __("purchase.download_document") . '</a></li>';
-                                                   if (isFileImage($document_name)) {
-                                                       $html .= '<li><a href="#" data-href="' . url('uploads/documents/' . $row->document) . '" class="view_uploaded_document"><i class="fas fa-image" aria-hidden="true"></i>' . __("lang_v1.view_document") . '</a></li>';
-                                                   }
-                                               }
-                                           }
-
-                                           if (auth()->user()->can("print_invoice")) {
-                                               $html .= '<li><a href="#" class="print-invoice" data-href="' . route('sell.printInvoice',
-                                                       [$row->id]) . '"><i class="fas fa-print" aria-hidden="true"></i> ' . __("lang_v1.print_invoice") . '</a></li>
-                                <li><a href="#" class="print-invoice" data-href="' . route('sell.printInvoice',
-                                                       [$row->id]) . '?package_slip=true"><i class="fas fa-file-alt" aria-hidden="true"></i> ' . __("lang_v1.packing_slip") . '</a></li>';
-                                           }
-                                           if ($is_admin || auth()->user()->hasAnyPermission([
-                                                   'access_shipping', 'access_own_shipping',
-                                                   'access_commission_agent_shipping'
-                                               ])) {
-                                               $html .= '<li><a href="#" data-href="' . action('SellController@editShipping',
-                                                       [$row->id]) . '" class="btn-modal" data-container=".view_modal"><i class="fas fa-truck" aria-hidden="true"></i>' . __("lang_v1.edit_shipping") . '</a></li>';
-                                           }
-                                           $html .= '<li class="divider"></li>';
-
-                                           if (!$only_shipments) {
-
-
-                                               $html .= '<li><a href="' . action('TransactionPaymentController@show',
-                                                       [$row->id]) . '" class="view_payment_modal"><i class="fas fa-money-bill-alt"></i> ' . __("purchase.view_payments") . '</a></li>';
-
-                                               if (auth()->user()->can("sell.create")) {
-                                                   $html .= '<li><a href="' . action('SellController@duplicateSell',
-                                                           [$row->id]) . '"><i class="fas fa-copy"></i> ' . __("lang_v1.duplicate_sell") . '</a></li>
-
-                                <li><a href="' . action('SellReturnController@add',
-                                                           [$row->id]) . '"><i class="fas fa-undo"></i> ' . __("lang_v1.sell_return") . '</a></li>
-
-                                <li><a href="' . action('SellPosController@showInvoiceUrl',
-                                                           [$row->id]) . '" class="view_invoice_url"><i class="fas fa-eye"></i> ' . __("lang_v1.view_invoice_url") . '</a></li>';
-                                               }
-
-                                               $html .= '<li><a href="#" data-href="' . action('NotificationController@getTemplate',
-                                                       [
-                                                           "transaction_id" => $row->id, "template_for" => "new_sale"
-                                                       ]) . '" class="btn-modal" data-container=".view_modal"><i class="fa fa-envelope" aria-hidden="true"></i>' . __("lang_v1.new_sale_notification") . '</a></li>';
-                                           } else {
-                                               $html .= '<li><a href="#" data-href="' . action('SellController@viewMedia',
-                                                       [
-                                                           "model_id"         => $row->id,
-                                                           "model_type"       => "App\Transaction",
-                                                           'model_media_type' => 'shipping_document'
-                                                       ]) . '" class="btn-modal" data-container=".view_modal"><i class="fas fa-paperclip" aria-hidden="true"></i>' . __("lang_v1.shipping_documents") . '</a></li>';
-                                           }
-
                                            $html .= '</ul></div>';
 
                                            return $html;
@@ -476,10 +396,9 @@ class SellController extends Controller
                                    ->setRowAttr([
                                        'data-href' => function ($row) {
                                            if (auth()->user()->can("sell.view") || auth()->user()->can("view_own_sell_only")) {
-                                               return action('SellController@show', [$row->id]);
-                                           } else {
-                                               return '';
+                                               return action([\App\Http\Controllers\SellController::class, 'show'], ['id' => $row->id]);
                                            }
+                                           return '';
                                        }
                                    ])
             ;
@@ -532,10 +451,9 @@ class SellController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * @param  Request  $request
      * @return Response
      */
-    public function store (Request $request)
+    public function store(Request $request)
     {
         //
     }
