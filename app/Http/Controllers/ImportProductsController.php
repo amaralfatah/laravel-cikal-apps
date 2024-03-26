@@ -565,7 +565,7 @@ class ImportProductsController extends Controller
 						$variation                                           = $this->productUtil->createOrNewVariation($business_id, $variation_name);
 						$product_array['variation']['variation_template_id'] = $variation->id;
 
-						foreach ($variation_values as $k => $v) {
+                            foreach ($variation_values as $k => $v) {
 							$variation_prices = $this->calculateVariationPrices($dpp_exc_tax[$k], $dpp_inc_tax[$k], $selling_price[$k], $tax_amount, $tax_type, $profit_margin[$k]);
 
 							//get variation value

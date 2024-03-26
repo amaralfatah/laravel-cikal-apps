@@ -8,6 +8,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MonitoringServiceAjax
 {
+    public MonitoringService $monitoringService;
+
     public function __construct(MonitoringService $monitoringService)
     {
         $this->monitoringService = $monitoringService;

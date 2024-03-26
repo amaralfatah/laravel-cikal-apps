@@ -58,7 +58,6 @@ class ImportController extends Controller
     /**
      * Store a newly created resource in storage.
      * @param  Request  $request
-     * @return Application|RedirectResponse|Redirector|void
      * @throws \Throwable
      */
 
@@ -67,6 +66,7 @@ class ImportController extends Controller
         try {
             ini_set('max_execution_time', 0);
             ini_set('memory_limit', -1);
+            $msg = '';
 
             if ($request->hasFile('enrollment_files')) {
                 $file        = $request->file('enrollment_files');
@@ -86,23 +86,15 @@ class ImportController extends Controller
                         $filteredData[]     = $row;
                     }
                 }
-                DB::beginTransaction();
-                $this->importService->enrollmentData($filteredData, $request);
-                DB::commit();
+                $msg =  $this->importService->enrollmentData($filteredData);
+                 return redirect ( '/enrollment/import' )->with ( 'status', $msg );
             }
-            $output = [
-                    'success' => 1,
-                    'msg'     => __ ( 'lang_v1.success' ),
-                    ];
         } catch (\Exception $e) {
-            $output = [
-				'success' => 0,
-				'msg'     => $e->getMessage (),
-			];
-            DB::rollBack();
-            return redirect ( '/enrollment/monitoring' )->with ( 'notification', $output );
+         // dd($e->getMessage(). $e->getFile());
+
+            return redirect ( '/enrollment/import' )->with ( 'notification', $msg );
         }
-        return redirect ( '/enrollment/monitoring' )->with ( 'status', $output );
+      //  return redirect ( '/enrollment/monitoring' )->with ( 'status', $output );
     }
 
     /**

@@ -51,7 +51,7 @@
                 serverSide: true,
                 searching: false,
                 "bProcessing": false,
-                "buttons": [],
+                // "buttons": [],
                 "fnRowCallback": function (nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     $('td:eq(0)', nRow).html(iDisplayIndexFull + 1);
                 },
@@ -126,20 +126,38 @@
                             return data;
                         }
                     },
-                    { name: 'ctm_discount_package', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'ctm_discount_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    {
+                        name: 'ctm_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = rowData?.enrollment_detail?.product?.transaction_sell_line.discount.name ?? '-';
+                            }
+                            return data;
+                        },
 
-                    { name: 'mkt_discount_1_package', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'mkt_discount_1_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    },
+                    {
+                        name: 'ctm_discount_level', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = rowData?.enrollment_detail?.product?.transaction_sell_line.discount.discount_amount ?? '-';
+                                data = formatNumber(data);
+                            }
+                            return data;
+                        },
+                    },
 
-                    { name: 'mkt_discount_2_package', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'mkt_discount_2_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    { name: 'mkt_discount_1_package', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'mkt_discount_1_level', defaultContent: '0', orderable: false, 'searchable': false },
 
-                    { name: 'bd_discount_package', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'bd_discount_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    { name: 'mkt_discount_2_package', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'mkt_discount_2_level', defaultContent: '0', orderable: false, 'searchable': false },
 
-                    { name: 'special_discount_package', defaultContent: 'TBD', orderable: false, "searchable": false},
-                    { name: 'special_discount_level', defaultContent: 'TBD', orderable: false, "searchable": false},
+                    { name: 'bd_discount_package', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'bd_discount_level', defaultContent: '0', orderable: false, 'searchable': false },
+
+                    { name: 'special_discount_package', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'special_discount_level', defaultContent: '0', orderable: false, 'searchable': false },
 
                     { name: 'total_discount', defaultContent: '0', orderable: false, "searchable": false,
                         'render': function (data, type, rowData, meta) {

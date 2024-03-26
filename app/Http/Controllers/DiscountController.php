@@ -118,6 +118,7 @@ class DiscountController extends Controller
 
 		$categories = Category::where ( 'business_id', $business_id )
 		                      ->where ( 'parent_id', 0 )
+                              ->whereNotIn('category_type', ['hrm_department', 'asset'])
 		                      ->pluck ( 'name', 'id' )
 		;
 

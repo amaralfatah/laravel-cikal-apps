@@ -12,6 +12,8 @@ use Yajra\DataTables\Facades\DataTables;
 class MonitoringController extends Controller
 {
 
+    public MonitoringService $monitoringService;
+
     public function __construct()
     {
         $this->monitoringService = new MonitoringService();

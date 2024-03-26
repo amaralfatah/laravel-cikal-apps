@@ -62,16 +62,6 @@ class ImportService
     }
 
     /**
-     * @param $alias
-     * @return int|mixed|null
-     */
-    public function getUnitsId($alias): mixed
-    {
-        // -- TODO: this is not business_units_id but entities_id please FIXME: [Change to business_units]
-        return BusinessEntities::where('name', 'LIKE', '%' . $alias . '%')->first()?->id;
-    }
-
-    /**
      * @param $name
      * @return int|mixed|null
      */
@@ -82,98 +72,187 @@ class ImportService
 
     /**
      * @param $importedData
-     * @param $request
-     * @return void
-     * @throws \Exception
+     * @return array|null
+     * @throws \Throwable
      */
-    public function enrollmentData($importedData, $request): void
+    public function enrollmentData($importedData): ?array
     {
-        $is_valid  = true;
-        $error_msg = '';
+        try {
+            $is_valid  = true;
+            $error_msg = '';
 
-        $totalRows      = count($importedData);
-        $enrollmentData = [];
-        $businessId     = request()?->session()->get('user.business_id');
-        $userId         = request()?->session()->get('user.id');
+            $totalRows      = count($importedData);
+            $enrollmentData = [];
+            $discountFinal = [];
+            $businessId     = request()?->session()->get('user.business_id');
+            $userId         = request()?->session()->get('user.id');
+            $discountData = [];
+            $rowDiscountAmounts = [];
+            $discountTypes = [];
+            $discountNames = [];
+            $discountAmounts = [];
 
-        foreach ($importedData as $key => $value) {
-            // -- Contact data
-            $contactData['type']         = 'customer';
-            $contactData['first_name']   = $value[5];
-            $contactData['name']         = $contactData['first_name'];
-            $contactData['email']        = $value[8];
-            $contactData['mobile']       = $value[9];
-            $contactData['business_id']  = $businessId;
-            $contactData['parent_name']  = $value[4];
-            $contactData['parent_email'] = $value[8];
-            $contactData['unit_id']      = $request->unit_id;
-            $contactData['created_by']   = $userId;
+            foreach ($importedData as $key => $value) {
+               $row = $key + 1;
+               if (count($value) < 30) {
+                    $is_valid = false;
+                    $error_msg = "Gagal, anda tidak menggunakan template yang ada di sistem";
+                    break;
+                }
+                // -- Contact data
+                $contactData['type']         = 'customer';
+                $contactData['first_name']   = trim($value[5]);
+                $contactData['name']         = trim($contactData['first_name']);
+                $contactData['email']        = trim($value[8]);
+                $contactData['mobile']       = trim( $value[9]);
+                $contactData['business_id']  = trim($businessId);
+                $contactData['parent_name']  = trim($value[4]);
+                $contactData['parent_email'] = trim($value[8]);
+                $contactData['unit_id']      = request()->unit_id;
+                $contactData['created_by']   = $userId;
 
-            if (empty($contactData['contact_id'])) {
-                $refCount                  = $this->transactionUtil->setAndGetReferenceCount('contacts');
-                $contactData['contact_id'] = $this->commonUtil->generateReferenceNumber('contacts', $refCount);
+                if (empty($contactData['contact_id'])) {
+                    $refCount                  = $this->transactionUtil->setAndGetReferenceCount('contacts');
+                    $contactData['contact_id'] = $this->commonUtil->generateReferenceNumber('contacts', $refCount);
+                }
+
+                // -- Package / Product Data
+                $productData['name'] = $value[15] . ' ' . trim($value[0]);
+                $package             = $this->productCreateOrFirst($productData);
+
+                // -- Mapping discounts category
+                $discountData = [];
+                $discountFinal = [];
+                $rowDiscountAmounts = [];
+                $discountTypes = [];
+                $discountNames = [];
+                $discountAmounts = [];
+
+                $validateDiscountType = trim($value[16]);
+                $validateDiscountNames = trim($value[17]);
+                $validateDiscountAmounts = trim($value[18]);
+
+                if (!empty($validateDiscountType)) {
+                     $discountTypes = array_map('trim', explode('|', $validateDiscountType));
+                }
+
+                if (!empty($validateDiscountNames)) {
+                    $discountNames = array_map('trim', explode('|', $validateDiscountNames));
+                }
+
+                if (!empty($validateDiscountAmounts)) {
+                    $discountAmounts = array_map('trim', explode('|', $validateDiscountAmounts));
+                }
+
+                // -- Need to validate
+                $counts = [count($discountTypes), count($discountNames), count($discountAmounts)]; //array_count_values(array_merge($discountTypes, $discountNames, $discountAmounts));
+                $isAllEqual = array_count_values($counts);
+                $finalEquals = count($isAllEqual) != 1;
+               // dd($finalEquals);
+                if (!$finalEquals) {
+                    foreach ($discountTypes as $k => $type) {
+                        $name = $discountNames[$k] ?? '';
+                        $amount = $discountAmounts[$k] ?? '';
+                        $rowDiscountAmounts = $discountAmounts[$k] ?? '';
+                        $categoryCheck = Category::where('name', $type)
+                                                 ->where('category_type', 'enrollment')
+                                                 ->first();
+                        $discountCheck = Discount::where('name', $name)->exists();
+                        if ($discountCheck && $categoryCheck) {
+                            $discountFinal = Discount::where('name', $name)->first();
+                        }else {
+                            $discountData['name']            = $name;
+                            $discountData['option']          = $name;
+                            $discountData['business_id']     = auth()->user()->business_id;
+                            $discountData['category_id']     = $categoryCheck->id;
+                            $discountData['discount_type']   = 'fixed';
+                            $discountData['discount_amount'] = $amount;
+                            $discountFinal = Discount::create($discountData);
+                        }
+                    }
+                } else {
+                    $is_valid = false;
+                    $error_msg = "Discount Type, Discount Name, Discount Amount harus sama !";
+                    break;
+                }
+
+                // -- Transaction Data
+                $transactions['discount_type']                   = 'fixed';
+                $transactions['discount_name']                   = $discountFinal->name ?? '';
+                $transactions['discount_amount']                 = $rowDiscountAmounts ?? 0;
+                $transactions['invoice_no']                      = $value[19];
+                $transactions['amount']                          = $value[20];
+                $transactions['total_be_paid']                   = $value[21];
+                $transactions['invoice_date']                    = $value[22];
+                $transactions['invoice_due_date']                = $value[23];
+                $transactions['enrollment_period']               = $value[24];
+                $transactions['multiple_channel']                = $value[25];
+                $transactions['payment_method']                  = $value[26];
+                $transactions['installment_period']              = $value[27];
+                $transactions['payment_status_enrollment_notes'] = $value[28];
+                $transactions['remark_by_amr']                   = $value[29];
+                $transactions['remark_by_fta']                   = $value[30];
+                $transactions['product']                         = $package;
+
+                // --  Enrollment main data
+                $isAccepted                            = $value[7];
+                $acceptanceMapping                     = [
+                    'No'      => 0,
+                    'Not Yet' => 1,
+                    'Yes'     => 2
+                ];
+                $enrollmentMainData['is_accept']       = $acceptanceMapping[$isAccepted] ?? null;
+                $enrollmentMainData['grade_id']        = $this->getGradeId($value[3]);
+                $enrollmentMainData['registration_no'] = $this->generateRegistrationId();
+                $enrollmentMainData['progress']        = $value[6];
+
+                // -- Enrollment detail data
+                $enrollmentDetails['academic_year']           = $value[0];
+                $enrollmentDetails['registration_student_id'] = $this->generateRegistrationId();
+                $enrollmentDetails['product_id']              = $package?->id;
+
+                // -- Enrollment Student Registration
+                // -- TODO: first_start_year, first_end_year, term is not completed task
+                // -- FIXME
+                $enrollmentStudentRegister['database']        = $value[10];
+                $enrollmentStudentRegister['req_date']        = convert_date_excel($value[11]);
+                $enrollmentStudentRegister['validation_date'] = convert_date_excel($value[12]);
+                $enrollmentStudentRegister['student_status']  = $value[13];
+                $enrollmentStudentRegister['pic_membership']  = $value[14];
+
+                // -- Final process of data
+                 $enrollmentData[] = [
+                    'contact'                     => $contactData,
+                    'enrollment_main'             => $enrollmentMainData,
+                    'enrollment_detail'           => $enrollmentDetails,
+                    'enrollment_student_register' => $enrollmentStudentRegister,
+                    'product_name'                => $productData,
+                    'transactions'                => $transactions,
+                    'discounts'                   => $discountFinal,
+                    'package'  => $package
+                ];
             }
-
-            // -- Package / Product Data
-            $productData['name'] = $value[15] . ' ' . trim($value[0]);
-            $package             = $this->productCreateOrFirst($productData);
-
-            // -- Transaction Data
-            $transactions['discount_name']                   = $value[16];
-            $transactions['invoice_no']                      = $value[17];
-            $transactions['amount']                          = $value[18];
-            $transactions['total_be_paid']                   = $value[19];
-            $transactions['discount_amount']                 = $value[20];
-            $transactions['invoice_date']                    = $value[21];
-            $transactions['invoice_due_date']                = $value[22];
-            $transactions['enrollment_period']               = $value[23];
-            $transactions['multiple_channel']                = $value[24];
-            $transactions['payment_method']                  = $value[25];
-            $transactions['installment_period']              = $value[26];
-            $transactions['payment_status_enrollment_notes'] = $value[27];
-            $transactions['remark_by_amr']                   = $value[28];
-            $transactions['remark_by_fta']                   = $value[29];
-            $transactions['product']                         = $package;
-
-            // --  Enrollment main data
-            $isAccepted                            = $value[7];
-            $acceptanceMapping                     = [
-                'No'      => 0,
-                'Not Yet' => 1,
-                'Yes'     => 2
+            DB::beginTransaction();
+            if ($is_valid) {
+                DB::commit();
+               $this->saveBulkContactWithTransactions($enrollmentData);
+            } else {
+               throw new \RuntimeException($error_msg);
+            }
+            return [
+                'success'   => 1,
+                'msg' => __('lang_v1.success'),
             ];
-            $enrollmentMainData['is_accept']       = $acceptanceMapping[$isAccepted] ?? null;
-            $enrollmentMainData['grade_id']        = $this->getGradeId($value[3]);
-            $enrollmentMainData['registration_no'] = $this->generateRegistrationId();
-            $enrollmentMainData['progress']        = $value[6];
+            } catch (\Exception $e) {
+          //  dd($e->getMessage());
 
-            // -- Enrollment detail data
-            $enrollmentDetails['academic_year']           = $value[0];
-            $enrollmentDetails['registration_student_id'] = $this->generateRegistrationId();
-            $enrollmentDetails['product_id']              = $package?->id;
-
-            // -- Enrollment Student Registration
-            // -- TODO: first_start_year, first_end_year, term is not completed task
-            // -- FIXME
-            $enrollmentStudentRegister['database']        = $value[10];
-            $enrollmentStudentRegister['req_date']        = convert_date_excel($value[11]);
-            $enrollmentStudentRegister['validation_date'] = convert_date_excel($value[12]);
-            $enrollmentStudentRegister['student_status']  = $value[13];
-            $enrollmentStudentRegister['pic_membership']  = $value[14];
-
-            // -- Final process of data
-            $enrollmentData[] = [
-                'contact'                     => $contactData,
-                'enrollment_main'             => $enrollmentMainData,
-                'enrollment_detail'           => $enrollmentDetails,
-                'enrollment_student_register' => $enrollmentStudentRegister,
-                'product_name'                => $productData,
-                'transactions'                => $transactions
-            ];
-            // var_dump(Date::excelToDateTimeObject($value[11])->format('Y-m-d'));
+            DB::rollBack();
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            return [
+               'success' => 0,
+               'msg'     => $error_msg,
+           ];
         }
-
-        $this->saveBulkContactWithTransactions($enrollmentData);
     }
 
     /**
@@ -183,7 +262,13 @@ class ImportService
     public function saveBulkContactWithTransactions($data): void
     {
         foreach ($data as $item) {
-            $contact         = Contact::create($item['contact']);
+            $contactCheck         = //Contact::create($item['contact']);
+                Contact::where('first_name', $item['contact']['first_name']);
+            if ($contactCheck->exists()) {
+                $contact = Contact::where('first_name', $item['contact']['first_name'])->first();
+            } else {
+                $contact = Contact::create($item['contact']);
+            }
             $opening_balance = 0;
             if (!empty($opening_balance)) {
                 $this->transactionUtil->createOpeningBalanceTransaction(auth()->user()->business_id, $contact->id,
@@ -195,7 +280,8 @@ class ImportService
                 $item['enrollment_detail'],
                 $item['enrollment_main'],
                 $item['enrollment_student_register'],
-                $item['transactions']
+                $item['transactions'],
+                $item['discounts']
 
             );
         }
@@ -210,13 +296,17 @@ class ImportService
     {
         try {
             $mainData = [
-                'enrollment_detail_id' => $data->id,
-                'is_accept'            => $masterData['is_accept'],
-                'grade_id'             => $masterData['grade_id'],
-                'registration_no'      => $masterData['registration_no'],
-                'progress'             => $masterData['progress'],
-            ];
-            EnrollmentManagements::create($mainData);
+            'enrollment_detail_id' => $data->id,
+            'is_accept'            => $masterData['is_accept'],
+            'grade_id'             => $masterData['grade_id'],
+            'registration_no'      => $masterData['registration_no'],
+            'progress'             => $masterData['progress'],
+        ];
+        EnrollmentManagements::updateOrCreate(
+            ['enrollment_detail_id' => $data->id],
+            $mainData
+        );
+
         } catch (Exception $e) {
 
         }
@@ -227,6 +317,8 @@ class ImportService
      * @param $enrollmentDetail
      * @param $masterData
      * @param $registerData
+     * @param $transaction
+     * @param $discountData
      * @return void
      */
     public function saveEnrollmentDetailsBulk(
@@ -234,20 +326,24 @@ class ImportService
         $enrollmentDetail,
         $masterData,
         $registerData,
-        $transaction
+        $transaction,
+        $discountData
     ): void {
         try {
             // -- Enrollment master data detail
             $detailRegisters = $this->saveStudentRegister($registerData, $transaction);
-            $detail          = [
+            $detail = [
                 'academic_year'           => $enrollmentDetail['academic_year'],
                 'product_id'              => $enrollmentDetail['product_id'],
                 'registration_student_id' => $detailRegisters->id,
                 'contact_id'              => $contact->id,
             ];
-            $details         = EnrollmentDetails::create($detail);
-            $this->saveEnrollmentMain($details, $masterData);
-            $this->saveTransactions($contact, $transaction);
+            $enrollmentDetail = EnrollmentDetails::updateOrCreate(
+                ['registration_student_id' => $detailRegisters->id],
+                $detail
+            );
+            $this->saveEnrollmentMain($enrollmentDetail, $masterData);
+            $this->saveTransactions($contact, $transaction, $discountData);
 
         } catch (\Exception $e) {
             dd($e->getMessage());
@@ -375,10 +471,11 @@ class ImportService
     /**
      * @param $contact
      * @param $sellData
+     * @param $discountData
      */
-    private function saveTransactions($contact, $sellData)
+    private function saveTransactions($contact, $sellData, $discountData)
     {
-        $requireData      = $this->transactionWithPaymentData($contact, $sellData);
+        $requireData      = $this->transactionWithPaymentData($contact, $sellData, $discountData);
         $transactionFinal = $requireData['transaction_data'];
         $sellFinal        = $requireData['sell_lines_data'];
         $notes            = $requireData['notes'];
@@ -388,20 +485,13 @@ class ImportService
     /**
      * @param $contact
      * @param $sellData
+     * @param $discountData
      * @return array[]
      */
-    public function transactionWithPaymentData($contact, $sellData): array
+    public function transactionWithPaymentData($contact, $sellData, $discountData): array
     {
         $products = $sellData['product'];
-        // -- check discount name & get id
-        $discountData                = Category::where('name', $sellData['discount_name'])?->first();
-        $discount['name']            = $discountData->name;
-        $discount['business_id']     = auth()->user()->id;
-        $discount['category_id']     = $discountData->id;
-        $discount['discount_type']   = 'fixed';
-        $discount['discount_amount'] = $sellData['discount_amount'];
-        $discountId                  = Discount::create($discount);
-
+        $discounts = $discountData;
         $totalDiscount = $sellData['discount_amount'];
 
         $priceItem = $sellData['total_be_paid'] * 1;
@@ -451,7 +541,7 @@ class ImportService
             'unit_price_inc_tax'         => $finalTotal,
             'sell_line_note'             => '',
             'sub_unit_id'                => null,
-            'discount_id'                => $discountId->id,
+            'discount_id'                => $discounts->id,
             'res_service_staff_id'       => null,
             'res_line_order_status'      => null,
             'so_line_id'                 => null,
@@ -476,7 +566,7 @@ class ImportService
      * @param $formattedData
      * @param $notes
      */
-    public function storeTransactions($transactions, $formattedData, $notes = null)
+    public function storeTransactions($transactions, $formattedData, $notes = null): void
     {
         $transaction = Transaction::create($transactions);
         // -- update employee_register_id
@@ -493,7 +583,7 @@ class ImportService
      * @param $line
      * @param $notes
      */
-    public function storeSellTransactions($transactions, $line, $notes = null)
+    public function storeSellTransactions($transactions, $line, $notes = null): void
     {
         $sellLinesFormatted[] = new TransactionSellLine($line);
         $transactions->sell_lines()->saveMany($sellLinesFormatted);
@@ -505,7 +595,7 @@ class ImportService
      * @param $notes
      * @return void
      */
-    public function storeTransactionPayments($transactions, $notes)
+    public function storeTransactionPayments($transactions, $notes): void
     {
         $refCount                   = $this->productUtil->setAndGetReferenceCount('sell_payment',
             auth()->user()->business_id);
@@ -521,17 +611,8 @@ class ImportService
         $payments['note_by_fta']    = $notes['note_by_fta'];
         $payments['payment_ref_no'] = $this->productUtil->generateReferenceNumber('sell_payment', $refCount);
         // -- saving
-        $paymentsFormatted[] = new TransactionPayment($payments);
+        $makePayments = $paymentsFormatted[] = new TransactionPayment($payments);
         $transactions->payment_lines()->saveMany($paymentsFormatted);
-    }
-
-    public function createOrSelectDiscounts($discounts)
-    {
-        $idExists = $discounts->exists();
-        if ($idExists) {
-            $discount = Discount::where('id', $discounts->id)->first();
-        }else {
-
-        }
+        $this->transactionUtil->activityLog($makePayments, 'payment_edited');
     }
 }
