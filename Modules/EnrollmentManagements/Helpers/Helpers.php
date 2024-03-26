@@ -15,6 +15,23 @@ if (!function_exists('convert_date_excel')) {
     }
 }
 
+if (!function_exists('short_year')) {
+    /**
+     * Convert date example from 2024/2025 to 24/25
+     *
+     * @param string  $value
+     * @return string
+     */
+    function short_year(string $value): string
+    {
+        $yearString = $value;
+        $parts = explode('/', $yearString);
+        $firstPart = substr($parts[0], -2);
+        $secondPart = substr($parts[1], -2);
+        return $firstPart . '/' . $secondPart;
+    }
+}
+
 if (!function_exists('instruction_import')) {
     /**
      * Instruction for importing data enrollment
