@@ -928,13 +928,13 @@ class SellPosController extends Controller
 			                                            ;
 		                                            } )
 
-													->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_sites_id) {
+													->leftjoin ( 'variation_location_details AS vld_sites', function ($join) use ($business_sites_id) {
 			                                            $join->on ( 'variations.id', '=', 'vld.variation_id' )
 			                                                 ->where ( 'vld.business_sites_id', '=', $business_sites_id )
 			                                            ;
 		                                            } )
 
-													->leftjoin ( 'variation_location_details AS vld', function ($join) use ($business_units_id) {
+													->leftjoin ( 'variation_location_details AS vld_units', function ($join) use ($business_units_id) {
 			                                            $join->on ( 'variations.id', '=', 'vld.variation_id' )
 			                                                 ->where ( 'vld.business_units_id', '=', $business_units_id )
 			                                            ;
@@ -978,10 +978,11 @@ class SellPosController extends Controller
 			                                            'transaction_sell_lines.sub_unit_id',
 
 			                                            //qty_available not added when negative to avoid max quanity getting decreased in edit and showing error in max quantity validation
-			                                            DB::raw ( 'IF(vld.qty_available > 0, vld.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_available' )
+			                                            DB::raw ( 'IF(vld.qty_available > 0, vld.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_available' ),
+			                                            DB::raw ( 'IF(vld_sites.qty_available > 0, vld_sites.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_sites_available' ),
+			                                            DB::raw ( 'IF(vld_units.qty_available > 0, vld_units.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_units_available' )
 		                                            )
-		                                            ->get ()
-		;
+		                                            ->get ();
 		if (!empty( $sell_details )) {
 			foreach ($sell_details as $key => $value) {
 
