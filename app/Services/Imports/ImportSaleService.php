@@ -398,7 +398,8 @@ class ImportSaleService
             ];
             $transaction = $this->transactionUtil->createSellTransaction($business_id, $sellTransaction, $invoiceTotal, $this->userId, false);
             $this->transactionUtil->createOrUpdateSellLines($transaction, [$sellLine], $location_id, false, null, [], false);
-            $this->descraseQuantity($sellLine, $location_id, $business_sites_id = null, $business_units_id = null);
+            $this->descraseQuantity($sellLine, $location_id, $business_sites_id , $business_units_id );
+
             //Update payment status
             $this->transactionUtil->updatePaymentStatus($transaction->id, $transaction->final_total);
 
