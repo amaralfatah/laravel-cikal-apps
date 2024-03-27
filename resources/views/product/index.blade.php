@@ -188,6 +188,7 @@
                                         <i class="fa fa-plus"></i> @lang('messages.add')</a>
                                     <br><br>
                                 @endcan
+	                                <br>
                                 @include('product.partials.product_list')
                             </div>
                             @can('stock_report.view')

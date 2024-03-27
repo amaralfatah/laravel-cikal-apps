@@ -1,5 +1,5 @@
 <?php
-return [
+    return [
 	'budgeting'                                      => 'Budgeting',
 	'charts_of_accounts'                             => 'Charts of accounts',
 	'journal_of_entries'                             => 'Journal Entries',
