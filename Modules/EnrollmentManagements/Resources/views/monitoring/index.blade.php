@@ -46,6 +46,19 @@
 
             };
 
+            function getDiscountNameByCategoryName(rowData, categoryName){
+                let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount.category?.sub_category?.name ?? '-';
+                let discountName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.name ?? '-';
+                return  discountCategoryName == categoryName ? discountName : '-';
+            }
+
+            function getDiscountAmountByCategoryName(rowData, categoryName){
+                    let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount.category?.sub_category?.name ?? '-';
+                    let discountAmount= rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.discount_amount ?? 0;
+                    let data = discountCategoryName == categoryName ? discountAmount : 0;
+                    return formatNumber(data)
+            }
+
             var monitoringTable = $('#monitoring-table').DataTable({
                 processing: true,
                 serverSide: true,
@@ -130,34 +143,89 @@
                         name: 'ctm_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
                         'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.transaction_sell_line.discount.name ?? '-';
+                                data = getDiscountNameByCategoryName(rowData, 'CTM Discount')
                             }
                             return data;
                         },
 
                     },
                     {
-                        name: 'ctm_discount_level', defaultContent: '0', orderable: false, 'searchable': false,
+                        name: 'ctm_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
                         'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.transaction_sell_line.discount.discount_amount ?? '-';
-                                data = formatNumber(data);
+                                data = getDiscountAmountByCategoryName(rowData, 'CTM Discount')
                             }
                             return data;
                         },
                     },
 
-                    { name: 'mkt_discount_1_package', defaultContent: '0', orderable: false, 'searchable': false },
-                    { name: 'mkt_discount_1_level', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'mkt_discount_1_package', defaultContent: '0', orderable: false, 'searchable': false ,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountNameByCategoryName(rowData, 'MKT Discount 1')
+                            }
+                            return data;
+                        },
+                    },
+                    { name: 'mkt_discount_1_amount', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 1')
+                            }
+                            return data;
+                        },
+                    },
 
-                    { name: 'mkt_discount_2_package', defaultContent: '0', orderable: false, 'searchable': false },
-                    { name: 'mkt_discount_2_level', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'mkt_discount_2_package', defaultContent: '0', orderable: false, 'searchable': false ,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountNameByCategoryName(rowData, 'MKT Discount 2')
+                            }
+                            return data;
+                        },
+                    },
+                    { name: 'mkt_discount_2_amount', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 2')
+                            }
+                            return data;
+                        },
+                    },
 
-                    { name: 'bd_discount_package', defaultContent: '0', orderable: false, 'searchable': false },
-                    { name: 'bd_discount_level', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'bd_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountNameByCategoryName(rowData, 'BD Discount')
+                            }
+                            return data;
+                        },
+                    },
+                    { name: 'bd_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 2')
+                            }
+                            return data;
+                        },
+                    },
 
-                    { name: 'special_discount_package', defaultContent: '0', orderable: false, 'searchable': false },
-                    { name: 'special_discount_level', defaultContent: '0', orderable: false, 'searchable': false },
+                    { name: 'special_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountNameByCategoryName(rowData, 'Special Discount')
+                            }
+                            return data;
+                        },
+                    },
+                    { name: 'special_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
+                        'render': function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                data = getDiscountAmountByCategoryName(rowData, 'Special Discount')
+                            }
+                            return data;
+                        },
+                    },
 
                     { name: 'total_discount', defaultContent: '0', orderable: false, "searchable": false,
                         'render': function (data, type, rowData, meta) {
