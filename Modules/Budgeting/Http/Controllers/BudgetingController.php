@@ -1349,6 +1349,10 @@ class BudgetingController extends Controller
                 } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
                         ->update(['note'=>$payload['note'] ?? null, 'approval_by_budget_controller'=>$payload['status_id'] ]);
+                    BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
+                    Budget::query()->whereIn('id', $budgetIds)->delete();
+                    BudgetDetail::query()->where('budget_id', $budgetIds)->delete();
+
                 } else {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
                         ->update(['note'=>$payload['note'] ?? null, 'approval_by_budget_controller'=>$payload['status_id'] ]);

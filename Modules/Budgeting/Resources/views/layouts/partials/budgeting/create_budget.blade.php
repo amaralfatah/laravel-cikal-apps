@@ -807,7 +807,7 @@
                                         if (result.success == true) {
                                             // $('#create_budget_plan').modal('hide');
                                             toastr.success(result.msg);
-                                            // location.reload();
+                                            location.reload();
                                             // const filteredArray = tableConfig.filter((element, index) => index < 4)
                                             // reloadTable(filteredArray);
                                             // checkApprove();
