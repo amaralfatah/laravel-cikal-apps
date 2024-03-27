@@ -47,13 +47,13 @@
             };
 
             function getDiscountNameByCategoryName(rowData, categoryName){
-                let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount.category?.sub_category?.name ?? '-';
+                let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.category?.name ?? '-';
                 let discountName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.name ?? '-';
                 return  discountCategoryName == categoryName ? discountName : '-';
             }
 
             function getDiscountAmountByCategoryName(rowData, categoryName){
-                    let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount.category?.sub_category?.name ?? '-';
+                let discountCategoryName = rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.category?.name ?? '-';
                     let discountAmount= rowData?.enrollment_detail?.product?.transaction_sell_line?.discount?.discount_amount ?? 0;
                     let data = discountCategoryName == categoryName ? discountAmount : 0;
                     return formatNumber(data)
