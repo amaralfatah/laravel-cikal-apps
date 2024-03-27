@@ -1310,7 +1310,7 @@ class BudgetingController extends Controller
                         ->get();
 
 //
-                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
 //                    $budgetApproval = BudgetApprovalHistory::query()
 //                        ->whereIn('id', $budgetApprovalHistoryIds)
 //                        ->update(['approval_by_budget_controller'=>$payload['status_id']]);
@@ -1354,7 +1354,7 @@ class BudgetingController extends Controller
                             "month_12",
                             "yearly"
                         ]);
-                    }
+//                    }
 
                 } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
