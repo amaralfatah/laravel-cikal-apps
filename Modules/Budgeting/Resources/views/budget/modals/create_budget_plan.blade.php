@@ -188,6 +188,53 @@
                     },
                 });
             });
+
+        function checkApprove() {
+            const year = $('#financial_year').val();
+            const business_units_id = $('select#business_units_id').val();
+            const business_entities_id = $('select#business_entities_id').val();
+            const business_sites_id = $('select#business_sites_id').val();
+            const coa = $('select#coa').val();
+            const tableName = $(this).closest('tr').data('table-name');
+            const period = $(this).closest('tr').data('period');
+
+            var url = '/budget/plans?check_approval=' + true
+                    + '&chart_of_account_id=' + coa
+                    + '&modal=' + true
+                    + '&type=' + 'edit'
+                    + '&period=' + period
+                    + '&business_units_id=' + business_units_id
+                    + '&business_entities_id=' + business_entities_id
+                    + '&business_sites_id=' + business_sites_id
+                    + '&financial_year=' + year;
+            $.ajax({
+                method: 'GET',
+                url: url,
+                dataType: 'json',
+                success: function(result) {
+                    console.log(result);
+
+                    if (result.data ? result.data['is_need_approve'] : false) {
+
+                        console.log('manan 1', result.data['is_need_approve']);
+                        $('#submit-selection').attr('disabled', true);
+                        $('#submit-selection').css('background-color', 'red');
+                        $('#approve-selection').css('display', 'block');
+                        $('#create-selection').css('display', 'none');
+                        $('#submit-selection span').html('waiting for approve');
+                    } else {
+                        console.log('manan 2');
+                        $('#submit-selection span').html('Update budget plan');
+                        $('#approve-selection').css('display', 'none');
+                        $('#create-selection').css('display', 'block');
+                        $('#submit-selection').css('background-color', '#fea431');
+                        $('#submit-selection').attr('disabled', false);
+                    }
+
+
+                },
+            });
+        }
     });
 
 </script>
