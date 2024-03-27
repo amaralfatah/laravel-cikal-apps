@@ -373,7 +373,10 @@ class BudgetingController extends Controller
             ->where('business_entities_id', $request->business_entities_id)
             ->where('business_sites_id', $request->business_sites_id)
             ->where('business_units_id', $request->business_units_id)
-            ->whereHas('budgetDetails.budgetApprovalHistory')
+           // ->whereHas('budgetDetails.budgetApprovalHistory')
+            ->whereHas('budgetDetails.budgetApprovalHistory', function ($query) {
+                $query->where('status_id', null);
+            })
             ->orderBy('financial_year')
             ->exists();
 
