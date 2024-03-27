@@ -584,21 +584,22 @@ class ImportSaleService
 
     private function getContact($line_data, $row_index)
     {
-        if (!empty($line_data['customer_phone_number'])) {
-            $contact = Contact::where('business_id', $this->businessId)
-                ->where('mobile', $line_data['customer_phone_number'])
-                ->first();
-        } elseif (!empty($line_data['customer_email'])) {
-            $contact = Contact::where('business_id', $this->businessId)
-                ->where('email', $line_data['customer_email'])
-                ->first();
-        } elseif (!empty($line_data['student_id'])) {
-            $contact = Contact::where('business_id', $this->businessId)
-                ->where('contact_id', $line_data['student_id'])
-                ->first();
-        } else {
-            $contact = null;
-        }
+
+        $contact = Contact::query()
+            ->where('business_id', $this->businessId)
+            ->when(!empty($line_data['customer_name']) ,function($query) use ($line_data) {
+                $query->where('name', $line_data['customer_name']);
+            })
+            ->when(!empty($line_data['customer_phone_number']) ,function($query) use ($line_data) {
+                $query->where('mobile', $line_data['customer_phone_number']);
+            })
+            ->when(!empty($line_data['customer_email']) ,function($query) use ($line_data) {
+                $query->where('email', $line_data['customer_email']);
+            })
+            ->when(!empty($line_data['student_id']) ,function($query) use ($line_data) {
+                $query->where('contact_id', $line_data['student_id']);
+            })
+            ->first();
 
         if (empty($contact)) {
             throw new ContactNotFoundException(__('lang_v1.import_contact_not_found', ['row' => $row_index]));
@@ -840,6 +841,7 @@ class ImportSaleService
             'business_id' => $this->businessId,
             'type' => 'customer',
             'name' => $customer_name,
+            'first_name' => $customer_name,
             'email' => $line_data['customer_email'] ?? null,
             'mobile' => $line_data['customer_phone_number'] ?? null,
             'contact_id' => $line_data['student_id'] ?? null,
