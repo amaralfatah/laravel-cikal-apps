@@ -88,7 +88,7 @@
                         name: 'student_name', defaultContent: 1, orderable: false, "searchable": false,
                         'render': function (data, type, rowData, meta) {
                             if (type === 'display') {
-                                data = rowData?.enrollment_detail?.contact.first_name ?? ''
+                                data = rowData?.enrollment_detail?.contact?.first_name ?? '';
                             }
                             return data;
                         }
