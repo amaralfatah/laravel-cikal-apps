@@ -66,7 +66,7 @@ class AdminSidebarMenu
 						if (auth ()->user ()->can ( 'supplier.view' ) || auth ()->user ()->can ( 'supplier.view_own' )) {
 							$sub->url (
 								action ( [ \App\Http\Controllers\ContactController::class, 'index' ], [ 'type' => 'supplier' ] ),
-								__ ( 'report.supplier' ),
+								__ ( 'tax_rate.vendor' ),
 								[ 'icon' => 'fa fal fa-star', 'active' => request ()->input ( 'type' ) == 'supplier' ]
 							);
 						}
