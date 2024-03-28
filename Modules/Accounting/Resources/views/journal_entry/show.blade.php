@@ -32,7 +32,7 @@
 						<div class="box-tools">
 							@if ($data->first()->reversed == 0 && $data->first()->reversible == 1)
 								@can('accounting.journal_entries.reverse')
-									<a href="{{ url('accounting/journal_entry/' . $data->first()->transaction_number . '/reverse') }}"
+									<a href="{{ url('accounting/journal-entry/' . $data->first()->transaction_number . '/reverse') }}"
 									   class="btn btn-danger confirm">
 										<i class="fa fa-undo"></i> {{ trans_choice('accounting::general.reverse', 1) }}
 									</a>

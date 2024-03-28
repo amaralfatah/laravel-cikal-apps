@@ -239,7 +239,8 @@ class AccountingController extends Controller
 			return DataTables::of ( $transfers )
 			                 ->editColumn ( 'journal_entry', function ($row) {
 				                 $journal_transaction_number = $row->journal_transaction_number;
-				                 return '<a href="/accounting/journal_entry/' . $journal_transaction_number . '/show"> ' . $journal_transaction_number . ' </a>&nbsp;';
+return '<a href="/accounting/journal-entry/' . $journal_transaction_number . '/show"> ' . $journal_transaction_number . ' </a>&nbsp;';
+
 			                 } )
 			                 ->editColumn ( 'transfer_from', function ($row) {
 				                 $transfer_from    = $row->transfer_from->name;
@@ -285,7 +286,8 @@ class AccountingController extends Controller
 
         return DataTables::of($transfers)
             ->addColumn('journal_entry_link', function ($row) {
-                return '<a href="/accounting/journal_entry/' . $row->journal_transaction_number . '/show">' . $row->journal_transaction_number . '</a>&nbsp;';
+return '<a href="/accounting/journal-entry/' . $row->journal_transaction_number . '/show">' . $row->journal_transaction_number . '</a>&nbsp;';
+
             })
             ->addColumn('transfer_from_link', function ($row) {
                 return '<a href="/accounting/chart_of_account/' . $row->transfer_from_id . '/show">' . $row->transfer_from->name . '</a>&nbsp;';

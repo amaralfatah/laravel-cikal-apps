@@ -28,7 +28,7 @@
 				@component('accounting::components.box')
 					@slot('body')
 						<section class="content">
-							<form method="post" action="{{ url('accounting/journal_entry/store') }}">
+							<form method="post" action="{{ url('accounting/journal-entry/store') }}">
 								{{ csrf_field() }}
 								<div class="card card-bordered card-preview">
 									<div class="card-body">
@@ -272,7 +272,7 @@
 									</div>
 
 									<div class="card-footer btn-group float-right">
-										<a href="{{ url('accounting/journal_entry') }}"
+										<a href="{{ url('accounting/journal-entry') }}"
 										   class="btn btn-danger confirm">{{ trans_choice('accounting::lang.cancel', 1) }}</a>
 										<button type="submit"
 										        class="btn btn-primary">{{ trans_choice('accounting::lang.save', 1) }}</button>

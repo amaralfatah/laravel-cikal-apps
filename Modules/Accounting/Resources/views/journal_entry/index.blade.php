@@ -151,7 +151,7 @@
 					@slot('header')
 						<div class="box-tools">
 							@can('accounting.journal_entries.create')
-								<a href="{{ url('accounting/journal_entry/create') }}" class="btn btn-primary">
+								<a href="{{ url('accounting/journal-entry/create') }}" class="btn btn-primary">
 									<i class="fas fa-plus"></i> {{ trans_choice('accounting::lang.add', 1) }}
 								</a>
 							@endcan
@@ -220,7 +220,7 @@
 																<span class="caret"></span><span class="sr-only"></span>
 															</button>
 															<div class="dropdown-menu dropdown-menu-left">
-																<a href="{{ url('accounting/journal_entry/' . $key->transaction_number . '/show') }}"
+																<a href="{{ url('accounting/journal-entry/' . $key->transaction_number . '/show') }}"
 																   class="dropdown-item">
 																	<i class="fas fa-eye"></i>
 																	<span>{{ trans_choice('accounting::lang.detail', 2) }}</span>
@@ -230,7 +230,7 @@
 													</td>
 
 													<td>
-														<a href="{{ url('accounting/journal_entry/' . $key->transaction_number . '/show') }}">
+														<a href="{{ url('accounting/journal-entry/' . $key->transaction_number . '/show') }}">
 															<span>{{ $key->id }}</span> <i
 																	class="fas fa-external-link-alt"></i>
 														</a>

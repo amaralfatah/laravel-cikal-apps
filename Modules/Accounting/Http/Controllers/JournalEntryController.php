@@ -165,7 +165,8 @@ class JournalEntryController extends Controller
 		}
 
 		(new FlashService())->onSave ();
-		return redirect ( 'accounting/journal_entry' );
+return redirect('accounting/journal-entry');
+
 	}
 
 	/**
