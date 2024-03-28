@@ -777,24 +777,7 @@ class BudgetingController extends Controller
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
             Transaction::insert($transactions);
 
-            $output = [
-                'success' => true,
-                'msg' => __('Successfully added !'),
-            ];
-
-
-            DB::commit();
-        } catch (Exception $e) {
-            DB::rollBack();
-            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
-            $output = [
-                'success' => false,
-                'errors' => $e->getPrevious(),
-                'msg' => $e->getMessage() //. $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
-            ];
-        }
-
-        // Send notification
+            // Send notification
         try {
             // -- step 1 if user requester request budget has choose creator
             $creator = User::whereHas('roles', function ($q) {
@@ -822,9 +805,10 @@ class BudgetingController extends Controller
                 ->title('New Budget Request')
                 ->text('There is a new budget request, please setting the tax')
                 ->to($taxUser)->send();
+
             Notification::send($creator, new NotifyUserRequests($notification));
 
-            if (($budgetRequestData['is_has_permission']) && ($saveBudgetRequest ?? false)) {
+            if ($saveBudgetRequest) {
                 $notificationMail->title('New Budget Request Approval')
                     ->text('There is a new budget request, please approve this:');
 
@@ -845,6 +829,23 @@ class BudgetingController extends Controller
             }
         } catch (Exception $e) {
             Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+        }
+
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully added !'),
+            ];
+
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            $output = [
+                'success' => false,
+                'errors' => $e->getPrevious(),
+                'msg' => $e->getMessage() //. $e->getLine() . $e->getFile() // __ ( 'messages.something_went_wrong' ),
+            ];
         }
 
         return $output;
