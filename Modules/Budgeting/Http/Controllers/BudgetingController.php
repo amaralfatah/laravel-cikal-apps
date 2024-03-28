@@ -138,7 +138,7 @@ class BudgetingController extends Controller
 
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @return array{success: bool, errors: null|\Throwable, msg: mixed|string}
      * @throws Throwable
      */
@@ -224,9 +224,9 @@ class BudgetingController extends Controller
             }
             $budgetData['yearly'] = $yearly;
 
-            $budgetDetailData = collect($group)->map(function($item){
+            $budgetDetailData = collect($group)->map(function ($item) {
                 return collect($item)
-                    ->put('budget_date', $item['financial_year']. '-'. $item['financial_month']. '-01')
+                    ->put('budget_date', $item['financial_year'] . '-' . $item['financial_month'] . '-01')
                     ->put('is_approve', 0);
 
             })->toArray();
@@ -272,9 +272,9 @@ class BudgetingController extends Controller
 
                     foreach ($item['budget_details'] as $budgetDetail) {
                         $id = Str::uuid()->toString();
-                        $budgetDetail['budget_id'] =  $budget->id;
-                        $budgetDetail['budget_date'] =  $budgetDetail['financial_year']. '-'. $budgetDetail['financial_month']. '-01';
-                        $budgetDetail['id'] =   $budgetDetail['id'] ??$id;
+                        $budgetDetail['budget_id'] = $budget->id;
+                        $budgetDetail['budget_date'] = $budgetDetail['financial_year'] . '-' . $budgetDetail['financial_month'] . '-01';
+                        $budgetDetail['id'] = $budgetDetail['id'] ?? $id;
                         $budgetDetailHistories[] = $budgetDetail;
                         $budgetDetails[] = collect($budgetDetail)->only([
                             'business_entities_id',
@@ -306,9 +306,9 @@ class BudgetingController extends Controller
                             ->where('business_sites_id', $budgetDetail['business_sites_id'])
                             ->first();
                         $budgetDetailId = $budgetDetailId ? $budgetDetailId->id : null;
-                        $budgetDetail['budget_id'] =  $budget->id;
-                        $budgetDetail['budget_date'] =  $budgetDetail['financial_year']. '-'. $budgetDetail['financial_month']. '-01';
-                        $budgetDetail['id'] =  $budgetDetail['id'] ?? $budgetDetailId ?? $id;
+                        $budgetDetail['budget_id'] = $budget->id;
+                        $budgetDetail['budget_date'] = $budgetDetail['financial_year'] . '-' . $budgetDetail['financial_month'] . '-01';
+                        $budgetDetail['id'] = $budgetDetail['id'] ?? $budgetDetailId ?? $id;
                         $budgetDetailHistories[] = $budgetDetail;
                         $data = collect($budgetDetail)->only([
                             'business_entities_id',
@@ -333,7 +333,7 @@ class BudgetingController extends Controller
                 }
             }
             $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
-            BudgetDetail::query()->upsert($budgetDetails,['id'],['note', 'quantity','amount']);
+            BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']);
 
             $output = [
                 'success' => true,
@@ -352,10 +352,16 @@ class BudgetingController extends Controller
 
         return $output;
     }
-    public function viewPlan(Request $request){}
-    public function approvePlan(Request $request){
+
+    public function viewPlan(Request $request)
+    {
+    }
+
+    public function approvePlan(Request $request)
+    {
 
     }
+
     public function plan(Request $request)
     {
         $businessId = auth()->user()->business_id;
@@ -368,38 +374,39 @@ class BudgetingController extends Controller
 
         if ($isAjax) {
             $viewData = [];
-        $isBudgetApprove = Budget::query()
-            ->where('financial_year', $request->financial_year)
-            ->where('business_entities_id', $request->business_entities_id)
-            ->where('business_sites_id', $request->business_sites_id)
-            ->where('business_units_id', $request->business_units_id)
-           // ->whereHas('budgetDetails.budgetApprovalHistory')
-            ->whereHas('budgetDetails.budgetApprovalHistory', function ($query) {
-                $query->where('status_id', null);
-            })
-            ->orderBy('financial_year')
-            ->exists();
+            $isBudgetApprove = Budget::query()
+                ->where('financial_year', $request->financial_year)
+                ->where('business_entities_id', $request->business_entities_id)
+                ->where('business_sites_id', $request->business_sites_id)
+                ->where('business_units_id', $request->business_units_id)
+                ->whereHas('budgetDetails.budgetApprovalHistory')
+//                ->whereHas('budgetDetails.budgetApprovalHistory', function ($query) {
+//                    $query->where('status_id', null);
+//                })
+                ->orderBy('financial_year')
+                ->exists();
 
-        $budgetPlans = Budget::query()
-            ->where('business_entities_id', $request->business_entities_id)
-            ->where('business_sites_id', $request->business_sites_id)
-            ->where('business_units_id', $request->business_units_id)
-            ->with([
-                'budgetDetails',
-                'budgetDetails.chartOfAccount:id,name,gl_code',
-                'budgetDetails.chartOfAccountSub:id,name',
-                'budgetDetails.businessLocation:id,name',
-                'budgetDetails.businessSite:id,name',
-                'budgetDetails.businessUnit:id,name',
-                'budgetDetails.budgetApprovalHistory'
-            ])
-            ->orderBy('financial_year')
-            ->get();
+            $budgetPlans = Budget::query()
+                ->where('business_entities_id', $request->business_entities_id)
+                ->where('business_sites_id', $request->business_sites_id)
+                ->where('business_units_id', $request->business_units_id)
+                ->with([
+                    'budgetDetails',
+                    'budgetDetails.chartOfAccount:id,name,gl_code',
+                    'budgetDetails.chartOfAccountSub:id,name',
+                    'budgetDetails.businessLocation:id,name',
+                    'budgetDetails.businessSite:id,name',
+                    'budgetDetails.businessUnit:id,name',
+                    'budgetDetails.budgetApprovalHistory'
+                ])
+                ->orderBy('financial_year')
+                ->get();
             $viewData['isBudgetApprove'] = $isBudgetApprove;
             $viewData['budgetPlans'] = $budgetPlans;
+            $viewData['showButton'] = !blank($request->business_entities_id??null) && !blank($request->business_sites_id??null) && !blank($request->business_units_id??null);
             $viewData['isAdmin'] = $isAdmin;
-            $viewData['isCanApproveBudget'] = $isCanApproveBudget;
-            $viewData['isCanCreateBudget'] = $isCanCreateBudget;
+            $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
+            $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
             return $viewData;
 
 //            $coa = $this->budgetService->viewData->dropdown->coa($businessId);
@@ -502,11 +509,12 @@ class BudgetingController extends Controller
 //            }
 
 
-        }else{
+        } else {
             $viewData = $this->budgetService->viewData->plan($businessId);
             $viewData['isAdmin'] = $isAdmin;
-            $viewData['isCanApproveBudget'] = $isCanApproveBudget;
-            $viewData['isCanCreateBudget'] = $isCanCreateBudget;
+            $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
+            $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
+            $viewData['showButton'] = false;
         }
 //        if (!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval ?? null)) {
 //            $budgetApprovalHistory = BudgetApprovalHistory::query()
@@ -597,7 +605,8 @@ class BudgetingController extends Controller
         return $output;
     }
 
-    public function createBudgetRequest(Request $request){
+    public function createBudgetRequest(Request $request)
+    {
 
         // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $businessId = auth()->user()->business_id;
@@ -609,6 +618,7 @@ class BudgetingController extends Controller
             $viewData
         );
     }
+
     /**
      * @throws Throwable
      */
@@ -682,17 +692,16 @@ class BudgetingController extends Controller
 //            );
 
 
-
             $budgetRequestDetails = [];
             $transactions = [];
 
-            foreach ($payloads['budget_requests'] ?? [] as $budgetRequest){
+            foreach ($payloads['budget_requests'] ?? [] as $budgetRequest) {
                 $note = $budgetRequest['desc'];
                 $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
-                    'desc','coa','coa_sub','payment_type',
-                    'vendor_type','budget_type','business_units_from_id', 'split_units',
-                    'request_coa','request_coa_sub', 'vendor_id'
+                    'desc', 'coa', 'coa_sub', 'payment_type',
+                    'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
+                    'request_coa', 'request_coa_sub', 'vendor_id'
                 ])
                     ->toArray();
                 $parentId = Str::uuid()->toString();
@@ -706,26 +715,26 @@ class BudgetingController extends Controller
                 $data['id'] = $parentId;
                 $data['parent_id'] = null;
                 $budgetRequestData = $data;
-                $budgetRequestDetails[] =  $budgetRequestData;
+                $budgetRequestDetails[] = $budgetRequestData;
 
-                if($budgetRequest['invoice_type'] == 'split_by_amount'){
+                if ($budgetRequest['invoice_type'] == 'split_by_amount') {
                     $splitTotalAmount = collect($budgetRequest['split_units'] ?? [])->sum(function ($split) {
                         return $split['quantity'] * $split['amount'];
                     });
 
-                    if($splitTotalAmount != $finalAmount){
+                    if ($splitTotalAmount != $finalAmount) {
                         throw new Exception('Split bill amount not equal to request amount');
                     }
                 }
 
-                if(($budgetRequest['invoice_type'] ?? 'all') == 'split_by_percent'){
+                if (($budgetRequest['invoice_type'] ?? 'all') == 'split_by_percent') {
                     $splitUnitIds = collect($budgetRequest['split_units'])->pluck('business_units_id')->toArray();
-                    $businessUnits = BusinessUnits::query()->whereIn('id',$splitUnitIds)->get();
+                    $businessUnits = BusinessUnits::query()->whereIn('id', $splitUnitIds)->get();
                     $shareRates = collect($businessUnits)->pluck('share_rate')->toArray();
                     $shareBillAmount = $this->budgetService->viewData->calculateShares($shareRates, $finalAmount);
                 }
 
-                if(blank($budgetRequest['split_units'] ?? [])){
+                if (blank($budgetRequest['split_units'] ?? [])) {
                     $transactions[] = $this->budgetService->createTransactionData(
                         userId: auth()->user()->id,
                         budgetSplitBills: $budgetRequestData,
@@ -733,12 +742,12 @@ class BudgetingController extends Controller
                         budgetRequest: $saveBudgetRequest);
                 }
 
-                foreach ($budgetRequest['split_units'] ?? [] as $index => $split){
+                foreach ($budgetRequest['split_units'] ?? [] as $index => $split) {
                     $note = $split['desc'];
                     $finalAmount = $split['amount'] * $split['quantity'];
                     $data = collect($split)->except([
-                        'desc','coa','coa_sub','payment_type',
-                        'vendor_type','budget_type','business_units_from_id'
+                        'desc', 'coa', 'coa_sub', 'payment_type',
+                        'vendor_type', 'budget_type', 'business_units_from_id'
                     ])
                         ->toArray();
                     $data['note'] = $note;
@@ -750,11 +759,11 @@ class BudgetingController extends Controller
                     $data['id'] = Str::uuid()->toString();
                     $data['parent_id'] = $parentId;
                     $data['final_amount'] = $finalAmount;
-                    if($budgetRequest['invoice_type'] == 'split_by_percent'){
-                        $data['amount'] = $shareBillAmount[$index]/$split['quantity'];
+                    if ($budgetRequest['invoice_type'] == 'split_by_percent') {
+                        $data['amount'] = $shareBillAmount[$index] / $split['quantity'];
                         $data['final_amount'] = $shareBillAmount[$index] ?? 0;
                     }
-                    $budgetRequestDetails[] =  $data;
+                    $budgetRequestDetails[] = $data;
 
                     $transactions[] = $this->budgetService->createTransactionData(
                         userId: auth()->user()->id,
@@ -1111,7 +1120,7 @@ class BudgetingController extends Controller
                             ->addSelect(
                                 'budget_requests.business_units_id',
                                 'budget_requests.business_entities_id',
-                            'tc.journal_entry_id as journal_id')
+                                'tc.journal_entry_id as journal_id')
                             ->findOrFail($id);
                         // -- save journal entry to accounting
                         $this->budgetService->mappingToAccounting($budgetDetail);
@@ -1128,7 +1137,7 @@ class BudgetingController extends Controller
                 ];
             } catch (Exception $e) {
                 $output = ['success' => false,
-                    'msg' =>  $e->getMessage().$e->getFile().$e->getLine() //__('messages.something_went_wrong')
+                    'msg' => $e->getMessage() . $e->getFile() . $e->getLine() //__('messages.something_went_wrong')
                 ];
             }
             return $output;
@@ -1267,13 +1276,13 @@ class BudgetingController extends Controller
 //            $payloads = [];
 //            $budgetIds = collect($payload['budget_details'])->unique('budget_id')->pluck('budget_id')->toArray();
 //            $budgetDetailIds = collect($payload['budget_details'])->unique('id')->pluck('id')->toArray();
-            $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function($item){
+            $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function ($item) {
                 return $item['id'];
             })->toArray();
-            $budgetIds = collect($payload['budget_details'])->map(function($item){
+            $budgetIds = collect($payload['budget_details'])->map(function ($item) {
                 return $item['budget_id'];
             })->toArray();
-            $budgetDetailIds = collect($payload['budget_details'])->map(function($item){
+            $budgetDetailIds = collect($payload['budget_details'])->map(function ($item) {
                 return $item['budget_detail_id'];
             })->toArray();
 
@@ -1289,50 +1298,48 @@ class BudgetingController extends Controller
 
                 if ($payload['status_id'] == ApprovalStatusEnum::APPROVED) {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
-                        ->update(['note'=>$payload['note'] ?? null, 'approval_by_budget_controller'=>$payload['status_id'] ]);
+                        ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
-
-
 
 
                     $budgets = Budget::query()
                         ->whereIn('id', $budgetIds)
-                        ->with(['budgetDetails' => function($query){
+                        ->with(['budgetDetails' => function ($query) {
                             $query->doesntHave('budgetApprovalHistory');
                         }, 'budgetDetails.budgetApprovalHistory'])
                         ->get();
 
 //
-                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
 //                    $budgetApproval = BudgetApprovalHistory::query()
 //                        ->whereIn('id', $budgetApprovalHistoryIds)
 //                        ->update(['approval_by_budget_controller'=>$payload['status_id']]);
 
-                        $budgetDetails= BudgetDetail::query()
+                        $budgetDetails = BudgetDetail::query()
                             ->whereIn('id', $budgetDetailIds)
-                            ->update(['status_id'=>$payload['status_id']]);
+                            ->update(['status_id' => $payload['status_id']]);
 
 
-                        $budgetData = collect($budgets)->map(function($budget){
+                        $budgetData = collect($budgets)->map(function ($budget) {
                             $data = [
                                 'id' => $budget->id,
                             ];
                             $yearly = 0;
-                            foreach ([1,2,3,4,5,6,7,8,9,10,11,12] as $month){
+                            foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as $month) {
                                 $totalMonthly = collect($budget->budgetDetails)->where('financial_month', $month)
-                                    ->sum(function($item){
+                                    ->sum(function ($item) {
 
                                         return $item->quantity * $item->amount;
                                     });
 
-                                $data['month_'.$month] = $totalMonthly;
+                                $data['month_' . $month] = $totalMonthly;
                                 $yearly = $yearly + $totalMonthly;
                             }
                             $data['yearly'] = $yearly;
                             return $data;
                         })->toArray();
 
-                        Budget::query()->upsert($budgetData,['id'], [
+                        Budget::query()->upsert($budgetData, ['id'], [
                             "month_1",
                             "month_2",
                             "month_3",
@@ -1347,23 +1354,23 @@ class BudgetingController extends Controller
                             "month_12",
                             "yearly"
                         ]);
-                    }
+//                    }
 
                 } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
-                        ->update(['note'=>$payload['note'] ?? null, 'approval_by_budget_controller'=>$payload['status_id'] ]);
+                        ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
                     Budget::query()->whereIn('id', $budgetIds)->delete();
                     BudgetDetail::query()->where('budget_id', $budgetIds)->delete();
 
                 } else {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
-                        ->update(['note'=>$payload['note'] ?? null, 'approval_by_budget_controller'=>$payload['status_id'] ]);
+                        ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
                     $budgetApprovalHistories = BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->get()->toArray();
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
 
                     $this->budgetService->createBudgetDetailApprovalHistory(
-                        $budgetApprovalHistories,$payload['status_id'], 'controller', $payload['note']
+                        $budgetApprovalHistories, $payload['status_id'], 'controller', $payload['note']
                     );
                 }
 
@@ -1422,7 +1429,7 @@ class BudgetingController extends Controller
                     'sumMonths' => number_format($sumMonths, 2),
                     'sumRequests' => number_format($sumRequests, 2),
                     'sumActual' => number_format($sumActual, 2),
-                    'percentage' => (int) $percentage,
+                    'percentage' => (int)$percentage,
                     'leftover' => number_format($leftOver, 2)
                 ],
                 'dashboardAssets' => [
@@ -1430,7 +1437,7 @@ class BudgetingController extends Controller
                     'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
                     'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
                     'sumActualAssets' => number_format($sumActualAssets, 2),
-                    'percentageAssets' => (int) $percentageAssets,
+                    'percentageAssets' => (int)$percentageAssets,
                 ],
                 'data' => $dataTable
             ]);
@@ -1440,7 +1447,7 @@ class BudgetingController extends Controller
                 'sumMonths' => number_format($sumMonths, 2),
                 'sumRequests' => number_format($sumRequests, 2),
                 'sumActual' => number_format($sumActual, 2),
-                'percentage' => (int) $percentage,
+                'percentage' => (int)$percentage,
                 'leftover' => number_format($leftOver, 2)
             ],
             'dashboardAssets' => [
@@ -1448,7 +1455,7 @@ class BudgetingController extends Controller
                 'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
                 'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
                 'sumActualAssets' => number_format($sumActualAssets, 2),
-                'percentageAssets' => (int) $percentageAssets,
+                'percentageAssets' => (int)$percentageAssets,
             ],
         ]);
     }

@@ -176,12 +176,14 @@
                     </div>
                 </div>
 
-                <div class="row form-add-budget">
+
+
+
+                <div class="row form-add-budget" id="button-plan-config" style="{{ $showButton ? 'display:block;' : 'display:none' }}">
                     <div class="col-md-12">
                         <div class="form-group">
 
                             @if($isAdmin || $isCanApproveBudget)
-
                                 <div class="row" id="approve-selection"
                                      style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                     <button
@@ -192,7 +194,24 @@
                                         <span class="ladda-label">@lang( 'Update Status' )</span>
                                     </button>
                                 </div>
+                            @else
+                                <div class="row" id="approve-selection"
+                                     style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
+                                    <button
+                                            id="approve-budget"
+                                            class="btn  btn-primary ladda-button width-100 "
+                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: palevioletred; border:none"
+                                            disabled
+                                            data-style="expand-right">
+                                        <span class="ladda-label">@lang( 'Waiting for approval' )</span>
+                                    </button>
+                                </div>
                             @endif
+
+
+
+                            @if($isCanCreateBudget)
+
                                     <div class="row" id="create-selection"
                                          style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"
                                     >
@@ -233,20 +252,6 @@
                                             </button>
                                         </div>
                                     </div>
-
-
-                            @if($isCanCreateBudget)
-
-                                <div id="create-selection"
-                                     style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
-                                    <button
-                                            id="submit-selection"
-                                            class="btn  btn-primary ladda-button width-100 create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red"
-                                            data-style="expand-right" {{ $isBudgetApprove ? 'disabled' : '' }}>
-                                        <span class="ladda-label">@lang( 'Waiting for approve' )</span>
-                                    </button>
-                                </div>
                                 {{--                                <div id="create-selection"--}}
                                 {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">--}}
                                 {{--                                    <button--}}
@@ -936,6 +941,7 @@
                                         let budgetPlans =  result['budgetPlans'];
                                         if(result ? result['isBudgetApprove'] : false) {
 
+
                                             $('#submit-selection').attr('disabled', true);
                                             $('#submit-selection').css('background-color', 'red')
                                             $('#approve-selection').css('display', 'block')
@@ -948,6 +954,16 @@
                                             $('#create-selection').css('display', 'block')
                                             $('#submit-selection').css('background-color', '#fea431')
                                             $('#submit-selection').attr('disabled', false);
+                                        }
+
+                                        if(result? result['isCanCreateBudget'] : false){
+                                            // $('#button-plan-config').css('display', 'block')
+                                        }
+
+                                        if(result? result['showButton'] : false){
+                                            $('#button-plan-config').css('display', 'block')
+                                        } else{
+                                            $('#button-plan-config').css('display', 'none')
                                         }
 
                                         dataTable = [];
@@ -1210,6 +1226,7 @@
 
                         $('#business_entities_id').on('change', function () {
                             console.log('clik business_entities')
+                            $("#business_sites_id").val('')
                             getSites();
                             getUnits();
                             reloadTableAjax(false)
