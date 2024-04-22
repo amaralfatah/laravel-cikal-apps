@@ -27,16 +27,18 @@
             </ul>
 
             <ul class="nav navbar-nav">
-                @if (auth()->user()->can('budgeting.view_budget_plan'))
-                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget Plan') }}</a>
+                @if (auth()->user()->can('budgeting.create'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'create-budget-request') class="active" @endif>
+                        <a
+                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@createBudgetRequest') }}">{{ __('Create Budget Request') }}</a>
                     </li>
                 @endif
             </ul>
+
             <ul class="nav navbar-nav">
-                @if (auth()->user()->can('budgeting.create'))
-                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'create-budget-request') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@createBudgetRequest') }}">{{ __('Create Budget Request') }}</a>
+                @if (auth()->user()->can('budgeting.view_budget_plan'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
+                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget Plan') }}</a>
                     </li>
                 @endif
             </ul>
