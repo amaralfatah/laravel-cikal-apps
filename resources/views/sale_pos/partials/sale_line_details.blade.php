@@ -67,7 +67,11 @@
                 @else
                     <span class="display_currency" data-currency_symbol="false" data-is_quantity="true">{{ $sell_line->quantity }}</span> 
                 @endif
-                    @if(!empty($sell_line->sub_unit)) {{$sell_line->sub_unit->short_name}} @else {{$sell_line->product->unit->short_name}} @endif
+                    @if(!empty($sell_line->sub_unit))
+                        {{$sell_line->sub_unit->short_name ?? ''}}
+                    @else
+                        {{ $sell_line->product->unit->short_name ?? '' }}
+                    @endif
 
                 @if(!empty($sell_line->product->second_unit) && $sell_line->secondary_unit_quantity != 0)
                     <br>
