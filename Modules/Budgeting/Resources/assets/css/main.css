@@ -1,0 +1,96 @@
+    /* <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}"> */
+    <style>
+        table.split-table thead {
+            background-color: aliceblue;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        table.split-table {
+            width: 100%;
+            text-align: center;
+        }
+
+        .select2-container .select2-selection--multiple {
+            min-height: 45px;
+        }
+
+        .sub-title {
+            text-align: center;
+            font-size: 16px;
+            border-bottom: 1px solid;
+            font-weight: 600;
+            padding: 5px;
+            margin-bottom: 30px;
+        }
+
+        .select2-selection--multiple {
+            overflow: hidden !important;
+            height: auto !important;
+        }
+
+        .budgeting_header_form {
+            background-color: aliceblue;
+            height: fit-content;
+            display: inline-block;
+            border-radius: 10px;
+        }
+
+        .form-item {
+            background-color: aliceblue;
+            height: fit-content;
+            display: inline-block;
+            border-radius: 10px;
+        }
+
+        .total-nominal {
+            font-weight: normal;
+        }
+
+        .total-label {
+            font-size: 12px;
+            float: right;
+            font-weight: 600;
+            padding: 0px;
+            margin-top: -23px;
+        }
+
+        .budget-table-div {
+            width: 100%;
+            margin-bottom: 20px;
+            overflow-x: scroll;
+            position: relative;
+        }
+
+        .budget-table {
+            min-width: 100%;
+            width: max-content;
+            border-collapse: collapse;
+        }
+
+        .budget-table td {
+            min-width: 150px;
+        }
+
+        .budget-table thead td {
+            font-size: 12px;
+            border: 1px solid black;
+            text-align: center;
+            vertical-align: middle !important;
+        }
+
+        .budget-table tbody td {
+            font-size: 12px;
+            padding: 0px 10px;
+            border: 1px solid black;
+            text-align: center;
+            vertical-align: middle !important;
+        }
+
+        .bg-cikal-blue {
+            border: 1px solid white !important;
+            background-color: var(--cikal-blue);
+            color: white;
+        }
+    </style>
