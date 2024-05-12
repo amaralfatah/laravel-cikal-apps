@@ -51,7 +51,7 @@ class BudgetService
 
     public function getChartOfAccountForBudgeting($payload)
     {
-        if($payload['type'] == 'budget_request'){
+        if ($payload['type'] == 'budget_request') {
             $budgets = Budget::query()
                 ->where('financial_year', \Illuminate\Support\Carbon::now()->year)
                 ->where('business_entities_id', $payload['business_entities_id'])
@@ -69,17 +69,16 @@ class BudgetService
             $query = ChartOfAccount::query()
                 ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->whereIn('id', $coaIds);
-
-        } else if($payload['type'] == 'budget'){
+        } else if ($payload['type'] == 'budget') {
             $query = (new CoreServices())->getChartOfAccount($payload)
                 ->whereNotNull('gl_code')
                 ->whereHas('coaSubs')
                 ->orWhere(function ($query) {
-                    return $query ->orDoesntHave('coaHasLocations')->whereHas('coaSubs');
+                    return $query->orDoesntHave('coaHasLocations')->whereHas('coaSubs');
                 })
                 ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->whereNotNull('gl_code');
-        }else{
+        } else {
             $query = (new CoreServices())->getChartOfAccount($payload)
                 ->whereNotNull('gl_code')
                 ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
@@ -100,8 +99,8 @@ class BudgetService
 
         $financial_year =
             (strtotime($current_month) < strtotime($financial_year_starts)) ?
-                date('Y', strtotime($previous_financial_year_starts)) :
-                date('Y', strtotime($financial_year_starts));
+            date('Y', strtotime($previous_financial_year_starts)) :
+            date('Y', strtotime($financial_year_starts));
 
         return $financial_year;
     }
@@ -126,8 +125,10 @@ class BudgetService
             ->put('change_by', $changeBy ?? null)
             ->put('data', $data ?? null)
             ->put('budget_approval_id', $budgetApproval->id ?? null)
-            ->except(['id', 'budget_approval_history',
-                "deleted_at", "created_at", "update_at"])
+            ->except([
+                'id', 'budget_approval_history',
+                "deleted_at", "created_at", "update_at"
+            ])
             ->toArray();
 
         BudgetApprovalHistory::create($budgetApprovalHistory);
@@ -245,15 +246,29 @@ class BudgetService
         return BudgetRequests::query()
             ->whereNull('budget_requests.deleted_at')
             ->with(['approval'])
-            ->select('budget_requests.id as id', 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name', 'budget_requests.desc',
-                'budget_requests.budget_type', 'budget_requests.amount', 'budget_requests.coa',
-                'budget_requests.created_at as date', 'budget_requests.status',
-                'budget_requests.invoice_type', 'coas.name as coa_name',
-                'budget_requests.tax_rate_id', 'tr.tax_object_desc as tax_rate_name', 'tr.tax_object_code as tax_rate_code',
-                'budget_requests.budget_no', 'budget_requests.created_at as budget_date_at',
+            ->select(
+                'budget_requests.id as id',
+                'bl.name as entities_name',
+                'bls.name as sites_name',
+                'bu.name as units_name',
+                'budget_requests.desc',
+                'budget_requests.budget_type',
+                'budget_requests.amount',
+                'budget_requests.coa',
+                'budget_requests.created_at as date',
+                'budget_requests.status',
+                'budget_requests.invoice_type',
+                'coas.name as coa_name',
+                'budget_requests.tax_rate_id',
+                'tr.tax_object_desc as tax_rate_name',
+                'tr.tax_object_code as tax_rate_code',
+                'budget_requests.budget_no',
+                'budget_requests.created_at as budget_date_at',
                 'budget_requests.payment_type',
-                'budget_statuses.status_id as status_id', 'budget_statuses.name as status_name',
-                'budget_statuses.color as status_color', 'budget_approvals.approval_type',
+                'budget_statuses.status_id as status_id',
+                'budget_statuses.name as status_name',
+                'budget_statuses.color as status_color',
+                'budget_approvals.approval_type',
                 'budget_approvals.approval_by_budget_creator as approval_creator',
                 'budget_approvals.approval_by_budget_owner as approval_owner',
                 'budget_approvals.approval_by_budget_controller as approval_controller',
@@ -267,7 +282,8 @@ class BudgetService
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"))
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
+            )
             ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
@@ -308,7 +324,7 @@ class BudgetService
 
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
-            $budgetRequest['expense_for'] = $userId;
+            $budgetRequest['expense_for'] = $budgetRequest['budget_type'] === 'advance' ? $budgetRequest['vendor_id'] : $userId;
             $budgetRequest['status_fta_id'] = $statusFta->status_id;
             $budgetRequest['budget_no'] = $this->getBudgetNo();
             $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {
@@ -388,12 +404,12 @@ class BudgetService
         $this->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
 
         return $saveBudgetRequest;
-
     }
 
     public function createTransactionData(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest)
     {
 
+        $employeeId = $budgetRequest->budget_type === 'advance' ? $budgetRequest->vendor_id : null;
         return [
             'business_entities_id' => $budgetRequest->business_entities_id,
             'business_units_id' => $budgetSplitBills['business_units_id'],
@@ -406,7 +422,7 @@ class BudgetService
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => null,
-            'expense_for' => $budgetRequest->created_by ? $userId : null, //$budgetRequest->expense_id ?? null,
+            'expense_for' => $budgetRequest->created_by ? $employeeId ?? $userId : null, //$budgetRequest->expense_id ?? null,
             'total_before_tax' => $budgetSplitBills['final_amount'],
             'final_total' => $budgetSplitBills['final_amount'],
             'payment_status' => 'due',
@@ -419,7 +435,6 @@ class BudgetService
 
     private function createBudgetApproval()
     {
-
     }
 
     private function getApproveListData($userPermissions, $isJsonDecode = false): array
@@ -431,7 +446,6 @@ class BudgetService
                     : $values;
 
                 $carry[$key] = json_encode(collect(json_decode($carry[$key], true))->values()->toArray());
-
             })->values();
 
             return $carry;
@@ -501,7 +515,6 @@ class BudgetService
                     'creator' => $input['recipient_owner'],
                     'requester' => $input['recipient_controller'],
                 ]);
-
         } else {
             BudgetUserPermissions::create([
                 'business_sites_id' => $input['business_sites_id'],
@@ -601,7 +614,8 @@ class BudgetService
             $budgetRequest->save();
         }
 
-        return ['success' => true,
+        return [
+            'success' => true,
             'msg' => __("lang_v1.success")
         ];
     }
@@ -623,7 +637,8 @@ class BudgetService
             Transaction::upsert($transactionData, ['id']);
         }
 
-        return ['success' => true,
+        return [
+            'success' => true,
             'msg' => __("lang_v1.success")
         ];
     }
@@ -715,13 +730,12 @@ class BudgetService
             DB::rollBack();
             throw $e;
         }
-
     }
 
     public function validatePayloadBudget(array $payload): array
     {
         $identity = [
-//            "report_range" => 'required|string' ,
+            //            "report_range" => 'required|string' ,
             "chart_of_account_id" => 'required|string',
             "financial_year" => 'required|string',
             "business_units_id" => 'required|string',
@@ -730,10 +744,10 @@ class BudgetService
         ];
 
         $payloadGroup = [
-//            'yearly' => [
+            //            'yearly' => [
             'yearly' => 'nullable|numeric|int',
-//        ],
-//            'monthly' => [
+            //        ],
+            //            'monthly' => [
             "month_1" => 'nullable|numeric|int',
             "month_2" => 'nullable|numeric|int',
             "month_3" => 'nullable|numeric|int',
@@ -746,21 +760,21 @@ class BudgetService
             "month_10" => 'nullable|numeric|int',
             "month_11" => 'nullable|numeric|int',
             "month_12" => 'nullable|numeric|int',
-//            ],
-//            'quarterly' => [
+            //            ],
+            //            'quarterly' => [
             "quarter_1" => "nullable|numeric|int",
             "quarter_2" => "nullable|numeric|int",
             "quarter_3" => "nullable|numeric|int",
             "quarter_4" => "nullable|numeric|int",
-//            ],
-//            'semester' => [
+            //            ],
+            //            'semester' => [
             "semester_1" => "nullable|numeric|int",
             "semester_2" => "nullable|numeric|int",
-//            ]
+            //            ]
         ];
 
         $identity = collect($identity);
-//        $payloadGroup = collect($payloadGroup[$payload['report_range']]);
+        //        $payloadGroup = collect($payloadGroup[$payload['report_range']]);
         $rule = $identity->merge($payloadGroup)->toArray();
         return \Validator::make($payload, $rule)->validate();
     }
@@ -858,7 +872,7 @@ class BudgetService
             }
         }
 
-//        dd(collect($payload)->put('business_id', $businessId)->except(['report_range'])->toArray());
+        //        dd(collect($payload)->put('business_id', $businessId)->except(['report_range'])->toArray());
         return collect($payload)->put('business_id', $businessId)->except(['report_range'])->toArray();
     }
 
@@ -878,16 +892,16 @@ class BudgetService
                 ->first();
 
             if ($emptyAttachment) {
-                throw new Exception('Budget request cannot be create because '
-                    . ($emptyAttachment->createdBy->first_name ?? 'user_first_name')
-                    . ' '
-                    . ($emptyAttachment->createdBy->last_name ?? 'user_last_name')
-                    . ' not upload document on Budget Request '
-                    . ($emptyAttachment->budget_no ?? '-')
+                throw new Exception(
+                    'Budget request cannot be create because '
+                        . ($emptyAttachment->createdBy->first_name ?? 'user_first_name')
+                        . ' '
+                        . ($emptyAttachment->createdBy->last_name ?? 'user_last_name')
+                        . ' not upload document on Budget Request '
+                        . ($emptyAttachment->budget_no ?? '-')
                 );
             }
         }
-
     }
 
     /**
@@ -921,7 +935,8 @@ class BudgetService
             year: $year,
             unit: $payload['business_units_id'],
             entity: $payload['business_entities_id'],
-            site: $payload['business_sites_id']);
+            site: $payload['business_sites_id']
+        );
 
 
         // Validate if budget plan not found
@@ -935,15 +950,15 @@ class BudgetService
             $date = Carbon::now()->month($month)->getTranslatedMonthName() . ' ' . $year . ' ';
             throw new Exception(
                 'Budget Plan for COA '
-                . $budgetPlan->name
-                . 'on '
-                . $date
-                . ' is not been set . Please set the budget for '
-                . $date
+                    . $budgetPlan->name
+                    . 'on '
+                    . $date
+                    . ' is not been set . Please set the budget for '
+                    . $date
             );
         }
 
-//        dd( $budgetPlan->budgetPlan->month_12);
+        //        dd( $budgetPlan->budgetPlan->month_12);
         // Validate if budget request higer than budget plan
         $totalBudgetPlan = ($budgetPlan->budgetPlan->$rowMonth ?? 0)
             + ($budgetPlan->budgetPlan->$rowQuarter ?? 0)
@@ -956,19 +971,19 @@ class BudgetService
             throw new Exception(
 
                 'Your request is rejected, '
-                . ' higher ('
-                . number_format($totalBudgetUsed - $budgetPlan->budgetPlan->$rowMonth)
-                . ') than budget limit on COA '
-                . $budgetPlan->name
-                . ', '
-                . $date
-                . ', Budget Request for this COA already use '
-                . number_format($budget->total_amount ?? 0)
-                . ', Your Request is '
-                . number_format($payload['amount'])
-                . ', Budget for this COA is '
-                . number_format($totalBudgetPlan)
-                . '. '
+                    . ' higher ('
+                    . number_format($totalBudgetUsed - $budgetPlan->budgetPlan->$rowMonth)
+                    . ') than budget limit on COA '
+                    . $budgetPlan->name
+                    . ', '
+                    . $date
+                    . ', Budget Request for this COA already use '
+                    . number_format($budget->total_amount ?? 0)
+                    . ', Your Request is '
+                    . number_format($payload['amount'])
+                    . ', Budget for this COA is '
+                    . number_format($totalBudgetPlan)
+                    . '. '
             );
         }
     }

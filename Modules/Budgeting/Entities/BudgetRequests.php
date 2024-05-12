@@ -104,8 +104,8 @@ class BudgetRequests extends Model
         return $this->hasMany(Transaction::class, 'ref_no', 'budget_no');
     }
 
-     public function transactionPayments(): HasManyThrough
-     {
+    public function transactionPayments(): HasManyThrough
+    {
         return $this->hasManyThrough(
             TransactionPayment::class,
             Transaction::class,
@@ -133,7 +133,7 @@ class BudgetRequests extends Model
 
     public function scopeGetBudgetReject(Builder $builder, $column): Builder
     {
-        return $builder->with(['budgetReject' =>function ($query) use ($column) {
+        return $builder->with(['budgetReject' => function ($query) use ($column) {
             return $query->where($column, 4);
         }]);
     }
@@ -155,10 +155,9 @@ class BudgetRequests extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Contact::class, 'vendor_id')
-                    ->withDefault([
-                        'id' => 1
-                    ])
-        ;
+            ->withDefault([
+                'id' => 1
+            ]);
     }
 
     public function chartOfAccount(): belongsTo

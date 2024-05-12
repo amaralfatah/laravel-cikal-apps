@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('e-Budgeting'))
+
 @section('content')
     @include('budgeting::layouts.nav')
     {{ ucfirst(Request::get('view')) }}
@@ -63,14 +64,14 @@
                                 <div class="col-md-4">
 
                                     <!--
-                                                                                                                                                [
-                                                                                                                                                        'vendor_payment' => 'Vendor Payment',
-                                                                                                                                                        'advance' => 'Advance',
-                                                                                                                                                        'reimbursement' => 'Reimbursement',
-                                                                                                                                                        'runds_receipt' => 'Funds Receipt',
-                                                                                                                                                        'lpj' => 'LPJ',
-                                                                                                                                                        ]
-                                                                                                                                                -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        [
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                'vendor_payment' => 'Vendor Payment',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                'advance' => 'Advance',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                'reimbursement' => 'Reimbursement',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                'runds_receipt' => 'Funds Receipt',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                'lpj' => 'LPJ',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        -->
                                     <div class="form-group">
                                         {!! Form::label('budget_type', __('Budget Type') . ':') !!}
                                         <div>
@@ -231,7 +232,7 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
-                                                    {!! Form::select('coa', [], null, [
+                                                    {!! Form::select('coa', $chart_of_accounts, null, [
                                                         'class' => 'form-control select2',
                                                         'style' => 'width: 100%;',
                                                         'required',
@@ -244,7 +245,7 @@
                                             <div class="form-group">
                                                 {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
                                                 <div>
-                                                    {!! Form::select('coa_sub', [], null, [
+                                                    {!! Form::select('coa_sub', $coaSub, null, [
                                                         'class' => 'form-control select2',
                                                         'style' => 'width: 100%;',
                                                         'placeholder' => __('Sub chart of account'),
@@ -447,9 +448,10 @@
     @stop
 
 
-
-
-
+    {{-- @section('css')
+        <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
+        <link rel="stylesheet" href="{{ Module::asset('budgeting:css/main.css') }}">
+    @endsection --}}
 
     @section('css')
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
@@ -549,6 +551,12 @@
             }
         </style>
     @endsection
+
+    {{-- @section('javascript')
+        <script src="{{ Module::asset('budgeting:js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
+        <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
+    @endsection --}}
+
     @section('javascript')
         <script type='text/javascript'>
             document.addEventListener('DOMContentLoaded', () => {
@@ -1163,20 +1171,16 @@
                 //     });
                 // }
 
-
-                console.log('aaa')
                 $(document).on('click', '.create-budget-request', function(e) {
                     const id = this.id
                     e.preventDefault();
-                    console.log(id);
+
                     if (id == 'add-selection') {
                         let data = getAllInput();
                         let splitData = getAllSplitInput(data);
                         data['split_units'] = splitData;
 
-                        console.log('----------------', data)
-
-                        if (data['invoice_type'] != 'all') {
+                        if (data['invoice_type'] !== 'all') {
                             if (splitData.length <= 0) {
                                 var $validator = $("select#split_units").validate().showErrors(
                                     'Split bill cannot be empty');
@@ -1184,12 +1188,11 @@
                             }
                         }
 
-                        console.log(data, splitData);
                         if (data) {
                             dataTable.push(data);
                             groupedData = getGroupData(dataTable, ['coa', 'coa_sub', 'business_units_id'])
                             dataTable = [];
-                            console.log(dataTable)
+
                             Object.keys(groupedData).forEach(function(data) {
                                 groupedData[data].forEach(function(d) {
                                     d.group = data
@@ -1211,7 +1214,6 @@
                     } else if (id == 'delete-selection') {
 
                         dataTable = removeDataTableBySelections()
-                        console.log(dataTable)
                         reloadTable()
                         // dataTable = deleteBySelections(dataTable)
                         //
@@ -1221,7 +1223,6 @@
                         // groupedData = [];
                         // addSelection()
                     } else if (id == 'submit-selection') {
-                        console.log('aaa')
                         $.ajax({
                             method: 'POST',
                             url: 'budget-requests/save',
@@ -1389,7 +1390,10 @@
                     $('.budgeting_header_form .form-control').each(function() {
                         let value = this.value;
                         let text = $(this).find('option:selected').text();
-                        console.log(value, text);
+                        console.log({
+                            [this.name]: value,
+                            text
+                        });
                         if (this.name == 'business_sites_id') {
                             value = checkEmptyString(value, null)
                             values['site_name'] = value ? text : null;
@@ -1489,6 +1493,9 @@
                         }
                     }
 
+                    if (values['budget_type'] === 'advance') {
+                        values['vendor_id'] = values['employee_id'];
+                    }
 
                     return values;
                 }
@@ -1504,11 +1511,8 @@
                             values[data] = input[data]
                         })
 
-                        console.log('-----------')
-
                         let val = $(sel).val() * 1
                         let text = $(sel).text()
-                        console.log(val, text)
                         let coa_name = ($('#coa[data-id="' + val + '"] option:selected').text())
                         let coa_sub = ($('#coa_sub[data-id="' + val + '"] option:selected').text())
                         let gl_code = '-'
@@ -1537,8 +1541,8 @@
                         values['coa_sub_name'] = coa_sub;
                         values['gl_code'] = gl_code;
                         data.push(values)
-                    })
-                    console.log('imbicile, data., ', data)
+                    });
+
                     return data
                 }
 
