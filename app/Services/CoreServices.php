@@ -43,36 +43,35 @@ class CoreServices
         return View::make('budgeting::core.business_entities')
             ->with(compact('entities'))
             ->render();
-
     }
 
-//    public function getChartOfAccount($request)
-//    {
-//        $businessId = request()->session()->get('user.business_id');
-//        $entitiesId = $request->get('entities_id');
-//        $siteId = $request->get('sites_id');
-//        $unitId = $request->get('units_id');
-//        $entityType = $request->get('entity_type');
-//
-//
-//        $data = ChartOfAccount::select(DB::raw(
-//            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-//            ->where('business_id', $businessId)
-//            ->when(!blank($entityType), function ($query) use ($entityType) {
-//                return $query->where('entity_type', $entityType);
-//            })
-////            ->where('business_entities_id', $entitiesId)
-////            ->where('business_sites_id', $siteId)
-////            ->where('business_units_id', $unitId)
-//            ->pluck('name', 'id');
-//
-//
-//        //dynamically generate dropdown
-//        return View::make('budgeting::core.chart_of_account')
-//            ->with(compact('data'))
-//            ->render();
-//
-//    }
+    //    public function getChartOfAccount($request)
+    //    {
+    //        $businessId = request()->session()->get('user.business_id');
+    //        $entitiesId = $request->get('entities_id');
+    //        $siteId = $request->get('sites_id');
+    //        $unitId = $request->get('units_id');
+    //        $entityType = $request->get('entity_type');
+    //
+    //
+    //        $data = ChartOfAccount::select(DB::raw(
+    //            "IF(id IS NULL OR id='', name, CONCAT(name, ' (', gl_code, ')')) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+    //            ->where('business_id', $businessId)
+    //            ->when(!blank($entityType), function ($query) use ($entityType) {
+    //                return $query->where('entity_type', $entityType);
+    //            })
+    ////            ->where('business_entities_id', $entitiesId)
+    ////            ->where('business_sites_id', $siteId)
+    ////            ->where('business_units_id', $unitId)
+    //            ->pluck('name', 'id');
+    //
+    //
+    //        //dynamically generate dropdown
+    //        return View::make('budgeting::core.chart_of_account')
+    //            ->with(compact('data'))
+    //            ->render();
+    //
+    //    }
 
 
     public function getChartOfAccount($payload)
@@ -107,16 +106,18 @@ class CoreServices
             })
             ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
                 $query->whereHas(
-                    'coaHasLocations', function ($q) use ($payload) {
-                    $q->where('site_alias', $payload['business_sites_id']);
-                }
+                    'coaHasLocations',
+                    function ($q) use ($payload) {
+                        $q->where('site_alias', $payload['business_sites_id']);
+                    }
                 );
             })
             ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
                 $query->whereHas(
-                    'coaHasLocations', function ($q) use ($payload) {
-                    $q->where('unit_alias', $payload['business_units_id']);
-                }
+                    'coaHasLocations',
+                    function ($q) use ($payload) {
+                        $q->where('unit_alias', $payload['business_units_id']);
+                    }
                 );
             })
             ->when(!blank($payload['group'] ?? null), function ($query) use ($payload) {
@@ -134,11 +135,10 @@ class CoreServices
                     ->where('name', 'like', '%' . $payload['input_search'] . '%')
                     ->orWhere('gl_code', 'like', '%' . $payload['input_search'] . '%');
             })
-//            ->orDoesntHave('coaHasLocations') // coa for all site
+            //            ->orDoesntHave('coaHasLocations') // coa for all site
             ->orderBy('gl_code');
 
         return $query;
-
     }
 
     public function getBalanceCOA($request)
@@ -149,7 +149,6 @@ class CoreServices
 
         //dynamically generate dropdown
         return $data->opening_balance ?? '0';
-
     }
 
 
@@ -179,7 +178,6 @@ class CoreServices
         return View::make('budgeting::core.approve_by_recipients')
             ->with(compact('recipients', 'budgetOwner', 'approveBy'))
             ->render();
-
     }
 
     public function getBusinessUnits($request)
@@ -218,28 +216,28 @@ class CoreServices
                 'id' => $item->id,
                 'name' => $item->name,
                 'budgets' => collect($item->budgets ?? [])->unique('chart_of_account_id')->map(function ($item) {
-                    return ['id' => $item->chartOfAccount->id , 'name' =>$item->chartOfAccount->name];
-                })->pluck('name','id')->toArray()
+                    return ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name];
+                })->pluck('name', 'id')->toArray()
             ];
         })->toArray();
 
         $query = BusinessUnits::where('business_sites_id', $sites_id);
         $units = $query->pluck('name', 'id');
         $coa = (new CoreServices())->getChartOfAccount([
-                'business_entities_id'=> $entities_id ?? null,
-                'business_sites_id'=> $sites_id ?? null,
-                'business_units_id'=> null,
-                'type'=> 'budget_request',
-            ])
-                ->whereNotNull('gl_code')
-                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-                ->orDoesntHave('coaHasLocations')
-                ->whereNotNull('gl_code')
-                ->pluck('name', 'id') ?? [];
+            'business_entities_id' => $entities_id ?? null,
+            'business_sites_id' => $sites_id ?? null,
+            'business_units_id' => null,
+            'type' => 'budget_request',
+        ])
+            ->whereNotNull('gl_code')
+            ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+            ->orDoesntHave('coaHasLocations')
+            ->whereNotNull('gl_code')
+            ->pluck('name', 'id') ?? [];
 
         //dynamically generate dropdown
         return View::make('budgeting::core.business_units' . $formType)
-            ->with(compact('units','unitWithBudget', 'coa'))
+            ->with(compact('units', 'unitWithBudget', 'coa'))
             ->render();
     }
 
@@ -254,7 +252,7 @@ class CoreServices
         $formType = $request->get('form_type') ?? '';
 
         if ($type == 'budget_request') {
-            if (blank($coaId)){
+            if (blank($coaId)) {
                 return [];
             }
             $budget = Budget::query()
@@ -273,12 +271,12 @@ class CoreServices
 
             $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
             $query = CoaSub::query()->where('id', $coaSubIds);
-        } elseif ($type == 'budget'){
-            if (blank($coaId)){
+        } elseif ($type == 'budget') {
+            if (blank($coaId)) {
                 return [];
             }
             $query = CoaSub::query()->where('coa_id', $coaId);
-        } else{
+        } else {
             $query = CoaSub::query()
                 ->where('business_entities_id', $entityId ?? null)
                 ->where('business_units_id', $unitId ?? null)
@@ -431,6 +429,5 @@ class CoreServices
             'business_units' => $business_units,
             'default_business_units' => $default_unit,
         ];
-
     }
 }

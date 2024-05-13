@@ -174,6 +174,9 @@ class BudgetViewDataService
             entity: ($businessIdentityDefault ? $businessIdentityDefault->id : null),
             site: (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null)
         );
+        // ->selectRaw('concat(name, " ( ", gl_code," )") as display_name, id')
+        // ->pluck('display_name',  'id');
+
 
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
 

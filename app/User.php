@@ -24,7 +24,7 @@ class User extends Authenticatable
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id' ];
+	protected $guarded = ['id'];
 
 	/**
 	 * The attributes that should be hidden for arrays.
@@ -46,12 +46,12 @@ class User extends Authenticatable
 	 */
 	public function business()
 	{
-		return $this->belongsTo ( \App\Business::class );
+		return $this->belongsTo(\App\Business::class);
 	}
 
 	public function scopeUser($query)
 	{
-		return $query->where ( 'users.user_type', 'user' );
+		return $query->where('users.user_type', 'user');
 	}
 
 	/**
@@ -61,7 +61,7 @@ class User extends Authenticatable
 	 */
 	public function contactAccess()
 	{
-		return $this->belongsToMany ( \App\Contact::class, 'user_contact_access' );
+		return $this->belongsToMany(\App\Contact::class, 'user_contact_access');
 	}
 
 	/**
@@ -69,7 +69,7 @@ class User extends Authenticatable
 	 */
 	public function documentsAndnote()
 	{
-		return $this->morphMany ( \App\DocumentAndNote::class, 'notable' );
+		return $this->morphMany(\App\DocumentAndNote::class, 'notable');
 	}
 
 	/**
@@ -79,15 +79,15 @@ class User extends Authenticatable
 	 */
 	public static function create_user($details)
 	{
-		$user = User::create ( [
+		$user = User::create([
 			'surname'    => $details['surname'],
 			'first_name' => $details['first_name'],
 			'last_name'  => $details['last_name'],
 			'username'   => $details['username'],
 			'email'      => $details['email'],
-			'password'   => Hash::make ( $details['password'] ),
-			'language'   => !empty( $details['language'] ) ? $details['language'] : 'en',
-		] );
+			'password'   => Hash::make($details['password']),
+			'language'   => !empty($details['language']) ? $details['language'] : 'en',
+		]);
 
 		return $user;
 	}
@@ -103,22 +103,22 @@ class User extends Authenticatable
 	{
 		$user = $this;
 
-		if ($user->can ( 'access_all_locations' )) {
+		if ($user->can('access_all_locations')) {
 			return 'all';
 		} else {
-			$business_id = !is_null ( $business_id ) ? $business_id : null;
-			if (empty( $business_id ) && auth ()->check ()) {
-				$business_id = auth ()->user ()->business_id;
+			$business_id = !is_null($business_id) ? $business_id : null;
+			if (empty($business_id) && auth()->check()) {
+				$business_id = auth()->user()->business_id;
 			}
-			if (empty( $business_id ) && session ()->has ( 'business' )) {
-				$business_id = session ( 'business.id' );
+			if (empty($business_id) && session()->has('business')) {
+				$business_id = session('business.id');
 			}
 
 			$permitted_locations = [];
-			$all_locations       = BusinessLocation::where ( 'business_id', $business_id )->get ();
-			$permissions         = $user->permissions->pluck ( 'name' )->all ();
+			$all_locations       = BusinessLocation::where('business_id', $business_id)->get();
+			$permissions         = $user->permissions->pluck('name')->all();
 			foreach ($all_locations as $location) {
-				if (in_array ( 'location.' . $location->id, $permissions )) {
+				if (in_array('location.' . $location->id, $permissions)) {
 					$permitted_locations[] = $location->id;
 				}
 			}
@@ -127,26 +127,26 @@ class User extends Authenticatable
 		}
 	}
 
-    public function permitted_locations_entities($business_id = null)
+	public function permitted_locations_entities($business_id = null)
 	{
 		$user = $this;
 
-		if ($user->can ( 'access_all_locations_entities' )) {
+		if ($user->can('access_all_locations_entities')) {
 			return 'all';
 		} else {
-			$business_id = !is_null ( $business_id ) ? $business_id : null;
-			if (empty( $business_id ) && auth ()->check ()) {
-				$business_id = auth ()->user ()->business_id;
+			$business_id = !is_null($business_id) ? $business_id : null;
+			if (empty($business_id) && auth()->check()) {
+				$business_id = auth()->user()->business_id;
 			}
-			if (empty( $business_id ) && session ()->has ( 'business' )) {
-				$business_id = session ( 'business.id' );
+			if (empty($business_id) && session()->has('business')) {
+				$business_id = session('business.id');
 			}
 
 			$permitted_locations = [];
-			$all_locations       = BusinessEntities::where ( 'business_id', $business_id )->get ();
-			$permissions         = $user->permissions->pluck ( 'name' )->all ();
+			$all_locations       = BusinessEntities::where('business_id', $business_id)->get();
+			$permissions         = $user->permissions->pluck('name')->all();
 			foreach ($all_locations as $location) {
-				if (in_array ( 'location_entities.' . $location->id, $permissions )) {
+				if (in_array('location_entities.' . $location->id, $permissions)) {
 					$permitted_locations[] = $location->id;
 				}
 			}
@@ -156,26 +156,26 @@ class User extends Authenticatable
 	}
 
 
-    public function permitted_locations_units($business_id = null)
+	public function permitted_locations_units($business_id = null)
 	{
 		$user = $this;
 
-		if ($user->can ( 'access_all_locations_units' )) {
+		if ($user->can('access_all_locations_units')) {
 			return 'all';
 		} else {
-			$business_id = !is_null ( $business_id ) ? $business_id : null;
-			if (empty( $business_id ) && auth ()->check ()) {
-				$business_id = auth ()->user ()->business_id;
+			$business_id = !is_null($business_id) ? $business_id : null;
+			if (empty($business_id) && auth()->check()) {
+				$business_id = auth()->user()->business_id;
 			}
-			if (empty( $business_id ) && session ()->has ( 'business' )) {
-				$business_id = session ( 'business.id' );
+			if (empty($business_id) && session()->has('business')) {
+				$business_id = session('business.id');
 			}
 
 			$permitted_locations = [];
-			$all_locations       = BusinessUnits::where ( 'business_id', $business_id )->get ();
-			$permissions         = $user->permissions->pluck ( 'name' )->all ();
+			$all_locations       = BusinessUnits::where('business_id', $business_id)->get();
+			$permissions         = $user->permissions->pluck('name')->all();
 			foreach ($all_locations as $location) {
-				if (in_array ( 'location_units.' . $location->id, $permissions )) {
+				if (in_array('location_units.' . $location->id, $permissions)) {
 					$permitted_locations[] = $location->id;
 				}
 			}
@@ -193,9 +193,9 @@ class User extends Authenticatable
 	 */
 	public static function can_access_this_location($location_id, $business_id = null)
 	{
-		$permitted_locations = auth ()->user ()->permitted_locations ( $business_id );
+		$permitted_locations = auth()->user()->permitted_locations($business_id);
 
-		if ($permitted_locations == 'all' || in_array ( $location_id, $permitted_locations )) {
+		if ($permitted_locations == 'all' || in_array($location_id, $permitted_locations)) {
 			return true;
 		}
 
@@ -204,18 +204,18 @@ class User extends Authenticatable
 
 	public function scopeOnlyPermittedLocations($query)
 	{
-		$user                = auth ()->user ();
-		$permitted_locations = $user->permitted_locations ();
-		$is_admin            = $user->hasAnyPermission ( 'Admin#' . $user->business_id );
-		if ($permitted_locations != 'all' && !$user->can ( 'superadmin' ) && !$is_admin) {
-			$permissions = [ 'access_all_locations' ];
+		$user                = auth()->user();
+		$permitted_locations = $user->permitted_locations();
+		$is_admin            = $user->hasAnyPermission('Admin#' . $user->business_id);
+		if ($permitted_locations != 'all' && !$user->can('superadmin') && !$is_admin) {
+			$permissions = ['access_all_locations'];
 			foreach ($permitted_locations as $location_id) {
 				$permissions[] = 'location.' . $location_id;
 			}
 
-			return $query->whereHas ( 'permissions', function ($q) use ($permissions) {
-				$q->whereIn ( 'permissions.name', $permissions );
-			} );
+			return $query->whereHas('permissions', function ($q) use ($permissions) {
+				$q->whereIn('permissions.name', $permissions);
+			});
 		} else {
 			return $query;
 		}
@@ -231,29 +231,28 @@ class User extends Authenticatable
 	 */
 	public static function forDropdown($business_id, $prepend_none = true, $include_commission_agents = false, $prepend_all = false, $check_location_permission = false)
 	{
-		$query = User::where ( 'business_id', $business_id )
-		             ->user ()
-		;
+		$query = User::where('business_id', $business_id)
+			->user();
 
 		if (!$include_commission_agents) {
-			$query->where ( 'is_cmmsn_agnt', 0 );
+			$query->where('is_cmmsn_agnt', 0);
 		}
 
 		if ($check_location_permission) {
-			$query->onlyPermittedLocations ();
+			$query->onlyPermittedLocations();
 		}
 
-		$all_users = $query->select ( 'id', DB::raw ( "CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name" ) )->get ();
-		$users     = $all_users->pluck ( 'full_name', 'id' );
+		$all_users = $query->select('id', DB::raw("CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name"))->get();
+		$users     = $all_users->pluck('full_name', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$users = $users->prepend ( __ ( 'lang_v1.none' ), '' );
+			$users = $users->prepend(__('lang_v1.none'), '');
 		}
 
 		//Prepend all
 		if ($prepend_all) {
-			$users = $users->prepend ( __ ( 'lang_v1.all' ), '' );
+			$users = $users->prepend(__('lang_v1.all'), '');
 		}
 
 		return $users;
@@ -268,16 +267,15 @@ class User extends Authenticatable
 	 */
 	public static function saleCommissionAgentsDropdown($business_id, $prepend_none = true)
 	{
-		$all_cmmsn_agnts = User::where ( 'business_id', $business_id )
-		                       ->where ( 'is_cmmsn_agnt', 1 )
-		                       ->select ( 'id', DB::raw ( "CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name" ) )
-		;
+		$all_cmmsn_agnts = User::where('business_id', $business_id)
+			->where('is_cmmsn_agnt', 1)
+			->select('id', DB::raw("CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name"));
 
-		$users = $all_cmmsn_agnts->pluck ( 'full_name', 'id' );
+		$users = $all_cmmsn_agnts->pluck('full_name', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$users = $users->prepend ( __ ( 'lang_v1.none' ), '' );
+			$users = $users->prepend(__('lang_v1.none'), '');
 		}
 
 		return $users;
@@ -293,20 +291,19 @@ class User extends Authenticatable
 	 */
 	public static function allUsersDropdown($business_id, $prepend_none = true, $prepend_all = false)
 	{
-		$all_users = User::where ( 'business_id', $business_id )
-		                 ->select ( 'id', DB::raw ( "CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name" ) )
-		;
+		$all_users = User::where('business_id', $business_id)
+			->select('id', DB::raw("CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name"));
 
-		$users = $all_users->pluck ( 'full_name', 'id' );
+		$users = $all_users->pluck('full_name', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$users = $users->prepend ( __ ( 'lang_v1.none' ), '' );
+			$users = $users->prepend(__('lang_v1.none'), '');
 		}
 
 		//Prepend all
 		if ($prepend_all) {
-			$users = $users->prepend ( __ ( 'lang_v1.all' ), '' );
+			$users = $users->prepend(__('lang_v1.all'), '');
 		}
 
 		return $users;
@@ -329,22 +326,22 @@ class User extends Authenticatable
 	 */
 	public static function isSelectedContacts($user_id)
 	{
-		$user = User::findOrFail ( $user_id );
+		$user = User::findOrFail($user_id);
 
 		return (bool)$user->selected_contacts;
 	}
 
 	public function getRoleNameAttribute()
 	{
-		$role_name_array = $this->getRoleNames ();
-		$role_name       = !empty( $role_name_array[0] ) ? explode ( '#', $role_name_array[0] )[0] : '';
+		$role_name_array = $this->getRoleNames();
+		$role_name       = !empty($role_name_array[0]) ? explode('#', $role_name_array[0])[0] : '';
 
 		return $role_name;
 	}
 
 	public function media()
 	{
-		return $this->morphOne ( \App\Media::class, 'model' );
+		return $this->morphOne(\App\Media::class, 'model');
 	}
 
 	/**
@@ -355,7 +352,7 @@ class User extends Authenticatable
 	 */
 	public function findForPassport($username)
 	{
-		return $this->where ( 'username', $username )->first ();
+		return $this->where('username', $username)->first();
 	}
 
 	/**
@@ -363,7 +360,7 @@ class User extends Authenticatable
 	 */
 	public function contact()
 	{
-		return $this->belongsTo ( \Modules\Crm\Entities\CrmContact::class, 'crm_contact_id' );
+		return $this->belongsTo(\Modules\Crm\Entities\CrmContact::class, 'crm_contact_id');
 	}
 
 	/**
@@ -373,7 +370,7 @@ class User extends Authenticatable
 	 */
 	public function getImageUrlAttribute()
 	{
-		if (isset( $this->media->display_url )) {
+		if (isset($this->media->display_url)) {
 			$img_src = $this->media->display_url;
 		} else {
 			$img_src = 'https://ui-avatars.com/api/?name=' . $this->first_name;

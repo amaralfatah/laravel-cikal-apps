@@ -14,6 +14,7 @@
                                        class="table table-striped table-condensed table-hover">
                                     <thead>
                                     <tr>
+                                        {{-- <th>{!! Form::checkbox('all') !!}</th> --}}
                                         <th style="font-size: 13px;">Budget No</th>
                                         <th style="font-size: 13px;">Date</th>
                                         <th style="font-size: 13px;">Added By</th>

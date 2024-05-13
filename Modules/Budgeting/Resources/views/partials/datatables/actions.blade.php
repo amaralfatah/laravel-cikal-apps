@@ -9,8 +9,8 @@
 
     <div class="dropdown-menu dropdown-menu-left">
 
-{{--        @if(!blank($row->attachments))--}}
-{{--            <div class="dropdown-divider"></div>--}}
+        {{--        @if(!blank($row->attachments))--}}
+        {{--            <div class="dropdown-divider"></div>--}}
             <a class="btn text-center btn-block btn-primary"
                href="{{ action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'downloads'], ['id' => $row->id]) }}"
                target='_blank'
@@ -18,7 +18,7 @@
                 <i class="fa fa-plus"></i>
                 Download Request
             </a>
-{{--        @endif--}}
+        {{--        @endif--}}
     </div>
 </div>
 

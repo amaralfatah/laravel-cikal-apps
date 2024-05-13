@@ -16,7 +16,10 @@ export default defineConfig({
             buildDirectory: 'build-budgeting',
             input: [
                 __dirname + '/Resources/assets/sass/app.scss',
+                __dirname + '/Resources/assets/css/app.css',
+                __dirname + '/Resources/assets/css/main.css',
                 __dirname + '/Resources/assets/js/app.js',
+                __dirname + '/Resources/assets/js/main.js',
             ],
             refresh: true,
         }),

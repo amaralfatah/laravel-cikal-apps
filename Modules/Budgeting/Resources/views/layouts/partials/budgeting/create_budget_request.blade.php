@@ -448,12 +448,12 @@
     @stop
 
 
-    {{-- @section('css')
+    @section('css')
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/main.css') }}">
-    @endsection --}}
+    @endsection
 
-    @section('css')
+    {{-- @section('css')
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
         <style>
             table.split-table thead {
@@ -550,18 +550,19 @@
                 color: white;
             }
         </style>
-    @endsection
-
-    {{-- @section('javascript')
-        <script src="{{ Module::asset('budgeting:js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
-        <script src="{{ asset('modules/budgeting/js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
-        <script src="{{ mix('js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
-        <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
     @endsection --}}
 
     @section('javascript')
+        <script src="{{ Module::asset('budgeting:js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
+        {{-- <script src="{{ asset('modules/budgeting/js/main.js') . '?version=' . config('budgeting.module_version') }}"></script>
+        <script src="{{ mix('js/main.js') . '?version=' . config('budgeting.module_version') }}"></script> --}}
+        <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
+    @endsection
+
+    {{-- @section('javascript')
         <script type='text/javascript'>
             document.addEventListener('DOMContentLoaded', () => {
+                // console.log({coa: $('#employee_id')});
                 let dataTable = [];
                 let monthsArray = [];
                 let period = [];
@@ -683,7 +684,7 @@
                         }).nodes();
                         var last = null;
                         var tbodyData = this.api().data()
-                        console.log('tbodyData', tbodyData)
+                        
                         api.columns(groupColumn, {
                             page: "current"
                         }).every(function(groupIndex) {
@@ -761,10 +762,7 @@
                 });
 
                 $(document).on('change', '#business_units_id', function(e) {
-
-                    console.log('asda')
                     getCoa();
-
                 });
 
                 $('#coa').on('change', function() {
@@ -1770,4 +1768,4 @@
             }
         </script>
         <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
-    @endsection
+    @endsection --}}
