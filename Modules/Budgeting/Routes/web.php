@@ -14,15 +14,15 @@
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Http\Controllers\BudgetingSettingsController;
 
-Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu' )->prefix ( 'budget' )->group ( function () {
-	Route::get ( '/', 'BudgetingController@index' );
-	Route::get ( '/requests', 'BudgetingController@owner' );
-	Route::get ( '/create-budget-request', 'BudgetingController@createBudgetRequest' );
+Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu')->prefix('budget')->group(function () {
+    Route::get('/', 'BudgetingController@index');
+    Route::get('/requests', 'BudgetingController@owner');
+    Route::get('/create-budget-request', 'BudgetingController@createBudgetRequest');
     Route::get('/get-dashboard-data', [BudgetingController::class, 'dashboardBudgeting']);
-	Route::get ( 'install', 'InstallController@index' );
-	Route::get ( '/install/uninstall', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'uninstall' ] );
-	Route::get ( '/install/update', [ Modules\Budgeting\Http\Controllers\InstallController::class, 'update' ] );
-	Route::get ( 'set-local', [] );
+    Route::get('install', 'InstallController@index');
+    Route::get('/install/uninstall', [Modules\Budgeting\Http\Controllers\InstallController::class, 'uninstall']);
+    Route::get('/install/update', [Modules\Budgeting\Http\Controllers\InstallController::class, 'update']);
+    Route::get('set-local', []);
     Route::get('/get-business-sites/{id}', [BudgetingController::class, 'getBusinessUnits'])->name('business.get-business-units');
     Route::post('budget-requests/save', [BudgetingController::class, 'store']);
     Route::get('budget-requests/download/{id}', [BudgetingController::class, 'downloads']);
@@ -31,10 +31,11 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
     Route::get('budget-requests/show-details/{id}', [BudgetingController::class, 'showDetails']);
-	Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
+    Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
+    Route::post('request/update/bulk/creator', [BudgetingController::class, 'updateBulkApproveCreator']);
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
     Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
     Route::get('requests/update/tax-rate/{id}', [BudgetingController::class, 'changeTaxRate']);
@@ -48,28 +49,28 @@ Route::middleware ( 'web', 'authh', 'auth', 'SetSessionData', 'language', 'timez
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
     //Budget Dashboard
-	Route::prefix ( 'dashboard' )->group ( function () {
-		Route::get ( '/', [BudgetingController::class, 'index'] );
-		Route::post ( 'update_monthly_budget', 'BudgetController@update_monthly_budget' );
-		Route::post ( 'update_quarterly_budget', 'BudgetController@update_quarterly_budget' );
-		Route::post ( 'update_yearly_budget', 'BudgetController@update_yearly_budget' );
-		Route::post ( 'store_financial_year_start', 'BudgetController@store_financial_year_start' );
-	} );
+    Route::prefix('dashboard')->group(function () {
+        Route::get('/', [BudgetingController::class, 'index']);
+        Route::post('update_monthly_budget', 'BudgetController@update_monthly_budget');
+        Route::post('update_quarterly_budget', 'BudgetController@update_quarterly_budget');
+        Route::post('update_yearly_budget', 'BudgetController@update_yearly_budget');
+        Route::post('store_financial_year_start', 'BudgetController@store_financial_year_start');
+    });
 
     // -- Settings
-    Route::prefix('settings')->group( function () {
+    Route::prefix('settings')->group(function () {
         Route::get('/', [BudgetingSettingsController::class, 'index']);
         Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 
     // -- Settings
-    Route::prefix('plans')->group( function () {
+    Route::prefix('plans')->group(function () {
         Route::get('/', [BudgetingController::class, 'plan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
         Route::get('/view', [BudgetingController::class, 'viewPlan']);
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
         Route::post('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
         Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
-//        Route::post('store', [BudgetingSettingsController::class, 'store']);
+        //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
-} );
+});

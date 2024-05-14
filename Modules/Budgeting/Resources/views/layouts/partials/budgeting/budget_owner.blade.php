@@ -8,46 +8,6 @@
     <div class="row">
         @component('budgeting::components.box')
             @slot('body')
-                <div class="row">
-                    <div class="table-responsive tbl-own">
-                        <table id="data-table-recent" class="table table-striped table-condensed table-hover">
-                            <thead>
-                                <tr>
-                                    {{-- <th>{!! Form::checkbox('select-all-checkbox', null, false, ['id' => 'select-all-checkbox']) !!}</th> --}}
-                                    <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"></th>
-                                    <th style="font-size: 13px;">Budget No</th>
-                                    <th style="font-size: 13px;">Date</th>
-                                    <th style="font-size: 13px;">Added By</th>
-                                    <th style="font-size: 13px;">priority</th>
-                                    <th style="font-size: 13px;">{{ __('creator approval') }}</th>
-                                    <th style="font-size: 13px;">{{ __('owner approval') }}</th>
-                                    <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                                    <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
-                                    <th style="font-size: 13px;">{{ __('Payment status') }}</th>
-                                    <th style="font-size: 13px;">Business Entities</th>
-                                    <th style="font-size: 13px;">Business Sites</th>
-                                    <th style="font-size: 13px;">Business Units</th>
-                                    <th style="font-size: 13px;">Description</th>
-                                    <th style="font-size: 13px;">Budget Type</th>
-                                    <th style="font-size: 13px;">CoA</th>
-                                    <th style="font-size: 13px;">Invoice</th>
-                                    <th style="font-size: 13px;">Amount</th>
-                                </tr>
-                            </thead>
-
-                        </table>
-                    </div>
-                </div>
-
-
-                <div class="row mt-3">
-                    <div class="col">
-                        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
-                        <button class="btn btn-primary" id="approved_all">Approved</button>
-                        <button class="btn btn-danger" id="rejected_all">Rejected</button>
-                    </div>
-                </div>
-
                 @include('budgeting::budget.modals.budget_settings_modal')
                 {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
                 @include('budgeting::budget.modals.add_budget_owner_modal_wizard')

@@ -272,10 +272,43 @@
                     </div>
                 </div>
             </div>
-
         </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="table-responsive tbl-own">
+        <table id="data-table-recent" class="table table-striped table-condensed table-hover">
+            <thead>
+                <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"></th>
+                <th style="font-size: 13px;">Budget No</th>
+                <th style="font-size: 13px;">Date</th>
+                <th style="font-size: 13px;">Added By</th>
+                <th style="font-size: 13px;">priority</th>
+                <th style="font-size: 13px;">{{ __('creator approval') }}</th>
+                <th style="font-size: 13px;">{{ __('owner approval') }}</th>
+                <th style="font-size: 13px;">{{ __('controller approval') }}</th>
+                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
+                <th style="font-size: 13px;">{{ __('Payment status') }}</th>
+                <th style="font-size: 13px;">Business Entities</th>
+                <th style="font-size: 13px;">Business Sites</th>
+                <th style="font-size: 13px;">Business Units</th>
+                <th style="font-size: 13px;">Description</th>
+                <th style="font-size: 13px;">Budget Type</th>
+                <th style="font-size: 13px;">CoA</th>
+                <th style="font-size: 13px;">Invoice</th>
+                <th style="font-size: 13px;">Amount</th>
+            </thead>
+        </table>
+    </div>
+</div>
 
 
+<div class="row mt-3">
+    <div class="col">
+        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
+        <button class="btn btn-primary" id="approved_all">Approved All</button>
+        <button class="btn btn-danger" id="rejected_all">Rejected All</button>
     </div>
 </div>
 
@@ -301,6 +334,7 @@
             let coa = @json($coa);
             let formCreateData = null;
             let tableData = [];
+            let checkAll = [];
 
             @if (auth()->user()->can('budgeting.change_status'))
                 $(document).on('click', '.edit_budget_status', function() {
@@ -614,7 +648,7 @@
             }
 
 
-            budget_table = $('#data-table-recent').DataTable({
+            const budget_table = $('#data-table-recent').DataTable({
                 processing: true,
                 serverSide: true,
                 fixedColumns: {
@@ -714,7 +748,11 @@
             });
 
             // Handle the 'select all' checkbox functionality
-            $('#data-table-recent').on('click', '.select-all-checkbox', function() {
+            // $('#select-all-checkbox').on('change', function() {
+            //     var rows = table.rows().nodes();
+            //     $('input[type="checkbox"]', rows).prop('checked', this.checked);
+            // });
+            $('#data-table-recent thead th').on('change', '#select-all-checkbox', function() {
                 var isChecked = $(this).is(':checked');
                 // $('.row-checkbox').prop('checked', isChecked);
                 $('#data-table-recent').find('.row-checkbox').prop('checked', isChecked);
@@ -724,9 +762,42 @@
             $('#data-table-recent').on('click', '.row-checkbox', function() {
                 var totalCheckboxes = $('.row-checkbox').length;
                 var checkedCheckboxes = $('.row-checkbox:checked').length;
-                alert('test');
-                // Update the "select all" checkbox state based on row checkboxes
                 $('#select-all-checkbox').prop('checked', totalCheckboxes === checkedCheckboxes);
+
+                var $row = $(this).closest('tr');
+                var data = budget_table.row($row).data();
+                var isChecked = $(this).is(':checked');
+
+
+                if (data.approval_name_creator !== 'Waiting') {
+                    $('#data-table-recent').find('.row-checkbox').prop('checked', false);
+                    toastr.info('The creator approval is already "Approved".');
+                    return false;
+                }
+
+                if (isChecked) {
+                    if (!checkAll.length) checkAll.push(data.id);
+                    if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                };
+                if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
+            });
+
+            $('#approved_all').on('click', function() {
+                if (!checkAll.length) return false;
+                $.ajax({
+                    method: 'post',
+                    url: '/budget/request/update/bulk/creator',
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    data: JSON.stringify(checkAll),
+                    success: function(result) {
+                        budget_table.ajax.reload();
+                    },
+                    error: function(e) {
+                        console.error(e.responseText);
+                    },
+                });
+
             });
 
             // $('#data-table-recent').on('click', '#select-all-checkbox', function() {
@@ -742,35 +813,6 @@
 
             // $('#data-table-recent tbody').on('click', 'tr', function() {
             //     $(this).toggleClass('selected');
-            // });
-
-            // Handle Approved button click
-            // $('#approved_all').on('click', function() {
-            //     var selectedRows = table.rows('.selected').data();
-            //     if (selectedRows.length === 0) {
-            //         alert('Please select a row to edit.');
-            //         return;
-            //     }
-            //     // Assuming only one row should be selected for editing
-            //     var data = selectedRows[0];
-            //     // Open edit modal and populate with data
-            //     $('#edit_budget_plan').modal('show');
-            //     // Populate the modal with data as needed
-            // });
-
-            // Handle Rejected  button click
-            // $('#rejected_all').on('click', function() {
-            //     var selectedRows = table.rows('.selected').data();
-            //     if (selectedRows.length === 0) {
-            //         alert('Please select a row to delete.');
-            //         return;
-            //     }
-            //     // Confirm deletion
-            //     if (confirm('Are you sure you want to delete the selected items?')) {
-            //         // Perform delete action (e.g., make an AJAX request)
-            //         // On success, remove the selected rows from the table
-            //         table.rows('.selected').remove().draw();
-            //     }
             // });
 
 
