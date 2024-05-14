@@ -179,11 +179,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $(document).on('change', '#invoice_type', function () {
+        if (this.value === 'all') {
+            $('#location_unit').removeClass('hidden');
+        } else {
+            $('#location_unit').addClass('hidden');
+        }
+
         if (this.value == 'split_by_percent') {
             $('.form-amount').hide();
         } else {
             $('.form-amount').show();
         }
+
         getUnits('_checkbox');
         getUnits('_multiple_selections');
     });
@@ -325,8 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getSplitCoaSubs(dataId = false) {
-        console.log('getcoasub');
-
         var data = {
             business_sites_id: $('#business_sites_id').val(),
             business_units_id: dataId,
@@ -753,9 +758,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let coa_name = $('.budgeting_header_form #coa  option:selected').text();
         let site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
         let unit_name = $('.budgeting_header_form #business_units_id  option:selected').text();
-        let unit_from_name = $(
-            '.budgeting_header_form #business_units_from_id  option:selected'
-        ).text();
+        let unit_from_name =
+            $('#invoice_type').val() === 'all'
+                ? $('.budgeting_header_form #business_units_from_id  option:selected').text()
+                : null;
         let coa_sub_name = $('.budgeting_header_form #coa_sub option:selected').text();
         let category_name = $('.budgeting_header_form #category_id  option:selected').text();
         let expense_name = $('.budgeting_header_form #expense_id  option:selected').text();
@@ -774,6 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
             expense_name: checkEmptyString(expense_name, null),
             budget_type_name: checkEmptyString(budget_type_name, null),
         };
+
         $('.budgeting_header_form .form-control').each(function () {
             let value = this.value;
             let text = $(this).find('option:selected').text();
@@ -781,7 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 value = checkEmptyString(value, null);
                 values['site_name'] = value ? text : null;
             } else if (this.name == 'business_units_from_id') {
-                value = checkEmptyString(value, null);
+                value = $('#invoice_type').val() === 'all' ? checkEmptyString(value, null) : null;
                 values['unit_from_name'] = value ? text : null;
             }
 
@@ -909,7 +916,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     value = checkEmptyString(value, null);
                     values['site_name'] = value ? values['site_name'] : null;
                 } else if (this.name == 'business_units_from_id') {
-                    value = checkEmptyString(value, null);
+                    value =
+                        $('#invoice_type').val() === 'all' ? checkEmptyString(value, null) : null;
                     values['unit_from_name'] = value ? values['unit_from_name'] : null;
                 }
                 values[this.name] = value;

@@ -164,7 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $('#budget_type').on('change', function () {
-        alert('test');
         var selectedValue = $(this).val();
         // selectedValue === 'advance' ? $('label[for="vendor_id"]').text('Employee') : $('label[for="vendor_id"]').text('Vendor');
 
@@ -184,6 +183,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $(document).on('change', '#invoice_type', function () {
+        alert(this.value);
+        if (this.value === 'all') {
+            $('#business_units_from_id').removeClass('hidden');
+        } else {
+            $('#business_units_from_id').addClass('hidden');
+        }
+
         if (this.value == 'split_by_percent') {
             $('.form-amount').hide();
         } else {
