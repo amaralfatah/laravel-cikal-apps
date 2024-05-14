@@ -1,38 +1,39 @@
 <div class="row mt-15">
     <div class="col-md-12">
         <div class="form-group">
-            {!! Form::label('status_id',  __('sale.status') . ':*') !!}
+            {!! Form::label('status_id', __('sale.status') . ':*') !!}
             {!! Form::select('status_id', $status, $query->approval_creator, [
-                'class' => 'form-control select2', 'required',
-                'style' => 'width:100%', 'placeholder' => __('messages.please_select'),
+                'class' => 'form-control select2',
                 'required',
-                'data-rejected-id' => ($rejectedStatus->id ?? 0),
-                'id' => 'status_id']);
-            !!}
+                'style' => 'width:100%',
+                'placeholder' => __('messages.please_select'),
+                'required',
+                'data-rejected-id' => $rejectedStatus->id ?? 0,
+                'id' => 'status_id',
+            ]) !!}
         </div>
-        <div class="form-group" id ="note_box" {{$query->budgetReject ? 'block':'hidden'}}>
-            {!! Form::label('note',  __('Note') . ':*') !!}
-                {!!
-                          Form::textarea('note',
-                           ($query->budgetReject ? $query->budgetReject->note :  ''),
-                         [$query->budgetReject ? 'block':'hidden',
-                          'style' =>'width: 100%;padding: 10px;border: 1px solid lightgrey;',
-                          'cols' => 50, 'rows' =>10]);
-                !!}
+        <div class="form-group" id ="note_box" {{ $query->budgetReject ? 'block' : 'hidden' }}>
+            {!! Form::label('note', __('Note') . ':*') !!}
+            {!! Form::textarea('note', $query->budgetReject ? $query->budgetReject->note : '', [
+                $query->budgetReject ? 'block' : 'hidden',
+                'style' => 'width: 100%;padding: 10px;border: 1px solid lightgrey;',
+                'cols' => 50,
+                'rows' => 10,
+            ]) !!}
         </div>
 
     </div>
 </div>
 
 <script>
-    $(document).ready(function () {
-        $('select#status_id').change(function (e) {
+    $(document).ready(function() {
+        $('select#status_id').change(function(e) {
             const value = $(this).val();
             const rejectedId = $(this).attr('data-rejected-id');
-            if(value == rejectedId){
+            if (value == rejectedId) {
                 $('#note_box').show()
                 $('#note').show()
-            } else{
+            } else {
                 $('#note_box').hide()
                 $('#note').hide()
                 $('#note').val('')
@@ -41,4 +42,3 @@
         });
     });
 </script>
-

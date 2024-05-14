@@ -9,38 +9,44 @@
         @component('budgeting::components.box')
             @slot('body')
                 <div class="row">
-                            <div class="table-responsive tbl-own">
-                                <table id="data-table-recent"
-                                       class="table table-striped table-condensed table-hover">
-                                    <thead>
-                                    <tr>
-                                        {{-- <th>{!! Form::checkbox('all') !!}</th> --}}
-                                        <th style="font-size: 13px;">Budget No</th>
-                                        <th style="font-size: 13px;">Date</th>
-                                        <th style="font-size: 13px;">Added By</th>
-                                        <th style="font-size: 13px;">priority</th>
-                                        <th style="font-size: 13px;">{{ __('creator approval') }}</th>
-                                        <th style="font-size: 13px;">{{ __('owner approval') }}</th>
-                                        <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                                        <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
-                                        <th style="font-size: 13px;">{{ __('Payment status')}}</th>
-                                        <th style="font-size: 13px;">Business Entities</th>
-                                        <th style="font-size: 13px;">Business Sites</th>
-                                        <th style="font-size: 13px;">Business Units</th>
-                                        <th style="font-size: 13px;">Description</th>
-                                        <th style="font-size: 13px;">Budget Type</th>
-                                        <th style="font-size: 13px;">CoA</th>
-                                        <th style="font-size: 13px;">Invoice</th>
-                                        <th style="font-size: 13px;">Amount</th>
-                                    </tr>
-                                    </thead>
+                    <div class="table-responsive tbl-own">
+                        <table id="data-table-recent" class="table table-striped table-condensed table-hover">
+                            <thead>
+                                <tr>
+                                    {{-- <th>{!! Form::checkbox('select-all-checkbox', null, false, ['id' => 'select-all-checkbox']) !!}</th> --}}
+                                    <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"></th>
+                                    <th style="font-size: 13px;">Budget No</th>
+                                    <th style="font-size: 13px;">Date</th>
+                                    <th style="font-size: 13px;">Added By</th>
+                                    <th style="font-size: 13px;">priority</th>
+                                    <th style="font-size: 13px;">{{ __('creator approval') }}</th>
+                                    <th style="font-size: 13px;">{{ __('owner approval') }}</th>
+                                    <th style="font-size: 13px;">{{ __('controller approval') }}</th>
+                                    <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
+                                    <th style="font-size: 13px;">{{ __('Payment status') }}</th>
+                                    <th style="font-size: 13px;">Business Entities</th>
+                                    <th style="font-size: 13px;">Business Sites</th>
+                                    <th style="font-size: 13px;">Business Units</th>
+                                    <th style="font-size: 13px;">Description</th>
+                                    <th style="font-size: 13px;">Budget Type</th>
+                                    <th style="font-size: 13px;">CoA</th>
+                                    <th style="font-size: 13px;">Invoice</th>
+                                    <th style="font-size: 13px;">Amount</th>
+                                </tr>
+                            </thead>
 
-                                </table>
-                            </div>
-                        </div>
+                        </table>
+                    </div>
+                </div>
 
 
-
+                <div class="row mt-3">
+                    <div class="col">
+                        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
+                        <button class="btn btn-primary" id="approved_all">Approved</button>
+                        <button class="btn btn-danger" id="rejected_all">Rejected</button>
+                    </div>
+                </div>
 
                 @include('budgeting::budget.modals.budget_settings_modal')
                 {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
@@ -50,170 +56,169 @@
 
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-        <div class="modal fade view_payment_modal" tabindex="-1" role="dialog"
-             aria-labelledby="gridSystemModalLabel"></div>
-        <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog"
-             aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
+        <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
         <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-        @stop
+    @stop
 
 
-        @section('javascript')
-            <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
+    @section('javascript')
+        <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
 
-            <script>
+        <script>
+            $(function() {
+                $('.apply_for_all').on('click', function() {
+                    const id = $(this).attr('input_id');
+                    const value = $('#' + id).val();
+                    const view = "{{ Request::get('view') }}";
 
-                $(function () {
-                    $('.apply_for_all').on('click', function () {
-                        const id = $(this).attr('input_id');
-                        const value = $('#' + id).val();
-                        const view = "{{ Request::get('view') }}";
+                    switch (view) {
+                        case 'monthly':
+                            $('[id^=month_]').val(value);
+                            break;
 
-                        switch (view) {
+                        case 'quarterly':
+                            $('[id^=quarter_]').val(value);
+                            break;
+
+                        default:
+                            break;
+                    }
+
+                });
+
+            });
+
+            new Vue({
+                el: '#vue-app',
+                data() {
+                    return {
+                        financial_year_start: "{{ $financial_year_start }}",
+                        financial_year: "{{ $financial_year }}",
+                        business_id: "{{ session('business.id') }}",
+                        view: "{{ Request::get('view') }}",
+                        chart_of_account_id: '',
+                        chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
+                        months: [],
+                        quarters: [],
+                        yearly_budget: 0,
+                        eliminate_decimals: true,
+                    };
+                },
+
+                computed: {
+                    chart_of_account() {
+                        const chart_of_account = this.chart_of_accounts.find(account => account.id == this
+                            .chart_of_account_id);
+                        const default_chart_of_account = {
+                            name: '',
+                        };
+
+                        return chart_of_account ?
+                            chart_of_account :
+                            default_chart_of_account;
+                    },
+                },
+
+                methods: {
+                    onClickEditBudget(e) {
+                        this.chart_of_account_id = e.target.getAttribute('chart_of_account_id');
+
+                        switch (this.view) {
                             case 'monthly':
-                                $('[id^=month_]').val(value);
+                                !this.chart_of_account || this.chart_of_account.budget == null ?
+                                    this.setMonthlyBudget({}) :
+                                    this.setMonthlyBudget(this.chart_of_account.budget);
                                 break;
 
                             case 'quarterly':
-                                $('[id^=quarter_]').val(value);
+                                !this.chart_of_account || this.chart_of_account.budget == null ?
+                                    this.setQuarterlyBudget({}) :
+                                    this.setQuarterlyBudget(this.chart_of_account.budget);
+                                break;
+
+                            case 'yearly':
+                                this.yearly_budget = !this.chart_of_account || this.chart_of_account.budget == null ?
+                                    0 :
+                                    this.chart_of_account.budget.yearly;
                                 break;
 
                             default:
+                                throw 'No view type found';
                                 break;
                         }
-
-                    });
-
-                });
-
-                new Vue({
-                    el: '#vue-app',
-                    data() {
-                        return {
-                            financial_year_start: "{{ $financial_year_start }}",
-                            financial_year: "{{ $financial_year }}",
-                            business_id: "{{ session('business.id') }}",
-                            view: "{{ Request::get('view') }}",
-                            chart_of_account_id: '',
-                            chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                            months: [],
-                            quarters: [],
-                            yearly_budget: 0,
-                            eliminate_decimals: true,
-                        };
                     },
 
-                    computed: {
-                        chart_of_account() {
-                            const chart_of_account = this.chart_of_accounts.find(account => account.id == this.chart_of_account_id);
-                            const default_chart_of_account = {
-                                name: '',
-                            };
-
-                            return chart_of_account ?
-                                chart_of_account :
-                                default_chart_of_account;
-                        },
-                    },
-
-                    methods: {
-                        onClickEditBudget(e) {
-                            this.chart_of_account_id = e.target.getAttribute('chart_of_account_id');
-
-                            switch (this.view) {
-                                case 'monthly':
-                                    !this.chart_of_account || this.chart_of_account.budget == null ?
-                                        this.setMonthlyBudget({}) :
-                                        this.setMonthlyBudget(this.chart_of_account.budget);
-                                    break;
-
-                                case 'quarterly':
-                                    !this.chart_of_account || this.chart_of_account.budget == null ?
-                                        this.setQuarterlyBudget({}) :
-                                        this.setQuarterlyBudget(this.chart_of_account.budget);
-                                    break;
-
-                                case 'yearly':
-                                    this.yearly_budget = !this.chart_of_account || this.chart_of_account.budget == null ?
-                                        0 :
-                                        this.chart_of_account.budget.yearly;
-                                    break;
-
-                                default:
-                                    throw 'No view type found';
-                                    break;
+                    setMonthlyBudget(budget) {
+                        if (!Object.keys(budget).length > 0) {
+                            for (let i = 1; i <= 12; i++) {
+                                this.months[i] = 0;
                             }
-                        },
 
-                        setMonthlyBudget(budget) {
-                            if (!Object.keys(budget).length > 0) {
-                                for (let i = 1; i <= 12; i++) {
-                                    this.months[i] = 0;
-                                }
-
-                            } else {
-                                for (let i = 1; i <= 12; i++) {
-                                    const month = `month_${i}`;
-                                    this.months[i] = budget[month];
-                                }
+                        } else {
+                            for (let i = 1; i <= 12; i++) {
+                                const month = `month_${i}`;
+                                this.months[i] = budget[month];
                             }
-                        },
+                        }
+                    },
 
-                        setQuarterlyBudget(budget) {
-                            if (!Object.keys(budget).length > 0) {
-                                for (let i = 1; i <= 4; i++) {
-                                    this.quarters[i] = 0;
-                                }
-
-                            } else {
-                                for (let i = 1; i <= 4; i++) {
-                                    this.quarters[i] = budget.quarterly[i];
-                                }
+                    setQuarterlyBudget(budget) {
+                        if (!Object.keys(budget).length > 0) {
+                            for (let i = 1; i <= 4; i++) {
+                                this.quarters[i] = 0;
                             }
+
+                        } else {
+                            for (let i = 1; i <= 4; i++) {
+                                this.quarters[i] = budget.quarterly[i];
+                            }
+                        }
+                    },
+                },
+            });
+
+            const ctx = document.getElementById('Chart');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                    datasets: [{
+                        label: 'Weekly',
+                        data: [12, 19, 3, 5, 2, 3],
+                        borderWidth: 1,
+                    }],
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
                         },
                     },
-                });
-
-                const ctx = document.getElementById('Chart');
-
-                new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-                        datasets: [{
-                            label: 'Weekly',
-                            data: [12, 19, 3, 5, 2, 3],
-                            borderWidth: 1,
-                        }],
-                    },
-                    options: {
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                            },
-                        },
-                    },
-                });
+                },
+            });
 
 
-                document.addEventListener('DOMContentLoaded', () => {
-                    $('#data-table').DataTable();
-                });
+            document.addEventListener('DOMContentLoaded', () => {
+                $('#data-table').DataTable();
+            });
 
-                // $(document).ready(function() {
-                //     $('#propose-budget').DataTable(){
-                // 		select: {
-                // 			style: 'os',
-                // 			blurable: true
-                // 			}
-                // 	};
-                // });
+            // $(document).ready(function() {
+            //     $('#propose-budget').DataTable(){
+            // 		select: {
+            // 			style: 'os',
+            // 			blurable: true
+            // 			}
+            // 	};
+            // });
+        </script>
+    @endsection
 
-            </script>
-        @endsection
-
-        @section('css')
+    @section('css')
         <style>
             .total-nominal {
                 font-weight: normal;
@@ -305,19 +310,16 @@
                 background-color: var(--cikal-blue);
                 color: white;
             }
-
         </style>
-        @endsection
+    @endsection
 
 
 
 
 
-        @section('css')
-            <link rel="stylesheet"
-                  href="{{  Module::asset('budgeting:css/app.css').'?version='.rand(11,99) }}">
-
-        @endsection
-        @section('javascript')
-            <script src="{{ Module::asset('budgeting:js/app.js').'?version='.config('budgeting.module_version') }}"></script>
-@endsection
+    @section('css')
+        <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
+    @endsection
+    @section('javascript')
+        <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
+    @endsection

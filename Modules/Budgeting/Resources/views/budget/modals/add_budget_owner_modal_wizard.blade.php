@@ -1,6 +1,5 @@
 <!-- Add Budget Owner Modal -->
-<div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel"
-     aria-hidden="true">
+<div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
         <div class="modal-content">
 
@@ -15,14 +14,23 @@
             <br>
             <div class="modal-body">
                 <div class="row ">
-                    {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_add_form' ]) !!}
+                    {!! Form::open([
+                        'url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']),
+                        'method' => 'post',
+                        'id' => 'budgeting_add_form',
+                    ]) !!}
                     <div class="row col-md-12">
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                        {!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                        {!! Form::select('business_entities_id', $businessEntities, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('business.business_entities'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
@@ -30,7 +38,12 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-                                        {!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                        {!! Form::select('business_sites_id', $businessSites, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('business.business_locations'),
+                                        ]) !!}
                                     </div>
                                 </div>
 
@@ -39,7 +52,11 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
-                                        {!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                        {!! Form::select('business_units_id', $businessSites, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('business.business_units'),
+                                        ]) !!}
                                     </div>
                                 </div>
 
@@ -51,7 +68,12 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('category_id', __('Department') . ':') !!}
-                                        {!! Form::select('category_id', $categories, null, ['class' => 'form-control select2', 'required','style' => 'width: 100%;', 'placeholder' => __('Department')]); !!}
+                                        {!! Form::select('category_id', $categories, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Department'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
@@ -59,32 +81,31 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div class="form-group">
-                                        {!! Form::mylabel('expense_id', __('expense.expense_category').':') !!}
-                                        {!! Form::select('expense_id', $expanseCategories, null, ['class' => 'form-control select2','required','style' => 'width: 100%;',  'placeholder' => __('expense.expense_category')]); !!}
+                                        {!! Form::mylabel('expense_id', __('expense.expense_category') . ':') !!}
+                                        {!! Form::select('expense_id', $expanseCategories, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('expense.expense_category'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-
-                                <!--
-                                [
-                                        'vendor_payment' => 'Vendor Payment',
-                                        'advance' => 'Advance',
-                                        'reimbursement' => 'Reimbursement',
-                                        'runds_receipt' => 'Funds Receipt',
-                                        'lpj' => 'LPJ',
-                                        ]
-                                -->
                                 <div class="form-group">
                                     {!! Form::mylabel('budget_type', __('Budget Type') . ':') !!}
                                     <div>
-                                        {!! Form::select('budget_type', [
-                                        'vendor_payment' => 'Vendor Payment',
-                                        'reimbursement' => 'Reimbursement',
-                                        'runds_receipt' => 'Funds Receipt',
-                                        ],
-                                        null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
+                                        {!! Form::select(
+                                            'budget_type',
+                                            [
+                                                'vendor_payment' => 'Vendor Payment',
+                                                'reimbursement' => 'Reimbursement',
+                                                'runds_receipt' => 'Funds Receipt',
+                                            ],
+                                            null,
+                                            ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
+                                        ) !!}
                                     </div>
 
                                 </div>
@@ -96,11 +117,15 @@
                                 <div class="form-group">
                                     {!! Form::mylabel('payment_type', __('Payment Type') . ':') !!}
                                     <div>
-                                        {!! Form::select('payment_type', [
-                                        'standard' => 'Standard Payment',
-                                        'urgent' => 'Urgent Payment',
-                                        ],
-                                        null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')]); !!}
+                                        {!! Form::select(
+                                            'payment_type',
+                                            [
+                                                'standard' => 'Standard Payment',
+                                                'urgent' => 'Urgent Payment',
+                                            ],
+                                            null,
+                                            ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
+                                        ) !!}
                                     </div>
                                 </div>
                             </div>
@@ -109,8 +134,12 @@
                                 <div class="form-group">
                                     {!! Form::mylabel('coa', __('Charts Of Accounts') . ':') !!}
                                     <div>
-                                        {!! Form::select('coa', $coa,
-                                        null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Charts Of Accounts')]); !!}
+                                        {!! Form::select('coa', $coa, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'required',
+                                            'placeholder' => __('Charts Of Accounts'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
@@ -119,41 +148,52 @@
                                 <div class="form-group">
                                     {!! Form::mylabel('coa_sub', __('Sub coa') . ':') !!}
                                     <div>
-                                        {!! Form::select('coa_sub', $coaSubs, null  ,  ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Sub chart of account')]); !!}
+                                        {!! Form::select('coa_sub', $coaSubs, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Sub chart of account'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
 
                         </div>
-                        {{-- <hr> --}}
-                        <div class="row">
 
+                        <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('amount', __('Amount') . ':') !!}
-                                        {!! Form::number('amount', '', ['class' => 'form-control', 'style' => 'width: 100%;','required', 'placeholder' => __('Amount')]); !!}
+                                        {!! Form::number('amount', '', [
+                                            'class' => 'form-control',
+                                            'style' => 'width: 100%;',
+                                            'required',
+                                            'placeholder' => __('Amount'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     {!! Form::mylabel('quantity', __('Quantity') . ':') !!}
-                                    {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'Quantity' )]); !!}
+                                    {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
 
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <!-- Invoice Type -->
 
                                 <div class="form-group">
                                     {!! Form::mylabel('invoice_type', __('Invoice Type') . ':') !!}
                                     <div>
-                                        {!! Form::select('invoice_type', [
-                                        'all' => 'All',
-                                        'split' => 'Split Bill',
-                                        ],
-                                        null, ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('Invoice Type')]); !!}
+                                        {!! Form::select(
+                                            'invoice_type',
+                                            [
+                                                'all' => 'All',
+                                                'split' => 'Split Bill',
+                                            ],
+                                            null,
+                                            ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required', 'placeholder' => __('Invoice Type')],
+                                        ) !!}
                                     </div>
                                 </div>
 
@@ -164,10 +204,10 @@
 
                                 <div class="form-group">
                                     <div class="qlok-form" id="split_business_units_checkbox">
-                                        @foreach($businessUnits as $key => $businessUnit)
+                                        @foreach ($businessUnits as $key => $businessUnit)
                                             <div class="checkbox">
                                                 <label>
-                                                    {!! Form::checkbox(name: 'split_business_units[]', value: $key,options:[ 'class' => 'input-icheck']); !!} {{ $businessUnit }}
+                                                    {!! Form::checkbox(name: 'split_business_units[]', value: $key, options: ['class' => 'input-icheck']) !!} {{ $businessUnit }}
                                                 </label>
                                             </div>
                                         @endforeach
@@ -180,33 +220,43 @@
                                 <div class="form-group">
                                     {!! Form::mylabel('desc', __('Description') . ':') !!}
                                     <div style="height: 100px">
-                                        {!! Form::textarea('desc', '', ['class' => 'form-control', 'style' => 'width: 100%; height:100px;', 'placeholder' => __('Description')]); !!}
+                                        {!! Form::textarea('desc', '', [
+                                            'class' => 'form-control',
+                                            'style' => 'width: 100%; height:100px;',
+                                            'placeholder' => __('Description'),
+                                        ]) !!}
                                     </div>
                                 </div>
 
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-secondary"
+                                        data-dismiss="modal">Cancel</button>
                                     <button type="submit" class="btn btn-primary">Create</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                     {!! Form::close() !!}
+
                     <div class="row col-md-12" style="margin-top: 30px">
-                        {!! Form::open(['url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']), 'method' => 'post', 'id' => 'budgeting_create_form' ]) !!}
+                        {!! Form::open([
+                            'url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']),
+                            'method' => 'post',
+                            'id' => 'budgeting_create_form',
+                        ]) !!}
                         <div class="col-md-12">
                             <table style="margin-right: -80px;">
                                 <thead>
-                                <tr>
-                                    <th>Acc Code</th>
-                                    <th> Chart of account name</th>
-                                    <th> Description</th>
-                                    <th> Entity</th>
-                                    <th> Amount</th>
-                                    <th>Qty</th>
-                                    <th> Total</th>
+                                    <tr>
+                                        <th>Acc Code</th>
+                                        <th> Chart of account name</th>
+                                        <th> Description</th>
+                                        <th> Entity</th>
+                                        <th> Amount</th>
+                                        <th>Qty</th>
+                                        <th> Total</th>
 
-                                </tr>
+                                    </tr>
                                 </thead>
 
                                 <tbody id="budget-request-list">
@@ -235,8 +285,6 @@
             overflow: hidden !important;
             height: auto !important;
         }
-
-
     </style>
 @endsection
 
@@ -246,7 +294,7 @@
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
-        $(document).ready(function () {
+        $(document).ready(function() {
             let budgetRequestDetails = [];
             let groupData = [];
             let businessUnit = @json($businessUnits);
@@ -254,88 +302,93 @@
             let formCreateData = null;
             let tableData = [];
 
-            @if(auth()->user()->can('budgeting.change_status'))
-            $(document).on('click', '.edit_budget_status', function () {
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+            @if (auth()->user()->can('budgeting.change_status'))
+                $(document).on('click', '.edit_budget_status', function() {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
                 });
-            });
 
-            $(document).on('click', '.show_detail_budget', function () {
-                console.log('aa');
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+                $(document).on('click', '.show_detail_budget', function() {
+                    var url = $(this).data('href');
+
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
                 });
-            });
 
-            $(document).on('click', '.view_payment_modal ', function () {
-                $('#status_modal').modal('hide');
-            });
-
+                $(document).on('click', '.view_payment_modal ', function() {
+                    $('#status_modal').modal('hide');
+                });
             @endif
 
-            @if(auth()->user()->can('budgeting.approval_as_creator'))
-            $(document).on('click', '.edit_budget_status_creator', function () {
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+            @if (auth()->user()->can('budgeting.approval_as_creator'))
+                $(document).on('click', '.edit_budget_status_creator', function() {
+                    var url = $(this).data('href');
+
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        },
+                        error: function(jqXHR, textStatus, errorThrown) {
+                            console.error('Error:', textStatus, errorThrown);
+                            console.error('Response Text:', jqXHR.responseText);
+                            // Handle the error here
+                        }
+                    });
                 });
-            });
             @endif
 
-            @if(auth()->user()->can('budgeting.approval_as_owner'))
-            $(document).on('click', '.edit_budget_status_owner', function () {
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+            @if (auth()->user()->can('budgeting.approval_as_owner'))
+                $(document).on('click', '.edit_budget_status_owner', function() {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
                 });
-            });
             @endif
 
-            @if(auth()->user()->can('budgeting.approval_as_controller'))
-            $(document).on('click', '.edit_budget_status_controller', function () {
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+            @if (auth()->user()->can('budgeting.approval_as_controller'))
+                $(document).on('click', '.edit_budget_status_controller', function() {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
                 });
-            });
             @endif
 
-            $(document).on('submit', 'form#upload_attachments', function (e) {
+            $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
                 var form = $(this);
                 var data = form.serialize();
                 var url = $(this).attr('action');
 
                 // Use form data
-                var formData = new FormData(form[0]);  // Create FormData object from the form
+                var formData = new FormData(form[0]); // Create FormData object from the form
 
                 // Additional data can be appended to formData if needed
                 // formData.append('key', 'value');
@@ -345,7 +398,8 @@
 
                 // Check if a file is selected
                 if (inputFile.files.length > 0) {
-                    formData.append('document', inputFile.files[0]);  // 'document' should match the name attribute of your file input
+                    formData.append('document', inputFile.files[
+                        0]); // 'document' should match the name attribute of your file input
                 }
 
 
@@ -356,17 +410,19 @@
                     data: formData,
                     contentType: false,
                     processData: false,
-                    beforeSend: function (xhr) {
+                    beforeSend: function(xhr) {
                         __disable_submit_button(form.find('button[type="submit"]'));
                     },
-                    success: function (result) {
+                    success: function(result) {
                         if (result.success == true) {
                             $('div.payment_modal').modal('hide');
                             $('div.edit_payment_modal').modal('hide');
                             $('div.brands_modal').modal('hide');
                             toastr.success(result.msg);
                             reloadDataTable()
-                            var evt = new CustomEvent('brandAdded', {detail: result.data});
+                            var evt = new CustomEvent('brandAdded', {
+                                detail: result.data
+                            });
                             window.dispatchEvent(evt);
                             //event can be listened as
                             //window.addEventListener("brandAdded", function(evt) {}
@@ -380,54 +436,57 @@
                 budget_table.ajax.reload();
                 console.log(url);
             })
-            $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
-                e.preventDefault();
-                var data = $(this).serialize();
-                var ladda = Ladda.create(document.querySelector('.ladda-button'));
-                ladda.start();
-                $.ajax({
-                    method: $(this).attr("method"),
-                    url: $(this).attr("action"),
-                    dataType: "json",
-                    data: data,
-                    success: function (result) {
-                        ladda.stop();
-                        if (result.success == true) {
-                            $('#status_modal').modal('hide');
-                            if (result.msg) {
-                                toastr.success(result.msg);
+
+            $(document).on('submit',
+                'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ',
+                function(e) {
+                    e.preventDefault();
+                    var data = $(this).serialize();
+                    var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                    ladda.start();
+                    $.ajax({
+                        method: $(this).attr("method"),
+                        url: $(this).attr("action"),
+                        dataType: "json",
+                        data: data,
+                        success: function(result) {
+                            ladda.stop();
+                            if (result.success == true) {
+                                $('#status_modal').modal('hide');
+                                if (result.msg) {
+                                    toastr.success(result.msg);
+                                }
+                                budget_table.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
                             }
-                            budget_table.ajax.reload();
-                        } else {
-                            toastr.error(result.msg);
                         }
-                    }
+                    });
                 });
-            });
 
             // console.log("Document is ready!");
-            $(document).on('change', '#business_entities_id', function () {
+            $(document).on('change', '#business_entities_id', function() {
                 getSites();
                 getCoa();
             });
 
-            $(document).on('change', '#business_sites_id', function () {
+            $(document).on('change', '#business_sites_id', function() {
                 getUnits();
                 getUnits('_checkbox');
                 getCoa();
             });
 
-            $(document).on('change', '#invoice_type', function () {
+            $(document).on('change', '#invoice_type', function() {
                 getUnits();
                 getUnits('_checkbox');
                 getCoa();
             });
 
-            $(document).on('change', '#business_units_id', function () {
+            $(document).on('change', '#business_units_id', function() {
                 getCoa();
             });
 
-            $('#coa').on('change', function () {
+            $('#coa').on('change', function() {
                 getCoaSubs();
             });
 
@@ -446,7 +505,7 @@
                     url: '/accounting/sub-coa/coa-sub',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         console.log(result)
                         $('select#coa_sub').html(result);
 
@@ -464,7 +523,7 @@
                     url: '/business-entities/get-entities',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         $('select#business_sites_id').html(result);
                     }
                 });
@@ -487,7 +546,7 @@
                     url: url,
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         if (formType == '_checkbox') {
                             $('#split_business_units_checkbox').html(result);
                         } else {
@@ -510,7 +569,7 @@
                     url: '/business-units/get-coa',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         $('select#coa').html(result);
 
                     }
@@ -527,7 +586,7 @@
                     url: '/business-entities/get-entities',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         $('select#split_business_sites_id').html(result);
                     }
                 });
@@ -544,7 +603,7 @@
                     url: '/business-units/get-units',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         if (formType == 'checkbox') {
                             $('#split_business_units_checkbox').html(result);
                         } else {
@@ -566,40 +625,164 @@
                 scrollX: true,
                 ajax: {
                     url: '/budget/requests',
-                    data: function (d) {
-                    },
+                    data: function(d) {},
                 },
-                columns: [
-                    {data: 'budget_no', name: 'budget_no'},
-                    {data: 'date', name: 'budget_requests.created_at'},
-                    {data: 'added_by', name: 'users.first_name'},
-                    {data: 'payment_type', name: 'budget_requests.payment_type'},
-                    {data: 'approval_creator', name: 'budget_approvals.approval_by_budget_creator'},
-                    {data: 'approval_owner', name: 'budget_approvals.approval_by_budget_owner'},
-                    {data: 'approval_controller', name: 'budget_approvals.approval_by_budget_controller'},
-                    {data: 'reported_document', name: 'tc.document'},
-                    {data: 'status', name: 'budget_requests.status'},
-                    {data: 'entities_name', name: 'bl.name'},
-                    {data: 'sites_name', name: 'bls.name'},
-                    {data: 'units_name', name: 'bu.name'},
-                    {data: 'desc', name: 'budget_requests.desc'},
-                    {data: 'budget_type', name: 'budget_requests.budget_type'},
-                    {data: 'coa_name', name: 'budget_requests.coa'},
-                    {data: 'invoice_type', name: 'budget_requests.invoice_type'},
-                    {data: 'amount', name: 'budget_requests.amount'},
+                columns: [{
+                        data: null,
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row, meta) {
+                            return '<input type="checkbox" class="row-checkbox" value="' + row.id +
+                                '">';
+                        }
+                    },
+                    {
+                        data: 'budget_no',
+                        name: 'budget_no'
+                    },
+                    {
+                        data: 'date',
+                        name: 'budget_requests.created_at'
+                    },
+                    {
+                        data: 'added_by',
+                        name: 'users.first_name'
+                    },
+                    {
+                        data: 'payment_type',
+                        name: 'budget_requests.payment_type'
+                    },
+                    {
+                        data: 'approval_creator',
+                        name: 'budget_approvals.approval_by_budget_creator'
+                    },
+                    {
+                        data: 'approval_owner',
+                        name: 'budget_approvals.approval_by_budget_owner'
+                    },
+                    {
+                        data: 'approval_controller',
+                        name: 'budget_approvals.approval_by_budget_controller'
+                    },
+                    {
+                        data: 'reported_document',
+                        name: 'tc.document'
+                    },
+                    {
+                        data: 'status',
+                        name: 'budget_requests.status'
+                    },
+                    {
+                        data: 'entities_name',
+                        name: 'bl.name'
+                    },
+                    {
+                        data: 'sites_name',
+                        name: 'bls.name'
+                    },
+                    {
+                        data: 'units_name',
+                        name: 'bu.name'
+                    },
+                    {
+                        data: 'desc',
+                        name: 'budget_requests.desc'
+                    },
+                    {
+                        data: 'budget_type',
+                        name: 'budget_requests.budget_type'
+                    },
+                    {
+                        data: 'coa_name',
+                        name: 'budget_requests.coa'
+                    },
+                    {
+                        data: 'invoice_type',
+                        name: 'budget_requests.invoice_type'
+                    },
+                    {
+                        data: 'amount',
+                        name: 'budget_requests.amount'
+                    },
                 ],
+                headerCallback: function(thead, data, start, end, display) {
+                    if (!$('#select-all-checkbox').length) {
+                        $(thead).find('th').eq(0).html(
+                            '<input type="checkbox" id="select-all-checkbox">');
+                    }
+                }
             });
+
+            // Handle the 'select all' checkbox functionality
+            $('#data-table-recent').on('click', '.select-all-checkbox', function() {
+                var isChecked = $(this).is(':checked');
+                // $('.row-checkbox').prop('checked', isChecked);
+                $('#data-table-recent').find('.row-checkbox').prop('checked', isChecked);
+            });
+
+            //  Handle individual row checkbox click
+            $('#data-table-recent').on('click', '.row-checkbox', function() {
+                var totalCheckboxes = $('.row-checkbox').length;
+                var checkedCheckboxes = $('.row-checkbox:checked').length;
+                alert('test');
+                // Update the "select all" checkbox state based on row checkboxes
+                $('#select-all-checkbox').prop('checked', totalCheckboxes === checkedCheckboxes);
+            });
+
+            // $('#data-table-recent').on('click', '#select-all-checkbox', function() {
+            //     alert('test');
+            //     var rows = table.rows().nodes();
+            //     $('input[type="checkbox"]', rows).prop('checked', this.checked);
+            //     if (this.checked) {
+            //         $(rows).addClass('selected');
+            //     } else {
+            //         $(rows).removeClass('selected');
+            //     }
+            // });
+
+            // $('#data-table-recent tbody').on('click', 'tr', function() {
+            //     $(this).toggleClass('selected');
+            // });
+
+            // Handle Approved button click
+            // $('#approved_all').on('click', function() {
+            //     var selectedRows = table.rows('.selected').data();
+            //     if (selectedRows.length === 0) {
+            //         alert('Please select a row to edit.');
+            //         return;
+            //     }
+            //     // Assuming only one row should be selected for editing
+            //     var data = selectedRows[0];
+            //     // Open edit modal and populate with data
+            //     $('#edit_budget_plan').modal('show');
+            //     // Populate the modal with data as needed
+            // });
+
+            // Handle Rejected  button click
+            // $('#rejected_all').on('click', function() {
+            //     var selectedRows = table.rows('.selected').data();
+            //     if (selectedRows.length === 0) {
+            //         alert('Please select a row to delete.');
+            //         return;
+            //     }
+            //     // Confirm deletion
+            //     if (confirm('Are you sure you want to delete the selected items?')) {
+            //         // Perform delete action (e.g., make an AJAX request)
+            //         // On success, remove the selected rows from the table
+            //         table.rows('.selected').remove().draw();
+            //     }
+            // });
 
 
             // --saving data
 
-            $('.budget_add_modal').on('shown.bs.modal', function (e) {
+            $('.budget_add_modal').on('shown.bs.modal', function(e) {
                 $('form#budgeting_add_form')
-                    .submit(function (e) {
+                    .submit(function(e) {
                         e.preventDefault();
                     })
                     .validate({
-                        submitHandler: function (form) {
+                        submitHandler: function(form) {
                             e.preventDefault();
                             var data = $(form).serialize();
                             formCreateData = data;
@@ -618,16 +801,20 @@
                             result['coa_name'] = coa_name;
                             result['gl_code'] = gl_code;
                             result['coa_sub_name'] = coa_sub;
-                            result['site_name'] = (checkEmptyString(result['business_sites_id'], null)) ? site_name : null;
-                            result['unit_name'] = (checkEmptyString(result['business_units_id'], null)) ? unit_name : null;
+                            result['site_name'] = (checkEmptyString(result['business_sites_id'],
+                                null)) ? site_name : null;
+                            result['unit_name'] = (checkEmptyString(result['business_units_id'],
+                                null)) ? unit_name : null;
 
                             budgetRequestDetails.push(result)
-                            groupData = getGroupData(budgetRequestDetails, ['coa_sub', 'business_sites_id', 'business_units_id'])
+                            groupData = getGroupData(budgetRequestDetails, ['coa_sub',
+                                'business_sites_id', 'business_units_id'
+                            ])
                             tableData = [];
                             budgetRequestDetails = [];
                             console.log(groupData, tableData, budgetRequestDetails);
-                            Object.keys(groupData).forEach(function (data) {
-                                groupData[data].forEach(function (d) {
+                            Object.keys(groupData).forEach(function(data) {
+                                groupData[data].forEach(function(d) {
                                     budgetRequestDetails.push(d)
                                     tableData.push(d)
                                 })
@@ -637,15 +824,17 @@
 
                             var tbody = document.getElementById('budget-request-list');
                             tbody.innerHTML = '';
-                            tableData.forEach(function (item) {
+                            tableData.forEach(function(item) {
                                 var row = document.createElement('tr');
                                 appendTd(tbody, row, item.gl_code ?? '-')
                                 appendTd(tbody, row, item.coa_name ?? '-')
                                 appendTd(tbody, row, item.coa_sub_name ?? '-')
-                                appendTd(tbody, row, item.unit_name ?? item.site_name ?? '-')
+                                appendTd(tbody, row, item.unit_name ?? item.site_name ??
+                                    '-')
                                 appendTd(tbody, row, formatNumber(item.amount ?? 0))
                                 appendTd(tbody, row, item.quantity)
-                                appendTd(tbody, row, formatNumber(item.quantity * item.amount))
+                                appendTd(tbody, row, formatNumber(item.quantity * item
+                                    .amount))
 
                             });
                             // console.log(budgetRequestDetails, businessUnit)
@@ -702,7 +891,7 @@
                 let updateKey = null
                 groupedData = dataTable.reduce((result, item, i) => {
                     let key = ''
-                    groupBys.forEach(function (d) {
+                    groupBys.forEach(function(d) {
                         key = key + (item[d] ?? '') + '-';
 
                     })
@@ -712,8 +901,10 @@
 
                     }
 
-                    const existingItemIndex = result[key].findIndex(function (d) {
-                        return d.coa == item.coa && d.coa_sub == item.coa_sub && d.business_sites_id == item.business_sites_id && d.business_units_id == item.business_units_id
+                    const existingItemIndex = result[key].findIndex(function(d) {
+                        return d.coa == item.coa && d.coa_sub == item.coa_sub && d
+                            .business_sites_id == item.business_sites_id && d.business_units_id ==
+                            item.business_units_id
                     });
 
                     if (existingItemIndex >= 0) {
@@ -743,13 +934,13 @@
                 return groupedData;
             }
 
-            $('.budget_add_modal').on('shown.bs.modal', function (e) {
+            $('.budget_add_modal').on('shown.bs.modal', function(e) {
                 $('form#budgeting_create_form')
-                    .submit(function (e) {
+                    .submit(function(e) {
                         e.preventDefault();
                     })
                     .validate({
-                        submitHandler: function (form) {
+                        submitHandler: function(form) {
                             e.preventDefault();
                             var data = formCreateData
                             const result = urlEncodedStringToJson(data);
@@ -760,13 +951,17 @@
                                 method: 'POST',
                                 url: $(form).attr('action'),
                                 dataType: 'json',
-                                data: {'budget_requests' : budgetRequestDetails },
-                                beforeSend: function (xhr) {
-                                    __disable_submit_button($(form).find('button[type="submit"]'));
+                                data: {
+                                    'budget_requests': budgetRequestDetails
                                 },
-                                success: function (result) {
+                                beforeSend: function(xhr) {
+                                    __disable_submit_button($(form).find(
+                                        'button[type="submit"]'));
+                                },
+                                success: function(result) {
                                     if (result.success == true) {
-                                        var tbody = document.getElementById('budget-request-list');
+                                        var tbody = document.getElementById(
+                                            'budget-request-list');
                                         tbody.innerHTML = '';
                                         $('div.budget_add_modal').modal('hide');
                                         // $('div.location_edit_modal').modal('hide');
@@ -783,26 +978,27 @@
 
         });
 
-        $(document).on('change', '#show_all_entities', function () {
+        $(document).on('change', '#show_all_entities', function() {
             var entitiesDropdown = $('#business_entities_id');
             entitiesDropdown.prop('disabled', $(this).is(':checked'));
         });
 
-        $(document).on('change', '#show_all_sites', function () {
+        $(document).on('change', '#show_all_sites', function() {
             var sitesDropdown = $('#business_sites_id');
             sitesDropdown.prop('disabled', $(this).is(':checked'));
         });
 
-        $(document).on('change', '#show_all_units', function () {
+        $(document).on('change', '#show_all_units', function() {
             var unitsDropdown = $('#business_units_id');
             unitsDropdown.prop('disabled', $(this).is(':checked'));
         });
 
 
-        $(document).ready(function () {
-            $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox').closest('.qlok-form').hide();
+        $(document).ready(function() {
+            $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox')
+                .closest('.qlok-form').hide();
 
-            $(document).on('change', '#invoice_type', function () {
+            $(document).on('change', '#invoice_type', function() {
                 var selectedInvoiceType = $(this).val();
                 if (selectedInvoiceType === 'split') {
                     $('#split_business_units_checkbox').closest('.qlok-form').show();
