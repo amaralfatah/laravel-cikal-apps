@@ -307,8 +307,8 @@
 <div class="row mt-3">
     <div class="col">
         {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
-        <button class="btn btn-primary" id="approved_all">Approved All</button>
-        <button class="btn btn-danger" id="rejected_all">Rejected All</button>
+        <button class="btn btn-primary" id="approved_all">Approve Selected</button>
+        <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
     </div>
 </div>
 
