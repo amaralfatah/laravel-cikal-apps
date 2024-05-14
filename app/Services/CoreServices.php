@@ -272,10 +272,15 @@ class CoreServices
             $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
             $query = CoaSub::query()->where('id', $coaSubIds);
         } elseif ($type == 'budget') {
+
             if (blank($coaId)) {
                 return [];
             }
-            $query = CoaSub::query()->where('coa_id', $coaId);
+
+            $query = CoaSub::query()
+                ->where('coa_id', $coaId)
+                ->distinct()
+                ->get();
         } else {
             $query = CoaSub::query()
                 ->where('business_entities_id', $entityId ?? null)

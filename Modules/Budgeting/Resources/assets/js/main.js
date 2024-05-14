@@ -1,5 +1,3 @@
-// <script type='text/javascript'>
-// $(function () {
 document.addEventListener('DOMContentLoaded', () => {
     let dataTable = [];
     let monthsArray = [];
@@ -126,7 +124,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 .nodes();
             var last = null;
             var tbodyData = this.api().data();
-            console.log('tbodyData', tbodyData);
             api.columns(groupColumn, {
                 page: 'current',
             }).every(function (groupIndex) {
@@ -164,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $('#budget_type').on('change', function () {
-        alert('test');
         var selectedValue = $(this).val();
         // selectedValue === 'advance' ? $('label[for="vendor_id"]').text('Employee') : $('label[for="vendor_id"]').text('Vendor');
 
@@ -177,7 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // console.log("Document is ready!");
     $(document).on('change', '#business_entities_id', function (e) {
         getSites();
         getCoa();
@@ -189,8 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             $('.form-amount').show();
         }
-        console.log(this.value);
-        console.log($('.form-amount'));
         getUnits('_checkbox');
         getUnits('_multiple_selections');
     });
@@ -203,7 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $(document).on('change', '#business_units_id', function (e) {
-        console.log('asda');
         getCoa();
     });
 
@@ -235,11 +227,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
-        console.log(multipleSelect);
     });
 
     $('#data-table-budget-request').on('click', 'tr.group', function () {
-        console.log('aaa');
         $(this).nextUntil('.group').toggle();
         table.draw(false);
     });
@@ -308,7 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
             dataType: 'html',
             data: data,
             success: function (result) {
-                console.log(result);
                 $('select#coa_sub:not([data-id])').html(result);
             },
         });
@@ -345,16 +334,13 @@ document.addEventListener('DOMContentLoaded', () => {
             coa_id: $("#coa[data-id='" + dataId + "']").val(),
             type: 'budget_request',
         };
-        if (dataId) {
-            console.log(dataId, "#coa[data-id='" + dataId + "']", data);
-        }
+
         $.ajax({
             method: 'GET',
             url: '/accounting/sub-coa/coa-sub',
             dataType: 'html',
             data: data,
             success: function (result) {
-                console.log(result);
                 $("select#coa_sub[data-id='" + dataId + "']").html(result);
             },
         });
@@ -380,8 +366,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getSplitRequestCoaSubs(dataId = false) {
-        console.log('getrequestcoasub');
-
         var data = {
             business_sites_id: $('#business_sites_id').val(),
             business_units_id: dataId,
@@ -395,7 +379,6 @@ document.addEventListener('DOMContentLoaded', () => {
             dataType: 'html',
             data: data,
             success: function (result) {
-                console.log(result);
                 $("select#request_coa_sub[data-id='" + dataId + "']").html(result);
             },
         });
@@ -439,13 +422,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (formType == '_checkbox') {
                     $('#split_business_units_checkbox').html(result);
                     setTimeout(function () {
-                        console.log('timeout');
                         $('.split-units').each(function (indexDiv, div) {
                             $(div)
                                 .find('.is_unplan')
                                 .each(function (index, el) {
                                     $(el).on('change', function (event) {
-                                        console.log(this.value);
                                         getSplitRequestCoa($(this).data('id'));
                                         $(div).find('.unplan-form').toggle();
                                     });
@@ -464,8 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
 
                         $('.request-item').each(function (indexDiv, div) {
-                            console.log('aaacs');
-                            console.log($(div).find('.input#is_unplan'));
                             $(div)
                                 .find('.input-icheck')
                                 .each(function (index, el) {
@@ -485,23 +464,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             var selectedInvoiceType = $(this).val();
                             setTimeout(function () {
                                 $('.form-amount').each(function (i, sel) {
-                                    console.log(
-                                        'asem2',
-                                        $(sel).attr('id'),
-                                        $(sel).prop('disabled'),
-                                        selectedInvoiceType
-                                    );
-
                                     if (selectedInvoiceType == 'split_by_percent') {
                                         $(sel).prop('disabled', true);
                                     } else {
                                         $(sel).prop('disabled', false);
                                     }
-                                    console.log(
-                                        'asem2',
-                                        $(sel).attr('id'),
-                                        $(sel).prop('disabled')
-                                    );
                                 });
                             }, 500);
                         });
@@ -675,7 +642,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function reloadTable() {
         table.clear();
-        console.log('dataTable', dataTable);
         table.rows.add(dataTable);
         table.draw();
 
@@ -683,7 +649,6 @@ document.addEventListener('DOMContentLoaded', () => {
             var data = this.data();
             let splitData = data['split_units'] ?? [];
             if (splitData.length > 0) {
-                console.log(this, data, rowIdx.tableLoop, rowLoop);
                 let tableSplit = `
                                         <table class="split-table">
                                             <thead>
@@ -728,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function reloadTableAjax(data) {
         if (data) {
-            console.log(new URLSearchParams(data).toString());
+            // console.log(new URLSearchParams(data).toString());
             $.ajax({
                 method: 'GET',
                 url: '/budget/plans',
@@ -743,7 +708,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         $('#create-selection').css('display', 'none');
                         $('#submit-selection span').html('waiting for approve');
                     } else {
-                        console.log('manan 2');
                         $('#submit-selection span').html('CREATE');
                         $('#approve-selection').css('display', 'none');
                         $('#create-selection').css('display', 'block');
@@ -813,10 +777,6 @@ document.addEventListener('DOMContentLoaded', () => {
         $('.budgeting_header_form .form-control').each(function () {
             let value = this.value;
             let text = $(this).find('option:selected').text();
-            console.log({
-                [this.name]: value,
-                text,
-            });
             if (this.name == 'business_sites_id') {
                 value = checkEmptyString(value, null);
                 values['site_name'] = value ? text : null;
@@ -889,7 +849,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (match) {
                     gl_code = match[1].trim();
                 }
-                console.log(this.name, value);
                 values['request_coa_name'] = value ? text : values['request_coa_name'];
                 values['request_coa'] = value ?? values['request_coa'];
                 values['request_coa_gl_code'] = gl_code ?? values['request_coa_gl_code'];
@@ -1001,7 +960,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (result[key][i] ?? false) {
                     result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0;
                 }
-                console.log('asllll', result, key, i);
             }
             return result;
         }, []);
@@ -1018,7 +976,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function removeDataTableBySelections() {
         let selectionRows = table.rows('.selected').data().toArray();
-        console.log(selectionRows);
         // let data = getAllInput();
         if (selectionRows.length > 0) {
             let filtered = [];
@@ -1189,6 +1146,3 @@ function urlEncodedStringToJson(urlEncodedString) {
 
     return jsonData;
 }
-// });
-// </script>
-// <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>

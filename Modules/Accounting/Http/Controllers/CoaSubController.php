@@ -50,7 +50,8 @@ class CoaSubController extends Controller
             'is_master',
             'description',
             'is_active',
-            'name');
+            'name'
+        );
 
 
         if ($isAjax) {
@@ -115,7 +116,6 @@ class CoaSubController extends Controller
      */
     public function index()
     {
-
     }
 
     /**
@@ -126,9 +126,11 @@ class CoaSubController extends Controller
     public function create()
     {
         $business_id = request()->session()->get('user.business_id');
-        if (!(auth()->user()->can('superadmin') ||
+        if (
+            !(auth()->user()->can('superadmin') ||
                 $this->moduleUtil->hasThePermissionInSubscription($business_id, 'accounting_module')) ||
-            !(auth()->user()->can('accounting.manage_accounts'))) {
+            !(auth()->user()->can('accounting.manage_accounts'))
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -154,9 +156,11 @@ class CoaSubController extends Controller
     public function store(Request $request)
     {
         $business_id = $request->session()->get('user.business_id');
-        if (!(auth()->user()->can('superadmin') ||
+        if (
+            !(auth()->user()->can('superadmin') ||
                 $this->moduleUtil->hasThePermissionInSubscription($business_id, 'accounting_module')) ||
-            !(auth()->user()->can('accounting.manage_accounts'))) {
+            !(auth()->user()->can('accounting.manage_accounts'))
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -169,7 +173,8 @@ class CoaSubController extends Controller
             'description',
             'is_master',
             'is_active',
-            'name');
+            'name'
+        );
         $rules = [
             'business_entities_id' => 'string|required',
             'business_sites_id' => 'string|nullable',
@@ -229,9 +234,11 @@ class CoaSubController extends Controller
     {
         $business_id = request()->session()->get('user.business_id');
 
-        if (!(auth()->user()->can('superadmin') ||
+        if (
+            !(auth()->user()->can('superadmin') ||
                 $this->moduleUtil->hasThePermissionInSubscription($business_id, 'accounting_module')) ||
-            !(auth()->user()->can('accounting.manage_accounts'))) {
+            !(auth()->user()->can('accounting.manage_accounts'))
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -257,9 +264,11 @@ class CoaSubController extends Controller
             'is_active'
         );
 
-        if (!(auth()->user()->can('superadmin') ||
+        if (
+            !(auth()->user()->can('superadmin') ||
                 $this->moduleUtil->hasThePermissionInSubscription($business_id, 'accounting_module')) ||
-            !(auth()->user()->can('accounting.manage_accounts'))) {
+            !(auth()->user()->can('accounting.manage_accounts'))
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -307,9 +316,11 @@ class CoaSubController extends Controller
     {
 
         $business_id = $request->session()->get('user.business_id');
-        if (!(auth()->user()->can('superadmin') ||
+        if (
+            !(auth()->user()->can('superadmin') ||
                 $this->moduleUtil->hasThePermissionInSubscription($business_id, 'accounting_module')) ||
-            !(auth()->user()->can('accounting.manage_accounts'))) {
+            !(auth()->user()->can('accounting.manage_accounts'))
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -342,9 +353,8 @@ class CoaSubController extends Controller
     }
 
 
-    public function getCoaSubs(Request $request){
+    public function getCoaSubs(Request $request)
+    {
         return (new CoreServices)->getCoaSubs($request);
     }
-
-
 }
