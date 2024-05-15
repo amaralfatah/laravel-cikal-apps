@@ -35,7 +35,8 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
-    Route::post('request/update/bulk/creator', [BudgetingController::class, 'updateBulkApproveCreator']);
+    Route::post('request/approve/bulk/creator', [BudgetingController::class, 'approveBulkCreator']);
+    Route::post('request/reject/bulk/creator', [BudgetingController::class, 'rejectBulkCreator']);
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
     Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
     Route::get('requests/update/tax-rate/{id}', [BudgetingController::class, 'changeTaxRate']);

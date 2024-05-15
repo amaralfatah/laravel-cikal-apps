@@ -768,10 +768,9 @@
                 var data = budget_table.row($row).data();
                 var isChecked = $(this).is(':checked');
 
-
                 if (data.approval_name_creator !== 'Waiting') {
                     $('#data-table-recent').find('.row-checkbox').prop('checked', false);
-                    toastr.info('The creator approval is already "Approved".');
+                    toastr.info('The creator approval is already ' + data.approval_name_creator);
                     return false;
                 }
 
@@ -783,21 +782,53 @@
             });
 
             $('#approved_all').on('click', function() {
-                if (!checkAll.length) return false;
-                $.ajax({
-                    method: 'post',
-                    url: '/budget/request/update/bulk/creator',
-                    dataType: 'json',
-                    contentType: 'application/json',
-                    data: JSON.stringify(checkAll),
-                    success: function(result) {
-                        budget_table.ajax.reload();
-                    },
-                    error: function(e) {
-                        console.error(e.responseText);
-                    },
-                });
+                @if (auth()->user()->can('budgeting.approval_as_creator'))
+                    if (!checkAll.length) {
+                        toastr.info('please select the budget request');
+                        return false;
+                    }
 
+                    $.ajax({
+                        method: 'post',
+                        url: '/budget/request/approve/bulk/creator',
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        data: JSON.stringify(checkAll),
+                        success: function(result) {
+                            budget_table.ajax.reload();
+                        },
+                        error: function(e) {
+                            console.error(e.responseText);
+                        },
+                    });
+                @else
+                    toastr.info('you don\'t have access this feature');
+                @endif
+
+            });
+
+            $('#rejected_all').on('click', function() {
+                @if (auth()->user()->can('budgeting.approval_as_creator'))
+                    if (!checkAll.length) {
+                        toastr.info('please select the budget request');
+                        return false;
+                    }
+                    $.ajax({
+                        method: 'post',
+                        url: '/budget/request/reject/bulk/creator',
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        data: JSON.stringify(checkAll),
+                        success: function(result) {
+                            budget_table.ajax.reload();
+                        },
+                        error: function(e) {
+                            console.error(e.responseText);
+                        },
+                    });
+                @else
+                    toastr.info('you don\'t have access this feature');
+                @endif
             });
 
             // $('#data-table-recent').on('click', '#select-all-checkbox', function() {
@@ -945,7 +976,8 @@
 
                     const existingItemIndex = result[key].findIndex(function(d) {
                         return d.coa == item.coa && d.coa_sub == item.coa_sub && d
-                            .business_sites_id == item.business_sites_id && d.business_units_id ==
+                            .business_sites_id == item.business_sites_id && d
+                            .business_units_id ==
                             item.business_units_id
                     });
 
