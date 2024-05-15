@@ -25,57 +25,55 @@ class DashboardController extends Controller
 	/**
 	 * Display a listing of the resource.
 	 * @return Application|Factory|View
-     */
+	 */
 	public function index()
 	{
-        if (!auth()->user()->can('accounting.dashboard')) {
-            abort(403);
-        }
+		if (!auth()->user()->can('accounting.dashboard')) {
+			abort(403);
+		}
 
-		$chart_of_accounts = ChartOfAccount::with ( 'parent' )
-		                                   ->forBusiness ()
-		                                   ->with ( 'currency' )
-		                                   ->get ()
-		;
+		$chart_of_accounts = ChartOfAccount::with('parent')
+			->forBusiness()
+			->with('currency')
+			->get();
 
-		$account_types = AccountType::getTypes ()->pluck ( 'id' );
+		$account_types = AccountType::getTypes()->pluck('id');
 
-		$expense_chart                     = $this->expense_chart ();
-		$current_financial_year_chart      = $this->current_financial_year_chart ();
-		$last_30_days_financial_year_chart = $this->last_30_days_financial_year_chart ();
+		$expense_chart                     = $this->expense_chart();
+		$current_financial_year_chart      = $this->current_financial_year_chart();
+		$last_30_days_financial_year_chart = $this->last_30_days_financial_year_chart();
 
 
 		$balance_summary_chart = (object)[
-			'labels' => json_encode (
-				$account_types->map ( function ($account_type) {
-					return trans_choice ( 'accounting::general.' . $account_type, 1 );
-				} ),
+			'labels' => json_encode(
+				$account_types->map(function ($account_type) {
+					return trans_choice('accounting::general.' . $account_type, 1);
+				}),
 			),
-			'values' => $account_types->map ( function ($account_type) use ($chart_of_accounts) {
-				return $chart_of_accounts->where ( 'account_type', $account_type )->sum ( 'current_balance' );
-			} )
+			'values' => $account_types->map(function ($account_type) use ($chart_of_accounts) {
+				return $chart_of_accounts->where('account_type', $account_type)->sum('current_balance');
+			})
 		];
 
-		return view ( 'accounting::dashboard.index', compact ( 'account_types', 'chart_of_accounts', 'expense_chart', 'current_financial_year_chart', 'last_30_days_financial_year_chart', 'balance_summary_chart' ) );
+		return view('accounting::dashboard.index', compact('account_types', 'chart_of_accounts', 'expense_chart', 'current_financial_year_chart', 'last_30_days_financial_year_chart', 'balance_summary_chart'));
 	}
 
 
 	public function expense_chart()
 	{
-		$expenses = $this->transactionUtil->getExpenseReport ( session ( 'business.id' ) );
+		$expenses = $this->transactionUtil->getExpenseReport(session('business.id'));
 
 		$values = [];
 		$labels = [];
 		foreach ($expenses as $expense) {
-			$values[] = (float)ChartOfAccount::forBusiness ()->where ( 'account_type', 'expense' )->get ()->sum ( 'current_balance' );
-			$labels[] = !empty( $expense->category ) ? $expense->category : __ ( 'report.others' );
+			$values[] = (float)ChartOfAccount::forBusiness()->where('account_type', 'expense')->get()->sum('current_balance');
+			$labels[] = !empty($expense->category) ? $expense->category : __('report.others');
 		}
 
 		$chart = new CommonChart;
-		$chart->labels ( $labels )
-		      ->title ( __ ( 'report.expense_report' ) )
-		      ->dataset ( __ ( 'report.total_expense' ), 'column', $values )
-		;
+		$chart->labels($labels)
+			->title(__('report.expense_report'))
+			->dataset(__('report.total_expense'), 'column', $values);
 
 		return $chart;
 	}
@@ -85,16 +83,15 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 
-		$values[] = (float)JournalEntry::forBusiness ()->where ( 'date', '>=', financial_year_start_date () )->get ()->sum ( 'amount' );
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', financial_year_start_date())->get()->sum('amount');
 		$labels[] = '';
 
-		$title = trans ( 'accounting::lang.current' ) . ' ' . trans_choice ( 'accounting::general.financial_year', 1 );
+		$title = trans('accounting::lang.current') . ' ' . trans_choice('accounting::general.financial_year', 1);
 
 		$chart = new CommonChart;
-		$chart->labels ( $labels )
-		      ->title ( $title )
-		      ->dataset ( $title, 'column', $values )
-		;
+		$chart->labels($labels)
+			->title($title)
+			->dataset($title, 'column', $values);
 
 		return $chart;
 	}
@@ -104,16 +101,15 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 
-		$values[] = (float)JournalEntry::forBusiness ()->where ( 'date', '>=', thirty_days_ago () )->get ()->sum ( 'amount' );
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', thirty_days_ago())->get()->sum('amount');
 		$labels[] = '';
 
-		$title = trans ( 'accounting::lang.last' ) . ' 30 ' . trans_choice ( 'accounting::lang.day', 2 );
+		$title = trans('accounting::lang.last') . ' 30 ' . trans_choice('accounting::lang.day', 2);
 
 		$chart = new CommonChart;
-		$chart->labels ( $labels )
-		      ->title ( $title )
-		      ->dataset ( $title, 'column', $values )
-		;
+		$chart->labels($labels)
+			->title($title)
+			->dataset($title, 'column', $values);
 
 		return $chart;
 	}
@@ -125,7 +121,7 @@ class DashboardController extends Controller
 	 */
 	public function get_totals()
 	{
-		if (request ()->ajax ()) {
+		if (request()->ajax()) {
 			// Will be needed in filtering
 			// $start = request()->start;
 			// $end = request()->end;
@@ -134,9 +130,9 @@ class DashboardController extends Controller
 
 			$output = [];
 
-			$output['no_journal_entries']   = JournalEntry::forBusiness ()->get ()->count ( 'transaction_number' );
-			$output['no_charts_of_account'] = ChartOfAccount::forBusiness ()->get ()->count ( 'id' );
-			$output['all_transactions']     = ChartOfAccount::forBusiness ()->get ()->sum ( 'current_balance' );
+			$output['no_journal_entries']   = JournalEntry::forBusiness()->get()->count('transaction_number');
+			$output['no_charts_of_account'] = ChartOfAccount::forBusiness()->get()->count('id');
+			$output['all_transactions']     = ChartOfAccount::forBusiness()->get()->sum('current_balance');
 
 			return $output;
 		}

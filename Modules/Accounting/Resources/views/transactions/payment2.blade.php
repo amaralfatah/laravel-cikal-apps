@@ -1,0 +1,529 @@
+@extends('accounting::layouts.transactions_layout')
+@section('tab-title')
+    {{ trans_choice('accounting::general.payment', 2) }}
+@endsection
+
+{{-- @section('sub-tab-title')
+    {{ trans_choice('accounting::general.payment', 2) }}
+@endsection --}}
+
+{{-- @extends('accounting::transactions.sales.layout') --}}
+
+@section('modal-content')
+    @include('accounting::transactions.partials.map_transactions_modal', [
+        'map_type' => 'credit',
+        'mapping_for' => 'payment',
+    ])
+@endsection
+
+{{-- @section('sub-tab-content') --}}
+@section('tab-content')
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                @component('components.filters', ['title' => __('report.filters')])
+                    <div class="row">
+                        @if (empty($only) || in_array('sell_list_filter_location_id', $only))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_location_id', __('Business Entities') . ':') !!}
+                                    {!! Form::select('sell_list_filter_location_id', $business_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Entities'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+
+                        @if (empty($only) || in_array('sell_list_filter_site_id', $only))
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_site_id', __('Business Sites') . ':') !!}
+                                    {!! Form::select('sell_list_filter_site_id', $businessSites, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Sites'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if (empty($only) || in_array('sell_list_filter_unit_id', $only))
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_unit_id', __('Business Units') . ':') !!}
+                                    {!! Form::select('sell_list_filter_unit_id', $businessUnits, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Units'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if (!empty($sources))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('', __('lang_v1.sources') . ':') !!}
+
+                                    {!! Form::select('', $sources, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('lang_v1.sources'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+
+
+                        @if ((empty($only) || in_array('sell_list_filter_customer_id', $only)) && Request::get('type') == 'invoice')
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_customer_id', __('contact.customer') . ':') !!}
+                                    {!! Form::select('sell_list_filter_customer_id', $customers, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('contact.customer'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if (empty($only) || in_array('sell_list_filter_payment_status', $only))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_payment_status', __('purchase.payment_status') . ':') !!}
+                                    {!! Form::select(
+                                        'sell_list_filter_payment_status',
+                                        [
+                                            'paid' => __('lang_v1.paid'),
+                                            'due' => __('lang_v1.due'),
+                                            'partial' => __('lang_v1.partial'),
+                                            'overdue' => __('lang_v1.overdue'),
+                                        ],
+                                        null,
+                                        ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('purchase.payment_status')],
+                                    ) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if (empty($only) || in_array('sell_list_filter_date_range', $only))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_date_range', __('report.date_range') . ':') !!}
+                                    {!! Form::text('sell_list_filter_date_range', null, [
+                                        'placeholder' => __('lang_v1.select_a_date_range'),
+                                        'class' => 'form-control',
+                                        'readonly',
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if ((empty($only) || in_array('created_by', $only)) && !empty($sales_representative))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('created_by', __('report.user') . ':') !!}
+                                    {!! Form::select('created_by', $sales_representative, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('report.user'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                        @if (empty($only) || in_array('sales_cmsn_agnt', $only))
+                            @if (!empty($is_cmsn_agent_enabled))
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::mylabel('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
+                                        {!! Form::select('sales_cmsn_agnt', $commission_agents, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('report.user'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+                        @if (empty($only) || in_array('service_staffs', $only))
+                            @if (!empty($service_staffs))
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::mylabel('service_staffs', __('restaurant.service_staff') . ':') !!}
+                                        {!! Form::select('service_staffs', $service_staffs, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('lang_v1.all'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+
+                        @if (!empty($sources))
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::mylabel('sell_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                    {!! Form::select('sell_list_filter_source', $sources, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('lang_v1.all'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endcomponent
+            </div>
+        </div>
+        @component('components.widget', ['class' => 'box-solid', 'title' => ''])
+            @if (auth()->user()->can('direct_sell.view') ||
+                    auth()->user()->can('view_own_sell_only') ||
+                    auth()->user()->can('view_commission_agent_sell'))
+                @php
+                    $custom_labels = json_decode(session('business.custom_labels'), true);
+                @endphp
+                <div class="table-responsive" id="sales">
+                    <table class="table table-bordered table-striped" id="sell_table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>@lang('accounting::general.mapping')</th>
+                                <th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
+                                <th>@lang('messages.date')</th>
+                                <th>@lang('sale.invoice_no')</th>
+                                <th class="d-none">@lang('sale.customer_name')</th>
+                                <th>@lang('business.business_entities')</th>
+                                <th>@lang('business.business_locations')</th>
+                                <th>@lang('business.business_units')</th>
+                                <th>@lang('sale.payment_status')</th>
+                                <th>@lang('lang_v1.payment_method')</th>
+                                <th>@lang('sale.total_amount')</th>
+                                <th>@lang('sale.total_paid')</th>
+                                <th>@lang('lang_v1.sell_due')</th>
+                                <th>@lang('lang_v1.sell_return_due')</th>
+                                <th>@lang('lang_v1.total_items')</th>
+                                <th>@lang('lang_v1.types_of_service')</th>
+                                <th>{{ $custom_labels['types_of_service']['custom_field_1'] ?? __('lang_v1.service_custom_field_1') }}
+                                </th>
+                                <th>@lang('lang_v1.added_by')</th>
+                                <th>@lang('sale.sell_note')</th>
+                                <th>@lang('sale.staff_note')</th>
+                                <th>@lang('restaurant.table')</th>
+                                <th>@lang('restaurant.service_staff')</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot>
+                            <tr class="bg-gray font-17 footer-total text-center">
+                                <td colspan="7"><strong>@lang('sale.total'):</strong></td>
+                                <td class="footer_payment_status_count"></td>
+                                <td class="payment_method_count"></td>
+                                <td class="footer_sale_total"></td>
+                                <td class="footer_total_paid"></td>
+                                <td class="footer_total_remaining"></td>
+                                <td class="footer_total_sell_return_due"></td>
+                                <td colspan="2"></td>
+                                <td class="service_type_count"></td>
+                                <td colspan="7"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            @endif
+        @endcomponent
+    </section>
+    <!-- /.content -->
+    <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+    </div>
+
+    <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+    </div>
+@endsection
+
+@include('accounting::layouts.partials.javascripts')
+{{-- @section('sub-tab-javascript') --}}
+@section('tab-javascript')
+    {{-- For the mapping_modal --}}
+    <script src="{{ Module::asset('accounting:js/accounting_transactions.js') }}"></script>
+    {{-- For Datatable --}}
+    {{-- @include('accounting::transactions.js.payment_js') --}}
+    <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
+@endsection
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#sell_list_filter_date_range').daterangepicker(
+            dateRangeSettings,
+            function(start, end) {
+                $('#sell_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(
+                    moment_date_format));
+                sell_table.ajax.reload();
+            },
+        );
+        $('#sell_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+            $('#sell_list_filter_date_range').val('');
+            sell_table.ajax.reload();
+        });
+
+        sell_table = $('#sell_table').DataTable({
+            processing: true,
+            serverSide: true,
+            aaSorting: [
+                [1, 'desc'],
+            ],
+            'ajax': {
+                // 'url': "/accounting/transactions/sales?type={{ Request::get('type') }}",
+                'url': "/accounting/transactions/payments",
+                'data': function(d) {
+                    if ($('#sell_list_filter_date_range').val()) {
+                        var start = $('#sell_list_filter_date_range').data('daterangepicker')
+                            .startDate.format(
+                                'YYYY-MM-DD');
+                        var end = $('#sell_list_filter_date_range').data('daterangepicker').endDate
+                            .format(
+                                'YYYY-MM-DD');
+                        d.start_date = start;
+                        d.end_date = end;
+                    }
+                    d.is_direct_sale = 1;
+
+                    d.location_id = $('#sell_list_filter_location_id').val();
+                    d.business_sites_id = $('#sell_list_filter_site_id').val();
+                    d.business_units_id = $('#sell_list_filter_unit_id').val();
+                    d.customer_id = $('#sell_list_filter_customer_id').val();
+                    d.payment_status = $('#sell_list_filter_payment_status').val();
+                    d.created_by = $('#created_by').val();
+                    d.sales_cmsn_agnt = $('#sales_cmsn_agnt').val();
+                    d.service_staffs = $('#service_staffs').val();
+                    d.type = '{{ request()->type }}';
+
+                    if ($('#shipping_status').length) {
+                        d.shipping_status = $('#shipping_status').val();
+                    }
+
+                    if ($('#sell_list_filter_source').length) {
+                        d.source = $('#sell_list_filter_source').val();
+                    }
+
+                    if ($('#only_subscriptions').is(':checked')) {
+                        d.only_subscriptions = 1;
+                    }
+
+                    d = __datatable_ajax_callback(d);
+                },
+            },
+            columns: [{
+                    data: 'checkbox',
+                    name: 'checkbox',
+                },
+                {
+                    data: 'mapping',
+                    name: 'mapping',
+                    orderable: false,
+                    'searchable': false,
+                },
+                {
+                    data: 'chart_of_account',
+                    name: 'chart_of_account',
+                },
+                {
+                    data: 'transaction_date',
+                    name: 'transaction_date',
+                },
+                {
+                    data: 'invoice_no',
+                    name: 'invoice_no',
+                },
+                {
+                    data: 'contact_name',
+                    name: 'contact_name',
+                    @if (Request::get('type') != 'invoice')
+                        visible: false
+                    @endif
+                },
+                {
+                    data: 'business_location',
+                    name: 'bl.name',
+                },
+                {
+                    data: 'sites_name',
+                    name: 'ba.name',
+                },
+                {
+                    data: 'units_name',
+                    name: 'bi.name',
+                },
+                {
+                    data: 'payment_status',
+                    name: 'payment_status',
+                },
+                {
+                    data: 'payment_methods',
+                    orderable: false,
+                    'searchable': false,
+                },
+                {
+                    data: 'final_total',
+                    name: 'final_total',
+                },
+                {
+                    data: 'total_paid',
+                    name: 'total_paid',
+                    'searchable': false,
+                },
+                {
+                    data: 'total_remaining',
+                    name: 'total_remaining',
+                },
+                {
+                    data: 'return_due',
+                    orderable: false,
+                    'searchable': false,
+                },
+                {
+                    data: 'shipping_status',
+                    name: 'shipping_status',
+                },
+                {
+                    data: 'total_items',
+                    name: 'total_items',
+                    'searchable': false,
+                },
+                {
+                    data: 'types_of_service_name',
+                    name: 'tos.name',
+                    @if (empty($is_types_service_enabled))
+                        visible: false
+                    @endif
+                },
+                {
+                    data: 'service_custom_field_1',
+                    name: 'service_custom_field_1',
+                    @if (empty($is_types_service_enabled))
+                        visible: false
+                    @endif
+                },
+                {
+                    data: 'added_by',
+                    name: 'u.first_name',
+                },
+                {
+                    data: 'additional_notes',
+                    name: 'additional_notes',
+                },
+                {
+                    data: 'staff_note',
+                    name: 'staff_note',
+                },
+                {
+                    data: 'shipping_details',
+                    name: 'shipping_details',
+                },
+                {
+                    data: 'table_name',
+                    name: 'tables.name',
+                    @if (empty($is_tables_enabled))
+                        visible: false
+                    @endif
+                },
+                {
+                    data: 'waiter',
+                    name: 'ss.first_name',
+                    @if (empty($is_service_staff_enabled))
+                        visible: false
+                    @endif
+                },
+            ],
+            'fnDrawCallback': function(oSettings) {
+                __currency_convert_recursively($('#sell_table'));
+            },
+            'footerCallback': function(row, data, start, end, display) {
+                var footer_sale_total = 0;
+                var footer_total_paid = 0;
+                var footer_total_remaining = 0;
+                var footer_total_sell_return_due = 0;
+                for (var r in data) {
+                    footer_sale_total += $(data[r].final_total).data('orig-value') ? parseFloat($(
+                            data[r].final_total)
+                        .data('orig-value')) : 0;
+                    footer_total_paid += $(data[r].total_paid).data('orig-value') ? parseFloat($(
+                            data[r].total_paid)
+                        .data('orig-value')) : 0;
+                    footer_total_remaining += $(data[r].total_remaining).data('orig-value') ?
+                        parseFloat($(data[r]
+                            .total_remaining).data('orig-value')) : 0;
+                    footer_total_sell_return_due += $(data[r].return_due).find('.sell_return_due')
+                        .data('orig-value') ?
+                        parseFloat($(data[r].return_due).find('.sell_return_due').data(
+                            'orig-value')) : 0;
+                }
+
+                $('.footer_total_sell_return_due').html(__currency_trans_from_en(
+                    footer_total_sell_return_due));
+                $('.footer_total_remaining').html(__currency_trans_from_en(footer_total_remaining));
+                $('.footer_total_paid').html(__currency_trans_from_en(footer_total_paid));
+                $('.footer_sale_total').html(__currency_trans_from_en(footer_sale_total));
+
+                $('.footer_payment_status_count').html(__count_status(data, 'payment_status'));
+                $('.service_type_count').html(__count_status(data, 'types_of_service_name'));
+                $('.payment_method_count').html(__count_status(data, 'payment_methods'));
+            },
+            createdRow: function(row, data, dataIndex) {
+                $(row).find('td:eq(6)').attr('class', 'clickable_td');
+            },
+        });
+
+        $(document).on('change', '#sell_list_filter_location_id', function() {
+            getSites();
+        });
+
+        $(document).on('change', '#sell_list_filter_site_id', function() {
+            getUnits();
+            getUnits('_checkbox');
+        });
+
+        $(document).on('change',
+            '#sell_list_filter_unit_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status, #sell_list_filter_source',
+            function() {
+                sell_table.ajax.reload();
+            });
+
+        function getSites() {
+            var data = {
+                entities_id: $("#sell_list_filter_location_id").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#sell_list_filter_site_id').html(result);
+                }
+            });
+        }
+
+        function getUnits(formType = null) {
+            var data = {
+                sites_id: $("#sell_list_filter_site_id").val(),
+                entities_id: $("#sell_list_filter_location_id").val(),
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#sell_list_filter_unit_id').html(result);
+                }
+            });
+        }
+
+        $('#only_subscriptions').on('ifChanged', function(event) {
+            sell_table.ajax.reload();
+        });
+
+    });
+</script>
