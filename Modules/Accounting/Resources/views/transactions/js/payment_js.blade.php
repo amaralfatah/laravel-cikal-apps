@@ -222,6 +222,7 @@
             },
         });
 
+
         $(document).on('change', '#sell_list_filter_location_id', function () {
             getSites();
         });
