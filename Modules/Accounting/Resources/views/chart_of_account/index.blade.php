@@ -7,20 +7,20 @@
 
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <div class="toRelative">
-            @component('accounting::components.section_header')
-                @slot('title')
-                    <div class="toFixed">
-                        {{ trans_choice('accounting::general.accounting', 1) }}
-                    </div>
-                @endslot
+        {{-- <div class="toRelative"> --}}
+        @component('accounting::components.section_header')
+            @slot('title')
+                <div>
+                    {{ trans_choice('accounting::general.accounting', 1) }}
+                </div>
+            @endslot
 
-                {{-- @slot('subtitle')
+            {{-- @slot('subtitle')
 					@lang('accounting::lang.view_charts_of_accounts')
 				@endslot --}}
-            @endcomponent
-            @include('accounting::layouts.nav')
-        </div>
+        @endcomponent
+        @include('accounting::layouts.nav')
+        {{-- </div> --}}
     </section>
 
     <section class="content">
@@ -490,22 +490,22 @@
 
     <script>
         /*var app = new Vue({
-                                            el: '#vue-app',
-                                            data: {
-                                                records: {{-- {!! json_encode($data) !!} --}},
-                                                selectAll: false,
-                                                selectedRecords: [],
-                                            },
-                                            methods: {
-                                                // selectAllRecords() {
-                                                //     this.selectedRecords = [];
-                                                //     if (this.selectAll) {
-                                                //         this.records.data.forEach(item => {
-                                                //             this.selectedRecords.push(item.id);
-                                                //         });
-                                                //     }
-                                                // },
-                                            },
-                                        });*/
+                                                el: '#vue-app',
+                                                data: {
+                                                    records: {{-- {!! json_encode($data) !!} --}},
+                                                    selectAll: false,
+                                                    selectedRecords: [],
+                                                },
+                                                methods: {
+                                                    // selectAllRecords() {
+                                                    //     this.selectedRecords = [];
+                                                    //     if (this.selectAll) {
+                                                    //         this.records.data.forEach(item => {
+                                                    //             this.selectedRecords.push(item.id);
+                                                    //         });
+                                                    //     }
+                                                    // },
+                                                },
+                                            });*/
     </script>
 @endsection

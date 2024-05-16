@@ -91,7 +91,7 @@
         transform: rotate(315deg);
     }
 
-    .nav-accounting {
+    /* .nav-accounting {
         position: relative;
     }
 
@@ -115,7 +115,7 @@
 
     .toRelative {
         position: relative;
-    }
+    } */
 </style>
 @if (!empty($__system_settings['additional_css']))
     {!! $__system_settings['additional_css'] !!}

@@ -4,14 +4,14 @@
 @section('content')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
-        <div class="toRelative">
-            {{-- <div class="toFixed"> --}}
-            <h1 class="toFixed">
-                @lang('accounting::lang.accounting')
-            </h1>
-            {{-- </div> --}}
-            @include('accounting::layouts.nav')
-        </div>
+        {{-- <div class="toRelative"> --}}
+        {{-- <div class="toFixed"> --}}
+        <h1>
+            @lang('accounting::lang.accounting')
+        </h1>
+        {{-- </div> --}}
+        @include('accounting::layouts.nav')
+        {{-- </div> --}}
     </section>
     <!-- Main content -->
     <section class="content no-print">
