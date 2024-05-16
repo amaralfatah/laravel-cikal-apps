@@ -1,32 +1,30 @@
 <link rel="stylesheet" href="{{ asset('css/vendor.css?v=' . $asset_v) }}">
 
 @if (in_array(session()->get('user.language', config('app.locale')), config('constants.langs_rtl')))
-	<link rel="stylesheet" href="{{ asset('css/rtl.css?v=' . $asset_v) }}">
+    <link rel="stylesheet" href="{{ asset('css/rtl.css?v=' . $asset_v) }}">
 @endif
 
 @yield('css')
 
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v=' . $asset_v) }}">
-<link rel="stylesheet" href="{{ asset('css/qlok.css?v='.$asset_v) }}">
+<link rel="stylesheet" href="{{ asset('css/qlok.css?v=' . $asset_v) }}">
 
 {{-- vue select style --}}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vue-select/3.10.0/vue-select.min.css"
-      integrity="sha512-p9Rnc/ifofEKT1/zS29PIGEYYzefru0lLszFCpKJUvlEEaR15qXkE220qFZcQ77useHPZ+++e7ufPqrb1Cbr7Q=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer" />
+    integrity="sha512-p9Rnc/ifofEKT1/zS29PIGEYYzefru0lLszFCpKJUvlEEaR15qXkE220qFZcQ77useHPZ+++e7ufPqrb1Cbr7Q=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
 
 <link rel="stylesheet" href="{{ Module::asset('accounting:css/theme.custom.css') }}">
 
 <link rel="stylesheet" href="{{ Module::asset('accounting:css/plugins/bootstrap.custom.css') }}">
 
 @if (isset($pos_layout) && $pos_layout)
-	<style type="text/css">
+    <style type="text/css">
         .content {
             padding-bottom: 0px !important;
         }
-
-	</style>
+    </style>
 @endif
 <style type="text/css">
     /*
@@ -93,7 +91,32 @@
         transform: rotate(315deg);
     }
 
+    .nav-accounting {
+        position: relative;
+    }
+
+    .content-header .header-wrapper {
+        margin-top: 50px;
+        margin-left: 20px;
+        position: fixed;
+        z-index: 9999;
+    }
+
+    .content {
+        margin-top: 100px;
+    }
+
+    .toFixed {
+        position: fixed;
+        margin-left: 20px;
+        margin-bottom: 100px;
+        z-index: 9999;
+    }
+
+    .toRelative {
+        position: relative;
+    }
 </style>
 @if (!empty($__system_settings['additional_css']))
-	{!! $__system_settings['additional_css'] !!}
+    {!! $__system_settings['additional_css'] !!}
 @endif

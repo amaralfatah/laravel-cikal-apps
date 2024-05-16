@@ -4,10 +4,14 @@
 @section('content')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
-        <h1>
-            @lang('accounting::lang.accounting')
-        </h1>
-        @include('accounting::layouts.nav')
+        <div class="toRelative">
+            {{-- <div class="toFixed"> --}}
+            <h1 class="toFixed">
+                @lang('accounting::lang.accounting')
+            </h1>
+            {{-- </div> --}}
+            @include('accounting::layouts.nav')
+        </div>
     </section>
     <!-- Main content -->
     <section class="content no-print">
@@ -17,7 +21,7 @@
             <!-- ./col -->
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-	            <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
+                <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_charts_of_account">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.charts_of_accounts') }}</p>
@@ -32,7 +36,7 @@
 
             <div class="col-lg-4 col-xs-6">
                 <!-- small box -->
-	            <div class="small-box bg-gray" style='background-color: #eee !important;'>
+                <div class="small-box bg-gray" style='background-color: #eee !important;'>
                     <div class="inner">
                         <h4><strong class='text-white'><span class="no_journal_entries">&nbsp;</span></strong></h4>
                         <p>{{ __('accounting::lang.journal_of_entries') }}</p>
@@ -52,7 +56,7 @@
             @endphp
             @if (!empty($accounting_transactions_index_page))
                 <div class="col-lg-4 col-xs-6">
-	                <div class="small-box bg-gray" style="background-color: #eee !important; border-radius: 15px">
+                    <div class="small-box bg-gray" style="background-color: #eee !important; border-radius: 15px">
                         <div class="inner">
                             <h4><strong class='text-white'><span class="all_transactions">&nbsp;</span></strong></h4>
                             <p>{{ __('accounting::lang.list_of_all_transactions') }}</p>
@@ -226,48 +230,50 @@
 @stop
 
 @section('css')
-<style>
-    .small-box.bg-gray,
-    .small-box-footer {
-        border-radius: 10px;
-    }
+    <style>
+        .small-box.bg-gray,
+        .small-box-footer {
+            border-radius: 10px;
+        }
 
-    .small-box p {
-        font-size: 12px;
-        color: #1d1d1f;
-        font: bold;
-        text-transform: capitalize;
-        font-weight: bold;
-        position: absolute;
-        top: 10px;
-        left: 10px;
-    }
+        .small-box p {
+            font-size: 12px;
+            color: #1d1d1f;
+            font: bold;
+            text-transform: capitalize;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
 
-    .row .small-box>.inner {
-        padding: 32px;
-    }
+        .row .small-box>.inner {
+            padding: 32px;
+        }
 
-	.container-fluid .nav>li>a {
-        float: left;
-        padding-left: 20px;
-        padding-bottom: 10px;
-        position: relative;
+        .container-fluid .nav>li>a {
+            float: left;
+            padding-left: 20px;
+            padding-bottom: 10px;
+            position: relative;
 
-    }
-	div .container-fluid .nav>li>a{
-    padding-left: 0px;
-    margin-left: 20px;
-   }
-	.navbar{
-		margin-bottom: -12px;
-		margin-left: -46px;
-	}
+        }
 
-    h4{
-        margin-top: 16px;
-    margin-left: 6px;
-    }
-</style>
+        div .container-fluid .nav>li>a {
+            padding-left: 0px;
+            margin-left: 20px;
+        }
+
+        .navbar {
+            margin-bottom: -12px;
+            margin-left: -46px;
+        }
+
+        h4 {
+            margin-top: 16px;
+            margin-left: 6px;
+        }
+    </style>
 
 @endsection
 
