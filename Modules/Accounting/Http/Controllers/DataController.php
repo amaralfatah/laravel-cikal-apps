@@ -34,7 +34,9 @@ class DataController extends Controller
 			[ 'value' => 'accounting.reports.trial_balance', 'label' => 'View Trial Balance' ],
 			[ 'value' => 'accounting.reports.income_statement', 'label' => 'View Income Statement' ],
 			[ 'value' => 'accounting.reports.ledger', 'label' => 'View Ledger' ],
-			[ 'value' => 'accounting.transaction.expense', 'label' => 'View Expense' ]
+            ['value' => 'accounting.transaction.expense', 'label' => 'View Expense'],
+            ['value' => 'accounting.checked_coa', 'label' => 'Check COA'],
+            ['value' => 'accounting.approved_coa', 'label' => 'Approve COA'],
 		];
 	}
 
