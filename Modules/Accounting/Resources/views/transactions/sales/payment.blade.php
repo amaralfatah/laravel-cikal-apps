@@ -65,16 +65,9 @@
                                     @endcan
 
                                     @can('accounting.approved_coa')
-                                        {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'massDestroy']), 'method' => 'post', 'id' => 'mass_delete_form' ]) !!}
+                                            {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved']), 'method' => 'post', 'id' => 'mass_approved_form' ]) !!}
                                         {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
                                         {!! Form::submit(__('Approve'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
-                                        {!! Form::close() !!}
-                                    @endcan
-
-                                    @can('accounting.map_coa')
-                                        {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'massDestroy']), 'method' => 'post', 'id' => 'mass_delete_form' ]) !!}
-                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
-                                        {!! Form::submit(__('Post'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
                                         {!! Form::close() !!}
                                     @endcan
                                 </div>

@@ -199,4 +199,26 @@ class AccountingTransactionController extends Controller
         }
         return redirect()->back()->with(['status' => $output]);
     }
+
+    public function massCheckedApproved(Request $request)
+    {
+        $output = '';
+        if (!empty($request->input('selected_rows'))) {
+            $business_id   = $request->session()->get('user.business_id');
+            $selected_rows = explode(',', $request->input('selected_rows'));
+            $affectedRows  = Transaction::where('business_id', $business_id)
+                                        ->whereIn('id', $selected_rows)
+                                        ->update([
+                                            'is_coa_checked'  => 2,
+                                            'is_coa_approved' => 1,
+                                            'coa_approved_by' => auth()->user()->id
+                                        ])
+            ;
+            $output        = [
+                'success' => 1,
+                'msg'     => __('Approved'),
+            ];
+        }
+        return redirect()->back()->with(['status' => $output]);
+    }
 }

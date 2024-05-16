@@ -58,7 +58,8 @@
                     d = __datatable_ajax_callback(d);
                 },
             },
-            columns: [{
+            columns: [
+                {
                 data: 'checked_coa',
                 name: 'checked_coa',
                 orderable: false,
@@ -319,6 +320,29 @@
                 }).then((willDelete) => {
                     if (willDelete) {
                         $('form#mass_update_form').submit();
+                    }
+                });
+            } else {
+                $('input#selected_rows').val('');
+                swal('@lang('lang_v1.no_row_selected')');
+            }
+        });
+
+        $(document).on('click', '#approve-selected', function(e) {
+            e.preventDefault();
+            var selected_rows = getSelectedRows();
+
+            if (selected_rows.length > 0) {
+                $('input#selected_rows').val(selected_rows);
+                swal({
+                    title: 'Approve COA',
+                    text: 'Apakah anda sudah yakin ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        $('form#mass_approved_form').submit();
                     }
                 });
             } else {

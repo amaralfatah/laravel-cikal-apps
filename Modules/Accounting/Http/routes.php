@@ -75,6 +75,10 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
         Route::post('mass-checked', [
             Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa'
         ]);
+
+        Route::post('mass-approved', [
+            Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved'
+        ]);
 	});
 
 	//Transfers

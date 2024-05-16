@@ -921,6 +921,10 @@ class SellUtil
                 if ($row->is_coa_checked == 1) {
                     return 'Checked';
                 }
+
+                if ($row->is_coa_checked == 2) {
+                    return 'Approved';
+                }
                 return 'Need to check';
             })
 		                                  ->addColumn ( 'mapping', function ($row) {
