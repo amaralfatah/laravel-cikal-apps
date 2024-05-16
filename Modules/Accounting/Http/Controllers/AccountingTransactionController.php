@@ -178,4 +178,25 @@ class AccountingTransactionController extends Controller
 		(new FlashService())->onSave();
 		return back();
 	}
+
+    public function massCheckedCoa(Request $request)
+    {
+        $output = '';
+        if (!empty($request->input('selected_rows'))) {
+            $business_id   = $request->session()->get('user.business_id');
+            $selected_rows = explode(',', $request->input('selected_rows'));
+            $affectedRows  = Transaction::where('business_id', $business_id)
+                                        ->whereIn('id', $selected_rows)
+                                        ->update([
+                                            'is_coa_checked' => 1,
+                                            'coa_checked_by' => auth()->user()->id
+                                        ])
+            ;
+            $output        = [
+                'success' => 1,
+                'msg'     => __('Check done'),
+            ];
+        }
+        return redirect()->back()->with(['status' => $output]);
+    }
 }

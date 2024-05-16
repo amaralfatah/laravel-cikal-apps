@@ -26,7 +26,8 @@
                     <table class="table table-bordered table-striped" id="sell_table">
                         <thead>
                             <tr>
-                                <th></th>
+                                <th><input type="checkbox" id="select-all-row" data-table-id="sell_table" ty></th>
+                                <th>Status</th>
                                 <th>@lang('accounting::general.mapping')</th>
                                 <th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
                                 <th>@lang('messages.date')</th>
@@ -52,20 +53,33 @@
                                 <th>@lang('restaurant.service_staff')</th>
                             </tr>
                         </thead>
-                        <tbody></tbody>
                         <tfoot>
-                            <tr class="bg-gray font-17 footer-total text-center">
-                                <td colspan="7"><strong>@lang('sale.total'):</strong></td>
-                                <td class="footer_payment_status_count"></td>
-                                <td class="payment_method_count"></td>
-                                <td class="footer_sale_total"></td>
-                                <td class="footer_total_paid"></td>
-                                <td class="footer_total_remaining"></td>
-                                <td class="footer_total_sell_return_due"></td>
-                                <td colspan="2"></td>
-                                <td class="service_type_count"></td>
-                                <td colspan="7"></td>
-                            </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; width: 100%;">
+                                    @can('accounting.checked_coa')
+                                        {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa']), 'method' => 'post', 'id' => 'mass_update_form' ]) !!}
+                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
+                                        {!! Form::submit(__('Check'), array('class' => 'btn btn-xs btn-danger', 'id' => 'checked-selected')) !!}
+                                        {!! Form::close() !!}
+                                    @endcan
+
+                                    @can('accounting.approved_coa')
+                                        {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'massDestroy']), 'method' => 'post', 'id' => 'mass_delete_form' ]) !!}
+                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
+                                        {!! Form::submit(__('Approve'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
+                                        {!! Form::close() !!}
+                                    @endcan
+
+                                    @can('accounting.map_coa')
+                                        {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'massDestroy']), 'method' => 'post', 'id' => 'mass_delete_form' ]) !!}
+                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
+                                        {!! Form::submit(__('Post'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
+                                        {!! Form::close() !!}
+                                    @endcan
+                                </div>
+                            </td>
+                        </tr>
                         </tfoot>
                     </table>
                 </div>
