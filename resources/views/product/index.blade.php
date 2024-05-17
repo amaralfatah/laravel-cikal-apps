@@ -9,9 +9,9 @@
             <small>@lang('lang_v1.manage_products')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                <li class="active">Here</li>
-            </ol> -->
+                                                                            <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                                                                            <li class="active">Here</li>
+                                                                        </ol> -->
     </section>
 
     <!-- Main content -->
@@ -164,8 +164,8 @@
                     <div class="nav-tabs-custom">
                         <ul class="nav nav-tabs">
                             <li class="active">
-                                <a href="#product_list_tab" data-toggle="tab" aria-expanded="true"><i 
-                                        aria-hidden="true"></i> @lang('lang_v1.all_products')</a>
+                                <a href="#product_list_tab" data-toggle="tab" aria-expanded="true"><i aria-hidden="true"></i>
+                                    @lang('lang_v1.all_products')</a>
                             </li>
                             @can('stock_report.view')
                                 <li>
@@ -188,7 +188,7 @@
                                         <i class="fa fa-plus"></i> @lang('messages.add')</a>
                                     <br><br>
                                 @endcan
-	                                <br>
+                                <br>
                                 @include('product.partials.product_list')
                             </div>
                             @can('stock_report.view')
@@ -201,7 +201,7 @@
                 </div>
             </div>
         @endcan
-        <input type="hidden" id="is_rack_enabled" value="{{ $rack_enabled }}">
+        <input type="text" id="is_rack_enabled" value="{{ $rack_enabled }}">
 
         <div class="modal fade product_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
@@ -232,14 +232,14 @@
             product_table = $('#product_table').DataTable({
                 processing: true,
                 serverSide: true,
-                autoWidth:false,
+                autoWidth: false,
                 aaSorting: [
                     [3, 'asc']
                 ],
                 scrollY: "75vh",
                 scrollX: true,
                 scrollCollapse: true,
-                "ajax": {
+                ajax: {
                     "url": "/products",
                     "data": function(d) {
                         d.type = $('#product_list_filter_type').val();
@@ -252,7 +252,7 @@
                         d.location_id = $('#location_id').val();
                         d.business_sites_id = $('#sites').val();
                         d.business_units_id = $('#units').val();
-                       
+
 
                         if ($('#repair_model_id').length == 1) {
                             d.repair_model_id = $('#repair_model_id').val();
@@ -403,7 +403,6 @@
 
                     row.child.hide();
 
-                    // Remove from the 'open' array
                     detailRows.splice(idx, 1);
                 } else {
                     i.removeClass('fa-plus-circle text-success');
@@ -411,7 +410,6 @@
 
                     row.child(get_product_details(row.data())).show();
 
-                    // Add to the 'open' array
                     if (idx === -1) {
                         detailRows.push(tr.attr('id'));
                     }
@@ -914,26 +912,26 @@
         }
 
         function getUnits() {
-                var data = {
-                    sites_id: $("#sites").val()
-                };
+            var data = {
+                sites_id: $("#sites").val()
+            };
 
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#units').html(result);
-                    }
-                });
-            }
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#units').html(result);
+                }
+            });
+        }
     </script>
 @endsection
 @section('css')
-<style>
-    div.nav-tabs-custom>.tab-content{
-        padding: 40px;
-    }
-</style>
+    <style>
+        div.nav-tabs-custom>.tab-content {
+            padding: 40px;
+        }
+    </style>
 @endsection

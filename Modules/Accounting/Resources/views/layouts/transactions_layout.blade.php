@@ -7,12 +7,12 @@
 
     {{-- Content Header (Page header) --}}
     <section class="content-header">
-        <div class="toRelative">
-            <h1 class="toFixed">
-                @yield('tab-title')
-            </h1>
-            @include('accounting::layouts.nav')
-        </div>
+        {{-- <div class="toRelative"> --}}
+        <h1>
+            @yield('tab-title')
+        </h1>
+        @include('accounting::layouts.nav')
+        {{-- </div> --}}
 
     </section>
 

@@ -278,9 +278,10 @@
 
 <div class="row">
     <div class="table-responsive tbl-own">
-        <table id="data-table-recent" class="table table-striped table-condensed table-hover">
+        <table id="data-table-recent" class="table table-bordered table-striped">
             <thead>
-                <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"></th>
+                <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
+                        data-table-id="data-table-recent"></th>
                 <th style="font-size: 13px;">Budget No</th>
                 <th style="font-size: 13px;">Date</th>
                 <th style="font-size: 13px;">Added By</th>
@@ -390,6 +391,7 @@
             @if (auth()->user()->can('budgeting.approval_as_owner'))
                 $(document).on('click', '.edit_budget_status_owner', function() {
                     var url = $(this).data('href');
+
                     $.ajax({
                         method: 'GET',
                         url: url,
@@ -651,134 +653,96 @@
             const budget_table = $('#data-table-recent').DataTable({
                 processing: true,
                 serverSide: true,
-                fixedColumns: {
-                    left: 2,
-                    right: 2
-                },
                 scrollCollapse: true,
                 scrollX: true,
                 ajax: {
                     url: '/budget/requests',
-                    data: function(d) {},
+                    data: function(d) {
+                        // d = __datatable_ajax_callback(d);
+                    },
                 },
                 columns: [{
-                        data: null,
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row, meta) {
-                            return '<input type="checkbox" class="row-checkbox" value="' + row.id +
-                                '">';
-                        }
-                    },
-                    {
-                        data: 'budget_no',
-                        name: 'budget_no'
-                    },
-                    {
-                        data: 'date',
-                        name: 'budget_requests.created_at'
-                    },
-                    {
-                        data: 'added_by',
-                        name: 'users.first_name'
-                    },
-                    {
-                        data: 'payment_type',
-                        name: 'budget_requests.payment_type'
-                    },
-                    {
-                        data: 'approval_creator',
-                        name: 'budget_approvals.approval_by_budget_creator'
-                    },
-                    {
-                        data: 'approval_owner',
-                        name: 'budget_approvals.approval_by_budget_owner'
-                    },
-                    {
-                        data: 'approval_controller',
-                        name: 'budget_approvals.approval_by_budget_controller'
-                    },
-                    {
-                        data: 'reported_document',
-                        name: 'tc.document'
-                    },
-                    {
-                        data: 'status',
-                        name: 'budget_requests.status'
-                    },
-                    {
-                        data: 'entities_name',
-                        name: 'bl.name'
-                    },
-                    {
-                        data: 'sites_name',
-                        name: 'bls.name'
-                    },
-                    {
-                        data: 'units_name',
-                        name: 'bu.name'
-                    },
-                    {
-                        data: 'desc',
-                        name: 'budget_requests.desc'
-                    },
-                    {
-                        data: 'budget_type',
-                        name: 'budget_requests.budget_type'
-                    },
-                    {
-                        data: 'coa_name',
-                        name: 'budget_requests.coa'
-                    },
-                    {
-                        data: 'invoice_type',
-                        name: 'budget_requests.invoice_type'
-                    },
-                    {
-                        data: 'amount',
-                        name: 'budget_requests.amount'
-                    },
-                ],
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row, meta) {
+                        return '<input type="checkbox" class="row-checkbox" value="' + row.id +
+                            '">';
+                    }
+                }, {
+                    data: 'budget_no',
+                    name: 'budget_no'
+                }, {
+                    data: 'date',
+                    name: 'budget_requests.created_at'
+                }, {
+                    data: 'added_by',
+                    name: 'users.first_name'
+                }, {
+                    data: 'payment_type',
+                    name: 'budget_requests.payment_type'
+                }, {
+                    data: 'approval_creator',
+                    name: 'budget_approvals.approval_by_budget_creator'
+                }, {
+                    data: 'approval_owner',
+                    name: 'budget_approvals.approval_by_budget_owner'
+                }, {
+                    data: 'approval_controller',
+                    name: 'budget_approvals.approval_by_budget_controller'
+                }, {
+                    data: 'reported_document',
+                    name: 'tc.document'
+                }, {
+                    data: 'status',
+                    name: 'budget_requests.status'
+                }, {
+                    data: 'entities_name',
+                    name: 'bl.name'
+                }, {
+                    data: 'sites_name',
+                    name: 'bls.name'
+                }, {
+                    data: 'units_name',
+                    name: 'bu.name'
+                }, {
+                    data: 'desc',
+                    name: 'budget_requests.desc'
+                }, {
+                    data: 'budget_type',
+                    name: 'budget_requests.budget_type'
+                }, {
+                    data: 'coa_name',
+                    name: 'budget_requests.coa'
+                }, {
+                    data: 'invoice_type',
+                    name: 'budget_requests.invoice_type'
+                }, {
+                    data: 'amount',
+                    name: 'budget_requests.amount'
+                }, ],
                 headerCallback: function(thead, data, start, end, display) {
                     if (!$('#select-all-checkbox').length) {
                         $(thead).find('th').eq(0).html(
                             '<input type="checkbox" id="select-all-checkbox">');
                     }
-                }
-            });
+                },
+                // createdRow: function(row, data, dataIndex) {
+                //     // if ($('input#is_rack_enabled').val() == 1) {
+                //     //     var target_col = 0;
+                //     //     @can('product.delete')
+                //     //         target_col = 1;
+                //     //     @endcan
+                //     //     $(row).find('td:eq(' + target_col + ') div').prepend(
+                //     //         '<i style="margin:auto;" class="fa fa-plus-circle text-success cursor-pointer no-print rack-details" title="' +
+                //     //         LANG.details + '"></i>&nbsp;&nbsp;');
+                //     // }
+                //     // $(row).find('td:eq(0)').attr('class', 'selectable_td');
+                // },
+                // fnDrawCallback: function(oSettings) {
+                //     __currency_convert_recursively($('#data-table-recent'));
+                // },
 
-            // Handle the 'select all' checkbox functionality
-            // $('#select-all-checkbox').on('change', function() {
-            //     var rows = table.rows().nodes();
-            //     $('input[type="checkbox"]', rows).prop('checked', this.checked);
-            // });
-            $('#data-table-recent thead th').on('change', '#select-all-checkbox', function() {
-                var isChecked = $(this).is(':checked');
-                // $('.row-checkbox').prop('checked', isChecked);
-                $('#data-table-recent').find('.row-checkbox').prop('checked', isChecked);
-            });
-
-            //  Handle individual row checkbox click
-            $('#data-table-recent').on('click', '.row-checkbox', function() {
-                var totalCheckboxes = $('.row-checkbox').length;
-                var checkedCheckboxes = $('.row-checkbox:checked').length;
-                $('#select-all-checkbox').prop('checked', totalCheckboxes === checkedCheckboxes);
-
-                var $row = $(this).closest('tr');
-                var data = budget_table.row($row).data();
-                var isChecked = $(this).is(':checked');
-
-                if (data.approval_name_creator !== 'Waiting') {
-                    $('#data-table-recent').find('.row-checkbox').prop('checked', false);
-                    toastr.info('The creator approval is already ' + data.approval_name_creator);
-                    return false;
-                }
-
-                if (isChecked) {
-                    if (!checkAll.length) checkAll.push(data.id);
-                    if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
-                };
-                if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
             });
 
             $('#approved_all').on('click', function() {
@@ -1051,6 +1015,63 @@
             });
 
         });
+
+        let checkAll = [];
+        let totalCheckboxes = 0;
+        let checkedCheckboxes = 0;
+
+        $(document).on('click', '#select-all-checkbox', function(e) {
+            const table_id = $(this).data('table-id');
+            const isChecked = $(this).is(':checked');
+            const dataTableRecent = $('#data-table-recent').DataTable();
+
+            dataTableRecent.rows().every(function() {
+                const data = this.data();
+                const $row = $(this.node());
+                const $checkbox = $row.find('.row-checkbox');
+
+                if (data.approval_name_creator === 'Waiting') {
+                    $checkbox.prop('checked', isChecked);
+                    if (isChecked) {
+                        if (!checkAll.length) checkAll.push(data.id);
+                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                    };
+                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
+                }
+            });
+        });
+
+        //  Handle individual row checkbox click
+        $(document).on('click', '.row-checkbox', function() {
+            const dataTableRecent = $('#data-table-recent').DataTable();
+            const $row = $(this).closest('tr');
+            const isChecked = $(this).is(':checked');
+            // const $row = $(this.node());
+            const $checkbox = $row.find('.row-checkbox');
+            const data = dataTableRecent.row($row).data();
+
+            if (data.approval_name_creator !== 'Waiting') {
+                $checkbox.prop('checked', false);
+                toastr.info('The creator approval is already ' + data.approval_name_creator);
+                return false;
+            }
+
+            $checkbox.prop('checked', isChecked);
+            if (isChecked) {
+                if (!checkAll.length) checkAll.push(data.id);
+                if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+            };
+            if (!isChecked) {
+                checkAll = checkAll.filter((id) => {
+                    return id !== data.id
+                });
+            }
+
+            // $('#select-all-checkbox').prop('checked',
+            //     totalCheckboxes === $('.row-checkbox:checked').length);
+
+        });
+
 
         $(document).on('change', '#show_all_entities', function() {
             var entitiesDropdown = $('#business_entities_id');
