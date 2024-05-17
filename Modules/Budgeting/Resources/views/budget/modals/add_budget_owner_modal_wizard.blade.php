@@ -764,8 +764,6 @@
                             console.error(e.responseText);
                         },
                     });
-                @else
-                    toastr.info('you don\'t have access this feature');
                 @endif
 
                 @if (auth()->user()->can('budgeting.approval_as_owner'))
@@ -787,8 +785,26 @@
                             console.error(e.responseText);
                         },
                     });
-                @else
-                    toastr.info('you don\'t have access this feature');
+                @endif
+
+                @if (auth()->user()->can('budgeting.approval_as_controller'))
+                    if (!checkAll.length) {
+                        toastr.info('please select the budget request');
+                        return false;
+                    }
+                    $.ajax({
+                        method: 'post',
+                        url: '/budget/request/approve/bulk/controller',
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        data: JSON.stringify(checkAll),
+                        success: function(result) {
+                            budget_table.ajax.reload();
+                        },
+                        error: function(e) {
+                            console.error(e.responseText);
+                        },
+                    });
                 @endif
 
             });
@@ -1060,6 +1076,24 @@
                     };
                     if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
                 }
+
+                if (data.approval_name_owner === 'Waiting') {
+                    $checkbox.prop('checked', isChecked);
+                    if (isChecked) {
+                        if (!checkAll.length) checkAll.push(data.id);
+                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                    };
+                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
+                }
+
+                if (data.approval_name_controller === 'Waiting') {
+                    $checkbox.prop('checked', isChecked);
+                    if (isChecked) {
+                        if (!checkAll.length) checkAll.push(data.id);
+                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                    };
+                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
+                }
             });
         });
 
@@ -1072,9 +1106,14 @@
             const $checkbox = $row.find('.row-checkbox');
             const data = dataTableRecent.row($row).data();
 
-            if (data.approval_name_creator !== 'Waiting') {
+            if (data.approval_name_creator !== 'Waiting' && data.approval_name_owner !== 'Waiting' && data
+                .approval_name_controller !== 'Waiting') {
                 $checkbox.prop('checked', false);
-                toastr.info('The creator approval is already ' + data.approval_name_creator);
+                toastr.info('The creator approval is already ' + JSON.stringify({
+                    creator: data.approval_name_creator,
+                    owner: data.approval_name_owner,
+                    controller: data.approval_name_controller
+                }));
                 return false;
             }
 

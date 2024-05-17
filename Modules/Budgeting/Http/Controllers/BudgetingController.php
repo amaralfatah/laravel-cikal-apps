@@ -1084,20 +1084,22 @@ class BudgetingController extends Controller
             $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
 
             $budgetApprovals->map(function ($approval) {
-                $approval->approval_by_budget_creator = 3;
-                if ($approval->save()) {
-                    if (auth()->user()->can('budgeting.approval_as_creator')) {
-                        $this->budgetService->createBudgetApprovalHistory(
-                            budgetApproval: $approval,
-                            changeBy: 'creator',
-                            note: 'Approval Bulk'
-                        );
-                        $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
-                        $notification = [
-                            'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
-                        ];
-                        $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
-                        Notification::send($sendUserNotification, new NotifyUserRequests($notification));
+                if ($approval->approval_by_budget_creator === 1) {
+                    $approval->approval_by_budget_creator = 3;
+                    if ($approval->save()) {
+                        if (auth()->user()->can('budgeting.approval_as_creator')) {
+                            $this->budgetService->createBudgetApprovalHistory(
+                                budgetApproval: $approval,
+                                changeBy: 'creator',
+                                note: 'Approval Bulk'
+                            );
+                            $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
+                            $notification = [
+                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                            ];
+                            $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                            Notification::send($sendUserNotification, new NotifyUserRequests($notification));
+                        }
                     }
                 }
             });
@@ -1272,6 +1274,57 @@ class BudgetingController extends Controller
                 ];
             }
             return $output;
+        }
+    }
+
+    public function approveBulkController(Request $request)
+    {
+        try {
+            $ids = $request->json()->all();
+            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
+
+            $budgetApprovals->map(function ($approval) {
+                if ($approval->approval_by_budget_controller === 1) {
+                    $approval->approval_by_budget_controller = 3;
+                    if ($approval->save()) {
+                        if (auth()->user()->can('budgeting.approval_as_creator')) {
+                            $this->budgetService->createBudgetApprovalHistory(
+                                budgetApproval: $approval,
+                                changeBy: 'controller',
+                                note: 'Approval Bulk'
+                            );
+                            // $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
+                            $budgetDetail = $this->budgetService
+                                ->getDetailBudgetRequest()
+                                ->addSelect(
+                                    'budget_requests.business_units_id',
+                                    'budget_requests.business_entities_id',
+                                    'tc.journal_entry_id as journal_id'
+                                )
+                                ->findOrFail($approval->id);
+                            // -- save journal entry to accounting
+                            $this->budgetService->mappingToAccounting($budgetDetail);
+
+                            $notification = [
+                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                            ];
+                            $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                            Notification::send($sendUserNotification, new NotifyUserRequests($notification));
+                        }
+                    }
+                }
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Data processed successfully',
+                'data' => collect($budgetApprovals)
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'msg' => $e->getMessage()
+            ]);
         }
     }
 
