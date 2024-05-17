@@ -1076,22 +1076,21 @@ class BudgetingController extends Controller
         }
     }
 
-    public function approveBulkCreator(Request $request)
+    public function approveRejectBulkCreator(Request $request)
     {
         try {
-            // Decode the JSON payload
-            $ids = $request->json()->all();
-            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
+            $props = $request->json()->all();
+            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $props['checkAll'])->get();
 
-            $budgetApprovals->map(function ($approval) {
+            $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_creator === 1) {
-                    $approval->approval_by_budget_creator = 3;
+                    $approval->approval_by_budget_creator = $props['type'] === 'reject' ? 4 : 3;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
                                 budgetApproval: $approval,
                                 changeBy: 'creator',
-                                note: 'Approval Bulk'
+                                note: $props['type'] === 'reject' ? 'Reject Bulk' : 'Approve Bulk'
                             );
                             $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
                             $notification = [
@@ -1100,44 +1099,6 @@ class BudgetingController extends Controller
                             $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                             Notification::send($sendUserNotification, new NotifyUserRequests($notification));
                         }
-                    }
-                }
-            });
-
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Data processed successfully',
-                'data' => collect($budgetApprovals)
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'msg' => $e->getMessage()
-            ]);
-        }
-    }
-
-    public function rejectBulkCreator(Request $request)
-    {
-        try {
-            $ids = $request->json()->all();
-            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
-
-            $budgetApprovals->map(function ($approval) {
-                $approval->approval_by_budget_creator = 4;
-                if ($approval->save()) {
-                    if (auth()->user()->can('budgeting.approval_as_creator')) {
-                        $this->budgetService->createBudgetApprovalHistory(
-                            budgetApproval: $approval,
-                            changeBy: 'creator',
-                            note: 'Reject Bulk'
-                        );
-                        $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
-                        $notification = [
-                            'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
-                        ];
-                        $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
-                        Notification::send($sendUserNotification, new NotifyUserRequests($notification));
                     }
                 }
             });
@@ -1191,21 +1152,21 @@ class BudgetingController extends Controller
         }
     }
 
-    public function approveBulkOwner(Request $request)
+    public function approveRejectBulkOwner(Request $request)
     {
         try {
-            $ids = $request->json()->all();
-            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
+            $props = $request->json()->all();
+            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $props['checkAll'])->get();
 
-            $budgetApprovals->map(function ($approval) {
+            $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_owner === 1) {
-                    $approval->approval_by_budget_owner = 3;
+                    $approval->approval_by_budget_owner =  $props['type'] === 'reject' ? 4 : 3;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
                                 budgetApproval: $approval,
-                                changeBy: 'owner',
-                                note: 'Approval Bulk'
+                                changeBy: 'creator',
+                                note: $props['type'] === 'reject' ? 'Reject Bulk' : 'Approve Bulk'
                             );
                             $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
                             $notification = [
@@ -1277,21 +1238,21 @@ class BudgetingController extends Controller
         }
     }
 
-    public function approveBulkController(Request $request)
+    public function approveRejectBulkController(Request $request)
     {
         try {
-            $ids = $request->json()->all();
-            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
+            $props = $request->json()->all();
+            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $props['checkAll'])->get();
 
-            $budgetApprovals->map(function ($approval) {
+            $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_controller === 1) {
-                    $approval->approval_by_budget_controller = 3;
+                    $approval->approval_by_budget_controller = $props['type'] === 'reject' ? 4 : 3;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
                                 budgetApproval: $approval,
                                 changeBy: 'controller',
-                                note: 'Approval Bulk'
+                                note: $props['type'] === 'reject' ?  'Reject Bulk' : 'Approval Bulk'
                             );
                             // $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
                             $budgetDetail = $this->budgetService
