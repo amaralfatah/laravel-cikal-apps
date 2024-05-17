@@ -335,6 +335,13 @@ class ExpenseUtil
 		                       ->groupBy ( 'transactions.id' )
 		;
 
+        $expenses->addSelect(
+            'transactions.id as id_coa_transactions',
+            'transactions.is_coa_checked',
+            'transactions.coa_checked_by',
+            'transactions.is_coa_approved',
+            'transactions.coa_approved_by');
+
 		//Add condition for expense for,used in sales representative expense report & list of expense
 		if (request ()->has ( 'expense_for' )) {
 			$expense_for = request ()->get ( 'expense_for' );
@@ -429,6 +436,19 @@ class ExpenseUtil
 			} );
 		}
         return datatables()->eloquent( $expenses )
+            ->addColumn('checked_coa', function ($row) {
+                return '<input type="checkbox" class="row-select" value="' . $row->id_coa_transactions . '">';
+            })
+            ->addColumn('coa_status', function ($row) {
+                if ($row->is_coa_checked == 1) {
+                    return 'Checked';
+                }
+
+                if ($row->is_coa_checked == 2) {
+                    return 'Approved';
+                }
+                return 'Need to check';
+            })
                          ->addColumn ( 'mapping', function ($row) {
 			                 return '<button class="btn btn-xs btn-success" onclick="setTransactionId(' . $row->id . ')" data-toggle="modal" data-target="#mapTransactionsModal">
                             MAP <span class="fas fa-share"></span>
@@ -498,7 +518,10 @@ class ExpenseUtil
 
 			                 return $ref_no;
 		                 } )
-		                 ->rawColumns ( [ 'final_total', 'mapping', 'payment_status', 'payment_due', 'ref_no', 'recur_details', 'chart_of_account' ] )
+            ->rawColumns([
+                'checked_coa', 'final_total', 'mapping', 'payment_status', 'payment_due', 'ref_no', 'recur_details',
+                'chart_of_account'
+            ])
 		                 ->make ( true )
 		;
 	}

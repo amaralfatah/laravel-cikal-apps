@@ -186,7 +186,8 @@
                     <table class="table table-bordered table-striped" id="sell_table">
                         <thead>
                             <tr>
-                                <th></th>
+                                <th><input type="checkbox" id="select-all-row" data-table-id="sell_table" ty></th>
+                                <th>Status</th>
                                 <th>@lang('accounting::general.mapping')</th>
                                 <th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
                                 <th>@lang('messages.date')</th>
@@ -214,18 +215,25 @@
                         </thead>
                         <tbody></tbody>
                         <tfoot>
-                            <tr class="bg-gray font-17 footer-total text-center">
-                                <td colspan="7"><strong>@lang('sale.total'):</strong></td>
-                                <td class="footer_payment_status_count"></td>
-                                <td class="payment_method_count"></td>
-                                <td class="footer_sale_total"></td>
-                                <td class="footer_total_paid"></td>
-                                <td class="footer_total_remaining"></td>
-                                <td class="footer_total_sell_return_due"></td>
-                                <td colspan="2"></td>
-                                <td class="service_type_count"></td>
-                                <td colspan="7"></td>
-                            </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; width: 100%;">
+                                    @can('accounting.checked_coa')
+                                        {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa']), 'method' => 'post', 'id' => 'mass_update_form' ]) !!}
+                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
+                                        {!! Form::submit(__('Check'), array('class' => 'btn btn-xs btn-danger', 'id' => 'checked-selected')) !!}
+                                        {!! Form::close() !!}
+                                    @endcan
+
+                                    @can('accounting.approved_coa')
+                                        {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved']), 'method' => 'post', 'id' => 'mass_approved_form' ]) !!}
+                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
+                                        {!! Form::submit(__('Approve'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
+                                        {!! Form::close() !!}
+                                    @endcan
+                                </div>
+                            </td>
+                        </tr>
                         </tfoot>
                     </table>
                 </div>
@@ -252,6 +260,58 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
+
+
+        // process here
+
+        $(document).on('click', '#checked-selected', function(e) {
+            e.preventDefault();
+            var selected_rows = getSelectedRows();
+
+            if (selected_rows.length > 0) {
+                $('input#selected_rows').val(selected_rows);
+                swal({
+                    title: 'Check COA',
+                    text: 'Apakah anda sudah yakin ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        $('form#mass_update_form').submit();
+                    }
+                });
+            } else {
+                $('input#selected_rows').val('');
+                swal('@lang('lang_v1.no_row_selected')');
+            }
+        });
+
+        $(document).on('click', '#approve-selected', function(e) {
+            e.preventDefault();
+            var selected_rows = getSelectedRows();
+
+            if (selected_rows.length > 0) {
+                $('input#selected_rows').val(selected_rows);
+                swal({
+                    title: 'Approve COA',
+                    text: 'Apakah anda sudah yakin ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        $('form#mass_approved_form').submit();
+                    }
+                });
+            } else {
+                $('input#selected_rows').val('');
+                swal('@lang('lang_v1.no_row_selected')');
+            }
+        });
+
+
+
         $('#sell_list_filter_date_range').daterangepicker(
             dateRangeSettings,
             function(start, end) {
@@ -269,7 +329,7 @@
             processing: true,
             serverSide: true,
             aaSorting: [
-                [1, 'desc'],
+                [4, 'desc'],
             ],
             'ajax': {
                 // 'url': "/accounting/transactions/sales?type={{ Request::get('type') }}",
@@ -312,13 +372,15 @@
                     d = __datatable_ajax_callback(d);
                 },
             },
-            columns: [{
-                    data: 'checkbox',
-                    name: 'checkbox',
+            columns: [
+                {
+                    data: 'checked_coa',
+                    name: 'checked_coa',
+                    orderable: false,
                 },
                 {
-                    data: 'mapping',
-                    name: 'mapping',
+                    data: 'coa_status',
+                    name: 'coa_status',
                     orderable: false,
                     'searchable': false,
                 },

@@ -28,7 +28,7 @@
                         </div>
                     </div>
                     <div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
-                        @include('accounting::transactions.partials.sales')
+                        @include('accounting::transactions.partials.sal    es')
                     </div>
                     <div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
                         @include('accounting::transactions.partials.payments', [

@@ -635,6 +635,12 @@ class SellUtil
 		$sale_type = !empty( request ()->input ( 'sale_type' ) ) ? request ()->input ( 'sale_type' ) : 'sell';
 
 		$sells = $this->getListSells ( $business_id, $sale_type );
+        $sells->addSelect(
+            'transactions.id as id_coa_transactions',
+            'transactions.is_coa_checked',
+            'transactions.coa_checked_by',
+            'transactions.is_coa_approved',
+            'transactions.coa_approved_by');
 
 		//Add condition to filter by sale payment or invoice
 		// Payments = sales where status == paid
@@ -908,6 +914,19 @@ class SellUtil
 		}
 		$sales_order_statuses = Transaction::sales_order_statuses ();
 		$datatable            = DataTables::of ( $sells )
+            ->addColumn('checked_coa', function ($row) {
+                return '<input type="checkbox" class="row-select" value="' . $row->id_coa_transactions . '">';
+            })
+            ->addColumn('coa_status', function ($row) {
+                if ($row->is_coa_checked == 1) {
+                    return 'Checked';
+                }
+
+                if ($row->is_coa_checked == 2) {
+                    return 'Approved';
+                }
+                return 'Need to check';
+            })
 		                                  ->addColumn ( 'mapping', function ($row) {
 			                                  if (!empty( $row->journal_entry_id )) {
 				                                  return '<span class="label label-success">' . trans ( 'accounting::general.has_been_mapped' ) . '</span>';
@@ -1059,7 +1078,11 @@ class SellUtil
 		                                  ] )
 		;
 
-		$rawColumns = [ 'final_total', 'mapping', 'total_paid', 'total_remaining', 'payment_status', 'invoice_no', 'discount_amount', 'tax_amount', 'total_before_tax', 'types_of_service_name', 'payment_methods', 'return_due', 'contact_name', 'status', 'chart_of_account', 'checkbox' ];
+        $rawColumns = [
+            'checked_coa', 'final_total', 'mapping', 'total_paid', 'total_remaining', 'payment_status', 'invoice_no',
+            'discount_amount', 'tax_amount', 'total_before_tax', 'types_of_service_name', 'payment_methods',
+            'return_due', 'contact_name', 'status', 'chart_of_account', 'checkbox'
+        ];
 
 		return $datatable->rawColumns ( $rawColumns )->make ( true );
 	}
@@ -1456,6 +1479,9 @@ class SellUtil
 		}
 		$sales_order_statuses = Transaction::sales_order_statuses ();
 		$datatable            = DataTables::of ( $sells )
+            ->addColumn('mass_delete', function ($row) {
+                return '<input type="checkbox" class="row-select" value="' . $row->id . '">';
+            })
 		                                  ->addColumn ( 'mapping', function ($row) {
 			                                  if (!empty( $row->journal_entry_id )) {
 				                                  return '<span class="label label-success">' . trans ( 'accounting::general.has_been_mapped' ) . '</span>';
