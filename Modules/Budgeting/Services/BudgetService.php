@@ -1030,7 +1030,7 @@ class BudgetService
             ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
             ->whereHas('budget')->groupBy('budget_requests.coa')
             ->whereHas('transactions', function ($query) {
-                $query->where('payment_status', 'paid');
+                // $query->where('payment_status', 'paid');
                 $query->where('ref_no', 'like', '%BDT%');
             })
             ->where('transactions.ref_no', 'like', '%BDT%')

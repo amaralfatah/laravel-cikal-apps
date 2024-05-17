@@ -875,9 +875,9 @@
                         let data = getAllInput();
                         if (data) {
                             dataTable.push(data);
-                            addSelection()
+                            addSelection();
+                            toastr.info('Add budget plan successfully');
                         }
-
                     } else if (id == 'clear-selection') {
                         dataTable = [];
                         // monthsArray = [];
@@ -886,9 +886,9 @@
                         // groupedData = [];
                         // selections = [];
                         reloadTable()
+                        toastr.info('Clear budget plan successfully');
                         // clearTableHtml()
                     } else if (id == 'delete-selection') {
-
                         dataTable = removeDataTableBySelections()
                         reloadTable()
                         // dataTable = deleteBySelections(dataTable)
@@ -898,7 +898,7 @@
                         // listPeriods = [];
                         // groupedData = [];
                         // addSelection()
-
+                        toastr.info('Delete budget plan successfully');
 
                     } else if (id == 'submit-selection') {
                         $.ajax({
@@ -960,11 +960,13 @@
 
                 function getApprovalData() {
                     let selectionRows = table.rows('.selected').data().toArray();
-                    if (selectionRows.length > 0) {
-                        return selectionRows
-                    } else {
-                        return dataTable
-                    }
+                    return selectionRows.length ? selectionRows : dataTable;
+
+                    // if (selectionRows.length > 0) {
+                    //     return selectionRows
+                    // } else {
+                    //     return dataTable
+                    // }
                 }
 
                 function removeDataTableBySelections() {
