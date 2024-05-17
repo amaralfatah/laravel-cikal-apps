@@ -1189,6 +1189,46 @@ class BudgetingController extends Controller
         }
     }
 
+    public function approveBulkOwner(Request $request)
+    {
+        try {
+            $ids = $request->json()->all();
+            $budgetApprovals = BudgetApprovals::whereIn('budget_id', $ids)->get();
+
+            $budgetApprovals->map(function ($approval) {
+                if ($approval->approval_by_budget_owner === 1) {
+                    $approval->approval_by_budget_owner = 3;
+                    if ($approval->save()) {
+                        if (auth()->user()->can('budgeting.approval_as_creator')) {
+                            $this->budgetService->createBudgetApprovalHistory(
+                                budgetApproval: $approval,
+                                changeBy: 'owner',
+                                note: 'Approval Bulk'
+                            );
+                            $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
+                            $notification = [
+                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                            ];
+                            $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
+                            Notification::send($sendUserNotification, new NotifyUserRequests($notification));
+                        }
+                    }
+                }
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Data processed successfully',
+                'data' => collect($budgetApprovals)
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'msg' => $e->getMessage()
+            ]);
+        }
+    }
+
     public function updateStatusController($id, Request $request)
     {
         if ($request->ajax()) {

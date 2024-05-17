@@ -335,7 +335,6 @@
             let coa = @json($coa);
             let formCreateData = null;
             let tableData = [];
-            let checkAll = [];
 
             @if (auth()->user()->can('budgeting.change_status'))
                 $(document).on('click', '.edit_budget_status', function() {
@@ -755,6 +754,29 @@
                     $.ajax({
                         method: 'post',
                         url: '/budget/request/approve/bulk/creator',
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        data: JSON.stringify(checkAll),
+                        success: function(result) {
+                            budget_table.ajax.reload();
+                        },
+                        error: function(e) {
+                            console.error(e.responseText);
+                        },
+                    });
+                @else
+                    toastr.info('you don\'t have access this feature');
+                @endif
+
+                @if (auth()->user()->can('budgeting.approval_as_owner'))
+                    if (!checkAll.length) {
+                        toastr.info('please select the budget request');
+                        return false;
+                    }
+
+                    $.ajax({
+                        method: 'post',
+                        url: '/budget/request/approve/bulk/owner',
                         dataType: 'json',
                         contentType: 'application/json',
                         data: JSON.stringify(checkAll),
