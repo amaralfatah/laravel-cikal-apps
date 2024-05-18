@@ -297,12 +297,15 @@ document.addEventListener('DOMContentLoaded', () => {
             business_entities_id: $('#business_entities_id').val(),
             coa_id: $('#coa').val(),
             type: 'budget_request',
+            category: $('#category_id').val() ?? null,
         };
 
         $.ajax({
             method: 'GET',
             url: '/accounting/sub-coa/coa-sub',
             dataType: 'html',
+            // dataType: 'json',
+            // contentType: 'application/json',
             data: data,
             success: function (result) {
                 $('select#coa_sub:not([data-id])').html(result);
@@ -325,7 +328,6 @@ document.addEventListener('DOMContentLoaded', () => {
             dataType: 'html',
             data: data,
             success: function (result) {
-                console.log(result);
                 $('select#request_coa_sub').html(result);
             },
         });

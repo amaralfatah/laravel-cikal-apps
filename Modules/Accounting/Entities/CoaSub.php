@@ -2,13 +2,15 @@
 
 namespace Modules\Accounting\Entities;
 
-use App\BusinessEntities;
 use App\BusinessUnits;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use App\BusinessEntities;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Accounting\Entities\Category;
+use Modules\Accounting\Entities\ChartOfAccount;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class CoaSub extends Model
 {
@@ -16,7 +18,7 @@ class CoaSub extends Model
 
     protected $guarded = [];
 
-    public function coa():BelongsTo
+    public function coa(): BelongsTo
     {
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
     }
@@ -35,4 +37,8 @@ class CoaSub extends Model
         return $this->belongsTo(BusinessUnits::class, 'business_units_id');
     }
 
+    public  function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'categories_id');
+    }
 }

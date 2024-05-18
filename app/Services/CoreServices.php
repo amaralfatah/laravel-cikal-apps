@@ -249,7 +249,9 @@ class CoreServices
         $entityId = $request->get('business_entities_id');
         $siteId = $request->get('business_sites_id');
         $type = $request->get('type');
+        $category = $request->get('category');
         $formType = $request->get('form_type') ?? '';
+
 
         if ($type == 'budget_request') {
             if (blank($coaId)) {
@@ -270,9 +272,18 @@ class CoreServices
                 ->first();
 
             $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
-            $query = CoaSub::query()->where('id', $coaSubIds);
-        } elseif ($type == 'budget') {
+            // $query = CoaSub::query()->where('id', $coaSubIds);
+            // $params = [
+            //     ['id', '=', $coaSubIds],
+            //     ['categories_id', '=', $category]
+            // ];
+            // $query = CoaSub::query()->where($params);
 
+            $query = CoaSub::query()
+                ->when($coaSubIds, fn ($query) => $query->whereIn('id', $coaSubIds))
+                ->when($category, fn ($query) => $query->where('categories_id', $category))
+                ->get();
+        } elseif ($type == 'budget') {
             if (blank($coaId)) {
                 return [];
             }

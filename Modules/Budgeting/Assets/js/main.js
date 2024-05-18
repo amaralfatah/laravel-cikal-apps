@@ -178,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // console.log("Document is ready!");
     $(document).on('change', '#business_entities_id', function (e) {
+        alert('test');
         getSites();
         getCoa();
     });
@@ -202,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $(document).on('change', '#business_sites_id', function () {
+        alert('test');
         getUnits();
         getUnits('_checkbox');
         // getUnits('_multiple_selections');
@@ -209,7 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $(document).on('change', '#business_units_id', function (e) {
-        console.log('asda');
+        alert('tets');
+        s;
         getCoa();
     });
 
@@ -470,7 +473,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
 
                         $('.request-item').each(function (indexDiv, div) {
-                            console.log('aaacs');
                             console.log($(div).find('.input#is_unplan'));
                             $(div)
                                 .find('.input-icheck')
@@ -537,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dataType: 'html',
             data: data,
             success: function (result) {
+                console.log({ result });
                 $('select#coa').html(result);
                 getCoaSubs();
             },

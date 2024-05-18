@@ -166,7 +166,6 @@ class BudgetViewDataService
             ->where('business_units_id', $defaultUnit)
             ->pluck('name', 'id') ?? [];
 
-
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
             year: (\Illuminate\Support\Carbon::now()->year),
@@ -176,7 +175,6 @@ class BudgetViewDataService
         );
         // ->selectRaw('concat(name, " ( ", gl_code," )") as display_name, id')
         // ->pluck('display_name',  'id');
-
 
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
 
