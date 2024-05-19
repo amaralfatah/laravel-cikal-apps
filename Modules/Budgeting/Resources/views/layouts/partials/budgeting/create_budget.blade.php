@@ -207,7 +207,6 @@
 
                     </div>
                     <div class="col-md-6 no-padding">
-
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
@@ -931,7 +930,6 @@
                 });
 
                 $(document).on('click', '#approve-budget', function(e) {
-                    // console.log('dasd')
                     // // console.log(e.offsetX , $(this).width());
                     // const year = $('#financial_year').val();
                     // const business_units_id = $('select#business_units_id').val();
@@ -941,7 +939,6 @@
                     // const tableName = $(this).closest('tr').data('table-name');
                     // const period = $(this).closest('tr').data('period');
                     //
-                    // console.log('bbbb');
 
                     var url = "/budget/plans/show/modal/update-status";
                     $.ajax({
@@ -961,12 +958,6 @@
                 function getApprovalData() {
                     let selectionRows = table.rows('.selected').data().toArray();
                     return selectionRows.length ? selectionRows : dataTable;
-
-                    // if (selectionRows.length > 0) {
-                    //     return selectionRows
-                    // } else {
-                    //     return dataTable
-                    // }
                 }
 
                 function removeDataTableBySelections() {
@@ -1434,8 +1425,13 @@
                         method: 'GET',
                         url: '/accounting/sub-coa/coa-sub',
                         dataType: 'html',
+                        // dataType: 'json',
+                        // contentType: 'application/json',
                         data: data,
                         success: function(result) {
+                            console.log({
+                                result
+                            });
                             $('select#coa_sub').html(result);
                         },
                         // error: function(jqXHR, textStatus, errorThrown) {

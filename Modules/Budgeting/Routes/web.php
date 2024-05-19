@@ -74,6 +74,7 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
         Route::post('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
         Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
+        Route::get('/detail', [BudgetingController::class, 'getBudgetPlanDetailId']);
         //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 });

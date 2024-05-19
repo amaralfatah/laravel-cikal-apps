@@ -58,6 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 orderable: false,
             },
             {
+                data: 'financial_year',
+                orderable: false,
+            },
+            {
+                data: 'financial_month',
+                orderable: false,
+            },
+            {
                 data: 'category_name',
                 orderable: false,
             },
@@ -262,6 +270,31 @@ document.addEventListener('DOMContentLoaded', () => {
     //
     //     });
     // })
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth();
+
+    $('#financial_year').datepicker({
+        uiLibrary: 'bootstrap4',
+        format: 'yyyy', // Set the date format to show only the year
+        startView: 'years', // Set the starting view to years
+        minViewMode: 'years', // Set the minimum view to years
+        autoclose: true,
+        defaultViewDate: {
+            year: currentYear,
+        },
+    });
+
+    $('#financial_month').datepicker({
+        uiLibrary: 'bootstrap4',
+        format: 'mm', // Set the date format to show month and year
+        startView: 'months', // Set the starting view to months
+        minViewMode: 'months', // Set the minimum view to months
+        autoclose: true,
+        defaultViewDate: {
+            year: currentYear,
+            month: '04',
+        }, // Adjust as needed
+    });
 
     $(document).on('change', '#invoice_type', function () {
         $(
@@ -757,6 +790,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getAllInput(check = false) {
+        let year = $('#financial_year').val();
+        let month = $('#financial_month').val();
         let coa_name = $('.budgeting_header_form #coa  option:selected').text();
         let site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
         let unit_name = $('.budgeting_header_form #business_units_id  option:selected').text();
@@ -771,10 +806,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let gl_code = '-';
 
-        var values = {
+        const values = {
             coa_name: coa_name,
             gl_code: gl_code,
             coa_sub_name: coa_sub_name,
+            financial_year: year,
+            financial_month: month,
             site_name: checkEmptyString(site_name, null),
             unit_name: checkEmptyString(unit_name, null),
             unit_from_name: checkEmptyString(unit_from_name, null),
@@ -887,6 +924,24 @@ document.addEventListener('DOMContentLoaded', () => {
             values['vendor_id'] = values['employee_id'];
         }
 
+        $.ajax({
+            method: 'GET',
+            url: '/budget/plans/detail',
+            dataType: 'json',
+            contentType: 'application/json',
+            data: {
+                business_entities_id: values['business_entities_id'],
+                business_sites_id: values['business_sites_id'],
+                business_units_id: values['business_units_id'],
+                chart_of_account_id: values['coa'],
+                coa_sub_id: values['coa_sub'],
+                financial_year: values['financial_year'],
+                financial_month: values['financial_month'],
+            },
+            success: function (result) {
+                values['budget_detail_id'] = result['data'][0];
+            },
+        });
         return values;
     }
 

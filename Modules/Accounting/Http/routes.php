@@ -3,8 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Accounting\Http\Controllers\CoaSubController;
 
-Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin'], 'prefix' => 'accounting', 'namespace' => 'Modules\Accounting\Http\Controllers'], function () {
-
+Route::group([
+	'middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin'],
+	'prefix' => 'accounting', 'namespace' => 'Modules\Accounting\Http\Controllers'
+], function () {
 	Route::get('/install', 'InstallController@index');
 	Route::post('/install', 'InstallController@install');
 	Route::get('/install/uninstall', 'InstallController@uninstall');
@@ -72,13 +74,13 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
 		Route::get('purchases', 'AccountingTransactionController@purchases');
 		Route::post('map_to_chart_of_account', 'AccountingTransactionController@map_to_chart_of_account');
 
-        Route::post('mass-checked', [
-            Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa'
-        ]);
+		Route::post('mass-checked', [
+			Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa'
+		]);
 
-        Route::post('mass-approved', [
-            Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved'
-        ]);
+		Route::post('mass-approved', [
+			Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved'
+		]);
 	});
 
 	//Transfers

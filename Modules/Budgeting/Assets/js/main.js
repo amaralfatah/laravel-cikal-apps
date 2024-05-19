@@ -1027,7 +1027,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function removeDataTableBySelections() {
         let selectionRows = table.rows('.selected').data().toArray();
-        console.log(selectionRows);
         // let data = getAllInput();
         if (selectionRows.length > 0) {
             let filtered = [];

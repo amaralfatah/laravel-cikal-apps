@@ -49,6 +49,7 @@ use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
+use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Throwable;
 
 class BudgetingController extends Controller
@@ -532,6 +533,30 @@ class BudgetingController extends Controller
         );
     }
 
+    public function getBudgetPlanDetailId(Request $request)
+    {
+        $props = $request->all();
+        $params = [
+            ['business_entities_id', '=', $props['business_entities_id']],
+            ['business_sites_id', '=', $props['business_sites_id']],
+            ['business_units_id', '=', $props['business_units_id']],
+            ['chart_of_account_id', '=', $props['chart_of_account_id']],
+            ['coa_sub_id', '=', $props['coa_sub_id']],
+            ['financial_year', '=', $props['financial_year']],
+            ['financial_month', '=', $props['financial_month']],
+        ];
+
+        $budgetPlanDetailId = BudgetDetail::query()
+            ->where($params)
+            ->pluck('id');
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Data processed successfully',
+            'data' => $budgetPlanDetailId
+        ]);
+    }
+
     public function create()
     {
         $business_id = auth()->user()->business_id;
@@ -644,6 +669,9 @@ class BudgetingController extends Controller
                 'budget_requests.*.quantity' => 'required|numeric',
                 'budget_requests.*.coa' => 'string|required',
                 'budget_requests.*.coa_sub' => 'string|required',
+                'budget_requests.*.financial_year' => 'numeric|nullable',
+                'budget_requests.*.financial_month' => 'numeric|nullable',
+                'budget_requests.*.budget_detail_id' => 'string|nullable',
                 'budget_requests.*.request_coa' => 'string|required',
                 'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.category_id' => 'string|required',
@@ -1472,9 +1500,9 @@ class BudgetingController extends Controller
                         ];
                         $yearly = 0;
                         foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as $month) {
-                            $totalMonthly = collect($budget->budgetDetails)->where('financial_month', $month)
+                            $totalMonthly = collect($budget->budgetDetails)
+                                ->where('financial_month', $month)
                                 ->sum(function ($item) {
-
                                     return $item->quantity * $item->amount;
                                 });
 

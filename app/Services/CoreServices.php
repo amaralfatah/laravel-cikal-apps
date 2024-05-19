@@ -252,7 +252,6 @@ class CoreServices
         $category = $request->get('category');
         $formType = $request->get('form_type') ?? '';
 
-
         if ($type == 'budget_request') {
             if (blank($coaId)) {
                 return [];
@@ -288,10 +287,24 @@ class CoreServices
                 return [];
             }
 
-            $query = CoaSub::query()
-                ->where('coa_id', $coaId)
+            $props = $request->all();
+            $params = [
+                ['coa_id', '=', $props['coa_id']],
+                ['business_entities_id', '=', $props['business_entities_id']],
+                ['business_sites_id', '=', $props['business_sites_id']],
+                ['business_units_id', '=', $props['business_units_id']],
+            ];
+
+            $query = CoaSub::query('coa_id', 'business_entities_id', 'business_sites_id', 'business_units_id')
+                // ->where('coa_id', $coaId)
+                ->where($params)
                 ->distinct()
                 ->get();
+            // return response()->json([
+            //     'status' => 'success',
+            //     'message' => 'Data processed successfully',
+            //     'data' => $props
+            // ]);
         } else {
             $query = CoaSub::query()
                 ->where('business_entities_id', $entityId ?? null)

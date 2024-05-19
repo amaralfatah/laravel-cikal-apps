@@ -1,37 +1,52 @@
 @extends('layouts.app')
 
-@section('title', __( 'user.edit_user' ))
+@section('title', __('user.edit_user'))
 @section('content')
 
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1>@lang( 'user.edit_user' )</h1>
+        <h1>@lang('user.edit_user')</h1>
     </section>
 
     <!-- Main content -->
 
     <section class="content">
-        {!! Form::open(['url' => action([\App\Http\Controllers\ManageUserController::class, 'update'], [$user->id]), 'method' => 'PUT', 'id' => 'user_edit_form']) !!}
+        {!! Form::open([
+            'url' => action([\App\Http\Controllers\ManageUserController::class, 'update'], [$user->id]),
+            'method' => 'PUT',
+            'id' => 'user_edit_form',
+        ]) !!}
         <div class="row">
             <div class="col-md-12">
                 @component('components.widget', ['class' => 'box-primary'])
                     <div class="col-md-6">
                         <div class="form-group">
-                            {!! Form::label('first_name', __( 'business.first_name' ) . ':*') !!}
-                            {!! Form::text('first_name', $user->first_name, ['class' => 'form-control', 'required', 'placeholder' => __( 'business.first_name' ) ]); !!}
+                            {!! Form::label('first_name', __('business.first_name') . ':*') !!}
+                            {!! Form::text('first_name', $user->first_name, [
+                                'class' => 'form-control',
+                                'required',
+                                'placeholder' => __('business.first_name'),
+                            ]) !!}
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            {!! Form::label('last_name', __( 'business.last_name' ) . ':') !!}
-                            {!! Form::text('last_name', $user->last_name, ['class' => 'form-control', 'placeholder' => __( 'business.last_name' ) ]); !!}
+                            {!! Form::label('last_name', __('business.last_name') . ':') !!}
+                            {!! Form::text('last_name', $user->last_name, [
+                                'class' => 'form-control',
+                                'placeholder' => __('business.last_name'),
+                            ]) !!}
                         </div>
                     </div>
                     <div class="clearfix"></div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('email', __( 'business.email' ) . ':*') !!}
-                            {!! Form::text('email', $user->email, ['class' => 'form-control', 'required', 'placeholder' => __( 'business.email' ) ]); !!}
+                            {!! Form::label('email', __('business.email') . ':*') !!}
+                            {!! Form::text('email', $user->email, [
+                                'class' => 'form-control',
+                                'required',
+                                'placeholder' => __('business.email'),
+                            ]) !!}
                         </div>
                     </div>
 
@@ -40,7 +55,7 @@
                             <div class="checkbox">
                                 <br>
                                 <label>
-                                    {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, ['class' => 'input-icheck status']); !!} {{ __('lang_v1.status_for_user') }}
+                                    {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, ['class' => 'input-icheck status']) !!} {{ __('lang_v1.status_for_user') }}
                                 </label>
                                 @show_tooltip(__('lang_v1.tooltip_enable_user_active'))
                             </div>
@@ -54,26 +69,28 @@
                         <div class="form-group">
                             <div class="checkbox">
                                 <label>
-                                    {!! Form::checkbox('allow_login', 1, !empty($user->allow_login),
-                                    [ 'class' => 'input-icheck', 'id' => 'allow_login']); !!} {{ __( 'lang_v1.allow_login' ) }}
+                                    {!! Form::checkbox('allow_login', 1, !empty($user->allow_login), [
+                                        'class' => 'input-icheck',
+                                        'id' => 'allow_login',
+                                    ]) !!} {{ __('lang_v1.allow_login') }}
                                 </label>
                             </div>
                         </div>
                     </div>
                     <div class="clearfix"></div>
-                    <div class="user_auth_fields @if(empty($user->allow_login)) hide @endif">
-                        @if(empty($user->allow_login))
+                    <div class="user_auth_fields @if (empty($user->allow_login)) hide @endif">
+                        @if (empty($user->allow_login))
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::label('username', __( 'business.username' ) . ':') !!}
-                                    @if(!empty($username_ext))
+                                    {!! Form::label('username', __('business.username') . ':') !!}
+                                    @if (!empty($username_ext))
                                         <div class="input-group">
-                                            {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __( 'business.username' ) ]); !!}
-                                            <span class="input-group-addon">{{$username_ext}}</span>
+                                            {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
+                                            <span class="input-group-addon">{{ $username_ext }}</span>
                                         </div>
                                         <p class="help-block" id="show_username"></p>
                                     @else
-                                        {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __( 'business.username' ) ]); !!}
+                                        {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
                                     @endif
                                     <p class="help-block">@lang('lang_v1.username_help')</p>
                                 </div>
@@ -81,183 +98,203 @@
                         @endif
                         <div class="col-md-4">
                             <div class="form-group">
-                                {!! Form::label('password', __( 'business.password' ) . ':') !!}
-                                {!! Form::password('password', ['class' => 'form-control', 'placeholder' => __( 'business.password'), 'required' => empty($user->allow_login) ? true : false ]); !!}
+                                {!! Form::label('password', __('business.password') . ':') !!}
+                                {!! Form::password('password', [
+                                    'class' => 'form-control',
+                                    'placeholder' => __('business.password'),
+                                    'required' => empty($user->allow_login) ? true : false,
+                                ]) !!}
                                 <p class="help-block">@lang('user.leave_password_blank')</p>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                {!! Form::label('confirm_password', __( 'business.confirm_password' ) . ':') !!}
-                                {!! Form::password('confirm_password', ['class' => 'form-control', 'placeholder' => __( 'business.confirm_password' ), 'required' => empty($user->allow_login) ? true : false ]); !!}
+                                {!! Form::label('confirm_password', __('business.confirm_password') . ':') !!}
+                                {!! Form::password('confirm_password', [
+                                    'class' => 'form-control',
+                                    'placeholder' => __('business.confirm_password'),
+                                    'required' => empty($user->allow_login) ? true : false,
+                                ]) !!}
 
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                {!! Form::label('role', __( 'user.role' ) . ':*') !!}
+                                {!! Form::label('role', __('user.role') . ':*') !!}
                                 @show_tooltip(__('lang_v1.admin_role_location_permission_help'))
-                                {!! Form::select('role', $roles, !empty($user->roles->first()->id) ? $user->roles->first()->id : null, ['class' => 'form-control select2', 'style' => 'width: 100%;']); !!}
+                                {!! Form::select('role', $roles, !empty($user->roles->first()->id) ? $user->roles->first()->id : null, [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                ]) !!}
                             </div>
                         </div>
                     </div>
 
                     <div class="margin-bottom-20 mt-15 col-md-12 ">
                         <div class="col-md-3">
-                            <h4>@lang( 'role.access_entities' )
+                            <h4>@lang('role.access_entities')
                                 @show_tooltip(__('tooltip.access_locations_permission'))</h4>
                         </div>
                         <div class="col-md-9 no-padding permitted-locations">
-{{--                            @php--}}
-{{--                                $modifiedOptionsLocation = [];--}}
-{{--                                 if ($locations instanceof \Illuminate\Support\Collection) {--}}
-{{--                                     if ($locations->isNotEmpty()) {--}}
-{{--                                         $modifiedOptionsLocation = array_combine(--}}
-{{--                                             array_map(fn($value) => 'location.' . $value, $locations->keys()->all()),--}}
-{{--                                             $locations->all()--}}
-{{--                                         );--}}
-{{--                                     }--}}
-{{--                                 }--}}
-{{--                                 $modifiedOptionsPermittedLocation = [];--}}
-{{--                                 if (is_array($permitted_locations) && !empty($permitted_locations)) {--}}
-{{--                                     $modifiedOptionsPermittedLocation = array_combine(--}}
-{{--                                         array_keys($permitted_locations),--}}
-{{--                                         array_map(fn($label) => 'location.' . $label, $permitted_locations)--}}
-{{--                                     );--}}
-{{--                                 }--}}
-{{--                                 $modifiedOptionsLocationArray = $modifiedOptionsLocation;--}}
-{{--                                 $modifiedOptionsPermittedLocationArray = $modifiedOptionsPermittedLocation;--}}
-{{--                            @endphp--}}
+                            {{--                            @php --}}
+                            {{--                                $modifiedOptionsLocation = []; --}}
+                            {{--                                 if ($locations instanceof \Illuminate\Support\Collection) { --}}
+                            {{--                                     if ($locations->isNotEmpty()) { --}}
+                            {{--                                         $modifiedOptionsLocation = array_combine( --}}
+                            {{--                                             array_map(fn($value) => 'location.' . $value, $locations->keys()->all()), --}}
+                            {{--                                             $locations->all() --}}
+                            {{--                                         ); --}}
+                            {{--                                     } --}}
+                            {{--                                 } --}}
+                            {{--                                 $modifiedOptionsPermittedLocation = []; --}}
+                            {{--                                 if (is_array($permitted_locations) && !empty($permitted_locations)) { --}}
+                            {{--                                     $modifiedOptionsPermittedLocation = array_combine( --}}
+                            {{--                                         array_keys($permitted_locations), --}}
+                            {{--                                         array_map(fn($label) => 'location.' . $label, $permitted_locations) --}}
+                            {{--                                     ); --}}
+                            {{--                                 } --}}
+                            {{--                                 $modifiedOptionsLocationArray = $modifiedOptionsLocation; --}}
+                            {{--                                 $modifiedOptionsPermittedLocationArray = $modifiedOptionsPermittedLocation; --}}
+                            {{--                            @endphp --}}
 
-{{--                            {!! Form::select('location_permissions[]', (array)$modifiedOptionsLocationArray ,--}}
-{{--                            $modifiedOptionsPermittedLocationArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;',--}}
-{{--                            'id' => 'location_permissions[]']); !!}--}}
+                            {{--                            {!! Form::select('location_permissions[]', (array)$modifiedOptionsLocationArray , --}}
+                            {{--                            $modifiedOptionsPermittedLocationArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                            {{--                            'id' => 'location_permissions[]']); !!} --}}
                             <div class="form-group">
                                 <div>
                                     {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                    {!! Form::select('business_entities_id', $businessEntities, null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+                                    {!! Form::select('business_entities_id', $businessEntities, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('business.business_entities'),
+                                    ]) !!}
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="margin-bottom-20 col-md-12">
                         <div class="col-md-3">
-                            <h4>@lang( 'role.access_locations_sites' )
+                            <h4>@lang('role.access_locations_sites')
                                 @show_tooltip(__('tooltip.access_locations_permission'))</h4>
                         </div>
                         <div class="col-md-9 no-padding permitted-locations">
 
-{{--                            @php--}}
-{{--                                $modifiedOptionsEntities = [];--}}
-{{--                                 if ($locationsEntities instanceof \Illuminate\Support\Collection) {--}}
-{{--                                     if ($locationsEntities->isNotEmpty()) {--}}
-{{--                                         $modifiedOptionsEntities = array_combine(--}}
-{{--                                             array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()),--}}
-{{--                                             $locationsEntities->all()--}}
-{{--                                         );--}}
-{{--                                     }--}}
-{{--                                 }--}}
-{{--                                 $modifiedOptionsPermittedEntities = [];--}}
-{{--                                 if (is_array($permitted_locations_entities) && !empty($permitted_locations_entities)) {--}}
-{{--                                     $modifiedOptionsPermittedEntities = array_combine(--}}
-{{--                                         array_keys($permitted_locations_entities),--}}
-{{--                                         array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities)--}}
-{{--                                     );--}}
-{{--                                 }--}}
-{{--                                 $modifiedOptionsEntitiesArray = $modifiedOptionsEntities;--}}
-{{--                                 $modifiedOptionsPermittedEntitiesArray = $modifiedOptionsPermittedEntities;--}}
-{{--                            @endphp--}}
-{{--                            {!! Form::select('location_entities_permissions[]', (array)$modifiedOptionsEntitiesArray ,--}}
-{{--                            $modifiedOptionsPermittedEntitiesArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;',--}}
-{{--                            'id' => 'location_entities_permissions[]']); !!}--}}
+                            {{--                            @php --}}
+                            {{--                                $modifiedOptionsEntities = []; --}}
+                            {{--                                 if ($locationsEntities instanceof \Illuminate\Support\Collection) { --}}
+                            {{--                                     if ($locationsEntities->isNotEmpty()) { --}}
+                            {{--                                         $modifiedOptionsEntities = array_combine( --}}
+                            {{--                                             array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()), --}}
+                            {{--                                             $locationsEntities->all() --}}
+                            {{--                                         ); --}}
+                            {{--                                     } --}}
+                            {{--                                 } --}}
+                            {{--                                 $modifiedOptionsPermittedEntities = []; --}}
+                            {{--                                 if (is_array($permitted_locations_entities) && !empty($permitted_locations_entities)) { --}}
+                            {{--                                     $modifiedOptionsPermittedEntities = array_combine( --}}
+                            {{--                                         array_keys($permitted_locations_entities), --}}
+                            {{--                                         array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities) --}}
+                            {{--                                     ); --}}
+                            {{--                                 } --}}
+                            {{--                                 $modifiedOptionsEntitiesArray = $modifiedOptionsEntities; --}}
+                            {{--                                 $modifiedOptionsPermittedEntitiesArray = $modifiedOptionsPermittedEntities; --}}
+                            {{--                            @endphp --}}
+                            {{--                            {!! Form::select('location_entities_permissions[]', (array)$modifiedOptionsEntitiesArray , --}}
+                            {{--                            $modifiedOptionsPermittedEntitiesArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                            {{--                            'id' => 'location_entities_permissions[]']); !!} --}}
 
                             <div class="form-group">
                                 <div>
                                     {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-                                    {!! Form::select('business_sites_id', [], null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
+                                    {!! Form::select('business_sites_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('business.business_locations'),
+                                    ]) !!}
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="margin-bottom-20  col-md-12">
                         <div class="col-md-3">
-                            <h4>@lang( 'role.access_locations_units' )
+                            <h4>@lang('role.access_locations_units')
                                 @show_tooltip(__('tooltip.access_locations_permission'))</h4>
                         </div>
                         <div class="col-md-9 no-padding permitted-locations">
-{{--                            @php--}}
-{{--                                $modifiedOptionsUnits = [];--}}
-{{--                                if ($locationsUnits instanceof \Illuminate\Support\Collection) {--}}
-{{--                                    if ($locationsUnits->isNotEmpty()) {--}}
-{{--                                        $modifiedOptionsUnits = array_combine(--}}
-{{--                                            array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()),--}}
-{{--                                            $locationsUnits->all()--}}
-{{--                                        );--}}
-{{--                                    }--}}
-{{--                                }--}}
-{{--                                $modifiedOptionsPermittedUnits = [];--}}
-{{--                                if (is_array($permitted_locations_units) || is_string($permitted_locations_units)) {--}}
-{{--                                $permitted_locations_units = is_array($permitted_locations_units) ? $permitted_locations_units : [$permitted_locations_units];--}}
+                            {{--                            @php --}}
+                            {{--                                $modifiedOptionsUnits = []; --}}
+                            {{--                                if ($locationsUnits instanceof \Illuminate\Support\Collection) { --}}
+                            {{--                                    if ($locationsUnits->isNotEmpty()) { --}}
+                            {{--                                        $modifiedOptionsUnits = array_combine( --}}
+                            {{--                                            array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()), --}}
+                            {{--                                            $locationsUnits->all() --}}
+                            {{--                                        ); --}}
+                            {{--                                    } --}}
+                            {{--                                } --}}
+                            {{--                                $modifiedOptionsPermittedUnits = []; --}}
+                            {{--                                if (is_array($permitted_locations_units) || is_string($permitted_locations_units)) { --}}
+                            {{--                                $permitted_locations_units = is_array($permitted_locations_units) ? $permitted_locations_units : [$permitted_locations_units]; --}}
 
-{{--                                $modifiedOptionsPermittedUnits = array_combine(--}}
-{{--                                    array_keys($permitted_locations_units),--}}
-{{--                                    array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units)--}}
-{{--                                );--}}
-{{--                            }--}}
-{{--                                $modifiedOptionsUnitsArray = $modifiedOptionsUnits;--}}
-{{--                                $modifiedOptionsPermittedUnitsArray = $modifiedOptionsPermittedUnits;--}}
-{{--                            @endphp--}}
-{{--                            {!! Form::select('location_units_permissions[]', $modifiedOptionsUnitsArray ,--}}
-{{--                            $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;',--}}
-{{--                            'id' => 'location_units_permissions[]']); !!}--}}
+                            {{--                                $modifiedOptionsPermittedUnits = array_combine( --}}
+                            {{--                                    array_keys($permitted_locations_units), --}}
+                            {{--                                    array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units) --}}
+                            {{--                                ); --}}
+                            {{--                            } --}}
+                            {{--                                $modifiedOptionsUnitsArray = $modifiedOptionsUnits; --}}
+                            {{--                                $modifiedOptionsPermittedUnitsArray = $modifiedOptionsPermittedUnits; --}}
+                            {{--                            @endphp --}}
+                            {{--                            {!! Form::select('location_units_permissions[]', $modifiedOptionsUnitsArray , --}}
+                            {{--                            $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                            {{--                            'id' => 'location_units_permissions[]']); !!} --}}
                             <div class="form-group">
                                 <div>
                                     {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
-                                    {!! Form::select('business_units_id', [], null, ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
+                                    {!! Form::select('business_units_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('business.business_units'),
+                                    ]) !!}
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-12">
-                            <div class="col-md-offset-6 col-md-2">
-                                <button
-                                        id="clear-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
-                                        data-style="expand-right">
-                                    <span class="ladda-label">@lang( 'Clear' )</span>
-                                </button>
-                            </div>
-                            <div class=" col-md-2">
-                                <button
-                                        id="delete-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
-                                        data-style="expand-right">
-                                    <span class="ladda-label">@lang( 'Delete' )</span>
-                                </button>
-                            </div>
-                            <div class="col-md-2">
-                                <button
-                                        id="add-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold create-permission-location"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
-                                        data-style="expand-right">
-                                    <span class="ladda-label">@lang( 'Add' )</span>
-                                </button>
-                            </div>
+                        <div class="col-md-offset-6 col-md-2">
+                            <button id="clear-selection"
+                                class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
+                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
+                                data-style="expand-right">
+                                <span class="ladda-label">@lang('Clear')</span>
+                            </button>
+                        </div>
+                        <div class=" col-md-2">
+                            <button id="delete-selection"
+                                class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
+                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
+                                data-style="expand-right">
+                                <span class="ladda-label">@lang('Delete')</span>
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button id="add-selection"
+                                class="btn  btn-primary ladda-button width-100 text-bold create-permission-location"
+                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                                data-style="expand-right">
+                                <span class="ladda-label">@lang('Add')</span>
+                            </button>
+                        </div>
 
                     </div>
                     <div class="col-md-12">
-                        <div class="user-locations" >
+                        <div class="user-locations">
                             <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
-                                   id="user-locations">
+                                id="user-locations">
                                 <thead>
-                                <tr>
-                                    <td class=""> Business Entity</td>
-                                    <td class=""> Business Site</td>
-                                    <td class=""> Business Unit</td>
-                                </tr>
+                                    <tr>
+                                        <td class=""> Business Entity</td>
+                                        <td class=""> Business Site</td>
+                                        <td class=""> Business Unit</td>
+                                    </tr>
                                 </thead>
                                 <tbody>
                                 </tbody>
@@ -269,59 +306,72 @@
 
             <div class="col-md-12">
                 @component('components.widget', ['title' => __('sale.sells')])
-
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('cmmsn_percent', __( 'lang_v1.cmmsn_percent' ) . ':') !!}
+                            {!! Form::label('cmmsn_percent', __('lang_v1.cmmsn_percent') . ':') !!}
                             @show_tooltip(__('lang_v1.commsn_percent_help'))
-                            {!! Form::text('cmmsn_percent', !empty($user->cmmsn_percent) ? @num_format($user->cmmsn_percent) : 0, ['class' => 'form-control input_number', 'placeholder' => __( 'lang_v1.cmmsn_percent' )]); !!}
+                            {!! Form::text('cmmsn_percent', !empty($user->cmmsn_percent) ? @num_format($user->cmmsn_percent) : 0, [
+                                'class' => 'form-control input_number',
+                                'placeholder' => __('lang_v1.cmmsn_percent'),
+                            ]) !!}
                         </div>
                     </div>
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('max_sales_discount_percent', __( 'lang_v1.max_sales_discount_percent' ) . ':') !!}
+                            {!! Form::label('max_sales_discount_percent', __('lang_v1.max_sales_discount_percent') . ':') !!}
                             @show_tooltip(__('lang_v1.max_sales_discount_percent_help'))
-                            {!! Form::text('max_sales_discount_percent', !is_null($user->max_sales_discount_percent) ? @num_format($user->max_sales_discount_percent) : null, ['class' => 'form-control input_number', 'placeholder' => __( 'lang_v1.max_sales_discount_percent' ) ]); !!}
+                            {!! Form::text(
+                                'max_sales_discount_percent',
+                                !is_null($user->max_sales_discount_percent) ? @num_format($user->max_sales_discount_percent) : null,
+                                ['class' => 'form-control input_number', 'placeholder' => __('lang_v1.max_sales_discount_percent')],
+                            ) !!}
                         </div>
                     </div>
                     <div class="clearfix"></div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <div class="checkbox">
-                                <br/>
+                                <br />
                                 <label>
-                                    {!! Form::checkbox('selected_contacts', 1,
-                                    $user->selected_contacts,
-                                    [ 'class' => 'input-icheck', 'id' => 'selected_contacts']); !!} {{ __( 'lang_v1.allow_selected_contacts' ) }}
+                                    {!! Form::checkbox('selected_contacts', 1, $user->selected_contacts, [
+                                        'class' => 'input-icheck',
+                                        'id' => 'selected_contacts',
+                                    ]) !!} {{ __('lang_v1.allow_selected_contacts') }}
                                 </label>
                                 @show_tooltip(__('lang_v1.allow_selected_contacts_tooltip'))
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-sm-4 selected_contacts_div @if(!$user->selected_contacts) hide @endif">
+                    <div class="col-sm-4 selected_contacts_div @if (!$user->selected_contacts) hide @endif">
                         <div class="form-group">
                             {!! Form::label('user_allowed_contacts', __('lang_v1.selected_contacts') . ':') !!}
                             <div class="form-group">
-                                {!! Form::select('selected_contact_ids[]', $contact_access, array_keys($contact_access), ['class' => 'form-control select2', 'multiple', 'style' => 'width: 100%;', 'id' => 'user_allowed_contacts' ]); !!}
+                                {!! Form::select('selected_contact_ids[]', $contact_access, array_keys($contact_access), [
+                                    'class' => 'form-control select2',
+                                    'multiple',
+                                    'style' => 'width: 100%;',
+                                    'id' => 'user_allowed_contacts',
+                                ]) !!}
                             </div>
                         </div>
                     </div>
                 @endcomponent
             </div>
         </div>
-        @include('user.edit_profile_form_part', ['bank_details' => !empty($user->bank_details) ? json_decode($user->bank_details, true) : null])
+        @include('user.edit_profile_form_part', [
+            'bank_details' => !empty($user->bank_details) ? json_decode($user->bank_details, true) : null,
+        ])
 
-        @if(!empty($form_partials))
-            @foreach($form_partials as $partial)
+        @if (!empty($form_partials))
+            @foreach ($form_partials as $partial)
                 {!! $partial !!}
             @endforeach
         @endif
         <div class="row">
             <div class="col-md-12 text-center">
-                <button type="submit" class="btn btn-primary btn-big"
-                        id="submit_user_button">@lang( 'messages.update' )</button>
+                <button type="submit" class="btn btn-primary btn-big" id="submit_user_button">@lang('messages.update')</button>
             </div>
         </div>
         {!! Form::close() !!}
@@ -340,7 +390,8 @@
             margin-left: 0%;
             margin-top: 14%;
         }
-        .checkbox>label{
+
+        .checkbox>label {
             margin-left: -6%;
         }
     </style>
@@ -348,7 +399,7 @@
 
 @section('javascript')
     <script type="text/javascript">
-        $(document).ready(function () {
+        $(document).ready(function() {
             let dataTable = [];
             let groupedData = [];
             let selections = [];
@@ -360,19 +411,26 @@
                 'searching': false,
                 // 'paging': false,
                 "pageLength": 5,
-                "lengthMenu": [ 5,10, 25, 50, 75, 100 ],
+                "lengthMenu": [5, 10, 25, 50, 75, 100],
                 'info': false,
-                'createdRow':function(row, data, dataIndex) {
+                'createdRow': function(row, data, dataIndex) {
                     $(row).addClass(data.is_from_db ? 'from-db' : 'not-from-db');
                 },
-                "columns": [
-                    {"data": "entity_name", 'orderable': false, },
-                    {"data": "site_name", 'orderable': false},
-                    {"data": "unit_name", 'orderable': false},
+                "columns": [{
+                        "data": "entity_name",
+                        'orderable': false,
+                    },
+                    {
+                        "data": "site_name",
+                        'orderable': false
+                    },
+                    {
+                        "data": "unit_name",
+                        'orderable': false
+                    },
                 ],
 
-                columnDefs: [
-                    {
+                columnDefs: [{
                         // targets: [0, 1, 2],
                         // visible: false,
                     },
@@ -392,7 +450,7 @@
                 ],
             });
 
-            $(document).on('click', '.create-permission-location', function (e) {
+            $(document).on('click', '.create-permission-location', function(e) {
                 const id = this.id
                 e.preventDefault();
                 console.log(id);
@@ -401,10 +459,10 @@
                     console.log(data);
                     if (data) {
                         dataTable.push(data);
-                        groupedData = getGroupData(dataTable, [ 'business_entities_id', 'business_sites_id'])
+                        groupedData = getGroupData(dataTable, ['business_entities_id', 'business_sites_id'])
                         dataTable = [];
-                        Object.keys(groupedData).forEach(function (data) {
-                            groupedData[data].forEach(function (d) {
+                        Object.keys(groupedData).forEach(function(data) {
+                            groupedData[data].forEach(function(d) {
                                 dataTable.push(d)
                             })
                         })
@@ -426,23 +484,24 @@
 
                 }
             });
-            $(document).on('change', '#business_entities_id', function () {
+            $(document).on('change', '#business_entities_id', function() {
                 getSites();
             });
 
 
-            $(document).on('change', '#business_sites_id', function () {
+            $(document).on('change', '#business_sites_id', function() {
                 console.log('asda')
                 getUnits();
             });
 
-            $(document).on('change', '#business_units_id', function (e) {
+            $(document).on('change', '#business_units_id', function(e) {
                 console.log('asda')
             });
-            table.on('click', 'tbody tr', function (e) {
+            table.on('click', 'tbody tr', function(e) {
                 e.currentTarget.classList.toggle('selected');
             });
-            function getAllInput(){
+
+            function getAllInput() {
                 let site_name = ($('#business_sites_id  option:selected').text())
                 let unit_name = ($('#business_units_id  option:selected').text())
                 let entity_name = ($('#business_entities_id  option:selected').text())
@@ -452,15 +511,15 @@
                     'unit_name': checkEmptyString(unit_name, null),
                     'entity_name': checkEmptyString(entity_name, null),
                 };
-                $('.permitted-locations .form-control').each(function () {
+                $('.permitted-locations .form-control').each(function() {
                     let value = this.value;
                     if (this.name == 'business_sites_id') {
                         value = checkEmptyString(value, null)
                         values['site_name'] = value ? values['site_name'] : null;
-                    }else if (this.name == 'business_units_from_id') {
+                    } else if (this.name == 'business_units_from_id') {
                         value = checkEmptyString(value, null)
                         values['unit_name'] = value ? values['unit_from_name'] : null;
-                    }else if (this.name == 'business_entities_id') {
+                    } else if (this.name == 'business_entities_id') {
                         value = checkEmptyString(value, null)
                         values['entity_name'] = value ? values['entity_name'] : null;
                     }
@@ -468,13 +527,15 @@
                     values[this.name] = value;
                 })
 
-                if ((!values['business_sites_id']) || (!values['business_units_id']) || (!values['business_entities_id'])) {
+                if ((!values['business_sites_id']) || (!values['business_units_id']) || (!values[
+                        'business_entities_id'])) {
                     toastr.error('Wrong data format please check again');
                     return false
                 }
 
                 return values;
             }
+
             function getSites() {
                 var data = {
                     entities_id: $("#business_entities_id").val()
@@ -485,11 +546,12 @@
                     url: '/business-entities/get-entities',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         $('select#business_sites_id').html(result);
                     }
                 });
             }
+
             function getUnits(formType = null) {
                 var data = {
                     sites_id: $("#business_sites_id").val(),
@@ -507,7 +569,7 @@
                     url: url,
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         if (formType == '_checkbox') {
                             $('#split_business_units_checkbox').html(result);
                         } else {
@@ -517,11 +579,12 @@
                     }
                 });
             }
+
             function getGroupData(dataTable, groupBys) {
                 let updateKey = null
                 groupedData = dataTable.reduce((result, item, i) => {
                     let key = ''
-                    groupBys.forEach(function (d) {
+                    groupBys.forEach(function(d) {
                         key = key + (item[d] ?? '') + '-';
 
                     })
@@ -530,8 +593,11 @@
                         result[key] = [];
                     }
 
-                    const existingItemIndex = result[key].findIndex(function (d) {
-                        return d.financial_year == item.financial_year && d.financial_month == item.financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub && d.business_sites_id == item.business_sites_id && d.business_units_id == item.business_units_id
+                    const existingItemIndex = result[key].findIndex(function(d) {
+                        return d.financial_year == item.financial_year && d.financial_month == item
+                            .financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub && d
+                            .business_sites_id == item.business_sites_id && d.business_units_id ==
+                            item.business_units_id
                     });
 
                     if (existingItemIndex >= 0) {
@@ -551,7 +617,7 @@
                 }, []);
 
                 if (updateKey) {
-                    groupedData[updateKey].map(function (d) {
+                    groupedData[updateKey].map(function(d) {
                         d['amount'] = dataTable[dataTable.length - 1].amount ?? 0
                         return d
                     })
@@ -559,6 +625,7 @@
 
                 return groupedData;
             }
+
             function checkEmptyString(text, defaultValue) {
                 if (typeof text === "string" && text.trim() !== "") {
                     return text;
@@ -568,21 +635,24 @@
                     return defaultValue;
                 }
             }
+
             function reloadTable() {
                 table.clear();
                 console.log('dataTable', dataTable);
                 table.rows.add(dataTable);
                 table.draw();
             }
-            function removeDataTableBySelections(){
+
+            function removeDataTableBySelections() {
                 let selectionRows = table.rows('.selected').data().toArray();
-                console.log(selectionRows)
                 // let data = getAllInput();
                 if (selectionRows.length > 0) {
                     let filtered = [];
-                    dataTable.forEach(function (d) {
+                    dataTable.forEach(function(d) {
                         // console.log(d.coa, data.coa, d.coa_sub, data.coa_sub, d.financial_year, data.financial_year, d.financial_month, data.financial_month)
-                        let selectedRow = selectionRows.find(row =>  row.business_units_id == d.business_units_id && row.business_entities_id == d.business_entities_id && row.business_sites_id == d.business_sites_id)
+                        let selectedRow = selectionRows.find(row => row.business_units_id == d
+                            .business_units_id && row.business_entities_id == d.business_entities_id &&
+                            row.business_sites_id == d.business_sites_id)
                         if (!selectedRow) {
                             filtered.push(d)
                         }
@@ -591,15 +661,16 @@
                         // }
                     });
                     return filtered;
-                } else{
+                } else {
                     return dataTable
                 }
             }
-            function getFormData(form){
+
+            function getFormData(form) {
                 var unindexed_array = $(form).serializeArray();
                 var indexed_array = {};
 
-                $.map(unindexed_array, function(n, i){
+                $.map(unindexed_array, function(n, i) {
                     indexed_array[n['name']] = n['value'];
                 });
 
@@ -608,16 +679,16 @@
 
             __page_leave_confirmation('#user_edit_form');
 
-            $('#selected_contacts').on('ifChecked', function (event) {
+            $('#selected_contacts').on('ifChecked', function(event) {
                 $('div.selected_contacts_div').removeClass('hide');
             });
-            $('#selected_contacts').on('ifUnchecked', function (event) {
+            $('#selected_contacts').on('ifUnchecked', function(event) {
                 $('div.selected_contacts_div').addClass('hide');
             });
-            $('#allow_login').on('ifChecked', function (event) {
+            $('#allow_login').on('ifChecked', function(event) {
                 $('div.user_auth_fields').removeClass('hide');
             });
-            $('#allow_login').on('ifUnchecked', function (event) {
+            $('#allow_login').on('ifUnchecked', function(event) {
                 $('div.user_auth_fields').addClass('hide');
             });
 
@@ -626,20 +697,20 @@
                     url: '/contacts/customers',
                     dataType: 'json',
                     delay: 250,
-                    data: function (params) {
+                    data: function(params) {
                         return {
                             q: params.term, // search term
                             page: params.page,
                             all_contact: true
                         };
                     },
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
                             results: data,
                         };
                     },
                 },
-                templateResult: function (data) {
+                templateResult: function(data) {
                     var template = '';
                     if (data.supplier_business_name) {
                         template += data.supplier_business_name + "<br>";
@@ -649,7 +720,7 @@
                     return template;
                 },
                 minimumInputLength: 1,
-                escapeMarkup: function (markup) {
+                escapeMarkup: function(markup) {
                     return markup;
                 },
             });
@@ -665,10 +736,10 @@
                             url: "/business/register/check-email",
                             type: "post",
                             data: {
-                                email: function () {
+                                email: function() {
                                     return $("#email").val();
                                 },
-                                user_id: {{$user->id}}
+                                user_id: {{ $user->id }}
                             }
                         }
                     },
@@ -684,11 +755,11 @@
                             url: "/business/register/check-username",
                             type: "post",
                             data: {
-                                username: function () {
+                                username: function() {
                                     return $("#username").val();
                                 },
-                                @if(!empty($username_ext))
-                                username_ext: "{{$username_ext}}"
+                                @if (!empty($username_ext))
+                                    username_ext: "{{ $username_ext }}"
                                 @endif
                             }
                         }
@@ -705,15 +776,18 @@
                         remote: 'Invalid username or User already exist'
                     },
                     email: {
-                        remote: '{{ __("validation.unique", ["attribute" => __("business.email")]) }}'
+                        remote: '{{ __('validation.unique', ['attribute' => __('business.email')]) }}'
                     }
                 },
 
                 submitHandler: function(form) {
                     var formData = getFormData(form);
-                    formData['location_permissions'] =  Array.from(new Set(dataTable.map(data => 'location.' + data.business_entities_id)));
-                    formData['location_entities_permissions'] = Array.from(new Set(dataTable.map(data => 'location_entities.' + data.business_sites_id)));
-                    formData['location_units_permissions'] = Array.from(new Set(dataTable.map(data => 'location_units.' + data.business_units_id)));
+                    formData['location_permissions'] = Array.from(new Set(dataTable.map(data =>
+                        'location.' + data.business_entities_id)));
+                    formData['location_entities_permissions'] = Array.from(new Set(dataTable.map(data =>
+                        'location_entities.' + data.business_sites_id)));
+                    formData['location_units_permissions'] = Array.from(new Set(dataTable.map(data =>
+                        'location_units.' + data.business_units_id)));
                     console.log(formData)
                     $.ajax({
                         method: $(form).attr('method'),
@@ -734,7 +808,5 @@
             });
 
         });
-
-
     </script>
 @endsection

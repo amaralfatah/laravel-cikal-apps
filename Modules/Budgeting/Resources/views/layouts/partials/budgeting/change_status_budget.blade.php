@@ -129,7 +129,7 @@
                         // checkApprove();
                         // reloadTable(filteredArray)
                         toastr.success(result.msg);
-                        location.reload();
+                        // location.reload();
                     } else {
                         toastr.error(result.msg);
                         form.find('button[type="submit"]').attr('disabled', false);
