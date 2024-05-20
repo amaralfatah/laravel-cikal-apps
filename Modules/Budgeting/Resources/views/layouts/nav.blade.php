@@ -21,7 +21,7 @@
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.create'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'requests') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner') }}">{{ __('List Budget Requests') }}</a>
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner') }}">{{ __('List Budget Requests') }}</a>
                     </li>
                 @endif
             </ul>
@@ -30,15 +30,23 @@
                 @if (auth()->user()->can('budgeting.create'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'create-budget-request') class="active" @endif>
                         <a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@createBudgetRequest') }}">{{ __('Create Budget Request') }}</a>
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@createBudgetRequest') }}">{{ __('Create Budget Request') }}</a>
                     </li>
                 @endif
             </ul>
 
+            {{-- <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.create'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'list-budget-plan') class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@listBudgetPlan') }}">{{ __('List Budget Plans') }}</a>
+                    </li>
+                @endif
+            </ul> --}}
+
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.view_budget_plan'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'plans') class="active" @endif><a
-                                href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget Plan') }}</a>
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@plan') }}">{{ __('Create Budget Plan') }}</a>
                     </li>
                 @endif
             </ul>
@@ -66,21 +74,26 @@
         /* margin-left: -100px; */
 
     }
-   div .container-fluid .nav>li>a{
-    padding-left: 0px;
-    margin-left: 20px;
-    margin-top: 10px;
-   }
-    
-    @media (min-width:768px) {
-    .container-fluid > .navbar-collapse, .container-fluid > .navbar-header, .container > .navbar-collapse, .container > .navbar-header {
-        margin-right: 0;
-        padding-top: 20px;
-        /* padding: 10px 20px; */
-        margin-left: -29px;
-        display: contents;
+
+    div .container-fluid .nav>li>a {
+        padding-left: 0px;
+        margin-left: 20px;
+        margin-top: 10px;
     }
-}
+
+    @media (min-width:768px) {
+
+        .container-fluid>.navbar-collapse,
+        .container-fluid>.navbar-header,
+        .container>.navbar-collapse,
+        .container>.navbar-header {
+            margin-right: 0;
+            padding-top: 20px;
+            /* padding: 10px 20px; */
+            margin-left: -29px;
+            display: contents;
+        }
+    }
 
     .container-fluid {
         padding-right: 15px;

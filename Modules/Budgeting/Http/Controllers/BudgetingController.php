@@ -138,6 +138,24 @@ class BudgetingController extends Controller
         );
     }
 
+    public function listBudgetPlan()
+    {
+        $businessId = auth()->user()->business_id;
+        $isAjax = request()->ajax();
+        $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
+
+        $viewData = $this->budgetService->viewData->owner($businessId);
+        if ($isAjax) {
+            $query = $this->budgetService->getListBudgetPlan()->with(['transactions:id,ref_no,payment_status', 'attachments']);
+            return $this->budgetService->viewData->table->owner($query);
+        }
+
+        return view(
+            'budgeting::layouts.partials.budgeting.list_budget_plan',
+            $viewData
+        );
+    }
+
 
     /**
      * @param Request $request

@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Matrix\Builder;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Services\BudgetService;
@@ -81,9 +82,10 @@ class TransactionPaymentController extends Controller
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');
             $transaction = Transaction::where('business_id', $business_id)
-                                      ->with(['contact', 'budgetRequest'])
-                                      ->findOrFail($transaction_id);
+                ->with(['contact', 'budgetRequest'])
+                ->findOrFail($transaction_id);
 
+            $props = $request->all();
             $transaction_before = $transaction->replicate();
 
             if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') ||
@@ -96,7 +98,7 @@ class TransactionPaymentController extends Controller
                 $inputs = $request->only([
                     'amount', 'method', 'note', 'card_number', 'card_holder_name',
                     'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                    'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder','document'
+                    'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder', 'document'
                 ]);
                 $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
                 $inputs['transaction_id'] = $transaction->id;
@@ -120,11 +122,45 @@ class TransactionPaymentController extends Controller
 
                 $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
 
+                $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction_id) {
+                    $query->where('id', $transaction_id);
+                })->get();
+
+                $newJournalEntry = [
+                    "created_by_id" => $journalEntries[0]->created_by_id,
+                    "transaction_number" => $journalEntries[0]->transaction_number,
+                    "payment_detail_id" => $journalEntries[0]->payment_detail_id,
+                    "location_id" => $journalEntries[0]->location_id,
+                    "business_sites_id" => $journalEntries[0]->business_sites_id,
+                    "business_units_id" => $journalEntries[0]->business_units_id,
+                    "currency_id" => $journalEntries[0]->currency_id,
+                    "chart_of_account_id" => $props['coa'],
+                    "transaction_type" => $journalEntries[0]->transaction_type,
+                    "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
+                    "name" => $journalEntries[0]->name,
+                    "date" => $journalEntries[0]->date,
+                    "month" => $journalEntries[0]->month,
+                    "year" => $journalEntries[0]->year,
+                    "reference" => $journalEntries[0]->reference,
+                    "contact_id" => $journalEntries[0]->contact_id,
+                    "debit" => 0,
+                    "credit" => $journalEntries[0]->debit,
+                    "balance" => $journalEntries[0]->balance,
+                    "active" => $journalEntries[0]->active,
+                    "reversed" => $journalEntries[0]->reversed,
+                    "reversible" => $journalEntries[0]->reversible,
+                    "manual_entry" => $journalEntries[0]->manual_entry,
+                    "notes" =>  $props['note'],
+                    "created_at" => now(),
+                    "updated_at" => now(),
+                ];
             }
 
-           if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
-               $this->budgetService->updateFtaWhenPaid($transaction);
-           }
+            JournalEntry::create($newJournalEntry);
+
+            if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
+                $this->budgetService->updateFtaWhenPaid($transaction);
+            }
 
             $output = [
                 'success' => true,
@@ -174,18 +210,22 @@ class TransactionPaymentController extends Controller
                     ->with(compact('budgetRequest'));
 
                 // Info : Kalo langsung nembak ke show_budget_payments currency nya dak muncul aneh
-//                if (count($budgetRequest->transactions) > 1) {
-//                    return view('transaction_payment.show_budget_payments')
-//                        ->with(compact('budgetRequest'));
-//                } else{
-//                    $id = collect($budgetRequest->transactions ?? [])->first()->id ?? null;
-//                }
+                //                if (count($budgetRequest->transactions) > 1) {
+                //                    return view('transaction_payment.show_budget_payments')
+                //                        ->with(compact('budgetRequest'));
+                //                } else{
+                //                    $id = collect($budgetRequest->transactions ?? [])->first()->id ?? null;
+                //                }
             }
 
 
             $transaction = Transaction::where('transactions.id', $id)
-                ->join('transaction_payments', 'transaction_payments.transaction_id', '=',
-                    'transactions.id')
+                ->join(
+                    'transaction_payments',
+                    'transaction_payments.transaction_id',
+                    '=',
+                    'transactions.id'
+                )
                 ->with(['contact', 'business', 'location', 'entities', 'units', 'transaction_for'])
                 ->first();
 
@@ -199,7 +239,7 @@ class TransactionPaymentController extends Controller
                 $transaction = Transaction::where('transactions.id', $id)
                     ->with(['contact', 'business', 'location', 'entities', 'units', 'transaction_for'])
                     ->first();
-            } else{
+            } else {
                 $differentTransactionId = $transaction->id != $checkTransaction->id;
 
                 if ($differentTransactionId) {
@@ -221,8 +261,6 @@ class TransactionPaymentController extends Controller
 
             return view('transaction_payment.show_payments')
                 ->with(compact('transaction', 'payments', 'payment_types', 'accounts_enabled'));
-
-
         }
     }
 
@@ -321,9 +359,9 @@ class TransactionPaymentController extends Controller
                 $inputs['document'] = $document_name;
             }
 
-             if (str_contains($inputs['ref_number'], 'BDT')) {
-                 JournalEntry::where('id', $transaction->journal_entry_id)->update(['debit' => $transaction->final_total]);
-             }
+            if (str_contains($inputs['ref_number'], 'BDT')) {
+                JournalEntry::where('id', $transaction->journal_entry_id)->update(['debit' => $transaction->final_total]);
+            }
 
             DB::beginTransaction();
 
@@ -333,8 +371,8 @@ class TransactionPaymentController extends Controller
             $payment_status = $this->transactionUtil->updatePaymentStatus($payment->transaction_id);
             $transaction->payment_status = $payment_status;
             if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
-               $this->budgetService->updateFtaWhenPaid($transaction);
-           }
+                $this->budgetService->updateFtaWhenPaid($transaction);
+            }
 
             $this->transactionUtil->activityLog($transaction, 'payment_edited', $transaction_before);
 
@@ -360,7 +398,7 @@ class TransactionPaymentController extends Controller
         if ($request->ajax()) {
             return $output;
         }
-        
+
         return redirect()->back()->with(['status' => $output]);
     }
 
@@ -386,8 +424,10 @@ class TransactionPaymentController extends Controller
                 if (!empty($payment->transaction_id)) {
                     TransactionPayment::deletePayment($payment);
                 } else { //advance payment
-                    $adjusted_payments = TransactionPayment::where('parent_id',
-                        $payment->id)
+                    $adjusted_payments = TransactionPayment::where(
+                        'parent_id',
+                        $payment->id
+                    )
                         ->get();
 
                     $total_adjusted_amount = $adjusted_payments->sum('amount');
@@ -467,9 +507,13 @@ class TransactionPaymentController extends Controller
 
                 //Accounts
                 $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
+                $chartOfAccount = ChartOfAccount::forDropdown($business_id);
+                $coa = $chartOfAccount->filter(function ($name) {
+                    return stripos($name, 'BANK') !== false;
+                });
 
                 $view = view('transaction_payment.payment_row')
-                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts'))->render();
+                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts', 'coa'))->render();
 
                 $output = [
                     'status' => 'due',

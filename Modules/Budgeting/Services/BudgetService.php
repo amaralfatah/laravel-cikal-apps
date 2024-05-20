@@ -25,6 +25,7 @@ use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Entities\TaxRate;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
+use Modules\Budgeting\Entities\BudgetDetail;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Entities\ShareBillRate;
@@ -298,6 +299,11 @@ class BudgetService
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             ->groupBy('budget_no')
             ->orderBy('budget_requests.id', 'desc');
+    }
+
+    public function getListBudgetPlan()
+    {
+        return BudgetDetail::with([])->latest()->get();
     }
 
     public function findTaxRate($id): Model|Builder|null

@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', __( 'lang_v1.treasury_dashboard' ))
+@section('title', __('lang_v1.treasury_dashboard'))
 
 @section('content')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1 style="margin-left: -20px;margin-top:-20px">Treasury 
+            <h1 style="margin-left: -20px;margin-top:-20px">Treasury
                 {{-- <small>Dashboard</small> --}}
             </h1>
         </section>
@@ -24,7 +24,7 @@
                         <p>Total Payment Due</p>
                     </div>
                     <div class="icon" id="selectDue">
-                        <i>{{$countPaymentDue}}</i>
+                        <i>{{ $countPaymentDue }}</i>
                     </div>
                 </div>
             </div>
@@ -38,7 +38,7 @@
                         <p>Total Payment Partial</p>
                     </div>
                     <div class="icon" id="selectPartial">
-                        <i>{{$countPaymentPartial}}</i>
+                        <i>{{ $countPaymentPartial }}</i>
                     </div>
                 </div>
             </div>
@@ -51,81 +51,87 @@
                         <p>Total Payment Paid</p>
                     </div>
                     <div class="icon" id="selectPaid">
-                        <i>{{$countPaymentPaid}}</i>
+                        <i>{{ $countPaymentPaid }}</i>
                     </div>
                 </div>
             </div>
         </div>
         @component('components.filters', ['title' => __('report.filters')])
             @include('payment.partials.payment_list_filters')
-            @if(!empty($sources))
+            @if (!empty($sources))
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('payment_list_filter_source',  __('lang_v1.sources') . ':') !!}
+                        {!! Form::label('payment_list_filter_source', __('lang_v1.sources') . ':') !!}
 
-                        {!! Form::select('payment_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+                        {!! Form::select('payment_list_filter_source', $sources, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('lang_v1.all'),
+                        ]) !!}
                     </div>
                 </div>
             @endif
         @endcomponent
     </section>
 
-	<!-- Main content -->
-	<section class="content">
+    <!-- Main content -->
+    <section class="content">
         <div class="row">
             <div class="col-sm-12">
                 <div class="box box-warning">
                     <div class="table-responsive tbl-own">
-                        <table id="table-payment-budget"
-                               class="table table-striped table-condensed table-hover">
+                        <table id="table-payment-budget" class="table table-striped table-condensed table-hover">
                             <thead>
-                            <tr>
-                                <th>{{__('messages.action')}}</th>
-                                <th>Budget No</th>
-                                <th>{{ __('Aging')}}</th>
-                                <th>Amount</th>
-                                <th>{{ __('Payment status')}}</th>
-                                <th>{{ __('lang_v1.payment_method')}}</th>
-                                <th>{{ __(' FTA Status')}}</th>
-                                <th>{{ __('lang_v1.budget_created_at')}}</th>
-                                <th>{{ __('Budget Payment Schedule')}}</th>
-                                <th>{{ __('lang_v1.budget_processing_date')}}</th>
-                                <th>{{ __('lang_v1.budget_paid_date')}}</th>
-                                <th>{{ __('budget Due Date At')}}</th>
-                                <th>Added By</th>
-                                <th>Requiring attention</th>
-                                <th>Business Units</th>
-                                <th>Description</th>
-                                <th>Budget Type</th>
-                                <th>CoA</th>
-                                <th>Invoice</th>
-                                <th>{{ __('Vendor Name') }}</th>
-                                <th>{{ __('Vendor Email') }}</th>
-                                <th>{{ __('Vendor Phone Number') }}</th>
-                                <th>{{ __('Vendor Tax Number') }}</th>
-                                <th>{{ __('Vendor Bank Name') }}</th>
-                                <th>{{ __('Vendor Bank No') }}</th>
-                                <th>{{ __('Vendor Bank Account Holder') }}</th>
-                            </tr>
+                                <tr>
+                                    <th>{{ __('messages.action') }}</th>
+                                    <th>Budget No</th>
+                                    <th>{{ __('Aging') }}</th>
+                                    <th>Amount</th>
+                                    <th>{{ __('Payment status') }}</th>
+                                    <th>{{ __('lang_v1.payment_method') }}</th>
+                                    <th>{{ __(' FTA Status') }}</th>
+                                    <th>{{ __('lang_v1.budget_created_at') }}</th>
+                                    <th>{{ __('Budget Payment Schedule') }}</th>
+                                    <th>{{ __('lang_v1.budget_processing_date') }}</th>
+                                    <th>{{ __('lang_v1.budget_paid_date') }}</th>
+                                    <th>{{ __('budget Due Date At') }}</th>
+                                    <th>Added By</th>
+                                    <th>Requiring attention</th>
+                                    <th>Business Units</th>
+                                    <th>Description</th>
+                                    <th>Budget Type</th>
+                                    <th>CoA</th>
+                                    <th>Invoice</th>
+                                    <th>{{ __('Vendor Name') }}</th>
+                                    <th>{{ __('Vendor Email') }}</th>
+                                    <th>{{ __('Vendor Phone Number') }}</th>
+                                    <th>{{ __('Vendor Tax Number') }}</th>
+                                    <th>{{ __('Vendor Bank Name') }}</th>
+                                    <th>{{ __('Vendor Bank No') }}</th>
+                                    <th>{{ __('Vendor Bank Account Holder') }}</th>
+                                </tr>
                             </thead>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <div class="modal fade treasury_add_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
+        <div class="modal fade treasury_add_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-		<div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-		<div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-		<div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
+        <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
     </section>
 @stop
 
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
-        $(document).ready(function () {
+        $(document).ready(function() {
             $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
                 const form = $(this);
@@ -153,7 +159,9 @@
                             $('div.brands_modal').modal('hide');
                             toastr.success(result.msg);
                             budget_table.ajax.reload();
-                            const evt = new CustomEvent('brandAdded', { detail: result.data });
+                            const evt = new CustomEvent('brandAdded', {
+                                detail: result.data
+                            });
                             window.dispatchEvent(evt);
                         } else {
                             toastr.error(result.msg);
@@ -166,34 +174,36 @@
 
 
 
-        $('.treasury_add_modal').on('shown.bs.modal', function(e) {
-            $('form#treasury_set')
-            .submit(function(e) {
-                e.preventDefault();
-                $.ajax({
-                    method: 'PUT',
-                    url: $('form#treasury_set').attr('action'),
-                    dataType: 'json',
-                    data: $('form#treasury_set').serialize(),
-                    success: function(result) {
-                        console.log(this.data);
-                        if (result.success == true) {
-                            $('div.treasury_add_modal').modal('hide');
-                            toastr.success(result.msg);
-                            budget_table.ajax.reload();
-                        } else {
-                            toastr.error(result.msg);
-                        }
-                        $('form#treasury_set button[type="submit"]').prop('disabled', false)
-                    },
-                });
-            })
+            $('.treasury_add_modal').on('shown.bs.modal', function(e) {
+                $('form#treasury_set')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'PUT',
+                            url: $('form#treasury_set').attr('action'),
+                            dataType: 'json',
+                            data: $('form#treasury_set').serialize(),
+                            success: function(result) {
+                                console.log(this.data);
+                                if (result.success == true) {
+                                    $('div.treasury_add_modal').modal('hide');
+                                    toastr.success(result.msg);
+                                    budget_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#treasury_set button[type="submit"]').prop(
+                                    'disabled', false)
+                            },
+                        });
+                    })
             });
             //Date range as a button
             $('#payment_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
-                function (start, end) {
-                    $('#payment_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                function(start, end) {
+                    $('#payment_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end
+                        .format(moment_date_format));
                     budget_table.ajax.reload();
                 }
             );
@@ -201,15 +211,17 @@
                 $('#payment_list_filter_date_range').val('');
                 budget_table.ajax.reload();
             });
-            budget_table = $('#table-payment-budget').DataTable({   
+            budget_table = $('#table-payment-budget').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: '/treasury-dashboard/list-budget-request',
-                    data: function (d) {
-                        if($('#payment_list_filter_date_range').val()) {
-                            var start = $('#payment_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
-                            var end = $('#payment_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                    data: function(d) {
+                        if ($('#payment_list_filter_date_range').val()) {
+                            var start = $('#payment_list_filter_date_range').data('daterangepicker')
+                                .startDate.format('YYYY-MM-DD');
+                            var end = $('#payment_list_filter_date_range').data('daterangepicker')
+                                .endDate.format('YYYY-MM-DD');
                             d.start_date = start;
                             d.end_date = end;
                         }
@@ -219,74 +231,152 @@
                         d.treasury_filter_payment_status = $('#treasury_filter_payment_status').val();
                         d.payment_method = $('#payment_method').val();
 
-                        if($('#payment_list_filter_source').length) {
+                        if ($('#payment_list_filter_source').length) {
                             d.source = $('#payment_list_filter_source').val();
                         }
 
                         d = __datatable_ajax_callback(d);
                     },
                 },
-                columns: [
-                    { data: 'action', name: 'action' },
-                    {data: 'budget_no', name: 'budget_no'},
-                    { data: 'aging', name: 'budget_no', search: false },
-                    {data: 'amount', name: 'budget_requests.amount'},
-                    { data: 'status', name: 'budget_requests.status' },
-                    { data: 'payment_method', name: 'payment_method' },
-                    { data: 'fta_status', name: 'fta_status' },
-                    { data: 'date', name: 'budget_requests.created_at' },
-                    { data: 'schedule', name: 'schedule' },
-                    { data: 'processing_date', name: 'transactions.processing_date' },
-                    { data: 'transaction_dates', name: 'transactions.transaction_date' },
-                    { data: 'due_date', name: 'transactions.due_date_at' },
-                    { data: 'added_by', name: 'users.first_name' },
-                    {data: 'payment_type', name: 'budget_requests.payment_type'},
-                    { data: 'units_name', name: 'bu.name' },
-                    {data: 'desc', name: 'budget_requests.desc'},
-                    {data: 'budget_type', name: 'budget_requests.budget_type'},
-                    {data: 'coa_name', name: 'budget_requests.coa'},
-                    {data: 'invoice_type', name: 'budget_requests.invoice_type'},
-                    { data: 'vendor_name', name: 'vendor_name' },
-                    { data: 'vendor_email', name: 'vendor_email' },
-                    { data: 'vendor_phone_number', name: 'vendor_phone_number' },
-                    { data: 'vendor_tax_number', name: 'vendor_tax_number' },
-                    { data: 'vendor_bank_accounts', name: 'vendor_bank_accounts' },
-                    { data: 'vendor_bank_name', name: 'vendor_bank_name' },
-                    { data: 'vendor_bank_account_holder', name: 'vendor_bank_account_holder' },
+                columns: [{
+                        data: 'action',
+                        name: 'action'
+                    },
+                    {
+                        data: 'budget_no',
+                        name: 'budget_no'
+                    },
+                    {
+                        data: 'aging',
+                        name: 'budget_no',
+                        search: false
+                    },
+                    {
+                        data: 'amount',
+                        name: 'budget_requests.amount'
+                    },
+                    {
+                        data: 'status',
+                        name: 'budget_requests.status'
+                    },
+                    {
+                        data: 'payment_method',
+                        name: 'payment_method'
+                    },
+                    {
+                        data: 'fta_status',
+                        name: 'fta_status'
+                    },
+                    {
+                        data: 'date',
+                        name: 'budget_requests.created_at'
+                    },
+                    {
+                        data: 'schedule',
+                        name: 'schedule'
+                    },
+                    {
+                        data: 'processing_date',
+                        name: 'transactions.processing_date'
+                    },
+                    {
+                        data: 'transaction_dates',
+                        name: 'transactions.transaction_date'
+                    },
+                    {
+                        data: 'due_date',
+                        name: 'transactions.due_date_at'
+                    },
+                    {
+                        data: 'added_by',
+                        name: 'users.first_name'
+                    },
+                    {
+                        data: 'payment_type',
+                        name: 'budget_requests.payment_type'
+                    },
+                    {
+                        data: 'units_name',
+                        name: 'bu.name'
+                    },
+                    {
+                        data: 'desc',
+                        name: 'budget_requests.desc'
+                    },
+                    {
+                        data: 'budget_type',
+                        name: 'budget_requests.budget_type'
+                    },
+                    {
+                        data: 'coa_name',
+                        name: 'budget_requests.coa'
+                    },
+                    {
+                        data: 'invoice_type',
+                        name: 'budget_requests.invoice_type'
+                    },
+                    {
+                        data: 'vendor_name',
+                        name: 'vendor_name'
+                    },
+                    {
+                        data: 'vendor_email',
+                        name: 'vendor_email'
+                    },
+                    {
+                        data: 'vendor_phone_number',
+                        name: 'vendor_phone_number'
+                    },
+                    {
+                        data: 'vendor_tax_number',
+                        name: 'vendor_tax_number'
+                    },
+                    {
+                        data: 'vendor_bank_accounts',
+                        name: 'vendor_bank_accounts'
+                    },
+                    {
+                        data: 'vendor_bank_name',
+                        name: 'vendor_bank_name'
+                    },
+                    {
+                        data: 'vendor_bank_account_holder',
+                        name: 'vendor_bank_account_holder'
+                    },
                 ],
             });
 
-            $(document).on('click', '.show_detail_budget', function () {
-                console.log('aa');
+            $(document).on('click', '.show_detail_budget', function() {
                 var url = $(this).data('href');
                 $.ajax({
                     method: 'GET',
                     url: url,
                     dataType: 'html',
-                    success: function (result) {
+                    success: function(result) {
                         $('#status_modal').html(result).modal('show');
                     }
                 });
             });
 
-            $(document).on('change', '#payment_list_filter_location_id', function () {
+            $(document).on('change', '#payment_list_filter_location_id', function() {
                 getSites();
             });
 
-            $(document).on('change', '#payment_list_filter_site_id', function () {
+            $(document).on('change', '#payment_list_filter_site_id', function() {
                 getUnits();
                 getUnits('_checkbox');
             });
 
             $(document).on('change',
-                    '#payment_list_filter_unit_id,' +
-                    '#payment_list_filter_source,' +
-                    '#treasury_filter_payment_status,' +
-                    '#payment_list_filter_site_id,' +
-                    '#payment_method,' +
-                    '#payment_list_filter_location_id', function() {
-                budget_table.ajax.reload();
-            });
+                '#payment_list_filter_unit_id,' +
+                '#payment_list_filter_source,' +
+                '#treasury_filter_payment_status,' +
+                '#payment_list_filter_site_id,' +
+                '#payment_method,' +
+                '#payment_list_filter_location_id',
+                function() {
+                    budget_table.ajax.reload();
+                });
 
             function getSites() {
                 var data = {
@@ -298,7 +388,7 @@
                     url: '/business-entities/get-entities',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         $('select#business_sites_id').html(result);
                     }
                 });
@@ -315,63 +405,64 @@
                     url: '/business-units/get-units',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
-                            $('select#payment_list_filter_unit_id').html(result);
-                        }
+                    success: function(result) {
+                        $('select#payment_list_filter_unit_id').html(result);
+                    }
                 });
             }
 
-            @if(auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
-            $(document).on('click', '.edit_budget_status', function () {
-                var url = $(this).data('href');
-                $.ajax({
-                    method: 'GET',
-                    url: url,
-                    dataType: 'html',
-                    success: function (result) {
-                        $('#status_modal').html(result).modal('show');
-                    }
+            @if (auth()->user()->can('budgeting.change_status') || auth()->user()->can('payment.view'))
+                $(document).on('click', '.edit_budget_status', function() {
+                    var url = $(this).data('href');
+                    $.ajax({
+                        method: 'GET',
+                        url: url,
+                        dataType: 'html',
+                        success: function(result) {
+                            $('#status_modal').html(result).modal('show');
+                        }
+                    });
                 });
-            });
 
-            $(document).on('click', '.view_payment_modal ', function () {
-                $('#status_modal').modal('hide');
-            });
-
+                $(document).on('click', '.view_payment_modal ', function() {
+                    $('#status_modal').modal('hide');
+                });
             @endif
 
-            $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function (e) {
-                e.preventDefault();
-                var data = $(this).serialize();
-                var ladda = Ladda.create(document.querySelector('.ladda-button'));
-                ladda.start();
-                $.ajax({
-                    method: $(this).attr("method"),
-                    url: $(this).attr("action"),
-                    dataType: "json",
-                    data: data,
-                    success: function (result) {
-                        ladda.stop();
-                        if (result.success == true) {
-                            $('#status_modal').modal('hide');
-                            if (result.msg) {
-                                toastr.success(result.msg);
+            $(document).on('submit',
+                'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ',
+                function(e) {
+                    e.preventDefault();
+                    var data = $(this).serialize();
+                    var ladda = Ladda.create(document.querySelector('.ladda-button'));
+                    ladda.start();
+                    $.ajax({
+                        method: $(this).attr("method"),
+                        url: $(this).attr("action"),
+                        dataType: "json",
+                        data: data,
+                        success: function(result) {
+                            ladda.stop();
+                            if (result.success == true) {
+                                $('#status_modal').modal('hide');
+                                if (result.msg) {
+                                    toastr.success(result.msg);
+                                }
+                                budget_table.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
                             }
-                            budget_table.ajax.reload();
-                        } else {
-                            toastr.error(result.msg);
                         }
-                    }
+                    });
                 });
-            });
 
-            $('.budget_add_modal').on('shown.bs.modal', function (e) {
+            $('.budget_add_modal').on('shown.bs.modal', function(e) {
                 $('form#budgeting_add_form')
-                    .submit(function (e) {
+                    .submit(function(e) {
                         e.preventDefault();
                     })
                     .validate({
-                        submitHandler: function (form) {
+                        submitHandler: function(form) {
                             e.preventDefault();
                             var data = $(form).serialize();
                             $.ajax({
@@ -379,10 +470,11 @@
                                 url: $(form).attr('action'),
                                 dataType: 'json',
                                 data: data,
-                                beforeSend: function (xhr) {
-                                    __disable_submit_button($(form).find('button[type="submit"]'));
+                                beforeSend: function(xhr) {
+                                    __disable_submit_button($(form).find(
+                                        'button[type="submit"]'));
                                 },
-                                success: function (result) {
+                                success: function(result) {
                                     if (result.success == true) {
                                         $('div.budget_add_modal').modal('hide');
                                         // $('div.location_edit_modal').modal('hide');
@@ -399,26 +491,27 @@
 
         });
 
-        $(document).on('change', '#show_all_entities', function () {
+        $(document).on('change', '#show_all_entities', function() {
             var entitiesDropdown = $('#business_entities_id');
             entitiesDropdown.prop('disabled', $(this).is(':checked'));
         });
 
-        $(document).on('change', '#show_all_sites', function () {
+        $(document).on('change', '#show_all_sites', function() {
             var sitesDropdown = $('#business_sites_id');
             sitesDropdown.prop('disabled', $(this).is(':checked'));
         });
 
-        $(document).on('change', '#show_all_units', function () {
+        $(document).on('change', '#show_all_units', function() {
             var unitsDropdown = $('#business_units_id');
             unitsDropdown.prop('disabled', $(this).is(':checked'));
         });
 
 
-        $(document).ready(function () {
-            $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox').closest('.qlok-form').hide();
+        $(document).ready(function() {
+            $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox')
+                .closest('.qlok-form').hide();
 
-            $(document).on('change', '#invoice_type', function () {
+            $(document).on('change', '#invoice_type', function() {
                 var selectedInvoiceType = $(this).val();
                 if (selectedInvoiceType === 'split') {
                     $('#split_business_units_checkbox').closest('.qlok-form').show();
@@ -456,9 +549,5 @@
 
             return jsonData;
         }
-
-        
-
     </script>
 @endsection
-

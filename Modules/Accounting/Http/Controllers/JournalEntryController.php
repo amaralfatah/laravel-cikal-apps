@@ -34,85 +34,85 @@ use Modules\Accounting\Services\Datatables\JournalDataTablesService;
 class JournalEntryController extends Controller
 {
 	public Util $commonUtil;
-    public JournalEntryService $journalEntryService;
-    public JournalDataTablesService $journalDataTablesService;
+	public JournalEntryService $journalEntryService;
+	public JournalDataTablesService $journalDataTablesService;
 
 	public function __construct(Util $commonUtil, JournalEntryService $journalEntryService, JournalDataTablesService $journalDataTablesService)
 	{
 		$this->commonUtil = $commonUtil;
-        $this->journalEntryService = $journalEntryService;
-        $this->journalDataTablesService = $journalDataTablesService;
+		$this->journalEntryService = $journalEntryService;
+		$this->journalDataTablesService = $journalDataTablesService;
 	}
 
-    /**
-     * Display a listing of the resource.
-     * @return Application|Factory|View|DataTableAbstract|EloquentDataTable
-     * @throws Exception
-     */
+	/**
+	 * Display a listing of the resource.
+	 * @return Application|Factory|View|DataTableAbstract|EloquentDataTable
+	 * @throws Exception
+	 */
 	public function index(Request $request)
 	{
-		$business_id              = request ()->session ()->get ( 'user.business_id' );
-        if ($request->ajax()) {
-            $query = $this->journalEntryService->journalEntryData(request());
-            return $this->journalDataTablesService->dataTableJournal($query);
-        }
-		$chart_of_accounts = ChartOfAccount::forDropdown ( $business_id, false );
-		$business_locations = BusinessLocation::forDropdown ( $business_id, false );
+		$business_id              = request()->session()->get('user.business_id');
+		if ($request->ajax()) {
+			$query = $this->journalEntryService->journalEntryData(request());
+			return $this->journalDataTablesService->dataTableJournal($query);
+		}
+		$chart_of_accounts = ChartOfAccount::forDropdown($business_id, false);
+		$business_locations = BusinessLocation::forDropdown($business_id, false);
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
-        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+		$businessUnits = BusinessUnits::forDropdown($business_id, false);
 
-		return view ( 'accounting::journal_entry.index', compact ( 'business_locations', 'businessSites', 'businessUnits', 'chart_of_accounts' ) );
+		return view('accounting::journal_entry.index', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_accounts'));
 	}
 
 	/**
 	 * Show the form for creating a new resource.
 	 * @return Application|Factory|View
-     */
+	 */
 	public function create()
 	{
-		$chart_of_accounts  = ChartOfAccount::forBusiness ()->where ( 'active', 1 )->orderBy ( 'gl_code' )->get ();
-		$payment_types      = PaymentType::getTypesCollection ();
+		$chart_of_accounts  = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
+		$payment_types      = PaymentType::getTypesCollection();
 		// $business_locations = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
-		$business_locations = BusinessLocation::forDropdown ( session ( 'business.id' ), false );
-		$businessSites = BusinessEntities::forDropdown(session ( 'business.id' ), false);
-        $businessUnits = BusinessUnits::forDropdown(session ( 'business.id' ), false);
-		
-		$currencies         = Currency::all ();
+		$business_locations = BusinessLocation::forDropdown(session('business.id'), false);
+		$businessSites = BusinessEntities::forDropdown(session('business.id'), false);
+		$businessUnits = BusinessUnits::forDropdown(session('business.id'), false);
 
-		return view ( 'accounting::journal_entry.create', compact ( 'chart_of_accounts', 'payment_types', 'business_locations', 'currencies', 'businessSites', 'businessUnits' ) );
+		$currencies         = Currency::all();
+
+		return view('accounting::journal_entry.create', compact('chart_of_accounts', 'payment_types', 'business_locations', 'currencies', 'businessSites', 'businessUnits'));
 	}
 
-    /**
-     * Store a newly created resource in storage.
-     * @param  Request  $request
-     * @return RedirectResponse|Response
-     * @throws Throwable
-     */
+	/**
+	 * Store a newly created resource in storage.
+	 * @param  Request  $request
+	 * @return RedirectResponse|Response
+	 * @throws Throwable
+	 */
 	public function store(Request $request): RedirectResponse|Response
-    {
-		$request->validate ( [
-			'location_id'        => [ 'required' ],
-			'business_sites_id'  => [ 'required' ],
-			'business_units_id'  => [ 'required' ],
-			'currency_id'        => [ 'required' ],
-			'journal_entry_data' => [ 'required', 'array' ], // {'debit', 'credit', 'amount', 'notes'}
-			'date'               => [ 'required', 'date' ],
-		] );
+	{
+		$request->validate([
+			'location_id'        => ['required'],
+			'business_sites_id'  => ['required'],
+			'business_units_id'  => ['required'],
+			'currency_id'        => ['required'],
+			'journal_entry_data' => ['required', 'array'], // {'debit', 'credit', 'amount', 'notes'}
+			'date'               => ['required', 'date'],
+		]);
 
 		foreach ($request->journal_entry_data as $data) {
 			try {
-				DB::beginTransaction ();
+				DB::beginTransaction();
 
 				$payment_detail                   = new PaymentDetail();
-				$payment_detail->created_by_id    = Auth::id ();
+				$payment_detail->created_by_id    = Auth::id();
 				$payment_detail->payment_type_id  = $request->payment_type_id;
 				$payment_detail->transaction_type = 'journal_manual_entry';
-				$payment_detail->save ();
+				$payment_detail->save();
 
 				//debit account
-				$transaction_number                 = generateUniqueNumber ();
+				$transaction_number                 = generateUniqueNumber();
 				$journal_entry                      = new JournalEntry();
-				$journal_entry->created_by_id       = Auth::id ();
+				$journal_entry->created_by_id       = Auth::id();
 				$journal_entry->payment_detail_id   = $payment_detail->id;
 				$journal_entry->transaction_number  = $transaction_number;
 				$journal_entry->location_id         = $request->location_id;
@@ -122,17 +122,17 @@ class JournalEntryController extends Controller
 				$journal_entry->chart_of_account_id = $data['debit'];
 				$journal_entry->transaction_type    = 'manual_entry';
 				$journal_entry->date                = $request->date;
-				$date                               = explode ( '-', $request->date );
+				$date                               = explode('-', $request->date);
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
 				$journal_entry->debit               = $data['amount'];
 				$journal_entry->manual_entry        = 1;
 				$journal_entry->notes               = $data['notes'];
-				$journal_entry->save ();
+				$journal_entry->save();
 
 				//credit account
 				$journal_entry                      = new JournalEntry();
-				$journal_entry->created_by_id       = Auth::id ();
+				$journal_entry->created_by_id       = Auth::id();
 				$journal_entry->transaction_number  = $transaction_number;
 				$journal_entry->payment_detail_id   = $payment_detail->id;
 				$journal_entry->location_id         = $request->location_id;
@@ -142,49 +142,45 @@ class JournalEntryController extends Controller
 				$journal_entry->chart_of_account_id = $data['credit'];
 				$journal_entry->transaction_type    = 'manual_entry';
 				$journal_entry->date                = $request->date;
-				$date                               = explode ( '-', $request->date );
+				$date                               = explode('-', $request->date);
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
 				$journal_entry->credit              = $data['amount'];
 				$journal_entry->manual_entry        = 1;
 				$journal_entry->notes               = $data['notes'];
-				$journal_entry->save ();
+				$journal_entry->save();
 
-				activity ()
-					->on ( $journal_entry )
-					->withProperties ( [ 'id' => $journal_entry->id ] )
-					->log ( 'Create Journal Entry' )
-				;
+				activity()
+					->on($journal_entry)
+					->withProperties(['id' => $journal_entry->id])
+					->log('Create Journal Entry');
 
-				DB::commit ();
-			}
-			catch ( Exception $e ) {
-				DB::rollBack ();
-				return (new FlashService())->onException ( $e )->redirectBackWithInput ();
+				DB::commit();
+			} catch (Exception $e) {
+				DB::rollBack();
+				return (new FlashService())->onException($e)->redirectBackWithInput();
 			}
 		}
 
-		(new FlashService())->onSave ();
-return redirect('accounting/journal-entry');
-
+		(new FlashService())->onSave();
+		return redirect('accounting/journal-entry');
 	}
 
 	/**
 	 * Show the specified resource.
 	 * @param string $id
 	 * @return Application|Factory|View
-     */
+	 */
 	public function show(string $id): Application|Factory|View
-    {
-		$data = JournalEntry::where ( 'transaction_number', $id )
-		                    ->with ( 'chart_of_account' )
-		                    ->with ( 'business_location' )
-		                    ->with ( 'entities' )
-		                    ->with ( 'units' )
-		                    ->with ( 'transactions' )
-		                    ->get ()
-		;
-		return view ( 'accounting::journal_entry.show', compact ( 'data' ) );
+	{
+		$data = JournalEntry::where('transaction_number', $id)
+			->with('chart_of_account')
+			->with('business_location')
+			->with('entities')
+			->with('units')
+			->with('transactions')
+			->get();
+		return view('accounting::journal_entry.show', compact('data'));
 	}
 
 	/**
@@ -194,67 +190,65 @@ return redirect('accounting/journal-entry');
 	 */
 	public function edit($id)
 	{
-		return view ( 'accounting::journal_entry.edit' );
+		return view('accounting::journal_entry.edit');
 	}
 
 	public function reverse($old_transaction_number)
 	{
-		$journal_entry = JournalEntry::leftJoin ( "business_locations", "business_locations.id", "journal_entries.location_id" )
-		                             ->where ( 'transaction_number', $old_transaction_number )
-		                             ->where ( 'business_locations.business_id', session ( 'business.id' ) )
-		;
+		$journal_entry = JournalEntry::leftJoin("business_locations", "business_locations.id", "journal_entries.location_id")
+			->where('transaction_number', $old_transaction_number)
+			->where('business_locations.business_id', session('business.id'));
 
-		$journal_entry->update ( [ 'reversed' => 1, 'reversible' => 0 ] );
+		$journal_entry->update(['reversed' => 1, 'reversible' => 0]);
 		//create new transactions to reverse these
-		$new_transaction_number = generateUniqueNumber ();
+		$new_transaction_number = generateUniqueNumber();
 
-		foreach ($journal_entry->get () as $key) {
-			if (empty( $key->debit )) {
+		foreach ($journal_entry->get() as $key) {
+			if (empty($key->debit)) {
 				//credit account
 				$journal_entry                      = new JournalEntry();
-				$journal_entry->created_by_id       = Auth::id ();
+				$journal_entry->created_by_id       = Auth::id();
 				$journal_entry->transaction_number  = $new_transaction_number;
 				$journal_entry->payment_detail_id   = $key->payment_detail_id;
 				$journal_entry->location_id         = $key->location_id;
 				$journal_entry->currency_id         = $key->currency_id;
 				$journal_entry->chart_of_account_id = $key->chart_of_account_id;
 				$journal_entry->transaction_type    = $key->transaction_type;
-				$journal_entry->date                = date ( "Y-m-d" );
-				$date                               = explode ( '-', date ( "Y-m-d" ) );
+				$journal_entry->date                = date("Y-m-d");
+				$date                               = explode('-', date("Y-m-d"));
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
 				$journal_entry->debit               = $key->credit;
 				$journal_entry->reference           = $key->reference;
 				$journal_entry->manual_entry        = $key->manual_entry;
 				$journal_entry->notes               = $key->notes;
-				$journal_entry->save ();
+				$journal_entry->save();
 			} else {
 				//debit account
 				$journal_entry                      = new JournalEntry();
-				$journal_entry->created_by_id       = Auth::id ();
+				$journal_entry->created_by_id       = Auth::id();
 				$journal_entry->transaction_number  = $new_transaction_number;
 				$journal_entry->payment_detail_id   = $key->payment_detail_id;
 				$journal_entry->location_id         = $key->location_id;
 				$journal_entry->currency_id         = $key->currency_id;
 				$journal_entry->chart_of_account_id = $key->chart_of_account_id;
 				$journal_entry->transaction_type    = $key->transaction_type;
-				$journal_entry->date                = date ( "Y-m-d" );
-				$date                               = explode ( '-', date ( "Y-m-d" ) );
+				$journal_entry->date                = date("Y-m-d");
+				$date                               = explode('-', date("Y-m-d"));
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
 				$journal_entry->credit              = $key->debit;
 				$journal_entry->reference           = $key->reference;
 				$journal_entry->manual_entry        = $key->manual_entry;
 				$journal_entry->notes               = $key->notes;
-				$journal_entry->save ();
+				$journal_entry->save();
 			}
 		}
-		activity ()
-			->on ( $journal_entry )
-			->withProperties ( [ 'id' => $journal_entry->id ] )
-			->log ( 'Reverse Journal Entry' )
-		;
-		(new FlashService())->onSave ();
-		return redirect ()->back ()->with ( "transaction_number", $new_transaction_number );
+		activity()
+			->on($journal_entry)
+			->withProperties(['id' => $journal_entry->id])
+			->log('Reverse Journal Entry');
+		(new FlashService())->onSave();
+		return redirect()->back()->with("transaction_number", $new_transaction_number);
 	}
 }

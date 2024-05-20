@@ -69,6 +69,7 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
     // -- Settings
     Route::prefix('plans')->group(function () {
         Route::get('/', [BudgetingController::class, 'plan']);
+        Route::get('/list', [BudgetingController::class, 'listBudgetPlan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
         Route::get('/view', [BudgetingController::class, 'viewPlan']);
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
