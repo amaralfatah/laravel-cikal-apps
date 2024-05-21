@@ -1,5 +1,5 @@
 //This file contains all common functionality for the application
-$(document).on('submit', 'form', function(e) {
+$(document).on('submit', 'form', function (e) {
     if (!__is_online()) {
         e.preventDefault();
         toastr.error(LANG.not_connected_to_a_network);
@@ -8,12 +8,12 @@ $(document).on('submit', 'form', function(e) {
 
     $(this).find('button[type="submit"]').attr('disabled', true);
 });
-$(document).ready(function() {
+$(document).ready(function () {
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
 
     $.ajaxSetup({
-        beforeSend: function(jqXHR, settings) {
+        beforeSend: function (jqXHR, settings) {
             if (!__is_online()) {
                 toastr.error(LANG.not_connected_to_a_network);
                 return false;
@@ -48,7 +48,7 @@ $(document).ready(function() {
     toastr.options.timeOut = '3000';
 
     //Play notification sound on success, error and warning
-    toastr.options.onShown = function() {
+    toastr.options.onShown = function () {
         if ($(this).hasClass('toast-success')) {
             var audio = $('#success-audio')[0];
             if (audio !== undefined) {
@@ -69,7 +69,7 @@ $(document).ready(function() {
 
     //Default setting for jQuey validator
     jQuery.validator.setDefaults({
-        errorPlacement: function(error, element) {
+        errorPlacement: function (error, element) {
             if (element.hasClass('select2') && element.parent().hasClass('input-group')) {
                 error.insertAfter(element.parent());
             } else if (element.hasClass('select2')) {
@@ -87,14 +87,14 @@ $(document).ready(function() {
             }
         },
 
-        invalidHandler: function() {
+        invalidHandler: function () {
             toastr.error(LANG.some_error_in_input_field);
         },
     });
 
     jQuery.validator.addMethod(
         'max-value',
-        function(value, element, param) {
+        function (value, element, param) {
             var is_draft = false;
             if (
                 $(element).hasClass('pos_quantity') &&
@@ -105,12 +105,12 @@ $(document).ready(function() {
             }
             return is_draft || this.optional(element) || !(param < __number_uf(value));
         },
-        function(params, element) {
+        function (params, element) {
             return $(element).data('msg-max-value');
-        },
+        }
     );
 
-    jQuery.validator.addMethod('abs_digit', function(value, element) {
+    jQuery.validator.addMethod('abs_digit', function (value, element) {
         return this.optional(element) || Number.isInteger(Math.abs(__number_uf(value)));
     });
 
@@ -151,11 +151,11 @@ $(document).ready(function() {
         //     footer: true,
         // },
 
-          // kolom visibility
-        
+        // kolom visibility
+
         {
             extend: 'csv',
-            text: '<img src="/img/export_cvs.svg" alt="File Icon">' ,
+            text: '<img src="/img/export_cvs.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
@@ -171,32 +171,29 @@ $(document).ready(function() {
             },
             footer: true,
         },
-         {
+        {
             extend: 'pdf',
-            text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
+            text: '<img src="/img/export_pdf.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
-    
-                
             },
-            
+
             footer: true,
-            
         },
         {
             extend: 'print',
-            text: '<img src="/img/export_printf.svg" alt="File Icon">' ,
+            text: '<img src="/img/export_printf.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
                 columns: ':visible',
                 stripHtml: true,
             },
             footer: true,
-            customize: function(win) {
+            customize: function (win) {
                 if ($('.print_table_part').length > 0) {
                     $($('.print_table_part').html()).insertBefore(
-                        $(win.document.body).find('table'),
+                        $(win.document.body).find('table')
                     );
                 }
                 if ($(win.document.body).find('table.hide-footer').length) {
@@ -205,14 +202,12 @@ $(document).ready(function() {
                 __currency_convert_recursively($(win.document.body).find('table'));
             },
         },
-       
+
         {
             extend: 'colvis',
             text: '<img src="/img/column2.svg" alt="File Icon">',
             className: 'btn-sm',
         },
-
-       
     ];
 
     // var pdf_btn = {
@@ -222,11 +217,10 @@ $(document).ready(function() {
     //     exportOptions: {
     //         columns: ':visible',
 
-            
     //     },
-        
+
     //     footer: true,
-        
+
     // };
 
     // if (non_utf8_languages.indexOf(app_locale) == -1) {
@@ -277,7 +271,7 @@ $(document).ready(function() {
     $(document).on(
         'click',
         '.input-number .quantity-up, .input-number .quantity-down',
-        function() {
+        function () {
             var input = $(this).closest('.input-number').find('input');
             var qty = __read_number(input);
             var step = 1;
@@ -304,10 +298,10 @@ $(document).ready(function() {
                 __write_number(input, qty - step);
                 input.change();
             }
-        },
+        }
     );
 
-    $('div.pos-tab-menu>div.list-group>a').click(function(e) {
+    $('div.pos-tab-menu>div.list-group>a').click(function (e) {
         e.preventDefault();
         $(this).siblings('a.active').removeClass('active');
         $(this).addClass('active');
@@ -316,7 +310,7 @@ $(document).ready(function() {
         $('div.pos-tab>div.pos-tab-content').eq(index).addClass('active');
     });
 
-    $('.scroll-top-bottom').each(function() {
+    $('.scroll-top-bottom').each(function () {
         $(this).topScrollbar();
     });
 
@@ -364,7 +358,7 @@ var dateRangeSettings = {
         toLabel: '~',
     },
 };
-const dateRangeSettingsMonthly = {
+var dateRangeSettingsMonthly = {
     ranges: ranges,
     startDate: moment().startOf('month'),
     endDate: moment().endOf('month'),
@@ -378,7 +372,7 @@ const dateRangeSettingsMonthly = {
 };
 
 //Check for number string in input field, if data-decimal is 0 then don't allow decimal symbol
-$(document).on('keypress', 'input.input_number', function(event) {
+$(document).on('keypress', 'input.input_number', function (event) {
     var is_decimal = $(this).data('decimal');
 
     if (is_decimal == 0) {
@@ -399,15 +393,15 @@ $(document).on('keypress', 'input.input_number', function(event) {
 });
 
 //Select all input values on click
-$(document).on('click', 'input', function(event) {
+$(document).on('click', 'input', function (event) {
     $(this).select();
 });
 
-$(document).on('click', '.toggle-font-size', function(event) {
+$(document).on('click', '.toggle-font-size', function (event) {
     localStorage.setItem('upos_font_size', $(this).data('size'));
     update_font_size();
 });
-$(document).on('click', '.sidebar-toggle', function() {
+$(document).on('click', '.sidebar-toggle', function () {
     var sidebar_collapse = localStorage.getItem('upos_sidebar_collapse');
     if ($('body').hasClass('sidebar-collapse')) {
         localStorage.setItem('upos_sidebar_collapse', 'false');
@@ -417,7 +411,7 @@ $(document).on('click', '.sidebar-toggle', function() {
 });
 
 //Ask for confirmation for links
-$(document).on('click', 'a.link_confirmation', function(e) {
+$(document).on('click', 'a.link_confirmation', function (e) {
     e.preventDefault();
     swal({
         title: LANG.sure,
@@ -432,7 +426,7 @@ $(document).on('click', 'a.link_confirmation', function(e) {
 });
 
 //Change max quantity rule if lot number changes
-$('table#stock_adjustment_product_table tbody').on('change', 'select.lot_number', function() {
+$('table#stock_adjustment_product_table tbody').on('change', 'select.lot_number', function () {
     var tr = $(this).closest('tr');
     var qty_element = tr.find('input.product_quantity');
     var qty_available_el = tr.find('.qty_available_text');
@@ -500,27 +494,27 @@ $('table#stock_adjustment_product_table tbody').on('change', 'select.lot_number'
     }
     qty_element.trigger('change');
 });
-$('button#btnCalculator, button#return_sale').hover(function() {
+$('button#btnCalculator, button#return_sale').hover(function () {
     $(this).tooltip('show');
 });
-$('button#return_sale').click(function() {
+$('button#return_sale').click(function () {
     $(this).popover('toggle');
 });
-$(document).on('mouseleave', 'button#btnCalculator, button#return_sale', function(e) {
+$(document).on('mouseleave', 'button#btnCalculator, button#return_sale', function (e) {
     $(this).tooltip('hide');
 });
 
 jQuery.validator.addMethod(
     'min-value',
-    function(value, element, param) {
+    function (value, element, param) {
         return this.optional(element) || !(param > __number_uf(value));
     },
-    function(params, element) {
+    function (params, element) {
         return $(element).data('min-value');
-    },
+    }
 );
 
-$(document).on('click', '.view_uploaded_document', function(e) {
+$(document).on('click', '.view_uploaded_document', function (e) {
     e.preventDefault();
     var src = $(this).data('href');
     var html =
@@ -532,17 +526,17 @@ $(document).on('click', '.view_uploaded_document', function(e) {
     $('div.view_modal').html(html).modal('show');
 });
 
-$(document).on('click', '#accordion .box-header', function(e) {
+$(document).on('click', '#accordion .box-header', function (e) {
     if (e.target.tagName == 'A' || e.target.tagName == 'I') {
         return false;
     }
     $(this).find('.box-title a').click();
 });
 
-$(document).on('shown.bs.modal', '.contains_select2, .view_modal', function() {
+$(document).on('shown.bs.modal', '.contains_select2, .view_modal', function () {
     $(this)
         .find('.select2')
-        .each(function() {
+        .each(function () {
             var $p = $(this).parent();
             $(this).select2({ dropdownParent: $p });
         });
@@ -568,7 +562,7 @@ tinymce.overrideDefaults({
 });
 
 // Prevent Bootstrap dialog from blocking focusin
-$(document).on('focusin', function(e) {
+$(document).on('focusin', function (e) {
     if ($(e.target).closest('.tox-tinymce-aux, .moxman-window, .tam-assetmanager-root').length) {
         e.stopImmediatePropagation();
     }
@@ -622,10 +616,10 @@ function updateOnlineStatus() {
     }
 }
 
-$(document).on('change', '.cash_denomination', function() {
+$(document).on('change', '.cash_denomination', function () {
     var total = 0;
     var table = $(this).closest('table');
-    table.find('tbody tr').each(function() {
+    table.find('tbody tr').each(function () {
         var denomination = parseFloat($(this).find('.cash_denomination').attr('data-denomination'));
         var count = $(this).find('.cash_denomination').val()
             ? parseInt($(this).find('.cash_denomination').val())
@@ -640,7 +634,7 @@ $(document).on('change', '.cash_denomination', function() {
 });
 
 //autofocus select2 search input
-let forceFocusFn = function() {
+let forceFocusFn = function () {
     // Gets the search input of the opened select2
     var searchInput = document.querySelector('.select2-container--open .select2-search__field');
     // If exists

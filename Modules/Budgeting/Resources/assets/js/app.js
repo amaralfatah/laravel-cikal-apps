@@ -1,5 +1,4 @@
 $(document).on('change', '#business_entities_id', function () {
-    console.log('sutes clicked');
     getSites();
 });
 

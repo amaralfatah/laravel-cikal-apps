@@ -14,8 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::table('budget_request_details', function (Blueprint $table) {
-            $table->unsignedTinyInteger('financial_year')->nullable()->after('coa_sub_id');
-            $table->unsignedBigInteger('financial_month')->nullable()->after('financial_year');
+            $table->unsignedBigInteger('financial_year')->nullable()->after('coa_sub_id');
+            $table->unsignedTinyInteger('financial_month')->nullable()->after('financial_year');
             $table->string('budget_detail_id')->nullable()->after('financial_month');
         });
     }

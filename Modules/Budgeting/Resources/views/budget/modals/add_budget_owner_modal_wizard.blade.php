@@ -654,6 +654,7 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
+                pageLength: 10,
                 ajax: {
                     url: '/budget/requests',
                     data: function(d) {
@@ -745,151 +746,154 @@
             });
 
             $('#approved_all').on('click', function() {
-                @if (auth()->user()->can('budgeting.approval_as_creator'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
+                if (!checkAll.length) {
+                    toastr.info('please select the budget request');
+                    return false;
+                }
+
+                swal({
+                    title: 'Approve All Budget Requests selected',
+                    text: 'are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        @if (auth()->user()->can('budgeting.approval_as_creator'))
+
+
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/creator',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'approve',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
+
+                        @if (auth()->user()->can('budgeting.approval_as_owner'))
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/owner',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'approve',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
+
+                        @if (auth()->user()->can('budgeting.approval_as_controller'))
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/controller',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'approve',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
                     }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/creator',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_owner'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/owner',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_controller'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/controller',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
+                });
 
             });
 
             $('#rejected_all').on('click', function() {
-                @if (auth()->user()->can('budgeting.approval_as_creator'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
+                if (!checkAll.length) {
+                    toastr.info('please select the budget requests selected');
+                    return false;
+                }
+
+                swal({
+                    title: 'Reject All Budget Request',
+                    text: 'are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (reesult) {
+                        @if (auth()->user()->can('budgeting.approval_as_creator'))
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/creator',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'reject',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
+
+                        @if (auth()->user()->can('budgeting.approval_as_owner'))
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/owner',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'reject',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
+
+                        @if (auth()->user()->can('budgeting.approval_as_controller'))
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/request/approveReject/bulk/controller',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    type: 'reject',
+                                    checkAll
+                                }),
+                                success: function(result) {
+                                    budget_table.ajax.reload();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        @endif
                     }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/creator',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_owner'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/owner',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_controller'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/controller',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
+                });
             });
 
             // $('#data-table-recent').on('click', '#select-all-checkbox', function() {

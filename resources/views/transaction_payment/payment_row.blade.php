@@ -209,14 +209,13 @@
                 @if (!empty($coa))
                     <div class="col-md-6">
                         <div class="form-group">
-                            {!! Form::label('coa', __('lang_v1.payment_account') . ':') !!}
+                            {!! Form::label('coa', 'Chart Of Accounts' . ':') !!}
                             <div class="fa-w-14 fs-16">
                                 {!! Form::select('coa', $coa, '', [
                                     'class' => 'form-control select2',
                                     'style' => 'width: 100%',
                                     'placeholder' => __('Charts Of Accounts'),
                                 ]) !!}
-
                             </div>
                         </div>
                     </div>
@@ -241,4 +240,9 @@
         {!! Form::close() !!}
 
     </div><!-- /.modal-content -->
+    <script>
+        $('#account_id').select2();
+        $('#coa').select2();
+        $('#method').select2();
+    </script>
 </div><!-- /.modal-dialog -->

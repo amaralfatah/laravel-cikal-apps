@@ -94,7 +94,7 @@ class TransactionPaymentController extends Controller
                 abort(403, 'Unauthorized action.');
             }
 
-            if ($transaction->payment_status != 'paid') {
+            if ($transaction->payment_status !== 'paid') {
                 $inputs = $request->only([
                     'amount', 'method', 'note', 'card_number', 'card_holder_name',
                     'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
@@ -126,6 +126,9 @@ class TransactionPaymentController extends Controller
                     $query->where('id', $transaction_id);
                 })->get();
 
+
+                $credit = $journalEntries->sum('debit');
+
                 $newJournalEntry = [
                     "created_by_id" => $journalEntries[0]->created_by_id,
                     "transaction_number" => $journalEntries[0]->transaction_number,
@@ -144,7 +147,7 @@ class TransactionPaymentController extends Controller
                     "reference" => $journalEntries[0]->reference,
                     "contact_id" => $journalEntries[0]->contact_id,
                     "debit" => 0,
-                    "credit" => $journalEntries[0]->debit,
+                    "credit" => $credit,
                     "balance" => $journalEntries[0]->balance,
                     "active" => $journalEntries[0]->active,
                     "reversed" => $journalEntries[0]->reversed,
@@ -205,6 +208,12 @@ class TransactionPaymentController extends Controller
                 $budgetRequest = BudgetRequests::where('id', $id)
                     ->with(['transactions', 'transactions.businessUnit:id,name', 'category', 'businessUnit', 'businessLocation'])
                     ->first();
+
+                // $business_id = request()->session()->get('user.business_id');
+                // $chartOfAccount = ChartOfAccount::forDropdown($business_id);
+                // $coa = $chartOfAccount->filter(function ($name) {
+                //     return stripos($name, 'BANK') !== false;
+                // });
 
                 return view('transaction_payment.show_budget_payments')
                     ->with(compact('budgetRequest'));
@@ -488,7 +497,7 @@ class TransactionPaymentController extends Controller
             $transaction = Transaction::where('business_id', $business_id)
                 ->with(['contact', 'location', 'entities', 'units'])
                 ->findOrFail($transaction_id);
-            if ($transaction->payment_status != 'paid') {
+            if ($transaction->payment_status !== 'paid') {
                 $show_advance = in_array($transaction->type, ['sell', 'purchase']) ? true : false;
                 $payment_types = $this->transactionUtil->payment_types($transaction->location, $show_advance);
 
@@ -513,7 +522,8 @@ class TransactionPaymentController extends Controller
                 });
 
                 $view = view('transaction_payment.payment_row')
-                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts', 'coa'))->render();
+                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts', 'coa'))
+                    ->render();
 
                 $output = [
                     'status' => 'due',
@@ -528,6 +538,7 @@ class TransactionPaymentController extends Controller
             }
 
             return json_encode($output);
+            // return $output;
         }
     }
 

@@ -189,8 +189,28 @@
                     </table>
                 </div>
             </div>
+            {{-- <div class="col-md-6">
+                <div class="form-group">
+                    {!! Form::label('coa', __('Coa') . ':') !!}
+                    <div>
+                        {!! Form::select('coa', $coa, '', [
+                            'class' => 'form-control select2',
+                            'style' => 'width: 100%;',
+                            'placeholder' => __('Charts Of Accounts'),
+                        ]) !!}
+                    </div>
+                </div>
+            </div> --}}
+
         </div>
     </div>
+
+    {{-- <script src="{{ asset('js/functions.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/common.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/app.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/help-tour.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/documents_and_note.js?v=' . $asset_v) }}"></script> --}}
+
 
     {{--        <div class="modal-footer"> --}}
     {{--            <button type="button" class="btn btn-primary no-print" --}}
