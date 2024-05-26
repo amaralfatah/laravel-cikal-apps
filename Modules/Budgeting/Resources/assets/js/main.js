@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 .eq(i)
                                 .before(
                                     '<tr class="group bg-cikal-blue">' +
-                                        '<td colspan="11">' +
+                                        '<td colspan="13">' +
                                         (group ?? tbodyData[i]['site_name']) +
                                         '</td>' +
                                         '<td colspan="">' +

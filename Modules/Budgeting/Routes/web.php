@@ -11,10 +11,13 @@
 |
 */
 
+// use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Http\Controllers\BudgetingSettingsController;
 
-Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu')->prefix('budget')->group(function () {
+// Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu')->prefix('budget')->group(function () {
+Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu'], 'prefix' => 'budget'], function () {
     Route::get('/', 'BudgetingController@index');
     Route::get('/requests', 'BudgetingController@owner');
     Route::get('/create-budget-request', 'BudgetingController@createBudgetRequest');
@@ -35,7 +38,6 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);
-    Route::post('request/approve/bulk/creator', [BudgetingController::class, 'approveBulkCreator']);
     Route::post('request/approveReject/bulk/creator', [BudgetingController::class, 'approveRejectBulkCreator']);
     Route::post('request/approveReject/bulk/owner', [BudgetingController::class, 'approveRejectBulkOwner']);
     Route::post('request/approveReject/bulk/controller', [BudgetingController::class, 'approveRejectBulkController']);
@@ -69,13 +71,15 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
     // -- Settings
     Route::prefix('plans')->group(function () {
         Route::get('/', [BudgetingController::class, 'plan']);
-        Route::get('/list', [BudgetingController::class, 'listBudgetPlan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
         Route::get('/view', [BudgetingController::class, 'viewPlan']);
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
         Route::post('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
+        Route::get('/show/modal/update-status-plan-list', [BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList']);
         Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
         Route::get('/detail', [BudgetingController::class, 'getBudgetPlanDetailId']);
         //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
+
+    Route::get('/listBudgetPlan', [BudgetingController::class, 'listBudgetPlan']);
 });

@@ -1040,6 +1040,9 @@
                             dataType: 'json',
                             data: data,
                             success: function(result) {
+                                console.log({
+                                    'budget plan': result
+                                });
                                 let budgetPlans = result['budgetPlans'];
                                 if (result ? result['isBudgetApprove'] : false) {
 
@@ -1351,6 +1354,7 @@
                     reloadTableAjax(getAllInput())
                 });
                 $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
+
                     getCoa();
                     reloadTableAjax(getAllInput())
                 });

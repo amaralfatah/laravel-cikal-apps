@@ -303,7 +303,38 @@ class BudgetService
 
     public function getListBudgetPlan()
     {
-        return BudgetDetail::with([])->latest()->get();
+        return BudgetDetail::query()
+            ->select(
+                'budget_details.id',
+                'budget_details.budget_id',
+                'bah.id as budget_detail_id',
+                'bl.name as entities_name',
+                'bls.name as site_name',
+                'bu.name as unit_name',
+                'coa.name as coa_name',
+                'coa_subs.name as coa_sub_name',
+                'budget_details.amount',
+                'budget_details.quantity',
+                'budget_details.financial_year as financial_year',
+                'budget_details.financial_month as financial_month',
+                'budget_details.note',
+                'bah.approval_by_budget_controller as status',
+                'bah.approval_by_budget_controller as status_controller',
+                'bas.name as status_name',
+                'bas.color as status_color',
+                'budget_details.created_at as created_at',
+                'budget_details.updated_at as updated_at'
+            )
+            ->leftJoin('business_locations as bl', 'budget_details.business_entities_id', '=', 'bl.id')
+            ->leftJoin('business_locations_sites as bls', 'budget_details.business_sites_id', '=', 'bls.id')
+            ->leftJoin('business_units as bu', 'budget_details.business_units_id', '=', 'bu.id')
+            ->leftJoin('chart_of_accounts as coa', 'budget_details.chart_of_account_id', '=', 'coa.id')
+            ->leftJoin('coa_subs as coa_subs', 'budget_details.coa_sub_id', '=', 'coa_subs.id')
+            ->leftjoin('budget_approval_histories as bah', 'budget_details.id', '=', 'bah.budget_detail_id')
+            ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
+            // ->where('bah.approval_by_budget_controller', '=', '1')
+            // ->where('budget_details.id', '=', '1b746946-31e7-44f8-aad6-9c4ef58f84bb')
+            ->orderBy('bah.created_at', 'desc');
     }
 
     public function findTaxRate($id): Model|Builder|null

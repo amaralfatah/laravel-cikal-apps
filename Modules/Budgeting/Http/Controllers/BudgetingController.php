@@ -138,7 +138,7 @@ class BudgetingController extends Controller
         );
     }
 
-    public function listBudgetPlan()
+    public function listBudgetPlan(Request $request)
     {
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
@@ -146,8 +146,9 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getListBudgetPlan()->with(['transactions:id,ref_no,payment_status', 'attachments']);
-            return $this->budgetService->viewData->table->owner($query);
+            $query = $this->budgetService->getListBudgetPlan();
+            // return response()->json(['data' => $query->get()]);
+            return $this->budgetService->viewData->table->ownerBudgetPlan($query);
         }
 
         return view(
@@ -404,6 +405,7 @@ class BudgetingController extends Controller
                 //                })
                 ->orderBy('financial_year')
                 ->exists();
+            // return response()->json(['dataIsBudgetApprove' => $isBudgetApprove]);
 
             $budgetPlans = Budget::query()
                 ->where('business_entities_id', $request->business_entities_id)
@@ -1392,7 +1394,6 @@ class BudgetingController extends Controller
 
     public function changeStatusApprovalBudgetController(Request $request)
     {
-
         $budgetApprovalHistories = collect($request->budget_details)->map(function ($item) {
             return $item['budget_approval_history'];
         })->toArray();
@@ -1405,11 +1406,28 @@ class BudgetingController extends Controller
         $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($request->user()->business_id);
         return view('budgeting::layouts.partials.budgeting.change_status_budget', compact('budgetApprovalHistories', 'status'));
     }
+    public function changeStatusApprovalBudgetControllerPlanList(Request $request)
+    {
+        $props = $request->all();
+        // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->get();
+        // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->with('budgetApprovalHistory');
+        $budgetApprovalHistories = BudgetApprovalHistory::query()->where('budget_detail_id', $props['id'])->get();
+        $budgetApprovalHistoryIds = collect($budgetApprovalHistories)->pluck('id')->toArray();
+        $budgetApprovalHistories = BudgetApprovalHistory::query()
+            ->whereIn('id', $budgetApprovalHistoryIds)
+            ->with('status')
+            ->get();
+        // $budgetApprovalHistories['budget_details'] = $budgetDetail;
+        $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($request->user()->business_id);
+
+        return view('budgeting::layouts.partials.budgeting.change_status_budget', compact('budgetApprovalHistories', 'status'));
+    }
 
     public function updateStatusPlan(Request $request)
     {
         if ($request->ajax()) {
-
+            $props = $request->all();
+            // return response()->json(['data' => $request->all()]);
             $rules = [
                 "budget_details" => 'required|array',
                 "status_id" => "required|string",
@@ -1468,14 +1486,17 @@ class BudgetingController extends Controller
             //            $payloads = [];
             //            $budgetIds = collect($payload['budget_details'])->unique('budget_id')->pluck('budget_id')->toArray();
             //            $budgetDetailIds = collect($payload['budget_details'])->unique('id')->pluck('id')->toArray();
-            $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function ($item) {
-                return $item['id'];
+            // return response()->json(['payload' => $payload]);
+            $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
+                // return $item['id'];
+                return  $props['type'] ? $item['budget_detail_id'] : $item['id'];
             })->toArray();
             $budgetIds = collect($payload['budget_details'])->map(function ($item) {
                 return $item['budget_id'];
             })->toArray();
-            $budgetDetailIds = collect($payload['budget_details'])->map(function ($item) {
-                return $item['budget_detail_id'];
+            $budgetDetailIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
+                // return $item['budget_detail_id'];
+                return $props['type'] ? $item['id'] : $item['budget_detail_id'];
             })->toArray();
 
             DB::beginTransaction();
@@ -1492,7 +1513,6 @@ class BudgetingController extends Controller
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
                         ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
-
 
                     $budgets = Budget::query()
                         ->whereIn('id', $budgetIds)

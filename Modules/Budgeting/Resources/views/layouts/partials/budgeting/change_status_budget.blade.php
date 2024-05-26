@@ -101,6 +101,7 @@
 
 <script>
     $(document).ready(function() {
+
         $('form#update_status_plan').submit(function(e) {
             e.preventDefault();
             var form = $(this);
@@ -114,9 +115,10 @@
                 url: $(this).attr('action'),
                 dataType: 'json',
                 data: {
-                    'status_id': statusId,
-                    'note': note,
-                    'budget_details': budgetApprovalHistories
+                    type: null,
+                    status_id: statusId,
+                    note,
+                    budget_details: budgetApprovalHistories
                 },
                 beforeSend: function(xhr) {
                     __disable_submit_button(form.find('button[type="submit"]'));
@@ -133,7 +135,6 @@
                     } else {
                         toastr.error(result.msg);
                         form.find('button[type="submit"]').attr('disabled', false);
-
                     }
                 },
             });

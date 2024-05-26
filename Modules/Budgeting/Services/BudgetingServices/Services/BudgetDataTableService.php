@@ -169,4 +169,62 @@ class BudgetDataTableService
             ->rawColumns(['action', 'budget_no', 'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
             ->make(true);
     }
+
+    public function ownerBudgetPlan($query)
+    {
+        return datatables()->eloquent($query)
+            ->editColumn('status_controller', function ($row) {
+                return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
+                        <span class="label" style="background-color:' . $row->status_color . ';" >
+                            ' . $row->status_name . '
+                        </span>
+                    </a>
+                ';
+            })
+            ->editColumn(
+                'amount',
+                '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
+            )
+            ->filterColumn('entities_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bl.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('site_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bls.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('unit_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bu.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('coa_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(coa.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('coa_sub_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(coa_subs.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('status', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bah.status_controller) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('status_controller', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bah.status_controller) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('financial_year', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.financial_year) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('financial_month', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.financial_month) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('amount', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.amount) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('note', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.note) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('approval_status_color', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bas.color) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('approval_status_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bas.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller'])
+            ->make(true);
+    }
 }

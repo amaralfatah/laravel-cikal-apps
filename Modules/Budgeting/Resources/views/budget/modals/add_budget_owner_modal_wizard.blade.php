@@ -486,6 +486,9 @@
                         data: data,
                         success: function(result) {
                             ladda.stop();
+                            console.log({
+                                'resultApprove': result
+                            });
                             if (result.success == true) {
                                 $('#status_modal').modal('hide');
                                 if (result.msg) {
@@ -760,8 +763,6 @@
                 }).then((result) => {
                     if (result) {
                         @if (auth()->user()->can('budgeting.approval_as_creator'))
-
-
                             $.ajax({
                                 method: 'post',
                                 url: '/budget/request/approveReject/bulk/creator',
@@ -819,7 +820,6 @@
                         @endif
                     }
                 });
-
             });
 
             $('#rejected_all').on('click', function() {
@@ -895,22 +895,6 @@
                     }
                 });
             });
-
-            // $('#data-table-recent').on('click', '#select-all-checkbox', function() {
-            //     alert('test');
-            //     var rows = table.rows().nodes();
-            //     $('input[type="checkbox"]', rows).prop('checked', this.checked);
-            //     if (this.checked) {
-            //         $(rows).addClass('selected');
-            //     } else {
-            //         $(rows).removeClass('selected');
-            //     }
-            // });
-
-            // $('#data-table-recent tbody').on('click', 'tr', function() {
-            //     $(this).toggleClass('selected');
-            // });
-
 
             // --saving data
 

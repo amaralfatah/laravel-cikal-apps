@@ -1,30 +1,26 @@
 <div class="btn-group">
-    <button href="#" class="table-fix-button btn btn-info dropdown-toggle btn-xs"
-            data-toggle="dropdown"
-            id='test'
-            aria-expanded="false">
+    <button href="#" class="table-fix-button btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown"
+        id='test' aria-expanded="false">
         <i class="fal fa-bars"></i>
         <span></span><span class="sr-only"></span>
     </button>
 
     <div class="dropdown-menu dropdown-menu-left">
 
-        {{--        @if(!blank($row->attachments))--}}
-        {{--            <div class="dropdown-divider"></div>--}}
-            <a class="btn text-center btn-block btn-primary"
-               href="{{ action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'downloads'], ['id' => $row->id]) }}"
-               target='_blank'
-            >
-                <i class="fa fa-plus"></i>
-                Download Request
-            </a>
-        {{--        @endif--}}
+        {{--        @if (!blank($row->attachments)) --}}
+        {{--            <div class="dropdown-divider"></div> --}}
+        <a class="btn text-center btn-block btn-primary"
+            href="{{ action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'downloads'], ['id' => $row->id]) }}"
+            target='_blank'>
+            <i class="fa fa-plus"></i>
+            Download Request
+        </a>
+        {{--        @endif --}}
     </div>
 </div>
 
 <script>
-
-    $('.table-fix-button').click(function (e) {
+    $('.table-fix-button').click(function(e) {
         dropmenuPostion(e);
     })
 
@@ -43,15 +39,13 @@
 
         // grab the menu
         dropdownMenu = $(e.target).parent().parent().find('.dropdown-menu');
-        $(e.target).parent().parent().on('show.bs.dropdown', function () {
+        $(e.target).parent().parent().on('show.bs.dropdown', function() {
             console.log('hidden')
             $('body').append(dropdownMenu.addClass('dropdown-clone').detach());
         });
 
         $(e.target).parent().parent().on({
-            "hidden.bs.dropdown": function () {
-                console.log('das')
-                console.log('sda', dropdownMenu)
+            "hidden.bs.dropdown": function() {
                 $(e.target).append(dropdownMenu.removeClass('dropdown-clone').detach());
                 dropdownMenu.hide();
                 $('.dropdown-clone').remove();

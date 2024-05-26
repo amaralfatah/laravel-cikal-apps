@@ -278,27 +278,21 @@
 
 <div class="row">
     <div class="table-responsive tbl-own">
-        <table id="data-table-recent" class="table table-bordered table-striped">
+        <table id="data-table-budget-plan" class="table table-bordered table-striped">
             <thead>
                 <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
-                        data-table-id="data-table-recent"></th>
-                <th style="font-size: 13px;">Budget No</th>
-                <th style="font-size: 13px;">Date</th>
-                <th style="font-size: 13px;">Added By</th>
-                <th style="font-size: 13px;">priority</th>
-                <th style="font-size: 13px;">{{ __('creator approval') }}</th>
-                <th style="font-size: 13px;">{{ __('owner approval') }}</th>
-                <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
-                <th style="font-size: 13px;">{{ __('Payment status') }}</th>
-                <th style="font-size: 13px;">Business Entities</th>
-                <th style="font-size: 13px;">Business Sites</th>
-                <th style="font-size: 13px;">Business Units</th>
-                <th style="font-size: 13px;">Description</th>
-                <th style="font-size: 13px;">Budget Type</th>
-                <th style="font-size: 13px;">CoA</th>
-                <th style="font-size: 13px;">Invoice</th>
-                <th style="font-size: 13px;">Amount</th>
+                        data-table-id="data-table-budget-plan"></th>
+                <th>Entities</th>
+                <th>Site</th>
+                <th>Unit</th>
+                <th>Status</th>
+                <th>Year</th>
+                <th>Month</th>
+                <th>Chart of Account</th>
+                <th>CoA Sub</th>
+                <th>Amount</th>
+                <th>Quantity</th>
+                <th>Note</th>
             </thead>
         </table>
     </div>
@@ -367,54 +361,57 @@
                 });
             @endif
 
-            @if (auth()->user()->can('budgeting.approval_as_creator'))
-                $(document).on('click', '.edit_budget_status_creator', function() {
-                    var url = $(this).data('href');
+            // @if (auth()->user()->can('budgeting.approval_as_creator'))
+            //     $(document).on('click', '.edit_budget_status_creator', function() {
+            //         var url = $(this).data('href');
 
-                    $.ajax({
-                        method: 'GET',
-                        url: url,
-                        dataType: 'html',
-                        success: function(result) {
-                            $('#status_modal').html(result).modal('show');
-                        },
-                        error: function(jqXHR, textStatus, errorThrown) {
-                            console.error('Error:', textStatus, errorThrown);
-                            console.error('Response Text:', jqXHR.responseText);
-                            // Handle the error here
-                        }
-                    });
-                });
-            @endif
+            //         $.ajax({
+            //             method: 'GET',
+            //             url: url,
+            //             dataType: 'html',
+            //             success: function(result) {
+            //                 console.log({
+            //                     'resultStatusCreator': result
+            //                 });
+            //                 $('#status_modal').html(result).modal('show');
+            //             },
+            //             error: function(jqXHR, textStatus, errorThrown) {
+            //                 console.error('Error:', textStatus, errorThrown);
+            //                 console.error('Response Text:', jqXHR.responseText);
+            //                 // Handle the error here
+            //             }
+            //         });
+            //     });
+            // @endif
 
-            @if (auth()->user()->can('budgeting.approval_as_owner'))
-                $(document).on('click', '.edit_budget_status_owner', function() {
-                    var url = $(this).data('href');
+            // @if (auth()->user()->can('budgeting.approval_as_owner'))
+            //     $(document).on('click', '.edit_budget_status_owner', function() {
+            //         var url = $(this).data('href');
 
-                    $.ajax({
-                        method: 'GET',
-                        url: url,
-                        dataType: 'html',
-                        success: function(result) {
-                            $('#status_modal').html(result).modal('show');
-                        }
-                    });
-                });
-            @endif
+            //         $.ajax({
+            //             method: 'GET',
+            //             url: url,
+            //             dataType: 'html',
+            //             success: function(result) {
+            //                 $('#status_modal').html(result).modal('show');
+            //             }
+            //         });
+            //     });
+            // @endif
 
-            @if (auth()->user()->can('budgeting.approval_as_controller'))
-                $(document).on('click', '.edit_budget_status_controller', function() {
-                    var url = $(this).data('href');
-                    $.ajax({
-                        method: 'GET',
-                        url: url,
-                        dataType: 'html',
-                        success: function(result) {
-                            $('#status_modal').html(result).modal('show');
-                        }
-                    });
-                });
-            @endif
+            // @if (auth()->user()->can('budgeting.approval_as_controller'))
+            //     $(document).on('click', '.edit_budget_status_controller', function() {
+            //         var url = $(this).data('href');
+            //         $.ajax({
+            //             method: 'GET',
+            //             url: url,
+            //             dataType: 'html',
+            //             success: function(result) {
+            //                 $('#status_modal').html(result).modal('show');
+            //             }
+            //         });
+            //     });
+            // @endif
 
             $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
@@ -469,34 +466,34 @@
                 });
                 $('#status_modal').modal('hide');
                 budget_table.ajax.reload();
-                console.log(url);
             })
 
             $(document).on('submit',
-                'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ',
+                'form#update_status_plan, form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ',
                 function(e) {
                     e.preventDefault();
                     var data = $(this).serialize();
                     var ladda = Ladda.create(document.querySelector('.ladda-button'));
-                    ladda.start();
-                    $.ajax({
-                        method: $(this).attr("method"),
-                        url: $(this).attr("action"),
-                        dataType: "json",
-                        data: data,
-                        success: function(result) {
-                            ladda.stop();
-                            if (result.success == true) {
-                                $('#status_modal').modal('hide');
-                                if (result.msg) {
-                                    toastr.success(result.msg);
-                                }
-                                budget_table.ajax.reload();
-                            } else {
-                                toastr.error(result.msg);
-                            }
-                        }
-                    });
+                    budget_table.ajax.reload();
+                    // ladda.start();
+                    // $.ajax({
+                    //     method: $(this).attr("method"),
+                    //     url: $(this).attr("action"),
+                    //     dataType: "json",
+                    //     data: data,
+                    //     success: function(result) {
+                    //         ladda.stop();
+                    //         if (result.success == true) {
+                    //             $('#status_modal').modal('hide');
+                    //             if (result.msg) {
+                    //                 toastr.success(result.msg);
+                    //             }
+                    //             budget_table.ajax.reload();
+                    //         } else {
+                    //             toastr.error(result.msg);
+                    //         }
+                    //     }
+                    // });
                 });
 
             // console.log("Document is ready!");
@@ -541,7 +538,6 @@
                     dataType: 'html',
                     data: data,
                     success: function(result) {
-                        console.log(result)
                         $('select#coa_sub').html(result);
 
                     }
@@ -649,77 +645,73 @@
             }
 
 
-            const budget_table = $('#data-table-recent').DataTable({
+            const budget_table = $('#data-table-budget-plan').DataTable({
                 processing: true,
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
+                pageLength: 10,
                 ajax: {
-                    url: '/budget/plans/list',
+                    url: '/budget/listBudgetPlan',
                     data: function(d) {
-                        // d = __datatable_ajax_callback(d);
+                        d = __datatable_ajax_callback(d);
                     },
                 },
                 columns: [{
-                    data: null,
-                    orderable: false,
-                    searchable: false,
-                    render: function(data, type, row, meta) {
-                        return '<input type="checkbox" class="row-checkbox" value="' + row.id +
-                            '">';
-                    }
-                }, {
-                    data: 'budget_no',
-                    name: 'budget_no'
-                }, {
-                    data: 'date',
-                    name: 'budget_requests.created_at'
-                }, {
-                    data: 'added_by',
-                    name: 'users.first_name'
-                }, {
-                    data: 'payment_type',
-                    name: 'budget_requests.payment_type'
-                }, {
-                    data: 'approval_creator',
-                    name: 'budget_approvals.approval_by_budget_creator'
-                }, {
-                    data: 'approval_owner',
-                    name: 'budget_approvals.approval_by_budget_owner'
-                }, {
-                    data: 'approval_controller',
-                    name: 'budget_approvals.approval_by_budget_controller'
-                }, {
-                    data: 'reported_document',
-                    name: 'tc.document'
-                }, {
-                    data: 'status',
-                    name: 'budget_requests.status'
-                }, {
-                    data: 'entities_name',
-                    name: 'bl.name'
-                }, {
-                    data: 'sites_name',
-                    name: 'bls.name'
-                }, {
-                    data: 'units_name',
-                    name: 'bu.name'
-                }, {
-                    data: 'desc',
-                    name: 'budget_requests.desc'
-                }, {
-                    data: 'budget_type',
-                    name: 'budget_requests.budget_type'
-                }, {
-                    data: 'coa_name',
-                    name: 'budget_requests.coa'
-                }, {
-                    data: 'invoice_type',
-                    name: 'budget_requests.invoice_type'
-                }, {
-                    data: 'amount',
-                    name: 'budget_requests.amount'
-                }, ],
+                        data: null,
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row, meta) {
+                            return '<input type="checkbox" class="row-checkbox" value="' + row.id +
+                                '">';
+                        }
+                    },
+                    {
+                        data: 'entities_name',
+                        name: 'entities_name'
+                    },
+                    {
+                        data: 'site_name',
+                        name: 'site_name'
+                    },
+                    {
+                        data: 'unit_name',
+                        name: 'unit_name'
+                    },
+                    {
+                        data: 'status_controller',
+                        name: 'status_controller'
+                        // name: 'budget_details.status_id'
+                    },
+                    {
+                        data: 'financial_year',
+                        name: 'financial_year'
+                    },
+                    {
+                        data: 'financial_month',
+                        name: 'financial_month'
+                    },
+                    {
+                        data: 'coa_name',
+                        name: 'coa_name'
+                    },
+                    {
+                        data: 'coa_sub_name',
+                        name: 'coa_sub_name'
+                    },
+                    {
+                        data: 'amount',
+                        name: 'amount'
+                    },
+                    {
+                        data: 'quantity',
+                        name: 'quantity'
+                    },
+                    {
+                        data: 'note',
+                        name: 'note'
+                    },
+                ],
                 headerCallback: function(thead, data, start, end, display) {
                     if (!$('#select-all-checkbox').length) {
                         $(thead).find('th').eq(0).html(
@@ -745,168 +737,78 @@
             });
 
             $('#approved_all').on('click', function() {
-                @if (auth()->user()->can('budgeting.approval_as_creator'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
+                if (!checkAll.length) {
+                    toastr.info('please select the budget plan');
+                    return false;
+                }
+
+                swal({
+                    title: 'Approve selected Budget Plan',
+                    text: 'are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        $.ajax({
+                            method: 'post',
+                            url: '/budget/plans/update-status',
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                checkAll,
+                                note: null,
+                                type: 'approve',
+                                status_id: '3',
+                                budget_details: budgetDetails,
+                            }),
+                            success: function(result) {
+                                budget_table.ajax.reload();
+                            },
+                            error: function(e) {
+                                console.error(e.responseText);
+                            },
+                        });
                     }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/creator',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_owner'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/owner',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_controller'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/controller',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'approve',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
+                });
             });
 
             $('#rejected_all').on('click', function() {
-                @if (auth()->user()->can('budgeting.approval_as_creator'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
+                if (!checkAll.length) {
+                    toastr.info('please select the budget plan');
+                    return false;
+                }
+
+                swal({
+                    title: 'Reject selected Budget Plan',
+                    text: 'are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        $.ajax({
+                            method: 'post',
+                            url: '/budget/plans/update-status',
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                checkAll,
+                                note: null,
+                                type: 'reject',
+                                status_id: '4',
+                                budget_details: budgetDetails,
+                            }),
+                            success: function(result) {
+                                budget_table.ajax.reload();
+                            },
+                            error: function(e) {
+                                console.error(e.responseText);
+                            },
+                        });
                     }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/creator',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_owner'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/owner',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
-
-                @if (auth()->user()->can('budgeting.approval_as_controller'))
-                    if (!checkAll.length) {
-                        toastr.info('please select the budget request');
-                        return false;
-                    }
-
-                    $.ajax({
-                        method: 'post',
-                        url: '/budget/request/approveReject/bulk/controller',
-                        dataType: 'json',
-                        contentType: 'application/json',
-                        data: JSON.stringify({
-                            type: 'reject',
-                            checkAll
-                        }),
-                        success: function(result) {
-                            budget_table.ajax.reload();
-                        },
-                        error: function(e) {
-                            console.error(e.responseText);
-                        },
-                    });
-                @endif
+                });
             });
-
-            // $('#data-table-recent').on('click', '#select-all-checkbox', function() {
-            //     alert('test');
-            //     var rows = table.rows().nodes();
-            //     $('input[type="checkbox"]', rows).prop('checked', this.checked);
-            //     if (this.checked) {
-            //         $(rows).addClass('selected');
-            //     } else {
-            //         $(rows).removeClass('selected');
-            //     }
-            // });
-
-            // $('#data-table-recent tbody').on('click', 'tr', function() {
-            //     $(this).toggleClass('selected');
-            // });
-
 
             // --saving data
 
@@ -1114,65 +1016,53 @@
         });
 
         let checkAll = [];
+        let budgetDetails = [];
         let totalCheckboxes = 0;
         let checkedCheckboxes = 0;
 
         $(document).on('click', '#select-all-checkbox', function(e) {
             const table_id = $(this).data('table-id');
             const isChecked = $(this).is(':checked');
-            const dataTableRecent = $('#data-table-recent').DataTable();
+            const dataTableRecent = $('#data-table-budget-plan').DataTable();
 
             dataTableRecent.rows().every(function() {
                 const data = this.data();
                 const $row = $(this.node());
                 const $checkbox = $row.find('.row-checkbox');
 
-                if (data.approval_name_creator === 'Waiting') {
+                if (data.status === '1') {
                     $checkbox.prop('checked', isChecked);
                     if (isChecked) {
-                        if (!checkAll.length) checkAll.push(data.id);
-                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                        if (!checkAll.length) {
+                            checkAll.push(data.id);
+                            budgetDetails.push(data);
+                        }
+                        if (!checkAll.find((id) => id === data.id)) {
+                            checkAll.push(data.id);
+                            budgetDetails.push(data);
+                        }
                     };
-                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
-                }
-
-                if (data.approval_name_owner === 'Waiting') {
-                    $checkbox.prop('checked', isChecked);
-                    if (isChecked) {
-                        if (!checkAll.length) checkAll.push(data.id);
-                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
-                    };
-                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
-                }
-
-                if (data.approval_name_controller === 'Waiting') {
-                    $checkbox.prop('checked', isChecked);
-                    if (isChecked) {
-                        if (!checkAll.length) checkAll.push(data.id);
-                        if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
-                    };
-                    if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
+                    if (!isChecked) {
+                        checkAll = checkAll.filter((id) => id !== data.id);
+                        budgetDetails = budgetDetails.filter((item) => item.id !== data.id);
+                    }
                 }
             });
         });
 
         //  Handle individual row checkbox click
         $(document).on('click', '.row-checkbox', function() {
-            const dataTableRecent = $('#data-table-recent').DataTable();
+            const dataTableRecent = $('#data-table-budget-plan').DataTable();
             const $row = $(this).closest('tr');
             const isChecked = $(this).is(':checked');
             // const $row = $(this.node());
             const $checkbox = $row.find('.row-checkbox');
             const data = dataTableRecent.row($row).data();
 
-            if (data.approval_name_creator !== 'Waiting' && data.approval_name_owner !== 'Waiting' && data
-                .approval_name_controller !== 'Waiting') {
+            if (data.status !== '1') {
                 $checkbox.prop('checked', false);
-                toastr.info('The creator approval is already ' + JSON.stringify({
-                    creator: data.approval_name_creator,
-                    owner: data.approval_name_owner,
-                    controller: data.approval_name_controller
-                }));
+                const budgetStatus = data.status === '3' ? 'Approved' : 'Rejected';
+                toastr.info('Document is already ' + budgetStatus);
                 return false;
             }
 

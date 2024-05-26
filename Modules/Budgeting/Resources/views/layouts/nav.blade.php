@@ -35,13 +35,13 @@
                 @endif
             </ul>
 
-            {{-- <ul class="nav navbar-nav">
-                @if (auth()->user()->can('budgeting.create'))
-                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'list-budget-plan') class="active" @endif><a
+            <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.view_budget_plan'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'listBudgetPlan') class="active" @endif><a
                             href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@listBudgetPlan') }}">{{ __('List Budget Plans') }}</a>
                     </li>
                 @endif
-            </ul> --}}
+            </ul>
 
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.view_budget_plan'))
