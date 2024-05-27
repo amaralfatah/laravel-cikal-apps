@@ -377,14 +377,14 @@ class ModulesController extends Controller
 					'n'  => 'Accounting',
 					'dn' => 'Accounting Module',
 					'u'  => 'https://qlok.app/product/accounting-bookkeeping-module-for-qlokapp/',
-					'd'  => 'Accounting & Book keeping module for UltimatePOS',
+                    'd' => 'Accounting & Book keeping module for Qlok Apps',
 				),
 			9  =>
 				array(
 					'n'  => 'AiAssistance',
 					'dn' => 'AiAssistance Module',
 					'u'  => 'https://qlok.app/product/ai-assistance-module-for-qlokapp/',
-					'd'  => 'AI Assistant module for UltimatePOS. This module used openAI API to help with in copywriting & reporting',
+                    'd' => 'AI Assistant module for Qlok Apps. This module used openAI API to help with in copywriting & reporting',
 				),
 			10 =>
 				array(
@@ -398,7 +398,7 @@ class ModulesController extends Controller
 					'n'  => 'Cms',
 					'dn' => 'Cms Module',
 					'u'  => 'https://qlok.app/product/qlokapp-cms-module/',
-					'd'  => 'Mini CMS (content management system) Module for UltimatePOS to help manage all frontend contents like Landing page, Blogs, Contact us & many other pages.',
+                    'd' => 'Mini CMS (content management system) Module for Qlok Apps to help manage all frontend contents like Landing page, Blogs, Contact us & many other pages.',
 				),
 			12 =>
 				array(
