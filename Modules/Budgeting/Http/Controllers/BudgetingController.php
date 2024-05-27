@@ -1498,7 +1498,7 @@ class BudgetingController extends Controller
                 // return $item['budget_detail_id'];
                 return $props['type'] ? $item['id'] : $item['budget_detail_id'];
             })->toArray();
-
+            // return response()->json(['budgetApprovalHistoryIds' => $budgetApprovalHistoryIds, 'budgetIds' => $budgetIds, 'budgetDetailIds' => $budgetDetailIds]);
             DB::beginTransaction();
             try {
                 //                Budget::query()->whereIn('id', $budgetIds)->update(['status_id'=>$payload['status_id']]);
@@ -1587,7 +1587,6 @@ class BudgetingController extends Controller
                         $payload['note']
                     );
                 }
-
 
                 $output = [
                     'success' => true,
