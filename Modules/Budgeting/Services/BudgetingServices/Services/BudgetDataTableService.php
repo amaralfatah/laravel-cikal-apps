@@ -204,7 +204,7 @@ class BudgetDataTableService
                 $query->whereRaw('LOWER(bah.status_controller) LIKE ?', ["%{$keyword}%"]);
             })
             ->filterColumn('status_controller', function ($query, $keyword) {
-                $query->whereRaw('LOWER(bah.status_controller) LIKE ?', ["%{$keyword}%"]);
+                $query->whereRaw('LOWER(bah.approval_by_budget_controller) LIKE ?', ["%{$keyword}%"]);
             })
             ->filterColumn('financial_year', function ($query, $keyword) {
                 $query->whereRaw('LOWER(budget_details.financial_year) LIKE ?', ["%{$keyword}%"]);
