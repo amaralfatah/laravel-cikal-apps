@@ -148,6 +148,8 @@
 						<th style="text-align: right">{{ trans('accounting::general.thirty_one_to_sixty') }}</th>
 						<th style="text-align: right">{{ trans('accounting::general.sixty_one_to_ninety') }}</th>
 						<th style="text-align: right">{{ trans('accounting::general.ninety_one_and_over') }}</th>
+						<th style="text-align: right">181 - 360</th>
+						<th style="text-align: right">360 - Over</th>
 						<th style="text-align: right">{{ trans_choice('accounting::lang.amount', 1) }}</th>
 						</thead>
 						<tbody>
@@ -171,6 +173,12 @@
 								<td style="text-align: right">
 									{{ $chart_of_account->where('transaction_date', '<=', $days_past->ninety_one_days_ago)->sum('amount_due') }}
 								</td>
+								<td style="text-align: right">
+									{{ $chart_of_account->where('transaction_date', '<=', $days_past->one_hundred_days_ago)->sum('amount_due') }}
+								</td>
+								<td style="text-align: right">
+									{{ $chart_of_account->where('transaction_date', '<=', $days_past->three_hundred_days_ago)->sum('amount_due') }}
+								</td>
 								<td style="text-align: right; font-weight: bold">{{ $chart_of_account->sum('amount_due') }}</td>
 							</tr>
 						@endforeach
@@ -187,7 +195,14 @@
 								{{ $data->whereBetween('transaction_date', [$days_past->ninety_days_ago, $days_past->sixty_one_days_ago])->sum('amount_due') }}
 							</td>
 							<td style="text-align: right">
-								{{ $data->where('transaction_date', '<=', $days_past->ninety_one_days_ago)->sum('amount_due') }}</td>
+								{{ $data->where('transaction_date', '<=', $days_past->ninety_one_days_ago)->sum('amount_due') }}
+							</td>
+							<td style="text-align: right">
+								{{ $data->where('transaction_date', '<=', $days_past->one_hundred_days_ago)->sum('amount_due') }}
+							</td>
+							<td style="text-align: right">
+								{{ $data->where('transaction_date', '<=', $days_past->three_hundred_days_ago)->sum('amount_due') }}
+							</td>
 							<td style="text-align: right">{{ $data->sum('amount_due') }}</td>
 						</tr>
 						</tbody>

@@ -1575,5 +1575,5 @@ return [
     'budget_created_at'                            => 'Budget Date',
     'budget_paid_date'                             => 'Budget Paid Date',
     'budget_processing_date'                       => 'Budget Processing Date',
-    'fta'                                          => 'FTA'
+    'fta' => 'Data Verifications'
 ];

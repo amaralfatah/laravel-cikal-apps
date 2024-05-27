@@ -3,6 +3,7 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\Business;
+use Illuminate\Http\RedirectResponse;
 use Modules\Accounting\Services\FlashService;
 use Modules\Accounting\Entities\PaymentDetail;
 use Modules\Accounting\Entities\Transaction;
@@ -18,7 +19,11 @@ use Modules\Accounting\Entities\JournalEntry;
 
 class AccountingTransactionController extends Controller
 {
-	public function __construct(SellUtil $sellUtil, ExpenseUtil $expenseUtil, PurchaseUtil $purchaseUtil)
+    public SellUtil     $sellUtil;
+    public ExpenseUtil  $expenseUtil;
+    public PurchaseUtil $purchaseUtil;
+
+    public function __construct(SellUtil $sellUtil, ExpenseUtil $expenseUtil, PurchaseUtil $purchaseUtil)
 	{
 		$this->sellUtil     = $sellUtil;
 		$this->expenseUtil  = $expenseUtil;
@@ -112,7 +117,7 @@ class AccountingTransactionController extends Controller
 	}
 
 	public function map_to_chart_of_account(Request $request)
-	{
+    {
 		$request->validate([
 			'map_type'            => ['required'],
 			'mapping_for'         => ['required'],
@@ -179,7 +184,7 @@ class AccountingTransactionController extends Controller
 		return back();
 	}
 
-    public function massCheckedCoa(Request $request)
+    public function massCheckedCoa(Request $request): RedirectResponse
     {
         $output = '';
         if (!empty($request->input('selected_rows'))) {
@@ -200,7 +205,7 @@ class AccountingTransactionController extends Controller
         return redirect()->back()->with(['status' => $output]);
     }
 
-    public function massCheckedApproved(Request $request)
+    public function massCheckedApproved(Request $request): RedirectResponse
     {
         $output = '';
         if (!empty($request->input('selected_rows'))) {

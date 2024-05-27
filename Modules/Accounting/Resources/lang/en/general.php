@@ -79,7 +79,7 @@ return [
 	'one_to_thirty_past_due'                  => '1 - 30 days past due',
 	'thirty_one_to_sixty_past_due'            => '31 - 60 days past due',
 	'sixty_one_to_ninety_past_due'            => '61 - 90 days past due',
-	'ninety_one_and_over'                     => '91 and over',
+    'ninety_one_and_over' => '91 - 180',
 	'fill_all_required_fields'                => 'Fill all required (*) form field then go to next step',
 	'preview'                                 => 'Preview|Previews',
 	'review'                                  => 'Review|Reviews',

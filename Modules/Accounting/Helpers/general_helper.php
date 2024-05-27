@@ -203,6 +203,8 @@ if (!function_exists ( 'get_date_range' )) {
 			'thirty_one_days_ago' => date ( 'Y-m-d', strtotime ( "$today -31 days" ) ),
 			'sixty_one_days_ago'  => date ( 'Y-m-d', strtotime ( "$today -61 days" ) ),
 			'ninety_one_days_ago' => date ( 'Y-m-d', strtotime ( "$today -91 days" ) ),
+            'one_hundred_days_ago'   => date('Y-m-d', strtotime("$today -180 days")),
+            'three_hundred_days_ago' => date('Y-m-d', strtotime("$today -360 days")),
 		];
 	}
 }
