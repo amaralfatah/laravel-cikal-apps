@@ -227,6 +227,7 @@ class TreasuryService
                     ->where('budget_approvals.approval_by_budget_owner', 3)
                     ->where('budget_approvals.approval_by_budget_controller', 3);
             })
+            ->where('status_fta_id', 'd8c67038-080c-4dfd-b1bd-0951d08e2e22')
             // -- use for filtering data
             ->when(request()->filled('business_sites_id'), function ($query) {
                 $query->where('budget_requests.business_sites_id', request()->business_sites_id);
