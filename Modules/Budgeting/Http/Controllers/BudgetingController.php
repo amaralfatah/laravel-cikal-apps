@@ -147,7 +147,6 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getListBudgetPlan();
-            // return response()->json(['data' => $query->get()]);
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);
         }
 
@@ -387,8 +386,6 @@ class BudgetingController extends Controller
                 }
             }
 
-            // return response()->json(['budgetDetailHistories' => $budgetDetailHistories]);
-
             $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
             BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']);
 
@@ -441,7 +438,6 @@ class BudgetingController extends Controller
                 //                })
                 ->orderBy('financial_year')
                 ->exists();
-            // return response()->json(['dataIsBudgetApprove' => $isBudgetApprove]);
 
             $budgetPlans = Budget::query()
                 ->where('business_entities_id', $request->business_entities_id)
@@ -1445,12 +1441,18 @@ class BudgetingController extends Controller
     public function changeStatusApprovalBudgetControllerPlanList(Request $request)
     {
         $props = $request->all();
+        // return response()->json(['data' => $props]);
         // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->get();
         // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->with('budgetApprovalHistory');
-        $budgetApprovalHistories = BudgetApprovalHistory::query()->where('budget_detail_id', $props['id'])->get();
+        $budgetApprovalHistories = BudgetApprovalHistory::withTrashed()
+            // ->where('budget_detail_id', $props['id'])
+            ->where('id', $props['id'])
+            ->whereNotNull('business_entities_id')
+            ->get();
         $budgetApprovalHistoryIds = collect($budgetApprovalHistories)->pluck('id')->toArray();
-        $budgetApprovalHistories = BudgetApprovalHistory::query()
+        $budgetApprovalHistories = BudgetApprovalHistory::withTrashed()
             ->whereIn('id', $budgetApprovalHistoryIds)
+            ->whereNotNull(('business_entities_id'))
             ->with('status')
             ->get();
         // $budgetApprovalHistories['budget_details'] = $budgetDetail;
@@ -1522,7 +1524,7 @@ class BudgetingController extends Controller
             //            $payloads = [];
             //            $budgetIds = collect($payload['budget_details'])->unique('budget_id')->pluck('budget_id')->toArray();
             //            $budgetDetailIds = collect($payload['budget_details'])->unique('id')->pluck('id')->toArray();
-            // return response()->json(['payload' => $payload]);
+
             $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
                 // return $item['id'];
                 return  $props['type'] ? $item['budget_detail_id'] : $item['id'];
@@ -1547,7 +1549,8 @@ class BudgetingController extends Controller
 
                 if ($payload['status_id'] == ApprovalStatusEnum::APPROVED) {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
-                        ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
+                        ->update(['approval_by_budget_controller' => $payload['status_id']]);
+                    // ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
 
                     $budgets = Budget::query()
@@ -1604,10 +1607,15 @@ class BudgetingController extends Controller
                     //                    }
 
                 } else if ($request->status_id == ApprovalStatusEnum::REJECTED) {
-                    BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
-                        ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
-                    BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)->delete();
-                    Budget::query()->whereIn('id', $budgetIds)->delete();
+                    BudgetApprovalHistory::withTrashed()
+                        ->whereIn('id', $budgetApprovalHistoryIds)
+                        ->whereNotNull('business_entities_id')
+                        ->update(['note_history' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);
+                    // BudgetApprovalHistory::withTrashed()
+                    //     ->whereIn('id', $budgetApprovalHistoryIds)
+                    //     ->whereNotNull('business_entities_id')
+                    //     ->delete();
+                    // Budget::query()->whereIn('id', $budgetIds)->delete();
                     BudgetDetail::query()->where('budget_id', $budgetIds)->delete();
                 } else {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)

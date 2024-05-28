@@ -23,6 +23,7 @@ return new class extends Migration
             $table->unsignedBigInteger('year')->nullable()->after('month');
             $table->unsignedBigInteger('qty')->nullable(1)->after('year');
             $table->unsignedBigInteger('amount')->nullable(0)->after('qty');
+            $table->string('note_history')->nullable()->after('note');
         });
     }
 
@@ -43,6 +44,7 @@ return new class extends Migration
             $table->dropColumn('year');
             $table->dropColumn('qty');
             $table->dropColumn('amount');
+            $table->dropColumn('note_history');
         });
     }
 };

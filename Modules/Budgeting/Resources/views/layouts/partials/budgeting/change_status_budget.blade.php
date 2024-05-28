@@ -26,6 +26,7 @@
             </div>
             <div class="row mt-15">
                 <div class="col-md-12">
+                    <input type="text" name="test" id="test" value="{{ $budgetApprovalHistories }}">
                     @if ($budgetApprovalHistories->count() == 1)
                         @foreach ($budgetApprovalHistories as $budgetApprovalHistory)
                             <div class="form-group">
@@ -103,21 +104,25 @@
     $(document).ready(function() {
 
         $('form#update_status_plan').submit(function(e) {
-            e.preventDefault();
+            // e.preventDefault();
             var form = $(this);
             let statusId = $('select#status_id').val();
             let note = $('#note').val();
             var data = form.serialize();
-            let budgetApprovalHistories = @json($budgetApprovalHistories)
+            let budgetApprovalHistories = @json($budgetApprovalHistories);
+            console.log();
+            ({
+                budgetApprovalHistories
+            })
 
             $.ajax({
                 method: 'POST',
                 url: $(this).attr('action'),
                 dataType: 'json',
                 data: {
+                    note,
                     type: null,
                     status_id: statusId,
-                    note,
                     budget_details: budgetApprovalHistories
                 },
                 beforeSend: function(xhr) {
@@ -143,6 +148,7 @@
         $('select#status_id').change(function(e) {
             const value = $(this).val();
             const rejectedId = $(this).attr('data-rejected-id');
+
             if (value == rejectedId) {
                 $('#note_box').show()
                 $('#note').show()

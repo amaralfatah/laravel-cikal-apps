@@ -755,7 +755,7 @@
                 }
 
                 swal({
-                    title: 'Approve All Budget Requests selected',
+                    title: 'Approve selected budget request',
                     text: 'are you sure ?',
                     icon: 'warning',
                     buttons: true,
@@ -829,7 +829,7 @@
                 }
 
                 swal({
-                    title: 'Reject All Budget Request',
+                    title: 'Reject selected budget request',
                     text: 'are you sure ?',
                     icon: 'warning',
                     buttons: true,

@@ -315,9 +315,10 @@ class BudgetService
 
     public function getListBudgetPlan()
     {
-        return BudgetDetail::query()
+        return BudgetDetail::withTrashed()
             ->select(
-                'budget_details.id',
+                // 'budget_details.id',
+                'bah.id',
                 'budget_details.budget_id',
                 'bah.id as budget_detail_id',
                 'bl.name as entities_name',
@@ -329,7 +330,7 @@ class BudgetService
                 'budget_details.quantity',
                 'budget_details.financial_year as financial_year',
                 'budget_details.financial_month as financial_month',
-                'bah.note',
+                'bah.note_history as note',
                 'bah.approval_by_budget_controller as status',
                 'bah.approval_by_budget_controller as status_controller',
                 'bas.name as status_name',

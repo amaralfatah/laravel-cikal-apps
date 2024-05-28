@@ -333,6 +333,7 @@
             @if (auth()->user()->can('budgeting.change_status'))
                 $(document).on('click', '.edit_budget_status', function() {
                     var url = $(this).data('href');
+
                     $.ajax({
                         method: 'GET',
                         url: url,
@@ -743,7 +744,7 @@
                 }
 
                 swal({
-                    title: 'Approve selected Budget Plan',
+                    title: 'Approve selected budget plan',
                     text: 'are you sure ?',
                     icon: 'warning',
                     buttons: true,
@@ -780,7 +781,7 @@
                 }
 
                 swal({
-                    title: 'Reject selected Budget Plan',
+                    title: 'Reject selected budget plan',
                     text: 'are you sure ?',
                     icon: 'warning',
                     buttons: true,
@@ -794,7 +795,7 @@
                             contentType: 'application/json',
                             data: JSON.stringify({
                                 checkAll,
-                                note: null,
+                                note: 'Reject Bulk',
                                 type: 'reject',
                                 status_id: '4',
                                 budget_details: budgetDetails,
