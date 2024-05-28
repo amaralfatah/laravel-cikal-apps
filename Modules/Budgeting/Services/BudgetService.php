@@ -147,28 +147,93 @@ class BudgetService
         // query dari id $budgetDetailHistories ke approval histories yg approval_by_budget_controller === 1
         // reduce ddari $budgetDetailHistories beerdaassarkan hassil querey ddiatas dan tambaahkaan hasil query diatas dg sisa dari $budgetDetailHistories
         $budgetDetails = collect($budgetDetailHistories)->map(function ($budgetDetailHistory) use ($note, $changeBy, $approval) {
-            return collect($budgetDetailHistory)->only([
-                'budget_id',
-            ])
-                ->put('id', \Str::uuid()->toString())
-                ->put('approval_by_budget_controller', $approval)
-                ->put('change_by', $changeBy)
-                // ->put('note', $note)
-                ->put('budget_detail_id', $budgetDetailHistory['id'])
-                ->put('year', $budgetDetailHistory['financial_year'])
-                ->put('month', $budgetDetailHistory['financial_month'])
-                ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
-                ->put('coa_id', $budgetDetailHistory['chart_of_account_id'])
-                ->put('business_entities_id', $budgetDetailHistory['business_entities_id'])
-                ->put('business_units_id', $budgetDetailHistory['business_units_id'])
-                ->put('business_sites_id', $budgetDetailHistory['business_sites_id'])
-                ->put('qty', $budgetDetailHistory['quantity'])
-                ->put('amount', $budgetDetailHistory['amount'])
-                ->put('note', $budgetDetailHistory['note'])
-                ->put('data', json_encode($budgetDetailHistory))
-                ->toArray();
+            $isExist = BudgetApprovalHistory::withTrashed()
+                ->where('budget_id', $budgetDetailHistory['budget_id'])
+                ->where('budget_detail_id', $budgetDetailHistory['id'])
+                ->where('business_entities_id', $budgetDetailHistory['business_entities_id'])
+                ->where('business_sites_id', $budgetDetailHistory['business_sites_id'])
+                ->where('business_units_id', $budgetDetailHistory['business_units_id'])
+                ->where('coa_id', $budgetDetailHistory['chart_of_account_id'])
+                ->where('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                ->where('year', $budgetDetailHistory['financial_year'])
+                ->where('month', $budgetDetailHistory['financial_month'])
+                ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                ->exists();
+
+            if (!$isExist) {
+                return collect($budgetDetailHistory)->only([
+                    'budget_id',
+                ])
+                    ->put('id', \Str::uuid()->toString())
+                    ->put('approval_by_budget_controller', $approval)
+                    ->put('change_by', $changeBy)
+                    // ->put('note', $note)
+                    ->put('budget_detail_id', $budgetDetailHistory['id'])
+                    ->put('year', $budgetDetailHistory['financial_year'])
+                    ->put('month', $budgetDetailHistory['financial_month'])
+                    ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                    ->put('coa_id', $budgetDetailHistory['chart_of_account_id'])
+                    ->put('business_entities_id', $budgetDetailHistory['business_entities_id'])
+                    ->put('business_units_id', $budgetDetailHistory['business_units_id'])
+                    ->put('business_sites_id', $budgetDetailHistory['business_sites_id'])
+                    ->put('qty', $budgetDetailHistory['quantity'])
+                    ->put('amount', $budgetDetailHistory['amount'])
+                    ->put('note', $budgetDetailHistory['note'])
+                    ->put('data', json_encode($budgetDetailHistory))
+                    ->toArray();
+            }
         })->toArray();
-        BudgetApprovalHistory::upsert($budgetDetails, ['budget_id', 'budget_detail_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data']);
+
+        if (count($budgetDetails) > 0) {
+            // BudgetApprovalHistory::query()->upsert($budgetDetails, ['budget_id', 'budget_detail_id', 'month', 'year', 'coa_id', 'coa_sub_id', 'business_entities_id', 'business_sites_id', 'business_units_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data', 'qty', 'amount']);
+            $uniqueColumns = [
+                'budget_id',
+                'budget_detail_id',
+                'month',
+                'year',
+                'coa_id',
+                'coa_sub_id',
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id'
+            ];
+
+            $updateColumns = [
+                'approval_by_budget_controller',
+                'note',
+                'change_by',
+                'data',
+                'qty',
+                'amount'
+            ];
+
+            foreach ($budgetDetails as $detail) {
+                // Build the query to check for existing records including soft-deleted ones
+                $query = BudgetApprovalHistory::withTrashed();
+                // $query = BudgetApprovalHistory::query();
+                foreach ($uniqueColumns as $column) {
+                    $query->where($column, $detail[$column]);
+                }
+
+                $existingRecord = $query->first();
+
+                if ($existingRecord) {
+                    // Restore the soft-deleted record if it exists
+                    // if ($existingRecord->trashed()) {
+                    //     $existingRecord->restore();
+                    // }
+
+                    // Update the existing record with new data
+                    foreach ($updateColumns as $column) {
+                        $existingRecord->$column = $detail[$column];
+                    }
+                    $existingRecord->save();
+                } else {
+                    // Insert the new record if it doesn't exist
+                    BudgetApprovalHistory::create($detail);
+                }
+            }
+        }
     }
 
 

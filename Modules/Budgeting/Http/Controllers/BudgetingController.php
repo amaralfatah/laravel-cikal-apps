@@ -335,19 +335,6 @@ class BudgetingController extends Controller
                         //conclusion to add severaal field in approval histories coa_id,coa_sub_id,year,month,amount to perform query approval history for approval list budget plan  
                         // $data = json_decode($json->data, true);
 
-                        // $HistoryExist = BudgetApprovalHistory::withTrashed()
-                        //     ->where('budget_detail_id', $budgetDetail['id'])
-                        //     ->where('year', $budgetDetail['financial_year'])
-                        //     ->where('month', $budgetDetail['financial_month'])
-                        //     ->where('coa_sub_id', $budgetDetail['coa_sub_id'])
-                        //     ->where('coa_id', $budgetDetail['chart_of_account_id'])
-                        //     ->where('business_entities_id', $budgetDetail['business_entities_id'])
-                        //     ->where('business_units_id', $budgetDetail['business_units_id'])
-                        //     ->where('business_sites_id', $budgetDetail['business_sites_id'])
-                        //     ->where('amount', $budgetDetail['amount'])
-                        //     ->orderBy('created_at', 'desc')
-                        //     ->first();
-
                         $isHistoryExist =  BudgetApprovalHistory::withTrashed()
                             ->where('budget_detail_id', $budgetDetail['id'])
                             ->where('year', $budgetDetail['financial_year'])
@@ -357,42 +344,53 @@ class BudgetingController extends Controller
                             ->where('business_entities_id', $budgetDetail['business_entities_id'])
                             ->where('business_units_id', $budgetDetail['business_units_id'])
                             ->where('business_sites_id', $budgetDetail['business_sites_id'])
-                            ->where('amount', $budgetDetail['amount'])
+                            ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                            // ->where(function ($query) {
+                            //     $query->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                            //         ->orWhere('approval_by_budget_controller', ApprovalStatusEnum::REJECTED);
+                            // })
                             ->orderBy('created_at', 'desc')
                             ->exists();
                         if (!$isHistoryExist) {
                             $budgetDetailHistories[] = $budgetDetail;
+                            $data = collect($budgetDetail)->only([
+                                'business_entities_id',
+                                'budget_id',
+                                'id',
+                                'business_sites_id',
+                                'business_units_id',
+                                'chart_of_account_id',
+                                'coa_sub_id',
+                                'financial_year',
+                                'financial_month',
+                                'business_id',
+                                'amount',
+                                'quantity',
+                                'quantity',
+                                'note',
+                                'budget_date'
+                            ])->toArray();
+                            $budgetDetails[] = $data;
                         }
-
-                        $data = collect($budgetDetail)->only([
-                            'business_entities_id',
-                            'budget_id',
-                            'id',
-                            'business_sites_id',
-                            'business_units_id',
-                            'chart_of_account_id',
-                            'coa_sub_id',
-                            'financial_year',
-                            'financial_month',
-                            'business_id',
-                            'amount',
-                            'quantity',
-                            'quantity',
-                            'note',
-                            'budget_date'
-                        ])->toArray();
-                        $budgetDetails[] = $data;
                     }
                 }
             }
 
-            $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
-            BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']);
+            if (count($budgetDetails) > 0) {
+                $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
+                BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']);
 
-            $output = [
-                'success' => true,
-                'msg' => __('Successfully added !'),
-            ];
+                $output = [
+                    'success' => true,
+                    'msg' => __('Successfully added !'),
+                ];
+            } else {
+                $output = [
+                    'success' => false,
+                    'msg' => __('already Approved for these budget'),
+                ];
+            }
+
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();

@@ -236,8 +236,7 @@
 
 
                 {{-- style="{{ $showButton ? 'display:block;' : 'display:none' }}"> --}}
-                <div class="row form-add-budget" id="button-plan-config"
-                    style="{{ $showButton ? 'display:block;' : 'display:none' }}">
+                <div class="row form-add-budget" id="button-plan-config" {{-- style="{{ $showButton ? 'display:block;' : 'display:none' }}" --}}>
                     <div class="col-md-12">
                         <div class="form-group">
                             {{-- button update status --}}
@@ -264,63 +263,62 @@
 
 
                             {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
-                            @if ($isCanCreateBudget)
-                                <div class="row" id="create-selection"
-                                    style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
-                                    <div class="col-md-offset-2 col-md-2">
-                                        <button id="clear-selection"
-                                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
-                                            data-style="expand-right" data-toggle="tooltip" title="Clear datatable">
-                                            <span class="ladda-label">@lang('Clear')</span>
-                                        </button>
-                                    </div>
-                                    <div class=" col-md-2">
-                                        <button id="delete-selection"
-                                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
-                                            data-style="expand-right" data-toggle="tooltip" title="Delete datatable">
-                                            <span class="ladda-label">@lang('Delete')</span>
-                                        </button>
-                                    </div>
-                                    <div class=" col-md-2    ">
-                                        <button id="submit-selection"
-                                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
-                                            data-style="expand-right" data-toggle="tooltip" title="Create entry datataable">
-                                            <span class="ladda-label">@lang('Create')</span>
-                                        </button>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button id="add-selection"
-                                            class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
-                                            data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
-                                            <span class="ladda-label">@lang('Add')</span>
-                                        </button>
-                                    </div>
+                            {{-- @if ($isCanCreateBudget) --}}
+                            <div class="row" id="create-selection" {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}" --}}>
+                                <div class="col-md-offset-2 col-md-2">
+                                    <button id="clear-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
+                                        data-style="expand-right" data-toggle="tooltip" title="Clear datatable">
+                                        <span class="ladda-label">@lang('Clear')</span>
+                                    </button>
                                 </div>
-                                {{--                                <div id="create-selection" --}}
-                                {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
-                                {{--                                    <button --}}
-                                {{--                                            id="submit-selection" --}}
-                                {{--                                            class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
-                                {{--                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;" --}}
-                                {{--                                            data-style="expand-right"> --}}
-                                {{--                                        <span class="ladda-label">@lang( 'Update budget plan' )</span> --}}
-                                {{--                                    </button> --}}
-                                {{--                                </div> --}}
-                            @else
-                                {{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}"> --}}
-                                {{--                                        <button --}}
-                                {{--                                                id="submit-selection" --}}
-                                {{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
-                                {{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red" --}}
-                                {{--                                                data-style="expand-right" disabled > --}}
-                                {{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span> --}}
-                                {{--                                        </button> --}}
-                                {{--                                    </div> --}}
-                            @endif
+                                <div class=" col-md-2">
+                                    <button id="delete-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
+                                        data-style="expand-right" data-toggle="tooltip" title="Delete datatable">
+                                        <span class="ladda-label">@lang('Delete')</span>
+                                    </button>
+                                </div>
+                                <div class=" col-md-2    ">
+                                    <button id="submit-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
+                                        data-style="expand-right" data-toggle="tooltip" title="Create entry datataable">
+                                        <span class="ladda-label">@lang('Create')</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-2">
+                                    <button id="add-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                                        data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
+                                        <span class="ladda-label">@lang('Add')</span>
+                                    </button>
+                                </div>
+                            </div>
+                            {{--                                <div id="create-selection" --}}
+                            {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
+                            {{--                                    <button --}}
+                            {{--                                            id="submit-selection" --}}
+                            {{--                                            class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
+                            {{--                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;" --}}
+                            {{--                                            data-style="expand-right"> --}}
+                            {{--                                        <span class="ladda-label">@lang( 'Update budget plan' )</span> --}}
+                            {{--                                    </button> --}}
+                            {{--                                </div> --}}
+                            {{-- @else --}}
+                            {{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}"> --}}
+                            {{--                                        <button --}}
+                            {{--                                                id="submit-selection" --}}
+                            {{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
+                            {{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red" --}}
+                            {{--                                                data-style="expand-right" disabled > --}}
+                            {{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span> --}}
+                            {{--                                        </button> --}}
+                            {{--                                    </div> --}}
+                            {{-- @endif --}}
 
 
                         </div>
@@ -1043,29 +1041,29 @@
                             data: data,
                             success: function(result) {
                                 let budgetPlans = result['budgetPlans'];
-                                if (result ? result['isBudgetApprove'] : false) {
-                                    $('#submit-selection').attr('disabled', true);
-                                    $('#submit-selection').css('background-color', 'red')
-                                    $('#approve-selection').css('display', 'block')
-                                    $('#create-selection').css('display', 'none')
-                                    $('#submit-selection span').html('waiting for approve')
-                                } else {
-                                    $('#submit-selection span').html('CREATE')
-                                    $('#approve-selection').css('display', 'none')
-                                    $('#create-selection').css('display', 'block')
-                                    $('#submit-selection').css('background-color', '#fea431')
-                                    $('#submit-selection').attr('disabled', false);
-                                }
+                                // if (result ? result['isBudgetApprove'] : false) {
+                                //     $('#submit-selection').attr('disabled', true);
+                                //     $('#submit-selection').css('background-color', 'red')
+                                //     $('#approve-selection').css('display', 'block')
+                                //     $('#create-selection').css('display', 'none')
+                                //     $('#submit-selection span').html('waiting for approve')
+                                // } else {
+                                //     $('#submit-selection span').html('CREATE')
+                                //     $('#approve-selection').css('display', 'none')
+                                //     $('#create-selection').css('display', 'block')
+                                //     $('#submit-selection').css('background-color', '#fea431')
+                                //     $('#submit-selection').attr('disabled', false);
+                                // }
 
                                 if (result ? result['isCanCreateBudget'] : false) {
                                     // $('#button-plan-config').css('display', 'block')
                                 }
 
-                                if (result ? result['showButton'] : false) {
-                                    $('#button-plan-config').css('display', 'block')
-                                } else {
-                                    $('#button-plan-config').css('display', 'none')
-                                }
+                                // if (result ? result['showButton'] : false) {
+                                //     $('#button-plan-config').css('display', 'block')
+                                // } else {
+                                //     $('#button-plan-config').css('display', 'none')
+                                // }
 
                                 dataTable = [];
                                 if (budgetPlans) {
