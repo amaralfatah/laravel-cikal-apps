@@ -117,13 +117,13 @@
             </div>
         </div>
 
-        <div class="modal fade treasury_add_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade treasury_add_modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-        <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-        <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade view_payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
-        <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade edit_payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
     </section>
 @stop
