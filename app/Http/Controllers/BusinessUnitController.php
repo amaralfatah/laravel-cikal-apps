@@ -264,7 +264,7 @@ class BusinessUnitController extends Controller
             ->find($id);
         $businessSites = BusinessEntities::forDropdown($business_id);
         $schoolType = BusinessSchoolType::forDropdown($business_id);
-        $categories = Category::with(['shareBillRate' => function($query) use ($id) {
+        $categories = Category::with(['shareBillRate' => function ($query) use ($id) {
             $query->where('business_unit_id', $id);
         }])->get();
 
@@ -316,7 +316,7 @@ class BusinessUnitController extends Controller
             $input = $request->only([
                 'name', 'unit_school_type', 'business_sites_id', 'landmark', 'city', 'state', 'country',
                 'zip_code', 'invoice_scheme_id',
-                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id','share_rate'
+                'invoice_layout_id', 'mobile', 'alternate_number', 'email', 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id', 'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id', 'share_rate'
             ]);
             $business_id = $request->session()->get('user.business_id');
 

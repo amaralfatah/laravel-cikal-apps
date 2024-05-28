@@ -53,20 +53,27 @@ class BudgetService
     public function getChartOfAccountForBudgeting($payload)
     {
         if ($payload['type'] == 'budget_request') {
-            $budgets = Budget::query()
-                ->where('financial_year', \Illuminate\Support\Carbon::now()->year)
+            // $budgets = Budget::query()
+            //     ->where('financial_year', \Illuminate\Support\Carbon::now()->year)
+            //     ->where('business_entities_id', $payload['business_entities_id'])
+            //     ->where('business_sites_id', $payload['business_sites_id'])
+            //     ->where('business_units_id', $payload['business_units_id'])
+            //     ->doesntHave('budgetDetails.budgetApprovalHistory')
+            //     ->with([
+            //         'budgetDetails' => function ($query) {
+            //             $query->where('status_id', ApprovalStatusEnum::APPROVED);
+            //         },
+            //     ])
+            //     ->get();
+            // $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
+            $budgets = BudgetApprovalHistory::withTrashed()
+                ->where('year', \Illuminate\Support\Carbon::now()->year)
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 ->where('business_units_id', $payload['business_units_id'])
-                ->doesntHave('budgetDetails.budgetApprovalHistory')
-                ->with([
-                    'budgetDetails' => function ($query) {
-                        $query->where('status_id', ApprovalStatusEnum::APPROVED);
-                    },
-                ])
+                ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                 ->get();
-
-            $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
+            $coaIds = collect($budgets)->pluck('coa_id')->toArray();
             $query = ChartOfAccount::query()
                 ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
                 ->whereIn('id', $coaIds);

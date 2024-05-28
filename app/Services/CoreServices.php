@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
@@ -256,21 +257,33 @@ class CoreServices
             if (blank($coaId)) {
                 return [];
             }
-            $budget = Budget::query()
-                ->where('financial_year', Carbon::now()->year)
+            // $budget = Budget::query()
+            //     ->where('financial_year', Carbon::now()->year)
+            //     ->where('business_entities_id', $entityId)
+            //     ->where('business_sites_id', $siteId)
+            //     ->where('business_units_id', $unitId)
+            //     ->where('chart_of_account_id', $coaId)
+            //     ->doesntHave('budgetDetails.budgetApprovalHistory')
+            //     ->with([
+            //         'budgetDetails' => function ($query) {
+            //             $query->where('status_id', ApprovalStatusEnum::APPROVED);
+            //         }
+            //     ])
+            //     ->first();
+            // $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
+
+            $budget = BudgetApprovalHistory::withTrashed()
+                ->where('year', Carbon::now()->year)
+                ->where('month', Carbon::now()->month)
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
                 ->where('business_units_id', $unitId)
-                ->where('chart_of_account_id', $coaId)
-                ->doesntHave('budgetDetails.budgetApprovalHistory')
-                ->with([
-                    'budgetDetails' => function ($query) {
-                        $query->where('status_id', ApprovalStatusEnum::APPROVED);
-                    }
-                ])
+                ->where('coa_id', $coaId)
+                ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                ->orderBy('created_at', 'desc')
                 ->first();
+            $coaSubIds = collect($budget ?? [])->pluck('coa_sub_id')->toArray();
 
-            $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
             // $query = CoaSub::query()->where('id', $coaSubIds);
             // $params = [
             //     ['id', '=', $coaSubIds],
@@ -282,6 +295,7 @@ class CoreServices
                 ->when($coaSubIds, fn ($query) => $query->whereIn('id', $coaSubIds))
                 ->when($category, fn ($query) => $query->where('categories_id', $category))
                 ->get();
+            // return response()->json(['data' => $query]);
         } elseif ($type == 'budget') {
             if (blank($coaId)) {
                 return [];
