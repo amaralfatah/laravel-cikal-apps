@@ -187,12 +187,17 @@ class TreasuryService
 
                 return '-';
             })
+            ->filterColumn('payment_method', function ($query, $keyword) {
+                $query->whereHas('transactionPayments', function ($paymentQuery) use ($keyword) {
+                    $paymentQuery->where('method', 'LIKE', '%' . $keyword . '%');
+                });
+            })
             ->rawColumns([
                 'action', 'budget_no', 'amount', 'date', 'status',
                 'due_date', 'aging', 'approval_creator', 'approval_owner',
                 'approval_controller', 'report_documents', 'transaction_date',
                 'processing_date', 'payment_type', 'invoice_type', 'transaction_dates',
-                'vendor_name'
+                'vendor_name', 'payment_method'
             ])
             ->toJson();
     }
