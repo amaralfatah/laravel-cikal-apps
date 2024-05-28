@@ -209,6 +209,7 @@ class BudgetingController extends Controller
         //            $payload = $this->budgetService->validatePayloadBudget($payload);
 
         $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
+
         $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) {
             $data['chart_of_account_id'] = $data['coa'];
             $data['coa_sub_id'] = $data['coa_sub'];
@@ -265,7 +266,6 @@ class BudgetingController extends Controller
             ->where('business_entities_id', $businessEntities['business_entities_id'] ?? null)
             ->with('budgetDetails')
             ->get();
-        //        dd($budget,$payload, $coaIds,$financialYears, $businessEntities['business_entities_id']);
 
         DB::beginTransaction();
         try {
@@ -281,6 +281,7 @@ class BudgetingController extends Controller
                     ->where('business_sites_id', $payload['business_sites_id'])
                     ->where('chart_of_account_id', $payload['chart_of_account_id'] ?? null)
                     ->first();
+
                 if (blank($budget)) {
                     $default = collect($payload)->only([
                         "business_units_id",
@@ -331,7 +332,39 @@ class BudgetingController extends Controller
                         $budgetDetail['budget_id'] = $budget->id;
                         $budgetDetail['budget_date'] = $budgetDetail['financial_year'] . '-' . $budgetDetail['financial_month'] . '-01';
                         $budgetDetail['id'] = $budgetDetail['id'] ?? $budgetDetailId ?? $id;
-                        $budgetDetailHistories[] = $budgetDetail;
+
+                        //conclusion to add severaal field in approval histories coa_id,coa_sub_id,year,month,amount to perform query approval history for approval list budget plan  
+                        // $data = json_decode($json->data, true);
+
+                        // $HistoryExist = BudgetApprovalHistory::withTrashed()
+                        //     ->where('budget_detail_id', $budgetDetail['id'])
+                        //     ->where('year', $budgetDetail['financial_year'])
+                        //     ->where('month', $budgetDetail['financial_month'])
+                        //     ->where('coa_sub_id', $budgetDetail['coa_sub_id'])
+                        //     ->where('coa_id', $budgetDetail['chart_of_account_id'])
+                        //     ->where('business_entities_id', $budgetDetail['business_entities_id'])
+                        //     ->where('business_units_id', $budgetDetail['business_units_id'])
+                        //     ->where('business_sites_id', $budgetDetail['business_sites_id'])
+                        //     ->where('amount', $budgetDetail['amount'])
+                        //     ->orderBy('created_at', 'desc')
+                        //     ->first();
+
+                        $isHistoryExist =  BudgetApprovalHistory::withTrashed()
+                            ->where('budget_detail_id', $budgetDetail['id'])
+                            ->where('year', $budgetDetail['financial_year'])
+                            ->where('month', $budgetDetail['financial_month'])
+                            ->where('coa_sub_id', $budgetDetail['coa_sub_id'])
+                            ->where('coa_id', $budgetDetail['chart_of_account_id'])
+                            ->where('business_entities_id', $budgetDetail['business_entities_id'])
+                            ->where('business_units_id', $budgetDetail['business_units_id'])
+                            ->where('business_sites_id', $budgetDetail['business_sites_id'])
+                            ->where('amount', $budgetDetail['amount'])
+                            ->orderBy('created_at', 'desc')
+                            ->exists();
+                        if (!$isHistoryExist) {
+                            $budgetDetailHistories[] = $budgetDetail;
+                        }
+
                         $data = collect($budgetDetail)->only([
                             'business_entities_id',
                             'budget_id',
@@ -353,6 +386,9 @@ class BudgetingController extends Controller
                     }
                 }
             }
+
+            // return response()->json(['budgetDetailHistories' => $budgetDetailHistories]);
+
             $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
             BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']);
 
@@ -1530,7 +1566,6 @@ class BudgetingController extends Controller
                     $budgetDetails = BudgetDetail::query()
                         ->whereIn('id', $budgetDetailIds)
                         ->update(['status_id' => $payload['status_id']]);
-
 
                     $budgetData = collect($budgets)->map(function ($budget) {
                         $data = [

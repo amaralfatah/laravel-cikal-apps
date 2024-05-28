@@ -235,12 +235,13 @@
 
 
 
+                {{-- style="{{ $showButton ? 'display:block;' : 'display:none' }}"> --}}
                 <div class="row form-add-budget" id="button-plan-config"
                     style="{{ $showButton ? 'display:block;' : 'display:none' }}">
                     <div class="col-md-12">
                         <div class="form-group">
-
-                            @if ($isAdmin || $isCanApproveBudget)
+                            {{-- button update status --}}
+                            {{-- @if ($isAdmin || $isCanApproveBudget)
                                 <div class="row" id="approve-selection"
                                     style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
                                     <button id="approve-budget" class="btn  btn-primary ladda-button width-100 "
@@ -258,10 +259,11 @@
                                         <span class="ladda-label">@lang('Waiting for approval')</span>
                                     </button>
                                 </div>
-                            @endif
+                            @endif --}}
 
 
 
+                            {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
                             @if ($isCanCreateBudget)
                                 <div class="row" id="create-selection"
                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}">
@@ -1040,13 +1042,8 @@
                             dataType: 'json',
                             data: data,
                             success: function(result) {
-                                console.log({
-                                    'budget plan': result
-                                });
                                 let budgetPlans = result['budgetPlans'];
                                 if (result ? result['isBudgetApprove'] : false) {
-
-
                                     $('#submit-selection').attr('disabled', true);
                                     $('#submit-selection').css('background-color', 'red')
                                     $('#approve-selection').css('display', 'block')

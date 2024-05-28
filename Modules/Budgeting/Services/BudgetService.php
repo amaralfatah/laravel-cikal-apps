@@ -137,6 +137,8 @@ class BudgetService
 
     public function createBudgetDetailApprovalHistory($budgetDetailHistories, $approval, $changeBy = null, $note = null)
     {
+        // query dari id $budgetDetailHistories ke approval histories yg approval_by_budget_controller === 1
+        // reduce ddari $budgetDetailHistories beerdaassarkan hassil querey ddiatas dan tambaahkaan hasil query diatas dg sisa dari $budgetDetailHistories
         $budgetDetails = collect($budgetDetailHistories)->map(function ($budgetDetailHistory) use ($note, $changeBy, $approval) {
             return collect($budgetDetailHistory)->only([
                 'budget_id',
@@ -144,8 +146,18 @@ class BudgetService
                 ->put('id', \Str::uuid()->toString())
                 ->put('approval_by_budget_controller', $approval)
                 ->put('change_by', $changeBy)
-                ->put('note', $note)
+                // ->put('note', $note)
                 ->put('budget_detail_id', $budgetDetailHistory['id'])
+                ->put('year', $budgetDetailHistory['financial_year'])
+                ->put('month', $budgetDetailHistory['financial_month'])
+                ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                ->put('coa_id', $budgetDetailHistory['chart_of_account_id'])
+                ->put('business_entities_id', $budgetDetailHistory['business_entities_id'])
+                ->put('business_units_id', $budgetDetailHistory['business_units_id'])
+                ->put('business_sites_id', $budgetDetailHistory['business_sites_id'])
+                ->put('qty', $budgetDetailHistory['quantity'])
+                ->put('amount', $budgetDetailHistory['amount'])
+                ->put('note', $budgetDetailHistory['note'])
                 ->put('data', json_encode($budgetDetailHistory))
                 ->toArray();
         })->toArray();
@@ -313,11 +325,11 @@ class BudgetService
                 'bu.name as unit_name',
                 'coa.name as coa_name',
                 'coa_subs.name as coa_sub_name',
-                'budget_details.amount',
+                'bah.amount',
                 'budget_details.quantity',
                 'budget_details.financial_year as financial_year',
                 'budget_details.financial_month as financial_month',
-                'budget_details.note',
+                'bah.note',
                 'bah.approval_by_budget_controller as status',
                 'bah.approval_by_budget_controller as status_controller',
                 'bas.name as status_name',
@@ -332,8 +344,9 @@ class BudgetService
             ->leftJoin('coa_subs as coa_subs', 'budget_details.coa_sub_id', '=', 'coa_subs.id')
             ->leftjoin('budget_approval_histories as bah', 'budget_details.id', '=', 'bah.budget_detail_id')
             ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
-            // ->where('bah.approval_by_budget_controller', '=', '1')
+            ->whereNotNull('bah.business_entities_id')
             // ->where('budget_details.id', '=', '1b746946-31e7-44f8-aad6-9c4ef58f84bb')
+            ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')
             ->orderBy('bah.created_at', 'desc');
     }
 

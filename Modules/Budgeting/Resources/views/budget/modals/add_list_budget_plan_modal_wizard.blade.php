@@ -1046,6 +1046,7 @@
                         checkAll = checkAll.filter((id) => id !== data.id);
                         budgetDetails = budgetDetails.filter((item) => item.id !== data.id);
                     }
+
                 }
             });
         });
@@ -1068,13 +1069,18 @@
 
             $checkbox.prop('checked', isChecked);
             if (isChecked) {
-                if (!checkAll.length) checkAll.push(data.id);
-                if (!checkAll.find((id) => id === data.id)) checkAll.push(data.id);
+                if (!checkAll.length) {
+                    checkAll.push(data.id);
+                    budgetDetails.push(data);
+                }
+                if (!checkAll.find((id) => id === data.id)) {
+                    checkAll.push(data.id);
+                    budgetDetails.push(data);
+                }
             };
             if (!isChecked) {
-                checkAll = checkAll.filter((id) => {
-                    return id !== data.id
-                });
+                checkAll = checkAll.filter((id) => id !== data.id);
+                budgetDetails = budgetDetails.filter((item) => item.id !== data.id);
             }
 
             // $('#select-all-checkbox').prop('checked',
