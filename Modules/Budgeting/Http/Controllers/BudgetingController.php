@@ -12,6 +12,7 @@ use App\Enums\RoleEnum;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\Services\EmailService;
+use App\Services\Services\FTAService;
 use App\User;
 use Carbon\Carbon;
 use Exception;
@@ -60,8 +61,9 @@ class BudgetingController extends Controller
     protected array $status;
     protected Util $commonUtil;
     public BudgetDropdownService $dropdown;
+    public FTAService    $ftaService;
 
-    public function __construct(coreServices $coreServices, BudgetService $budgetService, Util $commonUtil)
+    public function __construct(coreServices $coreServices, BudgetService $budgetService, Util $commonUtil, FTAService $ftaService)
     {
         $this->coreServices = $coreServices;
         $this->budgetService = $budgetService;
@@ -79,6 +81,7 @@ class BudgetingController extends Controller
             'approved' => 'Approved',
         ];
         $this->dropdown = (new BudgetDropdownService());
+        $this->ftaService    = $ftaService;
     }
 
     /**
@@ -154,6 +157,34 @@ class BudgetingController extends Controller
             'budgeting::layouts.partials.budgeting.list_budget_plan',
             $viewData
         );
+    }
+
+    public function dataVerification()
+    {
+        $businessId = auth()->user()->business_id;
+        $isAjax = request()->ajax();
+        $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
+
+        $id               = auth()->user()->business_id;
+        $businessEntities = BusinessLocation::forDropdown($id);
+        $businessSites    = BusinessEntities::forDropdown($id);
+        $businessUnits    = BusinessUnits::forDropdown($id);
+        $ftaStatus        = $this->ftaService->statusForDropdown();
+        $budgetType       = $this->budgetService->getBudgetType();
+
+        if (request()->ajax()) {
+            $query          = $this->ftaService->getDataFta();
+            $this->ftaService->filteredData($query);
+            return $this->ftaService->datatablesList($query);
+        }
+
+        return view('budgeting::layouts.partials.budgeting.data_verification', compact(
+            'businessEntities',
+            'businessSites',
+            'businessUnits',
+            'ftaStatus',
+            'budgetType'
+        ));
     }
 
 

@@ -26,7 +26,6 @@
             </div>
             <div class="row mt-15">
                 <div class="col-md-12">
-                    <input type="text" name="test" id="test" value="{{ $budgetApprovalHistories }}">
                     @if ($budgetApprovalHistories->count() == 1)
                         @foreach ($budgetApprovalHistories as $budgetApprovalHistory)
                             <div class="form-group">

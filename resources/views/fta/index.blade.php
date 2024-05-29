@@ -1,62 +1,67 @@
 @extends('layouts.app')
-@section('title', __( 'lang_v1.fta' ))
+@section('title', __('lang_v1.fta'))
 
 @section('content')
-	<!-- Content Header (Page header) -->
-	<section class="content-header no-print">
-		<section class="content-header">
-			<h1>{{ __('lang_v1.fta') }}
-			</h1>
-		</section>
-	</section>
+    <!-- Content Header (Page header) -->
+    <section class="content-header no-print">
+        <section class="content-header">
+            <h1>{{ __('lang_v1.fta') }}
+            </h1>
+        </section>
+    </section>
 
-	<section class="content" style="min-height:110px">
-		@component('components.filters', ['title' => __('report.filters')])
-			@include('fta.partials.filters')
-			@if(!empty($sources))
-				<div class="col-md-3">
-					<div class="form-group">
-						{!! Form::label('tax_list_filter_source',  __('lang_v1.sources') . ':') !!}
-						{!! Form::select('tax_list_filter_source', $sources, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
-					</div>
-				</div>
-			@endif
-			<div class="col-sm-12" style='padding-top: 5% !important;'>
-				<div class="row">
-					<div class="table-responsive">
-						<table id="advance" class="table table-striped table-condensed table-hover">
-							<thead>
-							<tr>
-								<th>Action</th>
-								<th>@lang('budgeting::general.budget_no')</th>
-								<th>@lang('budgeting::general.budget_type')</th>
-								<th>@lang('budgeting::core.status')</th>
-								<th>@lang('business.business_units')</th>
-								<th>@lang('essentials::lang.employee')</th>
-								<th>@lang('lang_v1.email_address')</th>
-								<th>@lang('lang_v1.description')</th>
-								<th>@lang('lang_v1.documents')</th>
-								<th>@lang('lang_v1.date')</th>
-								<th>Payment Method</th>
-								<th>Actual</th>
-								<th>Amount</th>
-							</tr>
-							</thead>
-						</table>
-					</div>
-				</div>
-			</div>
-		@endcomponent
-	</section>
+    <section class="content" style="min-height:110px">
 
-	<div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-	<div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-	<div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        @component('components.filters', ['title' => __('report.filters')])
+            @include('fta.partials.filters')
+            @if (!empty($sources))
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
+                        {!! Form::select('tax_list_filter_source', $sources, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('lang_v1.all'),
+                        ]) !!}
+                    </div>
+                </div>
+            @endif
+            <div class="col-sm-12" style='padding-top: 5% !important;'>
+                <div class="row">
+                    <div class="table-responsive">
+                        <table id="advance" class="table table-striped table-condensed table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>@lang('budgeting::general.budget_no')</th>
+                                    <th>@lang('budgeting::general.budget_type')</th>
+                                    <th>@lang('budgeting::core.status')</th>
+                                    <th>@lang('business.business_units')</th>
+                                    <th>@lang('essentials::lang.employee')</th>
+                                    <th>@lang('lang_v1.email_address')</th>
+                                    <th>@lang('lang_v1.description')</th>
+                                    <th>@lang('lang_v1.documents')</th>
+                                    <th>@lang('lang_v1.date')</th>
+                                    <th>Payment Method</th>
+                                    <th>Actual</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endcomponent
+    </section>
+
+    <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+    <div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+    <div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 
 @stop
 
 @section('javascript')
-	<script>
+    <script>
         $(document).ready(function() {
             // -- modal
             $('.fta_modal').on('shown.bs.modal', function(e) {
@@ -76,7 +81,8 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                                $('form#fta_set button[type="submit"]').prop('disabled', false);
+                                $('form#fta_set button[type="submit"]').prop('disabled',
+                                    false);
                             },
                         });
                     });
@@ -99,7 +105,8 @@
                                 } else {
                                     toastr.error(result.msg);
                                 }
-                                $('form#fta_set_status button[type="submit"]').prop('disabled', false);
+                                $('form#fta_set_status button[type="submit"]').prop(
+                                    'disabled', false);
                             },
                         });
                     });
@@ -109,7 +116,8 @@
             $('#tax_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
                 function(start, end) {
-                    $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                    $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(
+                        moment_date_format));
                     advance_table.ajax.reload();
                 },
             );
@@ -124,8 +132,10 @@
                     url: '/fta',
                     data: function(d) {
                         if ($('#tax_list_filter_date_range').val()) {
-                            var start = $('#tax_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
-                            var end = $('#tax_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+                            var start = $('#tax_list_filter_date_range').data('daterangepicker')
+                                .startDate.format('YYYY-MM-DD');
+                            var end = $('#tax_list_filter_date_range').data('daterangepicker').endDate
+                                .format('YYYY-MM-DD');
                             d.start_date = start;
                             d.end_date = end;
                             d.is_advance = 1;
@@ -144,20 +154,62 @@
                         d = __datatable_ajax_callback(d);
                     },
                 },
-                columns: [
-                    { data: 'action', name: 'action' },
-                    { data: 'budget_no', name: 'budget_no' },
-                    { data: 'budget_type', name: 'budget_requests.budget_type' },
-                    { data: 'status', name: 'status', search: false },
-                    { data: 'units_name', name: 'bu.name  ', search: false },
-                    { data: 'added_by', name: 'budget_requests.created_by' },
-                    { data: 'email', name: 'users.email' },
-                    { data: 'desc', name: 'budget_requests.desc' },
-                    { data: 'reported_document', name: 'tc.document', search: false },
-                    { data: 'date', name: 'budget_requests.created_at' },
-                    { data: 'payment_method', name: 'budget_requests.created_at' },
-                    { data: 'actual', name: 'tc.final_total_custom', search: false },
-                    { data: 'amount', name: 'budget_requests.amount' },
+                columns: [{
+                        data: 'action',
+                        name: 'action'
+                    },
+                    {
+                        data: 'budget_no',
+                        name: 'budget_no'
+                    },
+                    {
+                        data: 'budget_type',
+                        name: 'budget_requests.budget_type'
+                    },
+                    {
+                        data: 'status',
+                        name: 'status',
+                        search: false
+                    },
+                    {
+                        data: 'units_name',
+                        name: 'bu.name  ',
+                        search: false
+                    },
+                    {
+                        data: 'added_by',
+                        name: 'budget_requests.created_by'
+                    },
+                    {
+                        data: 'email',
+                        name: 'users.email'
+                    },
+                    {
+                        data: 'desc',
+                        name: 'budget_requests.desc'
+                    },
+                    {
+                        data: 'reported_document',
+                        name: 'tc.document',
+                        search: false
+                    },
+                    {
+                        data: 'date',
+                        name: 'budget_requests.created_at'
+                    },
+                    {
+                        data: 'payment_method',
+                        name: 'budget_requests.created_at'
+                    },
+                    {
+                        data: 'actual',
+                        name: 'tc.final_total_custom',
+                        search: false
+                    },
+                    {
+                        data: 'amount',
+                        name: 'budget_requests.amount'
+                    },
                 ],
             });
 
@@ -176,7 +228,8 @@
                 '#tax_list_filter_site_id,' +
                 '#fta_filter_payment_method,' +
                 '#budget_type,' +
-                '#tax_list_filter_source', function() {
+                '#tax_list_filter_source',
+                function() {
                     advance_table.ajax.reload();
                 },
             );
@@ -249,7 +302,9 @@
                             $('div.brands_modal').modal('hide');
                             toastr.success(result.msg);
                             advance_table.ajax().reload();
-                            const evt = new CustomEvent('brandAdded', { detail: result.data });
+                            const evt = new CustomEvent('brandAdded', {
+                                detail: result.data
+                            });
                             window.dispatchEvent(evt);
                         } else {
                             toastr.error(result.msg);
@@ -261,35 +316,36 @@
                 console.log(url);
             });
 
-            $(document).on('submit', 'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ', function(e) {
-                e.preventDefault();
-                const data = $(this).serialize();
-                const ladda = Ladda.create(document.querySelector('.ladda-button'));
-                ladda.start();
-                $.ajax({
-                    method: $(this).attr('method'),
-                    url: $(this).attr('action'),
-                    dataType: 'json',
-                    data: data,
-                    success: function(result) {
-                        ladda.stop();
-                        if (result.success === true) {
-                            $('#status_modal').modal('hide');
-                            if (result.msg) {
-                                toastr.success(result.msg);
+            $(document).on('submit',
+                'form#update_status_form, form#update_status_form_creator, form#update_status_form_owner,form#update_status_form_controller ',
+                function(e) {
+                    e.preventDefault();
+                    const data = $(this).serialize();
+                    const ladda = Ladda.create(document.querySelector('.ladda-button'));
+                    ladda.start();
+                    $.ajax({
+                        method: $(this).attr('method'),
+                        url: $(this).attr('action'),
+                        dataType: 'json',
+                        data: data,
+                        success: function(result) {
+                            ladda.stop();
+                            if (result.success === true) {
+                                $('#status_modal').modal('hide');
+                                if (result.msg) {
+                                    toastr.success(result.msg);
+                                }
+                                advance_table.ajax.reload();
+                            } else {
+                                toastr.error(result.msg);
                             }
-                            advance_table.ajax.reload();
-                        } else {
-                            toastr.error(result.msg);
-                        }
-                    },
+                        },
+                    });
                 });
-            });
         });
-	</script>
+    </script>
 @endsection
 
 @section('css')
 
 @endsection
-

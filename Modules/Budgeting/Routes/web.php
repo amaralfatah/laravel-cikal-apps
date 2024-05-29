@@ -82,4 +82,5 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     });
 
     Route::get('/listBudgetPlan', [BudgetingController::class, 'listBudgetPlan']);
+    Route::get('/dataVerification', [BudgetingController::class, 'dataVerification']);
 });

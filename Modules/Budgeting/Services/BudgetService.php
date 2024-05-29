@@ -418,7 +418,6 @@ class BudgetService
             ->leftjoin('budget_approval_histories as bah', 'budget_details.id', '=', 'bah.budget_detail_id')
             ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
             ->whereNotNull('bah.business_entities_id')
-            // ->where('budget_details.id', '=', '1b746946-31e7-44f8-aad6-9c4ef58f84bb')
             ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')
             ->orderBy('bah.created_at', 'desc');
     }

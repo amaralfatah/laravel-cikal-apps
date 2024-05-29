@@ -151,20 +151,31 @@ class BudgetDataTableService
                 '{{@format_datetime($date)}}'
             )->editColumn('reported_document', function ($row) {
 
-                if (blank($row->attachments ?? [])) {
-                    return '<a data-href="'
-                        . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
-                        . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
-                        . $row->status . '" data-status-name="' . $row->status . '">
+                return '<a data-href="'
+                    . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                    . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                    . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:'
-                        . $row->approval_color_controller . ';"  title="' . "" . '" >
-                                    ' . (blank($row->attachments) ?  "Waiting upload" : "Uploaded") . '
+                    . $row->approval_color_controller . ';"  title="' . "" . '" >
+                                    Upload
                                 </span>
                             </a>
                         ';
-                } else {
-                    return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
-                }
+
+                // if (blank($row->attachments ?? [])) {
+                // return '<a data-href="'
+                //     . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                //     . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                //     . $row->status . '" data-status-name="' . $row->status . '">
+                //                 <span class="label" style="background-color:'
+                //     . $row->approval_color_controller . ';"  title="' . "" . '" >
+                //                     ' . (blank($row->attachments) ?  "Waiting upload" : "Uploaded") . '
+                //                 </span>
+                //             </a>
+                //         ';
+                // } else {
+                //     return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
+                // }
             })
             ->rawColumns(['action', 'budget_no', 'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
             ->make(true);
