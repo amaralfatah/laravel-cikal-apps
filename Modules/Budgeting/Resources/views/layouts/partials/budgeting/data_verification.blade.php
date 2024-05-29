@@ -5,7 +5,6 @@
     @include('budgeting::layouts.nav')
 
     <section class="content" style="min-height:110px">
-        {{-- <input type="text" name="" id="" value="{{ $sources }}"> --}}
         @component('components.filters', ['title' => __('report.filters')])
             @include('fta.partials.filters')
             @if (!empty($sources))
