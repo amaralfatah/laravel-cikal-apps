@@ -493,7 +493,7 @@
                                 <div>
                                     {!! Form::label('tax_amount', __('Tax') . ':') !!}
                                     {!! Form::text('tax_amount', number_format($transaction->tax_amount, 0, ',', '.'), [
-                                        'class' => 'form-control k',
+                                        'class' => 'form-control',
                                         'disabled',
                                         'style' => 'width: 100%;',
                                         'placeholder' => __('Amount'),
@@ -502,7 +502,6 @@
                             </div>
 
                             <div class="form-group">
-
                                 <div>
                                     {!! Form::label('final_total', __('Total') . ':') !!}
                                     {!! Form::text(
@@ -517,7 +516,6 @@
                                         ],
                                     ) !!}
                                 </div>
-
                             </div>
                         </div>
                     </div>

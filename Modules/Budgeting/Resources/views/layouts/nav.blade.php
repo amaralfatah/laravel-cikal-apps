@@ -52,11 +52,13 @@
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'dataVerifica=ation') class="active" @endif>
-                    <a href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@dataVerification') }}">{{ __('Data Verification') }}
-                        {{-- href="{{ action('App\Http\Controllers\FTAController@index') }}">{{ __('Data Verification') }} --}}
-                    </a>
-                </li>
+                @if (auth()->user()->can('budgeting.data_verification'))
+                    <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'dataVerification') class="active" @endif>
+                        <a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@dataVerification') }}">{{ __('Data Verification') }}
+                        </a>
+                    </li>
+                @endif
             </ul>
 
             <ul class="nav navbar-nav">

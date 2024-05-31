@@ -58,8 +58,7 @@ class TaxRateController extends Controller
         ContactUtil $contactUtil,
         BudgetService $budgetService,
         TaxService $taxServices
-    )
-    {
+    ) {
         $this->taxUtil = $taxUtil;
         $this->contactUtil = $contactUtil;
         $this->budgetService = $budgetService;
@@ -92,14 +91,14 @@ class TaxRateController extends Controller
      *
      * @return Application|Factory|View
      */
-   public function create()
-   {
-       if (!auth()->user()->can('tax_rate.create')) {
-           abort(403, 'Unauthorized action.');
-       }
+    public function create()
+    {
+        if (!auth()->user()->can('tax_rate.create')) {
+            abort(403, 'Unauthorized action.');
+        }
 
-       return view('tax_rate.create');
-   }
+        return view('tax_rate.create');
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -312,7 +311,9 @@ class TaxRateController extends Controller
                     @endcan
                     '
                 )
-                ->editColumn('name', '
+                ->editColumn(
+                    'name',
+                    '
                     @if($for_tax_group == 1) 
                     {{$name}} 
                         <small>
@@ -323,7 +324,7 @@ class TaxRateController extends Controller
                         @else {{$name}} 
                     @endif
                     '
-                    )
+                )
                 // ->editColumn('amount', '
                 // {{@num_format($amount)}}
                 // ') 
@@ -401,8 +402,10 @@ class TaxRateController extends Controller
             $selectedContactType = $contactType ? 1 : 0;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
-            return view('tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable'));
+            return view(
+                'tax_rate.partials.show_details',
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable')
+            );
         }
         return false;
     }
@@ -414,11 +417,13 @@ class TaxRateController extends Controller
     {
         if ($request->ajax()) {
 
+            return response()->json(['id' => $id, 'data' => $request->all()]);
             $isHasAccess = true;
 
             DB::beginTransaction();
 
-            $output = ['success' => true,
+            $output = [
+                'success' => true,
                 'msg' => __("lang_v1.success")
             ];
             $queryTransaction = BudgetRequests::findOrFail($id);
@@ -431,11 +436,11 @@ class TaxRateController extends Controller
                     'transaction_tax_rates.*.id' => 'required|string',
                     'transaction_tax_rates.*.tax_amount' => 'required|numeric',
 
-//                    'split_bills' => 'required|array',
-//                    'split_bills.*.id' => 'required|string',
-//                    'split_bills.*.tax_amount' => 'required|numeric',
-//                    'split_bills.*.total_before_tax' => 'required|numeric',
-//                    'split_bills.*.final_total' => 'required|numeric|integer',
+                    //                    'split_bills' => 'required|array',
+                    //                    'split_bills.*.id' => 'required|string',
+                    //                    'split_bills.*.tax_amount' => 'required|numeric',
+                    //                    'split_bills.*.total_before_tax' => 'required|numeric',
+                    //                    'split_bills.*.final_total' => 'required|numeric|integer',
 
                 ])->validate();
 
@@ -457,31 +462,31 @@ class TaxRateController extends Controller
                 if ($isHasAccess) {
                     Transaction::upsert($transactionData, ['id'], ['tax_amount', 'tax_id', 'final_total']);
                 }
-// ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
-//                if (!blank($budgetReq)) {
-//                    $paymentUser = User::whereHas('roles', function ($q) {
-//                        return $q->whereIn('name', [RoleEnum::Payment . auth()->user()->business_id . ' ']); // If the user has one of the roles
-//                    })->get();
-//
-//                    (new EmailService())
-//                        ->to($paymentUser)
-//                        ->subject('Budget Request Need Payment')
-//                        ->title('Budget Request')
-//                        ->text('There is a new budget request, please add payment')
-//                        ->data([
-//                            ['name' => 'Attention', 'value' => $budgetReq->payment_type],
-//                            ['name' => 'Budget number', 'value' => $budgetReq->budget_no],
-//                            ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($budgetReq->updated_at)->format('d-m-Y / H:i:s')]
-//                        ])->send();
-//                }
+                // ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
+                //                if (!blank($budgetReq)) {
+                //                    $paymentUser = User::whereHas('roles', function ($q) {
+                //                        return $q->whereIn('name', [RoleEnum::Payment . auth()->user()->business_id . ' ']); // If the user has one of the roles
+                //                    })->get();
+                //
+                //                    (new EmailService())
+                //                        ->to($paymentUser)
+                //                        ->subject('Budget Request Need Payment')
+                //                        ->title('Budget Request')
+                //                        ->text('There is a new budget request, please add payment')
+                //                        ->data([
+                //                            ['name' => 'Attention', 'value' => $budgetReq->payment_type],
+                //                            ['name' => 'Budget number', 'value' => $budgetReq->budget_no],
+                //                            ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($budgetReq->updated_at)->format('d-m-Y / H:i:s')]
+                //                        ])->send();
+                //                }
 
                 DB::commit();
-
             } catch (Exception $e) {
                 DB::rollBack();
                 \Log::warning($e->getMessage());
-                $output = ['success' => false,
-                    'msg' => $e->getMessage()//__('messages.something_went_wrong')
+                $output = [
+                    'success' => false,
+                    'msg' => $e->getMessage() //__('messages.something_went_wrong')
                 ];
             }
             return $output;
@@ -507,7 +512,7 @@ class TaxRateController extends Controller
             $splitBusinessUnits = collect($budgetRequest->transactions)->pluck('business_units_id');
 
             $shareBillRate = BusinessUnits::whereIn('id', $splitBusinessUnits)
-                                          ->get();
+                ->get();
             $budgetSplitBills = [];
             foreach ($splitBusinessUnits ?? [] as $id) {
                 $tax = collect($shareBillRate)->where('id', $id)->first();
@@ -517,10 +522,10 @@ class TaxRateController extends Controller
             $taxAmountNpwp = ($budgetRequest->amount * $taxRate->amount);
             $taxAmountNonNpwp = ($budgetRequest->amount * $taxRate->amount_non_npwp);
 
-            if($budgetRequest->vendor->is_npwp == 1){
+            if ($budgetRequest->vendor->is_npwp == 1) {
                 $taxAmountNpwp = blank($taxAmount) ?  $taxAmountNpwp : $taxAmount;
                 $taxAmount = $taxAmountNpwp;
-            } else{
+            } else {
                 $taxAmountNonNpwp = blank($taxAmount) ? $taxAmountNonNpwp : $taxAmount;
                 $taxAmount = $taxAmountNonNpwp;
             }
@@ -541,14 +546,12 @@ class TaxRateController extends Controller
                 'tax_rates' => $taxRate,
                 'test' => $budgetSplitBills
             ];
-
-
         }
     }
 
     private function calculateShares($percentages, $amount, $amountNpwp, $amountNonNpwp, $transactions, $taxAmount)
     {
-//        dd($percentages, $amount, $amountNpwp, $amountNonNpwp);
+        //        dd($percentages, $amount, $amountNpwp, $amountNonNpwp);
         // Normalize percentages to ensure the sum is 100%
         $totalPercentage = array_sum($percentages);
         $totalPercentage = $totalPercentage == 0 ? 100 : $totalPercentage;
@@ -557,7 +560,7 @@ class TaxRateController extends Controller
         $shares = [];
         foreach ($percentages as $friend => $percentage) {
             $normalizedPercentage = $percentage * $adjustment;
-//            $normalizedPercentage = $normalizedPercentage ?? 100;
+            //            $normalizedPercentage = $normalizedPercentage ?? 100;
             $shareAmount = ($normalizedPercentage / 100) * $amount;
             $shareAmountNonNpwp = ($normalizedPercentage / 100) * $amountNonNpwp;
             $shareAmountNpwp = ($normalizedPercentage / 100) * $amountNpwp;
@@ -608,7 +611,7 @@ class TaxRateController extends Controller
         }
 
         // Output the result
-        return$persons;
+        return $persons;
     }
 
 

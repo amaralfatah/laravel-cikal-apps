@@ -1,21 +1,24 @@
 <div class="modal-dialog  modal-lg" style="min-width: 80%" role="document">
     <div class="modal-content">
-        {!! Form::open(['url' => action('\App\Http\Controllers\TaxRateController@updateBudget', [$query->id]), 'method' => 'put', 'id' => 'update_calculation_budget_request']) !!}
+        {!! Form::open([
+            'url' => action('\App\Http\Controllers\TaxRateController@updateBudget', [$query->id]),
+            'method' => 'put',
+            'id' => 'update_calculation_budget_request',
+        ]) !!}
         <div class="modal-header ">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                        aria-hidden="true">&times;</span></button>
+                    aria-hidden="true">&times;</span></button>
             <div class="row">
                 <h4 class="modal-title text-black text-capitalize"
-                    style='font-size: 2.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>{{ __('Tax management ') }}</h4>
+                    style='font-size: 2.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
+                    {{ __('Tax management ') }}</h4>
                 <hr>
 
                 <div class="col-md-12">
                     {{ Form::tabNav('first_name', [
-
-                            ['name' => 'Budget Details' , 'id' => 'budget_detail', 'class' => 'text-black'],
-                            ['name' => 'Documents', 'id' => 'documents']
-                           ])
-                     }}
+                        ['name' => 'Budget Details', 'id' => 'budget_detail', 'class' => 'text-black'],
+                        ['name' => 'Documents', 'id' => 'documents'],
+                    ]) }}
                 </div>
             </div>
         </div>
@@ -31,7 +34,12 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                                {!! Form::select('business_entities_id', [$query->businessSite->id => $query->businessSite->name], $query->businessSite->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
+                                {!! Form::select(
+                                    'business_entities_id',
+                                    [$query->businessSite->id => $query->businessSite->name],
+                                    $query->businessSite->id,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'disabled', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -39,7 +47,12 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                                {!! Form::select('business_sites_id',  [$query->businessLocation->id => $query->businessLocation->name], $query->businessLocation->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
+                                {!! Form::select(
+                                    'business_sites_id',
+                                    [$query->businessLocation->id => $query->businessLocation->name],
+                                    $query->businessLocation->id,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -47,7 +60,12 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                {!! Form::select('business_units_id',[$query->businessUnit->id => $query->businessUnit->name], $query->businessUnit->id, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]); !!}
+                                {!! Form::select(
+                                    'business_units_id',
+                                    [$query->businessUnit->id => $query->businessUnit->name],
+                                    $query->businessUnit->id,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -60,23 +78,25 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('category_id', __('category.category_name') . ':') !!}
-                                {!! Form::select('category_id',
-                                    ($query->category_id ? [$query->category->id => $query->category->name] : []),
-                                     $query->category_id ? $query->category->id : null,
-                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]);
-                                !!}
+                                {!! Form::select(
+                                    'category_id',
+                                    $query->category_id ? [$query->category->id => $query->category->name] : [],
+                                    $query->category_id ? $query->category->id : null,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <div class="form-group">
-                                {!! Form::label('expense_id', __('expense.expense_category').':') !!}
-                                {!! Form::select('expense_id',
-                                    ($query->expenseCategory ? [$query->expenseCategory->id => $query->expenseCategory->name]: []),
-                                    ($query->expenseCategory->id ?? null),
-                                    ['class' => 'form-control select2', 'disabled','style' => 'width: 100%;',  'placeholder' => __('-')]);
-                                !!}
+                                {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
+                                {!! Form::select(
+                                    'expense_id',
+                                    $query->expenseCategory ? [$query->expenseCategory->id => $query->expenseCategory->name] : [],
+                                    $query->expenseCategory->id ?? null,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -84,14 +104,18 @@
                         <div class="form-group">
                             {!! Form::label('budget_type', __('Budget Type') . ':') !!}
                             <div>
-                                {!! Form::select('budget_type', [
-                                'vendor_payment' => 'Vendor Payment',
-                                'advance' => 'Advance',
-                                'reimbursement' => 'Reimbursement',
-                                'runds_receipt' => 'Funds Receipt',
-                                'lpj' => 'LPJ',
-                                ],
-                                $query->budget_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')]); !!}
+                                {!! Form::select(
+                                    'budget_type',
+                                    [
+                                        'vendor_payment' => 'Vendor Payment',
+                                        'advance' => 'Advance',
+                                        'reimbursement' => 'Reimbursement',
+                                        'runds_receipt' => 'Funds Receipt',
+                                        'lpj' => 'LPJ',
+                                    ],
+                                    $query->budget_type,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -104,7 +128,12 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
-                                {!! Form::text('amount', number_format($query->amount, 0, ",", "."), ['class' => 'form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Amount'),
+                                ]) !!}
                             </div>
                         </div>
                     </div>
@@ -113,11 +142,15 @@
                         <div class="form-group">
                             {!! Form::label('payment_type', __('Payment Type') . ':') !!}
                             <div>
-                                {!! Form::select('payment_type', [
-                                'standard' => 'Standard Payment',
-                                'urgent' => 'Urgent Payment',
-                                ],
-                                $query->payment_type, ['class' => 'form-control select2','disabled', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')]); !!}
+                                {!! Form::select(
+                                    'payment_type',
+                                    [
+                                        'standard' => 'Standard Payment',
+                                        'urgent' => 'Urgent Payment',
+                                    ],
+                                    $query->payment_type,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -129,10 +162,15 @@
 
                     <div class="col-md-6">
                         <div class="form-group">
-
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':*') !!}
-                                {!! Form::select('tax_rate_id', $taxRates, ($query->taxRate ? $query->taxRate->id : null),  ['class' => 'form-control select2 ', 'style' => 'width: 100%;', 'required', 'placeholder' => __('tax_rate.add_tax_rate'), 'data-budget-request-id' => $query->id]); !!}
+                                {!! Form::select('tax_rate_id', $taxRates, $query->taxRate ? $query->taxRate->id : null, [
+                                    'class' => 'form-control select2 ',
+                                    'style' => 'width: 100%;',
+                                    'required',
+                                    'placeholder' => __('tax_rate.add_tax_rate'),
+                                    'data-budget-request-id' => $query->id,
+                                ]) !!}
                             </div>
                         </div>
                     </div>
@@ -142,7 +180,12 @@
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('amount', __('Amount') . ':') !!}
-                                    {!! Form::text('amount', number_format($query->amount, 0, ",", "."), ['class' => 'form-control', 'disabled','style' => 'width: 100%;', 'placeholder' => __('Amount')]); !!}
+                                    {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Amount'),
+                                    ]) !!}
                                 </div>
                             </div>
                         </div>
@@ -151,17 +194,21 @@
                             $taxAmount = collect($query->transactions ?? [])->sum('tax_amount');
                             $finalTotal = collect($query->transactions ?? [])->sum('final_total');
                             $totalBeforeTax = collect($query->transactions ?? [])->sum('total_before_tax');
-                            $isChangeFinalTotal = ($totalBeforeTax - $taxAmount -$finalTotal) != 0;
+                            $isChangeFinalTotal = $totalBeforeTax - $taxAmount - $finalTotal != 0;
                         @endphp
-                        @if($query->contact ? $query->contact->is_npwp : null)
+                        @if ($query->contact ? $query->contact->is_npwp : null)
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('tax_value', __('Tax Rates') . ':') !!}
-                                        {!! Form::text('tax_value',( $query->taxRate ? $query->taxRate->amount : 0) * 100 . '%' ,
-                                            ['step' =>'any','class' => 'input_number form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
-                                            'data-tax-value' => ( $query->taxRate ? $query->taxRate->amount : 0)]);
-                                        !!}
+                                        {!! Form::text('tax_value', ($query->taxRate ? $query->taxRate->amount : 0) * 100 . '%', [
+                                            'step' => 'any',
+                                            'class' => 'input_number form-control',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Amount'),
+                                            'data-tax-value' => $query->taxRate ? $query->taxRate->amount : 0,
+                                        ]) !!}
                                     </div>
                                     <a href="{{ url('tax-rates/setting') }}" target="_blank" class="button">Edit Tax
                                         Value</a>
@@ -170,18 +217,24 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <div class="checkbox"
-                                         style="position: absolute;right: 0;transform: translate(-29px, -15px);">
+                                        style="position: absolute;right: 0;transform: translate(-29px, -15px);">
 
-                                        {!!  Form::checkbox('change_final_total', 1, $isChangeFinalTotal,
-                                            [ 'class' => 'input-icheck', 'id' =>'change_final_total']); !!}
-                                        {{$isChangeFinalTotal ?'Uncheck to update': 'update' }}
+                                        {!! Form::checkbox('change_final_total', 1, $isChangeFinalTotal, [
+                                            'class' => 'input-icheck',
+                                            'id' => 'change_final_total',
+                                        ]) !!}
+                                        {{ $isChangeFinalTotal ? 'Uncheck to update' : 'update' }}
                                     </div>
                                     <div id="tax_npwp">
                                         {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                        {!! Form::text('tax_amount_npwp', @num_format($query->transactions->sum('tax_amount')),
-                                            ['step' =>'any','class' => ' form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
-                                            'data-amount' => ($query->taxRate ? $query->taxRate->amount * $query->amount : 0)]);
-                                        !!}
+                                        {!! Form::text('tax_amount_npwp', @num_format($query->transactions->sum('tax_amount')), [
+                                            'step' => 'any',
+                                            'class' => ' form-control form-control-icheck',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Amount'),
+                                            'data-amount' => $query->taxRate ? $query->taxRate->amount * $query->amount : 0,
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
@@ -190,10 +243,14 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('tax_value', __('Tax Rates') . ':') !!}
-                                        {!! Form::text('tax_value',( $query->taxRate ? $query->taxRate->amount_non_npwp : 0) * 100 . '%' ,
-                                            ['step' =>'any','class' => ' form-control','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount'),
-                                            'data-tax-value' => ( $query->taxRate ? $query->taxRate->amount_non_npwp : 0)]);
-                                        !!}
+                                        {!! Form::text('tax_value', ($query->taxRate ? $query->taxRate->amount_non_npwp : 0) * 100 . '%', [
+                                            'step' => 'any',
+                                            'class' => ' form-control',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Amount'),
+                                            'data-tax-value' => $query->taxRate ? $query->taxRate->amount_non_npwp : 0,
+                                        ]) !!}
                                     </div>
                                     <a href="{{ url('tax-rates/setting') }}" target="_blank" class="button">Edit Tax
                                         Value</a>
@@ -202,18 +259,24 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <div class="checkbox"
-                                         style="position: absolute;right: 0;transform: translate(-29px, -15px);">
+                                        style="position: absolute;right: 0;transform: translate(-29px, -15px);">
 
-                                        {!!  Form::checkbox('change_final_total', 1, $isChangeFinalTotal,
-                                            [ 'class' => 'input-icheck', 'id' =>'change_final_total']); !!}
-                                        {{$isChangeFinalTotal ?'Uncheck to update': 'update' }}
+                                        {!! Form::checkbox('change_final_total', 1, $isChangeFinalTotal, [
+                                            'class' => 'input-icheck',
+                                            'id' => 'change_final_total',
+                                        ]) !!}
+                                        {{ $isChangeFinalTotal ? 'Uncheck to update' : 'update' }}
                                     </div>
                                     <div id="tax_non_npwp">
                                         {!! Form::label('tax_amount_non_npwp', __('Tax amount non NPWP') . ':') !!}
-                                        {!! Form::text('tax_amount_non_npwp',   @num_format($query->transactions->sum('tax_amount')),
-                                            ['step' =>'any','class' => 'input_number form-control form-control-icheck','disabled','style' => 'width: 100%;', 'placeholder' => __('Amount') ,
-                                            'data-amount' => ($query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0)]);
-                                        !!}
+                                        {!! Form::text('tax_amount_non_npwp', @num_format($query->transactions->sum('tax_amount')), [
+                                            'step' => 'any',
+                                            'class' => 'input_number form-control form-control-icheck',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Amount'),
+                                            'data-amount' => $query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0,
+                                        ]) !!}
                                     </div>
 
                                 </div>
@@ -230,12 +293,20 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('vendor', __('tax_rate.vendor') ) !!}
-                                {!! Form::select('vendor',
-                                    ($query->contact ? [$query->contact->id => $query->contact->supplier_business_name . (($query->contact->supplier_business_name && $query->contact->name) ? ' | ' : '') .$query->contact->name ]: []),
-                                    ($query->contact ? $query->contact->id : null),
-                                    ['class' => 'form-control select2 ','disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')]);
-                                !!}
+                                {!! Form::label('vendor', __('tax_rate.vendor')) !!}
+                                {!! Form::select(
+                                    'vendor',
+                                    $query->contact
+                                        ? [
+                                            $query->contact->id =>
+                                                $query->contact->supplier_business_name .
+                                                ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
+                                                $query->contact->name,
+                                        ]
+                                        : [],
+                                    $query->contact ? $query->contact->id : null,
+                                    ['class' => 'form-control select2 ', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                     </div>
@@ -244,27 +315,36 @@
                         <div class="form-group">
                             {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                             <div>
-                                {!! Form::select('is_npwp',
-                                    ['1' => 'Yes', '0' => 'No'],
-                                    ($query->contact ? $query->contact->is_npwp : null),
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]);
-                                !!}
+                                {!! Form::select('is_npwp', ['1' => 'Yes', '0' => 'No'], $query->contact ? $query->contact->is_npwp : null, [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
                             </div>
                         </div>
 
                         <div class="form-group">
-                            {!! Form::label('contact_type', __('Contact type') ) !!}
+                            {!! Form::label('contact_type', __('Contact type')) !!}
                             <div>
-                                {!! Form::select('contact_type', [
-                                '0' => 'Individual',
-                                '1' => 'Business',
-                                ],
-                                ($query->contact ? (blank($query->contact->supplier_business_name) ? '0' : '1') : null), ['class' => 'form-control select2', 'style' => 'width: 100%;','disabled', 'placeholder' => __('-')]); !!}
+                                {!! Form::select(
+                                    'contact_type',
+                                    [
+                                        '0' => 'Individual',
+                                        '1' => 'Business',
+                                    ],
+                                    $query->contact ? (blank($query->contact->supplier_business_name) ? '0' : '1') : null,
+                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'disabled', 'placeholder' => __('-')],
+                                ) !!}
                             </div>
                         </div>
                         <div class="form-group">
-                            {!! Form::label('tax_number', __('contact.tax_no') ) !!}
-                            {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, ['class' => 'form-control','disabled', 'placeholder' => __('-')]); !!}
+                            {!! Form::label('tax_number', __('contact.tax_no')) !!}
+                            {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
+                                'class' => 'form-control',
+                                'disabled',
+                                'placeholder' => __('-'),
+                            ]) !!}
                         </div>
                     </div>
                 </div>
@@ -274,27 +354,27 @@
                 <div class="row col-md-12" style="margin-top: 30px">
                     <div class="col-md-12" style="overflow: auto">
                         <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
-                               id="data-table-budget-request">
+                            id="data-table-budget-request">
                             <thead>
-                            <tr>
-                                <th>Acc Code</th>
-                                <th> Chart of account name</th>
-                                <th> Description</th>
-                                <th> Acc Code</th>
-                                <th> Budget COA name</th>
-                                <th> Budget COA Detail</th>
-                                <th> Request COA for</th>
-                                <th> Request COA Detail for</th>
-                                <th>Category</th>
-                                <th>Expense type</th>
-                                <th>Budget type</th>
-                                <th>Note</th>
-                                <th>Qty</th>
-                                <th>Amount</th>
-                                <th>Tax Amount</th>
-                                <th> Total</th>
+                                <tr>
+                                    <th>Acc Code</th>
+                                    <th> Chart of account name</th>
+                                    <th> Description</th>
+                                    <th> Acc Code</th>
+                                    <th> Budget COA name</th>
+                                    <th> Budget COA Detail</th>
+                                    <th> Request COA for</th>
+                                    <th> Request COA Detail for</th>
+                                    <th>Category</th>
+                                    <th>Expense type</th>
+                                    <th>Budget type</th>
+                                    <th>Note</th>
+                                    <th>Qty</th>
+                                    <th>Amount</th>
+                                    <th>Tax Amount</th>
+                                    <th> Total</th>
 
-                            </tr>
+                                </tr>
                             </thead>
 
                             <tbody id="budget-request-list">
@@ -313,16 +393,16 @@
         <div class="modal-body tab-item-detail hidden">
 
             <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px"
-                 id="documents">
+                id="documents">
 
                 <div class="row">
-                    @foreach($query->attachments as $document)
+                    @foreach ($query->attachments as $document)
                         <div class="col-sm-3 col-md-3 invoice-col">
                             <a class="thumbnail"
-                               href="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}"
-                               target="blank">
+                                href="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}"
+                                target="blank">
                                 <img src="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}"
-                                     alt="attachment image">
+                                    alt="attachment image">
                             </a>
                         </div>
                     @endforeach
@@ -333,8 +413,8 @@
 
         <div class="modal-footer">
             <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
-                    data-href="">@lang( 'messages.update' )</button>
-            <button type="button" class="btn btn-default" data-dismiss="modal">@lang( 'messages.close' )</button>
+                data-href="">@lang('messages.update')</button>
+            <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
 
         {!! Form::close() !!}
@@ -343,7 +423,7 @@
 
 
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             function numFormat(angka) {
                 var number_string = angka.replace(/[^,\d]/g, '').toString(),
                     split = number_string.split(','),
@@ -365,13 +445,13 @@
             let listPeriods = [];
             groupedData = getGroupData(dataTable, ['coa', 'coa_sub', 'business_units_id'])
             dataTable = [];
-            Object.keys(groupedData).forEach(function (data) {
-                groupedData[data].forEach(function (d) {
+            Object.keys(groupedData).forEach(function(data) {
+                groupedData[data].forEach(function(d) {
                     d.group = data
                     dataTable.push(d)
                 })
             })
-            console.log(dataTable)
+
             let table = $('#data-table-budget-request').DataTable({
                 data: dataTable,
                 // .sort((a, b) => {
@@ -386,8 +466,7 @@
                 'searching': false,
                 'paging': false,
                 'info': false,
-                "columns": [
-                    {
+                "columns": [{
                         "data": "group"
                     },
                     {
@@ -395,7 +474,7 @@
                     },
                     {
                         "data": "unit_name",
-                        'render': function (data, type, rowData, meta) {
+                        'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
                                 data = data ?? rowData.site_name
                             }
@@ -448,7 +527,7 @@
                     {
                         "data": "amount",
                         'orderable': false,
-                        'render': function (data, type, rowData, meta) {
+                        'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
                                 data = formatNumber(data)
                             }
@@ -458,7 +537,7 @@
                     {
                         "data": "tax_amount",
                         'orderable': false,
-                        'render': function (data, type, rowData, meta) {
+                        'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
                                 data = formatNumber(data)
                             }
@@ -468,7 +547,7 @@
                     {
                         "data": "amount",
                         'orderable': false,
-                        'render': function (data, type, rowData, meta) {
+                        'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
                                 data = formatNumber(rowData.amount * rowData.quantity)
                             }
@@ -478,9 +557,9 @@
                 ],
 
                 columnDefs: [{
-                    targets: [0, 1, 2],
-                    visible: false,
-                },
+                        targets: [0, 1, 2],
+                        visible: false,
+                    },
                     {
                         'targets': 'no-sort',
                         'orderable': false,
@@ -489,7 +568,7 @@
                 ],
                 order: [],
                 stripeClasses: [],
-                drawCallback: function (settings) {
+                drawCallback: function(settings) {
                     var api = this.api();
                     var rows = api.rows({
                         page: 'current'
@@ -498,11 +577,11 @@
                     var tbodyData = this.api().data()
                     api.columns(groupColumn, {
                         page: "current"
-                    }).every(function (groupIndex) {
-                        this.data().each(function (group, i) {
+                    }).every(function(groupIndex) {
+                        this.data().each(function(group, i) {
                             if (last !== group) {
                                 if (groupIndex == groupColumn[groupColumn.length - 1]) {
-                                    let total = tbodyData.reduce(function (s, a) {
+                                    let total = tbodyData.reduce(function(s, a) {
                                         if (a.unit_name == group) {
                                             return s + (a.quantity * a.amount);
                                         } else {
@@ -536,7 +615,7 @@
             buildSplitTable(table)
 
             function buildSplitTable(table) {
-                table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                table.rows().every(function(rowIdx, tableLoop, rowLoop) {
                     var data = this.data();
                     let splitData = data['split_units'] ?? []
                     if (splitData.length > 0) {
@@ -560,7 +639,7 @@
 
                         let splitData = data['split_units'] ?? []
                         console.log('spliTData', splitData)
-                        splitData.forEach(function (d) {
+                        splitData.forEach(function(d) {
                             let desc = '-'
                             if (d.desc !== null) {
                                 desc = d.desc
@@ -572,9 +651,11 @@
                             tableSplit = tableSplit + '<td>' + d.coa_sub_name ?? '-' + '</td>'
                             tableSplit = tableSplit + '<td>' + d.quantity ?? '-' + '</td>'
                             tableSplit = tableSplit + '<td>' + formatNumber(d.amount ?? 0) + '</td>'
-                            tableSplit = tableSplit + '<td>' + formatNumber(d.tax_amount ?? 0) + '</td>'
+                            tableSplit = tableSplit + '<td>' + formatNumber(d.tax_amount ?? 0) +
+                                '</td>'
                             tableSplit = tableSplit + '<td>' + desc + '</td>'
-                            tableSplit = tableSplit + '<td>' + formatNumber(d.quantity * d.amount ?? 0) + '</td>'
+                            tableSplit = tableSplit + '<td>' + formatNumber(d.quantity * d.amount ??
+                                0) + '</td>'
 
                             tableSplit = tableSplit + '</tr>'
                         })
@@ -605,7 +686,7 @@
                 let updateKey = null
                 groupedData = dataTable.reduce((result, item, i) => {
                     let key = ''
-                    groupBys.forEach(function (d) {
+                    groupBys.forEach(function(d) {
                         key = key + (item[d] ?? '') + '-';
 
                     })
@@ -615,10 +696,10 @@
 
                     }
 
-                    const existingItemIndex = result[key].findIndex(function (d) {
+                    const existingItemIndex = result[key].findIndex(function(d) {
                         return d.financial_year == item.financial_year && d.financial_month == item
-                                .financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub && d
-                                .business_sites_id == item.business_sites_id && d.business_units_id ==
+                            .financial_month && d.coa == item.coa && d.coa_sub == item.coa_sub && d
+                            .business_sites_id == item.business_sites_id && d.business_units_id ==
                             item.business_units_id
                     });
 
@@ -640,7 +721,7 @@
                 }, []);
 
                 if (updateKey) {
-                    groupedData[updateKey].map(function (d) {
+                    groupedData[updateKey].map(function(d) {
                         d['amount'] = dataTable[dataTable.length - 1].amount ?? 0
                         return d
                     })
@@ -664,19 +745,19 @@
             function changeTaxAmount(result) {
                 const isNpwp = $('select#is_npwp').val() != 0;
 
-                $('.split-transaction-tax-amount').each(function (i, e) {
+                $('.split-transaction-tax-amount').each(function(i, e) {
                     const unitId = $(e).data('unit-id')
                     $(e).val(parseInt(result.data[unitId][isNpwp ? 'npwp_amount' : 'non_npwp_amount']))
                     $(e).val(numFormat($(e).val()));
                 });
 
-                $('.split-transaction-amount').each(function (i, e) {
+                $('.split-transaction-amount').each(function(i, e) {
                     const unitId = $(e).data('unit-id')
                     $(e).val(parseInt(result.data[unitId]['amount']))
                     $(e).val(numFormat($(e).val()));
                 });
 
-                $('.split-transaction-final-total').each(function (i, e) {
+                $('.split-transaction-final-total').each(function(i, e) {
                     const unitId = $(e).data('unit-id')
                     $(e).val(parseInt(result.data[unitId][isNpwp ? 'final_npwp' : 'final_non_npwp']))
                     $(e).val(numFormat($(e).val()));
@@ -686,16 +767,18 @@
                 const amount = $('input#amount').data('amount');
                 const taxAmount = (result['tax_rates']['amount'] * amount);
                 const taxAmountNonNpwp = (result['tax_rates']['amount_non_npwp'] * amount);
-                $('input#tax_amount_npwp').data('amount', result.data.npwp_amount).attr('data-amount', result.data.npwp_amount);
-                $('input#tax_amount_non_npwp').data('amount', result.data.amount_non_npwp).attr('data-amount', result.data.non_npwp_amount);
+                $('input#tax_amount_npwp').data('amount', result.data.npwp_amount).attr('data-amount', result.data
+                    .npwp_amount);
+                $('input#tax_amount_non_npwp').data('amount', result.data.amount_non_npwp).attr('data-amount',
+                    result.data.non_npwp_amount);
                 $('input#tax_amount_npwp').val(formatNumber(result.tax_rates.amount, false));
                 $('input#tax_amount_non_npwp').val(formatNumber(result.data.non_npwp_amount, false));
 
             }
 
-            $('.input-icheck#change_total_before_tax').each(function (index, el) {
-                $(el).on('click', function (event) {
-                    $('.form-control-icheck').each(function (i, el) {
+            $('.input-icheck#change_total_before_tax').each(function(index, el) {
+                $(el).on('click', function(event) {
+                    $('.form-control-icheck').each(function(i, el) {
                         if (i == index) {
                             if ($(el).prop('disabled')) {
                                 $(el).prop('disabled', false)
@@ -709,9 +792,9 @@
                 });
             });
 
-            $('.input-icheck#change_final_total').each(function (index, el) {
-                $(el).on('click', function (event) {
-                    $('.form-control-icheck').each(function (i, el) {
+            $('.input-icheck#change_final_total').each(function(index, el) {
+                $(el).on('click', function(event) {
+                    $('.form-control-icheck').each(function(i, el) {
                         if (i == index) {
                             if ($(el).prop('disabled')) {
                                 $(el).prop('disabled', false)
@@ -724,13 +807,14 @@
                 });
             });
 
-            $('.input_number').each(function (i, e) {
-                $(e).keyup(function () {
+            $('.input_number').each(function(i, e) {
+                $(e).keyup(function() {
                     $(e).val(numFormat(this.value));
                     let normalAmount = $(e).val().replace(/[^,\d]/g, '').toString();
                     $(e).data('amount', normalAmount).attr('data-amount', normalAmount);
                     const taxRateId = $('select#tax_rate_id').val();
                     const budgetRequestId = $('select#tax_rate_id').data('budget-request-id');
+
                     $.ajax({
                         method: 'POST',
                         url: '/tax-rates/calculate',
@@ -740,10 +824,11 @@
                             'budget_request_id': budgetRequestId,
                             'tax_amount': normalAmount
                         },
-                        success: function (result) {
+                        success: function(result) {
                             // console.log(result);
                             if (result.success == true) {
-                                dataTable = updateTaxAmountOnDataTable(result.data.distributed_tax_amount, dataTable)
+                                dataTable = updateTaxAmountOnDataTable(result.data
+                                    .distributed_tax_amount, dataTable)
                                 reloadTable(dataTable)
 
                             } else {
@@ -756,38 +841,38 @@
 
             });
 
-            $('.split-transaction-tax-amount').each(function (i, e) {
-                $(e).keyup(function () {
+            $('.split-transaction-tax-amount').each(function(i, e) {
+                $(e).keyup(function() {
                     $(e).val(numFormat(this.value));
                 });
                 $(e).val(numFormat($(e).val()));
             });
 
 
-            $('.split-transaction-amount').each(function (i, e) {
-                $(e).keyup(function () {
+            $('.split-transaction-amount').each(function(i, e) {
+                $(e).keyup(function() {
                     $(e).val(numFormat(this.value));
                 });
                 $(e).val(numFormat($(e).val()));
             });
 
-            $('.split-transaction-final-total').each(function (i, e) {
-                $(e).keyup(function () {
+            $('.split-transaction-final-total').each(function(i, e) {
+                $(e).keyup(function() {
                     $(e).val(numFormat(this.value));
                 });
                 $(e).val(numFormat($(e).val()));
             });
 
-            $(document).on('submit', 'form#update_calculation_budget_request', function (e) {
+            $(document).on('submit', 'form#update_calculation_budget_request', function(e) {
                 e.preventDefault();
                 let isDecimal = false;
                 const isNpwp = $('select#is_npwp').val() != 0;
                 const taxId = $('select#tax_rate_id').val();
 
                 let transactionTaxRates = []
-                dataTable.forEach(function (item) {
-                    if(item.split_units.length){
-                        item.split_units.forEach(function (item) {
+                dataTable.forEach(function(item) {
+                    if (item.split_units.length) {
+                        item.split_units.forEach(function(item) {
                             transactionTaxRates.push({
                                 id: item.transaction_id,
                                 tax_amount: item.tax_amount
@@ -817,7 +902,9 @@
                     return
                 }
 
-
+                console.log({
+                    data
+                });
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
@@ -825,7 +912,7 @@
                     url: $(this).attr("action"),
                     dataType: "json",
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         ladda.stop();
                         if (result.success == true) {
                             $('#status_modal').modal('hide');
@@ -842,10 +929,11 @@
 
             $('#vendor').select2();
 
-            $('select#tax_rate_id, select#is_npwp').select2().change(function () {
+            $('select#tax_rate_id, select#is_npwp').select2().change(function() {
                 // console.log('select tax rate id');
                 const taxRateId = $('select#tax_rate_id').val();
                 const budgetRequestId = $('select#tax_rate_id').data('budget-request-id');
+
                 $.ajax({
                     method: 'POST',
                     url: '/tax-rates/calculate',
@@ -854,11 +942,12 @@
                         'tax_rate_id': taxRateId,
                         'budget_request_id': budgetRequestId
                     },
-                    success: function (result) {
+                    success: function(result) {
                         // console.log(result);
                         if (result.success == true) {
                             changeTaxAmount(result)
-                            dataTable = updateTaxAmountOnDataTable(result.data.distributed_tax_amount, dataTable)
+                            dataTable = updateTaxAmountOnDataTable(result.data
+                                .distributed_tax_amount, dataTable)
                             console.log('malaam', result.data.distributed_tax_amount, dataTable)
                             reloadTable(dataTable)
                             console.log(result.data.non_npwp_amount)
@@ -880,7 +969,7 @@
                 });
             });
 
-            $('select#vendor').change(function () {
+            $('select#vendor').change(function() {
                 $.ajax({
                     method: 'POST',
                     url: '/check-is-npwp',
@@ -888,7 +977,7 @@
                     data: {
                         'contact_id': this.value
                     },
-                    success: function (result) {
+                    success: function(result) {
                         console.log(result.is_npwp);
                         $('#is_npwp').val(result.is_npwp)
                         $('#tax_number').val(result.tax_number);
@@ -912,7 +1001,7 @@
                 // Update tax_amount in newDataTable using the values from the map
                 newDataTable.forEach(item => {
                     if (item.split_units.length) {
-                        console.log('ada split',item.split_units, item.split_units.length)
+                        console.log('ada split', item.split_units, item.split_units.length)
                         let totalTax = 0
                         item.split_units.forEach(splitUnit => {
                             if (taxAmountMap.has(splitUnit.transaction_id)) {
@@ -932,7 +1021,7 @@
                 return newDataTable;
             }
 
-            $(document).on('change', '#is_npwp', function () {
+            $(document).on('change', '#is_npwp', function() {
                 if ($('select#is_npwp').val() == 1) {
                     $('#tax_npwp').css('display', 'block')
                     $('#tax_non_npwp').css('display', 'none')
@@ -943,7 +1032,7 @@
 
             });
 
-            $(document).on('change', '#contact_type', function () {
+            $(document).on('change', '#contact_type', function() {
                 getVendor();
             });
 
@@ -957,7 +1046,7 @@
                     url: '/check-contact-vendor',
                     dataType: 'html',
                     data: data,
-                    success: function (result) {
+                    success: function(result) {
                         // console.log(result);
                         $('select#vendor').html(result);
                     }

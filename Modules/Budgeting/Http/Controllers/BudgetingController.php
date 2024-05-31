@@ -1023,6 +1023,7 @@ class BudgetingController extends Controller
     {
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id);
+            // return response()->json(['data' => $data]);
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }
     }
@@ -1419,7 +1420,6 @@ class BudgetingController extends Controller
     public function updateBudget($id, Request $request)
     {
         if ($request->ajax()) {
-
 
             DB::beginTransaction();
             try {

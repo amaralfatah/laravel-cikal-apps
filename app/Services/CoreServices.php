@@ -281,7 +281,7 @@ class CoreServices
                 ->where('coa_id', $coaId)
                 ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                 ->orderBy('created_at', 'desc')
-                ->first();
+                ->get();
             $coaSubIds = collect($budget ?? [])->pluck('coa_sub_id')->toArray();
 
             // $query = CoaSub::query()->where('id', $coaSubIds);
@@ -293,7 +293,7 @@ class CoreServices
 
             $query = CoaSub::query()
                 ->when($coaSubIds, fn ($query) => $query->whereIn('id', $coaSubIds))
-                ->when($category, fn ($query) => $query->where('categories_id', $category))
+                // ->when($category, fn ($query) => $query->where('categories_id', $category)) // this condition to be discuss because redundant
                 ->get();
             // return response()->json(['data' => $query]);
         } elseif ($type == 'budget') {
