@@ -1239,7 +1239,7 @@ class BudgetingController extends Controller
 
             $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_creator === 1) {
-                    $approval->approval_by_budget_creator = $props['type'] === 'reject' ? 4 : 3;
+                    $approval->approval_by_budget_creator = $props['type'] === 'reject' ? ApprovalStatusEnum::REJECTED  : ApprovalStatusEnum::APPROVED;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
@@ -1315,7 +1315,7 @@ class BudgetingController extends Controller
 
             $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_owner === 1) {
-                    $approval->approval_by_budget_owner =  $props['type'] === 'reject' ? 4 : 3;
+                    $approval->approval_by_budget_owner =  $props['type'] === 'reject' ? ApprovalStatusEnum::REJECTED : ApprovalStatusEnum::APPROVED;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
@@ -1401,7 +1401,7 @@ class BudgetingController extends Controller
 
             $budgetApprovals->map(function ($approval) use ($props) {
                 if ($approval->approval_by_budget_controller === 1) {
-                    $approval->approval_by_budget_controller = $props['type'] === 'reject' ? 4 : 3;
+                    $approval->approval_by_budget_controller = $props['type'] === 'reject' ? ApprovalStatusEnum::REJECTED : ApprovalStatusEnum::APPROVED;
                     if ($approval->save()) {
                         if (auth()->user()->can('budgeting.approval_as_creator')) {
                             $this->budgetService->createBudgetApprovalHistory(
@@ -1666,17 +1666,19 @@ class BudgetingController extends Controller
             //            $budgetDetailIds = collect($payload['budget_details'])->unique('id')->pluck('id')->toArray();
 
             $budgetApprovalHistoryIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
-                // return $item['id'];
-                return  $props['type'] ? $item['budget_detail_id'] : $item['id'];
+                // return $item['id']; // approve from coulmn waiting
+                return $item['id']; // approve from coulmn waiting
+                // return  $props['type'] ? $item['budget_detail_id'] : $item['id'];
             })->toArray();
             $budgetIds = collect($payload['budget_details'])->map(function ($item) {
                 return $item['budget_id'];
             })->toArray();
             $budgetDetailIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
                 // return $item['budget_detail_id'];
-                return $props['type'] ? $item['id'] : $item['budget_detail_id'];
+                return $item['budget_detail_id'];
+                // return $props['type'] ? $item['id'] : $item['budget_detail_id'];
             })->toArray();
-            // return response()->json(['budgetApprovalHistoryIds' => $budgetApprovalHistoryIds, 'budgetIds' => $budgetIds, 'budgetDetailIds' => $budgetDetailIds]);
+            // return response()->json(['budget_details' => $payload['budget_details'], 'type' => $props['type'], 'budgetApprovalHistoryIds' => $budgetApprovalHistoryIds, 'budgetIds' => $budgetIds, 'budgetDetailIds' => $budgetDetailIds]);
             DB::beginTransaction();
             try {
                 //                Budget::query()->whereIn('id', $budgetIds)->update(['status_id'=>$payload['status_id']]);

@@ -183,6 +183,28 @@ class BudgetDataTableService
 
     public function ownerBudgetPlan($query)
     {
+        $entitiesPermitted = auth()->user()->permitted_locations_entities();
+        $unitsPermitted = auth()->user()->permitted_locations_units();
+
+        if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+            $query->where(function (Builder $query) use ($entitiesPermitted) {
+                $query->whereIn('budget_details.business_sites_id', $entitiesPermitted);
+            });
+        }
+
+        if ($unitsPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+            $query->where(function (Builder $query) use ($unitsPermitted) {
+                $query->whereIn('budget_details.business_units_id', $unitsPermitted);
+            });
+        }
+
+        // if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
+        //     $user_id = auth()->user()->id;
+        //     $query->where(function (Builder $query) use ($user_id) {
+        //         $query->where('budgets.created_by', $user_id);
+        //     });
+        // }
+
         return datatables()->eloquent($query)
             ->editColumn('status_controller', function ($row) {
                 return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">

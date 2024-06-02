@@ -456,7 +456,8 @@ class BudgetService
                 // 'budget_details.id',
                 'bah.id',
                 'budget_details.budget_id',
-                'bah.id as budget_detail_id',
+                // 'bah.id as budget_detail_id',
+                'budget_details.id as budget_detail_id',
                 'bl.name as entities_name',
                 'bls.name as site_name',
                 'bu.name as unit_name',
@@ -466,7 +467,8 @@ class BudgetService
                 'budget_details.quantity',
                 'budget_details.financial_year as financial_year',
                 'budget_details.financial_month as financial_month',
-                'bah.note_history as note',
+                // 'bah.note_history as note',
+                'budget_details.note',
                 'bah.approval_by_budget_controller as status',
                 'bah.approval_by_budget_controller as status_controller',
                 'bas.name as status_name',
@@ -767,12 +769,14 @@ class BudgetService
     {
         $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type);
         $budgetApproval = BudgetApprovals::create($approvals);
-        $this->createBudgetApprovalHistory(
-            budgetApproval: $budgetApproval,
-            changeBy: null,
-            note: null,
-            data: $data
-        );
+
+        // the createApproval method to be comment because when approve budget  its also create approve history record to avoid redundant data and more clean and not to big record in approval history table
+        // $this->createBudgetApprovalHistory(
+        //     budgetApproval: $budgetApproval,
+        //     changeBy: null,
+        //     note: null,
+        //     data: $data
+        // );
     }
 
     public function getBudgetApproval(string $budgetId, string $type): array
