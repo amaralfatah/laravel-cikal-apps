@@ -445,7 +445,7 @@ class BudgetService
             ->groupBy('budget_no')
             ->orderBy('tc.payment_status', 'desc')
             ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
-            ->orderBy('budget_requests.budget_no', 'asc');
+            ->orderBy('budget_requests.id', 'asc');
     }
 
 
