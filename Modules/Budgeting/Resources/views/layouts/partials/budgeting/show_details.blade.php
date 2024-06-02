@@ -440,8 +440,6 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <div id="split_business_units_checkbox">
-
-
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
@@ -451,8 +449,8 @@
                                                 $transaction->businessUnit->id,
                                                 [
                                                     'class' => 'form-control select2',
-                                                    'disabled',
                                                     'style' => 'width: 100%;',
+                                                    'disabled',
                                                     'placeholder' => __('business.business_units'),
                                                 ],
                                             ) !!}
@@ -464,8 +462,8 @@
                                             {!! Form::label('category_id', __('essentials::lang.departments') . ':') !!}
                                             {!! Form::select('category_id', [$query->category->id => $query->category->name], $query->category->id, [
                                                 'class' => 'form-control select2',
-                                                'disabled',
                                                 'style' => 'width: 100%;',
+                                                'disabled',
                                                 'placeholder' => __('category.add_category'),
                                             ]) !!}
                                         </div>
@@ -995,6 +993,7 @@
                 }).format(number);
             }
 
+            $('.select2').select2();
         });
     </script>
     <style>

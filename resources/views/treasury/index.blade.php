@@ -214,6 +214,7 @@
             budget_table = $('#table-payment-budget').DataTable({
                 processing: true,
                 serverSide: true,
+                pageLength: 10,
                 ajax: {
                     url: '/treasury-dashboard/list-budget-request',
                     data: function(d) {

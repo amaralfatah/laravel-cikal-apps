@@ -332,6 +332,7 @@ class BudgetService
             ->whereNull('budget_requests.deleted_at')
             ->with(['approval'])
             ->select(
+                DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
                 'budget_requests.id as id',
                 'bl.name as entities_name',
                 'bls.name as sites_name',
@@ -384,6 +385,69 @@ class BudgetService
             ->groupBy('budget_no')
             ->orderBy('budget_requests.id', 'desc');
     }
+
+    public function getDetailBudgetRequestTreasury(): Builder
+    {
+        return BudgetRequests::query()
+            ->whereNull('budget_requests.deleted_at')
+            ->with(['approval'])
+            ->select(
+                DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
+                'budget_requests.id as id',
+                'bl.name as entities_name',
+                'bls.name as sites_name',
+                'bu.name as units_name',
+                'budget_requests.desc',
+                'budget_requests.budget_type',
+                'budget_requests.amount',
+                'budget_requests.coa',
+                'budget_requests.created_at as date',
+                'budget_requests.status',
+                'budget_requests.invoice_type',
+                'coas.name as coa_name',
+                'budget_requests.tax_rate_id',
+                'tr.tax_object_desc as tax_rate_name',
+                'tr.tax_object_code as tax_rate_code',
+                'budget_requests.budget_no',
+                'budget_requests.created_at as budget_date_at',
+                'budget_requests.payment_type',
+                'budget_statuses.status_id as status_id',
+                'budget_statuses.name as status_name',
+                'budget_statuses.color as status_color',
+                'budget_approvals.approval_type',
+                'budget_approvals.approval_by_budget_creator as approval_creator',
+                'budget_approvals.approval_by_budget_owner as approval_owner',
+                'budget_approvals.approval_by_budget_controller as approval_controller',
+                'budget_approval_statuses.color as approval_color_creator',
+                'budget_approval_statuses.name as approval_name_creator',
+                'budget_requests.created_by as created_by',
+                'budget_requests.business_sites_id',
+                'budget_requests.status_fta_id',
+                'users.email as user_mail',
+                'bo.color as approval_color_owner',
+                'bo.name as approval_name_owner',
+                'bc.color as approval_color_controller',
+                'bc.name as approval_name_controller',
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
+            )
+            ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
+            ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
+            ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
+            ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
+            ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+            ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
+            ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
+            ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')
+            ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
+            ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
+            ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
+            ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
+            ->groupBy('budget_no')
+            ->orderBy('tc.payment_status', 'desc')
+            ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
+            ->orderBy('budget_requests.budget_no', 'asc');
+    }
+
 
     public function getListBudgetPlan()
     {
@@ -763,6 +827,48 @@ class BudgetService
             'success' => true,
             'msg' => __("lang_v1.success")
         ];
+    }
+
+    public function updateBudgetRequestTreasury($budgetId, $data, bool $isHasAccess)
+    {
+        $budgetRequest = BudgetRequests::where('id', $budgetId)
+            // ->with('transactions')
+            ->first();
+        $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
+
+        $budgetRequest['business_units_id'] = $data['unitsId'];
+        $budgetRequest['category_id'] = $data['categoryId'];
+        $transaction['business_units_id'] = $data['unitsId'];
+        if ($isHasAccess) {
+            $budgetRequest->save();
+            $transaction->save();
+        }
+        return $budgetRequest;
+    }
+
+    public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
+    {
+        $budgetRequest = BudgetRequests::where('id', $budgetId)->first();
+        $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
+
+        $budgetRequest['business_entities_id'] = $data['entitiesId'];
+        $budgetRequest['business_sites_id'] = $data['sitesId'];
+        $budgetRequest['business_units_id'] = $data['unitsId'];
+        $budgetRequest['vendor_id'] = $data['vendor'];
+        $budgetRequest['budget_type'] = $data['budgetType'];
+        $budgetRequest['payment_type'] = $data['paymentType'];
+        $budgetRequest['category_id'] = $data['categoryId'];
+        $budgetRequest['expense_id'] = $data['expenseId'];
+
+        $transaction['business_entities_id'] = $data['entitiesId'];
+        $transaction['business_sites_id'] = $data['sitesId'];
+        $transaction['business_units_id'] = $data['unitsId'];
+        $transaction['expense_category_id'] = $data['expenseId'];
+
+        if ($isHasAccess) {
+            $budgetRequest->save();
+            $transaction->save();
+        }
     }
 
     /**

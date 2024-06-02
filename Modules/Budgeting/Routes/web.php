@@ -34,6 +34,8 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
     Route::get('budget-requests/show-details/{id}', [BudgetingController::class, 'showDetails']);
+    Route::get('budget-requests/show-detail-treasury/{id}', [BudgetingController::class, 'showDetailsTreaasury']);
+    Route::get('budget-requests/show-details-data-verification/{id}', [BudgetingController::class, 'showDetailsDataVerification']);
     Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
 
     // -- update budget requests by creator, owner
@@ -51,6 +53,8 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::put('requests/update/controller/{id}', [BudgetingController::class, 'updateStatusController']);
     Route::put('requests/update/tax-rate/{id}', [BudgetingController::class, 'updateTaxRate']);
     Route::put('requests/update/budget/{id}', [BudgetingController::class, 'updateBudget']);
+    Route::put('requests/update/budget-bill-detail-treasury/{id}', [BudgetingController::class, 'upddateBudgetBillDetailTreasury']);
+    Route::put('requests/update/budget/data-verification/{id}', [BudgetingController::class, 'updateBudgetDataVerification']);
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
     //Budget Dashboard

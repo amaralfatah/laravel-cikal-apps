@@ -356,7 +356,7 @@ class BudgetViewDataService
                 $data['coa_name'] = $budgetRequestDetail->coa->name;
                 $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
                 $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
-                $data['coa_sub_name'] = $budgetRequestDetail->coaSub->name;
+                $data['coa_sub_name'] = optional($budgetRequestDetail->coaSub)->name;
                 $data['request_coa'] = $budgetRequestDetail->request_coa_id;
                 $data['request_coa_name'] = $budgetRequestDetail->request_coa;
                 $data['request_coa_sub'] = $budgetRequestDetail->request_coa_sub_id;
@@ -386,7 +386,7 @@ class BudgetViewDataService
                         $data['coa_name'] = $splitBill->coa->name;
                         $data['gl_code'] = $splitBill->coa->gl_code;
                         $data['coa_sub'] = $splitBill->coa_sub_id;
-                        $data['coa_sub_name'] = $splitBill->coaSub->name;
+                        $data['coa_sub_name'] = optional($splitBill->coaSub)->name;
                         $data['request_coa'] = $splitBill->request_coa_id;
                         $data['request_coa_name'] = $splitBill->request_coa;
                         $data['request_coa_sub'] = $splitBill->request_coa_sub_id;
@@ -449,7 +449,6 @@ class BudgetViewDataService
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        //        dd($dataTable, $query->toArray());
         return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus');
     }
 

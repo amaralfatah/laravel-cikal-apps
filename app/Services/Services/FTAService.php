@@ -47,7 +47,7 @@ class FTAService
             })
             ->editColumn('budget_no', function ($row) {
                 return '<a data-href="' . action(
-                    [BudgetingController::class, 'showDetails'],
+                    [BudgetingController::class, 'showDetailsDataVerification'],
                     ['id' => $row->id]
                 ) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '

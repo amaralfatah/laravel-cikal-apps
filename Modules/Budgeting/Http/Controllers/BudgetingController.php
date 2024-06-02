@@ -50,6 +50,7 @@ use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
+use Modules\Accounting\Entities\Contact;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Throwable;
 
@@ -202,7 +203,8 @@ class BudgetingController extends Controller
             "budget_details.*.business_sites_id" => "required|string",
             "budget_details.*.business_units_id" => "nullable|string",
             "budget_details.*.coa" => "required|string",
-            "budget_details.*.coa_sub" => "required|string",
+            // "budget_details.*.coa_sub" => "required|string",
+            "budget_details.*.coa_sub" => "nullable|string", // this to  be revised because coa could be doesnt have sub coa 20240601
             "budget_details.*.amount" => "required|string",
             "budget_details.*.quantity" => "required|string",
             "budget_details.*.financial_year" => "required|string",
@@ -749,12 +751,14 @@ class BudgetingController extends Controller
                 'budget_requests.*.amount' => 'required|numeric',
                 'budget_requests.*.quantity' => 'required|numeric',
                 'budget_requests.*.coa' => 'string|required',
-                'budget_requests.*.coa_sub' => 'string|required',
+                // 'budget_requests.*.coa_sub' => 'string|required',
+                'budget_requests.*.coa_sub' => 'string|nullable', // this revised because not all coa have sub coa
                 'budget_requests.*.financial_year' => 'numeric|nullable',
                 'budget_requests.*.financial_month' => 'numeric|nullable',
                 'budget_requests.*.budget_detail_id' => 'string|nullable',
                 'budget_requests.*.request_coa' => 'string|required',
-                'budget_requests.*.request_coa_sub' => 'string|required',
+                // 'budget_requests.*.request_coa_sub' => 'string|required',
+                'budget_requests.*.request_coa_sub' => 'string|nullable', // to be revised to cover coa doessnt have ssub coa
                 'budget_requests.*.category_id' => 'string|required',
                 'budget_requests.*.expense_id' => 'string|required',
                 'budget_requests.*.invoice_type' => 'string|required',
@@ -1021,10 +1025,51 @@ class BudgetingController extends Controller
 
     public function showDetails($id)
     {
+        $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id);
+            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
+
             // return response()->json(['data' => $data]);
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
+        }
+    }
+
+    public function showDetailsTreaasury($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $data = $this->budgetService->viewData->showDetails($id);
+            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
+            $data['taxRates'] = TaxRate::forDropdown($business_id);
+
+            // return response()->json(['data' => $data]);
+            return view('budgeting::layouts.partials.budgeting.show_detail_treasury', $data);
+        }
+    }
+
+    public function showDetailsDataVerification($id)
+    {
+        $business_id = auth()->user()->business_id;
+        if (request()->ajax()) {
+            $data = $this->budgetService->viewData->showDetails($id, $business_id);
+            $data['entities']    = BusinessEntities::forDropdown($business_id);
+            $data['sites'] = BusinessLocation::forDropdown($business_id);
+            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
+            $data['expenseCategories'] = ExpenseCategory::forDropDownBudget($business_id);
+            $data['vendor'] = Contact::suppliersDropdown($business_id);
+            $data['budget_type'] = [
+                'vendor_payment' => 'Vendor Payment',
+                'advance' => 'Advance',
+                'reimbursement' => 'Reimbursement',
+                'runds_receipt' => 'Funds Receipt',
+                'lpj' => 'LPJ',
+            ];
+            // return response()->json(['units' => $data['units'], 'sites' => $data['sites'], 'entitiess' => $data['entities']]);
+            return view('budgeting::layouts.partials.budgeting.show_detail_data_verification', $data);
         }
     }
 
@@ -1433,6 +1478,72 @@ class BudgetingController extends Controller
                     'msg' => $e->getMessage() // __('messages.something_went_wrong')
                 ];
             }
+            return $output;
+        }
+    }
+
+    public function upddateBudgetBillDetailTreasury($id, Request $request)
+    {
+        // return response()->json(['data' => $request->all()]);
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $payload = $request->all() ?? null;
+                if ($payload) {
+                    $result =  $this->budgetService->updateBudgetRequestTreasury(budgetId: $id, data: $payload, isHasAccess: true);
+                    // return response()->json(['data' => $result]);
+                    DB::commit();
+
+                    $output = [
+                        'success' => true,
+                        'msg' => __("lang_v1.success")
+                    ];
+                } else {
+                    $output = [
+                        'success' => false,
+                        'msg' => __("payload not defined")
+                    ];
+                }
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                $output = [
+                    'success' => false,
+                    'msg' => $th->getMessage(),
+                ];
+            }
+
+            return $output;
+        }
+    }
+
+    public function updateBudgetDataVerification($id, Request $request)
+    {
+        // return response()->json(['id' => $id, 'data' => $request->all()]);
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $payload = $request->all() ?? null;
+                if ($payload) {
+                    $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
+                    $output = [
+                        'success' => true,
+                        'msg' => __("lang_v1.success")
+                    ];
+                    DB::commit();
+                } else {
+                    $output = [
+                        'success' => false,
+                        'msg' => __("payload not defined")
+                    ];
+                }
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                $output = [
+                    'success' => false,
+                    'msg' => $th->getMessage(),
+                ];
+            }
+
             return $output;
         }
     }

@@ -549,7 +549,9 @@
                         'orderable': false,
                         'render': function(data, type, rowData, meta) {
                             if (type === 'display') {
-                                data = formatNumber(rowData.amount * rowData.quantity)
+                                // data = formatNumber(rowData.amount * rowData.quantity)
+                                const total = Number(rowData.amount) + Number(rowData.tax_amount)
+                                data = formatNumber(total)
                             }
                             return data;
                         }
@@ -583,7 +585,9 @@
                                 if (groupIndex == groupColumn[groupColumn.length - 1]) {
                                     let total = tbodyData.reduce(function(s, a) {
                                         if (a.unit_name == group) {
-                                            return s + (a.quantity * a.amount);
+                                            // return s + (a.quantity * a.amount);
+                                            return s + (Number(a.tax_amount) +
+                                                Number(a.amount));
                                         } else {
                                             return s
                                         }
@@ -943,7 +947,10 @@
                         'budget_request_id': budgetRequestId
                     },
                     success: function(result) {
-                        // console.log(result);
+                        console.log({
+                            result,
+                            dataTable
+                        });
                         if (result.success == true) {
                             changeTaxAmount(result)
                             dataTable = updateTaxAmountOnDataTable(result.data
@@ -1013,11 +1020,14 @@
                     } else {
                         if (taxAmountMap.has(item.transaction_id)) {
                             item.tax_amount = taxAmountMap.get(item.transaction_id);
+                            item.final_amount = item.amount + item.tax_amount;
                         }
                     }
 
                 });
-
+                console.log({
+                    newDataTable
+                });
                 return newDataTable;
             }
 

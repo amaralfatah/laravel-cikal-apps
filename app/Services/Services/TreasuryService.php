@@ -30,7 +30,7 @@ class TreasuryService
             })
             ->editColumn('budget_no', function ($row) {
                 return '<a data-href="' . action(
-                    [BudgetingController::class, 'showDetails'],
+                    [BudgetingController::class, 'showDetailsTreaasury'],
                     ['id' => $row->id]
                 ) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '
@@ -206,15 +206,15 @@ class TreasuryService
     {
         $treasuryFilterPaymentStatus = request()->has('treasury_filter_payment_status') ?
             request()->treasury_filter_payment_status : null;
+
         return (new BudgetService())
-            ->getDetailBudgetRequest()
+            ->getDetailBudgetRequestTreasury()
             ->with([
                 'contact', 'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
                 }, 'transactionPayments',
                 'transactions'
             ])
-
             ->addSelect('budget_requests.vendor_id')
             ->whereHas('taxRate')
             ->whereHas('transactions', function ($transactionQuery) use ($treasuryFilterPaymentStatus) {
@@ -227,7 +227,7 @@ class TreasuryService
                     ->where('budget_approvals.approval_by_budget_owner', 3)
                     ->where('budget_approvals.approval_by_budget_controller', 3);
             })
-            ->where('status_fta_id', 'd8c67038-080c-4dfd-b1bd-0951d08e2e22')
+            // ->where('status_fta_id', 'd8c67038-080c-4dfd-b1bd-0951d08e2e22')
             // -- use for filtering data
             ->when(request()->filled('business_sites_id'), function ($query) {
                 $query->where('budget_requests.business_sites_id', request()->business_sites_id);

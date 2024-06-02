@@ -25,15 +25,15 @@ class TreasuryController extends Controller
 
     public function index()
     {
-//        dd($this->treasuryServices->getDatatablesQuery()->get()->toArray());
-        $business_id = request ()->session ()->get ( 'user.business_id' );
+        //        dd($this->treasuryServices->getDatatablesQuery()->get()->toArray());
+        $business_id = request()->session()->get('user.business_id');
         $countPaymentDue = $this->treasuryServices->summaryDashboard()['payment_due'];
         $totalBudgetRequest = $this->treasuryServices->summaryDashboard()['total_budget'];
         $countPaymentPaid = $this->treasuryServices->summaryDashboard()['payment_paid'];
         $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
         $getPaymentMethod = (new Util())->payment_types($business_id);
-        $business_locations = BusinessLocation::forDropdown ( $business_id, true);
-		$businessSites = BusinessEntities::forDropdown($business_id, true);
+        $business_locations = BusinessLocation::forDropdown($business_id, true);
+        $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
 
         return view('treasury.index', compact('getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
@@ -47,16 +47,16 @@ class TreasuryController extends Controller
 
         if (!$processingDate->isToday() && !$processingDate->isTomorrow() && $processingDate->isPast()) {
             $output = [
-            'success' => false,
-            'msg'     => 'Processing Date Cannot Be In The Past',
-                ];
+                'success' => false,
+                'msg'     => 'Processing Date Cannot Be In The Past',
+            ];
             return response()->json($output);
         }
 
         if (!$dueDate->isToday() && !$dueDate->isTomorrow() && $dueDate->isPast()) {
             $output = [
-            'success' => false,
-            'msg'     => 'Due Date Cannot Be In The Past',
+                'success' => false,
+                'msg'     => 'Due Date Cannot Be In The Past',
             ];
             return response()->json($output);
         }
@@ -78,8 +78,8 @@ class TreasuryController extends Controller
         }
 
         $entity->transactions()
-               ->where('ref_no', $entity->budget_no)
-               ->update($columnName);
+            ->where('ref_no', $entity->budget_no)
+            ->update($columnName);
 
         $output = [
             'success' => true,
@@ -87,8 +87,7 @@ class TreasuryController extends Controller
         ];
 
         return response()->json($output);
-
-	}
+    }
 
     public function listBudgetRequest()
     {
@@ -99,10 +98,9 @@ class TreasuryController extends Controller
         return false;
     }
 
-     public function modalSetTreasury(Request $request, int $id)
-     {
-         $type = $request->type;
-         return view ( 'treasury.create', compact('id', 'type'));
-     }
-
+    public function modalSetTreasury(Request $request, int $id)
+    {
+        $type = $request->type;
+        return view('treasury.create', compact('id', 'type'));
+    }
 }

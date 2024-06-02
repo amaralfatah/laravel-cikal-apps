@@ -402,6 +402,9 @@ class TaxRateController extends Controller
             $selectedContactType = $contactType ? 1 : 0;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
+            // return response()->json(['queery' => $query->transactions->map(function ($item) {
+            //     return $item->tax_amount;
+            // })]);
             return view(
                 'tax_rate.partials.show_details',
                 compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable')
@@ -417,7 +420,7 @@ class TaxRateController extends Controller
     {
         if ($request->ajax()) {
 
-            return response()->json(['id' => $id, 'data' => $request->all()]);
+            // return response()->json(['id' => $id, 'data' => $request->all()]);
             $isHasAccess = true;
 
             DB::beginTransaction();
@@ -499,6 +502,9 @@ class TaxRateController extends Controller
         if (!auth()->user()->can('tax_rate.update')) {
             abort(403, 'Unauthorized action.');
         }
+
+        // return response()->json(['data' => $request->all()]);
+
         if (request()->ajax()) {
             $taxAmount = $request->tax_amount;
             $business_id = request()->session()->get('user.business_id');
@@ -519,8 +525,8 @@ class TaxRateController extends Controller
                 $budgetSplitBills[$id] = $tax->share_rate == 0 ? 1 : 0;
             }
 
-            $taxAmountNpwp = ($budgetRequest->amount * $taxRate->amount);
-            $taxAmountNonNpwp = ($budgetRequest->amount * $taxRate->amount_non_npwp);
+            $taxAmountNpwp = ($budgetRequest->amount * ($taxRate->amount / 100));
+            $taxAmountNonNpwp = ($budgetRequest->amount * ($taxRate->amount_non_npwp / 100));
 
             if ($budgetRequest->vendor->is_npwp == 1) {
                 $taxAmountNpwp = blank($taxAmount) ?  $taxAmountNpwp : $taxAmount;
@@ -538,7 +544,6 @@ class TaxRateController extends Controller
                 collect($budgetRequest->transactions)->toArray(),
                 $taxAmount
             );
-
 
             return [
                 'success' => true,
