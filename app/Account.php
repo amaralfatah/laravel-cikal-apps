@@ -81,9 +81,10 @@ class Account extends Model
 		foreach ($accounts as $account) {
 			$name = $account->name;
 
-			if ($can_access_account && $show_balance) {
-				$name .= ' (' . __('lang_v1.balance') . ': ' . $commonUtil->num_f($account->balance ?? 0) . ')';
-			}
+			//try to comment this not to show balance for queery optimized in sshow modal
+			// if ($can_access_account && $show_balance) {
+			// 	$name .= ' (' . __('lang_v1.balance') . ': ' . $commonUtil->num_f($account->balance ?? 0) . ')';
+			// }
 
 			$dropdown[$account->id] = $name;
 		}
