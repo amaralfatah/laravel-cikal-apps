@@ -19,7 +19,7 @@
             <h4 class="modal-title">@lang('purchase.add_payment')</h4>
         </div>
 
-        <div class="modal-body">
+        <div class="modal-body" style="max-height: 600px; overflow-y: auto">
             <div class="row">
                 @if (!empty($transaction->contact))
                     <div class="col-md-4">
