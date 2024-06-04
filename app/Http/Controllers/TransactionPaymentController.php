@@ -486,60 +486,68 @@ class TransactionPaymentController extends Controller
      */
     public function addPayment(int $transaction_id)
     {
-        if (!auth()->user()->can('purchase.payments') && !auth()->user()->can('sell.payments') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense')) {
-            abort(403, 'Unauthorized action.');
-        }
-
-        if (request()->ajax()) {
-            $business_id = request()->session()->get('user.business_id');
-
-            $transaction = Transaction::where('business_id', $business_id)
-                ->with(['contact', 'location', 'entities', 'units'])
-                ->findOrFail($transaction_id);
-
-            if ($transaction->payment_status !== 'paid') {
-                $show_advance = in_array($transaction->type, ['sell', 'purchase']) ? true : false;
-                $payment_types = $this->transactionUtil->payment_types($transaction->location, $show_advance);
-
-                $paid_amount = $this->transactionUtil->getTotalPaid($transaction_id);
-                $amount = $transaction->final_total - $paid_amount;
-                if ($amount < 0) {
-                    $amount = 0;
-                }
-
-                $amount_formated = $this->transactionUtil->num_f($amount);
-
-                $payment_line = new TransactionPayment();
-                $payment_line->amount = $amount;
-                // $payment_line->method = 'cash';
-                $payment_line->method = 'bank_transfer';
-                $payment_line->paid_on = \Carbon::now()->toDateTimeString();
-
-                //Accounts
-                $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
-                $chartOfAccount = ChartOfAccount::forDropdown($business_id);
-                $coa = $chartOfAccount->filter(function ($name) {
-                    return stripos($name, 'BANK') !== false;
-                });
-
-                $view = view('transaction_payment.payment_row')
-                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts', 'coa'))
-                    ->render();
-
-                $output = [
-                    'status' => 'due',
-                    'view' => $view,
-                ];
-            } else {
-                $output = [
-                    'status' => 'paid',
-                    'view' => '',
-                    'msg' => __('purchase.amount_already_paid'),
-                ];
+        try {
+            if (!auth()->user()->can('purchase.payments') && !auth()->user()->can('sell.payments') && !auth()->user()->can('all_expense.access') && !auth()->user()->can('view_own_expense')) {
+                abort(403, 'Unauthorized action.');
             }
 
-            return json_encode($output);
-            // return $output;
+            if (request()->ajax()) {
+                $business_id = request()->session()->get('user.business_id');
+
+                $transaction = Transaction::where('business_id', $business_id)
+                    ->with(['contact', 'location', 'entities', 'units'])
+                    ->findOrFail($transaction_id);
+
+                if ($transaction->payment_status !== 'paid') {
+                    $show_advance = in_array($transaction->type, ['sell', 'purchase']) ? true : false;
+                    $payment_types = $this->transactionUtil->payment_types($transaction->location, $show_advance);
+
+                    $paid_amount = $this->transactionUtil->getTotalPaid($transaction_id);
+                    $amount = $transaction->final_total - $paid_amount;
+                    if ($amount < 0) {
+                        $amount = 0;
+                    }
+
+                    $amount_formated = $this->transactionUtil->num_f($amount);
+
+                    $payment_line = new TransactionPayment();
+                    $payment_line->amount = $amount;
+                    // $payment_line->method = 'cash';
+                    $payment_line->method = 'bank_transfer';
+                    $payment_line->paid_on = \Carbon::now()->toDateTimeString();
+
+                    //Accounts
+                    $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
+                    $chartOfAccount = ChartOfAccount::forDropdown($business_id);
+                    $coa = $chartOfAccount->filter(function ($name) {
+                        return stripos($name, 'BANK') !== false;
+                    });
+
+                    $view = view('transaction_payment.payment_row')
+                        ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts', 'coa'))
+                        ->render();
+
+                    $output = [
+                        'status' => 'due',
+                        'view' => $view,
+                    ];
+                } else {
+                    $output = [
+                        'status' => 'paid',
+                        'view' => '',
+                        'msg' => __('purchase.amount_already_paid'),
+                    ];
+                }
+
+                return json_encode($output);
+                // return $output;
+            }
+        } catch (\Throwable $th) {
+            return [
+                'status' => false,
+                'view' => '',
+                'msg' => $th->getMessage()
+            ];
         }
     }
 
