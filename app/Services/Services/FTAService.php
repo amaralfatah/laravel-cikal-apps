@@ -134,6 +134,7 @@ class FTAService
     public function filteredData($query)
     {
         $UnitsPermitted = auth()->user()->permitted_locations_units();
+
         if ($UnitsPermitted != 'all' && auth()->user()->hasRole('Cashier#1')) {
             $query->where(function (Builder $query) use ($UnitsPermitted) {
                 $query->whereIn('budget_requests.business_units_id', $UnitsPermitted);
@@ -143,6 +144,7 @@ class FTAService
                 $payments->where('method', 'cash');
             });
         }
+
         return
             $query->when(request()->filled('business_sites_id'), function ($query) {
                 $query->where('budget_requests.business_sites_id', request()->business_sites_id);

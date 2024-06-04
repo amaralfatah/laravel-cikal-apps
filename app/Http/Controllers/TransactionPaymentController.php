@@ -267,7 +267,6 @@ class TransactionPaymentController extends Controller
             $location_id = !empty($transaction->location_id) ? $transaction->location_id : null;
             $payment_types = $this->transactionUtil->payment_types($location_id, true);
 
-
             return view('transaction_payment.show_payments')
                 ->with(compact('transaction', 'payments', 'payment_types', 'accounts_enabled'));
         }
@@ -497,6 +496,7 @@ class TransactionPaymentController extends Controller
             $transaction = Transaction::where('business_id', $business_id)
                 ->with(['contact', 'location', 'entities', 'units'])
                 ->findOrFail($transaction_id);
+
             if ($transaction->payment_status !== 'paid') {
                 $show_advance = in_array($transaction->type, ['sell', 'purchase']) ? true : false;
                 $payment_types = $this->transactionUtil->payment_types($transaction->location, $show_advance);
@@ -511,7 +511,8 @@ class TransactionPaymentController extends Controller
 
                 $payment_line = new TransactionPayment();
                 $payment_line->amount = $amount;
-                $payment_line->method = 'cash';
+                // $payment_line->method = 'cash';
+                $payment_line->method = 'bank_transfer';
                 $payment_line->paid_on = \Carbon::now()->toDateTimeString();
 
                 //Accounts

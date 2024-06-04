@@ -305,7 +305,6 @@
                 });
                 $('#status_modal').modal('hide');
                 advance_table.ajax.reload();
-                console.log(url);
             });
 
             $(document).on('submit',

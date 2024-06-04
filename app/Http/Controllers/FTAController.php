@@ -37,8 +37,12 @@ class FTAController extends Controller
         }
 
         return view('fta.index', compact(
-            'businessEntities', 'businessSites',
-            'businessUnits', 'ftaStatus', 'budgetType'));
+            'businessEntities',
+            'businessSites',
+            'businessUnits',
+            'ftaStatus',
+            'budgetType'
+        ));
     }
 
     public function create(Request $request, $id)
@@ -48,20 +52,20 @@ class FTAController extends Controller
 
     public function update($id)
     {
-        if (\request()->ajax()){
+        if (\request()->ajax()) {
             $query = $this->ftaService->getDataFta()->findOrFail($id);
 
-        if (blank($query->attachments ?? [])) {
-            return [
-                'success' => false,
-                'msg'     => 'Failed to set settlement because ' . $query->added_by . ' not upload documents for budget no ' . $query->budget_no . ' '
-            ];
-        }
-        try {
-            return $this->ftaService->updateSettle($query);
-        } catch (Exception $e) {
-            \Log::error($e->getMessage());
-        }
+            if (blank($query->attachments ?? [])) {
+                return [
+                    'success' => false,
+                    'msg'     => 'Failed to set settlement because ' . $query->added_by . ' not upload documents for budget no ' . $query->budget_no . ' '
+                ];
+            }
+            try {
+                return $this->ftaService->updateSettle($query);
+            } catch (Exception $e) {
+                \Log::error($e->getMessage());
+            }
         }
     }
 
@@ -69,9 +73,11 @@ class FTAController extends Controller
     {
         $status = $this->ftaService->statusForDropdown();
         $query  = $this->ftaService->getDataFta()
-                                   ->findOrFail($id);
+            ->findOrFail($id);
         return view('fta.partials.updateStatus', compact(
-            'status', 'id', 'query'
+            'status',
+            'id',
+            'query'
         ));
     }
 
@@ -79,33 +85,32 @@ class FTAController extends Controller
     {
         if (request()->ajax()) {
             try {
-            // -- update status FTA
-            $this->ftaService->changeStatusFta($id);
-            $setDate = $this->ftaService->getDataFta()->find($id);
+                // -- update status FTA
+                $this->ftaService->changeStatusFta($id);
+                $setDate = $this->ftaService->getDataFta()->find($id);
 
-            if (str_contains($setDate->ftaStatuses->name, 'Verify To Payment')) {
-                $transaction = $setDate->transactions();
-                $scheduleDate = $this->ftaService->calculateSchedulePayments($setDate);
-                $transaction->update(['schedule_on' =>  $scheduleDate]);
-            }
+                if (str_contains($setDate->ftaStatuses->name, 'Verify To Payment')) {
+                    $transaction = $setDate->transactions();
+                    $scheduleDate = $this->ftaService->calculateSchedulePayments($setDate);
+                    $transaction->update(['schedule_on' =>  $scheduleDate]);
+                }
 
-            if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')){
-                $transaction = $setDate->transactions();
-                $transaction->update(['received_date_by_fta' => date('Y-m-d')]);
-            }
-
-            }catch (Exception $e) {
-                \Log::warning($e->getFile() . ' '. $e->getMessage());
+                if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')) {
+                    $transaction = $setDate->transactions();
+                    $transaction->update(['received_date_by_fta' => date('Y-m-d')]);
+                }
+            } catch (Exception $e) {
+                \Log::warning($e->getFile() . ' ' . $e->getMessage());
                 return [
-                'success' => false,
-                'msg'     => $e->getFile() . ' '. $e->getMessage()
+                    'success' => false,
+                    'msg'     => $e->getFile() . ' ' . $e->getMessage()
                 ];
             }
+
             return [
                 'success' => true,
                 'msg'     => __('lang_v1.success')
             ];
         }
     }
-
 }

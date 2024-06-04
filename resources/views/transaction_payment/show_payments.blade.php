@@ -159,6 +159,7 @@
                     <br>
                 @endif
             @endcan
+
             @if ($transaction->payment_status != 'paid')
                 <div class="row">
                     <div class="col-md-12">
@@ -175,6 +176,7 @@
                     </div>
                 </div>
             @endif
+
             <div class="row">
                 <div class="col-md-12">
                     <div class="table-responsive">
