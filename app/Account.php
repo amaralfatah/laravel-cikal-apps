@@ -59,11 +59,11 @@ class Account extends Model
 			// })
 
 			// try to be remove this query to reduce query perfomance to show at modal if user/client allowed not to show balance
-			// $query->select(
-			// 	'accounts.name',
-			// 	'accounts.id',
-			// 	DB::raw("(SELECT SUM( IF(account_transactions.type='credit', amount, -1*amount) ) as balance from account_transactions where account_transactions.account_id = accounts.id AND deleted_at is NULL) as balance")
-			// );
+			$query->select(
+				'accounts.name',
+				'accounts.id',
+				DB::raw("(SELECT SUM( IF(account_transactions.type='credit', amount, -1*amount) ) as balance from account_transactions where account_transactions.account_id = accounts.id AND deleted_at is NULL) as balance")
+			);
 		}
 
 		if (!$closed) {
@@ -82,9 +82,9 @@ class Account extends Model
 			$name = $account->name;
 
 			//try to comment this not to show balance for queery optimized in sshow modal
-			// if ($can_access_account && $show_balance) {
-			// 	$name .= ' (' . __('lang_v1.balance') . ': ' . $commonUtil->num_f($account->balance ?? 0) . ')';
-			// }
+			if ($can_access_account && $show_balance) {
+				$name .= ' (' . __('lang_v1.balance') . ': ' . $commonUtil->num_f($account->balance ?? 0) . ')';
+			}
 
 			$dropdown[$account->id] = $name;
 		}

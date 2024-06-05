@@ -68,7 +68,6 @@ class BudgetDataTableService
             });
         }
 
-
         return datatables()->eloquent($query)
             ->addColumn('cb', function ($row) {
                 return $row->id;
@@ -174,7 +173,18 @@ class BudgetDataTableService
                             </a>
                         ';
                 } else {
-                    return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
+                    // if (optional($row->fta_statuses)->name == 'Incompleted') {
+                    if ($row->status_fta_id == 'c245a1b8-649b-4b31-9049-daa8378fda99') {
+                        return '<a data-href="'
+                            . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
+                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . $row->status . '" data-status-name="' . $row->status . '">
+                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . "" . '" >Incompleted</span>
+                            </a>
+                        ';
+                    } else {
+                        return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
+                    }
                 }
             })
             ->rawColumns(['action', 'budget_no', 'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])

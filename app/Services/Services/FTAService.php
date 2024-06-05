@@ -35,7 +35,8 @@ class FTAService
                 $query->where('budget_approvals.approval_by_budget_creator', 3)
                     ->where('budget_approvals.approval_by_budget_owner', 3)
                     ->where('budget_approvals.approval_by_budget_controller', 3);
-            });
+            })
+            ->whereHas('attachments');
     }
 
     public function datatablesList($query): JsonResponse

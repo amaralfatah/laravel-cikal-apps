@@ -133,7 +133,9 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'attachments']);
+            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments']);
+            // $query->where('budget_requests.budget_no', 'BDT65082024');
+            // return response()->json(['data' => $query->get()]);
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -176,6 +178,7 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query          = $this->ftaService->getDataFta();
             $this->ftaService->filteredData($query);
+            // return response()->json(['data' => $query->where('budget_requests.budget_no', 'BDT21212024')->first()]);
             return $this->ftaService->datatablesList($query);
         }
 
@@ -737,7 +740,7 @@ class BudgetingController extends Controller
         if (!auth()->user()->can('budgeting.save')) {
             abort(403, 'Tidak ada akses');
         }
-
+        return response()->json(['payload' => $request->all()]);
         DB::beginTransaction();
 
         try {

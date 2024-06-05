@@ -383,6 +383,10 @@ class TaxRateController extends Controller
                 ]);
             }
 
+            $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                $ftaStatusQuery->where('name', 'Verified');
+            });
+
             return $this->taxServices->taxDatatable($query);
         }
 
@@ -402,9 +406,6 @@ class TaxRateController extends Controller
             $selectedContactType = $contactType ? 1 : 0;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
-            // return response()->json(['queery' => $query->transactions->map(function ($item) {
-            //     return $item->tax_amount;
-            // })]);
             return view(
                 'tax_rate.partials.show_details',
                 compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable')
@@ -419,8 +420,6 @@ class TaxRateController extends Controller
     public function updateBudget($id, Request $request)
     {
         if ($request->ajax()) {
-
-            // return response()->json(['id' => $id, 'data' => $request->all()]);
             $isHasAccess = true;
 
             DB::beginTransaction();
@@ -456,7 +455,7 @@ class TaxRateController extends Controller
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
                     $transactionPayloadData = collect($payload['transaction_tax_rates'])->where('id', $item['id'])->first();
                     $item['tax_amount'] = $transactionPayloadData['tax_amount'];
-                    $item['final_total'] = $item['total_before_tax'] - $transactionPayloadData['tax_amount'];
+                    $item['final_total'] = $item['total_before_tax'] - $transactionPayloadData['tax_amount']; // apakah ini WHT withoout holding?
                     $item['tax_id'] = $payload['tax_id'];
                     return $item;
                 })->toArray();

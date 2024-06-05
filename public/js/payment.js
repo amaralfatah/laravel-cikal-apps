@@ -1,7 +1,7 @@
 $(document).ready(function () {
     $(document).on('click', '.add_payment_modal', function (e) {
         e.preventDefault();
-        var container = $('.payment_modal');
+        var container = $('.new_payment_modal');
         $('.modal').modal('hide');
 
         $.ajax({
@@ -30,8 +30,12 @@ $(document).ready(function () {
                     toastr.error(result.msg);
                 }
             },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.log({ error: errorThrown });
+            },
         });
     });
+
     $(document).on('click', '.edit_payment', function (e) {
         e.preventDefault();
         var container = $('.edit_payment_modal');

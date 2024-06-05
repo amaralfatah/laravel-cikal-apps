@@ -518,7 +518,8 @@ class TransactionPaymentController extends Controller
 
                     //Accounts
                     $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
-                    $chartOfAccount = ChartOfAccount::forDropdown($business_id);
+                    $chartOfAccount = ChartOfAccount::forDropdown($business_id) ?? [];
+
                     $coa = $chartOfAccount->filter(function ($name) {
                         return stripos($name, 'BANK') !== false;
                     });
@@ -540,7 +541,6 @@ class TransactionPaymentController extends Controller
                 }
 
                 return json_encode($output);
-                // return $output;
             }
         } catch (\Throwable $th) {
             return [

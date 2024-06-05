@@ -222,6 +222,9 @@ class TreasuryService
                     $transactionQuery->where('payment_status', $treasuryFilterPaymentStatus);
                 }
             })
+            ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                $ftaStatusQuery->where('name', 'Verify To Payment');
+            })
             ->where(function ($query) {
                 $query->where('budget_approvals.approval_by_budget_creator', 3)
                     ->where('budget_approvals.approval_by_budget_owner', 3)
