@@ -15,53 +15,53 @@ class JournalEntry extends Model
 	protected $guarded = [];
 
 	public function chart_of_account(): HasOne
-    {
-		return $this->hasOne ( ChartOfAccount::class, 'id', 'chart_of_account_id' )->withDefault ();
+	{
+		return $this->hasOne(ChartOfAccount::class, 'id', 'chart_of_account_id')->withDefault();
 	}
 
 	public function business_location(): HasOne
-    {
-		return $this->hasOne ( BusinessLocation::class, 'id', 'location_id' )
-		            ->where ( 'business_locations.business_id', session ( 'business.id' ) )
-		            ->withDefault ()
-		;
+	{
+		return $this->hasOne(BusinessLocation::class, 'id', 'location_id')
+			->where('business_locations.business_id', session('business.id'))
+			->withDefault();
 	}
 
-    public function entities(): HasOne
-    {
-        return $this->hasOne(BusinessEntities::class, 'id', 'business_sites_id');
-    }
+	public function entities(): HasOne
+	{
+		return $this->hasOne(BusinessEntities::class, 'id', 'business_sites_id');
+	}
 
-    public function units(): HasOne
-    {
-        return $this->hasOne(BusinessUnits::class, 'id', 'business_units_id');
-    }
+	public function units(): HasOne
+	{
+		return $this->hasOne(BusinessUnits::class, 'id', 'business_units_id');
+	}
 
 	public function created_by(): HasOne
-    {
-		return $this->hasOne ( User::class, 'id', 'created_by_id' )->withDefault ();
+	{
+		return $this->hasOne(User::class, 'id', 'created_by_id')->withDefault();
 	}
 
-    public function transactions(): HasOne
-    {
-        return $this->hasOne(\App\Transaction::class, 'journal_entry_id', 'id');
-    }
+	public function transactions(): HasOne
+	{
+		// return $this->hasOne(\App\Transaction::class, 'journal_entry_id', 'id');
+		return $this->hasOne(\App\Transaction::class, 'journal_no', 'transaction_number');
+	}
 
 	public function scopeNotReversed($query)
 	{
-		return $query->where ( 'reversed', 0 );
+		return $query->where('reversed', 0);
 	}
 
 	public function scopeReconcileEntry($query)
 	{
-		return $query->where ( 'transaction_type', 'reconcile_entry' );
+		return $query->where('transaction_type', 'reconcile_entry');
 	}
 
 	public function scopeForBusiness($query)
 	{
-		return $query->whereHas ( 'business_location', function ($q) {
-			$q->where ( 'business_locations.business_id', session ( 'business.id' ) );
-		} );
+		return $query->whereHas('business_location', function ($q) {
+			$q->where('business_locations.business_id', session('business.id'));
+		});
 	}
 
 	public function getAmountAttribute()

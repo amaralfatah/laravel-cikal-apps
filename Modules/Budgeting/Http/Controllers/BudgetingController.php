@@ -740,7 +740,7 @@ class BudgetingController extends Controller
         if (!auth()->user()->can('budgeting.save')) {
             abort(403, 'Tidak ada akses');
         }
-        return response()->json(['payload' => $request->all()]);
+
         DB::beginTransaction();
 
         try {
@@ -1369,10 +1369,12 @@ class BudgetingController extends Controller
                             ->addSelect(
                                 'budget_requests.business_units_id',
                                 'budget_requests.business_entities_id',
+                                'budget_requests.vendor_id',
                                 'tc.journal_entry_id as journal_id'
                             )
                             ->findOrFail($id);
                         // -- save journal entry to accounting
+
                         $this->budgetService->mappingToAccounting($budgetDetail);
 
                         $notification = [
@@ -1418,6 +1420,7 @@ class BudgetingController extends Controller
                                 ->addSelect(
                                     'budget_requests.business_units_id',
                                     'budget_requests.business_entities_id',
+                                    'budget_requests.vendor_id',
                                     'tc.journal_entry_id as journal_id'
                                 )
                                 ->findOrFail($approval->id);

@@ -181,22 +181,6 @@
                                 ) !!}
                             </div>
                         </div>
-
-                        <div class="form-group">
-                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
-                            <div>
-                                {!! Form::select(
-                                    'payment_type',
-                                    [
-                                        'standard' => 'Standard Payment',
-                                        'urgent' => 'Urgent Payment',
-                                    ],
-                                    $query->payment_type,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
-                                ) !!}
-                            </div>
-                        </div>
-
                     </div>
                 </div>
                 <hr>

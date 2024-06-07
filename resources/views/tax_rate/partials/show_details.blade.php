@@ -898,17 +898,12 @@
                     'vendor_id': $('#vendor').val(),
                 }
 
-
-
                 if (isDecimal) {
                     toastr.error('Total cannot be decimal');
                     $('#submitted-button').attr('disabled', false);
                     return
                 }
 
-                console.log({
-                    data
-                });
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
@@ -947,17 +942,13 @@
                         'budget_request_id': budgetRequestId
                     },
                     success: function(result) {
-                        console.log({
-                            result,
-                            dataTable
-                        });
                         if (result.success == true) {
                             changeTaxAmount(result)
                             dataTable = updateTaxAmountOnDataTable(result.data
                                 .distributed_tax_amount, dataTable)
-                            console.log('malaam', result.data.distributed_tax_amount, dataTable)
+                            // console.log('malaam', result.data.distributed_tax_amount, dataTable)
                             reloadTable(dataTable)
-                            console.log(result.data.non_npwp_amount)
+                            // console.log(result.data.non_npwp_amount)
                             if ($('select#is_npwp').val() == 1) {
 
                                 $('#tax_amount').val(result.data.npwp_amount);
@@ -1001,14 +992,14 @@
                     taxAmountMap.set(item.id, item.tax_amount);
                 });
 
-                console.log('aduh', taxAmountMap)
+                // console.log('aduh', taxAmountMap)
                 // Create a deep copy of dataTable
                 let newDataTable = JSON.parse(JSON.stringify(dataTable));
 
                 // Update tax_amount in newDataTable using the values from the map
                 newDataTable.forEach(item => {
                     if (item.split_units.length) {
-                        console.log('ada split', item.split_units, item.split_units.length)
+                        // console.log('ada split', item.split_units, item.split_units.length)
                         let totalTax = 0
                         item.split_units.forEach(splitUnit => {
                             if (taxAmountMap.has(splitUnit.transaction_id)) {
@@ -1025,9 +1016,9 @@
                     }
 
                 });
-                console.log({
-                    newDataTable
-                });
+                // console.log({
+                //     newDataTable
+                // });
                 return newDataTable;
             }
 

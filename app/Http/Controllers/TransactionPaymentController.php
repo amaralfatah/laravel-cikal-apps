@@ -86,6 +86,7 @@ class TransactionPaymentController extends Controller
                 ->findOrFail($transaction_id);
 
             $props = $request->all();
+
             $transaction_before = $transaction->replicate();
 
             if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') ||
@@ -122,44 +123,82 @@ class TransactionPaymentController extends Controller
 
                 $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
 
-                $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction_id) {
-                    $query->where('id', $transaction_id);
+                // $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction_id) {
+                //     $query->where('id', $transaction_id);
+                // })->get();
+                $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction) {
+                    $query->where('journal_no', $transaction->journal_no);
                 })->get();
 
+                $coaDebet = $journalEntries->filter(function ($item) {
+                    return $item->credit > 0;
+                })->pluck('chart_of_account_id');
 
                 $credit = $journalEntries->sum('debit');
+                $transaction_number = generateUniqueNumber();
 
-                $newJournalEntry = [
-                    "created_by_id" => $journalEntries[0]->created_by_id,
-                    "transaction_number" => $journalEntries[0]->transaction_number,
-                    "payment_detail_id" => $journalEntries[0]->payment_detail_id,
-                    "location_id" => $journalEntries[0]->location_id,
-                    "business_sites_id" => $journalEntries[0]->business_sites_id,
-                    "business_units_id" => $journalEntries[0]->business_units_id,
-                    "currency_id" => $journalEntries[0]->currency_id,
-                    "chart_of_account_id" => $props['coa'],
-                    "transaction_type" => $journalEntries[0]->transaction_type,
-                    "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
-                    "name" => $journalEntries[0]->name,
-                    "date" => $journalEntries[0]->date,
-                    "month" => $journalEntries[0]->month,
-                    "year" => $journalEntries[0]->year,
-                    "reference" => $journalEntries[0]->reference,
-                    "contact_id" => $journalEntries[0]->contact_id,
-                    "debit" => 0,
-                    "credit" => $credit,
-                    "balance" => $journalEntries[0]->balance,
-                    "active" => $journalEntries[0]->active,
-                    "reversed" => $journalEntries[0]->reversed,
-                    "reversible" => $journalEntries[0]->reversible,
-                    "manual_entry" => $journalEntries[0]->manual_entry,
-                    "notes" =>  $props['note'],
-                    "created_at" => now(),
-                    "updated_at" => now(),
+                $newJournalEntry =  [
+                    [
+                        "created_by_id" => $journalEntries[0]->created_by_id,
+                        "transaction_number" => $transaction_number,
+                        "payment_detail_id" => $journalEntries[0]->payment_detail_id,
+                        "location_id" => $journalEntries[0]->location_id,
+                        "business_sites_id" => $journalEntries[0]->business_sites_id,
+                        "business_units_id" => $journalEntries[0]->business_units_id,
+                        "currency_id" => $journalEntries[0]->currency_id,
+                        "chart_of_account_id" => $coaDebet[0],
+                        "transaction_type" => $journalEntries[0]->transaction_type,
+                        "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
+                        "name" => $journalEntries[0]->name,
+                        "date" => $journalEntries[0]->date,
+                        "month" => $journalEntries[0]->month,
+                        "year" => $journalEntries[0]->year,
+                        "reference" => $journalEntries[0]->reference,
+                        "contact_id" => $journalEntries[0]->contact_id,
+                        "debit" => $credit,
+                        "credit" => 0,
+                        "balance" => $journalEntries[0]->balance,
+                        "active" => $journalEntries[0]->active,
+                        "reversed" => $journalEntries[0]->reversed,
+                        "reversible" => $journalEntries[0]->reversible,
+                        "manual_entry" => $journalEntries[0]->manual_entry,
+                        "notes" =>  $props['note'],
+                        "created_at" => now(),
+                        "updated_at" => now(),
+                    ],
+                    [
+                        "created_by_id" => $journalEntries[0]->created_by_id,
+                        "transaction_number" => $transaction_number,
+                        "payment_detail_id" => $journalEntries[0]->payment_detail_id,
+                        "location_id" => $journalEntries[0]->location_id,
+                        "business_sites_id" => $journalEntries[0]->business_sites_id,
+                        "business_units_id" => $journalEntries[0]->business_units_id,
+                        "currency_id" => $journalEntries[0]->currency_id,
+                        "chart_of_account_id" => $props['coa'],
+                        "transaction_type" => $journalEntries[0]->transaction_type,
+                        "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
+                        "name" => $journalEntries[0]->name,
+                        "date" => $journalEntries[0]->date,
+                        "month" => $journalEntries[0]->month,
+                        "year" => $journalEntries[0]->year,
+                        "reference" => $journalEntries[0]->reference,
+                        "contact_id" => $journalEntries[0]->contact_id,
+                        "debit" => 0,
+                        "credit" => $credit,
+                        "balance" => $journalEntries[0]->balance,
+                        "active" => $journalEntries[0]->active,
+                        "reversed" => $journalEntries[0]->reversed,
+                        "reversible" => $journalEntries[0]->reversible,
+                        "manual_entry" => $journalEntries[0]->manual_entry,
+                        "notes" =>  $props['note'],
+                        "created_at" => now(),
+                        "updated_at" => now(),
+                    ]
                 ];
             }
 
-            JournalEntry::create($newJournalEntry);
+            // JournalEntry::create($newJournalEntry);
+            JournalEntry::insert($newJournalEntry);
 
             if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
                 $this->budgetService->updateFtaWhenPaid($transaction);

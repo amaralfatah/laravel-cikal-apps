@@ -1,6 +1,7 @@
 $(document).ready(function () {
     $(document).on('click', '.add_payment_modal', function (e) {
         e.preventDefault();
+        // var container = $('.payment_modal');
         var container = $('.new_payment_modal');
         $('.modal').modal('hide');
 
@@ -18,7 +19,8 @@ $(document).ready(function () {
                     container.find('form#transaction_payment_add_form').validate();
                     set_default_payment_account();
 
-                    $('.payment_modal')
+                    // $('.payment_modal')
+                    $('.new_payment_modal')
                         .find('input[type="checkbox"].input-icheck')
                         .each(function () {
                             $(this).iCheck({
@@ -58,6 +60,7 @@ $(document).ready(function () {
     $(document).on('click', '.view_payment_modal', function (e) {
         e.preventDefault();
         var container = $('.payment_modal');
+        // var container = $('.new_payment_modal');
 
         $.ajax({
             url: $(this).attr('href'),
@@ -110,6 +113,7 @@ $(document).ready(function () {
                     success: function (result) {
                         if (result.success === true) {
                             $('div.payment_modal').modal('hide');
+                            // $('div.new_payment_modal').modal('hide');
                             $('div.edit_payment_modal').modal('hide');
                             toastr.success(result.msg);
                             reloadDataTable();
@@ -242,7 +246,8 @@ $(document).ready(function () {
             },
             success: function (result) {
                 if (result.success == true) {
-                    $('div.payment_modal').modal('hide');
+                    // $('div.payment_modal').modal('hide');
+                    $('div.new_payment_modal').modal('hide');
                     $('div.edit_payment_modal').modal('hide');
                     $('div.brands_modal').modal('hide');
                     toastr.success(result.msg);

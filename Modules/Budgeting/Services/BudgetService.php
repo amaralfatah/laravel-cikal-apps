@@ -5,6 +5,7 @@ namespace Modules\Budgeting\Services;
 use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessUnits;
+use App\Contact;
 use App\Enums\ApprovalStatusEnum;
 use App\Enums\PaymentTypeEnum;
 use App\FtaStatus;
@@ -508,7 +509,8 @@ class BudgetService
                 ->except(['quantity', 'business_units_id', 'business_units_from_id'])
                 ->put('business_units_id', $firstData['business_units_id'])
                 ->toArray();
-            $statusFta = (new FTAService())->getFtaStatusByName('Unverified');
+            // $statusFta = (new FTAService())->getFtaStatusByName('Unverified');
+            $statusFta = (new FTAService())->getFtaStatusByName('Uploaded');
 
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
@@ -878,7 +880,8 @@ class BudgetService
     /**
      * @throws \Throwable
      */
-    public function mappingToAccounting($request): void
+    // public function mappingToAccounting($request): void
+    public function mappingToAccounting($request)
     {
         DB::beginTransaction();
 
@@ -887,6 +890,7 @@ class BudgetService
                 ->select('currency_id')->firstOrFail();
             $transaction_number = generateUniqueNumber();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
+            $coaVendor = Contact::where('id', $request->vendor_id)->select('coa_id')->firstOrFail();
 
             // -- new logic
             $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
@@ -901,23 +905,73 @@ class BudgetService
                 $payDetail = new PaymentDetail();
             }
 
-            $journalEntry->fill([
-                'created_by_id' => $request->created_by,
-                'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
-                'payment_detail_id' => $payDetail->id,
-                'location_id' => $request->business_entities_id,
-                'business_sites_id' => $request->business_sites_id,
-                'business_units_id' => $request->business_units_id,
-                'currency_id' => $business->currency_id,
-                'chart_of_account_id' => $request->coa,
-                'transaction_type' => $transaction_type,
-                'date' => Carbon::now()->toDateString(),
-                'month' => Carbon::now()->month,
-                'year' => Carbon::now()->year,
-                'debit' => $request->amount,
-                'manual_entry' => 0,
-                'notes' => $request->desc,
-            ])->save();
+            $data = [
+                [
+                    'created_by_id' => $request->created_by,
+                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                    'payment_detail_id' => $payDetail->id,
+                    'location_id' => $request->business_entities_id,
+                    'business_sites_id' => $request->business_sites_id,
+                    'business_units_id' => $request->business_units_id,
+                    'currency_id' => $business->currency_id,
+                    'chart_of_account_id' => $request->coa,
+                    'transaction_type' => $transaction_type,
+                    'date' => Carbon::now()->toDateString(),
+                    'month' => Carbon::now()->month,
+                    'year' => Carbon::now()->year,
+                    'debit' => $request->amount,
+                    'manual_entry' => 0,
+                    'notes' => $request->desc,
+                ],
+                [
+                    'created_by_id' => $request->created_by,
+                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                    'payment_detail_id' => $payDetail->id,
+                    'location_id' => $request->business_entities_id,
+                    'business_sites_id' => $request->business_sites_id,
+                    'business_units_id' => $request->business_units_id,
+                    'currency_id' => $business->currency_id,
+                    'chart_of_account_id' => $coaVendor->coa_id,
+                    'transaction_type' => $transaction_type,
+                    'date' => Carbon::now()->toDateString(),
+                    'month' => Carbon::now()->month,
+                    'year' => Carbon::now()->year,
+                    'credit' => $request->amount,
+                    'manual_entry' => 0,
+                    'notes' => $request->desc,
+                ]
+            ];
+
+            // dirubah dg looping saat save jurnal karna ada 2 jurnal sebelumnya satu jurnal
+            foreach ($data as $entryData) {
+                $journalEntry = new JournalEntry();
+                $journalEntry->fill($entryData);
+                $journalEntry->save();
+                $transaction = Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id, 'journal_no' => $entryData['transaction_number']]);
+                // $transaction = Transaction::where('ref_no', $request->budget_no)->firstOrFail();
+                // $transaction_before = $transaction->replicate();
+                // $transaction->journal_entry_id = $journalEntry->id;
+                // $transaction->save();
+                // Transaction::insert($transactions);
+            }
+
+            // $journalEntry->fill([
+            //     'created_by_id' => $request->created_by,
+            //     'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+            //     'payment_detail_id' => $payDetail->id,
+            //     'location_id' => $request->business_entities_id,
+            //     'business_sites_id' => $request->business_sites_id,
+            //     'business_units_id' => $request->business_units_id,
+            //     'currency_id' => $business->currency_id,
+            //     'chart_of_account_id' => $request->coa,
+            //     'transaction_type' => $transaction_type,
+            //     'date' => Carbon::now()->toDateString(),
+            //     'month' => Carbon::now()->month,
+            //     'year' => Carbon::now()->year,
+            //     'debit' => $request->amount,
+            //     'manual_entry' => 0,
+            //     'notes' => $request->desc,
+            // ])->save();            
 
             // -- Payment detail
             $payDetail->fill([
@@ -931,7 +985,7 @@ class BudgetService
                 'routing_code' => null,
             ])->save();
 
-            Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id]);
+            // Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id]);
 
             /* $today = date('Y-m-d');
              $journal_entry = new JournalEntry();
