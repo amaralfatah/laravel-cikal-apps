@@ -250,9 +250,13 @@
                         name: 'budget_no',
                         search: false
                     },
+                    // {
+                    //     data: 'amount',
+                    //     name: 'budget_requests.amount'
+                    // },
                     {
-                        data: 'amount',
-                        name: 'budget_requests.amount'
+                        data: 'final_total',
+                        name: 'tc.final_total'
                     },
                     {
                         data: 'status',

@@ -121,6 +121,10 @@ class TreasuryService
                 '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
             )
             ->editColumn(
+                'final_total',
+                '<span class="amount" data-orig-value="{{$final_total}}">@format_currency($final_total)</span>'
+            )
+            ->editColumn(
                 'date',
                 '{{@format_date($date)}}'
             )
@@ -193,7 +197,7 @@ class TreasuryService
                 });
             })
             ->rawColumns([
-                'action', 'budget_no', 'amount', 'date', 'status',
+                'action', 'budget_no', 'amount', 'final_total', 'date', 'status',
                 'due_date', 'aging', 'approval_creator', 'approval_owner',
                 'approval_controller', 'report_documents', 'transaction_date',
                 'processing_date', 'payment_type', 'invoice_type', 'transaction_dates',
@@ -216,15 +220,18 @@ class TreasuryService
                 'transactions'
             ])
             ->addSelect('budget_requests.vendor_id')
-            ->whereHas('taxRate')
+            // ->whereHas('taxRate') // this part to  be commented becaus tax rate not update any more from tax systeem but direectly from ddata verificaation
             ->whereHas('transactions', function ($transactionQuery) use ($treasuryFilterPaymentStatus) {
                 if ($treasuryFilterPaymentStatus !== 'all' && $treasuryFilterPaymentStatus !== null) {
                     $transactionQuery->where('payment_status', $treasuryFilterPaymentStatus);
                 }
             })
+            // ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+            //     $ftaStatusQuery->orWhere('name', 'Verify To Payment')
+            //         ->orWhere('name', 'Completed');
+            // })
             ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
-                $ftaStatusQuery->orWhere('name', 'Verify To Payment')
-                    ->orWhere('name', 'Completed');
+                $ftaStatusQuery->whereIn('name', ['Verify To Payment', 'Completed']);
             })
             ->where(function ($query) {
                 $query->where('budget_approvals.approval_by_budget_creator', 3)

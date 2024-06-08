@@ -790,14 +790,17 @@ class BudgetingController extends Controller
             ]);
 
             $payloads = $validation->validate();
-
+            $vendorId = $payloads['budget_requests'][0]['vendor_id'];
+            $amount  = $payloads['budget_requests'][0]['amount'];
+            // get tax rate from contact via vendor id
+            $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
+            $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? $supplierAndTaxRate->tax_rate->amount : $supplierAndTaxRate->tax_rate->amount_non_npwp;
             // create budget
             $budgetRequestData = $this->budgetService->createBudgetRequestData(
                 payloads: $payloads,
                 userId: auth()->user()->id,
                 withValidation: true
             );
-
 
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
             //            $this->budgetService->validateBudgetAmount($payload);
@@ -835,6 +838,11 @@ class BudgetingController extends Controller
                 $data['parent_id'] = null;
                 $budgetRequestData = $data;
                 $budgetRequestDetails[] = $budgetRequestData;
+                // $budgetRequestData['amount'] = $amount;
+                $budgetRequestData['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
+                $budgetRequestData['wht_tax_amount'] = $amount * $amountTaxRateVendor;
+                $budgetRequestData['total_before_tax'] = $amount;
+                $budgetRequestData['final_total'] = $amount - ($amount * $amountTaxRateVendor);
 
                 if ($budgetRequest['invoice_type'] == 'split_by_amount') {
                     $splitTotalAmount = collect($budgetRequest['split_units'] ?? [])->sum(function ($split) {
@@ -893,7 +901,6 @@ class BudgetingController extends Controller
                     );
                 }
             }
-
 
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
             Transaction::insert($transactions);
@@ -1058,6 +1065,7 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
+            // return response()->json(['data' => $data['query']]);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);
             $data['units']    = BusinessUnits::forDropdown($business_id);
@@ -1530,7 +1538,8 @@ class BudgetingController extends Controller
             try {
                 $payload = $request->all() ?? null;
                 if ($payload) {
-                    $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
+                    $res = $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
+                    // return response()->json(['data' => $res]);
                     $output = [
                         'success' => true,
                         'msg' => __("lang_v1.success")

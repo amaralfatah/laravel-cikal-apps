@@ -4,6 +4,7 @@ namespace App;
 
 use DB;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,7 +20,7 @@ class Contact extends Authenticatable
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id' ];
+	protected $guarded = ['id'];
 
 	/**
 	 * The attributes that should be cast to native types.
@@ -35,12 +36,17 @@ class Contact extends Authenticatable
 	 */
 	public function business()
 	{
-		return $this->belongsTo ( \App\Business::class );
+		return $this->belongsTo(\App\Business::class);
+	}
+
+	public function taxRate(): BelongsTo
+	{
+		return $this->belongsTo(TaxRate::class, 'tax_rates_id');
 	}
 
 	public function scopeActive($query)
 	{
-		return $query->where ( 'contacts.contact_status', 'active' );
+		return $query->where('contacts.contact_status', 'active');
 	}
 
 	/**
@@ -48,20 +54,19 @@ class Contact extends Authenticatable
 	 */
 	public function scopeOnlySuppliers($query)
 	{
-		if (auth ()->check () && !auth ()->user ()->can ( 'supplier.view' ) && !auth ()->user ()->can ( 'supplier.view_own' )) {
-			abort ( 403, 'Unauthorized action.' );
+		if (auth()->check() && !auth()->user()->can('supplier.view') && !auth()->user()->can('supplier.view_own')) {
+			abort(403, 'Unauthorized action.');
 		}
 
-		$query->whereIn ( 'contacts.type', [ 'supplier', 'both' ] );
+		$query->whereIn('contacts.type', ['supplier', 'both']);
 
-		if (auth ()->check () && !auth ()->user ()->can ( 'supplier.view' ) && auth ()->user ()->can ( 'supplier.view_own' )) {
-			$query->leftjoin ( 'user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id' );
-			$query->where ( function ($q) {
-				$user_id = auth ()->user ()->id;
-				$q->where ( 'contacts.created_by', $user_id )
-				  ->orWhere ( 'ucas.user_id', $user_id )
-				;
-			} );
+		if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
+			$query->leftjoin('user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id');
+			$query->where(function ($q) {
+				$user_id = auth()->user()->id;
+				$q->where('contacts.created_by', $user_id)
+					->orWhere('ucas.user_id', $user_id);
+			});
 		}
 
 		return $query;
@@ -77,16 +82,15 @@ class Contact extends Authenticatable
 		//     abort(403, 'Unauthorized action.');
 		// }
 
-		$query->whereIn ( 'contacts.type', [ 'customer', 'both' ] );
+		$query->whereIn('contacts.type', ['customer', 'both']);
 
-		if (auth ()->check () && !auth ()->user ()->can ( 'customer.view' ) && auth ()->user ()->can ( 'customer.view_own' )) {
-			$query->leftjoin ( 'user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id' );
-			$query->where ( function ($q) {
-				$user_id = auth ()->user ()->id;
-				$q->where ( 'contacts.created_by', $user_id )
-				  ->orWhere ( 'ucas.user_id', $user_id )
-				;
-			} );
+		if (auth()->check() && !auth()->user()->can('customer.view') && auth()->user()->can('customer.view_own')) {
+			$query->leftjoin('user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id');
+			$query->where(function ($q) {
+				$user_id = auth()->user()->id;
+				$q->where('contacts.created_by', $user_id)
+					->orWhere('ucas.user_id', $user_id);
+			});
 		}
 
 		return $query;
@@ -97,13 +101,12 @@ class Contact extends Authenticatable
 	 */
 	public function scopeOnlyOwnContact($query)
 	{
-		$query->leftjoin ( 'user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id' );
-		$query->where ( function ($q) {
-			$user_id = auth ()->user ()->id;
-			$q->where ( 'contacts.created_by', $user_id )
-			  ->orWhere ( 'ucas.user_id', $user_id )
-			;
-		} );
+		$query->leftjoin('user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id');
+		$query->where(function ($q) {
+			$user_id = auth()->user()->id;
+			$q->where('contacts.created_by', $user_id)
+				->orWhere('ucas.user_id', $user_id);
+		});
 
 		return $query;
 	}
@@ -113,7 +116,7 @@ class Contact extends Authenticatable
 	 */
 	public function documentsAndnote()
 	{
-		return $this->morphMany ( \App\DocumentAndNote::class, 'notable' );
+		return $this->morphMany(\App\DocumentAndNote::class, 'notable');
 	}
 
 	/**
@@ -126,42 +129,40 @@ class Contact extends Authenticatable
 	 */
 	public static function contactDropdown($business_id, $exclude_default = false, $prepend_none = true, $append_id = true)
 	{
-		$query = Contact::where ( 'business_id', $business_id )
-		                ->where ( 'type', '!=', 'lead' )
-		                ->active ()
-		;
+		$query = Contact::where('business_id', $business_id)
+			->where('type', '!=', 'lead')
+			->active();
 
 		if ($exclude_default) {
-			$query->where ( 'is_default', 0 );
+			$query->where('is_default', 0);
 		}
 
 		if ($append_id) {
-			$query->select (
-				DB::raw ( "IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(name, ' - ', COALESCE(supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier" ),
+			$query->select(
+				DB::raw("IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(name, ' - ', COALESCE(supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier"),
 				'contacts.id'
 			);
 		} else {
-			$query->select (
+			$query->select(
 				'contacts.id',
-				DB::raw ( "IF (supplier_business_name IS not null, CONCAT(name, ' (', supplier_business_name, ')'), name) as supplier" )
+				DB::raw("IF (supplier_business_name IS not null, CONCAT(name, ' (', supplier_business_name, ')'), name) as supplier")
 			);
 		}
 
-		if (auth ()->check () && !auth ()->user ()->can ( 'supplier.view' ) && auth ()->user ()->can ( 'supplier.view_own' )) {
-			$query->leftjoin ( 'user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id' );
-			$query->where ( function ($q) {
-				$user_id = auth ()->user ()->id;
-				$q->where ( 'contacts.created_by', $user_id )
-				  ->orWhere ( 'ucas.user_id', $user_id )
-				;
-			} );
+		if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
+			$query->leftjoin('user_contact_access AS ucas', 'contacts.id', 'ucas.contact_id');
+			$query->where(function ($q) {
+				$user_id = auth()->user()->id;
+				$q->where('contacts.created_by', $user_id)
+					->orWhere('ucas.user_id', $user_id);
+			});
 		}
 
-		$contacts = $query->pluck ( 'supplier', 'contacts.id' );
+		$contacts = $query->pluck('supplier', 'contacts.id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$contacts = $contacts->prepend ( __ ( 'lang_v1.none' ), '' );
+			$contacts = $contacts->prepend(__('lang_v1.none'), '');
 		}
 
 		return $contacts;
@@ -176,103 +177,100 @@ class Contact extends Authenticatable
 	 */
 	public static function suppliersDropdown($business_id, $prepend_none = true, $append_id = true, $type = null)
 	{
-		$all_contacts = Contact::where ( 'contacts.business_id', $business_id )
-		                       ->whereIn ( 'contacts.type', [ 'supplier', 'both' ] )
-		                       ->active ()
-		;
+		$all_contacts = Contact::where('contacts.business_id', $business_id)
+			->whereIn('contacts.type', ['supplier', 'both'])
+			->active();
 
 		if (!is_null($type)) {
-			$all_contacts =	$all_contacts->when($type == '0' , function (Builder $query) {
+			$all_contacts =	$all_contacts->when($type == '0', function (Builder $query) {
 				$query->whereNull('supplier_business_name');
-				})
-				->when($type == '1' , function (Builder $query) {
+			})
+				->when($type == '1', function (Builder $query) {
 					$query->whereNotNull('supplier_business_name');
 				});
 		}
 
 		if ($append_id) {
-			$all_contacts->select (
-				DB::raw ( "IF(contacts.id IS NULL OR contacts.id='', name, CONCAT(contacts.supplier_business_name, ' - ', COALESCE(contacts.tax_number, ''), ' - (', contacts.mobile, ')')) AS supplier" ),
+			$all_contacts->select(
+				DB::raw("IF(contacts.id IS NULL OR contacts.id='', name, CONCAT(contacts.supplier_business_name, ' - ', COALESCE(contacts.tax_number, ''), ' - (', contacts.mobile, ')')) AS supplier"),
 				'contacts.id'
 			);
 		} else {
-			$all_contacts->select (
+			$all_contacts->select(
 				'contacts.id',
-				DB::raw ( "CONCAT(contacts.name, ' (', contacts.supplier_business_name, ')') as supplier" )
+				DB::raw("CONCAT(contacts.name, ' (', contacts.supplier_business_name, ')') as supplier")
 			);
 		}
 
-		if (auth ()->check () && !auth ()->user ()->can ( 'supplier.view' ) && auth ()->user ()->can ( 'supplier.view_own' )) {
-			$all_contacts->onlyOwnContact ();
+		if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
+			$all_contacts->onlyOwnContact();
 		}
 
-		$suppliers = $all_contacts->pluck ( 'supplier', 'id' );
+		$suppliers = $all_contacts->pluck('supplier', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$suppliers = $suppliers->prepend ( __ ( 'lang_v1.none' ), '' );
+			$suppliers = $suppliers->prepend(__('lang_v1.none'), '');
 		}
 
 		return $suppliers;
 	}
 
-    public static function checkContactType($business_id, $vendor_id): bool
-    {
-        return self::where('contacts.business_id', $business_id)
-                   ->where('supplier_business_name', '<>', 'null')
-                   ->when($vendor_id, function (Builder $query) use ($vendor_id) {
-                       $query->where('id', $vendor_id);
-                   })
-                   ->active()
-                   ->exists()
-        ;
-    }
+	public static function checkContactType($business_id, $vendor_id): bool
+	{
+		return self::where('contacts.business_id', $business_id)
+			->where('supplier_business_name', '<>', 'null')
+			->when($vendor_id, function (Builder $query) use ($vendor_id) {
+				$query->where('id', $vendor_id);
+			})
+			->active()
+			->exists();
+	}
 
-    /**
-     * Return list of suppliers dropdown for a business
-     *
-     * @param $business_id int
-     * @param $prepend_none  = true (boolean)
-     * @return array users
-     */
-    public static function suppliersCheckisIndividuals($business_id, $prepend_none = true, $append_id = true, $type = '')
-    {
-        $all_contacts = self::where('contacts.business_id', $business_id)
-                            ->whereIn('contacts.type', ['supplier'])
-                            ->when($type == '0' , function (Builder $query) {
-								$query->whereNull('supplier_business_name');
-							})
-							->when($type == '1' , function (Builder $query) {
-								$query->whereNotNull('supplier_business_name');
-							})
-                            ->active()
-        ;
+	/**
+	 * Return list of suppliers dropdown for a business
+	 *
+	 * @param $business_id int
+	 * @param $prepend_none  = true (boolean)
+	 * @return array users
+	 */
+	public static function suppliersCheckisIndividuals($business_id, $prepend_none = true, $append_id = true, $type = '')
+	{
+		$all_contacts = self::where('contacts.business_id', $business_id)
+			->whereIn('contacts.type', ['supplier'])
+			->when($type == '0', function (Builder $query) {
+				$query->whereNull('supplier_business_name');
+			})
+			->when($type == '1', function (Builder $query) {
+				$query->whereNotNull('supplier_business_name');
+			})
+			->active();
 
-        if ($append_id) {
-            $all_contacts->select(
-                DB::raw("IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(contacts.name, ' - ', COALESCE(contacts.supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier"),
-                'contacts.id'
-            );
-        } else {
-            $all_contacts->select(
-                'contacts.id',
-                DB::raw("CONCAT(contacts.name, ' (', contacts.supplier_business_name, ')') as supplier")
-            );
-        }
+		if ($append_id) {
+			$all_contacts->select(
+				DB::raw("IF(contacts.contact_id IS NULL OR contacts.contact_id='', name, CONCAT(contacts.name, ' - ', COALESCE(contacts.supplier_business_name, ''), '(', contacts.contact_id, ')')) AS supplier"),
+				'contacts.id'
+			);
+		} else {
+			$all_contacts->select(
+				'contacts.id',
+				DB::raw("CONCAT(contacts.name, ' (', contacts.supplier_business_name, ')') as supplier")
+			);
+		}
 
-        if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
-            $all_contacts->onlyOwnContact();
-        }
+		if (auth()->check() && !auth()->user()->can('supplier.view') && auth()->user()->can('supplier.view_own')) {
+			$all_contacts->onlyOwnContact();
+		}
 
-        $suppliers = $all_contacts->pluck('supplier', 'id');
+		$suppliers = $all_contacts->pluck('supplier', 'id');
 
-        //Prepend none
-        if ($prepend_none) {
-            $suppliers = $suppliers->prepend(__('lang_v1.none'), '');
-        }
+		//Prepend none
+		if ($prepend_none) {
+			$suppliers = $suppliers->prepend(__('lang_v1.none'), '');
+		}
 
-        return $suppliers;
-    }
+		return $suppliers;
+	}
 
 	/**
 	 * Return list of customers dropdown for a business
@@ -283,29 +281,28 @@ class Contact extends Authenticatable
 	 */
 	public static function customersDropdown($business_id, $prepend_none = true, $append_id = true)
 	{
-		$all_contacts = Contact::where ( 'contacts.business_id', $business_id )
-		                       ->whereIn ( 'contacts.type', [ 'customer', 'both' ] )
-		                       ->active ()
-		;
+		$all_contacts = Contact::where('contacts.business_id', $business_id)
+			->whereIn('contacts.type', ['customer', 'both'])
+			->active();
 
 		if ($append_id) {
-			$all_contacts->select (
-				DB::raw ( "IF(contacts.contact_id IS NULL OR contacts.contact_id='', CONCAT( COALESCE(contacts.supplier_business_name, ''), ' - ', contacts.name), CONCAT(COALESCE(contacts.supplier_business_name, ''), ' - ', name, ' (', contacts.contact_id, ')')) AS customer" ),
+			$all_contacts->select(
+				DB::raw("IF(contacts.contact_id IS NULL OR contacts.contact_id='', CONCAT( COALESCE(contacts.supplier_business_name, ''), ' - ', contacts.name), CONCAT(COALESCE(contacts.supplier_business_name, ''), ' - ', name, ' (', contacts.contact_id, ')')) AS customer"),
 				'contacts.id'
 			);
 		} else {
-			$all_contacts->select ( 'contacts.id', DB::raw ( 'contacts.name as customer' ) );
+			$all_contacts->select('contacts.id', DB::raw('contacts.name as customer'));
 		}
 
-		if (auth ()->check () && !auth ()->user ()->can ( 'customer.view' ) && auth ()->user ()->can ( 'customer.view_own' )) {
-			$all_contacts->onlyOwnContact ();
+		if (auth()->check() && !auth()->user()->can('customer.view') && auth()->user()->can('customer.view_own')) {
+			$all_contacts->onlyOwnContact();
 		}
 
-		$customers = $all_contacts->pluck ( 'customer', 'id' );
+		$customers = $all_contacts->pluck('customer', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$customers = $customers->prepend ( __ ( 'lang_v1.none' ), '' );
+			$customers = $customers->prepend(__('lang_v1.none'), '');
 		}
 
 		return $customers;
@@ -322,12 +319,12 @@ class Contact extends Authenticatable
 		$types = [];
 
 		if ($prepend_all) {
-			$types[''] = __ ( 'lang_v1.all' );
+			$types[''] = __('lang_v1.all');
 		}
 
-		$types['customer'] = __ ( 'report.customer' );
-		$types['supplier'] = __ ( 'report.supplier' );
-		$types['both']     = __ ( 'lang_v1.both_supplier_customer' );
+		$types['customer'] = __('report.customer');
+		$types['supplier'] = __('report.supplier');
+		$types['both']     = __('lang_v1.both_supplier_customer');
 
 		return $types;
 	}
@@ -340,14 +337,14 @@ class Contact extends Authenticatable
 	public static function getContactTypes()
 	{
 		$types = [];
-		if (auth ()->check () && auth ()->user ()->can ( 'supplier.create' )) {
-			$types['supplier'] = __ ( 'report.supplier' );
+		if (auth()->check() && auth()->user()->can('supplier.create')) {
+			$types['supplier'] = __('report.supplier');
 		}
-		if (auth ()->check () && auth ()->user ()->can ( 'customer.create' )) {
-			$types['customer'] = __ ( 'report.customer' );
+		if (auth()->check() && auth()->user()->can('customer.create')) {
+			$types['customer'] = __('report.customer');
 		}
-		if (auth ()->check () && auth ()->user ()->can ( 'supplier.create' ) && auth ()->user ()->can ( 'customer.create' )) {
-			$types['both'] = __ ( 'lang_v1.both_supplier_customer' );
+		if (auth()->check() && auth()->user()->can('supplier.create') && auth()->user()->can('customer.create')) {
+			$types['both'] = __('lang_v1.both_supplier_customer');
 		}
 
 		return $types;
@@ -356,33 +353,33 @@ class Contact extends Authenticatable
 	public function getContactAddressAttribute()
 	{
 		$address_array = [];
-		if (!empty( $this->supplier_business_name )) {
+		if (!empty($this->supplier_business_name)) {
 			$address_array[] = $this->supplier_business_name;
 		}
-		if (!empty( $this->name )) {
-			$address_array[] = !empty( $this->supplier_business_name ) ? '<br>' . $this->name : $this->name;
+		if (!empty($this->name)) {
+			$address_array[] = !empty($this->supplier_business_name) ? '<br>' . $this->name : $this->name;
 		}
-		if (!empty( $this->address_line_1 )) {
+		if (!empty($this->address_line_1)) {
 			$address_array[] = '<br>' . $this->address_line_1;
 		}
-		if (!empty( $this->address_line_2 )) {
+		if (!empty($this->address_line_2)) {
 			$address_array[] = '<br>' . $this->address_line_2;
 		}
-		if (!empty( $this->city )) {
+		if (!empty($this->city)) {
 			$address_array[] = '<br>' . $this->city;
 		}
-		if (!empty( $this->state )) {
+		if (!empty($this->state)) {
 			$address_array[] = $this->state;
 		}
-		if (!empty( $this->country )) {
+		if (!empty($this->country)) {
 			$address_array[] = $this->country;
 		}
 
 		$address = '';
-		if (!empty( $address_array )) {
-			$address = implode ( ', ', $address_array );
+		if (!empty($address_array)) {
+			$address = implode(', ', $address_array);
 		}
-		if (!empty( $this->zip_code )) {
+		if (!empty($this->zip_code)) {
 			$address .= ',<br>' . $this->zip_code;
 		}
 
@@ -392,40 +389,40 @@ class Contact extends Authenticatable
 	public function getFullNameAttribute()
 	{
 		$name_array = [];
-		if (!empty( $this->prefix )) {
+		if (!empty($this->prefix)) {
 			$name_array[] = $this->prefix;
 		}
-		if (!empty( $this->first_name )) {
+		if (!empty($this->first_name)) {
 			$name_array[] = $this->first_name;
 		}
-		if (!empty( $this->middle_name )) {
+		if (!empty($this->middle_name)) {
 			$name_array[] = $this->middle_name;
 		}
-		if (!empty( $this->last_name )) {
+		if (!empty($this->last_name)) {
 			$name_array[] = $this->last_name;
 		}
 
-		return implode ( ' ', $name_array );
+		return implode(' ', $name_array);
 	}
 
 	public function getFullNameWithBusinessAttribute()
 	{
 		$name_array = [];
-		if (!empty( $this->prefix )) {
+		if (!empty($this->prefix)) {
 			$name_array[] = $this->prefix;
 		}
-		if (!empty( $this->first_name )) {
+		if (!empty($this->first_name)) {
 			$name_array[] = $this->first_name;
 		}
-		if (!empty( $this->middle_name )) {
+		if (!empty($this->middle_name)) {
 			$name_array[] = $this->middle_name;
 		}
-		if (!empty( $this->last_name )) {
+		if (!empty($this->last_name)) {
 			$name_array[] = $this->last_name;
 		}
 
-		$full_name     = implode ( ' ', $name_array );
-		$business_name = !empty( $this->supplier_business_name ) ? $this->supplier_business_name . ', ' : '';
+		$full_name     = implode(' ', $name_array);
+		$business_name = !empty($this->supplier_business_name) ? $this->supplier_business_name . ', ' : '';
 
 		return $business_name . $full_name;
 	}
@@ -433,22 +430,22 @@ class Contact extends Authenticatable
 	public function getContactAddressArrayAttribute()
 	{
 		$address_array = [];
-		if (!empty( $this->address_line_1 )) {
+		if (!empty($this->address_line_1)) {
 			$address_array[] = $this->address_line_1;
 		}
-		if (!empty( $this->address_line_2 )) {
+		if (!empty($this->address_line_2)) {
 			$address_array[] = $this->address_line_2;
 		}
-		if (!empty( $this->city )) {
+		if (!empty($this->city)) {
 			$address_array[] = $this->city;
 		}
-		if (!empty( $this->state )) {
+		if (!empty($this->state)) {
 			$address_array[] = $this->state;
 		}
-		if (!empty( $this->country )) {
+		if (!empty($this->country)) {
 			$address_array[] = $this->country;
 		}
-		if (!empty( $this->zip_code )) {
+		if (!empty($this->zip_code)) {
 			$address_array[] = $this->zip_code;
 		}
 
@@ -462,6 +459,6 @@ class Contact extends Authenticatable
 	 */
 	public function userHavingAccess()
 	{
-		return $this->belongsToMany ( \App\User::class, 'user_contact_access' );
+		return $this->belongsToMany(\App\User::class, 'user_contact_access');
 	}
 }

@@ -341,6 +341,7 @@ class BudgetService
                 'budget_requests.desc',
                 'budget_requests.budget_type',
                 'budget_requests.amount',
+                'tc.final_total',
                 'budget_requests.coa',
                 'budget_requests.created_at as date',
                 'budget_requests.status',
@@ -401,6 +402,7 @@ class BudgetService
                 'budget_requests.desc',
                 'budget_requests.budget_type',
                 'budget_requests.amount',
+                'tc.final_total',
                 'budget_requests.coa',
                 'budget_requests.created_at as date',
                 'budget_requests.status',
@@ -612,9 +614,11 @@ class BudgetService
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => null,
+            'is_npwp' => $budgetSplitBills['is_npwp'],
             'expense_for' => $budgetRequest->created_by ? $employeeId ?? $userId : null, //$budgetRequest->expense_id ?? null,
-            'total_before_tax' => $budgetSplitBills['final_amount'],
-            'final_total' => $budgetSplitBills['final_amount'],
+            'wht_tax_amount' =>  $budgetSplitBills['wht_tax_amount'],
+            'total_before_tax' => $budgetSplitBills['total_before_tax'],
+            'final_total' => $budgetSplitBills['final_total'],
             'payment_status' => 'due',
             'created_by' => $userId,
             'created_at' => $budgetRequest->created_at,
@@ -854,8 +858,17 @@ class BudgetService
 
     public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
     {
-        $budgetRequest = BudgetRequests::where('id', $budgetId)->first();
+        $budgetRequest = BudgetRequests::where('id', $budgetId)->with(['contact' => function ($query) {
+            $query->with('taxRate');
+        }])->first();
+        $payloadBR = json_decode($budgetRequest);
+
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
+        $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
+
+        $isNpwpVendor = $budgetRequest->contact->is_npwp;
+        $taxAmountByVendor = $isNpwpVendor == 1 ? $data['amount'] * $taxRate->amount : $data['amount'] * $taxRate->amount_non_npwp;
+        $wht = $isNpwpVendor == 1 ? $data['amount'] * $payloadBR->contact->tax_rate->amount : $data['amount'] * $payloadBR->contact->tax_rate->amount_non_npwp;
 
         $budgetRequest['business_entities_id'] = $data['entitiesId'];
         $budgetRequest['business_sites_id'] = $data['sitesId'];
@@ -865,7 +878,14 @@ class BudgetService
         $budgetRequest['payment_type'] = $data['paymentType'];
         $budgetRequest['category_id'] = $data['categoryId'];
         $budgetRequest['expense_id'] = $data['expenseId'];
+        $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? $taxRate->id : null;
 
+        $transaction['total_before_tax'] = $data['taxBasis'];
+        $transaction['tax_amount'] = $data['isPPN'] == 'true' ? $taxAmountByVendor : 0;
+        // $transaction['wht_tax_amount'] =  $data['taxWht'];
+        $transaction['wht_tax_amount'] =  $wht;
+        $transaction['final_total'] = $transaction['total_before_tax'] + $transaction['tax_amount'] - $transaction['wht_tax_amount'];
+        $transaction['tax_id'] = $data['isPPN'] == 'true' ? $taxRate->id : null;
         $transaction['business_entities_id'] = $data['entitiesId'];
         $transaction['business_sites_id'] = $data['sitesId'];
         $transaction['business_units_id'] = $data['unitsId'];

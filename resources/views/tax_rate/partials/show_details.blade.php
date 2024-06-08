@@ -168,25 +168,10 @@
                                     'class' => 'form-control select2 ',
                                     'style' => 'width: 100%;',
                                     'required',
+                                    'disabled',
                                     'placeholder' => __('tax_rate.add_tax_rate'),
                                     'data-budget-request-id' => $query->id,
                                 ]) !!}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('amount', __('Amount') . ':') !!}
-                                    {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
-                                        'class' => 'form-control',
-                                        'disabled',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('Amount'),
-                                    ]) !!}
-                                </div>
                             </div>
                         </div>
 
@@ -201,9 +186,11 @@
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('tax_value', __('Tax Rates') . ':') !!}
-                                        {!! Form::text('tax_value', ($query->taxRate ? $query->taxRate->amount : 0) * 100 . '%', [
+                                        {!! Form::text('tax_value', $query->taxRate ? $query->taxRate->amount : 0, [
                                             'step' => 'any',
-                                            'class' => 'input_number form-control',
+                                            // 'class' => 'input_number form-control',
+                                            'class' => 'form-control',
+                                            'id' => 'tax_value',
                                             'disabled',
                                             'style' => 'width: 100%;',
                                             'placeholder' => __('Amount'),
@@ -227,9 +214,10 @@
                                     </div>
                                     <div id="tax_npwp">
                                         {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                        {!! Form::text('tax_amount_npwp', @num_format($query->transactions->sum('tax_amount')), [
+                                        {!! Form::text('tax_amount_npwp', number_format($query->transactions->sum('tax_amount'), 0, ',', '.'), [
                                             'step' => 'any',
-                                            'class' => ' form-control form-control-icheck',
+                                            // 'class' => ' form-control form-control-icheck',
+                                            'class' => ' form-control',
                                             'disabled',
                                             'style' => 'width: 100%;',
                                             'placeholder' => __('Amount'),
@@ -282,12 +270,91 @@
                                 </div>
                             </div>
                         @endif
+                    </div>
 
+                    <div class="col-md-6">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('amount', __('Total  Payment') . ':') !!}
+                                    {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
+                                    {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Amount'),
+                                    ]) !!}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
+                                    {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
+                                        'class' => 'form-control',
+                                        'id' => 'dpp_input',
+                                        'disabled',
+                                        'placeholder' => __('Enter tax basis'),
+                                    ]) !!}
+                                </div>
+                            </div>
+
+                        </div>
 
                     </div>
                 </div>
                 <hr>
 
+                {{-- withHolding  tax --}}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('tax_wht_desc', __('Withholding Tax Rate Description') . ':') !!}
+                                {!! Form::text(
+                                    'tax_wht_desc',
+                                    $query->contact->taxRate->name . ' -  ' . $query->contact->taxRate->tax_object_desc,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Withholding Tax Rate Description'),
+                                    ],
+                                ) !!}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('amount_tax_wht', __('Withholding Tax Percentage') . ':') !!}
+                                {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
+                                {!! Form::text('tax_wht', $query->contact->taxRate->amount, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
+                                {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
                 <!-- Budget request vendor information -->
                 <div class="row">
                     <div class="col-md-6">
@@ -412,8 +479,8 @@
         </div>
 
         <div class="modal-footer">
-            <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
-                data-href="">@lang('messages.update')</button>
+            {{-- <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
+                data-href="">@lang('messages.update')</button> --}}
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
 

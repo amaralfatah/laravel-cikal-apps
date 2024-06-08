@@ -82,6 +82,9 @@ class FTAService
             ->editColumn('actual', function ($row) {
                 return format_currency($row->transactions->pluck('actual_br')->sum());
             })
+            // ->editColumn('actual', function ($row) {
+            //     return format_currency($row->transactions->pluck('final_total')->sum());
+            // })
             ->addColumn('reported_document', function ($row) {
 
                 if (blank($row->attachments ?? [])) {

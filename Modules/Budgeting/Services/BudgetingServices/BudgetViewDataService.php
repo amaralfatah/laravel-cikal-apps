@@ -426,7 +426,10 @@ class BudgetViewDataService
                 'codeOfAccount:name,gl_code,id',
                 'createdBy:first_name,last_name,id',
                 'businessLocation:id,name',
-                'contact',
+                // 'contact',
+                'contact' => function ($query) {
+                    $query->with('taxRate:id,business_id,name,tax_object_desc,amount,amount_non_npwp');
+                },
                 'businessSite:id,name',
                 'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',

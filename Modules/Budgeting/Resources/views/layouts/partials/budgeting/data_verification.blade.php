@@ -198,6 +198,11 @@
                         name: 'tc.final_total_custom',
                         search: false
                     },
+                    // {
+                    //     data: 'actual',
+                    //     name: 'tc.final_total',
+                    //     search: false
+                    // },
                     {
                         data: 'amount',
                         name: 'budget_requests.amount'
