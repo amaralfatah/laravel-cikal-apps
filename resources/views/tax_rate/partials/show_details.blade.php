@@ -154,6 +154,21 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('amount', __('Total  Payment') . ':') !!}
+                                {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
+                                {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Amount'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr>
 
@@ -274,19 +289,6 @@
 
                     <div class="col-md-6">
                         <div class="col-md-12">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('amount', __('Total  Payment') . ':') !!}
-                                    {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
-                                    {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
-                                        'class' => 'form-control',
-                                        'disabled',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('Amount'),
-                                    ]) !!}
-                                </div>
-                            </div>
-
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}

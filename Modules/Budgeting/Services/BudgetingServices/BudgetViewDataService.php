@@ -433,6 +433,7 @@ class BudgetViewDataService
                 'businessSite:id,name',
                 'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
+                'ftaStatuses',
                 'taxRate',
                 'transactions:id,total_before_tax,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id',
                 'transactions.businessUnit:id,name',

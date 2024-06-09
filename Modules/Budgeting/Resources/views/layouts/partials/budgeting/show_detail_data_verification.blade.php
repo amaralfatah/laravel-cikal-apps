@@ -95,7 +95,12 @@
                                     $sites,
                                     // $query->businessSite->id ?? null,
                                     $query->businessLocation->id ?? null,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -111,7 +116,12 @@
                                     $entities,
                                     // $query->businessLocation->id ?? null,
                                     $query->businessSite->id ?? null,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -125,7 +135,12 @@
                                     $units,
                                     // [$query->businessUnit->id => $query->businessUnit->name],
                                     $query->businessUnit->id ?? null,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -144,7 +159,12 @@
                                     // $query->category_id ? [$query->category->id => $query->category->name] : [],
                                     $categories,
                                     $query->category_id ? $query->category->id : null,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -158,7 +178,12 @@
                                     // $query->expenseCategory ? [$query->expenseCategory->id => $query->expenseCategory->name] : [],
                                     $expenseCategories,
                                     $query->expenseCategory->id ?? null,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -177,7 +202,12 @@
                                         'lpj' => 'LPJ',
                                     ],
                                     $query->budget_type,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('Budget type'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -220,7 +250,12 @@
                                         'urgent' => 'Urgent Payment',
                                     ],
                                     $query->payment_type,
-                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('Payment type'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -242,6 +277,7 @@
                                     [
                                         'class' => 'form-check-input',
                                         'id' => 'ppn_checkbox',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                     ],
                                 ) !!}
                                 {!! Form::label('ppn_checkbox', __('VAT'), ['class' => 'form-check-label']) !!}
@@ -256,6 +292,7 @@
                                 {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'dpp_input',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                     'placeholder' => __('Enter tax basis'),
                                 ]) !!}
                             </div>
@@ -451,7 +488,11 @@
                                     //     : [],
                                     $vendor,
                                     $query->contact ? $query->contact->id : null,
-                                    ['class' => 'form-control select2 ', 'placeholder' => __('-')],
+                                    [
+                                        'class' => 'form-control select2 ',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('-'),
+                                    ],
                                 ) !!}
                             </div>
                         </div>
@@ -849,8 +890,12 @@
 
             <button type="submit" class="btn btn-success ladda-button update_status_button mark-as-incomplete-btn" data-href="{{action('\Modules\Repair\Http\Controllers\JobSheetController@addParts', [$job_sheet->id])}}">@lang( 'repair::lang.save_and_add_parts' )</button> --}}
             {{--            <button type="submit" class="btn btn-primary ladda-button" data-href="">@lang( 'messages.update' )</button> --}}
-            <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
-                data-href="">@lang('messages.update')</button>
+
+            @if (optional($query->ftaStatuses)->name != 'Completed')
+                <button type="submit" class="btn btn-primary ladda-button" id="submitted-button" data-href="">
+                    @lang('messages.update')
+                </button>
+            @endif
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
 

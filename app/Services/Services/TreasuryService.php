@@ -30,7 +30,7 @@ class TreasuryService
             })
             ->editColumn('budget_no', function ($row) {
                 return '<a data-href="' . action(
-                    [BudgetingController::class, 'showDetailsTreaasury'],
+                    [BudgetingController::class, 'showDetailsTreasury'],
                     ['id' => $row->id]
                 ) . '" class="show_detail_budget cursor-pointer" data-orig-value="' . '">
                                     ' . $row->budget_no . '

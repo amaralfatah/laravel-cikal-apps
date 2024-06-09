@@ -1046,7 +1046,7 @@ class BudgetingController extends Controller
         }
     }
 
-    public function showDetailsTreaasury($id)
+    public function showDetailsTreasury($id)
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
@@ -1498,7 +1498,6 @@ class BudgetingController extends Controller
 
     public function upddateBudgetBillDetailTreasury($id, Request $request)
     {
-        // return response()->json(['data' => $request->all()]);
         if ($request->ajax()) {
             DB::beginTransaction();
             try {

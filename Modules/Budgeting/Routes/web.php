@@ -34,7 +34,7 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::get('budget-requests/change-status/{id}', [BudgetingController::class, 'changeStatus']);
     Route::put('budget-requests/update-status/{id}', [BudgetingController::class, 'updateStatus']);
     Route::get('budget-requests/show-details/{id}', [BudgetingController::class, 'showDetails']);
-    Route::get('budget-requests/show-detail-treasury/{id}', [BudgetingController::class, 'showDetailsTreaasury']);
+    Route::get('budget-requests/show-detail-treasury/{id}', [BudgetingController::class, 'showDetailsTreasury']);
     Route::get('budget-requests/show-details-data-verification/{id}', [BudgetingController::class, 'showDetailsDataVerification']);
     Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
 

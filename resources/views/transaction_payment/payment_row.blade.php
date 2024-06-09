@@ -1,4 +1,4 @@
-<div class="modal-dialog" role="document">
+<div class="modal-dialog" role="document" style="width: 50%; margin: 0 auto">
     <div class="modal-content">
 
         {!! Form::open([
