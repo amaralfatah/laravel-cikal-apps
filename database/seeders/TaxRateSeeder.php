@@ -1304,7 +1304,7 @@ class TaxRateSeeder extends Seeder
         ];
 
         foreach ($ppn as $item) {
-            \DB::table('TaxRate')
+            \DB::table('tax_rates')
                 ->where('id', $item['id'])
                 ->update([
                     'amount' => $item['amount'],
