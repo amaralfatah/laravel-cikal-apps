@@ -1,4 +1,4 @@
-<div class="modal-dialog  modal-lg" style="min-width: 80%" role="document">
+<div class="modal-dialog  modal-lg" style="min-width: 90%" role="document">
     <div class="modal-content">
         {!! Form::open([
             'url' => action('\Modules\Budgeting\Http\Controllers\BudgetingController@updateBudgetDataVerification', [
@@ -78,7 +78,9 @@
         @endphp
 
         <!-- Budget Detail-->
-        <div class="modal-body tab-item-detail">
+        {{-- <div class="modal-body tab-item-detail" style="max-height: 500px; overflow-y: auto"> --}}
+        <div class="modal-body tab-item-detail" style="max-height: 500px; overflow-y: auto">
+            <input type="hidden" id="populatedRow" name="populatedRow" value="{{ $query->budget_request_details }}">
             <div class="row" id="budget_detail">
                 <br>
 
@@ -589,7 +591,7 @@
                                     <th>Qty</th>
                                     <th>Amount</th>
                                     <th> Total</th>
-
+                                    <th>Edit</th>
                                 </tr>
                             </thead>
                             <tbody id="budget-request-list">
@@ -1039,6 +1041,11 @@
                             return data;
                         }
                     },
+                    {
+                        data: null,
+                        defaultContent: '<a href="#" class="edit-link" style="width: 100%;"><span class="btn btn-primary" style="width: 100%;">Edit</span></a>',
+                        orderable: false
+                    },
                 ],
 
                 columnDefs: [{
@@ -1078,7 +1085,7 @@
                                         .eq(i)
                                         .before(
                                             '<tr class="group bg-cikal-blue">' +
-                                            '<td colspan="11">' +
+                                            '<td colspan="12">' +
                                             (group ?? tbodyData[i]['site_name']) +
                                             '</td>' +
                                             '<td colspan="">' +
@@ -1199,6 +1206,7 @@
 
             $(document).on('submit', 'form#update_status_data_verification_form', function(e) {
                 e.preventDefault();
+
                 const entitiesId = $('select#business_entities_id').val();
                 const sitesId = $('select#business_sites_id').val();
                 const unitsId = $('select#business_units_id').val();
@@ -1207,10 +1215,19 @@
                 const budgetType = $('select#budget_type_name').val();
                 const paymentType = $('select#payment_type').val();
                 const vendor = $('select#vendor').val();
-                const amount = parseFloat($('#amount').val().replace(/\./g, ''));
+                const finalAmount = parseFloat($('#amount').val().replace(/\./g, ''));
                 const taxBasis = parseFloat($('#dpp_input').val().replace(/\./g, ''));
                 const taxWht = parseFloat($('#tax_wht').val().replace(/\./g, ''));
                 const isPPN = $('#ppn_checkbox').is(':checked') ? true : false;
+
+                const detailBR = $('#populatedRow').val() === '' ? null : JSON.parse($('#populatedRow')
+                    .val());
+                const BRDetailId = detailBR?.id ?? null;
+                const amount = detailBR?.amount ?? null;
+                const coaId = detailBR?.coa_id ?? null;
+                const coaSubId = detailBR?.coa_sub_id ?? null;
+                const quantity = detailBR?.quantity ?? null;
+                // const finalAmount = detailBR?.final_amount ?? null;
 
                 const data = {
                     entitiesId,
@@ -1221,11 +1238,20 @@
                     budgetType,
                     paymentType,
                     vendor,
-                    amount,
+                    finalAmount,
                     taxBasis,
                     taxWht,
-                    isPPN
+                    isPPN,
+                    BRDetailId,
+                    amount,
+                    coaId,
+                    coaSubId,
+                    quantity,
                 };
+
+                // console.log({
+                //     data
+                // });
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
@@ -1253,35 +1279,135 @@
 
             $('.select2').select2();
 
-            // var tabLinks = document.querySelectorAll('.tab-link');
-            // var updateButton = document.getElementById('submitted-button');
-            // var tabLinks = $('.tab-link');
-            // var updateButton = $('#submitted-button');
+            // $('#data-table-budget-request tbody').on('click', 'tr', function() {
+            // $('#data-table-budget-request tbody').on('click', '.edit-btn ', function() {
+            $('#data-table-budget-request tbody').on('click', '.edit-link ', function(e) {
+                e.preventDefault();
+                // let data = table.row(this).data();
+                // let data = table.row($(this).parents('tr')).data();
+                $('#data-table-budget-request tbody tr').removeClass('selected');
+                $(this).closest('tr').addClass('selected');
+                let data = table.row($(this).closest('tr')).data();
+                populateEditModal(data);
+                $('#editModal').modal('show');
+            });
 
-            // function checkActiveTab() {
-            //     var budgetDetailTab = $('#item-nav-0');
-            //     console.log('Checking active tab...');
-            //     console.log('Budget Detail Tab:', budgetDetailTab);
-            //     console.log('Has active class:', budgetDetailTab.hasClass('active'));
-            //     if (budgetDetailTab.hasClass('active')) {
-            //         updateButton.removeAttr('disabled');
-            //         updateButton.removeClass('hidden');
-            //     } else {
-            //         alert('tesst');
-            //         updateButton.attr('disabled', 'disabled');
-            //         updateButton.addClass('hidden');
-            //     }
-            // }
+            $('#closeModal').on('click', function() {
+                $('#editModal').modal('hide');
+            });
 
-            // // Attach click event to all tab links
-            // tabLinks.each(function() {
-            //     $(this).on('click', function() {
-            //         setTimeout(checkActiveTab, 100); // Check active tab after some delay
-            //     });
-            // });
+            $('#saveChanges').click(function() {
+                // let updatedData = $('#editForm').serializeArray().reduce(function(obj, item) {
+                //     obj[item.name] = item.value;
+                //     return obj;
+                // }, {});
+                // table.row('.selected').data(updatedData).draw(false);
+                // $('#editModal').modal('hide');
 
-            // // Initial check on page load
-            // checkActiveTab();
+                let updatedData = $('#editForm').serializeArray().reduce(function(obj, item) {
+                    obj[item.name] = item.value;
+                    return obj;
+                }, {});
+
+                updatedData['coa_id'] = updatedData['editCoaId'];
+                updatedData['coa_sub_id'] = updatedData['editSubCoaId'];
+                // Update the row data in DataTable
+                let rowIndex = table.row('.selected').index();
+                let rowData = table.row(rowIndex).data();
+
+                let coaName = '',
+                    glCode = '';
+                const coaNameGlCode = $('#editCoaId').select2('data')[0].text;
+                const matches = coaNameGlCode.match(/^(.+?)\s*\(([^)]+)\)$/);
+                if (matches) {
+                    coaName = matches[1].trim();
+                    glCode = matches[2].trim();
+                }
+
+                const finalAmount = parseInt($('#editQty').val()) * parseFloat($('#editAmount')
+                    .val());
+                rowData['final_amount'] = finalAmount;
+                rowData['quantity'] = parseInt($('#editQty').val());
+                rowData['amount'] = parseFloat($('#editAmount').val());
+                rowData['coa_id'] = updatedData['editCoaId'];
+                rowData['coa_name'] = coaName;
+                rowData['gl_code'] = glCode;
+                rowData['request_coa_name'] = coaName;
+                rowData['coa_sub'] = updatedData['editSubCoaId'];
+                rowData['coa_sub_id'] = updatedData['editSubCoaId'];
+                rowData['request_coa_sub'] = updatedData['editSubCoaId'];
+                rowData['request_coa_sub_id'] = updatedData['editSubCoaId'];
+                rowData['coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;;
+                rowData['request_coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;
+
+                let formattedAmount = new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(finalAmount);
+
+                $('#amount').val(formattedAmount);
+                $('#populatedRow').val(JSON.stringify(rowData));
+                console.log({
+                    lastRowData: rowData
+                });
+                // Object.keys(updatedData).forEach(key => {
+                //     if (updatedData[key] !== "") {
+                //         rowData[key] = updatedData[key];
+                //     }
+                // });
+
+                table.row(rowIndex).data(rowData).draw(false);
+                // table.row(rowIndex).data(populatedRow).draw(false);
+                table.draw();
+
+                $('#editModal').modal('hide');
+            });
+
+            function populateEditModal(data) {
+                $('#populatedRow').val(JSON.stringify(data));
+                $('#editCoaId').val(data.coa_id);
+                $('#editSubCoaId').val(data.coa_sub_id);
+                $('#editQty').val(data.quantity);
+                $('#editAmount').val(data.amount);
+                // Populate other fields as needed
+            }
+
+            $('#editModal').on('show.bs.modal', function(e) {
+                $('#status_modal .close').removeAttr('data-dismiss');
+            });
+
+            $('#editModal').on('hidden.bs.modal', function(e) {
+                $('#status_modal .close').attr('data-dismiss', 'modal');
+                $('#status_modal').modal('show');
+            });
+
+            $(document).on('change', '#editCoaId', function(e) {
+                getSubCoa();
+            });
+
+            function getSubCoa() {
+                var data = {
+                    business_sites_id: $('#business_sites_id').val(),
+                    business_units_id: $('#business_units_id').val(),
+                    business_entities_id: $('#business_entities_id').val(),
+                    coa_id: $('#editCoaId').val(),
+                    type: 'budget_request',
+                    // category: $('#category_id').val() ?? null,
+                };
+
+                $.ajax({
+                    method: 'GET',
+                    url: '/accounting/sub-coa/coa-sub-fresh',
+                    dataType: 'html',
+                    // dataType: 'json',
+                    // contentType: 'application/json',
+                    data: data,
+                    success: function(result) {
+                        $('select#editSubCoaId:not([data-id])').html(result);
+                    },
+                });
+            }
+
 
         });
     </script>
@@ -1381,3 +1507,57 @@
         }
     </style>
 </div><!-- /.modal-dialog -->
+
+{{-- Modal for editing a row --}}
+<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+    data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Request') }}</h5>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('editCoaId', __('COA') . ':') !!}
+                            {!! Form::select('editCoaId', $coa, $query->coa, [
+                                'class' => 'form-control select2',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('-'),
+                            ]) !!}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('editSubCoaId', __('Sub COA') . ':') !!}
+                            {!! Form::select('editSubCoaId', $subCoa, optional($query->budgetRequestDetails[0])->coa_sub_id, [
+                                'class' => 'form-control select2',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('-'),
+                            ]) !!}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editQty">{{ __('Qty') }}</label>
+                        <input type="number" class="form-control" id="editQty" name="qty">
+                    </div>
+                    <div class="form-group">
+                        <label for="editAmount">{{ __('Amount') }}</label>
+                        <input type="text" class="form-control" id="editAmount" name="amount">
+                    </div>
+                    {{-- Other fields as needed --}}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveChanges">{{ __('Save changes') }}</button>
+                {{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}
+                <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
+            </div>
+        </div>
+    </div>
+</div>

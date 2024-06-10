@@ -27,6 +27,7 @@ use Modules\Accounting\Entities\TaxRate;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetApprovalStatus;
 use Modules\Budgeting\Entities\BudgetDetail;
+use Modules\Budgeting\Entities\BudgetRequestDetail;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Entities\ShareBillRate;
@@ -863,29 +864,43 @@ class BudgetService
         }])->first();
         $payloadBR = json_decode($budgetRequest);
 
+        $BrDetail = null;
+        if (!blank($data['BRDetailId'])) {
+            $BrDetail = BudgetRequestDetail::where('id', $data['BRDetailId'])->firstOrFail();
+            $BrDetail['coa_id'] = $data['coaId'];
+            $BrDetail['coa_sub_id'] = $data['coaSubId'] ?? null;
+            $BrDetail['amount'] = $data['amount'];
+            $BrDetail['quantity'] = $data['quantity'];
+            $BrDetail['final_amount'] = $data['finalAmount'];
+        }
+
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
 
         $isNpwpVendor = $budgetRequest->contact->is_npwp;
-        $taxAmountByVendor = $isNpwpVendor == 1 ? $data['amount'] * $taxRate->amount : $data['amount'] * $taxRate->amount_non_npwp;
-        $wht = $isNpwpVendor == 1 ? $data['amount'] * $payloadBR->contact->tax_rate->amount : $data['amount'] * $payloadBR->contact->tax_rate->amount_non_npwp;
+        $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
+        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * $payloadBR->contact->tax_rate->amount : $data['finalAmount'] * $payloadBR->contact->tax_rate->amount_non_npwp;
 
         $budgetRequest['business_entities_id'] = $data['entitiesId'];
         $budgetRequest['business_sites_id'] = $data['sitesId'];
         $budgetRequest['business_units_id'] = $data['unitsId'];
+        if (!blank($data['coaId'])) {
+            $budgetRequest['coa'] = $data['coaId'];
+        }
         $budgetRequest['vendor_id'] = $data['vendor'];
         $budgetRequest['budget_type'] = $data['budgetType'];
         $budgetRequest['payment_type'] = $data['paymentType'];
         $budgetRequest['category_id'] = $data['categoryId'];
         $budgetRequest['expense_id'] = $data['expenseId'];
-        $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? $taxRate->id : null;
+        $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
+        $budgetRequest['amount'] = $data['finalAmount'];
 
         $transaction['total_before_tax'] = $data['taxBasis'];
         $transaction['tax_amount'] = $data['isPPN'] == 'true' ? $taxAmountByVendor : 0;
         // $transaction['wht_tax_amount'] =  $data['taxWht'];
         $transaction['wht_tax_amount'] =  $wht;
         $transaction['final_total'] = $transaction['total_before_tax'] + $transaction['tax_amount'] - $transaction['wht_tax_amount'];
-        $transaction['tax_id'] = $data['isPPN'] == 'true' ? $taxRate->id : null;
+        $transaction['tax_id'] = $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $transaction['business_entities_id'] = $data['entitiesId'];
         $transaction['business_sites_id'] = $data['sitesId'];
         $transaction['business_units_id'] = $data['unitsId'];
@@ -893,6 +908,9 @@ class BudgetService
 
         if ($isHasAccess) {
             $budgetRequest->save();
+            if ($BrDetail) {
+                $BrDetail->save();
+            }
             $transaction->save();
         }
     }

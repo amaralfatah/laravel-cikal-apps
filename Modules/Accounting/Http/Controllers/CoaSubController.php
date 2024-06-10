@@ -352,6 +352,10 @@ class CoaSubController extends Controller
         return $output;
     }
 
+    public static function getCoaSubFresh(Request $request)
+    {
+        return (new CoreServices)->getCoaSubFresh($request);
+    }
 
     public function getCoaSubs(Request $request)
     {

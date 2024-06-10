@@ -50,6 +50,7 @@ use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
+use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Entities\Contact;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Throwable;
@@ -1065,7 +1066,8 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
-            // return response()->json(['data' => $data['query']]);
+            // return response()->json(['data' => $br->budgetRequestDetails[0]->coa_sub_id]);
+            $data['coa']    = ChartOfAccount::forDropdown($business_id);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);
             $data['units']    = BusinessUnits::forDropdown($business_id);
@@ -1079,7 +1081,8 @@ class BudgetingController extends Controller
                 'runds_receipt' => 'Funds Receipt',
                 'lpj' => 'LPJ',
             ];
-            // return response()->json(['units' => $data['units'], 'sites' => $data['sites'], 'entitiess' => $data['entities']]);
+            $data['subCoa'] = CoaSub::query()->where('name', '!=', '')->get()->pluck('name', 'id');
+            // return response()->json(['subCoa' => $data['subCoa'], 'coa' => $data['coa'], 'units' => $data['units'], 'sites' => $data['sites'], 'entitiess' => $data['entities']]);
             return view('budgeting::layouts.partials.budgeting.show_detail_data_verification', $data);
         }
     }

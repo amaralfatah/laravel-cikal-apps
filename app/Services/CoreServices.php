@@ -242,6 +242,24 @@ class CoreServices
             ->render();
     }
 
+    public  function getCoaSubFresh($request)
+    {
+        $payload = $request->all();
+        $query = CoaSub::query()
+            ->where('business_entities_id', $payload['business_entities_id'] ?? null)
+            ->where('business_units_id', $payload['business_units_id'] ?? null)
+            ->where('business_sites_id', $payload['business_sites_id'] ?? null)
+            ->where('coa_id', $payload['coa_id'])
+            ->get();
+
+        $coaSubs = $query->pluck('name', 'id');
+        // return View::make('budgeting::core.coa_subs' . $formType)
+        return View::make('budgeting::core.coa_subs')
+            ->with(compact('coaSubs'))
+            ->render();
+    }
+
+
     public function getCoaSubs($request)
     {
         $business_id = request()->session()->get('user.business_id');

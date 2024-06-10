@@ -99,7 +99,7 @@ class ChartOfAccount extends Model
     public function scopeWithBudgetPlan(Builder $builder, int $year, string $unit, string $entity, string $site)
     {
         return $builder->with([
-            'budgetPlan' => function ($query) use ( $site, $entity, $unit, $year) {
+            'budgetPlan' => function ($query) use ($site, $entity, $unit, $year) {
                 $query->where('financial_year', $year)
                     ->where('business_units_id', $unit)
                     ->where('business_entities_id', $entity)
@@ -111,13 +111,14 @@ class ChartOfAccount extends Model
     public function scopeIsBudgetExist(Builder $builder, int $year, string $unit, string $entity, string $site)
     {
         return $builder->whereHas(
-            'budgetPlan', function ($query) use ($site, $entity, $unit, $year) {
-            $query
-                ->where('financial_year', $year)
-                ->where('business_units_id', $unit)
-                ->where('business_entities_id', $entity)
-                ->where('business_sites_id', $site);
-        }
+            'budgetPlan',
+            function ($query) use ($site, $entity, $unit, $year) {
+                $query
+                    ->where('financial_year', $year)
+                    ->where('business_units_id', $unit)
+                    ->where('business_entities_id', $entity)
+                    ->where('business_sites_id', $site);
+            }
         );
     }
 
@@ -138,7 +139,6 @@ class ChartOfAccount extends Model
         return $this->hasOne(Budget::class)
             ->where('financial_year', request()->year)
             ->withDefault($default_budget);
-
     }
 
     public function entities(): belongsTo
@@ -178,15 +178,15 @@ class ChartOfAccount extends Model
     public function expensesBudgetYearly(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id')
-                    ->whereYear('created_at', now()->year ? request()->year : request()->financial_year);
+            ->whereYear('created_at', now()->year ? request()->year : request()->financial_year);
     }
 
     public function expensesBudgetMonthly(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id')
-                    ->whereHas('transactions', function ($query) {
-                        $query->whereMonth('transaction_date', now()->month);
-                    });
+            ->whereHas('transactions', function ($query) {
+                $query->whereMonth('transaction_date', now()->month);
+            });
     }
 
 
@@ -283,7 +283,6 @@ class ChartOfAccount extends Model
 
         if ($append_id) {
             $query->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id"));
-
         }
 
         $result = $query->get();
@@ -294,17 +293,18 @@ class ChartOfAccount extends Model
         return $locations;
     }
 
-    public function childrens():HasMany
+    public function childrens(): HasMany
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 
-    public function coaSubs():HasMany
+    public function coaSubs(): HasMany
     {
         return $this->hasMany(CoaSub::class, 'coa_id', 'id');
     }
 
-    public function coaHasLocations():HasMany{
+    public function coaHasLocations(): HasMany
+    {
         return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');
     }
 }
