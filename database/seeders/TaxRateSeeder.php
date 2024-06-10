@@ -1282,15 +1282,34 @@ class TaxRateSeeder extends Seeder
                 ]
             ];
 
-        $user = User::first();
-        foreach (Business::get()??[] as $item){
-            $newData = collect($data)->map(function($datum) use ($user, $item) {
-                $datum['business_id'] = $item->id;
-                $datum['created_by'] = $user->id;
-                return $datum;
-            })->toArray();
-            TaxRate::insert($newData);
-//            dd($newData[0] ,Business::get()->toArray());
+        // $user = User::first();
+        // foreach (Business::get() ?? [] as $item) {
+        //     $newData = collect($data)->map(function ($datum) use ($user, $item) {
+        //         $datum['business_id'] = $item->id;
+        //         $datum['created_by'] = $user->id;
+        //         return $datum;
+        //     })->toArray();
+        // TaxRate::insert($newData);
+        // }
+
+        $ppn = [
+            [
+                "id" => '1',
+                "tax_object_desc" => "PPN",
+                "tax_object_code" => "PPN",
+                "amount" => 0.11,
+                "amount_non_npwp" => 0.11,
+                "name" => "PPN"
+            ]
+        ];
+
+        foreach ($ppn as $item) {
+            \DB::table('TaxRate')
+                ->where('id', $item['id'])
+                ->update([
+                    'amount' => $item['amount'],
+                    'amount_non_npwp' => $item['amount_non_npwp'],
+                ]);
         }
     }
 }
