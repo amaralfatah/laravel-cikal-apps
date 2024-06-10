@@ -87,7 +87,7 @@ class ContactSeeder extends Seeder
 
         foreach ($contacts as $contact) {
             // Update existing records based on the 'name' field
-            \DB::table('Contacts')
+            \DB::table('Contact')
                 ->where('id', $contact['id'])
                 ->update([
                     'coa_id' => $contact['coa_id'],
