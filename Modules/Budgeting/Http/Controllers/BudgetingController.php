@@ -1066,7 +1066,7 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
-            // return response()->json(['data' => $br->budgetRequestDetails[0]->coa_sub_id]);
+            // return response()->json(['data' => $data['query']]);
             $data['coa']    = ChartOfAccount::forDropdown($business_id);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);

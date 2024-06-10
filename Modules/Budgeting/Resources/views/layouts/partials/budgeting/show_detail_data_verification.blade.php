@@ -941,6 +941,7 @@
             let dataTable = @json($dataTable);
             var groupColumn = [1, 2];
             let listPeriods = [];
+
             groupedData = getGroupData(dataTable, ['coa', 'coa_sub', 'business_units_id'])
             dataTable = [];
             Object.keys(groupedData).forEach(function(data) {
@@ -1043,11 +1044,18 @@
                     },
                     {
                         data: null,
-                        defaultContent: '<a href="#" class="edit-link" style="width: 100%;"><span class="btn btn-primary" style="width: 100%;">Edit</span></a>',
+                        // defaultContent: '<a href="#" class="edit-link" style="width: 100%;"><span class="btn btn-primary" style="width: 100%;">Edit</span></a>',
+                        render: function(data, type, rowData, meta) {
+                            if (rowData.ftaName == 'Completed') {
+                                return null;
+                                // return '<a href="#" class="edit-link disabled" style="width: 100%;" tabindex="-1" aria-disabled="true"><span class="btn btn-primary disabled" style="width: 100%;">Edit</span></a>';
+                            } else {
+                                return '<a href="#" class="edit-link" style="width: 100%;"><span class="btn btn-primary" style="width: 100%;">Edit</span></a>';
+                            }
+                        },
                         orderable: false
                     },
                 ],
-
                 columnDefs: [{
                         targets: [0, 1, 2],
                         visible: false,
@@ -1249,10 +1257,6 @@
                     quantity,
                 };
 
-                // console.log({
-                //     data
-                // });
-
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
@@ -1273,8 +1277,6 @@
                         }
                     }
                 });
-
-
             });
 
             $('.select2').select2();
@@ -1290,6 +1292,10 @@
                 let data = table.row($(this).closest('tr')).data();
                 populateEditModal(data);
                 $('#editModal').modal('show');
+            });
+
+            $('#editModal .close').on('click', function() {
+                $('#editModal').modal('hide');
             });
 
             $('#closeModal').on('click', function() {

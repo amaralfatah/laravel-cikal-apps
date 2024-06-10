@@ -368,6 +368,7 @@ class BudgetViewDataService
                 $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
                 $data['budget_type_name'] = $budgetRequest->budget_type;
                 $data['desc'] = $budgetRequestDetail->note;
+                $data['ftaName'] = optional($budgetRequest->ftaStatuses)->name ?? null;
 
                 $data['split_units'] = collect($budgetRequestDetail->splitBills ?? [])
                     ->map(function ($splitBill) use ($budgetRequest, $budgetRequestDetail) {
