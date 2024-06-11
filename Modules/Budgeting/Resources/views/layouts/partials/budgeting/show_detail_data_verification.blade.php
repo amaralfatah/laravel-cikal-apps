@@ -1353,9 +1353,7 @@
 
                 $('#amount').val(formattedAmount);
                 $('#populatedRow').val(JSON.stringify(rowData));
-                console.log({
-                    lastRowData: rowData
-                });
+
                 // Object.keys(updatedData).forEach(key => {
                 //     if (updatedData[key] !== "") {
                 //         rowData[key] = updatedData[key];
