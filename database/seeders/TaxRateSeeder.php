@@ -1299,16 +1299,146 @@ class TaxRateSeeder extends Seeder
                 "tax_object_code" => "PPN",
                 "amount" => 0.11,
                 "amount_non_npwp" => 0.11,
-                "name" => "PPN"
+                "name" => "PPN",
+                "coa_id" => 1582
             ]
         ];
+        $updateTax =     [
+            [
+                "id" => '1',
+                "name" => "PPN",
+                "coa_id" => 1582
+            ],
+            [
+                "id" => '2',
+                "name" => "PPH21",
+                "coa_id" => 1668
+            ],
+            [
+                "id" => '3',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '4',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '5',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '6',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '7',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '8',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '9',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '10',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '11',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '33',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '48',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '49',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '50',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '69',
+                "name" => "PPH23",
+                "coa_id" => 1669
+            ],
+            [
+                "id" => '91',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '99',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '109',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '110',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '111',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '112',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '113',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '114',
+                "name" => "PPH4-2",
+                "coa_id" => 1670
+            ],
+            [
+                "id" => '120',
+                "name" => "PPH4-2",
+                "coa_id" => 1669
+            ],
+        ];
 
-        foreach ($ppn as $item) {
+
+        foreach ($updateTax as $item) {
             \DB::table('tax_rates')
                 ->where('id', $item['id'])
                 ->update([
-                    'amount' => $item['amount'],
-                    'amount_non_npwp' => $item['amount_non_npwp'],
+                    'coa_id' => $item['coa_id']
+                    // 'amount' => $item['amount'],
+                    // 'amount_non_npwp' => $item['amount_non_npwp'],
                 ]);
         }
     }
