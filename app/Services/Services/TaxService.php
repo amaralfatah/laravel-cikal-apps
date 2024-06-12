@@ -3,6 +3,7 @@
 namespace App\Services\Services;
 
 use App\Enums\PaymentStatusEnum;
+use App\Http\Controllers\FTAController;
 use App\Http\Controllers\TaxRateController;
 use App\Transaction;
 use Exception;
@@ -51,6 +52,17 @@ class TaxService
                         ';
             })
             ->editColumn('status', function ($row) {
+                $ftaStatus = $row->ftaStatuses->name; // collect($row->ftaStatuses)->pluck('name')->join('');
+                if ($ftaStatus == null) {
+                    $statusName = 'None';
+                } else {
+                    $statusName = $ftaStatus;
+                }
+                return '<a data-href="' . action([FTAController::class, 'status'], ['id' => $row->id]) . '" 
+                                    data-container=".verify_status" 
+                                    class="btn-modal show_status cursor-pointer">' . $statusName . '</a>';
+            })
+            ->editColumn('status_payment', function ($row) {
                 $status = collect($row->transactions)->pluck('payment_status')->unique();
                 if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                     $name = PaymentStatusEnum::PARTIAL;
@@ -164,7 +176,7 @@ class TaxService
                 return is_null($row->tax_rate_id) ? 'bg-danger' : '';
             })
             ->rawColumns([
-                'action', 'budget_no', 'amount', 'final_total', 'tax_rate_name', 'date', 'status', 'approval_creator',
+                'action', 'budget_no', 'amount', 'final_total', 'tax_rate_name', 'date', 'status', 'status_payment', 'approval_creator',
                 'approval_owner', 'approval_controller', 'report_documents'
             ])
             ->toJson();

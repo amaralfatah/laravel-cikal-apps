@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Accounting\Entities\ChartOfAccount;
 use phpDocumentor\Reflection\Types\This;
 
 class Contact extends Authenticatable
@@ -37,6 +38,11 @@ class Contact extends Authenticatable
 	public function business()
 	{
 		return $this->belongsTo(\App\Business::class);
+	}
+
+	public function coa(): BelongsTo
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'coa_id');
 	}
 
 	public function taxRate(): BelongsTo

@@ -71,6 +71,7 @@
                                 <tr>
                                     <th>Budget No</th>
                                     <th>Amount</th>
+                                    <th>status</th>
                                     <th>{{ __('Tax Selection') }}</th>
                                     <th>Budget Type</th>
                                     <th>CoA</th>
@@ -104,12 +105,39 @@
     </section>
 
     <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+    <div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+    <div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
 
 @stop
 
 @section('javascript')
     <script>
         $(document).ready(function() {
+            $('.verify_status').on('shown.bs.modal', function(e) {
+                $('form#fta_set_status')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'PUT',
+                            url: $('form#fta_set_status').attr('action'),
+                            dataType: 'json',
+                            data: $('form#fta_set_status').serialize(),
+                            success: function(result) {
+                                if (result.success == true) {
+                                    $('div.verify_status').modal('hide');
+                                    toastr.success(result.msg);
+                                    budget_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#fta_set_status button[type="submit"]').prop(
+                                    'disabled', false);
+                            },
+                        });
+                    });
+            });
+
             //Date range as a button
             $('#tax_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
@@ -160,6 +188,10 @@
                         name: 'tc.final_total'
                     },
                     {
+                        data: 'status',
+                        name: 'status'
+                    },
+                    {
                         data: 'tax_rate_name',
                         name: 'tr.tax_object_desc'
                     },
@@ -200,7 +232,7 @@
                         name: 'bc.color'
                     },
                     {
-                        data: 'status',
+                        data: 'status_payment',
                         name: 'budget_requests.status'
                     },
                     {
@@ -341,7 +373,7 @@
                 // Check if a file is selected
                 if (inputFile.files.length > 0) {
                     formData.append('document', inputFile.files[
-                    0]); // 'document' should match the name attribute of your file input
+                        0]); // 'document' should match the name attribute of your file input
                 }
 
 

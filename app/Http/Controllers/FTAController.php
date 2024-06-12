@@ -93,6 +93,27 @@ class FTAController extends Controller
                     $transaction = $setDate->transactions();
                     $scheduleDate = $this->ftaService->calculateSchedulePayments($setDate);
                     $transaction->update(['schedule_on' =>  $scheduleDate]);
+
+                    // start new flow also create jurnal , this neew flow update june 11,2024
+                    $budgetDetail = $this->budgetService
+                        ->getDetailBudgetRequest()
+                        ->addSelect(
+                            'budget_requests.business_units_id',
+                            'budget_requests.business_entities_id',
+                            'budget_requests.vendor_id',
+                            'tc.journal_entry_id as journal_id'
+                        )
+                        ->with(['transactions:id,ref_no,payment_status,type,total_before_tax,tax_amount,wht_tax_amount,final_total', 'contact' => function ($query) {
+                            $query->select('id', 'supplier_business_name', 'coa_id', 'coa_name', 'tax_rates_id')
+                                ->with(['taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp']);
+                        }, 'taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp', 'ftaStatuses' => function ($query) {
+                            $query->withoutGlobalScope('isShow');
+                        }])
+                        ->findOrFail($id);
+                    // -- save journal entry to accounting
+
+                    $this->budgetService->mappingToAccounting($budgetDetail);
+                    // end new flow
                 }
 
                 if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')) {

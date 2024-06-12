@@ -928,7 +928,8 @@ class BudgetService
                 ->select('currency_id')->firstOrFail();
             $transaction_number = generateUniqueNumber();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
-            $coaVendor = Contact::where('id', $request->vendor_id)->select('coa_id')->firstOrFail();
+            // $coaVendor = Contact::where('id', $request->vendor_id)->select('coa_id')->firstOrFail();
+            $coaVendor = $request->contact->coa_id;
 
             // -- new logic
             $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
@@ -943,42 +944,84 @@ class BudgetService
                 $payDetail = new PaymentDetail();
             }
 
-            $data = [
-                [
-                    'created_by_id' => $request->created_by,
-                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
-                    'payment_detail_id' => $payDetail->id,
-                    'location_id' => $request->business_entities_id,
-                    'business_sites_id' => $request->business_sites_id,
-                    'business_units_id' => $request->business_units_id,
-                    'currency_id' => $business->currency_id,
-                    'chart_of_account_id' => $request->coa,
-                    'transaction_type' => $transaction_type,
-                    'date' => Carbon::now()->toDateString(),
-                    'month' => Carbon::now()->month,
-                    'year' => Carbon::now()->year,
-                    'debit' => $request->amount,
-                    'manual_entry' => 0,
-                    'notes' => $request->desc,
-                ],
-                [
-                    'created_by_id' => $request->created_by,
-                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
-                    'payment_detail_id' => $payDetail->id,
-                    'location_id' => $request->business_entities_id,
-                    'business_sites_id' => $request->business_sites_id,
-                    'business_units_id' => $request->business_units_id,
-                    'currency_id' => $business->currency_id,
-                    'chart_of_account_id' => $coaVendor->coa_id,
-                    'transaction_type' => $transaction_type,
-                    'date' => Carbon::now()->toDateString(),
-                    'month' => Carbon::now()->month,
-                    'year' => Carbon::now()->year,
-                    'credit' => $request->amount,
-                    'manual_entry' => 0,
-                    'notes' => $request->desc,
-                ]
+            $invoiceAmount = [
+                'created_by_id' => $request->created_by,
+                'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                'payment_detail_id' => $payDetail->id,
+                'location_id' => $request->business_entities_id,
+                'business_sites_id' => $request->business_sites_id,
+                'business_units_id' => $request->business_units_id,
+                'currency_id' => $business->currency_id,
+                'chart_of_account_id' => $request->coa,
+                'transaction_type' => $transaction_type,
+                'date' => Carbon::now()->toDateString(),
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
+                'debit' => $request->transactions[0]->total_before_tax,
+                'manual_entry' => 0,
+                'notes' => $request->desc,
             ];
+            $ppn = null;
+            if (!blank($request->taxRate->coa_id)) {
+                $ppn = [
+                    'created_by_id' => $request->created_by,
+                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                    'payment_detail_id' => $payDetail->id,
+                    'location_id' => $request->business_entities_id,
+                    'business_sites_id' => $request->business_sites_id,
+                    'business_units_id' => $request->business_units_id,
+                    'currency_id' => $business->currency_id,
+                    'chart_of_account_id' => $request->taxRate->coa_id,
+                    'transaction_type' => $transaction_type,
+                    'date' => Carbon::now()->toDateString(),
+                    'month' => Carbon::now()->month,
+                    'year' => Carbon::now()->year,
+                    'debit' => $request->transactions[0]->tax_amount,
+                    'manual_entry' => 0,
+                    'notes' => $request->desc,
+                ];
+            }
+            $pph = null;
+            if (!blank($request->contact->taxRate->coa_id)) {
+                $pph = [
+                    'created_by_id' => $request->created_by,
+                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                    'payment_detail_id' => $payDetail->id,
+                    'location_id' => $request->business_entities_id,
+                    'business_sites_id' => $request->business_sites_id,
+                    'business_units_id' => $request->business_units_id,
+                    'currency_id' => $business->currency_id,
+                    'chart_of_account_id' => $request->contact->taxRate->coa_id,
+                    'transaction_type' => $transaction_type,
+                    'date' => Carbon::now()->toDateString(),
+                    'month' => Carbon::now()->month,
+                    'year' => Carbon::now()->year,
+                    'credit' => $request->transactions[0]->wht_tax_amount,
+                    'manual_entry' => 0,
+                    'notes' => $request->desc,
+                ];
+            }
+            $totalPayment = [
+                'created_by_id' => $request->created_by,
+                'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                'payment_detail_id' => $payDetail->id,
+                'location_id' => $request->business_entities_id,
+                'business_sites_id' => $request->business_sites_id,
+                'business_units_id' => $request->business_units_id,
+                'currency_id' => $business->currency_id,
+                'chart_of_account_id' => $coaVendor,
+                'transaction_type' => $transaction_type,
+                'date' => Carbon::now()->toDateString(),
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
+                'credit' => $request->transactions[0]->final_total,
+                'manual_entry' => 0,
+                'notes' => $request->desc,
+
+            ];
+            $data = collect([$invoiceAmount, $ppn, $pph, $totalPayment])->filter(function ($item) {
+                return $item != null;
+            })->values();
 
             // dirubah dg looping saat save jurnal karna ada 2 jurnal sebelumnya satu jurnal
             foreach ($data as $entryData) {

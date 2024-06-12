@@ -343,7 +343,9 @@ class TaxRateController extends Controller
 
             $query = (new BudgetService())
                 ->getDetailBudgetRequest()
-                ->with(['transactions:id,ref_no,payment_status', 'taxRate']);
+                ->with(['transactions:id,ref_no,payment_status', 'contact', 'taxRate', 'ftaStatuses' => function ($query) {
+                    $query->withoutGlobalScope('isShow');
+                }]);
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
@@ -384,7 +386,7 @@ class TaxRateController extends Controller
             }
 
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
-                $ftaStatusQuery->where('name', 'Verified');
+                $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment']);
             });
             return $this->taxServices->taxDatatable($query);
         }
