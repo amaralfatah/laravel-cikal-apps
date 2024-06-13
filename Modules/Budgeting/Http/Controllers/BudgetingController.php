@@ -843,6 +843,7 @@ class BudgetingController extends Controller
                 $budgetRequestData['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
                 $budgetRequestData['wht_tax_amount'] = $amount * $amountTaxRateVendor;
                 $budgetRequestData['total_before_tax'] = $amount;
+                $budgetRequestData['contact_id'] = $vendorId;
                 $budgetRequestData['final_total'] = $amount - ($amount * $amountTaxRateVendor);
 
                 if ($budgetRequest['invoice_type'] == 'split_by_amount') {

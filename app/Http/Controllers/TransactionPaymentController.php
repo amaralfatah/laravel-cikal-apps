@@ -69,6 +69,188 @@ class TransactionPaymentController extends Controller
         //
     }
 
+    public function payloadDetailJurnal($detailJurnal)
+    {
+        return [
+            "created_by_id" => $detailJurnal[0]->created_by_id,
+            // "transaction_number" => $noJurnal,
+            "payment_detail_id" => $detailJurnal[0]->payment_detail_id,
+            "location_id" => $detailJurnal[0]->location_id,
+            "business_sites_id" => $detailJurnal[0]->business_sites_id,
+            "business_units_id" => $detailJurnal[0]->business_units_id,
+            "currency_id" => $detailJurnal[0]->currency_id,
+            // "chart_of_account_id" => $coaVatIn, // coa pembanding PPN - VAT IN , nanti  haarrus ddibuaat dinamis,
+            "transaction_type" => $detailJurnal[0]->transaction_type,
+            "transaction_sub_type" => $detailJurnal[0]->transaction_sub_type,
+            "name" => $detailJurnal[0]->name,
+            "date" => $detailJurnal[0]->date,
+            "month" => $detailJurnal[0]->month,
+            "year" => $detailJurnal[0]->year,
+            "reference" => $detailJurnal[0]->reference,
+            "contact_id" => $detailJurnal[0]->contact_id,
+            // "debit" => $debitPPN,
+            // "credit" => 0,
+            "balance" => $detailJurnal[0]->balance,
+            "active" => $detailJurnal[0]->active,
+            "reversed" => $detailJurnal[0]->reversed,
+            "reversible" => $detailJurnal[0]->reversible,
+            "manual_entry" => $detailJurnal[0]->manual_entry,
+            // "notes" =>  $props['note'],
+            "created_at" => now(),
+            "updated_at" => now(),
+        ];
+    }
+
+    public function payloadJurnal($transaction, $props)
+    {
+        $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction) {
+            $query->where('journal_no', $transaction->journal_no);
+        })->get();
+
+        $transaction_number = generateUniqueNumber();
+
+        $creditBank = 0;
+        $isToBePaid = collect($journalEntries)->filter(function ($item) {
+            return $item->is_to_be_paid == 1;
+        })->first();
+        if (!empty($isToBePaid)) {
+            $debitToBePaid = $isToBePaid->credit;
+            $creditBank = $isToBePaid->credit;
+            $coa = $isToBePaid->chart_of_account_id;
+            $isToBePaid = $this->payloadDetailJurnal($journalEntries);
+            $isToBePaid['chart_of_account_id'] = $coa;
+            $isToBePaid['debit'] = $debitToBePaid;
+            $isToBePaid['credit'] = 0;
+            $isToBePaid['transaction_number'] = $transaction_number;
+            $isToBePaid['notes'] = $journalEntries[0]->notes;
+        }
+
+        $coaVatIn = null;
+        $debitPPN = 0;
+        $isPPN = collect($journalEntries)->filter(function ($item) {
+            return $item->is_ppn == 1;
+        })->first();
+        if (!empty($isPPN)) {
+            $coaVatIn = 1467;
+            $creditPPN = $isPPN['debit'];
+            $coa = $isPPN->chart_of_account_id;
+            $isPPN = $this->payloadDetailJurnal($journalEntries);
+            $isPPN['chart_of_account_id'] = $coa;
+            $isPPN['credit'] = $creditPPN;
+            $isPPN['debit'] = 0;
+            $isPPN['transaction_number'] = $transaction_number;
+            $debitPPN = $isPPN['credit'];
+            $isPPN['notes'] = $journalEntries[0]->notes;
+        }
+
+        // pph
+        $coaTaxPayAble = null;
+        $creditTaxPayAble = 0;
+        $isPPH21 = collect($journalEntries)->filter(function ($item) {
+            return $item->is_pph == 1 && $item->is_pph21 == 1;
+        })->first();
+        if (!empty($isPPH21)) {
+            $coaTaxPayAble = 1600;
+            $debitPPH21 = $isPPH21->credit;
+            $coa = $isPPH21->chart_of_account_id;
+            $creditTaxPayAble = $isPPH21['credit'];
+            $isPPH21 = $this->payloadDetailJurnal($journalEntries);
+            $isPPH21['chart_of_account_id'] = $coa;
+            $isPPH21['debit'] = $debitPPH21;
+            $isPPH21['credit'] = 0;
+            $isPPH21['transaction_number'] = $transaction_number;
+            $isPPH21['notes'] = $journalEntries[0]->notes;
+        }
+
+        $isPPH23 = collect($journalEntries)->filter(function ($item) {
+            return $item->is_pph == 1 && $item->is_pph23 == 1;
+        })->first();
+        if (!empty($isPPH23)) {
+            $debitPPH23 = $isPPH23->credit;
+            $coa = $isPPH23->chart_of_account_id;
+            $coaTaxPayAble = 1602;
+            $creditTaxPayAble = $isPPH23['credit'];
+            $isPPH23 = $this->payloadDetailJurnal($journalEntries);
+            $isPPH23['chart_of_account_id'] = $coa;
+            $isPPH23['debit'] = $debitPPH23;
+            $isPPH23['credit'] = 0;
+            $isPPH23['transaction_number'] = $transaction_number;
+            $isPPH23['notes'] = $journalEntries[0]->notes;
+        }
+
+        $isPPH26 = collect($journalEntries)->filter(function ($item) {
+            return $item->is_pph == 1 && $item->is_pph26 == 1;
+        })->first();
+        if (!empty($isPPH26)) {
+            $coaTaxPayAble = 1603;
+            $debitPPH26 = $isPPH26->credit;
+            $coa = $isPPH26->chart_of_account_id;
+            $creditTaxPayAble = $isPPH26['credit'];
+            $isPPH26 = $this->payloadDetailJurnal($journalEntries);
+            $isPPH26['chart_of_account_id'] = $coa;
+            $isPPH26['debit'] = $debitPPH26;
+            $isPPH26['credit'] = 0;
+            $isPPH26['transaction_number'] = $transaction_number;
+            $isPPH26['notes'] = $journalEntries[0]->notes;
+        }
+
+        $isPPH42 = collect($journalEntries)->filter(function ($item) {
+            return $item->is_pph == 1 && $item->is_pph42 == 1;
+        })->first();
+        if (!empty($isPPH42)) {
+            $coaTaxPayAble = 1604;
+            $debitPPH42 = $isPPH42->credit;
+            $coa = $isPPH42->chart_of_account_id;
+            $creditTaxPayAble = $isPPH42['credit'];
+            $isPPH42 = $this->payloadDetailJurnal($journalEntries);
+            $isPPH42['chart_of_account_id'] = $coa;
+            $isPPH42['debit'] = $debitPPH42;
+            $isPPH42['credit'] = 0;
+            $isPPH42['transaction_number'] = $transaction_number;
+            $isPPH42['notes'] = $journalEntries[0]->notes;
+        }
+
+        $pph = null;
+        $pph = collect([$isPPH21, $isPPH23, $isPPH26, $isPPH42])->filter(function ($item) {
+            return $item != null;
+        })->first();
+
+        $ppnPembanding = null;
+        if (!empty($isPPN)) {
+            // coa ppn saat  pembayaran , jika bias dibuat dinaamis
+            $ppnPembanding = $this->payloadDetailJurnal($journalEntries);
+            $ppnPembanding['transaction_number'] = $transaction_number;
+            $ppnPembanding['chart_of_account_id'] = $coaVatIn; // coa pembanding PPN - VAT IN , nanti  haarrus ddibuaat dinamis,
+            $ppnPembanding['debit'] = $debitPPN;
+            $ppnPembanding['credit'] = 0;
+            $ppnPembanding['notes'] =  $journalEntries[0]->notes;
+        }
+
+        $pphPembanding = null;
+        if (!empty($pph)) {
+            $pphPembanding = $this->payloadDetailJurnal($journalEntries);
+            $pphPembanding['transaction_number'] = $transaction_number;
+            $pphPembanding['chart_of_account_id'] = $coaTaxPayAble;
+            $pphPembanding['debit'] = 0;
+            $pphPembanding['credit'] = $creditTaxPayAble;
+            $pphPembanding['notes'] =   $journalEntries[0]->notes;
+        }
+
+        $toBePaidBank = null;
+        if (!empty($isToBePaid)) {
+            $toBePaidBank = $this->payloadDetailJurnal($journalEntries);
+            $toBePaidBank['chart_of_account_id'] = $props['coa'];
+            $toBePaidBank['debit'] = 0;
+            $toBePaidBank['credit'] = $creditBank;
+            $toBePaidBank['notes'] =  $props['note'];
+            $toBePaidBank['transaction_number'] = $transaction_number;
+        }
+
+        return  collect([$isToBePaid, $toBePaidBank, $isPPN, $ppnPembanding, $pph, $pphPembanding])->filter(function ($item) {
+            return $item  != null;
+        })->toArray();
+    }
+
     /**
      * Store a newly created resource in storage.
      *
@@ -79,15 +261,18 @@ class TransactionPaymentController extends Controller
     public function store(Request $request)
     {
         try {
+            $props = $request->all();
+
+            if (empty($props['coa'])) return response()->json(['coa' => 'coa cannot be empty']);
+            if (empty($props['account_id'])) return response()->json(['bank_acccount' => 'bank account cannot be empty']);
+
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');
             $transaction = Transaction::where('business_id', $business_id)
-                ->with(['contact', 'budgetRequest'])
+                ->with(['contact:id,coa_id,tax_rates_id,type,supplier_business_name', 'budgetRequest'])
                 ->findOrFail($transaction_id);
-
-            $props = $request->all();
-
-            $transaction_before = $transaction->replicate();
+            // return response()->json(['data' => $this->payloadJurnal($transaction, $props)]);
+            // $transaction_before = $transaction->replicate();
 
             if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') ||
                 auth()->user()->can('all_expense.access') || auth()->user()->can('view_own_expense')
@@ -122,84 +307,18 @@ class TransactionPaymentController extends Controller
                 $inputs['document'] = $this->transactionUtil->uploadFile($request, 'document', 'documents');
 
                 $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
-
-                // $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction_id) {
-                //     $query->where('id', $transaction_id);
-                // })->get();
-                $journalEntries = JournalEntry::whereHas('transactions', function ($query) use ($transaction) {
-                    $query->where('journal_no', $transaction->journal_no);
-                })->get();
-
-                $coaDebet = $journalEntries->filter(function ($item) {
-                    return $item->credit > 0;
-                })->pluck('chart_of_account_id');
-
-                $credit = $journalEntries->sum('debit');
-                $transaction_number = generateUniqueNumber();
-
-                $newJournalEntry =  [
-                    [
-                        "created_by_id" => $journalEntries[0]->created_by_id,
-                        "transaction_number" => $transaction_number,
-                        "payment_detail_id" => $journalEntries[0]->payment_detail_id,
-                        "location_id" => $journalEntries[0]->location_id,
-                        "business_sites_id" => $journalEntries[0]->business_sites_id,
-                        "business_units_id" => $journalEntries[0]->business_units_id,
-                        "currency_id" => $journalEntries[0]->currency_id,
-                        "chart_of_account_id" => $coaDebet[0],
-                        "transaction_type" => $journalEntries[0]->transaction_type,
-                        "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
-                        "name" => $journalEntries[0]->name,
-                        "date" => $journalEntries[0]->date,
-                        "month" => $journalEntries[0]->month,
-                        "year" => $journalEntries[0]->year,
-                        "reference" => $journalEntries[0]->reference,
-                        "contact_id" => $journalEntries[0]->contact_id,
-                        "debit" => $credit,
-                        "credit" => 0,
-                        "balance" => $journalEntries[0]->balance,
-                        "active" => $journalEntries[0]->active,
-                        "reversed" => $journalEntries[0]->reversed,
-                        "reversible" => $journalEntries[0]->reversible,
-                        "manual_entry" => $journalEntries[0]->manual_entry,
-                        "notes" =>  $props['note'],
-                        "created_at" => now(),
-                        "updated_at" => now(),
-                    ],
-                    [
-                        "created_by_id" => $journalEntries[0]->created_by_id,
-                        "transaction_number" => $transaction_number,
-                        "payment_detail_id" => $journalEntries[0]->payment_detail_id,
-                        "location_id" => $journalEntries[0]->location_id,
-                        "business_sites_id" => $journalEntries[0]->business_sites_id,
-                        "business_units_id" => $journalEntries[0]->business_units_id,
-                        "currency_id" => $journalEntries[0]->currency_id,
-                        "chart_of_account_id" => $props['coa'],
-                        "transaction_type" => $journalEntries[0]->transaction_type,
-                        "transaction_sub_type" => $journalEntries[0]->transaction_sub_type,
-                        "name" => $journalEntries[0]->name,
-                        "date" => $journalEntries[0]->date,
-                        "month" => $journalEntries[0]->month,
-                        "year" => $journalEntries[0]->year,
-                        "reference" => $journalEntries[0]->reference,
-                        "contact_id" => $journalEntries[0]->contact_id,
-                        "debit" => 0,
-                        "credit" => $credit,
-                        "balance" => $journalEntries[0]->balance,
-                        "active" => $journalEntries[0]->active,
-                        "reversed" => $journalEntries[0]->reversed,
-                        "reversible" => $journalEntries[0]->reversible,
-                        "manual_entry" => $journalEntries[0]->manual_entry,
-                        "notes" =>  $props['note'],
-                        "created_at" => now(),
-                        "updated_at" => now(),
-                    ]
-                ];
+                $newJournalEntry = $this->payloadJurnal($transaction, $props);
             }
 
-            // JournalEntry::create($newJournalEntry);
-            JournalEntry::insert($newJournalEntry);
 
+            // JournalEntry::create($newJournalEntry);
+            // JournalEntry::insert($newJournalEntry);
+            foreach ($newJournalEntry as $item) {
+                unset($item['id']);
+                $journalEntry = new JournalEntry();
+                $journalEntry->fill($item);
+                $journalEntry->save();
+            }
             if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
                 $this->budgetService->updateFtaWhenPaid($transaction);
             }

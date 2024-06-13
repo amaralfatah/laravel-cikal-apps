@@ -615,6 +615,7 @@ class BudgetService
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => null,
+            'contact_id' => $budgetSplitBills['vendor_id'],
             'is_npwp' => $budgetSplitBills['is_npwp'],
             'expense_for' => $budgetRequest->created_by ? $employeeId ?? $userId : null, //$budgetRequest->expense_id ?? null,
             'wht_tax_amount' =>  $budgetSplitBills['wht_tax_amount'],
@@ -977,12 +978,14 @@ class BudgetService
                     'month' => Carbon::now()->month,
                     'year' => Carbon::now()->year,
                     'debit' => $request->transactions[0]->tax_amount,
+                    'is_ppn' => 1,
                     'manual_entry' => 0,
                     'notes' => $request->desc,
                 ];
             }
             $pph = null;
             if (!blank($request->contact->taxRate->coa_id)) {
+                $pphName = $request->contact->taxRate->name;
                 $pph = [
                     'created_by_id' => $request->created_by,
                     'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
@@ -997,6 +1000,11 @@ class BudgetService
                     'month' => Carbon::now()->month,
                     'year' => Carbon::now()->year,
                     'credit' => $request->transactions[0]->wht_tax_amount,
+                    'is_pph' => 1,
+                    'is_pph21' => $pphName == 'PPH21' ? 1 : 0,
+                    'is_pph23' => $pphName == 'PPH23' ? 1 : 0,
+                    'is_pph26' => $pphName == 'PPH26' ? 1 : 0,
+                    'is_pph42' => $pphName == 'PPH4-2' ? 1 : 0,
                     'manual_entry' => 0,
                     'notes' => $request->desc,
                 ];
@@ -1015,6 +1023,7 @@ class BudgetService
                 'month' => Carbon::now()->month,
                 'year' => Carbon::now()->year,
                 'credit' => $request->transactions[0]->final_total,
+                'is_to_be_paid' => 1,
                 'manual_entry' => 0,
                 'notes' => $request->desc,
 
