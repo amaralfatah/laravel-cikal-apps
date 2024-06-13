@@ -615,7 +615,7 @@ class BudgetService
             'due_date_at' => Carbon::now()->addDays($budgetRequest->payment_type == PaymentTypeEnum::STANDARD ? PaymentTypeEnum::STANDARD_DAY : PaymentTypeEnum::URGENT_DAY),
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => null,
-            'contact_id' => $budgetSplitBills['vendor_id'],
+            'contact_id' => $budgetSplitBills['contact_id'],
             'is_npwp' => $budgetSplitBills['is_npwp'],
             'expense_for' => $budgetRequest->created_by ? $employeeId ?? $userId : null, //$budgetRequest->expense_id ?? null,
             'wht_tax_amount' =>  $budgetSplitBills['wht_tax_amount'],
