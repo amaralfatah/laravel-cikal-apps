@@ -5,18 +5,24 @@
             'method' => 'put',
             'id' => 'update_calculation_budget_request',
         ]) !!}
+        {{-- {!! Form::open([
+            'url' => action('\App\Http\Controllers\TaxRateController@newUpdateBudget', [$query->id]),
+            'method' => 'put',
+            'id' => 'new_update_calculation_budget_request',
+        ]) !!} --}}
         <div class="modal-header ">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                     aria-hidden="true">&times;</span></button>
             <div class="row">
                 <h4 class="modal-title text-black text-capitalize"
-                    style='font-size: 2.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
-                    {{ __('Tax management ') }}</h4>
+                    style='font-size: 1.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
+                    {{ __('Tax management :  ') }} ( {{ $query->budget_no }} )</h4>
                 <hr>
 
                 <div class="col-md-12">
                     {{ Form::tabNav('first_name', [
                         ['name' => 'Budget Details', 'id' => 'budget_detail', 'class' => 'text-black'],
+                        ['name' => 'Bill Details', 'id' => 'bill_detail_tab', 'class' => 'tab-link'],
                         ['name' => 'Documents', 'id' => 'documents'],
                     ]) }}
                 </div>
@@ -154,29 +160,14 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('amount', __('Total  Payment') . ':') !!}
-                                {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
-                                {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('Amount'),
-                                ]) !!}
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <hr>
 
                 <!-- Budget request bill information -->
                 <div class="row">
 
-                    <div class="col-md-6">
-                        <div class="form-group">
+                    <div class="col-md-4">
+                        {{-- <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':*') !!}
                                 {!! Form::select('tax_rate_id', $taxRates, $query->taxRate ? $query->taxRate->id : null, [
@@ -188,7 +179,24 @@
                                     'data-budget-request-id' => $query->id,
                                 ]) !!}
                             </div>
+                        </div> --}}
+                        <div class="form-group">
+                            <div class="form-check">
+                                {!! Form::checkbox(
+                                    'ppn_checkbox',
+                                    number_format($query->transactions[0]['tax_amount'], 0, ',', '') ?? 0,
+                                    $query->taxRate ? true : false,
+                                    [
+                                        'class' => 'form-check-input',
+                                        'id' => 'ppn_checkbox',
+                                        // optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'disabled',
+                                    ],
+                                ) !!}
+                                {!! Form::label('ppn_checkbox', __('VAT'), ['class' => 'form-check-label']) !!}
+                            </div>
                         </div>
+
 
                         @php
                             $taxAmount = collect($query->transactions ?? [])->sum('tax_amount');
@@ -196,7 +204,7 @@
                             $totalBeforeTax = collect($query->transactions ?? [])->sum('total_before_tax');
                             $isChangeFinalTotal = $totalBeforeTax - $taxAmount - $finalTotal != 0;
                         @endphp
-                        @if ($query->contact ? $query->contact->is_npwp : null)
+                        {{-- @if ($query->contact ? $query->contact->is_npwp : null)
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
@@ -231,7 +239,6 @@
                                         {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
                                         {!! Form::text('tax_amount_npwp', number_format($query->transactions->sum('tax_amount'), 0, ',', '.'), [
                                             'step' => 'any',
-                                            // 'class' => ' form-control form-control-icheck',
                                             'class' => ' form-control',
                                             'disabled',
                                             'style' => 'width: 100%;',
@@ -284,25 +291,37 @@
 
                                 </div>
                             </div>
-                        @endif
+                        @endif --}}
                     </div>
 
-                    <div class="col-md-6">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
-                                    {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
-                                        'class' => 'form-control',
-                                        'id' => 'dpp_input',
-                                        'disabled',
-                                        'placeholder' => __('Enter tax basis'),
-                                    ]) !!}
-                                </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
+                                {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
+                                    'class' => 'form-control',
+                                    'id' => 'dpp_input',
+                                    'disabled',
+                                    // optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'placeholder' => __('Enter tax basis'),
+                                ]) !!}
                             </div>
-
                         </div>
+                    </div>
 
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('amount', __('Total  Payment') . ':') !!}
+                                {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
+                                {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Amount'),
+                                ]) !!}
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <hr>
@@ -379,8 +398,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-
+                    {{-- <div class="col-md-6">
                         <div class="form-group">
                             {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
                             <div>
@@ -415,10 +433,70 @@
                                 'placeholder' => __('-'),
                             ]) !!}
                         </div>
+                    </div> --}}
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('bank_name', __('Bank Name')) !!}
+                        {{-- {!! Form::text('bank_name', $query->desc, [ --}}
+                        {!! Form::text('bank_name', 'Bank Name', [
+                            'class' => 'form-control',
+                            'disabled',
+                            'placeholder' => __('-'),
+                        ]) !!}
                     </div>
                 </div>
-                <hr>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
+                        {{-- {!! Form::text('bank_name', $query->desc, [ --}}
+                        {!! Form::text('bank_account_name', 'Bank Account Name', [
+                            'class' => 'form-control',
+                            'disabled',
+                            'placeholder' => __('-'),
+                        ]) !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
+                        {{-- {!! Form::text('bank_name', $query->desc, [ --}}
+                        {!! Form::text('bank_account_number', 'Bank Account Number', [
+                            'class' => 'form-control',
+                            'disabled',
+                            'placeholder' => __('-'),
+                        ]) !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('bank_account_address', __('Bank Account Adddress')) !!}
+                        {{-- {!! Form::text('bank_name', $query->desc, [ --}}
+                        {!! Form::text('bank_account_address', 'Bank Account Address', [
+                            'class' => 'form-control',
+                            'disabled',
+                            'placeholder' => __('-'),
+                        ]) !!}
+                    </div>
+                </div>
             </div>
+            <hr>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {!! Form::label('desc', __('Description')) !!}
+                        {!! Form::text('desc', $query->desc, [
+                            'class' => 'form-control',
+                            'disabled',
+                            'placeholder' => __('-'),
+                        ]) !!}
+                    </div>
+                </div>
+            </div>
+            <hr>
             <div class="row">
                 <div class="row col-md-12" style="margin-top: 30px">
                     <div class="col-md-12" style="overflow: auto">
@@ -457,6 +535,229 @@
             </div>
 
         </div>
+        <!-- Bill Detail-->
+        <div class="modal-body tab-item-detail hidden">
+            @foreach ($query->transactions as $transaction)
+                <div class="border padding-10 margin-bottom-20 "
+                    style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
+                    <div class="row">
+                        <!-- Invoice Type -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div id="split_business_units_checkbox">
+                                    {{-- <div class="form-group">
+                                        <div>
+                                            {!! Form::label('bill_business_units_id', __('business.business_units') . ':') !!}
+                                            {!! Form::select(
+                                                'bill_business_units_id',
+                                                [$transaction->businessUnit->id => $transaction->businessUnit->name],
+                                                $transaction->businessUnit->id,
+                                                [
+                                                    'class' => 'form-control select2',
+                                                    'disabled',
+                                                    'style' => 'width: 100%;',
+                                                    'placeholder' => __('business.business_units'),
+                                                ],
+                                            ) !!}
+                                        </div>
+                                    </div> --}}
+
+                                    <div class="form-group">
+                                        {!! Form::label('budget_no', __('Budget No.')) !!}
+                                        {!! Form::text('budget_no', $query->budget_no, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
+
+                                    {{-- <div class="form-group">
+                                        <div>
+                                            {!! Form::label('bill_category_id', __('essentials::lang.departments') . ':') !!}
+                                            {!! Form::select('bill_category_id', [$query->category->id => $query->category->name], $query->category->id, [
+                                                'class' => 'form-control select2',
+                                                'disabled',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('category.add_category'),
+                                            ]) !!}
+                                        </div>
+                                    </div> --}}
+                                    <div class="form-group">
+                                        {!! Form::label('budget_desc', __('Budget Description')) !!}
+                                        {!! Form::text('budget_desc', $query->desc, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
+
+                                    {{-- <div class="form-group">
+                                        <div>
+                                            {!! Form::label('bill_amount', __('Amount') . ':') !!}
+                                            {!! Form::text('bill_amount', number_format($query->amount, 0, ',', '.'), [
+                                                'class' => 'form-control',
+                                                'disabled',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('Amount'),
+                                            ]) !!}
+                                        </div>
+                                    </div> --}}
+                                    <div class="form-group">
+                                        {!! Form::label('invoice_no', __('Invoice Number')) !!}
+                                        {!! Form::text('invoice_no', 'invoice_number', [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                {!! Form::label('vendor', __('tax_rate.vendor')) !!}
+                                {!! Form::text('vendor', $query->contact->supplier_business_name, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('bill_total_before_tax', __('Tax Basis') . ':') !!}
+                                    {!! Form::text('bill_total_before_tax', number_format($transaction->total_before_tax, 0, ',', '.'), [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Amount'),
+                                    ]) !!}
+                                </div>
+                            </div>
+
+
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('bill_tax_amount', __('Value Added Tax') . ':') !!}
+                                    {!! Form::text('bill_tax_amount', number_format($transaction->tax_amount, 0, ',', '.'), [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Amount'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            {{-- #wht --}}
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
+                                    {!! Form::text('bill_tax_wht', number_format($query->contact->taxRate->amount * $query->amount, 0, ',', '.'), [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('WithHolding Tax'),
+                                    ]) !!}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('bill_final_total', __('Total Payment') . ':') !!}
+                                    {!! Form::text(
+                                        'bill_final_total[]["' . $transaction->businessUnit->id . '"]',
+                                        number_format($transaction->final_total, 0, ',', '.'),
+                                        [
+                                            'step' => 'any',
+                                            'class' => 'form-control form-control-icheck',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Amount'),
+                                        ],
+                                    ) !!}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                {!! Form::label('bank_name', __('Bank Name')) !!}
+                                {!! Form::text('bank_name', 'Bank Name', [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                            <div class="form-group">
+                                {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
+                                {!! Form::text('bank_account_name', 'Bank Account Name', [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!blank($transaction->transactionPayments ?? []))
+                        <br>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            @lang('DATE PAID')
+                                        </th>
+                                        <th>
+                                            @lang('REFERENCE NO')
+                                        </th>
+                                        <th>
+                                            @lang('AMOUNT')
+                                        </th>
+                                        <th>
+                                            @lang('PAYMENT METHOD')
+                                        </th>
+                                        <th>
+                                            @lang('PAYMENT NOTE')
+                                        </th>
+                                        <th>
+                                            @lang('DOCUMENT')
+                                        </th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($transaction->transactionPayments as $transactionPayment)
+                                        <tr>
+
+                                            <td>{{ $transactionPayment->paid_on }}</td>
+                                            <td>{{ $transactionPayment->payment_ref_no }}</td>
+                                            <td>@format_currency($transactionPayment->amount)</td>
+                                            <td>
+                                                {!! $getMethodElement($transactionPayment, $paymentTypes) !!}
+                                            </td>
+                                            <td>{{ $transactionPayment->note }}</td>
+                                            <td>
+                                                <a href="{{ $transactionPayment->document_url ?? '#' }}"
+                                                    target="_blank">
+                                                    {{ $transactionPayment->document_url ? 'Document' : '-' }}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+
+                                </tfoot>
+                            </table>
+                        </div>
+                    @endif
+                    {{--                        <br> --}}
+                    <br>
+                </div>
+            @endforeach
+        </div>
 
         <!-- Documents -->
         <div class="modal-body tab-item-detail hidden">
@@ -483,6 +784,11 @@
         <div class="modal-footer">
             {{-- <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
                 data-href="">@lang('messages.update')</button> --}}
+            {{-- @if (optional($query->ftaStatuses)->name != 'Completed')
+                <button type="submit" class="btn btn-primary ladda-button" id="submitted-button" data-href="">
+                    @lang('messages.update')
+                </button>
+            @endif --}}
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
 
@@ -936,6 +1242,34 @@
                 $(e).val(numFormat($(e).val()));
             });
 
+            // $(document).on('submit', 'form#new_update_calculation_budget_request', function(e) {
+            //     e.preventDefault();
+            //     const data = {
+            //         taxBasis: Number($('#dpp_input').val()),
+            //     }
+
+            //     var ladda = Ladda.create(document.querySelector('.ladda-button'));
+            //     ladda.start();
+            //     $.ajax({
+            //         method: 'PUT',
+            //         url: $(this).attr("action"),
+            //         dataType: "json",
+            //         data: data,
+            //         success: function(result) {
+            //             ladda.stop();
+            //             if (result.success == true) {
+            //                 $('#status_modal').modal('hide');
+            //                 if (result.msg) {
+            //                     toastr.success(result.msg);
+            //                 }
+            //                 budget_table.ajax.reload();
+            //             } else {
+            //                 toastr.error(result.msg);
+            //             }
+            //         }
+            //     });
+            // });
+
             $(document).on('submit', 'form#update_calculation_budget_request', function(e) {
                 e.preventDefault();
                 let isDecimal = false;
@@ -959,19 +1293,24 @@
                     }
                 })
 
-                let data = {
-                    'tax_id': taxId,
-                    'is_npwp': isNpwp ? 1 : 0,
-                    'split_bills': [],
-                    'transaction_tax_rates': transactionTaxRates,
-                    'vendor_id': $('#vendor').val(),
+                // let data = {
+                //     'tax_id': taxId,
+                //     'is_npwp': isNpwp ? 1 : 0,
+                //     'split_bills': [],
+                //     'transaction_tax_rates': transactionTaxRates,
+                //     'vendor_id': $('#vendor').val(),
+                // }
+
+                const data = {
+                    taxBasis: $('#dpp_input').val().replace(/\./g, ''),
                 }
 
-                if (isDecimal) {
-                    toastr.error('Total cannot be decimal');
-                    $('#submitted-button').attr('disabled', false);
-                    return
-                }
+
+                // if (isDecimal) {
+                //     toastr.error('Total cannot be decimal');
+                //     $('#submitted-button').attr('disabled', false);
+                //     return
+                // }
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
@@ -1072,7 +1411,8 @@
                         let totalTax = 0
                         item.split_units.forEach(splitUnit => {
                             if (taxAmountMap.has(splitUnit.transaction_id)) {
-                                splitUnit.tax_amount = taxAmountMap.get(splitUnit.transaction_id);
+                                splitUnit.tax_amount = taxAmountMap.get(splitUnit
+                                    .transaction_id);
                                 totalTax += splitUnit.tax_amount
                             }
                         })

@@ -160,6 +160,7 @@ Route::middleware(
 		Route::get('/budget-request-table', [TaxRateController::class, 'budgetRequestTable'])->name('tax-rates.budget-request-table');
 		Route::get('/show-detail/{id}', [TaxRateController::class, 'showDetails'])->name('tax-rates.show-detail');
 		Route::put('/update-budget/{id}', [TaxRateController::class, 'updateBudget'])->name('tax-rates.update-budget');
+		Route::put('/new-update-budget/{id}', [TaxRateController::class, 'newUpdateBudget'])->name('tax-rates.new-update-budget');
 		Route::post('/store', [TaxRateController::class, 'store'])->name('tax-rates.store');
 		Route::get('/edit/{id}', [TaxRateController::class, 'edit'])->name('tax-rates.edit');
 		Route::post('/update/{id}', [TaxRateController::class, 'update'])->name('tax-rates.update');

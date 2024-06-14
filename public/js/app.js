@@ -222,7 +222,36 @@ $(document).ready(function () {
     var tax_rates_table = $('#tax_rates_table').DataTable({
         processing: true,
         serverSide: true,
+        pageLength: 10,
         ajax: '/tax-rates/setting',
+        columns: [
+            {
+                data: 'tax_object_desc',
+            },
+            {
+                data: 'tax_object_code',
+            },
+            {
+                data: 'amount',
+            },
+            {
+                data: 'amount_non_npwp',
+            },
+            {
+                data: 'name',
+            },
+            {
+                data: 'coa_name',
+            },
+            {
+                data: 'coa_code',
+            },
+            {
+                data: 'action',
+                orderable: false,
+                searchable: false,
+            },
+        ],
         columnDefs: [
             {
                 targets: 2,

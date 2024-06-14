@@ -1544,8 +1544,7 @@ class BudgetingController extends Controller
             try {
                 $payload = $request->all() ?? null;
                 if ($payload) {
-                    $res = $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
-                    // return response()->json(['data' => $res]);
+                    $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
                     $output = [
                         'success' => true,
                         'msg' => __("lang_v1.success")

@@ -294,44 +294,72 @@ class TaxRateController extends Controller
 
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
+            $tax_rates = TaxRate::where('tax_rates.business_id', $business_id)
+                ->select([
+                    'tax_rates.tax_object_desc', 'tax_rates.tax_object_code', 'tax_rates.amount',
+                    'tax_rates.amount_non_npwp', 'tax_rates.name', 'coa.name as coa_name',
+                    'coa.accounting_code as coa_code',  'tax_rates.id', 'tax_rates.for_tax_group', 'coa.id as coa_id',
+                ])
+                ->leftjoin('chart_of_accounts as coa', 'tax_rates.coa_id', '=', 'coa.id')
+                ->where('tax_rates.is_tax_group', '0');
 
-            $tax_rates = TaxRate::where('business_id', $business_id)
-                ->where('is_tax_group', '0')
-                ->select(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'id', 'for_tax_group']);
+            // return Datatables::of($tax_rates)
+            return datatables()->eloquent($tax_rates)
+                // ->addColumn(
+                //     'action',
+                //     ' @can("tax_rate.update")
+                //     <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>
+                //         &nbsp;
+                //     @endcan
+                //     @can("tax_rate.delete")
+                //         <button data-href="{{action(\'App\Http\Controllers\TaxRateController@destroy\', [$id])}}" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i></button>
+                //     @endcan
+                //     '
+                // )
+                ->addColumn('action', function ($tax_rate) {
+                    $editButton = '';
+                    $deleteButton = '';
 
-            return Datatables::of($tax_rates)
-                ->addColumn(
-                    'action',
-                    ' @can("tax_rate.update")
-                    <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>
-                        &nbsp;
-                    @endcan
-                    @can("tax_rate.delete")
-                        <button data-href="{{action(\'App\Http\Controllers\TaxRateController@destroy\', [$id])}}" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i></button>
-                    @endcan
-                    '
-                )
-                ->editColumn(
-                    'name',
-                    '
-                    @if($for_tax_group == 1) 
-                    {{$name}} 
-                        <small>
-                            (
-                            @lang("lang_v1.for_tax_group_only")
-                            )
-                        </small> 
-                        @else {{$name}} 
-                    @endif
-                    '
-                )
+                    if (auth()->user()->can('tax_rate.update')) {
+                        $editButton = '<button data-href="' . action('App\Http\Controllers\TaxRateController@edit', [$tax_rate->id]) . '" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>';
+                    }
+
+                    if (auth()->user()->can('tax_rate.delete')) {
+                        $deleteButton = '<button data-href="' . action('App\Http\Controllers\TaxRateController@destroy', [$tax_rate->id]) . '" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i></button>';
+                    }
+
+                    return $editButton . ' ' . $deleteButton;
+                })
+                // ->editColumn(
+                //     'name',
+                //     '
+                //     @if($for_tax_group == 1) 
+                //     {{$name}} 
+                //         <small>
+                //             (
+                //             @lang("lang_v1.for_tax_group_only")
+                //             )
+                //         </small> 
+                //         @else {{$name}} 
+                //     @endif
+                //     '
+                // )
+                ->editColumn('name', function ($tax_rate) {
+                    if ($tax_rate->for_tax_group == 1) {
+                        return $tax_rate->name . ' <small>(' . __('lang_v1.for_tax_group_only') . ')</small>';
+                    } else {
+                        return $tax_rate->name;
+                    }
+                })
                 // ->editColumn('amount', '
                 // {{@num_format($amount)}}
                 // ') 
-                ->removeColumn('for_tax_group')
-                ->removeColumn('id')
-                ->rawColumns([0, 5])
-                ->make(false);
+                // ->removeColumn('for_tax_group')
+                // ->removeColumn('id')
+                // ->removeColumn('coa_id')
+                // ->rawColumns([0, 6])
+                ->rawColumns(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name,', 'coa_name', 'coa_code', 'action'])
+                ->make(true);
         }
 
         return view('tax_rate.setting');
@@ -415,6 +443,33 @@ class TaxRateController extends Controller
         return false;
     }
 
+    public function newUpdateBudget($id, Request $request)
+    {
+
+        if ($request->ajax()) {
+            return response()->json(['req' => $request()->all()]);
+            $isHasAccess = true;
+            $output = [
+                'success' => true,
+                'msg' => __("lang_v1.success")
+            ];
+            DB::beginTransaction();
+            try {
+
+                DB::commit();
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                \Log::warning($th->getMessage());
+                $output = [
+                    'success' => false,
+                    'msg' => $th->getMessage() //__('messages.something_went_wrong')
+                ];
+            }
+
+            return  $output;
+        }
+        abort(403);
+    }
     /**
      * @throws Throwable
      */
@@ -422,30 +477,30 @@ class TaxRateController extends Controller
     {
         if ($request->ajax()) {
             $isHasAccess = true;
-
             DB::beginTransaction();
 
             $output = [
                 'success' => true,
                 'msg' => __("lang_v1.success")
             ];
-            $queryTransaction = BudgetRequests::findOrFail($id);
+            // $queryTransaction = BudgetRequests::findOrFail($id);
             try {
-                $payload = Validator::make($request->only('tax_id', 'is_npwp', 'transaction_tax_rates', 'vendor_id'), [
-                    'tax_id' => 'required|string',
-                    'vendor_id' => 'nullable',
-                    'is_npwp' => 'required|numeric|min:0|max:1',
-                    'transaction_tax_rates' => 'required|array',
-                    'transaction_tax_rates.*.id' => 'required|string',
-                    'transaction_tax_rates.*.tax_amount' => 'required|numeric',
+                // $payload = Validator::make($request->only('tax_id', 'is_npwp', 'transaction_tax_rates', 'vendor_id'), [
+                //     'tax_id' => 'required|string',
+                //     'vendor_id' => 'nullable',
+                //     'is_npwp' => 'required|numeric|min:0|max:1',
+                //     'transaction_tax_rates' => 'required|array',
+                //     'transaction_tax_rates.*.id' => 'required|string',
+                //     'transaction_tax_rates.*.tax_amount' => 'required|numeric',
 
-                    //                    'split_bills' => 'required|array',
-                    //                    'split_bills.*.id' => 'required|string',
-                    //                    'split_bills.*.tax_amount' => 'required|numeric',
-                    //                    'split_bills.*.total_before_tax' => 'required|numeric',
-                    //                    'split_bills.*.final_total' => 'required|numeric|integer',
+                //     //                    'split_bills' => 'required|array',
+                //     //                    'split_bills.*.id' => 'required|string',
+                //     //                    'split_bills.*.tax_amount' => 'required|numeric',
+                //     //                    'split_bills.*.total_before_tax' => 'required|numeric',
+                //     //                    'split_bills.*.final_total' => 'required|numeric|integer',
 
-                ])->validate();
+                // ])->validate();
+                $payload = Validator::make($request->only('taxBasis'), ['taxBasis'  => 'required|numeric'])->validate();
 
                 BudgetRequests::where('id', $id)
                     ->update([

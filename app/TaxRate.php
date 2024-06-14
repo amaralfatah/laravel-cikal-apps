@@ -3,7 +3,9 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class TaxRate extends Model
 {
@@ -20,7 +22,7 @@ class TaxRate extends Model
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id' ];
+	protected $guarded = ['id'];
 
 	/**
 	 * Return list of tax rate dropdown for a business
@@ -30,35 +32,40 @@ class TaxRate extends Model
 	 * @param $include_attributes = false (boolean)
 	 * @return array['tax_rates', 'attributes']
 	 */
+
+	public function coa(): BelongsTo
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'coa_id');
+	}
+
 	public static function forBusinessDropdown(
 		$business_id,
 		$prepend_none = true,
 		$include_attributes = false,
 		$exclude_for_tax_group = true
-	)
-	{
-		$all_taxes = TaxRate::where ( 'business_id', $business_id );
+	) {
+		$all_taxes = TaxRate::where('business_id', $business_id);
 
 		if ($exclude_for_tax_group) {
-			$all_taxes->ExcludeForTaxGroup ();
+			$all_taxes->ExcludeForTaxGroup();
 		}
-		$result    = $all_taxes->get ();
-		$tax_rates = $result->pluck ( 'name', 'id' );
+		$result    = $all_taxes->get();
+		$tax_rates = $result->pluck('name', 'id');
 
 		//Prepend none
 		if ($prepend_none) {
-			$tax_rates = $tax_rates->prepend ( __ ( 'lang_v1.none' ), '' );
+			$tax_rates = $tax_rates->prepend(__('lang_v1.none'), '');
 		}
 
 		//Add tax attributes
 		$tax_attributes = null;
 		if ($include_attributes) {
-			$tax_attributes = collect ( $result )->mapWithKeys ( function ($item) {
-				return [ $item->id => [ 'data-rate' => $item->amount ] ];
-			} )->all ();
+			$tax_attributes = collect($result)->mapWithKeys(function ($item) {
+				return [$item->id => ['data-rate' => $item->amount]];
+			})->all();
 		}
 
-		$output = [ 'tax_rates' => $tax_rates, 'attributes' => $tax_attributes ];
+		$output = ['tax_rates' => $tax_rates, 'attributes' => $tax_attributes];
 
 		return $output;
 	}
@@ -70,11 +77,10 @@ class TaxRate extends Model
 	 */
 	public static function forBusiness($business_id)
 	{
-		$tax_rates = TaxRate::where ( 'business_id', $business_id )
-		                    ->select ( [ 'id', 'name', 'amount', 'tax_object_desc', 'tax_object_code' ] )
-		                    ->get ()
-		                    ->toArray ()
-		;
+		$tax_rates = TaxRate::where('business_id', $business_id)
+			->select(['id', 'name', 'amount', 'tax_object_desc', 'tax_object_code'])
+			->get()
+			->toArray();
 
 		return $tax_rates;
 	}
@@ -86,7 +92,7 @@ class TaxRate extends Model
 	 */
 	public function sub_taxes()
 	{
-		return $this->belongsToMany ( \App\TaxRate::class, 'group_sub_taxes', 'group_tax_id', 'tax_id' );
+		return $this->belongsToMany(\App\TaxRate::class, 'group_sub_taxes', 'group_tax_id', 'tax_id');
 	}
 
 	/**
@@ -96,29 +102,27 @@ class TaxRate extends Model
 	 */
 	public static function groupTaxes($business_id)
 	{
-		$tax_rates = TaxRate::where ( 'business_id', $business_id )
-		                    ->where ( 'is_tax_group', 1 )
-		                    ->with ( [ 'sub_taxes' ] )
-		                    ->get ()
-		;
+		$tax_rates = TaxRate::where('business_id', $business_id)
+			->where('is_tax_group', 1)
+			->with(['sub_taxes'])
+			->get();
 
 		return $tax_rates;
 	}
 
 	public function scopeExcludeForTaxGroup($query)
 	{
-		return $query->where ( 'for_tax_group', 0 );
+		return $query->where('for_tax_group', 0);
 	}
 
 	public static function forDropdown($business_id)
-    {
-        $categories = TaxRate::where ( 'business_id', $business_id )
-            ->orderBy ( 'tax_object_code', 'asc' )
-            ->get ()
-        ;
+	{
+		$categories = TaxRate::where('business_id', $business_id)
+			->orderBy('tax_object_code', 'asc')
+			->get();
 
-        $dropdown = $categories->pluck ( 'tax_object_desc', 'id' );
+		$dropdown = $categories->pluck('tax_object_desc', 'id');
 
-        return $dropdown;
-    }
+		return $dropdown;
+	}
 }
