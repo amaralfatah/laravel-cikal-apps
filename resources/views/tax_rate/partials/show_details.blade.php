@@ -139,6 +139,7 @@
                                     'disabled',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('Amount'),
+                                    'data-amount' => $query->amount,
                                 ]) !!}
                             </div>
                         </div>
@@ -301,8 +302,7 @@
                                 {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'dpp_input',
-                                    'disabled',
-                                    // optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                     'placeholder' => __('Enter tax basis'),
                                 ]) !!}
                             </div>
@@ -312,13 +312,12 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('amount', __('Total  Payment') . ':') !!}
-                                {{-- {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [ --}}
-                                {!! Form::text('amount', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
+                                {!! Form::label('total_payment', __('Total  Payment') . ':') !!}
+                                {!! Form::text('total_payment', number_format($query->transactions[0]->final_total, 0, ',', '.'), [
                                     'class' => 'form-control',
                                     'disabled',
                                     'style' => 'width: 100%;',
-                                    'placeholder' => __('Amount'),
+                                    'placeholder' => __('Total Payment'),
                                 ]) !!}
                             </div>
                         </div>
@@ -784,11 +783,11 @@
         <div class="modal-footer">
             {{-- <button type="submit" class="btn btn-primary ladda-button" id="submitted-button"
                 data-href="">@lang('messages.update')</button> --}}
-            {{-- @if (optional($query->ftaStatuses)->name != 'Completed')
+            @if (optional($query->ftaStatuses)->name != 'Completed')
                 <button type="submit" class="btn btn-primary ladda-button" id="submitted-button" data-href="">
                     @lang('messages.update')
                 </button>
-            @endif --}}
+            @endif
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
 
@@ -1302,6 +1301,7 @@
                 // }
 
                 const data = {
+                    amount: $('#amount').data('amount'),
                     taxBasis: $('#dpp_input').val().replace(/\./g, ''),
                 }
 
