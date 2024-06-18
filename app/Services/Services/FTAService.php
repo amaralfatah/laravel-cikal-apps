@@ -200,7 +200,7 @@ class FTAService
     {
         $ftaStatus =  FtaStatus::query()->where('status_id', request()->status)->first();
         if (!blank($note)) {
-            if ($ftaStatus->name == 'Incompleted') {
+            if ($ftaStatus->name == 'Incomplete') {
                 $updateFta = BudgetRequests::where('id', $id)
                     ->update(['status_fta_id' => request()->status, 'note_incomplete' => $note]);
             } elseif ($ftaStatus->name == 'Needs Correction') {

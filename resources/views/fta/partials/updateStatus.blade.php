@@ -23,7 +23,7 @@
 
             @php
                 $statuses = json_decode($status, true);
-                $incompletedKey = array_search('Incompleted', $statuses);
+                $incompletedKey = array_search('Incomplete', $statuses);
                 $needCorrection = array_search('Needs Correction', $statuses);
             @endphp
             <div class="modal-body">
