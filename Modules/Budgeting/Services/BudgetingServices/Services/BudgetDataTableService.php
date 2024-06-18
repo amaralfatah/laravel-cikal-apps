@@ -173,8 +173,8 @@ class BudgetDataTableService
                             </a>
                         ';
                 } else {
-                    // if (optional($row->fta_statuses)->name == 'Incompleted') {
-                    if ($row->status_fta_id == 'c245a1b8-649b-4b31-9049-daa8378fda99') {
+                    // if ($row->status_fta_id == 'c245a1b8-649b-4b31-9049-daa8378fda99') {
+                    if (optional($row->ftaStatuses)->name == 'Incompleted') {
                         return '<a data-href="'
                             . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
                             . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'

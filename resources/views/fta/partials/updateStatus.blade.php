@@ -14,7 +14,7 @@
             ]) !!}
 
             {{-- {!! Form::hidden('budget_request', json_encode($query), ['id' => 'budget_request']) !!} --}}
-            {!! Form::text('budget_request', json_encode($status), ['id' => 'budget_request']) !!}
+            {{-- {!! Form::text('budget_request', json_encode($status), ['id' => 'budget_request']) !!} --}}
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                         aria-hidden="true">&times;</span></button>
@@ -135,11 +135,6 @@
                 const value = $(this).val();
                 const incompletedId = $(this).attr('data-incompleted-id');
                 const needCorrectionId = $(this).attr('data-need-correction-id');
-                console.log({
-                    value,
-                    incompletedId,
-                    needCorrectionId
-                });
 
                 if (value == incompletedId) {
                     $('#note_box').show()

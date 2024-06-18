@@ -9,6 +9,7 @@ use App\BusinessUnits;
 use App\Enums\ApprovalStatusEnum;
 use App\Enums\PaymentTypeEnum;
 use App\Enums\RoleEnum;
+use App\FtaStatus;
 use App\Services\AttachmentService;
 use App\Services\CoreServices;
 use App\Services\EmailService;
@@ -1161,7 +1162,12 @@ class BudgetingController extends Controller
 
         try {
             DB::beginTransaction();
+            $ftaStatus = FtaStatus::query()->where('name', 'Uploaded')->first();
             $budgetRequest = BudgetRequests::findOrFail($id);
+
+            $budgetRequest->status_fta_id = $ftaStatus->status_id;
+            $budgetRequest->save();
+
             (new AttachmentService())->storeMultiple(
                 files: $request->attachments,
                 path: '/uploads/documents/',
