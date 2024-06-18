@@ -295,6 +295,7 @@
                 <th style="font-size: 13px;">Business Sites</th>
                 <th style="font-size: 13px;">Business Units</th>
                 <th style="font-size: 13px;">Description</th>
+                <th style="font-size: 13px;">Note Incomplete</th>
                 <th style="font-size: 13px;">Budget Type</th>
                 <th style="font-size: 13px;">CoA</th>
                 <th style="font-size: 13px;">Invoice</th>
@@ -711,6 +712,9 @@
                 }, {
                     data: 'desc',
                     name: 'budget_requests.desc'
+                }, {
+                    data: 'note_incomplete',
+                    name: 'budget_requests.note_incomplete'
                 }, {
                     data: 'budget_type',
                     name: 'budget_requests.budget_type'

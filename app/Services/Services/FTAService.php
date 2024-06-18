@@ -196,10 +196,25 @@ class FTAService
         ];
     }
 
-    public function changeStatusFta($id): bool
+    public function changeStatusFta($id, $note = null): bool
     {
-        return BudgetRequests::where('id', $id)
-            ->update(['status_fta_id' => request()->status]);
+        $ftaStatus =  FtaStatus::query()->where('status_id', request()->status)->first();
+        if (!blank($note)) {
+            if ($ftaStatus->name == 'Incompleted') {
+                $updateFta = BudgetRequests::where('id', $id)
+                    ->update(['status_fta_id' => request()->status, 'note_incomplete' => $note]);
+            } elseif ($ftaStatus->name == 'Needs Correction') {
+                $updateFta = BudgetRequests::where('id', $id)
+                    ->update(['status_fta_id' => request()->status, 'note_fta' => $note]);
+            } else {
+                $updateFta = BudgetRequests::where('id', $id)
+                    ->update(['status_fta_id' => request()->status]);
+            }
+        } else {
+            $updateFta = BudgetRequests::where('id', $id)
+                ->update(['status_fta_id' => request()->status]);
+        }
+        return $updateFta;
     }
 
     public function calculateSchedulePayments($setDate): string

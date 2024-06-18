@@ -414,7 +414,7 @@ class TaxRateController extends Controller
             }
 
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
-                $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment']);
+                $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
             });
             return $this->taxServices->taxDatatable($query);
         }

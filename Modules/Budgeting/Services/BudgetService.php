@@ -342,6 +342,8 @@ class BudgetService
                 'budget_requests.desc',
                 'budget_requests.budget_type',
                 'budget_requests.amount',
+                'budget_requests.note_incomplete',
+                'budget_requests.note_fta',
                 'tc.final_total',
                 'budget_requests.coa',
                 'budget_requests.created_at as date',
@@ -880,7 +882,8 @@ class BudgetService
 
         $isNpwpVendor = $budgetRequest->contact->is_npwp;
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
-        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * $payloadBR->contact->tax_rate->amount : $data['finalAmount'] * $payloadBR->contact->tax_rate->amount_non_npwp;
+        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount : $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount_non_npwp;
+        $wht = $payloadBR->contact->tax_rate ? $wht : 0;
 
         $budgetRequest['business_entities_id'] = $data['entitiesId'];
         $budgetRequest['business_sites_id'] = $data['sitesId'];

@@ -109,10 +109,6 @@
             let note = $('#note').val();
             var data = form.serialize();
             let budgetApprovalHistories = @json($budgetApprovalHistories);
-            console.log();
-            ({
-                budgetApprovalHistories
-            })
 
             $.ajax({
                 method: 'POST',

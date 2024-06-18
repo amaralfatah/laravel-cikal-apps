@@ -305,12 +305,12 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('final_total', __('Total Payment') . ':') !!}
+                                {!! Form::label('final_total', __('VAT Amount') . ':') !!}
                                 {!! Form::text('final_total', number_format($query->transactions[0]['final_total'], 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'final_total',
                                     'disabled',
-                                    'placeholder' => __('Total Payment'),
+                                    'placeholder' => __('VAT Amount'),
                                 ]) !!}
                             </div>
                         </div>
@@ -413,18 +413,21 @@
                     {{-- @end`if --}}
                     {{-- </div> --}}
 
+                    {{-- @if (!blank($query->contact->taxRate)) --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('tax_wht_desc', __('Withholding Tax Rate Description') . ':') !!}
+                                {!! Form::label('tax_wht_desc', __('Withholding Tax Description') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht_desc',
-                                    $query->contact->taxRate->name . '  -  ' . $query->contact->taxRate->tax_object_desc,
+                                    $query->contact->taxRate
+                                        ? optional($query->contact->taxRate)->name . '  -  ' . optional($query->contact->taxRate)->tax_object_desc
+                                        : null,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('Withholding Tax Rate Description'),
+                                        'placeholder' => __('Withholding Tax Description'),
                                     ],
                                 ) !!}
                             </div>
@@ -434,16 +437,20 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('amount_tax_wht', __('Withholding Tax Percentage') . ':') !!}
+                                {!! Form::label('amount_tax_wht', __('Withholding Tax Rate') . ':') !!}
                                 {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
                                 {!! Form::text(
                                     'amount_tax_wht',
-                                    $query->contact->is_npwp == 1 ? $query->contact->taxRate->amount : $query->contact->taxRate->amount_non_npwp,
+                                    $query->contact->taxRate
+                                        ? ($query->contact->is_npwp == 1
+                                            ? optional($query->contact->taxRate)->amount
+                                            : optional($query->contact->taxRate)->amount_non_npwp)
+                                        : 0,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('Withholding Tax'),
+                                        'placeholder' => __('Withholding Tax Rate'),
                                     ],
                                 ) !!}
                             </div>
@@ -456,9 +463,11 @@
                                 {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht',
-                                    $query->contact->is_npwp == 1
-                                        ? number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.')
-                                        : number_format($query->amount * $query->contact->taxRate->amount_non_npwp, 0, ',', '.'),
+                                    $query->contact->taxRate
+                                        ? ($query->contact->is_npwp == 1
+                                            ? number_format($query->amount * optional($query->contact->taxRate)->amount, 0, ',', '.')
+                                            : number_format($query->amount * optional($query->contact->taxRate)->amount_non_npwp, 0, ',', '.'))
+                                        : 0,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -469,6 +478,7 @@
                             </div>
                         </div>
                     </div>
+                    {{-- @endif --}}
                 </div>
                 <hr>
 
@@ -476,8 +486,8 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
+                            {!! Form::label('vendor', __('tax_rate.vendor')) !!}
                             <div>
-                                {!! Form::label('vendor', __('tax_rate.vendor')) !!}
                                 {!! Form::select(
                                     'vendor',
                                     // $query->contact
@@ -499,8 +509,20 @@
                             </div>
                         </div>
                     </div>
-                    {{-- <div class="col-md-6"> --}}
-                    {{-- <div class="form-group">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {!! Form::label('invoice_to', __('Invoice To')) !!}
+                            <div>
+                                {!! Form::select('invoice_to', $sites, $query->businessLocation->id ?? null, [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'disabled',
+                                    'placeholder' => __('Invoice To'),
+                                ]) !!}
+                            </div>
+                        </div>
+
+                        {{-- <div class="form-group">
                             {!! Form::label('contact_type', __('Contact type')) !!}
                             <div>
                                 {!! Form::select(
@@ -514,7 +536,7 @@
                                 ) !!}
                             </div>
                         </div> --}}
-                    {{-- <div class="form-group">
+                        {{-- <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no')) !!}
                             {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
                                 'class' => 'form-control',
@@ -522,9 +544,10 @@
                                 'placeholder' => __('-'),
                             ]) !!}
                         </div> --}}
-                    {{-- </div> --}}
+                    </div>
                 </div>
                 <hr>
+                {{-- baank name --}}
                 <div class="row">
                     <div class="col-md-3">
                         <div class="form-group">
@@ -750,6 +773,32 @@
                                 ]) !!}
                             </div>
 
+                            <div class="form-group">
+                                {!! Form::label('tax_number', __('contact.tax_no')) !!}
+                                {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+
+                            <div class="form-group">
+                                {!! Form::label('bank_name', __('Bank Name')) !!}
+                                {!! Form::text('bank_name', 'Bank Name', [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                            <div class="form-group">
+                                {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
+                                {!! Form::text('bank_account_name', 'Bank Account Name', [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+
                         </div>
 
                         <div class="col-md-6">
@@ -781,12 +830,18 @@
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
-                                    {!! Form::text('bill_tax_wht', number_format($query->contact->taxRate->amount * $query->amount, 0, ',', '.'), [
-                                        'class' => 'form-control',
-                                        'disabled',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('WithHolding Tax'),
-                                    ]) !!}
+                                    {!! Form::text(
+                                        'bill_tax_wht',
+                                        $query->contact->taxRate
+                                            ? number_format(optional($query->contact->taxRate)->amount * $query->amount, 0, ',', '.')
+                                            : 0,
+                                        [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('WithHolding Tax'),
+                                        ],
+                                    ) !!}
                                 </div>
                             </div>
 
@@ -805,23 +860,6 @@
                                         ],
                                     ) !!}
                                 </div>
-                            </div>
-
-                            <div class="form-group">
-                                {!! Form::label('bank_name', __('Bank Name')) !!}
-                                {!! Form::text('bank_name', 'Bank Name', [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
-                            </div>
-                            <div class="form-group">
-                                {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
-                                {!! Form::text('bank_account_name', 'Bank Account Name', [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
                             </div>
                         </div>
                     </div>

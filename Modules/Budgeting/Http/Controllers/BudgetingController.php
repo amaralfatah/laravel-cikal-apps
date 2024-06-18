@@ -135,8 +135,6 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments']);
-            // $query->where('budget_requests.budget_no', 'BDT65082024');
-            // return response()->json(['data' => $query->get()]);
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -179,7 +177,6 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query          = $this->ftaService->getDataFta();
             $this->ftaService->filteredData($query);
-            // return response()->json(['data' => $query->where('budget_requests.budget_no', 'BDT21212024')->first()]);
             return $this->ftaService->datatablesList($query);
         }
 
@@ -795,7 +792,8 @@ class BudgetingController extends Controller
             $amount  = $payloads['budget_requests'][0]['amount'];
             // get tax rate from contact via vendor id
             $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
-            $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? $supplierAndTaxRate->tax_rate->amount : $supplierAndTaxRate->tax_rate->amount_non_npwp;
+            $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
+            $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
             // create budget
             $budgetRequestData = $this->budgetService->createBudgetRequestData(
                 payloads: $payloads,
@@ -1083,6 +1081,7 @@ class BudgetingController extends Controller
                 'lpj' => 'LPJ',
             ];
             $data['subCoa'] = CoaSub::query()->where('name', '!=', '')->get()->pluck('name', 'id');
+            // return response()->json(['query' => $data['query']]);
             // return response()->json(['subCoa' => $data['subCoa'], 'coa' => $data['coa'], 'units' => $data['units'], 'sites' => $data['sites'], 'entitiess' => $data['entities']]);
             return view('budgeting::layouts.partials.budgeting.show_detail_data_verification', $data);
         }
@@ -1601,7 +1600,6 @@ class BudgetingController extends Controller
     public function changeStatusApprovalBudgetControllerPlanList(Request $request)
     {
         $props = $request->all();
-        // return response()->json(['data' => $props]);
         // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->get();
         // $budgetDetail = BudgetDetail::query()->where('id', $props['id'])->with('budgetApprovalHistory');
         $budgetApprovalHistories = BudgetApprovalHistory::withTrashed()

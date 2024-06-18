@@ -74,6 +74,7 @@ class FTAController extends Controller
         $status = $this->ftaService->statusForDropdown();
         $query  = $this->ftaService->getDataFta()
             ->findOrFail($id);
+
         return view('fta.partials.updateStatus', compact(
             'status',
             'id',
@@ -81,12 +82,14 @@ class FTAController extends Controller
         ));
     }
 
-    public function changeStatus($id)
+    public function changeStatus($id, Request $request)
     {
+        $props = $request->all();
+
         if (request()->ajax()) {
             try {
                 // -- update status FTA
-                $this->ftaService->changeStatusFta($id);
+                $this->ftaService->changeStatusFta($id, $props['note'] ?? $props['note_fta']);
                 $setDate = $this->ftaService->getDataFta()->find($id);
 
                 if (str_contains($setDate->ftaStatuses->name, 'Verify To Payment')) {
@@ -116,7 +119,8 @@ class FTAController extends Controller
                     // end new flow
                 }
 
-                if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')) {
+                // if (str_contains($setDate->ftaStatuses->name, 'Received by FTA')) {
+                if (str_contains($setDate->ftaStatuses->name, 'Verified')) {
                     $transaction = $setDate->transactions();
                     $transaction->update(['received_date_by_fta' => date('Y-m-d')]);
                 }

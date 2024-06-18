@@ -78,6 +78,7 @@
                                     <th>Date</th>
                                     <th>Added By</th>
                                     <th>Requiring attention</th>
+                                    <th>Note Needs Correction</th>
                                     <th>{{ __('Approve by creator') }}</th>
                                     <th>{{ __('Approve by owner') }}</th>
                                     <th>{{ __('Approve by controller') }}</th>
@@ -214,6 +215,10 @@
                     {
                         data: 'payment_type',
                         name: 'budget_requests.payment_type'
+                    },
+                    {
+                        data: 'note_fta',
+                        name: 'budget_requests.note_fta'
                     },
                     {
                         data: 'approval_creator',

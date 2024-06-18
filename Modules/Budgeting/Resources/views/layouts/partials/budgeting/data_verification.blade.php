@@ -33,6 +33,8 @@
                                     <th>@lang('essentials::lang.employee')</th>
                                     <th>@lang('lang_v1.email_address')</th>
                                     <th>@lang('lang_v1.description')</th>
+                                    <th>Note Incomplete</th>
+                                    <th>Note Needs Correction</th>
                                     <th>@lang('lang_v1.documents')</th>
                                     <th>@lang('lang_v1.date')</th>
                                     <th>Payment Method</th>
@@ -182,6 +184,14 @@
                     {
                         data: 'desc',
                         name: 'budget_requests.desc'
+                    },
+                    {
+                        data: 'note_incomplete',
+                        name: 'budget_requests.note_incomplete'
+                    },
+                    {
+                        data: 'note_fta',
+                        name: 'budget_requests.note_fta'
                     },
                     {
                         data: 'reported_document',
