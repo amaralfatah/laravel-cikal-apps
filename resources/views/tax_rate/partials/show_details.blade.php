@@ -357,7 +357,8 @@
                             <div>
                                 {!! Form::label('amount_tax_wht', __('Withholding Tax Rate') . ':') !!}
                                 {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
-                                {!! Form::text('tax_wht', $query->contact->taxRate ? optional($query->contact->taxRate)->amount : 0, [
+                                {{-- {!! Form::text('tax_wht', $query->contact->taxRate ? optional($query->contact->taxRate)->amount : 0, [ --}}
+                                {!! Form::text('amount_tax_wht', $query->transactions[0]['wht_percentage'] ?? 0, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'style' => 'width: 100%;',

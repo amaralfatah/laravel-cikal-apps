@@ -428,6 +428,7 @@ class TaxRateController extends Controller
             $business_id = request()->session()->get('user.business_id');
             $budgetRequest = BudgetRequests::findOrFail($id);
             $data = $this->budgetService->viewData->showDetails($id);
+
             $query = $data['query'];
             $dataTable = $data['dataTable'];
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
