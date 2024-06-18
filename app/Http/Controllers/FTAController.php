@@ -69,11 +69,10 @@ class FTAController extends Controller
         }
     }
 
-    public function status($id)
+    public function status($id, $type)
     {
-        $status = $this->ftaService->statusForDropdown();
-        $query  = $this->ftaService->getDataFta()
-            ->findOrFail($id);
+        $status = $this->ftaService->statusForDropdown($type);
+        $query  = $this->ftaService->getDataFta()->findOrFail($id);
 
         return view('fta.partials.updateStatus', compact(
             'status',

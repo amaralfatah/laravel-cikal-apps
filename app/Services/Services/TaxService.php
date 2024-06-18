@@ -58,7 +58,7 @@ class TaxService
                 } else {
                     $statusName = $ftaStatus;
                 }
-                return '<a data-href="' . action([FTAController::class, 'status'], ['id' => $row->id]) . '" 
+                return '<a data-href="' . action([FTAController::class, 'status'], ['id' => $row->id, 'type' => 'tax_system']) . '" 
                                     data-container=".verify_status" 
                                     class="btn-modal show_status cursor-pointer">' . $statusName . '</a>';
             })

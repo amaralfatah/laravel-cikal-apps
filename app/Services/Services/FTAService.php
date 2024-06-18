@@ -61,7 +61,7 @@ class FTAService
                 } else {
                     $statusName = $ftaStatus;
                 }
-                return '<a data-href="' . action([FTAController::class, 'status'], ['id' => $row->id]) . '" 
+                return '<a data-href="' . action([FTAController::class, 'status'], ['id' => $row->id, 'type' => 'data_verification']) . '" 
                                     data-container=".verify_status" 
                                     class="btn-modal show_status cursor-pointer">' . $statusName . '</a>';
             })
@@ -128,9 +128,11 @@ class FTAService
             ->toJson();
     }
 
-    public function statusForDropdown(): Collection
+    public function statusForDropdown($type = null): Collection
     {
-        return FtaStatus::get()
+        return FtaStatus::where('is_show', '1')
+            ->where('type', $type)
+            ->get()
             ->pluck('name', 'status_id')
             ->sortByDesc('name');
     }

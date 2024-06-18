@@ -565,7 +565,7 @@ Route::middleware(
 		Route::get('/', [FTAController::class, 'index']);
 		Route::get('/create/{id}', [FTAController::class, 'create']);
 		Route::put('/update/{id}', [FTAController::class, 'update']);
-		Route::get('/status/{id}', [FTAController::class, 'status']);
+		Route::get('/status/{id}/{type}', [FTAController::class, 'status']);
 		Route::put('/update-status/{id}', [FTAController::class, 'changeStatus']);
 	});
 });

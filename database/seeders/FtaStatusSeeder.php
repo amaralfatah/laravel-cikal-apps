@@ -106,6 +106,7 @@ class FtaStatusSeeder extends Seeder
                 ->where('status_id', $ftaStatus['status_id'])
                 ->update([
                     'type' => $ftaStatus['type'],
+                    'is_show' => $ftaStatus['is_show'],
                 ]);
         }
     }
