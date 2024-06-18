@@ -55,7 +55,7 @@ class FTAService
                             </a>';
             })
             ->editColumn('status', function ($row) {
-                $ftaStatus = $row->ftaStatuses->name; // collect($row->ftaStatuses)->pluck('name')->join('');
+                $ftaStatus = optional($row->ftaStatuses)->name; // collect($row->ftaStatuses)->pluck('name')->join('');
                 if ($ftaStatus == null) {
                     $statusName = 'None';
                 } else {

@@ -170,7 +170,8 @@
                     },
                     {
                         data: 'units_name',
-                        name: 'bu.name  ',
+                        // name: 'bu.name',
+                        name: 'units_name',
                         search: false
                     },
                     {

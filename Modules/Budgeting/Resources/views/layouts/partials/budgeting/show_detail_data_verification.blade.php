@@ -441,11 +441,12 @@
                                 {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
                                 {!! Form::text(
                                     'amount_tax_wht',
-                                    $query->contact->taxRate
-                                        ? ($query->contact->is_npwp == 1
-                                            ? optional($query->contact->taxRate)->amount
-                                            : optional($query->contact->taxRate)->amount_non_npwp)
-                                        : 0,
+                                    // $query->contact->taxRate
+                                    //     ? ($query->contact->is_npwp == 1
+                                    //         ? optional($query->contact->taxRate)->amount
+                                    //         : optional($query->contact->taxRate)->amount_non_npwp)
+                                    //     : 0,
+                                    $query->transactions->wht_percentage ?? 0,
                                     [
                                         'class' => 'form-control',
                                         'disabled',

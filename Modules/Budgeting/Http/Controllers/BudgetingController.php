@@ -177,6 +177,7 @@ class BudgetingController extends Controller
 
         if (request()->ajax()) {
             $query          = $this->ftaService->getDataFta();
+            // return response()->json(['data' => $query->get()]);
             $this->ftaService->filteredData($query);
             return $this->ftaService->datatablesList($query);
         }
@@ -841,6 +842,7 @@ class BudgetingController extends Controller
                 // $budgetRequestData['amount'] = $amount;
                 $budgetRequestData['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
                 $budgetRequestData['wht_tax_amount'] = $amount * $amountTaxRateVendor;
+                $budgetRequestData['wht_percentage'] = $amountTaxRateVendor;
                 $budgetRequestData['total_before_tax'] = $amount;
                 $budgetRequestData['contact_id'] = $vendorId;
                 $budgetRequestData['final_total'] = $amount - ($amount * $amountTaxRateVendor);
@@ -1162,10 +1164,10 @@ class BudgetingController extends Controller
 
         try {
             DB::beginTransaction();
-            $ftaStatus = FtaStatus::query()->where('name', 'Uploaded')->first();
+            $ftaStatus = FtaStatus::where('name', 'Uploaded')->first();
             $budgetRequest = BudgetRequests::findOrFail($id);
 
-            $budgetRequest->status_fta_id = $ftaStatus->status_id;
+            $budgetRequest->status_fta_id = optional($ftaStatus)->status_id;
             $budgetRequest->save();
 
             (new AttachmentService())->storeMultiple(
@@ -1186,6 +1188,7 @@ class BudgetingController extends Controller
             DB::rollBack();
             $output = [
                 'success' => false,
+                'error' => $e->getMessage(),
                 'msg' => __('messages.something_went_wrong')
             ];
         }

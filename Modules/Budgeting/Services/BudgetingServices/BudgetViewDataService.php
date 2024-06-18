@@ -436,7 +436,7 @@ class BudgetViewDataService
                 'expenseCategory:name,id',
                 'ftaStatuses',
                 'taxRate',
-                'transactions:id,total_before_tax,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id',
+                'transactions:id,total_before_tax,wht_tax_amount,wht_percentage,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id',
                 'transactions.businessUnit:id,name',
                 'expenseCategory',
                 'transactions.transactionPayments',
