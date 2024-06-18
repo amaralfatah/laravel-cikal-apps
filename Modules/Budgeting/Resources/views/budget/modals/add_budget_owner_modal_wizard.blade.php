@@ -455,7 +455,8 @@
                             $('div.edit_payment_modal').modal('hide');
                             $('div.brands_modal').modal('hide');
                             toastr.success(result.msg);
-                            reloadDataTable()
+                            // reloadDataTable()
+                            budget_table.ajax.reload();
                             var evt = new CustomEvent('brandAdded', {
                                 detail: result.data
                             });
