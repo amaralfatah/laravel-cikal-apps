@@ -282,6 +282,11 @@
             <thead>
                 <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
                         data-table-id="data-table-budget-plan"></th>
+                <th>Entities id</th>
+                <th>Sites id</th>
+                <th>Units id</th>
+                <th>coa id</th>
+                <th>coa sub id</th>
                 <th>Entities</th>
                 <th>Site</th>
                 <th>Unit</th>
@@ -293,6 +298,7 @@
                 <th>Amount</th>
                 <th>Quantity</th>
                 <th>Note</th>
+                <th>Action</th>
             </thead>
         </table>
     </div>
@@ -499,38 +505,60 @@
 
             // console.log("Document is ready!");
             $(document).on('change', '#business_entities_id', function() {
+                // getSites();
+                // getCoa();
+            });
+
+            $(document).on('change', '#business_sites_id', function() {
+                // getUnits();
+                // getUnits('_checkbox');
+                // getCoa();
+            });
+
+            $(document).on('change', '#invoice_type', function() {
+                // getUnits();
+                // getUnits('_checkbox');
+                // getCoa();
+            });
+
+            $(document).on('change', '#business_units_id', function() {
+                // getCoa();
+            });
+
+            $('#coa').on('change', function() {
+                // getCoaSubs();
+            });
+
+            $('#editCoaId').change(function() {
+                getCoaSubs();
+            });
+
+            $('#editEntities').change(function() {
                 getSites();
                 getCoa();
             });
 
-            $(document).on('change', '#business_sites_id', function() {
+            $('#editSites').change(function() {
                 getUnits();
-                getUnits('_checkbox');
-                getCoa();
             });
 
-            $(document).on('change', '#invoice_type', function() {
-                getUnits();
-                getUnits('_checkbox');
-                getCoa();
-            });
-
-            $(document).on('change', '#business_units_id', function() {
-                getCoa();
-            });
-
-            $('#coa').on('change', function() {
-                getCoaSubs();
-            });
 
 
             function getCoaSubs() {
+                // var data = {
+                //     business_sites_id: $("#business_sites_id").val(),
+                //     business_units_id: $("#business_units_id").val(),
+                //     business_entities_id: $("#business_entities_id").val(),
+                //     coa_id: $("#coa").val(),
+                //     'type': 'budget_request'
+                // };
                 var data = {
-                    business_sites_id: $("#business_sites_id").val(),
-                    business_units_id: $("#business_units_id").val(),
-                    business_entities_id: $("#business_entities_id").val(),
-                    coa_id: $("#coa").val(),
-                    'type': 'budget_request'
+                    business_sites_id: $("#editSites").val(),
+                    business_units_id: $("#editUnits").val(),
+                    business_entities_id: $("#editEntities").val(),
+                    coa_id: $("#editCoaId").val(),
+                    // 'type': 'budget_request'
+                    'type': 'budget'
                 };
 
                 $.ajax({
@@ -540,14 +568,23 @@
                     data: data,
                     success: function(result) {
                         $('select#coa_sub').html(result);
+                        $('select#editSubCoaId').html(result);
 
+                        const payloadJSON = document.getElementById('textHidden').value;
+                        const payload = JSON.parse(payloadJSON);
+
+                        $('#editSubCoaId').val(payload.coa_sub_id);
+                        var selectedSubCoa = $('#editSubCoaId').find('option:selected');
+                        selectedSubCoa.text(payload.coa_sub_name);
+                        $('#editSubCoaId').trigger('change');
                     }
-                })
+                });
             }
 
             function getSites() {
                 var data = {
-                    entities_id: $("#business_entities_id").val()
+                    // entities_id: $("#business_entities_id").val() 
+                    entities_id: $('#editEntities').val()
                 };
 
                 $.ajax({
@@ -557,15 +594,30 @@
                     data: data,
                     success: function(result) {
                         $('select#business_sites_id').html(result);
+                        $('select#editSites').html(result);
+
+                        const payloadJSON = document.getElementById('textHidden').value;
+                        const payload = JSON.parse(payloadJSON);
+                        $('#editSites').val(payload.sites_id);
+                        var selectedSites = $('#editSites').find('option:selected');
+                        selectedSites.text(payload.site_name);
+                        $('#editSites').trigger('change');
+
                     }
                 });
             }
 
             function getUnits(formType = null) {
+                // var data = {
+                //     sites_id: $("#business_sites_id").val(),
+                //     units_id: $("#business_units_id").val(),
+                //     entities_id: $("#business_entities_id").val(),
+                //     form_type: formType
+                // };
                 var data = {
-                    sites_id: $("#business_sites_id").val(),
-                    units_id: $("#business_units_id").val(),
-                    entities_id: $("#business_entities_id").val(),
+                    sites_id: $("#editSites").val(),
+                    units_id: $("#editUnits").val(),
+                    entities_id: $("#editEntities").val(),
                     form_type: formType
                 };
 
@@ -573,6 +625,7 @@
                 if (formType == '_checkbox') {
                     url = '/business-units/get-split-units';
                 }
+
                 $.ajax({
                     method: 'GET',
                     url: url,
@@ -583,17 +636,34 @@
                             $('#split_business_units_checkbox').html(result);
                         } else {
                             $('select#business_units_id').html(result);
+                            $('select#editUnits').html(result);
+
+                            const payloadJSON = document.getElementById('textHidden').value;
+                            const payload = JSON.parse(payloadJSON);
+                            $('#editUnits').val(payload.units_id);
+                            var selectedUnits = $('#editUnits').find('option:selected');
+                            selectedUnits.text(payload.unit_name);
+                            $('#editUnits').trigger('change');
+
+                            getCoa();
                         }
                     }
                 });
             }
 
             function getCoa() {
+                // var data = {
+                //     'sites_id': $("#business_sites_id").val(),
+                //     'units_id': $("#business_units_id").val(),
+                //     'entities_id': $("#business_entities_id").val(),
+                //     'type': 'budget_request'
+                // };
                 var data = {
-                    'sites_id': $("#business_sites_id").val(),
-                    'units_id': $("#business_units_id").val(),
-                    'entities_id': $("#business_entities_id").val(),
-                    'type': 'budget_request'
+                    'sites_id': $("#editSites").val(),
+                    'units_id': $("#editUnits").val(),
+                    'entities_id': $("#editEntities").val(),
+                    // 'type': 'budget_request'
+                    'type': 'budget'
                 };
 
                 $.ajax({
@@ -603,7 +673,14 @@
                     data: data,
                     success: function(result) {
                         $('select#coa').html(result);
+                        $('select#editCoaId').html(result);
 
+                        const payloadJSON = document.getElementById('textHidden').value;
+                        const payload = JSON.parse(payloadJSON);
+                        $('#editCoaId').val(payload.coa_id);
+                        var selectedCoa = $('#editCoaId').find('option:selected');
+                        selectedCoa.text(payload.coa_name);
+                        $('#editCoaId').trigger('change');
                     }
                 })
             }
@@ -668,6 +745,26 @@
                         }
                     },
                     {
+                        data: 'business_entities_id',
+                        name: 'business_entities_id'
+                    },
+                    {
+                        data: 'business_sites_id',
+                        name: 'business_sites_id'
+                    },
+                    {
+                        data: 'business_units_id',
+                        name: 'business_units_id'
+                    },
+                    {
+                        data: 'chart_of_account_id',
+                        name: 'chart_of_account_id'
+                    },
+                    {
+                        data: 'coa_sub_id',
+                        name: 'coa_sub_id'
+                    },
+                    {
                         data: 'entities_name',
                         name: 'entities_name'
                     },
@@ -712,6 +809,21 @@
                         data: 'note',
                         name: 'note'
                     },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "searchable": false,
+                        "render": function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                if (rowData.status == 1) {
+                                    return `<button class="btn btn-sm btn-primary edit-btn" style="width:100%" data-id="${rowData.id}" id="edit-btn" >Edit</button>`;
+                                } else {
+                                    return null;
+                                }
+                            }
+                            return data;
+                        }
+                    }
                 ],
                 headerCallback: function(thead, data, start, end, display) {
                     if (!$('#select-all-checkbox').length) {
@@ -719,6 +831,17 @@
                             '<input type="checkbox" id="select-all-checkbox">');
                     }
                 },
+                columnDefs: [{
+                        targets: [1, 2, 3, 4, 5],
+                        visible: false,
+                    },
+                    {
+                        'targets': 'no-sort',
+                        'orderable': false,
+                        'searchable': false,
+                    }
+                ],
+
                 // createdRow: function(row, data, dataIndex) {
                 //     // if ($('input#is_rack_enabled').val() == 1) {
                 //     //     var target_col = 0;
@@ -734,6 +857,153 @@
                 // fnDrawCallback: function(oSettings) {
                 //     __currency_convert_recursively($('#data-table-recent'));
                 // },
+
+            });
+
+            function populateEditModal(data) {
+                console.log({
+                    data
+                });
+
+                $('#editEntities').val(data.entities_id);
+                var selectedEntities = $('#editEntities').find('option:selected');
+                selectedEntities.text(data.entities_name);
+                $('#editEntities').trigger('change');
+
+                // $('#editSites').val(data.sites_id);
+                // var selectedSites = $('#editSites').find('option:selected');
+                // selectedSites.text(data.site_name);
+                // $('#editSites').trigger('change');
+
+                // $('#editUnits').val(data.units_id);
+                // var selectedUnits = $('#editUnits').find('option:selected');
+                // selectedUnits.text(data.unit_name);
+                // $('#editUnits').trigger('change');
+
+                // $('#editCoaId').val(data.coa_id);
+                // var selectedCoa = $('#editCoaId').find('option:selected');
+                // selectedCoa.text(data.coa_name);
+                // $('#editCoaId').trigger('change');
+
+                // $('#editSubCoaId').val(data.coa_sub_id);
+                // var selectedSubCoa = $('#editSubCoaId').find('option:selected');
+                // selectedSubCoa.text(data.coa_sub_name);
+                // $('#editSubCoaId').trigger('change');
+
+                // $('#populatedRow').val(JSON.stringify(data));
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data.amount;
+                const spanElement = tempDiv.querySelector('span.amount');
+                const amountOrigin = spanElement.getAttribute('data-orig-value');
+
+                $('#editFinancialYear').val(data.financial_year);
+                $('#editFinancialMonth').val(data.financial_month);
+                $('#editQty').val(data.quantity);
+                $('#editAmount').val(amountOrigin);
+                $('#note').val(data.note);
+                // Populate other fields as needed
+            }
+
+
+            $('#data-table-budget-plan tbody').on('click', '#edit-btn ', function(e) {
+                e.preventDefault();
+                $('#data-table-budget-plan tbody tr').removeClass('selected');
+                $(this).closest('tr').addClass('selected');
+                let data = budget_table.row($(this).closest('tr')).data();
+                $('#textHidden').val(JSON.stringify(data));
+                populateEditModal(data);
+
+                $('#editModal').modal('show');
+            });
+
+            $('#editModal .close').on('click', function() {
+                $('#editModal').modal('hide');
+            });
+
+            $('#closeModal').on('click', function() {
+                $('#editModal').modal('hide');
+            });
+
+            $('#saveChanges').click(function() {
+                swal({
+                    title: `save changes`,
+                    text: 'are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        let updatedData = $('#editForm').serializeArray().reduce(function(obj,
+                            item) {
+                            obj[item.name] = item.value;
+                            return obj;
+                        }, {});
+
+                        // Update the row data in DataTable
+                        let rowIndex = budget_table.row('.selected').index();
+                        let rowData = budget_table.row(rowIndex).data();
+
+                        // rowData['quantity'] = parseInt($('#editQty').val());
+                        // rowData['amount'] = parseFloat($('#editAmount').val());
+                        // rowData['coa_id'] = updatedData['editCoaId'];
+                        // rowData['coa_name'] = $('#editCoaId option:selected').text();
+                        // rowData['coa_name'] = $('#editSuCoaId option:selected').text();
+                        // rowData['financial_year'] = $('#editFinancialYear').val();
+                        // rowData['financial_month'] = $('#editFinancialMonth').val();
+                        // rowData['note'] = note;
+                        // rowData['coa_sub_id'] = updatedData['editSubCoaId'];
+                        // rowData['entities_name'] = $('#editEntities option:selected').text();
+                        // rowData['site_name'] = $('#editSites option:selected').text();
+                        // rowData['unit_name'] = $('#editUnts option:selected').text();
+                        // rowData['coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;;
+                        // rowData['request_coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;
+
+                        // let formattedAmount = new Intl.NumberFormat('id-ID', {
+                        //     minimumFractionDigits: 0,
+                        //     maximumFractionDigits: 0
+                        // }).format(finalAmount);
+
+                        // $('#amount').val(formattedAmount);
+                        // $('#populatedRow').val(JSON.stringify(rowData));
+
+                        // Object.keys(updatedData).forEach(key => {
+                        //     if (updatedData[key] !== "") {
+                        //         rowData[key] = updatedData[key];
+                        //     }
+                        // });
+
+                        $.ajax({
+                            method: 'put',
+                            url: '/budget/plans/update-grid-row',
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                id: rowData['budget_detail_id'],
+                                business_entities_id: updatedData.editEntities,
+                                business_sites_id: updatedData.editSites,
+                                business_units_id: updatedData.editUnits,
+                                chart_of_account_id: updatedData.editCoaId,
+                                coa_sub_id: updatedData.editSubCoaId,
+                                financial_year: updatedData.editFinancialYear,
+                                financial_month: updatedData.editFinancialMonth,
+                                quantity: updatedData.qty,
+                                amount: updatedData.amount,
+                                note: updatedData.note,
+                            }),
+                            success: function(result) {
+                                budget_table.ajax.reload();
+                                $('#editModal').modal('hide');
+                            },
+                            error: function(e) {
+                                console.error(e.responseText);
+                            },
+                        });
+
+                        // budget_table.row(rowIndex).data(rowData).draw(false);
+                        // budget_table.row(rowIndex).data(rowData).draw(false);
+                        // budget_table.draw();
+                    }
+                });
 
             });
 
@@ -1149,5 +1419,171 @@
 
             return jsonData;
         }
+
+        var currentYear = new Date().getFullYear();
+        var currentMonth = new Date().getMonth();
+
+        $('#editFinancialYear').datepicker({
+            uiLibrary: 'bootstrap4',
+            format: "yyyy", // Set the date format to show only the year
+            startView: "years", // Set the starting view to years
+            minViewMode: "years", // Set the minimum view to years
+            autoclose: true,
+            defaultViewDate: {
+                year: currentYear
+            }
+        });
+
+        $('#editFinancialMonth').datepicker({
+            uiLibrary: 'bootstrap4',
+            format: "mm", // Set the date format to show month and year
+            startView: "months", // Set the starting view to months
+            minViewMode: "months", // Set the minimum view to months
+            autoclose: true,
+            defaultViewDate: {
+                year: currentYear,
+                month: currentMonth,
+            } // Adjust as needed
+        });
     </script>
 @endsection
+
+{{-- Modal for editing a row --}}
+<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+    data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Plan') }}</h5>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" name="textHidden" id="textHidden" value="{{ $businessUnits2 }}">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('editEntities', __('Entities') . ':') !!}
+                                    {!! Form::select('editEntities', $businessEntities, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('editSites', __('Sites') . ':') !!}
+                                    {!! Form::select('editSites', $businessSites2, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('editUnits', __('Units') . ':') !!}
+                                    {!! Form::select('editUnits', $businessUnits2, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('editCoaId', __('COA') . ':') !!}
+                                    {!! Form::select('editCoaId', $coa, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('editSubCoaId', __('Sub COA') . ':') !!}
+                                    {!! Form::select('editSubCoaId', $coaSubs, null, [
+                                        // {{-- {!! Form::select('editSubCoaId', $coaSubOnly, null, [ --}}
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                {!! Form::label('editFinancialYear', __('Financial Year') . ':') !!}
+                                <input type="text" class="form-control yearpicker" name="editFinancialYear"
+                                    id="editFinancialYear" autocomplete="off" {{-- value="{{ \Illuminate\Support\Carbon::now()->year }}" --}}
+                                    value="{{ null }}">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                                <input type="text" class="form-control month-datepicker" name="editFinancialMonth"
+                                    id="editFinancialMonth" {{-- value="{{ \Illuminate\Support\Carbon::now()->format('m') }}" --}} value="{{ null }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editAmount">{{ __('Amount') }}</label>
+                                <input type="text" class="form-control" id="editAmount" name="amount"
+                                    value="{{ null }}">
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editQty">{{ __('Qty') }}</label>
+                                <input type="number" class="form-control" id="editQty" name="qty"
+                                    value="{{ null }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                {!! Form::label('note', __('Note') . ':') !!}
+                                {!! Form::textarea('note', null, ['class' => 'form-control', 'rows' => 3]) !!}
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveChanges">{{ __('Save changes') }}</button>
+                {{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}
+                <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
+            </div>
+        </div>
+    </div>
+</div>

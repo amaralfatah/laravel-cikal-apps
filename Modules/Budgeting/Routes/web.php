@@ -82,6 +82,12 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
         Route::get('/show/modal/update-status-plan-list', [BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList']);
         Route::post('/update-status', [BudgetingController::class, 'updateStatusPlan']);
         Route::get('/detail', [BudgetingController::class, 'getBudgetPlanDetailId']);
+        Route::get('/already-insert', [BudgetingController::class, 'getBudgetPlanDetailAlreadyInsert']);
+        Route::post('/insert-one', [BudgetingController::class, 'insertOne']);
+        Route::post('/insert-bulk', [BudgetingController::class, 'insertBulk']);
+        Route::put('/update-grid-row', [BudgetingController::class, 'updateGridRow']);
+        Route::get('/reload-rejected', [BudgetingController::class, 'getBudgetPlanRejected']);
+
         //        Route::post('store', [BudgetingSettingsController::class, 'store']);
     });
 

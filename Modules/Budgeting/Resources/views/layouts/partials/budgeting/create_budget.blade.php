@@ -7,88 +7,93 @@
 
     <div class="row">
         @component('budgeting::components.box')
-
-
             @slot('body')
                 @php
-                    $dataTableConfig = [
-                        'processing' => true,
-                        //                                        'serverSide'=> true,
-                        'searching' => false,
-                        'paging' => false,
-                        'info' => false,
-                        'ajax' => '/budget/plans',
-                        'order' => [], // disable sort table
-                        'columnDefs' => [
-                            [
-                                // disable sort table
-                                'targets' => 'no-sort',
-                                'orderable' => false,
-                                'searchable' => false,
-                            ],
-                        ],
-                        'columns' => [
-                            ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
-                            [
-                                'data' => 'amount',
-                                'name' => 'amount',
-                                'className' => 'text-right number-format display-on-view',
-                            ],
-                            [
-                                'data' => 'used_amount',
-                                'name' => 'used_amount',
-                                'className' => 'text-right number-format  display-on-view',
-                            ],
-                            [
-                                'data' => 'balance',
-                                'name' => 'balance',
-                                'className' => 'text-right number-format number-color display-on-view',
-                            ],
-                        ],
-                        // disable sort table
-                        'aoColumnDefs' => [
-                            ['bSortable' => false, 'aTargets' => [0]],
-                            ['bSearchable' => false, 'aTargets' => [0]],
-                        ],
-                    ];
+                    // $dataTableConfig = [
+                    //     'processing' => true,
+                    //     //                                        'serverSide'=> true,
+                    //     'searching' => false,
+                    //     'paging' => false,
+                    //     'info' => false,
+                    //     'ajax' => '/budget/plans',
+                    //     'order' => [], // disable sort table
+                    //     'columnDefs' => [
+                    //         [
+                    //             // disable sort table
+                    //             'targets' => 'no-sort',
+                    //             'orderable' => false,
+                    //             'searchable' => false,
+                    //         ],
+                    //     ],
+                    //     'columns' => [
+                    //         ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
+                    //         [
+                    //             'data' => 'amount',
+                    //             'name' => 'amount',
+                    //             'className' => 'text-right number-format display-on-view',
+                    //         ],
+                    //         [
+                    //             'data' => 'used_amount',
+                    //             'name' => 'used_amount',
+                    //             'className' => 'text-right number-format  display-on-view',
+                    //         ],
+                    //         [
+                    //             'data' => 'balance',
+                    //             'name' => 'balance',
+                    //             'className' => 'text-right number-format number-color display-on-view',
+                    //         ],
+                    //     ],
+                    //     // disable sort table
+                    //     'aoColumnDefs' => [
+                    //         ['bSortable' => false, 'aTargets' => [0]],
+                    //         ['bSearchable' => false, 'aTargets' => [0]],
+                    //     ],
+                    // ];
 
-                    function getDataTableSetting($isExist, $dataTableConfig, $url = null)
-                    {
-                        if ($url) {
-                            $dataTableConfig['ajax'] = $url;
-                        }
-                        return $dataTableConfig;
-                    }
+                    // (function () {
+                    //     function getDataTableSetting($isExist, $dataTableConfig, $url = null)
+                    //     {
+                    //         if ($url) {
+                    //             $dataTableConfig['ajax'] = $url;
+                    //         }
+                    //         return $dataTableConfig;
+                    //     }
+                    // })();
 
-                    function getTableHeader($isExist)
-                    {
-                        $header = [
-                            ['name' => 'Period', 'class' => ''],
-                            ['name' => 'amount', 'class' => 'display-on-view'],
-                            ['name' => 'Used amount', 'class' => 'display-on-view'],
-                            ['name' => 'Balance', 'class' => 'display-on-view'],
-                        ];
-                        return $header;
-                    }
+                    // (function () {
+                    //     function getTableHeader($isExist)
+                    //     {
+                    //         $header = [
+                    //             ['name' => 'Period', 'class' => ''],
+                    //             ['name' => 'amount', 'class' => 'display-on-view'],
+                    //             ['name' => 'Used amount', 'class' => 'display-on-view'],
+                    //             ['name' => 'Balance', 'class' => 'display-on-view'],
+                    //         ];
+                    //         return $header;
+                    //     }
+                    // })();
 
-                    function getUrl($range, $coa, $businessIdentityDefault)
-                    {
-                        return '/budget/plans?report_range=' .
-                            $range .
-                            '&chart_of_account_id=' .
-                            collect($coa)->keys()->first() .
-                            '&business_units_id=' .
-                            (collect(
-                                collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [],
-                            )->first()->id ??
-                                null) .
-                            '&business_entities_id=' .
-                            ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
-                            '&business_sites_id=' .
-                            (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
-                            '&financial_year=' .
-                            \Illuminate\Support\Carbon::now()->year;
-                    }
+                    // (function () {
+                    //     function getUrl($range, $coa, $businessIdentityDefault)
+                    //     {
+                    //         return '/budget/plans?report_range=' .
+                    //             $range .
+                    //             '&chart_of_account_id=' .
+                    //             collect($coa)->keys()->first() .
+                    //             '&business_units_id=' .
+                    //             (collect(
+                    //                 collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ??
+                    //                     [],
+                    //             )->first()->id ??
+                    //                 null) .
+                    //             '&business_entities_id=' .
+                    //             ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
+                    //             '&business_sites_id=' .
+                    //             (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
+                    //             '&financial_year=' .
+                    //             \Illuminate\Support\Carbon::now()->year;
+                    //     }
+                    // })();
                 @endphp
 
                 <div class="row form-add-budget">
@@ -150,8 +155,6 @@
                     </div>
                 </div>
                 <hr>
-
-
 
                 <div class="row form-add-budget">
                     <div class="col-md-6 no-padding">
@@ -265,7 +268,7 @@
                             {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
                             {{-- @if ($isCanCreateBudget) --}}
                             <div class="row" id="create-selection" {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}" --}}>
-                                <div class="col-md-offset-2 col-md-2">
+                                {{-- <div class="col-md-offset-2 col-md-2">
                                     <button id="clear-selection"
                                         class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
                                         style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
@@ -296,8 +299,18 @@
                                         data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
                                         <span class="ladda-label">@lang('Add')</span>
                                     </button>
-                                </div>
+                                </div> --}}
                             </div>
+                            <div class="col-md-10"></div>
+                            <div class="col-md-2">
+                                <button id="new-selection"
+                                    class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
+                                    style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                                    data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
+                                    <span class="ladda-label">@lang('Add')</span>
+                                </button>
+                            </div>
+
                             {{--                                <div id="create-selection" --}}
                             {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
                             {{--                                    <button --}}
@@ -373,21 +386,24 @@
                             <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
                                 id="budget-plan-table">
                                 <thead class="thead-budget-table">
-                                    <tr id="table-budget-thead-tr-1">
-                                        <td class=""> COA code</td>
-                                        <td class=""> COA name</td>
-                                        <td class=""> Entities</td>
-                                        <td class=""> COA code</td>
-                                        <td class=""> COA name</td>
-                                        <td class=""> Detail</td>
-                                        <td class=""> Year</td>
-                                        <td class=""> Month</td>
-                                        <td class=""> Note</td>
-                                        <td class=""> Quantity</td>
-                                        <td class=""> Amount</td>
-                                        <td class=""> Total</td>
-                                        {{--                                                                            <td class="each-year" colspan="2"> 2024 </td> --}}
-                                    </tr>
+                                    {{-- <tr id="table-budget-thead-tr-1"> --}}
+                                    <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
+                                            data-table-id="data-table-budget-plan"></th>
+                                    <th class=""> COA code</th>
+                                    <th class=""> COA name</th>
+                                    <th class=""> Entities</th>
+                                    <th class=""> COA code</th>
+                                    <th class=""> COA name</th>
+                                    <th class=""> Detail</th>
+                                    <th class=""> Year</th>
+                                    <th class=""> Month</th>
+                                    <th class=""> Note</th>
+                                    <th class=""> Quantity</th>
+                                    <th class=""> Amount</th>
+                                    <th class=""> Total</th>
+                                    <th class=""> Action</th>
+                                    {{--                                                                            <td class="each-year" colspan="2"> 2024 </td> --}}
+                                    {{-- </tr> --}}
                                 </thead>
 
                                 <tbody id="table-budget-tbody">
@@ -411,7 +427,14 @@
                     </div>
                 </div>
 
-
+                <div class="row mt-3">
+                    <div class="col">
+                        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
+                        <button class="btn btn-primary" id="saveAll">Save Selected</button>
+                        <button class="btn btn-danger" style="background-color: var(--cikal-red); border: none;"
+                            id="deleteAll">Delete Selected</button>
+                    </div>
+                </div>
 
 
                 @include('budgeting::budget.modals.budget_settings_modal')
@@ -551,7 +574,6 @@
             let selections = [];
 
             document.addEventListener('DOMContentLoaded', () => {
-
                 $('[data-toggle="tooltip"]').tooltip();
 
                 const slider = document.querySelector('#budget-table-data');
@@ -601,6 +623,378 @@
                 var currentMonth = new Date().getMonth();
                 budgetPlans = budgetPlans ?? [];
 
+                let checkAll = [];
+                let itemBudgetPlan = [];
+                let dataTableClone = [];
+
+                $(document).on('click', '#select-all-checkbox', function(e) {
+                    const table_id = $(this).data('table-id');
+                    const isChecked = $(this).is(':checked');
+                    const dataTableRecent = $('#budget-plan-table').DataTable();
+
+                    dataTableRecent.rows().every(function() {
+                        const data = this.data();
+                        const $row = $(this.node());
+                        const $checkbox = $row.find('.row-checkbox');
+                        $checkbox.prop('checked', isChecked);
+                        console.log({
+                            data
+                        });
+                        if (isChecked) {
+                            if (!checkAll.length) {
+                                checkAll.push({
+                                    coa: data.coa,
+                                    year: data.financial_year,
+                                    month: data.financial_month
+                                });
+                                itemBudgetPlan.push(data);
+                            }
+                            if (!checkAll.find((item) => item.coa === data.coa && item.year === data
+                                    .financial_year && item.month === data.financial_month)) {
+                                checkAll.push({
+                                    coa: data.coa,
+                                    year: data.financial_year,
+                                    month: data.financial_month
+                                });
+                                itemBudgetPlan.push(data);
+                            }
+                        };
+                        if (!isChecked) {
+                            checkAll = checkAll.filter((item) => item.coa !== data.coa && item.year !==
+                                data.financial_year && item.month !== data.financial_month);
+                            itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa &&
+                                item.financial_year !== data.financial_year && item
+                                .financial_month !== data.financial_month);
+                        }
+
+
+                    });
+                });
+
+                $(document).on('click', '.row-checkbox', function() {
+                    const dataTableRecent = $('#budget-plan-table').DataTable();
+                    const $row = $(this).closest('tr');
+                    const isChecked = $(this).is(':checked');
+                    // const $row = $(this.node());
+                    const $checkbox = $row.find('.row-checkbox');
+                    const data = dataTableRecent.row($row).data();
+                    $checkbox.prop('checked', isChecked);
+
+                    if (isChecked) {
+                        if (!checkAll.length) {
+                            checkAll.push({
+                                coa: data.coa,
+                                year: data.financial_year,
+                                month: data.financial_month
+                            });
+                            itemBudgetPlan.push(data);
+                        }
+                        if (!checkAll.find((item) => item.coa === data.coa && item.year === data
+                                .financial_year && item.month === data.financial_month)) {
+                            checkAll.push(data.coa);
+                            itemBudgetPlan.push(data);
+                        }
+                    };
+                    if (!isChecked) {
+                        checkAll = checkAll.filter((item) => item.coa !== data.coa && item.year !== data
+                            .financial_year && iteem.month !== data.financial_month);
+                        itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa && item
+                            .financial_year !== data.financial_year && item.financial_month !== data
+                            .financial_month);
+                    }
+
+                    // $('#select-all-checkbox').prop('checked',
+                    //     totalCheckboxes === $('.row-checkbox:checked').length);
+
+                });
+
+                $('#budget-plan-table tbody').on('click', '#insert-btn ', function(e) {
+                    e.preventDefault();
+                    swal({
+                        title: `insert new item`,
+                        text: ' are you sure ?',
+                        icon: 'warning',
+                        buttons: true,
+                        dangerMode: true,
+                    }).then((result) => {
+                        if (result) {
+                            $(this).closest('tr').addClass('selected');
+                            let data = table.row($(this).closest('tr')).data();
+                            const payload = {
+                                quantity: data.quantity,
+                                amount: data.amount,
+                                business_entities_id: data.business_entities_id,
+                                business_sites_id: data.business_sites_id,
+                                business_units_id: data.business_units_id,
+                                coa: data.coa,
+                                coa_sub: data.coa_sub,
+                                financial_month: data.financial_month,
+                                financial_year: data.financial_year,
+                                note: data.note,
+                                is_approve: 0,
+                            };
+
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/plans/insert-one',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify(payload),
+                                success: function(result) {
+                                    const newDataTable = dataTable.filter((item) => {
+                                        return !(item.coa === data.coa && item
+                                            .financial_year === data
+                                            .financial_year && item
+                                            .financial_month === data
+                                            .financial_month);
+                                    });
+                                    dataTable = newDataTable;
+                                    addSelection();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        }
+                    });
+                });
+
+
+                $('#budget-plan-table tbody').on('click', '#edit-btn ', function(e) {
+                    // e.preventDefault();
+                    // let data = table.row(this).data();
+                    // let data = table.row($(this).parents('tr')).data();
+                    $('#budget-plan-table tbody tr').removeClass('selected');
+                    $(this).closest('tr').addClass('selected');
+                    let data = table.row($(this).closest('tr')).data();
+                    $('#textHidden').val(JSON.stringify(data));
+                    // populateEditModal(data);
+                    $('#editCoaId').val(data.coa).trigger('change');
+                    $('#editSubCoaId').val(data.coa_sub).trigger('change');
+                    $('#editFinancialYear').val(data.financial_year);
+                    $('#editFinancialMonth').val(data.financial_month);
+                    $('#editQty').val(data.quantity);
+                    $('#editAmount').val(data.amount);
+
+                    dataTableClone = dataTable;
+                    dataTableClone = dataTableClone.filter((item) => {
+                        return !(item.coa === data.coa && item.financial_year === data.financial_year &&
+                            item.financial_month === data.financial_month);
+                    });
+
+                    $('#editModal').modal('show');
+                });
+
+                $('#editModal .close').on('click', function() {
+                    $('#editModal').modal('hide');
+                });
+
+                $('#closeModal').on('click', function() {
+                    $('#editModal').modal('hide');
+                });
+
+                // $('#editModal').on('show.bs.modal', function(e) {
+                //     $('#status_modal .close').removeAttr('data-dismiss');
+                // });
+
+                // $('#editModal').on('hidden.bs.modal', function(e) {
+                //     $('#status_modal .close').attr('data-dismiss', 'modal');
+                //     $('#status_modal').modal('show');
+                // });
+
+                $('#saveChanges').click(function() {
+                    let updatedData = $('#editForm').serializeArray().reduce(function(obj, item) {
+                        obj[item.name] = item.value;
+                        return obj;
+                    }, {});
+
+                    let dataOld = JSON.parse($('#textHidden').val());
+                    dataOld.amount = updatedData.amount;
+                    dataOld.coa = updatedData.editCoaId;
+                    dataOld.financial_year = updatedData.financial_year;
+                    dataOld.financial_month = updatedData.editFinancialMonth;
+                    dataOld.quantity = updatedData.qty;
+                    dataOld.coa_sub = updatedData.editSubCoaId;
+
+                    let rowIndex = table.row('.selected').index(); // this return undefned
+                    let rowData = table.row(rowIndex).data();
+                    let coaName = '',
+                        glCode = '';
+                    const coaNameGlCode = $('#editCoaId').select2('data')[0].text;
+                    const matches = coaNameGlCode.match(/^(.+?)\s*\(([^)]+)\)$/);
+                    if (matches) {
+                        coaName = matches[1].trim();
+                        glCode = matches[2].trim();
+                    }
+
+                    const itemFound = dataTableClone.find((item) => {
+                        return (
+                            item.coa === updatedData['editCoaId'] && item.financial_year ===
+                            updatedData[
+                                'editFinancialYear'] && item.financial_month === updatedData[
+                                'editFinancialMonth']
+                        )
+                    });
+                    if (itemFound) {
+                        swal({
+                            title: `cannot change to this coa, ${coaName} coa already exist`,
+                            text: '',
+                            icon: 'warning',
+                            // buttons: true,
+                            dangerMode: true,
+                        })
+                        return false;
+                    }
+                    dataTableClone.push(dataOld);
+
+                    // rowData['businesss_entities_id'] = $('#business_entities_id').val();
+                    // rowData['businesss_sites_id'] = $('#business_sites_id').val();
+                    // rowData['businesss_units_id'] = $('#business_units_id').val();
+                    // rowData['quantity'] = parseInt($('#editQty').val());
+                    // rowData['amount'] = parseFloat($('#editAmount').val());
+                    // rowData['coa'] = updatedData['editCoaId'];
+                    // rowData['coa_name'] = coaName;
+                    // rowData['gl_code'] = glCode;
+                    // rowData['coa_sub'] = updatedData['editSubCoaId'];
+                    // rowData['coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;;
+                    // rowData['financial_month'] = updatedData['editFinancialMonth'];
+                    // rowData['financial_year'] = updatedData['financial_year'];
+                    // rowData['is_approve'] = 0;
+                    // rowData['note'] = $('#note').val();
+                    // rowData['site_name'] = $('#business_sites_id').select2('data')[0].text;
+                    // rowData['unit_name'] = $('#business_units_id').select2('data')[0].text;
+
+                    let formattedAmount = new Intl.NumberFormat('id-ID', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    }).format($('#editAmount').val());
+                    // $('#amount').val(formattedAmount);
+                    // $('#financial_year').val(updatedData['financial_year']);
+                    // $('#financial_month').val(updatedData['editFinancialMonth']);
+
+                    // table.row(rowIndex).data(rowData).draw(false);
+                    // table.row(rowIndex).data(populatedRow).draw(false);
+                    // table.draw();
+                    dataTable = dataTableClone;
+                    // dataTable.sort((x, y) => x.month - y.month);
+                    dataTable.sort((x, y) => {
+                        // Sort by month if years are the same
+                        if (x.financial_year === y.financial_year) {
+                            return x.financial_month - y
+                                .financial_month;
+                        }
+                        // Otherwise sort by year
+                        return x.financial_year - y.financial_year;
+                    });
+                    addSelection();
+                    $('#editModal').modal('hide');
+                });
+
+                $('#budget-plan-table tbody').on('click', '#delete-btn ', function(e) {
+                    e.preventDefault();
+                    $(this).closest('tr').addClass('selected');
+                    let data = table.row($(this).closest('tr')).data();
+
+                    swal({
+                        title: `delete coa ${data.coa_name} - ${data.financial_year} - ${data.financial_month}`,
+                        text: 'are you sure ?',
+                        icon: 'warning',
+                        buttons: true,
+                        dangerMode: true,
+                    }).then((result) => {
+                        if (result) {
+                            const newDataTable = dataTable.filter((item) => {
+                                return !(
+                                    item.coa === data.coa &&
+                                    item.financial_year === data
+                                    .financial_year && item.financial_month === data
+                                    .financial_month
+                                );
+                            });
+                            dataTable = newDataTable;
+                            addSelection();
+                        }
+                    });
+                });
+
+                $('#saveAll').click(function(e) {
+                    e.preventDefault();
+
+                    if (!checkAll.length) {
+                        toastr.info('please select item budget plan');
+                        return false;
+                    }
+
+                    swal({
+                        title: 'save selected budget plan',
+                        text: 'are you sure ?',
+                        icon: 'warning',
+                        buttons: true,
+                        dangerMode: true,
+                    }).then((result) => {
+                        if (result) {
+                            $.ajax({
+                                method: 'post',
+                                url: '/budget/plans/insert-bulk',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    budget_details: itemBudgetPlan
+                                }),
+                                success: function(result) {
+                                    const data = dataTable.filter((item) =>
+                                        !itemBudgetPlan.some((other) => {
+                                            return (
+                                                other.coa == item.coa &&
+                                                other.financial_year == item
+                                                .financial_year &&
+                                                other.financial_month == item
+                                                .financial_month
+                                            );
+                                        })
+                                    );
+                                    dataTable = data;
+                                    reloadTable();
+                                },
+                                error: function(e) {
+                                    console.error(e.responseText);
+                                },
+                            });
+                        }
+                    });
+                });
+
+                $('#deleteAll').click(function(e) {
+                    if (!checkAll.length) {
+                        toastr.info('please select item budget plan');
+                        return false;
+                    }
+
+                    e.preventDefault();
+                    swal({
+                        title: 'delete selected budget plan',
+                        text: 'are you sure ?',
+                        icon: 'warning',
+                        buttons: true,
+                        dangerMode: true,
+                    }).then((result) => {
+                        if (result) {
+                            const data = dataTable.filter((item) =>
+                                !itemBudgetPlan.some((other) => {
+                                    return (
+                                        other.coa == item.coa &&
+                                        other.financial_year == item.financial_year &&
+                                        other.financial_month == item.financial_month
+                                    );
+                                })
+                            );
+
+                            dataTable = data;
+                            addSelection();
+
+                        }
+                    });
+                });
 
                 $('#financial_year').datepicker({
                     uiLibrary: 'bootstrap4',
@@ -713,7 +1107,8 @@
 
                     })
 
-                    var groupColumn = [1, 2];
+                    // var groupColumn = [1, 2];
+                    var groupColumn = [2, 3];
                     var table = $('#budget-plan-table').DataTable({
                         data: dataTable.sort((a, b) => {
                             // Compare financial_year first
@@ -728,6 +1123,15 @@
                         'paging': false,
                         'info': false,
                         "columns": [{
+                                data: null,
+                                orderable: false,
+                                searchable: false,
+                                render: function(data, type, row, meta) {
+                                    return '<input type="checkbox" class="row-checkbox" value="' + row
+                                        .id + '">';
+                                }
+                            },
+                            {
                                 "data": "coa"
                             },
                             {
@@ -791,10 +1195,27 @@
                                     return data;
                                 }
                             },
+                            {
+                                "data": null,
+                                "orderable": false,
+                                "render": function(data, type, rowData, meta) {
+                                    if (type === 'display') {
+                                        return `<button class="btn btn-sm btn-success insert-btn" style="margin-right: 0.25rem" data-id="${rowData.id}" id="insert-btn" ><i class="fas fa-plus"></i> Insert</button>
+                                        <button class="btn btn-sm btn-primary edit-btn" style="width:30%" data-id="${rowData.id}" id="edit-btn" >Edit</button>
+                                        <button class="btn btn-sm btn-danger delete-btn" style="background-color: var(--cikal-red); border: none;" data-id="${rowData.id}" id="delete-btn" >Delete</button>`;
+                                    }
+                                    return data;
+                                }
+                            }
                         ],
-
+                        headerCallback: function(thead, data, start, end, display) {
+                            if (!$('#select-all-checkbox').length) {
+                                $(thead).find('th').eq(0).html(
+                                    '<input type="checkbox" id="select-all-checkbox">');
+                            }
+                        },
                         columnDefs: [{
-                                targets: [0, 1, 2],
+                                targets: [1, 2, 3],
                                 visible: false,
                             },
                             {
@@ -833,12 +1254,12 @@
                                                 .eq(i)
                                                 .before(
                                                     '<tr class="group bg-cikal-blue">' +
-                                                    '<td colspan="8">' +
+                                                    '<td colspan="9">' +
                                                     (group ?? tbodyData[i]['site_name']) +
                                                     ' | ' + tbodyData[i]['financial_year'] +
                                                     ' ' + tbodyData[i]['financial_month'] +
                                                     '</td>' +
-                                                    '<td colspan="8">' +
+                                                    '<td colspan="9">' +
                                                     formatNumber(total) +
                                                     '</td>' +
                                                     '</tr>'
@@ -877,6 +1298,58 @@
                             addSelection();
                             toastr.info('Add budget plan successfully');
                         }
+                    } else if (id == 'new-selection') {
+                        let year = $('#financial_year').val();
+                        let month = $('#financial_month').val();
+
+                        if (!$('#business_entities_id ').val().length || !$('#business_sites_id ').val()
+                            .length || !$('#business_units_id ').val().length || !$('#coa ').val().length || !$(
+                                '#amount ').val().length || !$('#quantity ').val().length) {
+                            swal({
+                                title: 'please fill entities, sites, units, coa, amount, qty completed',
+                                text: '',
+                                icon: 'info',
+                                // buttons: true,
+                                dangerMode: true,
+                            });
+                            return false;
+                        }
+
+                        $.ajax({
+                            method: 'GET',
+                            url: '/budget/plans/already-insert',
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: {
+                                business_entities_id: $('#business_entities_id ').val(),
+                                business_sites_id: $('#business_sites_id').val(),
+                                business_units_id: $('#business_units_id').val(),
+                                chart_of_account_id: $('#coa').val(),
+                                coa_sub_id: $('#coa_sub').val(),
+                                financial_year: year,
+                                financial_month: month,
+                            },
+                            success: function(result) {
+                                if (result.data) {
+                                    swal({
+                                        title: `${$('#coa option:selected').text() } already input`,
+                                        text: '',
+                                        icon: 'info',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                } else {
+                                    let data = getAllInput();
+                                    if (data) {
+                                        dataTable.push(data);
+                                        addSelection();
+                                        toastr.info('Add budget plan successfully');
+                                        clearFormEntry();
+                                    }
+                                }
+                            },
+                        });
+
                     } else if (id == 'clear-selection') {
                         dataTable = [];
                         // monthsArray = [];
@@ -952,8 +1425,18 @@
                             $('#status_modal').html(result).modal('show');
                         }
                     });
-
                 })
+
+                function clearFormEntry() {
+                    // $('#business_entities_id').val('');
+                    // $('#business_sites_id').val('');
+                    // $('#business_units_id').val('');
+                    $('#coa').val(null).trigger('change');
+                    $('#coa_sub').val(null).trigger('change');
+                    $('#amount').val('');
+                    $('#quantity').val('');
+                    $('#note').val('');
+                }
 
                 function getApprovalData() {
                     let selectionRows = table.rows('.selected').data().toArray();
@@ -1337,21 +1820,157 @@
                     }
                 });
 
-                $('#business_entities_id').on('change', function() {
-                    $("#business_sites_id").val('')
-                    getSites();
-                    getUnits();
-                    reloadTableAjax(false)
+                // $('#business_entities_id').on('change', function() {
+                //     $("#business_sites_id").val('');
+                //     getSites();
+                //     getUnits();
+                //     reloadTableAjax(false);
+                // });
+
+                // $('#business_sites_id').on('change', function() {
+                //     getUnits();
+                //     reloadTableAjax(getAllInput());
+                // });
+
+                // $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
+                //     getCoa();
+                //     // reloadTableAjax(getAllInput()) // not reload or not fetch data from backend june 19,2024
+                //     dataTable = [];
+                //     reloadTable();
+                // });
+
+                $('#business_units_id').change(function() {
+                    const entities = $('#business_entities_id').val();
+                    const sites = $('#business_sites_id').val();
+                    const units = $('#business_units_id').val();
+                    if (entities && sites && !dataTable.length) {
+                        const payload = {
+                            created_by: {{ $userId }},
+                            business_entities_id: entities,
+                            business_sites_id: sites,
+                            business_units_id: units,
+                        }
+                        $.ajax({
+                            method: 'GET',
+                            url: '/budget/plans/reload-rejected',
+                            dataType: 'json',
+                            data: payload,
+                            success: function(result) {
+                                dataTable = [];
+                                if (result['data'].length) {
+                                    result['data'].forEach((item) => {
+                                        newItem = {
+                                            business_entities_id: item
+                                                .business_entities_id,
+                                            business_sites_id: item.business_sites_id,
+                                            business_units_id: item.business_units_id,
+                                            coa_sub_name: item.coa_sub_name ?? null,
+                                            coa_name: item.coa_name,
+                                            gl_code: item.gl_code,
+                                            coa: `${item.coa_id}`,
+                                            coa_sub: item.coa_sub_id ?
+                                                `${item.coa_sub_id}` : null,
+                                            unit_name: item.units_name,
+                                            site_name: item.sitess_name,
+                                            financial_month: item.month < 10 ?
+                                                `0${item.month}` : `${item.month}`,
+                                            financial_year: `${item.year}`,
+                                            quantity: item.qty,
+                                            amount: item.amount,
+                                            note: item.note,
+                                            is_approve: 0,
+                                        }
+                                        dataTable.push(newItem);
+                                    });
+                                    addSelection();
+                                }
+                            },
+                        });
+                    }
                 });
 
-                $('#business_sites_id').on('change', function() {
-                    getUnits();
-                    reloadTableAjax(getAllInput())
-                });
-                $('#business_units_id, #business_entities_id, #business_sites_id').on('change', function() {
+                var $businessUnitsSelect = $('#business_units_id');
+                var previousUnitValue = $('#business_units_id option:selected').text();
+                $businessUnitsSelect.on('select2:select', function(e) {
+                    var newValue = $businessUnitsSelect.val();
+                    if (dataTable.length) {
+                        swal({
+                            title: 'change business units, list of data table will disappear',
+                            text: 'are you sure ?',
+                            icon: 'warning',
+                            buttons: true,
+                            dangerMode: true,
+                        }).then((result) => {
+                            if (result) {
+                                dataTable = [];
+                                previousUnitValue = newValue;
+                                reloadTable();
+                                clearFormEntry();
+                            } else {
+                                $businessUnitsSelect.val(previousUnitValue).trigger('change');
+                            }
+                        });
+                    } else {
+                        previousUnitValue = newValue;
+                        getCoa();
+                        dataTable = [];
+                        reloadTable();
 
-                    getCoa();
-                    reloadTableAjax(getAllInput())
+                    }
+                });
+
+                var $businessSitesSelect = $('#business_sites_id');
+                var previousSiteValue = $('#business_sites_id option:selected').text();
+                $businessSitesSelect.on('select2:select', function(e) {
+                    var newValue = $businessSitesSelect.val();
+                    if (dataTable.length) {
+                        swal({
+                            title: 'change business sites, list of data table will disappear',
+                            text: 'are you sure ?',
+                            icon: 'warning',
+                            buttons: true,
+                            dangerMode: true,
+                        }).then((result) => {
+                            if (result) {
+                                dataTable = [];
+                                previousSiteValue = newValue;
+                                reloadTable();
+                                clearFormEntry();
+                            } else {
+                                $businessSitesSelect.val(previousSiteValue).trigger('change');
+                            }
+                        });
+                    } else {
+                        previousSiteValue = newValue;
+                        getUnits();
+                    }
+                });
+
+                var $businessEntitiesSelect = $('#business_entities_id');
+                var previousEntitiValue = $('#business_entities_id option:selected').text();
+                $businessEntitiesSelect.on('select2:select', function(e) {
+                    var newValue = $businessEntitiesSelect.val();
+                    if (dataTable.length) {
+                        swal({
+                            title: 'change business entities, list of data table will disappear',
+                            text: 'are you sure ?',
+                            icon: 'warning',
+                            buttons: true,
+                            dangerMode: true,
+                        }).then((result) => {
+                            if (result) {
+                                dataTable = [];
+                                previousEntitiValue = newValue;
+                                reloadTable();
+                                clearFormEntry();
+                            } else {
+                                $businessEntitiesSelect.val(previousEntitiValue).trigger('change');
+                            }
+                        });
+                    } else {
+                        previousEntitiValue = newValue;
+                        getSites();
+                    }
                 });
 
                 $('#coa').on('change', function() {
@@ -1405,6 +2024,7 @@
                         data: data,
                         success: function(result) {
                             $('select#coa').html(result);
+                            $('select#editCoaId').html(result);
                             getCoaSubs()
                         }
                     })
@@ -1443,6 +2063,101 @@
 
                     })
                 }
+
+                $('.yearpicker').datepicker({
+                    uiLibrary: 'bootstrap4',
+                    format: "yyyy", // Set the date format to show only the year
+                    startView: "years", // Set the starting view to years
+                    minViewMode: "years", // Set the minimum view to years
+                    autoclose: true,
+                    defaultViewDate: {
+                        year: currentYear
+                    }
+                });
+
+                $('.month-datepicker').datepicker({
+                    uiLibrary: 'bootstrap4',
+                    format: "mm", // Set the date format to show month and year
+                    startView: "months", // Set the starting view to months
+                    minViewMode: "months", // Set the minimum view to months
+                    autoclose: true,
+                    defaultViewDate: {
+                        year: currentYear,
+                        month: '04'
+                    } // Adjust as needed
+                });
+
             });
         </script>
     @endsection
+
+
+    {{-- Modal for editing a row --}}
+    <div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+        data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Plan') }}</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="textHidden" id="textHidden">
+                    <form id="editForm">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('editCoaId', __('COA') . ':') !!}
+                                {!! Form::select('editCoaId', $coa, null, [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('editSubCoaId', __('Sub COA') . ':') !!}
+                                {!! Form::select('editSubCoaId', $coaSubs, null, [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {!! Form::label('editFinancialYear', __('Financial Year') . ':') !!}
+                            <input type="text" class="form-control yearpicker" id="editFinancialYear"
+                                name="financial_year" autocomplete="off" {{-- value="{{ \Illuminate\Support\Carbon::now()->year }}" --}}>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                            <input type="text" class="form-control month-datepicker" name="editFinancialMonth"
+                                id="editFinancialMonth" {{-- value="{{ \Illuminate\Support\Carbon::now()->format('m') }}" --}}>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editQty">{{ __('Qty') }}</label>
+                            <input type="number" class="form-control" id="editQty" name="qty">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editAmount">{{ __('Amount') }}</label>
+                            <input type="text" class="form-control" id="editAmount" name="amount">
+                        </div>
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                        id="saveChanges">{{ __('Save changes') }}</button>
+                    {{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}
+                    <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>

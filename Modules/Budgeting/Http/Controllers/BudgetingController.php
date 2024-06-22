@@ -51,6 +51,7 @@ use Modules\Budgeting\Notifications\NotifyUserRequests;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetService;
 use App\Utils\{ContactUtil, ModuleUtil, ProductUtil, TransactionUtil, Util};
+use Illuminate\Support\Js;
 use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Entities\Contact;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
@@ -598,6 +599,7 @@ class BudgetingController extends Controller
 
         } else {
             $viewData = $this->budgetService->viewData->plan($businessId);
+            $viewData['userId'] = auth()->user()->id;
             $viewData['isAdmin'] = $isAdmin;
             $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
             $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
@@ -641,6 +643,701 @@ class BudgetingController extends Controller
             'message' => 'Data processed successfully',
             'data' => $budgetPlanDetailId
         ]);
+    }
+
+    public function updateReSubmit($payloads)
+    {
+        $dataRejected = $this->checkBudgetRejected($payloads);
+        $dataRejectedLength = count($dataRejected);
+        $perform = false;
+        if ($dataRejectedLength > 0) {
+            collect($dataRejected)->each(function ($item) use (&$perform) {
+                BudgetDetail::withTrashed()
+                    ->where('created_by', $item['created_by'])
+                    ->where('business_entities_id', (int) $item['business_entities_id'])
+                    ->where('business_sites_id', (int) $item['business_sites_id'])
+                    ->where('business_units_id', (int) $item['business_units_id'])
+                    ->where('chart_of_account_id',  $item['coa_id'])
+                    ->where('coa_sub_id', $item['coa_sub_id'])
+                    ->where('financial_year', $item['year'])
+                    ->where('financial_month', $item['month'])
+                    ->where('status_id', (int) ApprovalStatusEnum::REJECTED)
+                    ->update(['is_re_submit' => 1]);
+
+                BudgetApprovalHistory::query()
+                    ->where('created_by', $item['created_by'])
+                    ->where('business_entities_id', (int) $item['business_entities_id'])
+                    ->where('business_sites_id', (int) $item['business_sites_id'])
+                    ->where('business_units_id', (int) $item['business_units_id'])
+                    ->where('coa_id',  $item['coa_id'])
+                    ->where('coa_sub_id', $item['coa_sub_id'])
+                    ->where('year',  $item['year'])
+                    ->where('month',  $item['month'])
+                    ->where('approval_by_budget_controller', ApprovalStatusEnum::REJECTED)
+                    ->update(['is_re_submit' => 1]);
+                $perform = $item;
+            });
+            return ['isUpdate' => true, 'payloads' => $payloads, 'perform' => $perform];
+        }
+        return ['isUpdate' => false, 'payloads' => $payloads, 'perform' => $perform];
+    }
+
+    public function checkBudgetRejected($params)
+    {
+        return BudgetApprovalHistory::query()
+            ->select([
+                'budget_approval_histories.business_entities_id', 'budget_approval_histories.business_sites_id', 'budget_approval_histories.business_units_id',
+                'coa.id as coa_id', 'coa.accounting_code as gl_code', 'coa_sub.id as coa_sub_id', 'month', 'year', 'qty', 'amount',
+                'coa.name as coa_name', 'coa_sub.name as coa_sub_name',
+                'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name',
+                'budget_approval_histories.note', 'budget_approval_histories.created_by'
+            ])
+            ->leftjoin('chart_of_accounts as coa', 'budget_approval_histories.coa_id', '=', 'coa.id')
+            ->leftjoin('coa_subs as coa_sub', 'budget_approval_histories.coa_sub_id', '=', 'coa_sub.id')
+            ->leftjoin('business_locations as bl', 'budget_approval_histories.business_entities_id', '=', 'bl.id')
+            ->leftjoin('business_locations_sites as bls', 'budget_approval_histories.business_sites_id', '=', 'bls.id')
+            ->leftjoin('business_units as bu', 'budget_approval_histories.business_units_id', '=', 'bu.id')
+            ->where('budget_approval_histories.created_by', $params['created_by'])
+            ->where('budget_approval_histories.business_entities_id', $params['business_entities_id'])
+            ->where('budget_approval_histories.business_sites_id', $params['business_sites_id'])
+            ->where('budget_approval_histories.business_units_id', $params['business_units_id'])
+            ->where('budget_approval_histories.approval_by_budget_controller', ApprovalStatusEnum::REJECTED)
+            ->where('budget_approval_histories.is_re_submit', 0)
+            ->get();
+    }
+
+    public function getBudgetPlanRejected(Request $request)
+    {
+        $props = $request->all();
+        $param = [
+            'created_by' => $props['created_by'],
+            'business_entities_id' => $props['business_entities_id'],
+            'business_sites_id' => $props['business_sites_id'],
+            'business_units_id' => $props['business_units_id']
+        ];
+
+        $budgetRejected = $this->checkBudgetRejected($param);
+        return  response()->json(['data' => $budgetRejected]);
+    }
+
+    public function getBudgetPlanDetailAlreadyInsert(Request $request)
+    {
+        $props = $request->all();
+        $params = [
+            ['business_entities_id', '=', $props['business_entities_id']],
+            ['business_sites_id', '=', $props['business_sites_id']],
+            ['business_units_id', '=', $props['business_units_id']],
+            ['chart_of_account_id', '=', $props['chart_of_account_id']],
+            ['coa_sub_id', '=', $props['coa_sub_id']],
+            ['financial_year', '=', $props['financial_year']],
+            ['financial_month', '=', $props['financial_month']],
+        ];
+
+        $isExist = BudgetDetail::query()
+            ->where($params)
+            ->exists();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Data processed successfully',
+            'data' => $isExist,
+        ]);
+    }
+
+    public function insertOne(Request $request)
+    {
+        $rule = [
+            "business_entities_id" => "required|string",
+            "business_sites_id" => "required|string",
+            "business_units_id" => "nullable|string",
+            "coa" => "required|string",
+            "coa_sub" => "nullable|string", // this to  be revised because coa could be doesnt have sub coa 20240601
+            "amount" => "required|numeric",
+            "quantity" => "required|numeric",
+            "financial_year" => "required|string",
+            "financial_month" => "required|string",
+            "note" => 'nullable|string',
+        ];
+        $payloadRequest = $request->validate($rule);
+        // for alternaative validator
+        // $validator = \Validator::make($props, $rule)->validate();
+        // if ($validator->fails()) {
+        //     return response()->json(['errors' => $validator->errors()], 422);
+        // }
+        // $validatedData = $validator->validated();
+        // $props = $request->all();
+
+        DB::beginTransaction();
+        try {
+            $budgetDetails = [];
+            $budgetDetailHistories = [];
+            $userId = auth()->user()->id;
+            $payload[] = $payloadRequest;
+            $payload[0]['created_by'] = $userId;
+            $payload[0]['business_id'] = auth()->user()->business_id;
+            $payload[0]['chart_of_account_id'] = $payload[0]['coa'];
+            $payload[0]['coa_sub_id'] = isset($payload[0]['coa_sub']) ? $payload[0]['coa_sub'] :  null;
+            $payloadBudgetHeader = [
+                "business_id",
+                "business_units_id",
+                "business_entities_id",
+                "business_sites_id",
+                "chart_of_account_id",
+                "financial_year",
+                "month_1",
+                "month_2",
+                "month_3",
+                "month_4",
+                "month_5",
+                "month_6",
+                "month_7",
+                "month_8",
+                "month_9",
+                "month_10",
+                "month_11",
+                "month_12",
+                "yearly",
+                'created_by',
+                'created_at',
+                'updated_at',
+            ];
+            $payloadHistory = [
+                'id',
+                'budget_id',
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id',
+                'chart_of_account_id',
+                'coa_sub_id',
+                'financial_month',
+                'financial_year',
+                'quantity',
+                'amount',
+                'note',
+                'created_by',
+                'created_at',
+                'updated_at',
+            ];
+            $payloadBudgetDetail = [
+                'id',
+                'business_id',
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id',
+                'budget_id',
+                'chart_of_account_id',
+                'coa_sub_id',
+                'financial_month',
+                'financial_year',
+                'quantity',
+                'amount',
+                'is_approve',
+                'status_id',
+                'budget_date',
+                'note',
+                'created_by',
+                'created_at',
+                'updated_at',
+            ];
+
+            $budgetPlan = Budget::query()
+                ->where('created_by', $userId)
+                ->where('business_entities_id', $request->business_entities_id)
+                ->where('business_sites_id', $request->business_sites_id)
+                ->where('business_units_id', $request->business_units_id)
+                ->where('financial_year', $request->financial_year)
+                ->where('chart_of_account_id', $request->coa)
+                ->first();
+
+            if (!blank($budgetPlan)) {
+                $payload[0]['id'] = $budgetPlan->id;
+                $payload[0]['business_id'] = $budgetPlan->business_id;
+
+                $totalSetahun = 0;
+                collect(range(1, 12))->each(function ($range) use (&$payload, &$budgetPlan,  &$totalSetahun) {
+                    $bulanData = (int) $payload[0]['financial_month'];
+                    $bulanUpdate = 'month_' . $range;
+                    $bulanValue = $payload[0]['amount'];
+                    if ($range == $bulanData) {
+                        $budgetPlan->$bulanUpdate = $bulanValue;
+                        $payload[0][$bulanUpdate] = $bulanValue;
+                    } else {
+                        $payload[0][$bulanUpdate] = $budgetPlan->$bulanUpdate;
+                    }
+                    $totalSetahun = $totalSetahun + $budgetPlan->$bulanUpdate;
+                });
+                $budgetPlan->yearly = $totalSetahun;
+                $budgetPlan->created_by = $userId;
+                $budgetPlan->save();
+                $payload[0]['yearly'] = $totalSetahun;
+
+                collect($payload)->map(function ($item) use ($userId, $payloadHistory, $payloadBudgetDetail, &$budgetPlan, &$budgetDetailHistories, &$budgetDetails) {
+                    $id = Str::uuid()->toString();
+                    $item['budget_id'] = $budgetPlan['id'];
+                    $item['budget_date'] = $item['financial_year'] . '-' . $item['financial_month'] . '-01';
+                    $item['id'] = $id;
+                    $item['is_approve'] = 0;
+                    $item['status_id'] = ApprovalStatusEnum::WAITING;
+                    $iteem['created_by'] = $userId;
+                    $item['created_at'] = Carbon::now()->toDateTimeString();
+                    $item['updated_at'] = Carbon::now()->toDateTimeString();
+                    $budgetDetailHistories[] = collect($item)->only($payloadHistory);
+                    $budgetDetails[] = collect($item)->only($payloadBudgetDetail)->toArray();
+                });
+            } else {
+                collect(range(1, 12))->each(function ($item) use (&$payload) {
+                    $bulanData = (int) $payload[0]['financial_month'];
+                    $bulanUpdate = 'month_' . $item;
+                    $bulanValue = $payload[0]['amount'];
+                    if ($item == $bulanData) {
+                        $payload[0][$bulanUpdate] = $bulanValue;
+                        $payload[0]['yearly'] = $bulanValue;
+                    } else {
+                        $payload[0][$bulanUpdate] = 0;
+                    }
+                });
+
+                $default = collect($payload[0])->only($payloadBudgetHeader)->toArray();
+                $budget = Budget::create($default);
+
+                collect($payload)->each(function ($item) use (&$userId, &$budget, &$budgetDetailHistories, &$budgetDetails, &$payloadHistory, &$payloadBudgetDetail) {
+                    $id = Str::uuid()->toString();
+                    $item['budget_id'] = $budget->id;
+                    $item['budget_date'] = $item['financial_year'] . '-' . $item['financial_month'] . '-01';
+                    $item['id'] = $id;
+                    $item['is_approve'] = 0;
+                    $item['status_id'] = ApprovalStatusEnum::WAITING;
+                    $item['created_by'] = $userId;
+                    $item['created_at'] = Carbon::now()->toDateTimeString();
+                    $item['updated_at'] = Carbon::now()->toDateTimeString();
+                    $budgetDetailHistories[] = collect($item)->only($payloadHistory);
+                    $budgetDetails[] = collect($item)->only($payloadBudgetDetail)->toArray();
+                });
+            }
+
+            if (count($budgetDetails) > 0) {
+                $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
+                BudgetDetail::insert($budgetDetails);
+                // BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']); // if update its based on id and on update note , qty, amounts
+            }
+
+            DB::commit();
+            /** perform check rejected to update is_re_submit */
+            $params = [
+                'created_by' => $userId,
+                'business_entities_id' => (int) $request['business_entities_id'],
+                'business_sites_id' => (int) $request['business_sites_id'],
+                'business_units_id' => (int) $request['business_units_id']
+            ];
+            $isReSubmit = $this->updateReSubmit($params);
+
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully added !'),
+                'reSubmit' => $isReSubmit,
+            ];
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::emergency('File:' . $th->getFile() . 'Line:' . $th->getLine() . 'Message:' . $th->getMessage());
+            $output = [
+                'success' => false,
+                'errors' => $th->getPrevious(),
+                'msg' => $th->getMessage() // __ ( 'messages.something_went_wrong' ),
+            ];
+        }
+
+        return $output;
+    }
+
+    public function insertBulk(Request $request)
+    {
+        // return response()->json(['res' => $request->all()]);
+        $rules = [
+            "budget_details" => 'required|array',
+            "budget_details.*.business_entities_id" => "required|string",
+            "budget_details.*.business_sites_id" => "required|string",
+            "budget_details.*.business_units_id" => "nullable|string",
+            "budget_details.*.coa" => "required|string",
+            // "budget_details.*.coa_sub" => "required|string",
+            "budget_details.*.coa_sub" => "nullable|string",
+            "budget_details.*.amount" => "required|numeric",
+            "budget_details.*.quantity" => "required|numeric",
+            "budget_details.*.financial_year" => "required|string",
+            "budget_details.*.financial_month" => "required|string",
+            "budget_details.*.note" => 'nullable|string',
+
+            "budget_details.*.coa_name" => 'nullable|string',
+            "budget_details.*.coa_sub_name" => 'nullable|string',
+            "budget_details.*.site_name" => 'nullable|string',
+            "budget_details.*.unit_name" => 'nullable|string',
+            "budget_details.*.gl_code" => 'nullable|string',
+            "budget_details.*.id" => 'nullable|string',
+        ];
+
+        $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
+
+        $userId = auth()->user()->id;
+        $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) use ($userId) {
+            $data['chart_of_account_id'] = $data['coa'];
+            $data['coa_sub_id'] = $data['coa_sub'] ?? null;
+            $data['created_by'] = $userId;
+            $data['business_id'] = auth()->user()->business_id;
+            return $data;
+        })
+            ->groupBy(
+                [
+                    "business_entities_id",
+                    "business_sites_id",
+                    "business_units_id",
+                    "financial_year",
+                    "chart_of_account_id"
+                ]
+            )->flatten(4)
+            ->toArray();
+
+        $payloads = [];
+
+        foreach ($payloadGroups as $group) {
+            $yearly = 0;
+            $budgetData = collect(collect($group)->first())->only([
+                'business_units_id',
+                'business_sites_id',
+                'chart_of_account_id',
+                'business_entities_id',
+                'financial_year',
+                'business_id',
+                'created_by'
+
+            ])->toArray();
+
+            foreach (range(1, 12) as $index) {
+                $budgetData['month_' . $index] = collect($group)->where('financial_month', $index)
+                    ->sum(function ($d) {
+                        return $d['quantity'] * $d['amount'];
+                    });
+                $yearly = $yearly + $budgetData['month_' . $index];
+            }
+            $budgetData['yearly'] = $yearly;
+
+            $budgetDetailData = collect($group)->map(function ($item) use ($userId) {
+                return collect($item)
+                    ->put('budget_date', $item['financial_year'] . '-' . $item['financial_month'] . '-01')
+                    ->put('created_by', $userId)
+                    ->put('is_approve', 0);
+            })->toArray();
+
+            $payloads[] = ['budget' => $budgetData, 'budget_details' => $budgetDetailData];
+        }
+
+        DB::beginTransaction();
+        try {
+            $budgetDetails = [];
+            $budgetDetailHistories = [];
+            $entities = $payloads[0]['business_entities_id'];
+            $sites = $payloads[0]['business_sites_id'];
+            $units = $payloads[0]['business_units_id'];
+            $payloadHistory = [
+                'id',
+                'budget_id',
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id',
+                'chart_of_account_id',
+                'coa_sub_id',
+                'financial_month',
+                'financial_year',
+                'quantity',
+                'amount',
+                'note',
+                'created_by',
+                'created_at',
+                'updated_at',
+            ];
+            $payloadBudgetdetail = [
+                'id',
+                'business_id',
+                'business_entities_id',
+                'business_sites_id',
+                'business_units_id',
+                'budget_id',
+                'chart_of_account_id',
+                'coa_sub_id',
+                'financial_month',
+                'financial_year',
+                'quantity',
+                'amount',
+                'is_approve',
+                'status_id',
+                'budget_date',
+                'note',
+                'created_by',
+                'created_at',
+                'updated_at',
+            ];
+
+
+            collect($payloads)->map(function ($item) use (&$userId, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
+                $budgetHeader = $item['budget'];
+                $payloadBudgetDetails = $item['budget_details'];
+                $businessId = $budgetHeader['business_id'];
+                $entities = $budgetHeader['business_entities_id'];
+                $sites = $budgetHeader['business_sites_id'];
+                $units = $budgetHeader['business_units_id'];
+                $year = $budgetHeader['financial_year'];
+                $coa = $budgetHeader['chart_of_account_id'];
+
+                $budgetPlan = Budget::query()
+                    ->where('created_by', $userId)
+                    ->where('business_id', $businessId)
+                    ->where('business_entities_id', $entities)
+                    ->where('business_sites_id', $sites)
+                    ->where('business_units_id', $units)
+                    ->where('financial_year', $year)
+                    ->where('chart_of_account_id', $coa)
+                    ->first();
+
+                if (!blank($budgetPlan)) {
+                    $totalSetahun = 0;
+                    $payloadBulanData = collect($payloadBudgetDetails)->unique('financial_month')->pluck('financial_month')->toArray();
+                    collect(range(1, 12))->each(function ($range) use (&$budgetHeader, &$payloadBulanData, &$budgetPlan, &$totalSetahun) {
+                        $bulanData = 0;
+                        $rangeStr = str_pad($range, 2, '0', STR_PAD_LEFT);
+                        if (in_array($rangeStr, $payloadBulanData)) {
+                            $bulanData = (int) $rangeStr;
+                        }
+                        $bulanUpdate = 'month_' . $range;
+                        $bulanValue = $budgetHeader['month_' . $range];
+                        if ($range == $bulanData) {
+                            $budgetPlan->$bulanUpdate = $bulanValue;
+                        }
+                        $totalSetahun = $totalSetahun + $budgetPlan->$bulanUpdate;
+                    });
+                    $budgetPlan->yearly = $totalSetahun;
+                    $budgetPlan->save();
+
+                    collect($payloadBudgetDetails)->map(function ($itemBudgetDetail) use (&$userId, &$budgetDetails, &$budgetDetailHistories, &$budgetPlan, &$payloadHistory, &$payloadBudgetdetail) {
+                        $id = Str::uuid()->toString();
+                        $itemBudgetDetail['budget_id'] = $budgetPlan['id'];
+                        $itemBudgetDetail['budget_date'] = $itemBudgetDetail['financial_year'] . '-' . $itemBudgetDetail['financial_month'] . '-01';
+                        $itemBudgetDetail['id'] = $id;
+                        $itemBudgetDetail['is_approve'] = 0;
+                        $itemBudgetDetail['status_id'] = ApprovalStatusEnum::WAITING;
+                        $itemBudgetDetail['created_by'] = $userId;
+                        $itemBudgetDetail['created_at'] = Carbon::now()->toDateTimeString();
+                        $itemBudgetDetail['updated_at'] = Carbon::now()->toDateTimeString();
+                        $budgetDetailHistories[] = collect($itemBudgetDetail)->only($payloadHistory);
+                        $budgetDetails[] = collect($itemBudgetDetail)->only($payloadBudgetdetail)->toArray();
+                    });
+                } else {
+                    $newBudgetPlan = Budget::create(collect($budgetHeader)->toArray());
+                    collect($payloadBudgetDetails)->map(function ($itemBudgetDetail) use (&$userId, &$budgetDetails, &$budgetDetailHistories, &$newBudgetPlan, &$payloadHistory, &$payloadBudgetdetail) {
+                        $id = Str::uuid()->toString();
+                        $itemBudgetDetail['budget_id'] = $newBudgetPlan->id;
+                        $itemBudgetDetail['budget_date'] = $itemBudgetDetail['financial_year'] . '-' . $itemBudgetDetail['financial_month'] . '-01';
+                        $itemBudgetDetail['id'] = $id;
+                        $itemBudgetDetail['is_approve'] = 0;
+                        $itemBudgetDetail['status_id'] = ApprovalStatusEnum::WAITING;
+                        $itemBudgetDetail['created_by'] = $userId;
+                        $itemBudgetDetail['created_at'] = Carbon::now()->toDateTimeString();
+                        $itemBudgetDetail['updated_at'] = Carbon::now()->toDateTimeString();
+                        $budgetDetailHistories[] = collect($itemBudgetDetail)->only($payloadHistory);
+                        $budgetDetails[] = collect($itemBudgetDetail)->only($payloadBudgetdetail)->toArray();
+                    });
+                }
+
+                if (count($budgetDetails) > 0) {
+                    $this->budgetService->createBudgetDetailApprovalHistory($budgetDetailHistories, ApprovalStatusEnum::WAITING);
+                    BudgetDetail::insert($budgetDetails);
+                    // BudgetDetail::query()->upsert($budgetDetails, ['id'], ['note', 'quantity', 'amount']); // if update its based on id and on update note , qty, amounts
+                }
+                $budgetDetails = [];
+                $budgetDetailHistories = [];
+            });
+
+            DB::commit();
+            /** perform check rejected to update is_re_submit */
+            $params = [
+                'created_by' => $userId,
+                'business_entities_id' => $entities,
+                'business_sites_id' => $sites,
+                'business_units_id' => $units,
+            ];
+            $isReSubmit = $this->updateReSubmit($params);
+
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully added !'),
+                'reSubmit' => $isReSubmit,
+            ];
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::emergency('File:' . $th->getFile() . 'Line:' . $th->getLine() . 'Message:' . $th->getMessage());
+            $output = [
+                'success' => false,
+                'errors' => $th->getPrevious(),
+                'msg' => $th->getMessage() // __ ( 'messages.something_went_wrong' ),
+            ];
+        }
+        return $output;
+    }
+
+    public function updateGridRow(Request $request)
+    {
+        // return  response()->json(['res' => $request->all()]);
+        $props = $request->all();
+        $userId = auth()->user()->id;
+        $businessId = auth()->user()->business_id;
+
+        $props['created_by'] = $userId;
+        $props['business_id'] = $businessId;
+
+        $budgetDetail = BudgetDetail::query()
+            ->where('id', $props['id'])
+            ->first();
+        $budget = Budget::query()
+            ->where('created_by', $userId)
+            ->where('business_id', $businessId)
+            ->where('business_entities_id', $props['business_entities_id'])
+            ->where('business_sites_id', $props['business_sites_id'])
+            ->where('business_units_id', $props['business_units_id'])
+            ->where('financial_year', $props['financial_year'])
+            ->where('chart_of_account_id', $props['chart_of_account_id'])
+            ->first();
+        try {
+            DB::beginTransaction();
+            if (!blank($budget)) {
+                $totalSetahun = 0;
+                collect(range(1, 12))->each(function ($range) use (&$budget, &$totalSetahun, &$props) {
+                    $month = (int) $props['financial_month'];
+                    $bulanUpdate = 'month_' . $range;
+                    if ($range == $month) {
+                        $budget->$bulanUpdate = $props['amount'];
+                    }
+                    $totalSetahun = $totalSetahun + $budget->$bulanUpdate;
+                });
+                $budget->yearly = $totalSetahun;
+                $budget->save();
+
+                $budgetDetail->business_id = $budget['business_id'];
+                $budgetDetail->business_entities_id = $budget['business_entities_id'];
+                $budgetDetail->business_sites_id = $budget['business_sites_id'];
+                $budgetDetail->business_units_id = $budget['business_units_id'];
+                $budgetDetail->budget_id = $budget['id'];
+                $budgetDetail->chart_of_account_id = $budget['chart_of_account_id'];
+                $budgetDetail->coa_sub_id = $props['coa_sub_id'];
+                $budgetDetail->financial_month = $props['financial_month'];
+                $budgetDetail->financial_year = $props['financial_year'];
+                $budgetDetail->quantity = $props['quantity'];
+                $budgetDetail->amount = $props['amount'];
+                $budgetDetail->note = $props['note'];
+                $budgetDetail->save();
+
+                $budgetApprovalHistory = BudgetApprovalHistory::query()
+                    // ->where('budget_id', $budget['id'])
+                    ->where('budget_detail_id', $budgetDetail['id'])
+                    ->first();
+
+                $budgetApprovalHistory->budget_id = $budget['id'];
+                $budgetApprovalHistory->business_entities_id = $budget['business_entities_id'];
+                $budgetApprovalHistory->business_sites_id = $budget['business_sites_id'];
+                $budgetApprovalHistory->business_units_id = $budget['business_units_id'];
+                $budgetApprovalHistory->coa_id = $budget['chart_of_account_id'];
+                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
+                $budgetApprovalHistory->month = $props['financial_month'];
+                $budgetApprovalHistory->year = $props['financial_year'];
+                $budgetApprovalHistory->qty = $props['quantity'];
+                $budgetApprovalHistory->amount = $props['amount'];
+                $budgetApprovalHistory->save();
+            } else {
+                $payloadBudgetHeader = [
+                    "business_id",
+                    "business_units_id",
+                    "business_entities_id",
+                    "business_sites_id",
+                    "chart_of_account_id",
+                    "financial_year",
+                    "month_1",
+                    "month_2",
+                    "month_3",
+                    "month_4",
+                    "month_5",
+                    "month_6",
+                    "month_7",
+                    "month_8",
+                    "month_9",
+                    "month_10",
+                    "month_11",
+                    "month_12",
+                    "yearly",
+                    'created_by',
+                    'created_at',
+                    'updated_at',
+                ];
+
+                collect(range(1, 12))->each(function ($range) use (&$props) {
+                    $bulanData = (int) $props['financial_month'];
+                    $bulanUpdate = 'month_' . $range;
+                    $bulanValue = $props['amount'];
+                    if ($range == $bulanData) {
+                        $props[$bulanUpdate] = $bulanValue;
+                        $props['yearly'] = $bulanValue;
+                    } else {
+                        $props[$bulanUpdate] = 0;
+                    }
+                });
+
+                $budgetHeader = collect($props)->only($payloadBudgetHeader)->toArray();
+                $budget = Budget::create($budgetHeader);
+
+                $budgetDetail->budget_id = $budget->id;
+                $budgetDetail->created_by = $userId;
+                $budgetDetail->business_id = $props['business_id'];
+                $budgetDetail->business_entities_id = $props['business_entities_id'];
+                $budgetDetail->business_sites_id = $props['business_sites_id'];
+                $budgetDetail->business_units_id = $props['business_units_id'];
+                $budgetDetail->chart_of_account_id = $props['chart_of_account_id'];
+                $budgetDetail->coa_sub_id = $props['coa_sub_id'];
+                $budgetDetail->financial_month = $props['financial_month'];
+                $budgetDetail->financial_year = $props['financial_year'];
+                $budgetDetail->quantity = $props['quantity'];
+                $budgetDetail->amount = $props['amount'];
+                $budgetDetail->note = $props['note'];
+                $budgetDetail->save();
+
+                $budgetApprovalHistory = BudgetApprovalHistory::query()
+                    ->where('budget_detail_id', $budgetDetail['id'])
+                    ->first();
+                $budgetApprovalHistory->budget_id = $budget->id;
+                $budgetApprovalHistory->created_by = $userId;
+                $budgetApprovalHistory->budget_detail_id = $budgetDetail->id;
+                $budgetApprovalHistory->business_entities_id = $props['business_entities_id'];
+                $budgetApprovalHistory->business_sites_id = $props['business_sites_id'];
+                $budgetApprovalHistory->business_units_id = $props['business_units_id'];
+                $budgetApprovalHistory->coa_id = $props['chart_of_account_id'];
+                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
+                $budgetApprovalHistory->month = $props['financial_month'];
+                $budgetApprovalHistory->year = $props['financial_year'];
+                $budgetApprovalHistory->qty = $props['quantity'];
+                $budgetApprovalHistory->amount = $props['amount'];
+                $budgetApprovalHistory->note = $props['note'];
+                $budgetApprovalHistory->save();
+            }
+
+            DB::commit();
+            $output = [
+                'success' => true,
+                'msg' => __('Successfully updated !'),
+            ];
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::emergency('File:' . $th->getFile() . 'Line:' . $th->getLine() . 'Message:' . $th->getMessage());
+            $output = [
+                'success' => false,
+                'errors' => $th->getPrevious(),
+                'msg' => $th->getMessage() // __ ( 'messages.something_went_wrong' ),
+            ];
+        }
+        return $output;
     }
 
     public function create()
@@ -1606,6 +2303,7 @@ class BudgetingController extends Controller
         $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($request->user()->business_id);
         return view('budgeting::layouts.partials.budgeting.change_status_budget', compact('budgetApprovalHistories', 'status'));
     }
+
     public function changeStatusApprovalBudgetControllerPlanList(Request $request)
     {
         $props = $request->all();
@@ -1785,7 +2483,15 @@ class BudgetingController extends Controller
                     //     ->whereNotNull('business_entities_id')
                     //     ->delete();
                     // Budget::query()->whereIn('id', $budgetIds)->delete();
-                    BudgetDetail::query()->where('budget_id', $budgetIds)->delete();
+                    $updateData = ['status_id' => ApprovalStatusEnum::REJECTED];
+                    BudgetDetail::query()
+                        ->whereIn('budget_id', $budgetIds)
+                        ->whereIn('id', $budgetDetailIds)
+                        ->update($updateData);
+                    BudgetDetail::query()
+                        ->where('budget_id', $budgetIds)
+                        ->whereIn('id', $budgetDetailIds)
+                        ->delete();
                 } else {
                     BudgetApprovalHistory::whereIn('id', $budgetApprovalHistoryIds)
                         ->update(['note' => $payload['note'] ?? null, 'approval_by_budget_controller' => $payload['status_id']]);

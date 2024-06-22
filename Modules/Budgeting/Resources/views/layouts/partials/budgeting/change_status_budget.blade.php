@@ -47,7 +47,7 @@
                                 {!! Form::textarea(
                                     'note',
                                     $budgetApprovalHistory->approval_by_budget_controller == \App\Enums\ApprovalStatusEnum::REJECTED
-                                        ? $budgetApprovalHistory->note
+                                        ? $budgetApprovalHistory->note_history
                                         : '',
                                     [
                                         'style' => 'width: 100%;padding: 10px;border: 1px solid lightgrey;',
@@ -103,23 +103,29 @@
     $(document).ready(function() {
 
         $('form#update_status_plan').submit(function(e) {
-            // e.preventDefault();
+            e.preventDefault();
+            let updatedData = $('#update_status_plan').serializeArray().reduce(function(obj, item) {
+                obj[item.name] = item.value;
+                return obj;
+            }, {});
+
             var form = $(this);
             let statusId = $('select#status_id').val();
             let note = $('#note').val();
             var data = form.serialize();
             let budgetApprovalHistories = @json($budgetApprovalHistories);
+            const payload = {
+                note: updatedData.note,
+                type: null,
+                status_id: statusId,
+                budget_details: budgetApprovalHistories
+            };
 
             $.ajax({
                 method: 'POST',
                 url: $(this).attr('action'),
                 dataType: 'json',
-                data: {
-                    note,
-                    type: null,
-                    status_id: statusId,
-                    budget_details: budgetApprovalHistories
-                },
+                data: payload,
                 beforeSend: function(xhr) {
                     __disable_submit_button(form.find('button[type="submit"]'));
                 },

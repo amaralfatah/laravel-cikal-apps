@@ -267,7 +267,7 @@ class BudgetDataTableService
             ->filterColumn('approval_status_name', function ($query, $keyword) {
                 $query->whereRaw('LOWER(bas.name) LIKE ?', ["%{$keyword}%"]);
             })
-            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller'])
+            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller', 'action'])
             ->make(true);
     }
 }

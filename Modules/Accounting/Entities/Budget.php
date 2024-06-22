@@ -32,6 +32,7 @@ class Budget extends Model
         'month_11',
         'month_12',
         'yearly',
+        'created_by',
         'quarter_1',
         'quarter_2',
         'quarter_3',
@@ -42,8 +43,9 @@ class Budget extends Model
 
     protected $appends = [
         'quarterly',
-//        'yearly',
-        'semester'];
+        //        'yearly',
+        'semester'
+    ];
 
     public function getQuarterlyAttribute()
     {
@@ -54,11 +56,11 @@ class Budget extends Model
             4 => $this->quarter_4
         ]);
     }
-//
-//    public function getYearlyAttribute()
-//    {
-//        return $this->quarterly->sum();
-//    }
+    //
+    //    public function getYearlyAttribute()
+    //    {
+    //        return $this->quarterly->sum();
+    //    }
 
     public function getSemesterAttribute()
     {
@@ -68,17 +70,17 @@ class Budget extends Model
         ];
     }
 
-    public function budgetApproval():HasOne
+    public function budgetApproval(): HasOne
     {
         return $this->hasOne(BudgetApprovals::class, 'budget_id', 'id');
     }
 
-    public function budgetApprovalHistory():HasOne
+    public function budgetApprovalHistory(): HasOne
     {
         return $this->hasOne(BudgetApprovalHistory::class, 'budget_id', 'id');
     }
 
-    public function budgetApprovalHistories():HasMany
+    public function budgetApprovalHistories(): HasMany
     {
         return $this->hasMany(BudgetApprovalHistory::class, 'budget_id', 'id');
     }
@@ -92,5 +94,4 @@ class Budget extends Model
     {
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
-
 }

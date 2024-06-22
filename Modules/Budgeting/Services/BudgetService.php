@@ -151,6 +151,7 @@ class BudgetService
         $budgetDetails = collect($budgetDetailHistories)->map(function ($budgetDetailHistory) use ($note, $changeBy, $approval) {
             $isExist = BudgetApprovalHistory::withTrashed()
                 ->where('budget_id', $budgetDetailHistory['budget_id'])
+                ->where('created_by', $budgetDetailHistory['created_by'])
                 ->where('budget_detail_id', $budgetDetailHistory['id'])
                 ->where('business_entities_id', $budgetDetailHistory['business_entities_id'])
                 ->where('business_sites_id', $budgetDetailHistory['business_sites_id'])
@@ -169,6 +170,7 @@ class BudgetService
                     ->put('id', \Str::uuid()->toString())
                     ->put('approval_by_budget_controller', $approval)
                     ->put('change_by', $changeBy)
+                    ->put('created_by', $budgetDetailHistory['created_by'])
                     // ->put('note', $note)
                     ->put('budget_detail_id', $budgetDetailHistory['id'])
                     ->put('year', $budgetDetailHistory['financial_year'])
@@ -189,6 +191,7 @@ class BudgetService
         if (count($budgetDetails) > 0) {
             // BudgetApprovalHistory::query()->upsert($budgetDetails, ['budget_id', 'budget_detail_id', 'month', 'year', 'coa_id', 'coa_sub_id', 'business_entities_id', 'business_sites_id', 'business_units_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data', 'qty', 'amount']);
             $uniqueColumns = [
+                // 'created_by',
                 'budget_id',
                 'budget_detail_id',
                 'month',
@@ -204,6 +207,7 @@ class BudgetService
                 'approval_by_budget_controller',
                 'note',
                 'change_by',
+                // 'created_by',
                 'data',
                 'qty',
                 'amount'
@@ -465,6 +469,15 @@ class BudgetService
                 'budget_details.budget_id',
                 // 'bah.id as budget_detail_id',
                 'budget_details.id as budget_detail_id',
+                'bl.id as entities_id',
+                'bl.id as business_entities_id',
+                'bls.id as sites_id',
+                'bls.id as business_sites_id',
+                'bu.id as units_id',
+                'bu.id as business_units_id',
+                'coa.id as coa_id',
+                'coa.id as chart_of_account_id',
+                'coa_subs.id as coa_sub_id',
                 'bl.name as entities_name',
                 'bls.name as site_name',
                 'bu.name as unit_name',

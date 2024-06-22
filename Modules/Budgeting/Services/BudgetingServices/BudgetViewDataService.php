@@ -57,7 +57,9 @@ class BudgetViewDataService
 
         $businessEntities = $this->dropdown->businessEntities($businessId);
         $businessSites = $this->dropdown->businessSites($businessId);
+        $businessSites2 = $this->dropdown->businessSites($businessId);
         $businessUnits = $this->dropdown->businessUnits($businessId);
+        $businessUnits2 = $this->dropdown->businessUnits($businessId);
 
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
@@ -86,6 +88,9 @@ class BudgetViewDataService
             ->where('business_units_id', $defaultUnit)
             ->pluck('name', 'id') ?? [];
 
+        // $coaSubOnly = CoaSub::query()
+        //     ->where('name', '!=', '')
+        //     ->pluck('name', 'id');
 
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
@@ -96,7 +101,7 @@ class BudgetViewDataService
         );
 
         $budgetOwner = $this->dropdown->budgetOwner($businessId);
-
+        $query = (new BudgetService())->getListBudgetPlan()->first();
 
         return compact(
             'chart_of_accounts',
@@ -104,7 +109,9 @@ class BudgetViewDataService
             'calendar_year',
             'coa',
             'businessUnits',
+            'businessUnits2',
             'businessSites',
+            'businessSites2',
             'businessEntities',
             'financial_year_start',
             'financial_year',
@@ -113,8 +120,10 @@ class BudgetViewDataService
             'expanseCategories',
             'url',
             'coaSubs',
+            // 'coaSubOnly',
             'budgetOwner',
             'businessIdentityDefault',
+            'query'
         );
     }
 
