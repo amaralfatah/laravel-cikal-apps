@@ -1028,14 +1028,13 @@ class BudgetingController extends Controller
 
             $payloads[] = ['budget' => $budgetData, 'budget_details' => $budgetDetailData];
         }
-
         DB::beginTransaction();
         try {
             $budgetDetails = [];
             $budgetDetailHistories = [];
-            $entities = $payloads[0]['business_entities_id'];
-            $sites = $payloads[0]['business_sites_id'];
-            $units = $payloads[0]['business_units_id'];
+            $entities = $payloads[0]['budget']['business_entities_id'];
+            $sites = $payloads[0]['budget']['business_sites_id'];
+            $units = $payloads[0]['budget']['business_units_id'];
             $payloadHistory = [
                 'id',
                 'budget_id',
@@ -1074,7 +1073,6 @@ class BudgetingController extends Controller
                 'created_at',
                 'updated_at',
             ];
-
 
             collect($payloads)->map(function ($item) use (&$userId, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
                 $budgetHeader = $item['budget'];
