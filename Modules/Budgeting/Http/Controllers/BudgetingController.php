@@ -651,16 +651,17 @@ class BudgetingController extends Controller
         $dataRejectedLength = count($dataRejected);
         $perform = false;
         if ($dataRejectedLength > 0) {
-            collect($dataRejected)->each(function ($item) use (&$perform) {
+            collect($dataRejected)->each(function ($item) use (&$perform, &$payloads) {
                 BudgetDetail::withTrashed()
                     ->where('created_by', $item['created_by'])
                     ->where('business_entities_id', (int) $item['business_entities_id'])
                     ->where('business_sites_id', (int) $item['business_sites_id'])
                     ->where('business_units_id', (int) $item['business_units_id'])
-                    ->where('chart_of_account_id',  $item['coa_id'])
+                    // ->where('chart_of_account_id',  $item['coa_id'])
                     ->where('coa_sub_id', $item['coa_sub_id'])
                     ->where('financial_year', $item['year'])
                     ->where('financial_month', $item['month'])
+                    ->whereIn('chart_of_account_id', $payloads['coaAll'])
                     ->where('status_id', (int) ApprovalStatusEnum::REJECTED)
                     ->update(['is_re_submit' => 1]);
 
@@ -669,10 +670,11 @@ class BudgetingController extends Controller
                     ->where('business_entities_id', (int) $item['business_entities_id'])
                     ->where('business_sites_id', (int) $item['business_sites_id'])
                     ->where('business_units_id', (int) $item['business_units_id'])
-                    ->where('coa_id',  $item['coa_id'])
+                    // ->where('coa_id',  $item['coa_id'])
                     ->where('coa_sub_id', $item['coa_sub_id'])
                     ->where('year',  $item['year'])
                     ->where('month',  $item['month'])
+                    ->whereIn('coa_id', $payloads['coaAll'])
                     ->where('approval_by_budget_controller', ApprovalStatusEnum::REJECTED)
                     ->update(['is_re_submit' => 1]);
                 $perform = $item;
@@ -1030,6 +1032,7 @@ class BudgetingController extends Controller
         }
         DB::beginTransaction();
         try {
+            $coaAll = [];
             $budgetDetails = [];
             $budgetDetailHistories = [];
             $entities = $payloads[0]['budget']['business_entities_id'];
@@ -1074,7 +1077,7 @@ class BudgetingController extends Controller
                 'updated_at',
             ];
 
-            collect($payloads)->map(function ($item) use (&$userId, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
+            collect($payloads)->map(function ($item) use (&$userId, &$coaAll, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
                 $budgetHeader = $item['budget'];
                 $payloadBudgetDetails = $item['budget_details'];
                 $businessId = $budgetHeader['business_id'];
@@ -1083,6 +1086,7 @@ class BudgetingController extends Controller
                 $units = $budgetHeader['business_units_id'];
                 $year = $budgetHeader['financial_year'];
                 $coa = $budgetHeader['chart_of_account_id'];
+                $coaAll[] = $budgetHeader['chart_of_account_id'];
 
                 $budgetPlan = Budget::query()
                     ->where('created_by', $userId)
@@ -1155,6 +1159,7 @@ class BudgetingController extends Controller
             DB::commit();
             /** perform check rejected to update is_re_submit */
             $params = [
+                'coaAll' => $coaAll,
                 'created_by' => $userId,
                 'business_entities_id' => $entities,
                 'business_sites_id' => $sites,
