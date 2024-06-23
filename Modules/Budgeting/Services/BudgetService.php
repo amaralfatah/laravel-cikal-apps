@@ -879,6 +879,7 @@ class BudgetService
 
     public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
     {
+        /** masih ada PR jika vendorrnya digaanti di edit di menu data vereificaation makaa haarus query ke masteer vendor dan update dg data vendor teerbarau termaasuk merubah WHT   */
         $budgetRequest = BudgetRequests::where('id', $budgetId)->with(['contact' => function ($query) {
             $query->with('taxRate');
         }])->first();
@@ -898,7 +899,8 @@ class BudgetService
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
 
         $isNpwpVendor = $budgetRequest->contact->is_npwp;
-        $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
+        // $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
+        $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
         $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount : $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount_non_npwp;
         $wht = $payloadBR->contact->tax_rate ? $wht : 0;
 

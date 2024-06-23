@@ -1,4 +1,4 @@
-<div class="modal-dialog  modal-lg" style="min-width: 90%" role="document">
+<div class="modal-dialog  modal-lg" style="min-width: 80%" role="document">
     <div class="modal-content">
         {!! Form::open([
             'url' => action('\Modules\Budgeting\Http\Controllers\BudgetingController@updateBudgetDataVerification', [
@@ -306,7 +306,8 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('final_total', __('VAT Amount') . ':') !!}
-                                {!! Form::text('final_total', number_format($query->transactions[0]['final_total'], 0, ',', '.') ?? 0, [
+                                {{-- {!! Form::text('final_total', number_format($query->transactions[0]['final_total'], 0, ',', '.') ?? 0, [ --}}
+                                {!! Form::text('final_total', number_format($query->transactions[0]['tax_amount'], 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'final_total',
                                     'disabled',
@@ -422,7 +423,7 @@
                                     'tax_wht_desc',
                                     $query->contact->taxRate
                                         ? optional($query->contact->taxRate)->name . '  -  ' . optional($query->contact->taxRate)->tax_object_desc
-                                        : null,
+                                        : 'No-WHT',
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -512,16 +513,14 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            {!! Form::label('invoice_to', __('Invoice To')) !!}
-                            <div>
-                                {!! Form::select('invoice_to', $sites, $query->businessLocation->id ?? null, [
-                                    'class' => 'form-control select2',
-                                    'style' => 'width: 100%;',
-                                    'disabled',
-                                    'placeholder' => __('Invoice To'),
-                                ]) !!}
-                            </div>
+                            {!! Form::label('desc', __('Description')) !!}
+                            {!! Form::text('desc', $query->desc, [
+                                'class' => 'form-control',
+                                'disabled',
+                                'placeholder' => __('-'),
+                            ]) !!}
                         </div>
+
 
                         {{-- <div class="form-group">
                             {!! Form::label('contact_type', __('Contact type')) !!}
@@ -554,7 +553,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_name', __('Bank Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_name', 'Bank Name', [
+                            {!! Form::text('bank_name', $query->contact->custom_field2, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -565,7 +564,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_name', 'Bank Account Name', [
+                            {!! Form::text('bank_account_name', $query->contact->custom_field3, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -576,7 +575,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_number', 'Bank Account Number', [
+                            {!! Form::text('bank_account_number', $query->contact->custom_field1, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -587,7 +586,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_address', __('Bank Account Adddress')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_address', 'Bank Account Address', [
+                            {!! Form::text('bank_account_address', $query->contact->custom_field4, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -596,18 +595,6 @@
                     </div>
                 </div>
                 <hr>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('desc', __('Description')) !!}
-                            {!! Form::text('desc', $query->desc, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
-                        </div>
-                    </div>
-                </div>
 
                 <!-- Note -->
                 {{--                <div class="row"> --}}
@@ -686,7 +673,7 @@
 
         </div>
         <!-- Bill Detail-->
-        <div class="modal-body tab-item-detail hidden">
+        <div class="modal-body tab-item-detail hidden" style="max-height: 500px; overflow-y: auto">
             @foreach ($query->transactions as $transaction)
                 <div class="border padding-10 margin-bottom-20 "
                     style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
@@ -784,8 +771,16 @@
                             </div>
 
                             <div class="form-group">
+                                {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
+                                {!! Form::text('bank_account_number', $query->contact->custom_field1, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ]) !!}
+                            </div>
+                            <div class="form-group">
                                 {!! Form::label('bank_name', __('Bank Name')) !!}
-                                {!! Form::text('bank_name', 'Bank Name', [
+                                {!! Form::text('bank_name', $query->contact->custom_field2, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -793,7 +788,7 @@
                             </div>
                             <div class="form-group">
                                 {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
-                                {!! Form::text('bank_account_name', 'Bank Account Name', [
+                                {!! Form::text('bank_account_name', $query->contact->custom_field3, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -1010,7 +1005,7 @@
             </div>
         </div>
         <!-- Documents -->
-        <div class="modal-body tab-item-detail hidden">
+        <div class="modal-body tab-item-detail hidden" style="max-height: 500px; overflow-y: auto">
 
             <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px"
                 id="documents">

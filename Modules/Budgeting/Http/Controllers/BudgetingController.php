@@ -178,7 +178,6 @@ class BudgetingController extends Controller
 
         if (request()->ajax()) {
             $query          = $this->ftaService->getDataFta();
-            // return response()->json(['data' => $query->get()]);
             $this->ftaService->filteredData($query);
             return $this->ftaService->datatablesList($query);
         }
