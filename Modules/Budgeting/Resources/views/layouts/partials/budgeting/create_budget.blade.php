@@ -637,9 +637,7 @@
                         const $row = $(this.node());
                         const $checkbox = $row.find('.row-checkbox');
                         $checkbox.prop('checked', isChecked);
-                        console.log({
-                            data
-                        });
+
                         if (isChecked) {
                             if (!checkAll.length) {
                                 checkAll.push({
@@ -955,6 +953,7 @@
                                     );
                                     dataTable = data;
                                     reloadTable();
+                                    itemBudgetPlan = [];
                                 },
                                 error: function(e) {
                                     console.error(e.responseText);
