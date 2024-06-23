@@ -951,7 +951,8 @@
                                             );
                                         })
                                     );
-                                    dataTable = data;
+                                    dataTable = (dataTable.length === itemBudgetPlan
+                                        .length) ? [] : data;
                                     reloadTable();
                                     itemBudgetPlan = [];
                                 },
