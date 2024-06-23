@@ -294,6 +294,7 @@
                 <th style="font-size: 13px;">Business Entities</th>
                 <th style="font-size: 13px;">Business Sites</th>
                 <th style="font-size: 13px;">Business Units</th>
+                <th style="font-size: 13px;">Department</th>
                 <th style="font-size: 13px;">Description</th>
                 <th style="font-size: 13px;">Note Incomplete</th>
                 <th style="font-size: 13px;">Budget Type</th>
@@ -710,6 +711,9 @@
                 }, {
                     data: 'units_name',
                     name: 'bu.name'
+                }, {
+                    data: 'department',
+                    name: 'cat.name'
                 }, {
                     data: 'desc',
                     name: 'budget_requests.desc'

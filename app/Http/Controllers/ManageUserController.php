@@ -138,6 +138,11 @@ class ManageUserController extends Controller
 			abort(403, 'Unauthorized action.');
 		}
 
+		$props = $request->all();
+		if (blank($props['essentials_department_id'])) {
+			return response()->json(['success' => 0, 'msg' => 'please fill HRIS Department']);
+		}
+
 		try {
 			if (!empty($request->input('dob'))) {
 				$request['dob'] = $this->moduleUtil->uf_date($request->input('dob'));
@@ -165,7 +170,7 @@ class ManageUserController extends Controller
 			];
 		}
 		return response()->json($output);
-		//		return redirect ( 'users' )->with ( 'status', $output );
+		// return redirect('users')->with('status', $output);
 	}
 
 	/**

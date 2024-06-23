@@ -62,9 +62,11 @@ class BudgetDataTableService
         }
 
         if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
-            $user_id = auth()->user()->id;
-            $query->where(function (Builder $query) use ($user_id) {
-                $query->where('budget_requests.created_by', $user_id);
+            $userId = auth()->user()->id;
+            $categoryId = auth()->user()->essentials_department_id;
+            $query->where(function (Builder $query) use ($userId, $categoryId) {
+                // $query->where('budget_requests.created_by', $userId);
+                $query->where('budget_requests.category_id', $categoryId);
             });
         }
 
@@ -208,21 +210,29 @@ class BudgetDataTableService
             });
         }
 
-        // if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
-        //     $user_id = auth()->user()->id;
-        //     $query->where(function (Builder $query) use ($user_id) {
-        //         $query->where('budgets.created_by', $user_id);
-        //     });
-        // }
+        if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
+            $userId = auth()->user()->id;
+            $categoryId = auth()->user()->essentials_department_id;
+            $query->where(function (Builder $query) use ($userId, $categoryId) {
+                // $query->where('budgets.created_by', $user_id);
+                // $query->where('bah.created_by', $userId);
+                $query->where('cat.id', $categoryId);
+            });
+        }
 
         return datatables()->eloquent($query)
             ->editColumn('status_controller', function ($row) {
-                return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
-                        <span class="label" style="background-color:' . $row->status_color . ';" >
-                            ' . $row->status_name . '
-                        </span>
-                    </a>
-                ';
+                if (auth()->user()->can('budgeting.approval_as_creator')) {
+                    return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
+                            <span class="label" style="background-color:' . $row->status_color . ';" >
+                                ' . $row->status_name . '
+                            </span>
+                        </a>
+                    ';
+                }
+                return '<span class="label" style="background-color:' . $row->status_color . ';" >
+                                    ' . $row->status_name . '
+                                </span>';
             })
             ->editColumn(
                 'amount',

@@ -334,6 +334,7 @@ class BudgetService
 
     public function getDetailBudgetRequest(): Builder
     {
+        $userId = auth()->user()->id;
         return BudgetRequests::query()
             ->whereNull('budget_requests.deleted_at')
             ->with(['approval'])
@@ -378,6 +379,7 @@ class BudgetService
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
+                'cat.name as department',
                 DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
             )
             ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
@@ -390,8 +392,10 @@ class BudgetService
             ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')
             ->leftJoin('budget_approval_statuses as bo', 'budget_approvals.approval_by_budget_owner', '=', 'bo.status_id')
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
+            ->leftJoin('categories as cat', 'budget_requests.category_id', '=', 'cat.id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
+            // ->where('budget_requests.created_by', $userId)
             ->groupBy('budget_no')
             ->orderBy('budget_requests.id', 'desc');
     }
@@ -467,6 +471,7 @@ class BudgetService
             ->select(
                 // 'budget_details.id',
                 'bah.id',
+                'cat.name as department',
                 'budget_details.budget_id',
                 // 'bah.id as budget_detail_id',
                 'budget_details.id as budget_detail_id',
@@ -497,15 +502,18 @@ class BudgetService
                 'budget_details.created_at as created_at',
                 'budget_details.updated_at as updated_at'
             )
+            ->leftJoin('budgets as budget', 'budget_details.budget_id', '=', 'budget.id')
             ->leftJoin('business_locations as bl', 'budget_details.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_details.business_sites_id', '=', 'bls.id')
             ->leftJoin('business_units as bu', 'budget_details.business_units_id', '=', 'bu.id')
             ->leftJoin('chart_of_accounts as coa', 'budget_details.chart_of_account_id', '=', 'coa.id')
             ->leftJoin('coa_subs as coa_subs', 'budget_details.coa_sub_id', '=', 'coa_subs.id')
             ->leftjoin('budget_approval_histories as bah', 'budget_details.id', '=', 'bah.budget_detail_id')
-            ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
+            // ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
+            ->leftJoin('budget_approval_statuses as bas', 'budget_details.status_id', '=', 'bas.status_id')
+            ->leftJoin('categories as cat', 'budget.category_id', '=', 'cat.id')
             ->whereNotNull('bah.business_entities_id')
-            ->where('bah.created_by', $userId)
+            // ->where('bah.created_by', $userId)
             ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')
             ->orderBy('bah.created_at', 'desc');
     }
@@ -1279,6 +1287,9 @@ class BudgetService
     {
         $isExistBudgetRequests = BudgetRequests::query()
             ->where('business_units_id', $payload['business_units_id'])
+            ->where('business_sites_id', $payload['business_sites_id'])
+            ->where('business_entities_id', $payload['business_entities_id'])
+            ->where('created_by', $payload['created_by'])
             ->whereNull('deleted_at')->first();
 
         if ($isExistBudgetRequests) {

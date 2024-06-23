@@ -773,8 +773,11 @@ class BudgetingController extends Controller
             $budgetDetails = [];
             $budgetDetailHistories = [];
             $userId = auth()->user()->id;
+            $categoryId = auth()->user()->essentials_department_id;
+
             $payload[] = $payloadRequest;
             $payload[0]['created_by'] = $userId;
+            $payload[0]['category_id'] = $categoryId;
             $payload[0]['business_id'] = auth()->user()->business_id;
             $payload[0]['chart_of_account_id'] = $payload[0]['coa'];
             $payload[0]['coa_sub_id'] = isset($payload[0]['coa_sub']) ? $payload[0]['coa_sub'] :  null;
@@ -783,6 +786,7 @@ class BudgetingController extends Controller
                 "business_units_id",
                 "business_entities_id",
                 "business_sites_id",
+                'category_id',
                 "chart_of_account_id",
                 "financial_year",
                 "month_1",
@@ -842,7 +846,8 @@ class BudgetingController extends Controller
             ];
 
             $budgetPlan = Budget::query()
-                ->where('created_by', $userId)
+                // ->where('created_by', $userId)
+                ->where('category_id', $categoryId)
                 ->where('business_entities_id', $request->business_entities_id)
                 ->where('business_sites_id', $request->business_sites_id)
                 ->where('business_units_id', $request->business_units_id)
@@ -869,6 +874,7 @@ class BudgetingController extends Controller
                 });
                 $budgetPlan->yearly = $totalSetahun;
                 $budgetPlan->created_by = $userId;
+                $budgetPlan->category_id = $categoryId;
                 $budgetPlan->save();
                 $payload[0]['yearly'] = $totalSetahun;
 
@@ -978,10 +984,13 @@ class BudgetingController extends Controller
         $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
 
         $userId = auth()->user()->id;
-        $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) use ($userId) {
+        $categoryId = auth()->user()->essentials_department_id;
+
+        $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) use ($userId, $categoryId) {
             $data['chart_of_account_id'] = $data['coa'];
             $data['coa_sub_id'] = $data['coa_sub'] ?? null;
             $data['created_by'] = $userId;
+            $data['category_id'] = $categoryId;
             $data['business_id'] = auth()->user()->business_id;
             return $data;
         })
@@ -990,6 +999,7 @@ class BudgetingController extends Controller
                     "business_entities_id",
                     "business_sites_id",
                     "business_units_id",
+                    // "category_id",
                     "financial_year",
                     "chart_of_account_id"
                 ]
@@ -997,7 +1007,6 @@ class BudgetingController extends Controller
             ->toArray();
 
         $payloads = [];
-
         foreach ($payloadGroups as $group) {
             $yearly = 0;
             $budgetData = collect(collect($group)->first())->only([
@@ -1007,8 +1016,8 @@ class BudgetingController extends Controller
                 'business_entities_id',
                 'financial_year',
                 'business_id',
+                'category_id',
                 'created_by'
-
             ])->toArray();
 
             foreach (range(1, 12) as $index) {
@@ -1019,7 +1028,6 @@ class BudgetingController extends Controller
                 $yearly = $yearly + $budgetData['month_' . $index];
             }
             $budgetData['yearly'] = $yearly;
-
             $budgetDetailData = collect($group)->map(function ($item) use ($userId) {
                 return collect($item)
                     ->put('budget_date', $item['financial_year'] . '-' . $item['financial_month'] . '-01')
@@ -1029,6 +1037,7 @@ class BudgetingController extends Controller
 
             $payloads[] = ['budget' => $budgetData, 'budget_details' => $budgetDetailData];
         }
+
         DB::beginTransaction();
         try {
             $coaAll = [];
@@ -1076,7 +1085,7 @@ class BudgetingController extends Controller
                 'updated_at',
             ];
 
-            collect($payloads)->map(function ($item) use (&$userId, &$coaAll, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
+            collect($payloads)->map(function ($item) use (&$userId, &$categoryId, &$coaAll, &$budgetDetails, &$budgetDetailHistories, &$payloadHistory, &$payloadBudgetdetail) {
                 $budgetHeader = $item['budget'];
                 $payloadBudgetDetails = $item['budget_details'];
                 $businessId = $budgetHeader['business_id'];
@@ -1088,7 +1097,8 @@ class BudgetingController extends Controller
                 $coaAll[] = $budgetHeader['chart_of_account_id'];
 
                 $budgetPlan = Budget::query()
-                    ->where('created_by', $userId)
+                    // ->where('created_by', $userId)
+                    ->where('category_id', $categoryId)
                     ->where('business_id', $businessId)
                     ->where('business_entities_id', $entities)
                     ->where('business_sites_id', $sites)

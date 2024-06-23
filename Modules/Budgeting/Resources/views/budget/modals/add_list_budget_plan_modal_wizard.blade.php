@@ -290,6 +290,7 @@
                 <th>Entities</th>
                 <th>Site</th>
                 <th>Unit</th>
+                <th>Department</th>
                 <th>Status</th>
                 <th>Year</th>
                 <th>Month</th>
@@ -775,6 +776,10 @@
                     {
                         data: 'unit_name',
                         name: 'unit_name'
+                    },
+                    {
+                        data: 'department',
+                        name: 'department'
                     },
                     {
                         data: 'status_controller',

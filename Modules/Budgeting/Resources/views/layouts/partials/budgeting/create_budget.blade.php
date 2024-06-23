@@ -9,91 +9,91 @@
         @component('budgeting::components.box')
             @slot('body')
                 @php
-                    // $dataTableConfig = [
-                    //     'processing' => true,
-                    //     //                                        'serverSide'=> true,
-                    //     'searching' => false,
-                    //     'paging' => false,
-                    //     'info' => false,
-                    //     'ajax' => '/budget/plans',
-                    //     'order' => [], // disable sort table
-                    //     'columnDefs' => [
-                    //         [
-                    //             // disable sort table
-                    //             'targets' => 'no-sort',
-                    //             'orderable' => false,
-                    //             'searchable' => false,
-                    //         ],
-                    //     ],
-                    //     'columns' => [
-                    //         ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
-                    //         [
-                    //             'data' => 'amount',
-                    //             'name' => 'amount',
-                    //             'className' => 'text-right number-format display-on-view',
-                    //         ],
-                    //         [
-                    //             'data' => 'used_amount',
-                    //             'name' => 'used_amount',
-                    //             'className' => 'text-right number-format  display-on-view',
-                    //         ],
-                    //         [
-                    //             'data' => 'balance',
-                    //             'name' => 'balance',
-                    //             'className' => 'text-right number-format number-color display-on-view',
-                    //         ],
-                    //     ],
-                    //     // disable sort table
-                    //     'aoColumnDefs' => [
-                    //         ['bSortable' => false, 'aTargets' => [0]],
-                    //         ['bSearchable' => false, 'aTargets' => [0]],
-                    //     ],
-                    // ];
+                    $dataTableConfig = [
+                        'processing' => true,
+                        //                                        'serverSide'=> true,
+                        'searching' => false,
+                        'paging' => false,
+                        'info' => false,
+                        'ajax' => '/budget/plans',
+                        'order' => [], // disable sort table
+                        'columnDefs' => [
+                            [
+                                // disable sort table
+                                'targets' => 'no-sort',
+                                'orderable' => false,
+                                'searchable' => false,
+                            ],
+                        ],
+                        'columns' => [
+                            ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
+                            [
+                                'data' => 'amount',
+                                'name' => 'amount',
+                                'className' => 'text-right number-format display-on-view',
+                            ],
+                            [
+                                'data' => 'used_amount',
+                                'name' => 'used_amount',
+                                'className' => 'text-right number-format  display-on-view',
+                            ],
+                            [
+                                'data' => 'balance',
+                                'name' => 'balance',
+                                'className' => 'text-right number-format number-color display-on-view',
+                            ],
+                        ],
+                        // disable sort table
+                        'aoColumnDefs' => [
+                            ['bSortable' => false, 'aTargets' => [0]],
+                            ['bSearchable' => false, 'aTargets' => [0]],
+                        ],
+                    ];
 
-                    // (function () {
-                    //     function getDataTableSetting($isExist, $dataTableConfig, $url = null)
-                    //     {
-                    //         if ($url) {
-                    //             $dataTableConfig['ajax'] = $url;
-                    //         }
-                    //         return $dataTableConfig;
-                    //     }
-                    // })();
+                    (function () {
+                        function getDataTableSetting($isExist, $dataTableConfig, $url = null)
+                        {
+                            if ($url) {
+                                $dataTableConfig['ajax'] = $url;
+                            }
+                            return $dataTableConfig;
+                        }
+                    })();
 
-                    // (function () {
-                    //     function getTableHeader($isExist)
-                    //     {
-                    //         $header = [
-                    //             ['name' => 'Period', 'class' => ''],
-                    //             ['name' => 'amount', 'class' => 'display-on-view'],
-                    //             ['name' => 'Used amount', 'class' => 'display-on-view'],
-                    //             ['name' => 'Balance', 'class' => 'display-on-view'],
-                    //         ];
-                    //         return $header;
-                    //     }
-                    // })();
+                    (function () {
+                        function getTableHeader($isExist)
+                        {
+                            $header = [
+                                ['name' => 'Period', 'class' => ''],
+                                ['name' => 'amount', 'class' => 'display-on-view'],
+                                ['name' => 'Used amount', 'class' => 'display-on-view'],
+                                ['name' => 'Balance', 'class' => 'display-on-view'],
+                            ];
+                            return $header;
+                        }
+                    })();
 
-                    // (function () {
-                    //     function getUrl($range, $coa, $businessIdentityDefault)
-                    //     {
-                    //         return '/budget/plans?report_range=' .
-                    //             $range .
-                    //             '&chart_of_account_id=' .
-                    //             collect($coa)->keys()->first() .
-                    //             '&business_units_id=' .
-                    //             (collect(
-                    //                 collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ??
-                    //                     [],
-                    //             )->first()->id ??
-                    //                 null) .
-                    //             '&business_entities_id=' .
-                    //             ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
-                    //             '&business_sites_id=' .
-                    //             (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
-                    //             '&financial_year=' .
-                    //             \Illuminate\Support\Carbon::now()->year;
-                    //     }
-                    // })();
+                    (function () {
+                        function getUrl($range, $coa, $businessIdentityDefault)
+                        {
+                            return '/budget/plans?report_range=' .
+                                $range .
+                                '&chart_of_account_id=' .
+                                collect($coa)->keys()->first() .
+                                '&business_units_id=' .
+                                (collect(
+                                    collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ??
+                                        [],
+                                )->first()->id ??
+                                    null) .
+                                '&business_entities_id=' .
+                                ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
+                                '&business_sites_id=' .
+                                (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
+                                '&financial_year=' .
+                                \Illuminate\Support\Carbon::now()->year;
+                        }
+                    })();
                 @endphp
 
                 <div class="row form-add-budget">

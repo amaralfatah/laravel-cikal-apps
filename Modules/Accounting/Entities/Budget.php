@@ -18,6 +18,7 @@ class Budget extends Model
         'business_entities_id',
         'business_sites_id',
         'business_units_id',
+        'category_id',
         'financial_year',
         'month_1',
         'month_2',
