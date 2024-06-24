@@ -17,277 +17,1152 @@ class BusinessLocationSiteSeeder extends Seeder
      */
     public function run()
     {
-        $businessId = 1;
-        $datas = [
+        // $businessId = 1;
+        // $datas = [
+        //     [
+        //         "name" => "Rumah Main Cikal Bandung",
+        //         "alias" => "RMC-BDG",
+        //         "code" => "09",
+        //         "landmark" => "Jl. Rangga Malela No. 1",
+        //         "sub_district" => "Taman Sari",
+        //         "district" => "Bandung Wetan",
+        //         "city" => "Bandung",
+        //         "state" => "Jawa Barat",
+        //         "zip_code" => "40114",
+        //         "alternate_number" => "(022) 4266-935",
+        //         "mobile" => "0811-8601-027",
+        //         "email" => "info.rmcbandung@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Rumah Main Cikal Lebak Bulus",
+        //         "alias" => "RMC-LB",
+        //         "code" => "12",
+        //         "landmark" => "Jl. Lebak Bulus II No. 16, RT. 006/RW. 004",
+        //         "sub_district" => "Cilandak Barat",
+        //         "district" => "Cilandak",
+        //         "city" => "Jakarta Selatan",
+        //         "state" => "DKI Jakarta",
+        //         "zip_code" => "12430",
+        //         "alternate_number" => "(021) 2276-1136",
+        //         "mobile" => "0811-8601-023",
+        //         "email" => "info.rmclebakbulus@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Rumah Main Cikal Serpong",
+        //         "alias" => "RMC-SER",
+        //         "code" => "08",
+        //         "landmark" => "Jl. Ciater",
+        //         "sub_district" => "Rawa Mekar Jaya",
+        //         "district" => "Serpong",
+        //         "city" => "Tangerang Selatan",
+        //         "state" => "Banten",
+        //         "zip_code" => "15310",
+        //         "alternate_number" => "(021) 7587-5675 ",
+        //         "mobile" => "0811-8601-027",
+        //         "email" => "info.rmcserpong@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Rumah Main Cikal Surabaya",
+        //         "alias" => "RMC-SBY",
+        //         "code" => "11",
+        //         "landmark" => "Jl. Raya Lontar No. 103",
+        //         "sub_district" => "Lontar",
+        //         "district" => "Sambikerep",
+        //         "city" => "Surabaya",
+        //         "state" => "Jawa Timur",
+        //         "zip_code" => "60216",
+        //         "alternate_number" => "(031) 7527-900",
+        //         "mobile" => "0812-3445-1335",
+        //         "email" => "info.surabaya@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Sekolah Cikal Amri Setu",
+        //         "alias" => "SC-SETU",
+        //         "code" => "02",
+        //         "landmark" => "Jl. Raya Setu No. 3,  RT. 2/RW. 5",
+        //         "sub_district" => "Setu",
+        //         "district" => "Cipayung",
+        //         "city" => "Jakarta Timur",
+        //         "state" => "DKI Jakarta",
+        //         "zip_code" => "13880",
+        //         "alternate_number" => "(021)  8499-8545",
+        //         "mobile" => "0811-8456-599",
+        //         "email" => "info.setu@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Sekolah Cikal Bandung",
+        //         "alias" => "SC-BDG",
+        //         "code" => "17",
+        //         "landmark" => "Jl. Rangga Malela No. 1",
+        //         "sub_district" => "Taman Sari",
+        //         "district" => "Bandung Wetan",
+        //         "city" => "Bandung",
+        //         "state" => "Jawa Barat",
+        //         "zip_code" => "40114",
+        //         "alternate_number" => "(022) 4266-935",
+        //         "mobile" => "0811-8601-027",
+        //         "email" => "info.bandung@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Sekolah Cikal Lebak Bulus",
+        //         "alias" => "SC-LB",
+        //         "code" => "16",
+        //         "landmark" => "Jl. Lebak Bulus I, RT. 006/RW. 004",
+        //         "sub_district" => "Cilandak Barat",
+        //         "district" => "Cilandak",
+        //         "city" => "Jakarta Selatan",
+        //         "state" => "DKI Jakarta",
+        //         "zip_code" => "12430",
+        //         "alternate_number" => "(021) 2276-1136",
+        //         "mobile" => "0811-8601-023",
+        //         "email" => "info.lebakbulus@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Sekolah Cikal Serpong",
+        //         "alias" => "SC-SER",
+        //         "code" => "05",
+        //         "landmark" => "Jl. Ciater",
+        //         "sub_district" => "Rawa Mekar Jaya",
+        //         "district" => "Serpong",
+        //         "city" => "Tangerang Selatan",
+        //         "state" => "Banten",
+        //         "zip_code" => "15310",
+        //         "alternate_number" => "(021) 7587-5675 ",
+        //         "mobile" => "0811-8601-027",
+        //         "email" => "info.serpong@cikal.co.id"
+        //     ],
+        //     [
+        //         "name" => "Sekolah Cikal Surabaya",
+        //         "alias" => "SC-SBY",
+        //         "code" => "03",
+        //         "landmark" => "Jl. Raya Lontar No. 103",
+        //         "sub_district" => "Lontar",
+        //         "district" => "Sambikerep",
+        //         "city" => "Surabaya",
+        //         "state" => "Jawa Timur",
+        //         "zip_code" => "60216",
+        //         "alternate_number" => "(031) 7527-900",
+        //         "mobile" => "0812-3445-1335",
+        //         "email" => "info.surabaya@cikal.co.id"
+        //     ]
+        // ];
+        // $default = [
+        //     'invoice_scheme_id' => 1,
+        //     'business_id' => $businessId,
+        //     'sale_invoice_scheme_id' => 1,
+        //     'invoice_layout_id' => 1,
+        //     'sale_invoice_layout_id' => 1,
+        //     'selling_price_group_id' => 0,
+        //     'default_payment_accounts' => 1,
+        //     'is_active' => 1,
+        // ];
+
+        // $mapLocations =  [
+        //     [
+        //         'location' => 'PT-CA',
+        //         'site' => 'SC-SETU'
+        //     ],
+        //     [
+        //         'location' => 'PT-CES',
+        //         'site' => 'RMC-SBY'
+        //     ],
+        //     [
+        //         'location' => 'PT-CES',
+        //         'site' => 'SC-SBY'
+        //     ],
+        //     [
+        //         'location' => 'PT-RMC',
+        //         'site' => 'RMC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'PT-RMC',
+        //         'site' => 'SC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'RMC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'SC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'RMC-SBY'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'SC-SBY'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'RMC-LB'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'SC-LB'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'RMC-SER'
+        //     ],
+        //     [
+        //         'location' => 'PT-SC',
+        //         'site' => 'SC-SER'
+        //     ],
+        //     [
+        //         'location' => 'KSO',
+        //         'site' => 'RMC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'KSO',
+        //         'site' => 'SC-BDG'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'RMC-LB'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'RMC-SER'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'RMC-SBY'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'SC-SETU'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'SC-LB'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'SC-SER'
+        //     ],
+        //     [
+        //         'location' => 'YCK',
+        //         'site' => 'SC-SBY'
+        //     ]
+        // ];
+
+        // try {
+        //     DB::beginTransaction();
+        //     foreach ($mapLocations as $map){
+        //         $businessLocation = BusinessLocation::query()->where('alias', $map['location'])->first();
+
+        //         foreach ($datas as $data){
+        //             $data['business_id'] = $businessId;
+        //             $data['business_sites_id'] = $businessLocation->id;
+        //             $payload = array_merge($data, $default);
+        //             if($payload['alias'] == $map['site']){
+        //                 $entityWithSameAlias = BusinessEntities::query()
+        //                     ->where('alias', $map['site'])
+        //                     ->where('business_sites_id', $payload['business_sites_id'])
+        //                     ->first();
+        //                 if(!blank($entityWithSameAlias)){
+        //                     $entityWithSameAlias->update($data);
+        //                 } else{
+        //                     BusinessEntities::create($payload);
+        //                 }
+        //             }
+        //         };
+
+        //     }
+        //     $inputIds = [];
+        //     foreach ($mapLocations as $map) {
+        //         $businessLocation = BusinessLocation::query()->where('alias', $map['location'])->first();
+        //         $entityWithSameAlias = BusinessEntities::query()
+        //             ->where('alias', $map['site'])
+        //             ->where('business_sites_id', $businessLocation->id)
+        //             ->first();
+        //         $inputIds[]= $entityWithSameAlias->id;
+        //     }
+
+        //     BusinessEntities::query()->whereNotIn('id', $inputIds)->delete();
+        //     BusinessEntities::query()->whereNull('alias')->orWhere('business_id','!=', $businessId)->delete();
+        //     DB::commit();
+        // }catch (\Exception $e){
+        //     DB::rollBack();
+        //     dd($e->getMessage());
+        // }
+
+        $sites = [
             [
+                "id" => 15,
+                "business_sites_id" => 1,
+                "business_id" => 1,
                 "name" => "Rumah Main Cikal Bandung",
                 "alias" => "RMC-BDG",
                 "code" => "09",
                 "landmark" => "Jl. Rangga Malela No. 1",
-                "sub_district" => "Taman Sari",
+                "country" => null,
                 "district" => "Bandung Wetan",
-                "city" => "Bandung",
+                "sub_district" => "Taman Sari",
                 "state" => "Jawa Barat",
+                "city" => "Bandung",
                 "zip_code" => "40114",
-                "alternate_number" => "(022) 4266-935",
                 "mobile" => "0811-8601-027",
-                "email" => "info.rmcbandung@cikal.co.id"
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.rmcbandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
             ],
             [
-                "name" => "Rumah Main Cikal Lebak Bulus",
-                "alias" => "RMC-LB",
-                "code" => "12",
-                "landmark" => "Jl. Lebak Bulus II No. 16, RT. 006/RW. 004",
-                "sub_district" => "Cilandak Barat",
-                "district" => "Cilandak",
-                "city" => "Jakarta Selatan",
-                "state" => "DKI Jakarta",
-                "zip_code" => "12430",
-                "alternate_number" => "(021) 2276-1136",
-                "mobile" => "0811-8601-023",
-                "email" => "info.rmclebakbulus@cikal.co.id"
-            ],
-            [
+                "id" => 7,
+                "business_sites_id" => 1,
+                "business_id" => 1,
                 "name" => "Rumah Main Cikal Serpong",
                 "alias" => "RMC-SER",
-                "code" => "08",
-                "landmark" => "Jl. Ciater",
-                "sub_district" => "Rawa Mekar Jaya",
-                "district" => "Serpong",
-                "city" => "Tangerang Selatan",
-                "state" => "Banten",
-                "zip_code" => "15310",
-                "alternate_number" => "(021) 7587-5675 ",
-                "mobile" => "0811-8601-027",
-                "email" => "info.rmcserpong@cikal.co.id"
+                "code" => null,
+                "landmark" => "-",
+                "country" => "INDONESIA",
+                "district" => null,
+                "sub_district" => null,
+                "state" => "SRP",
+                "city" => "SRP",
+                "zip_code" => "12011",
+                "mobile" => null,
+                "alternate_number" => null,
+                "email" => null,
+                "deleted_at" => "10/1/2024 11=>43=>57",
+                "created_at" => "9/11/2023 23=>57=>54",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => null,
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
             ],
             [
-                "name" => "Rumah Main Cikal Surabaya",
-                "alias" => "RMC-SBY",
-                "code" => "11",
-                "landmark" => "Jl. Raya Lontar No. 103",
-                "sub_district" => "Lontar",
-                "district" => "Sambikerep",
-                "city" => "Surabaya",
-                "state" => "Jawa Timur",
-                "zip_code" => "60216",
-                "alternate_number" => "(031) 7527-900",
-                "mobile" => "0812-3445-1335",
-                "email" => "info.surabaya@cikal.co.id"
-            ],
-            [
-                "name" => "Sekolah Cikal Amri Setu",
-                "alias" => "SC-SETU",
-                "code" => "02",
-                "landmark" => "Jl. Raya Setu No. 3,  RT. 2/RW. 5",
-                "sub_district" => "Setu",
-                "district" => "Cipayung",
-                "city" => "Jakarta Timur",
-                "state" => "DKI Jakarta",
-                "zip_code" => "13880",
-                "alternate_number" => "(021)  8499-8545",
-                "mobile" => "0811-8456-599",
-                "email" => "info.setu@cikal.co.id"
-            ],
-            [
+                "id" => 16,
+                "business_sites_id" => 1,
+                "business_id" => 1,
                 "name" => "Sekolah Cikal Bandung",
                 "alias" => "SC-BDG",
                 "code" => "17",
                 "landmark" => "Jl. Rangga Malela No. 1",
-                "sub_district" => "Taman Sari",
+                "country" => null,
                 "district" => "Bandung Wetan",
-                "city" => "Bandung",
+                "sub_district" => "Taman Sari",
                 "state" => "Jawa Barat",
+                "city" => "Bandung",
                 "zip_code" => "40114",
-                "alternate_number" => "(022) 4266-935",
                 "mobile" => "0811-8601-027",
-                "email" => "info.bandung@cikal.co.id"
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.bandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
             ],
             [
+                "id" => 5,
+                "business_sites_id" => 1,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Lebak Bulus",
+                "alias" => "SC-LB",
+                "code" => null,
+                "landmark" => "-",
+                "country" => "INDONESIA",
+                "district" => null,
+                "sub_district" => null,
+                "state" => "JKT",
+                "city" => "JKT",
+                "zip_code" => "12011",
+                "mobile" => "08",
+                "alternate_number" => "9189",
+                "email" => null,
+                "deleted_at" => "10/1/2024 11=>43=>57",
+                "created_at" => "9/11/2023 23=>39=>45",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => null,
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 17,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Bandung",
+                "alias" => "RMC-BDG",
+                "code" => "09",
+                "landmark" => "Jl. Rangga Malela No. 1",
+                "country" => null,
+                "district" => "Bandung Wetan",
+                "sub_district" => "Taman Sari",
+                "state" => "Jawa Barat",
+                "city" => "Bandung",
+                "zip_code" => "40114",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.rmcbandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 21,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Lebak Bulus",
+                "alias" => "RMC-LB",
+                "code" => "12",
+                "landmark" => "Jl. Lebak Bulus II No. 16, RT. 006/RW. 004",
+                "country" => null,
+                "district" => "Cilandak",
+                "sub_district" => "Cilandak Barat",
+                "state" => "DKI Jakarta",
+                "city" => "Jakarta Selatan",
+                "zip_code" => "12430",
+                "mobile" => "0811-8601-023",
+                "alternate_number" => "(021) 2276-1136",
+                "email" => "info.rmclebakbulus@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 19,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Surabaya",
+                "alias" => "RMC-SBY",
+                "code" => "11",
+                "landmark" => "Jl. Raya Lontar No. 103",
+                "country" => null,
+                "district" => "Sambikerep",
+                "sub_district" => "Lontar",
+                "state" => "Jawa Timur",
+                "city" => "Surabaya",
+                "zip_code" => "60216",
+                "mobile" => "0812-3445-1335",
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 23,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Serpong",
+                "alias" => "RMC-SER",
+                "code" => "08",
+                "landmark" => "Jl. Ciater",
+                "country" => null,
+                "district" => "Serpong",
+                "sub_district" => "Rawa Mekar Jaya",
+                "state" => "Banten",
+                "city" => "Tangerang Selatan",
+                "zip_code" => "15310",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(021) 7587-5675 ",
+                "email" => "info.rmcserpong@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 18,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Bandung",
+                "alias" => "SC-BDG",
+                "code" => "17",
+                "landmark" => "Jl. Rangga Malela No. 1",
+                "country" => null,
+                "district" => "Bandung Wetan",
+                "sub_district" => "Taman Sari",
+                "state" => "Jawa Barat",
+                "city" => "Bandung",
+                "zip_code" => "40114",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.bandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 22,
+                "business_sites_id" => 4,
+                "business_id" => 1,
                 "name" => "Sekolah Cikal Lebak Bulus",
                 "alias" => "SC-LB",
                 "code" => "16",
                 "landmark" => "Jl. Lebak Bulus I, RT. 006/RW. 004",
-                "sub_district" => "Cilandak Barat",
+                "country" => null,
                 "district" => "Cilandak",
-                "city" => "Jakarta Selatan",
+                "sub_district" => "Cilandak Barat",
                 "state" => "DKI Jakarta",
+                "city" => "Jakarta Selatan",
                 "zip_code" => "12430",
-                "alternate_number" => "(021) 2276-1136",
                 "mobile" => "0811-8601-023",
-                "email" => "info.lebakbulus@cikal.co.id"
+                "alternate_number" => "(021) 2276-1136",
+                "email" => "info.lebakbulus@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
             ],
             [
-                "name" => "Sekolah Cikal Serpong",
-                "alias" => "SC-SER",
-                "code" => "05",
-                "landmark" => "Jl. Ciater",
-                "sub_district" => "Rawa Mekar Jaya",
-                "district" => "Serpong",
-                "city" => "Tangerang Selatan",
-                "state" => "Banten",
-                "zip_code" => "15310",
-                "alternate_number" => "(021) 7587-5675 ",
-                "mobile" => "0811-8601-027",
-                "email" => "info.serpong@cikal.co.id"
-            ],
-            [
+                "id" => 20,
+                "business_sites_id" => 4,
+                "business_id" => 1,
                 "name" => "Sekolah Cikal Surabaya",
                 "alias" => "SC-SBY",
                 "code" => "03",
                 "landmark" => "Jl. Raya Lontar No. 103",
-                "sub_district" => "Lontar",
+                "country" => null,
                 "district" => "Sambikerep",
-                "city" => "Surabaya",
+                "sub_district" => "Lontar",
                 "state" => "Jawa Timur",
+                "city" => "Surabaya",
                 "zip_code" => "60216",
-                "alternate_number" => "(031) 7527-900",
                 "mobile" => "0812-3445-1335",
-                "email" => "info.surabaya@cikal.co.id"
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 24,
+                "business_sites_id" => 4,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Serpong",
+                "alias" => "SC-SER",
+                "code" => "05",
+                "landmark" => "Jl. Ciater",
+                "country" => null,
+                "district" => "Serpong",
+                "sub_district" => "Rawa Mekar Jaya",
+                "state" => "Banten",
+                "city" => "Tangerang Selatan",
+                "zip_code" => "15310",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(021) 7587-5675 ",
+                "email" => "info.serpong@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 0,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 14,
+                "business_sites_id" => 8,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Surabaya",
+                "alias" => "RMC-SBY",
+                "code" => "11",
+                "landmark" => "Jl. Raya Lontar No. 103",
+                "country" => null,
+                "district" => "Sambikerep",
+                "sub_district" => "Lontar",
+                "state" => "Jawa Timur",
+                "city" => "Surabaya",
+                "zip_code" => "60216",
+                "mobile" => "0812-3445-1335",
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 13,
+                "business_sites_id" => 8,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Surabaya",
+                "alias" => "SC-SBY",
+                "code" => "03",
+                "landmark" => "Jl. Raya Lontar No. 103",
+                "country" => "-",
+                "district" => "Sambikerep",
+                "sub_district" => "Lontar",
+                "state" => "Jawa Timur",
+                "city" => "Surabaya",
+                "zip_code" => "60216",
+                "mobile" => "0812-3445-1335",
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/11/2023 06=>27=>25",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => null,
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 6,
+                "business_sites_id" => 9,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Amri Setu",
+                "alias" => "SC-SETU",
+                "code" => "02",
+                "landmark" => "Jl. Raya Setu No. 3,  RT. 2/RW. 5",
+                "country" => "INDONESIA",
+                "district" => "Cipayung",
+                "sub_district" => "Setu",
+                "state" => "DKI Jakarta",
+                "city" => "Jakarta Timur",
+                "zip_code" => "13880",
+                "mobile" => "0811-8456-599",
+                "alternate_number" => "(021)  8499-8545",
+                "email" => "info.setu@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "9/11/2023 23=>42=>20",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => null,
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 27,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Lebak Bulus",
+                "alias" => "RMC-LB",
+                "code" => "12",
+                "landmark" => "Jl. Lebak Bulus II No. 16, RT. 006/RW. 004",
+                "country" => null,
+                "district" => "Cilandak",
+                "sub_district" => "Cilandak Barat",
+                "state" => "DKI Jakarta",
+                "city" => "Jakarta Selatan",
+                "zip_code" => "12430",
+                "mobile" => "0811-8601-023",
+                "alternate_number" => "(021) 2276-1136",
+                "email" => "info.rmclebakbulus@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 29,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Surabaya",
+                "alias" => "RMC-SBY",
+                "code" => "11",
+                "landmark" => "Jl. Raya Lontar No. 103",
+                "country" => null,
+                "district" => "Sambikerep",
+                "sub_district" => "Lontar",
+                "state" => "Jawa Timur",
+                "city" => "Surabaya",
+                "zip_code" => "60216",
+                "mobile" => "0812-3445-1335",
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 28,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Serpong",
+                "alias" => "RMC-SER",
+                "code" => "08",
+                "landmark" => "Jl. Ciater",
+                "country" => null,
+                "district" => "Serpong",
+                "sub_district" => "Rawa Mekar Jaya",
+                "state" => "Banten",
+                "city" => "Tangerang Selatan",
+                "zip_code" => "15310",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(021) 7587-5675 ",
+                "email" => "info.rmcserpong@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 31,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Lebak Bulus",
+                "alias" => "SC-LB",
+                "code" => "16",
+                "landmark" => "Jl. Lebak Bulus I, RT. 006/RW. 004",
+                "country" => null,
+                "district" => "Cilandak",
+                "sub_district" => "Cilandak Barat",
+                "state" => "DKI Jakarta",
+                "city" => "Jakarta Selatan",
+                "zip_code" => "12430",
+                "mobile" => "0811-8601-023",
+                "alternate_number" => "(021) 2276-1136",
+                "email" => "info.lebakbulus@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 33,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Surabaya",
+                "alias" => "SC-SBY",
+                "code" => "03",
+                "landmark" => "Jl. Raya Lontar No. 103",
+                "country" => null,
+                "district" => "Sambikerep",
+                "sub_district" => "Lontar",
+                "state" => "Jawa Timur",
+                "city" => "Surabaya",
+                "zip_code" => "60216",
+                "mobile" => "0812-3445-1335",
+                "alternate_number" => "(031) 7527-900",
+                "email" => "info.surabaya@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 32,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Serpong",
+                "alias" => "SC-SER",
+                "code" => "05",
+                "landmark" => "Jl. Ciater",
+                "country" => null,
+                "district" => "Serpong",
+                "sub_district" => "Rawa Mekar Jaya",
+                "state" => "Banten",
+                "city" => "Tangerang Selatan",
+                "zip_code" => "15310",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(021) 7587-5675 ",
+                "email" => "info.serpong@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 30,
+                "business_sites_id" => 11,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Amri Setu",
+                "alias" => "SC-SETU",
+                "code" => "02",
+                "landmark" => "Jl. Raya Setu No. 3,  RT. 2/RW. 5",
+                "country" => null,
+                "district" => "Cipayung",
+                "sub_district" => "Setu",
+                "state" => "DKI Jakarta",
+                "city" => "Jakarta Timur",
+                "zip_code" => "13880",
+                "mobile" => "0811-8456-599",
+                "alternate_number" => "(021)  8499-8545",
+                "email" => "info.setu@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 25,
+                "business_sites_id" => 12,
+                "business_id" => 1,
+                "name" => "Rumah Main Cikal Bandung",
+                "alias" => "RMC-BDG",
+                "code" => "09",
+                "landmark" => "Jl. Rangga Malela No. 1",
+                "country" => null,
+                "district" => "Bandung Wetan",
+                "sub_district" => "Taman Sari",
+                "state" => "Jawa Barat",
+                "city" => "Bandung",
+                "zip_code" => "40114",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.rmcbandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
+            ],
+            [
+                "id" => 26,
+                "business_sites_id" => 12,
+                "business_id" => 1,
+                "name" => "Sekolah Cikal Bandung",
+                "alias" => "SC-BDG",
+                "code" => "17",
+                "landmark" => "Jl. Rangga Malela No. 1",
+                "country" => null,
+                "district" => "Bandung Wetan",
+                "sub_district" => "Taman Sari",
+                "state" => "Jawa Barat",
+                "city" => "Bandung",
+                "zip_code" => "40114",
+                "mobile" => "0811-8601-027",
+                "alternate_number" => "(022) 4266-935",
+                "email" => "info.bandung@cikal.co.id",
+                "deleted_at" => null,
+                "created_at" => "10/1/2024 11=>43=>57",
+                "updated_at" => "10/1/2024 11=>43=>57",
+                "invoice_scheme_id" => 1,
+                "sale_invoice_scheme_id" => 1,
+                "invoice_layout_id" => 1,
+                "sale_invoice_layout_id" => 1,
+                "selling_price_group_id" => 0,
+                "print_receipt_on_invoice" => null,
+                "receipt_printer_type" => null,
+                "printer_id" => null,
+                "featured_products" => null,
+                "is_active" => 1,
+                "default_payment_accounts" => "[\"cash\"=>[\"is_enabled\"=>\"1\"],\"card\"=>[\"is_enabled\"=>\"1\"],\"cheque\"=>[\"is_enabled\"=>\"1\"],\"bank_transfer\"=>[\"is_enabled\"=>\"1\"],\"other\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_1\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_2\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_3\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_4\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_5\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_6\"=>[\"is_enabled\"=>\"1\"],\"custom_pay_7\"=>[\"is_enabled\"=>\"1\"]]",
+                "custom_field1" => null,
+                "custom_field2" => null,
+                "custom_field3" => null,
+                "custom_field4" => null
             ]
         ];
-        $default = [
-            'invoice_scheme_id' => 1,
-            'business_id' => $businessId,
-            'sale_invoice_scheme_id' => 1,
-            'invoice_layout_id' => 1,
-            'sale_invoice_layout_id' => 1,
-            'selling_price_group_id' => 0,
-            'default_payment_accounts' => 1,
-            'is_active' => 1,
-        ];
 
-        $mapLocations =  [
-            [
-                'location' => 'PT-CA',
-                'site' => 'SC-SETU'
-            ],
-            [
-                'location' => 'PT-CES',
-                'site' => 'RMC-SBY'
-            ],
-            [
-                'location' => 'PT-CES',
-                'site' => 'SC-SBY'
-            ],
-            [
-                'location' => 'PT-RMC',
-                'site' => 'RMC-BDG'
-            ],
-            [
-                'location' => 'PT-RMC',
-                'site' => 'SC-BDG'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'RMC-BDG'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'SC-BDG'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'RMC-SBY'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'SC-SBY'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'RMC-LB'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'SC-LB'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'RMC-SER'
-            ],
-            [
-                'location' => 'PT-SC',
-                'site' => 'SC-SER'
-            ],
-            [
-                'location' => 'KSO',
-                'site' => 'RMC-BDG'
-            ],
-            [
-                'location' => 'KSO',
-                'site' => 'SC-BDG'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'RMC-LB'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'RMC-SER'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'RMC-SBY'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'SC-SETU'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'SC-LB'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'SC-SER'
-            ],
-            [
-                'location' => 'YCK',
-                'site' => 'SC-SBY'
-            ]
-        ];
-
-        try {
-            DB::beginTransaction();
-            foreach ($mapLocations as $map){
-                $businessLocation = BusinessLocation::query()->where('alias', $map['location'])->first();
-
-                foreach ($datas as $data){
-                    $data['business_id'] = $businessId;
-                    $data['business_sites_id'] = $businessLocation->id;
-                    $payload = array_merge($data, $default);
-                    if($payload['alias'] == $map['site']){
-                        $entityWithSameAlias = BusinessEntities::query()
-                            ->where('alias', $map['site'])
-                            ->where('business_sites_id', $payload['business_sites_id'])
-                            ->first();
-                        if(!blank($entityWithSameAlias)){
-                            $entityWithSameAlias->update($data);
-                        } else{
-                            BusinessEntities::create($payload);
-                        }
-                    }
-                };
-
-            }
-            $inputIds = [];
-            foreach ($mapLocations as $map) {
-                $businessLocation = BusinessLocation::query()->where('alias', $map['location'])->first();
-                $entityWithSameAlias = BusinessEntities::query()
-                    ->where('alias', $map['site'])
-                    ->where('business_sites_id', $businessLocation->id)
-                    ->first();
-                $inputIds[]= $entityWithSameAlias->id;
-            }
-
-            BusinessEntities::query()->whereNotIn('id', $inputIds)->delete();
-            BusinessEntities::query()->whereNull('alias')->orWhere('business_id','!=', $businessId)->delete();
-            DB::commit();
-        }catch (\Exception $e){
-            DB::rollBack();
-            dd($e->getMessage());
+        foreach ($sites as $site) {
+            \DB::table('business_locations_sites')
+                ->where('id', $site['id'])
+                ->update([
+                    'is_active' => $site['is_active'],
+                    'deleted_at' => now()
+                ]);
         }
-
     }
 }
