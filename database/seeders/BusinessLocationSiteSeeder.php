@@ -355,7 +355,7 @@ class BusinessLocationSiteSeeder extends Seeder
                 "receipt_printer_type" => null,
                 "printer_id" => null,
                 "featured_products" => null,
-                "is_active" => 1,
+                "is_active" => 0,
                 "default_payment_accounts" => null,
                 "custom_field1" => null,
                 "custom_field2" => null,
@@ -1159,9 +1159,19 @@ class BusinessLocationSiteSeeder extends Seeder
         foreach ($sites as $site) {
             \DB::table('business_locations_sites')
                 ->where('id', $site['id'])
+                ->where('is_active', '0')
+                ->update([
+                    // 'is_active' => $site['is_active'],
+                    'deleted_at' => now()
+                ]);
+        }
+
+        foreach ($sites as $site) {
+            \DB::table('business_locations_sites')
+                ->where('id', $site['id'])
                 ->update([
                     'is_active' => $site['is_active'],
-                    'deleted_at' => now()
+                    // 'deleted_at' => now()
                 ]);
         }
     }
