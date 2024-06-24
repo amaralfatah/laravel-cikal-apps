@@ -1156,19 +1156,19 @@ class BusinessLocationSiteSeeder extends Seeder
             ]
         ];
 
-        foreach ($sites as $site) {
-            \DB::table('business_locations_sites')
-                ->where('id', $site['id'])
-                ->where('is_active', '0')
-                ->update([
-                    // 'is_active' => $site['is_active'],
-                    'deleted_at' => now()
-                ]);
-        }
+        // foreach ($sites as $site) {
+        //     \DB::table('business_locations_sites')
+        //         ->where('alias', $site['alias'])
+        //         ->where('is_active', '0')
+        //         ->update([
+        //             // 'is_active' => $site['is_active'],
+        //             'deleted_at' => now()
+        //         ]);
+        // }
 
         foreach ($sites as $site) {
             \DB::table('business_locations_sites')
-                ->where('id', $site['id'])
+                ->where('alias', $site['alias'])
                 ->update([
                     'is_active' => $site['is_active'],
                     // 'deleted_at' => now()
