@@ -222,7 +222,7 @@ class BudgetDataTableService
 
         return datatables()->eloquent($query)
             ->editColumn('status_controller', function ($row) {
-                if (auth()->user()->can('budgeting.approval_as_creator')) {
+                if (auth()->user()->can('budgeting.approval_as_creator') || auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
                             <span class="label" style="background-color:' . $row->status_color . ';" >
                                 ' . $row->status_name . '
@@ -233,6 +233,11 @@ class BudgetDataTableService
                 return '<span class="label" style="background-color:' . $row->status_color . ';" >
                                     ' . $row->status_name . '
                                 </span>';
+            })
+            ->editColumn('edit_right', function ($row) {
+                if (auth()->user()->can('budgeting.approval_as_creator') && $row->status == 1) {
+                    return '<button class="btn btn-sm btn-primary edit-btn" style="width:100%" data-id="$row.id" id="edit-btn" >Edit</button>';
+                }
             })
             ->editColumn(
                 'amount',
@@ -277,7 +282,10 @@ class BudgetDataTableService
             ->filterColumn('approval_status_name', function ($query, $keyword) {
                 $query->whereRaw('LOWER(bas.name) LIKE ?', ["%{$keyword}%"]);
             })
-            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller', 'action'])
+            ->filterColumn('department', function ($query, $keyword) {
+                $query->whereRaw('LOWER(cat.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller', 'edit_right', 'action'])
             ->make(true);
     }
 }

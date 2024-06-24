@@ -815,19 +815,20 @@
                         name: 'note'
                     },
                     {
-                        "data": null,
+                        "data": 'edit_right',
+                        'name': 'edit_right',
                         "orderable": false,
                         "searchable": false,
-                        "render": function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                if (rowData.status == 1) {
-                                    return `<button class="btn btn-sm btn-primary edit-btn" style="width:100%" data-id="${rowData.id}" id="edit-btn" >Edit</button>`;
-                                } else {
-                                    return null;
-                                }
-                            }
-                            return data;
-                        }
+                        // "render": function(data, type, rowData, meta) {
+                        //     if (type === 'display') {
+                        //         if (rowData.status == 1) {
+                        //             return `<button class="btn btn-sm btn-primary edit-btn" style="width:100%" data-id="${rowData.id}" id="edit-btn" >Edit</button>`;
+                        //         } else {
+                        //             return null;
+                        //         }
+                        //     }
+                        //     return data;
+                        // }
                     }
                 ],
                 headerCallback: function(thead, data, start, end, display) {
@@ -866,9 +867,9 @@
             });
 
             function populateEditModal(data) {
-                console.log({
-                    data
-                });
+                // console.log({
+                //     data
+                // });
 
                 $('#editEntities').val(data.entities_id);
                 var selectedEntities = $('#editEntities').find('option:selected');
