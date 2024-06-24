@@ -11,7 +11,8 @@ return [
 	|
 	*/
 
-	'tax_system'				=>'Tax System',
+	'coa'						=> 'Chart of Account Name',
+	'tax_system'				=> 'Tax System',
 	'tax_rates'                 => 'Tax Rates',
 	'contact_type'              => 'Contact Type',
 	'nik'              			=> 'Tax Number/NIK',
