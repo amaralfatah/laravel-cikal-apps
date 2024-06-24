@@ -222,7 +222,7 @@ class BudgetDataTableService
 
         return datatables()->eloquent($query)
             ->editColumn('status_controller', function ($row) {
-                if (auth()->user()->can('budgeting.approval_as_creator') || auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
+                if (auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
                             <span class="label" style="background-color:' . $row->status_color . ';" >
                                 ' . $row->status_name . '

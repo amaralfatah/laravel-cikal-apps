@@ -220,7 +220,7 @@
 
                 <!-- Budget request information -->
                 <div class="row">
-                    <div class="col-md-4">
+                    {{-- <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
@@ -232,7 +232,7 @@
                                 ]) !!}
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     {{--                    <div class="col-md-4"> --}}
                     {{--                        <div class="form-group"> --}}
                     {{--                            {!! Form::label('coa', __('Charts Of Accounts') . ':') !!} --}}
@@ -242,7 +242,7 @@
                     {{--                        </div> --}}
 
                     {{--                    </div> --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('payment_type', __('Payment Type') . ':') !!}
                             <div>
@@ -263,6 +263,45 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
+                                {!! Form::text('invoice_number', $query->invoice_number ?? null, [
+                                    'class' => 'form-control ',
+                                    'id' => 'invoice_number',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'placeholder' => __('Invoice Number'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('invoice_date', __('Invoice Date') . ':') !!}
+                                {!! Form::text('invoice_date', $query->invoice_date ?? null, [
+                                    'class' => 'form-control month-datepicker',
+                                    'id' => 'invoice_date',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'placeholder' => __('Invoice Date'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('vat_invoice_number', __('VAT Invoice Number (%)') . ':') !!}
+                                {!! Form::text('vat_invoice_number', number_format($query->vat_invoice_number, 0, ',', '.') ?? 0, [
+                                    'class' => 'form-control ',
+                                    'id' => 'vat_invoice_number',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'placeholder' => __('Enter VAT Invoice Number'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr>
 
@@ -270,7 +309,7 @@
                 {{-- DPP , PPN, WHT group --}}
                 <div class="row">
                     {{-- #1 --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div class="form-check">
                                 {!! Form::checkbox(
@@ -287,8 +326,21 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('amount', __('Amount') . ':') !!}
+                                {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Amount'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
                     {{-- #3 --}}
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
@@ -302,14 +354,14 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('final_total', __('VAT Amount') . ':') !!}
+                                {!! Form::label('vat_amount', __('VAT Amount') . ':') !!}
                                 {{-- {!! Form::text('final_total', number_format($query->transactions[0]['final_total'], 0, ',', '.') ?? 0, [ --}}
-                                {!! Form::text('final_total', number_format($query->transactions[0]['tax_amount'], 0, ',', '.') ?? 0, [
+                                {!! Form::text('vat_amount', number_format($query->transactions[0]['tax_amount'], 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
-                                    'id' => 'final_total',
+                                    'id' => 'vat_amount',
                                     'disabled',
                                     'placeholder' => __('VAT Amount'),
                                 ]) !!}
@@ -486,7 +538,7 @@
 
                 <!-- Budget request vendor information -->
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('vendor', __('tax_rate.vendor')) !!}
                             <div>
@@ -511,12 +563,25 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('employee_name', __('Employee Name') . ':') !!}
+                                {!! Form::text('employee_name', $query->employee_name ?? null, [
+                                    'class' => 'form-control',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('desc', __('Description')) !!}
                             {!! Form::text('desc', $query->desc, [
                                 'class' => 'form-control',
-                                'disabled',
+                                optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                 'placeholder' => __('-'),
                             ]) !!}
                         </div>
@@ -1357,6 +1422,10 @@
             $(document).on('submit', 'form#update_status_data_verification_form', function(e) {
                 e.preventDefault();
 
+                const employeeName = $('#employee_name').val();
+                const invoiceNumber = $('#invoice_number').val();
+                const invoiceDate = $('#invoice_date').val();
+                const vatInvoiceNumber = $('#vat_invoice_number').val();
                 const entitiesId = $('select#business_entities_id').val();
                 const sitesId = $('select#business_sites_id').val();
                 const unitsId = $('select#business_units_id').val();
@@ -1380,6 +1449,10 @@
                 // const finalAmount = detailBR?.final_amount ?? null;
 
                 const data = {
+                    employeeName,
+                    invoiceNumber,
+                    invoiceDate,
+                    vatInvoiceNumber,
                     entitiesId,
                     sitesId,
                     unitsId,
@@ -1398,6 +1471,10 @@
                     coaSubId,
                     quantity,
                 };
+
+                console.log({
+                    data
+                });
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
@@ -1554,7 +1631,18 @@
                 });
             }
 
-
+            $('#invoice_date').datepicker({
+                uiLibrary: 'bootstrap4',
+                format: 'yyyy-mm-dd', // Set the date format to show month and year
+                // startView: 'months', // Set the starting view to months
+                // minViewMode: 'months', // Set the minimum view to months
+                autoclose: true,
+                todayBtn: 'linked',
+                // defaultViewDate: {
+                //     year: currentYear,
+                //     month: currentMonth,
+                // }, // Adjust as needed
+            });
         });
     </script>
     <style>

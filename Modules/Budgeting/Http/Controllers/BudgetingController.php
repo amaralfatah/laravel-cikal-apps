@@ -1428,8 +1428,6 @@ class BudgetingController extends Controller
 
     public function createBudgetRequest(Request $request)
     {
-
-        // return $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
@@ -1478,6 +1476,9 @@ class BudgetingController extends Controller
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
                 'budget_requests.*.vendor_id' => 'integer|nullable',
+                'budget_requests.*.employee_name' => 'string|nullable',
+                'budget_requests.*.invoice_number' => 'string|nullable',
+                'budget_requests.*.invoice_date' => 'string|nullable',
                 //                'budget_requests.*.split_business_units' => 'nullable|array|required_if:budget_requests.*.invoice_type,split_by_amount',
 
                 'budget_requests.*.split_units' => 'nullable|array|required_if:invoice_type,split',
@@ -1533,7 +1534,8 @@ class BudgetingController extends Controller
                 $data = collect($budgetRequest)->except([
                     'desc', 'coa', 'coa_sub', 'payment_type',
                     'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
-                    'request_coa', 'request_coa_sub', 'vendor_id'
+                    'request_coa', 'request_coa_sub', 'vendor_id',
+                    'employee_name', 'invoice_number', 'invoice_date'
                 ])
                     ->toArray();
                 $parentId = Str::uuid()->toString();

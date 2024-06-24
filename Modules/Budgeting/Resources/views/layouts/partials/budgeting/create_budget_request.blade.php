@@ -121,6 +121,35 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        {!! Form::label('employee_name', __('Employee Name') . ':') !!}
+                                        {!! Form::text('employee_name', null, [
+                                            'class' => 'form-control',
+                                            'required',
+                                            'placeholder' => __('Employee Name'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
+                                        {!! Form::text('invoice_number', null, [
+                                            'class' => 'form-control',
+                                            'required',
+                                            'placeholder' => __('Invoice Number'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="invoice_date">{{ trans_choice('Invoice Date', 1) }}</label>
+                                        <input type="text" class="form-control month-datepicker" name="invoice_date"
+                                            id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Ymd') }}">
+                                    </div>
+                                </div>
+                            </div>
 
                         </div>
                     </div>

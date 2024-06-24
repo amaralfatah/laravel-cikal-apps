@@ -292,8 +292,21 @@ document.addEventListener('DOMContentLoaded', () => {
         autoclose: true,
         defaultViewDate: {
             year: currentYear,
-            month: '04',
+            month: currentMonth,
         }, // Adjust as needed
+    });
+
+    $('#invoice_date').datepicker({
+        uiLibrary: 'bootstrap4',
+        format: 'yyyy-mm-dd', // Set the date format to show month and year
+        // startView: 'months', // Set the starting view to months
+        // minViewMode: 'months', // Set the minimum view to months
+        autoclose: true,
+        todayBtn: 'linked',
+        // defaultViewDate: {
+        //     year: currentYear,
+        //     month: currentMonth,
+        // }, // Adjust as needed
     });
 
     $(document).on('change', '#invoice_type', function () {
@@ -790,6 +803,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function getAllInput(check = false) {
+        const invoiceNumber = $('#invoice_number').val();
+        const invoiceDate = $('#invoice_date').val();
+        const employeeName = $('#employee_name').val();
         let year = $('#financial_year').val();
         let month = $('#financial_month').val();
         let coa_name = $('.budgeting_header_form #coa  option:selected').text();
@@ -807,6 +823,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let gl_code = '-';
 
         const values = {
+            invoice_number: invoiceNumber,
+            invoice_date: invoiceDate,
+            employee_name: employeeName,
             coa_name: coa_name,
             gl_code: gl_code,
             coa_sub_name: coa_sub_name,

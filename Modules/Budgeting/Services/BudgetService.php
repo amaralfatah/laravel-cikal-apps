@@ -887,7 +887,7 @@ class BudgetService
 
     public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
     {
-        /** masih ada PR jika vendorrnya digaanti di edit di menu data vereificaation makaa haarus query ke masteer vendor dan update dg data vendor teerbarau termaasuk merubah WHT   */
+        /** masih ada PR jika vendorrnya digaanti di edit di menu data vereificaation makaa haarus query ke masteer vendor dan update dg data vendor teerbarau termaasuk merubah WHT  */
         $budgetRequest = BudgetRequests::where('id', $budgetId)->with(['contact' => function ($query) {
             $query->with('taxRate');
         }])->first();
@@ -912,6 +912,10 @@ class BudgetService
         $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount : $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount_non_npwp;
         $wht = $payloadBR->contact->tax_rate ? $wht : 0;
 
+        $budgetRequest['employee_name'] = $data['employeeName'];
+        $budgetRequest['invoice_number'] = $data['invoiceNumber'];
+        $budgetRequest['invoice_date'] = $data['invoiceDate'];
+        $budgetRequest['vat_invoice_number'] = $data['vatInvoiceNumber'];
         $budgetRequest['business_entities_id'] = $data['entitiesId'];
         $budgetRequest['business_sites_id'] = $data['sitesId'];
         $budgetRequest['business_units_id'] = $data['unitsId'];
