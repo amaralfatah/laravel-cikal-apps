@@ -134,22 +134,7 @@
 
                 <!-- Budget request information -->
                 <div class="row">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('amount', __('Amount') . ':') !!}
-                                {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('Amount'),
-                                    'data-amount' => $query->amount,
-                                ]) !!}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('payment_type', __('Payment Type') . ':') !!}
                             <div>
@@ -165,13 +150,52 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
+                                {!! Form::text('invoice_number', $query->invoice_number ?? null, [
+                                    'class' => 'form-control ',
+                                    'id' => 'invoice_number',
+                                    'disabled',
+                                    'placeholder' => __('Invoice Number'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('invoice_date', __('Invoice Date') . ':') !!}
+                                {!! Form::text('invoice_date', $query->invoice_date ?? null, [
+                                    'class' => 'form-control month-datepicker',
+                                    'id' => 'invoice_date',
+                                    'disabled',
+                                    'placeholder' => __('Invoice Date'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('vat_invoice_number', __('VAT Invoice Number (%)') . ':') !!}
+                                {!! Form::text('vat_invoice_number', number_format($query->vat_invoice_number, 0, ',', '.') ?? 0, [
+                                    'class' => 'form-control ',
+                                    'id' => 'vat_invoice_number',
+                                    'disabled',
+                                    'placeholder' => __('Enter VAT Invoice Number'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr>
 
                 <!-- Budget request bill information -->
                 <div class="row">
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         {{-- <div class="form-group">
                             <div>
                                 {!! Form::label('tax_rate_id', __('tax_rate.tax_rates') . ':*') !!}
@@ -299,7 +323,22 @@
                         @endif --}}
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('amount', __('Amount') . ':') !!}
+                                {!! Form::text('amount', number_format($query->amount, 0, ',', '.'), [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Amount'),
+                                    'data-amount' => $query->amount,
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
@@ -313,7 +352,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('total_payment', __('VAT Amount') . ':') !!}
@@ -391,7 +430,7 @@
                 </div>
                 <!-- Budget request vendor information -->
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vendor', __('tax_rate.vendor')) !!}
@@ -411,7 +450,20 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('employee_name', __('Employee Name') . ':') !!}
+                                {!! Form::text('employee_name', $query->employee_name ?? null, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('desc', __('Description')) !!}
                             {!! Form::text('desc', $query->desc, [
