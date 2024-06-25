@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class BusinessEntities extends Model
 {
 
-    use SoftDeletes;
-    /**
+	use SoftDeletes;
+	/**
 	 * The table associated with the model.
 	 *
 	 * @var string
@@ -24,9 +24,9 @@ class BusinessEntities extends Model
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id' ];
+	protected $guarded = ['id'];
 
-    /**
+	/**
 	 * Return list of locations for a business
 	 *
 	 * @param int $business_id
@@ -36,19 +36,19 @@ class BusinessEntities extends Model
 	 */
 	public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
 	{
-		$query = BusinessEntities::where ( 'business_id', $business_id )->Active ();
+		$query = BusinessEntities::where('business_id', $business_id)->Active();
 
 		if ($check_permission) {
-			$permitted_locations = auth ()->user ()->permitted_locations_entities ();
+			$permitted_locations = auth()->user()->permitted_locations_entities();
 
 			if ($permitted_locations != 'all') {
-				$query->whereIn ( 'id', $permitted_locations );
+				$query->whereIn('id', $permitted_locations);
 			}
 		}
 
 		if ($append_id) {
-			$query->select (
-				DB::raw ( "IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name" ),
+			$query->select(
+				DB::raw("IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name"),
 				'id',
 				'receipt_printer_type',
 				'selling_price_group_id',
@@ -59,23 +59,23 @@ class BusinessEntities extends Model
 			);
 		}
 
-		$result = $query->get ();
+		$result = $query->get();
 
-		$locations = $result->pluck ( 'name', 'id' );
+		$locations = $result->pluck('name', 'id');
 
-		$price_groups = SellingPriceGroup::forDropdown ( $business_id );
+		$price_groups = SellingPriceGroup::forDropdown($business_id);
 
 		if ($show_all) {
-			$locations->prepend ( __ ( 'report.all_locations' ), '' );
+			$locations->prepend(__('report.all_locations'), '');
 		}
 
 		if ($receipt_printer_type_attribute) {
-			$attributes = collect ( $result )->mapWithKeys ( function ($item) use ($price_groups) {
-				$default_payment_accounts            = json_decode ( $item->default_payment_accounts, true );
-                if (empty( $default_payment_accounts )) {
-                    $default_payment_accounts = [];
-                }
-                $default_payment_accounts['advance'] = [
+			$attributes = collect($result)->mapWithKeys(function ($item) use ($price_groups) {
+				$default_payment_accounts            = json_decode($item->default_payment_accounts, true);
+				if (empty($default_payment_accounts)) {
+					$default_payment_accounts = [];
+				}
+				$default_payment_accounts['advance'] = [
 					'is_enabled' => 1,
 					'account'    => null,
 				];
@@ -83,16 +83,16 @@ class BusinessEntities extends Model
 				return [
 					$item->id => [
 						'data-receipt_printer_type'           => $item->receipt_printer_type,
-						'data-default_price_group'            => !empty( $item->selling_price_group_id ) && array_key_exists ( $item->selling_price_group_id, $price_groups ) ? $item->selling_price_group_id : null,
-						'data-default_payment_accounts'       => json_encode ( $default_payment_accounts ),
+						'data-default_price_group'            => !empty($item->selling_price_group_id) && array_key_exists($item->selling_price_group_id, $price_groups) ? $item->selling_price_group_id : null,
+						'data-default_payment_accounts'       => json_encode($default_payment_accounts),
 						'data-default_sale_invoice_scheme_id' => $item->sale_invoice_scheme_id,
 						'data-default_invoice_scheme_id'      => $item->invoice_scheme_id,
 						'data-default_invoice_layout_id'      => $item->invoice_layout_id,
 					],
 				];
-			} )->all ();
+			})->all();
 
-			return [ 'locations' => $locations, 'attributes' => $attributes ];
+			return ['locations' => $locations, 'attributes' => $attributes];
 		} else {
 			return $locations;
 		}
@@ -100,7 +100,7 @@ class BusinessEntities extends Model
 
 	public function price_group()
 	{
-		return $this->belongsTo ( \App\SellingPriceGroup::class, 'selling_price_group_id' );
+		return $this->belongsTo(\App\SellingPriceGroup::class, 'selling_price_group_id');
 	}
 
 	/**
@@ -111,7 +111,7 @@ class BusinessEntities extends Model
 	 */
 	public function scopeActive($query)
 	{
-		return $query->where ( 'is_active', 1 );
+		return $query->where('is_active', 1);
 	}
 
 	/**
@@ -121,21 +121,20 @@ class BusinessEntities extends Model
 	 */
 	public function getFeaturedProducts($is_array = false, $check_location = true)
 	{
-		if (empty( $this->featured_products )) {
+		if (empty($this->featured_products)) {
 			return [];
 		}
-		$query = Variation::whereIn ( 'variations.id', $this->featured_products )
-		                  ->join ( 'product_locations as pl', 'pl.product_id', '=', 'variations.product_id' )
-		                  ->join ( 'products as p', 'p.id', '=', 'variations.product_id' )
-		                  ->where ( 'p.not_for_selling', 0 )
-		                  ->with ( [ 'product_variation', 'product', 'media' ] )
-		                  ->select ( 'variations.*' )
-		;
+		$query = Variation::whereIn('variations.id', $this->featured_products)
+			->join('product_locations as pl', 'pl.product_id', '=', 'variations.product_id')
+			->join('products as p', 'p.id', '=', 'variations.product_id')
+			->where('p.not_for_selling', 0)
+			->with(['product_variation', 'product', 'media'])
+			->select('variations.*');
 
 		if ($check_location) {
-			$query->where ( 'pl.location_id', $this->id );
+			$query->where('pl.location_id', $this->id);
 		}
-		$featured_products = $query->get ();
+		$featured_products = $query->get();
 		if ($is_array) {
 			$array = [];
 			foreach ($featured_products as $featured_product) {
@@ -152,38 +151,37 @@ class BusinessEntities extends Model
 	{
 		$location       = $this;
 		$address_line_1 = [];
-		if (!empty( $location->landmark )) {
+		if (!empty($location->landmark)) {
 			$address_line_1[] = $location->landmark;
 		}
-		if (!empty( $location->city )) {
+		if (!empty($location->city)) {
 			$address_line_1[] = $location->city;
 		}
-		if (!empty( $location->state )) {
+		if (!empty($location->state)) {
 			$address_line_1[] = $location->state;
 		}
-		if (!empty( $location->zip_code )) {
+		if (!empty($location->zip_code)) {
 			$address_line_1[] = $location->zip_code;
 		}
-		$address        = implode ( ', ', $address_line_1 );
+		$address        = implode(', ', $address_line_1);
 		$address_line_2 = [];
-		if (!empty( $location->country )) {
+		if (!empty($location->country)) {
 			$address_line_2[] = $location->country;
 		}
 		$address .= '<br>';
-		$address .= implode ( ', ', $address_line_2 );
+		$address .= implode(', ', $address_line_2);
 
 		return $address;
 	}
 
 
-    public function businessUnits() : HasMany
-    {
-        return $this->hasMany(BusinessUnits::class, 'business_sites_id','id');
-    }
+	public function businessUnits(): HasMany
+	{
+		return $this->hasMany(BusinessUnits::class, 'business_sites_id', 'id');
+	}
 
-    public function businessLocation() : BelongsTo
-    {
-        return $this->belongsTo(BusinessLocation::class, 'business_sites_id','id');
-    }
-
+	public function businessLocation(): BelongsTo
+	{
+		return $this->belongsTo(BusinessLocation::class, 'business_sites_id', 'id');
+	}
 }
