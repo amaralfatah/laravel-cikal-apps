@@ -1436,7 +1436,8 @@ class BusinessLocationSiteSeeder extends Seeder
                 ->where('alias', $site['alias'])
                 // ->where('name', $site['name'])
                 ->update([
-                    'is_active' => $site['is_active'],
+                    // 'is_active' => $site['is_active'],
+                    'is_active' => 1,
                     // 'deleted_at' => now()
                 ]);
         }
