@@ -1433,11 +1433,11 @@ class BusinessLocationSiteSeeder extends Seeder
 
         foreach ($sitesNonActive as $site) {
             \DB::table('business_locations_sites')
+                ->where('business_sites_id', $site['business_sites_id'])
                 ->where('alias', $site['alias'])
-                // ->where('name', $site['name'])
                 ->update([
-                    // 'is_active' => $site['is_active'],
-                    'is_active' => 1,
+                    'is_active' => $site['is_active'],
+                    // 'is_active' => 1,
                     // 'deleted_at' => now()
                 ]);
         }
