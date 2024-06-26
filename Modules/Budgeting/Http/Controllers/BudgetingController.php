@@ -655,7 +655,10 @@ class BudgetingController extends Controller
                     ->where('created_by', $item['created_by'])
                     ->where('business_entities_id', (int) $item['business_entities_id'])
                     ->where('business_sites_id', (int) $item['business_sites_id'])
-                    ->where('business_units_id', (int) $item['business_units_id'])
+                    // ->where('business_units_id', (int) $item['business_units_id'])
+                    ->when(!blank($item['business_units_id']), function ($query) use ($item) {
+                        $query->where('business_units_id', $item['business_units_id']);
+                    })
                     // ->where('chart_of_account_id',  $item['coa_id'])
                     ->where('coa_sub_id', $item['coa_sub_id'])
                     ->where('financial_year', $item['year'])
@@ -668,7 +671,10 @@ class BudgetingController extends Controller
                     ->where('created_by', $item['created_by'])
                     ->where('business_entities_id', (int) $item['business_entities_id'])
                     ->where('business_sites_id', (int) $item['business_sites_id'])
-                    ->where('business_units_id', (int) $item['business_units_id'])
+                    // ->where('business_units_id', (int) $item['business_units_id'])
+                    ->when(!blank($item['business_units_id']), function ($query) use ($item) {
+                        $query->where('business_units_id', $item['business_units_id']);
+                    })
                     // ->where('coa_id',  $item['coa_id'])
                     ->where('coa_sub_id', $item['coa_sub_id'])
                     ->where('year',  $item['year'])
@@ -701,7 +707,10 @@ class BudgetingController extends Controller
             ->where('budget_approval_histories.created_by', $params['created_by'])
             ->where('budget_approval_histories.business_entities_id', $params['business_entities_id'])
             ->where('budget_approval_histories.business_sites_id', $params['business_sites_id'])
-            ->where('budget_approval_histories.business_units_id', $params['business_units_id'])
+            // ->where('budget_approval_histories.business_units_id', $params['business_units_id'])
+            ->when(!blank($params['business_units_id']), function ($query) use ($params) {
+                $query->where('budget_approval_histories.business_units_id', $params['business_units_id']);
+            })
             ->where('budget_approval_histories.approval_by_budget_controller', ApprovalStatusEnum::REJECTED)
             ->where('budget_approval_histories.is_re_submit', 0)
             ->get();
@@ -850,7 +859,10 @@ class BudgetingController extends Controller
                 ->where('category_id', $categoryId)
                 ->where('business_entities_id', $request->business_entities_id)
                 ->where('business_sites_id', $request->business_sites_id)
-                ->where('business_units_id', $request->business_units_id)
+                // ->where('business_units_id', $request->business_units_id)
+                ->when($request->business_units_id, function ($query) use ($request) {
+                    $query->where('business_units_id', $request->business_units_id);
+                })
                 ->where('financial_year', $request->financial_year)
                 ->where('chart_of_account_id', $request->coa)
                 ->first();

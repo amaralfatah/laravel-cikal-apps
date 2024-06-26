@@ -187,7 +187,7 @@ class CoreServices
         $sites_id = $request->get('sites_id');
         $formType = $request->get('form_type') ?? '';
 
-        $query = BusinessUnits::where('business_sites_id', $sites_id);
+        $query = BusinessUnits::where('business_sites_id', $sites_id)->Active();
         $permitted_locations = auth()->user()->permitted_locations_units();
         if ($permitted_locations != 'all') {
             $query->whereIn('id', $permitted_locations);

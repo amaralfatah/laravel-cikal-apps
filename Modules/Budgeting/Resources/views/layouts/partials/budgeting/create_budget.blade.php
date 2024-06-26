@@ -9,93 +9,92 @@
         @component('budgeting::components.box')
             @slot('body')
                 @php
-                    $dataTableConfig = [
-                        'processing' => true,
-                        //                                        'serverSide'=> true,
-                        'searching' => false,
-                        'paging' => false,
-                        'info' => false,
-                        'ajax' => '/budget/plans',
-                        'order' => [], // disable sort table
-                        'columnDefs' => [
-                            [
-                                // disable sort table
-                                'targets' => 'no-sort',
-                                'orderable' => false,
-                                'searchable' => false,
-                            ],
-                        ],
-                        'columns' => [
-                            ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
-                            [
-                                'data' => 'amount',
-                                'name' => 'amount',
-                                'className' => 'text-right number-format display-on-view',
-                            ],
-                            [
-                                'data' => 'used_amount',
-                                'name' => 'used_amount',
-                                'className' => 'text-right number-format  display-on-view',
-                            ],
-                            [
-                                'data' => 'balance',
-                                'name' => 'balance',
-                                'className' => 'text-right number-format number-color display-on-view',
-                            ],
-                        ],
-                        // disable sort table
-                        'aoColumnDefs' => [
-                            ['bSortable' => false, 'aTargets' => [0]],
-                            ['bSearchable' => false, 'aTargets' => [0]],
-                        ],
-                    ];
+                    // $dataTableConfig = [
+                    //     'processing' => true,
+                    //     //                                        'serverSide'=> true,
+                    //     'searching' => false,
+                    //     'paging' => false,
+                    //     'info' => false,
+                    //     'ajax' => '/budget/plans',
+                    //     'order' => [], // disable sort table
+                    //     'columnDefs' => [
+                    //         [
+                    //             // disable sort table
+                    //             'targets' => 'no-sort',
+                    //             'orderable' => false,
+                    //             'searchable' => false,
+                    //         ],
+                    //     ],
+                    //     'columns' => [
+                    //         ['data' => 'name', 'name' => 'name', 'className' => ' width-static'],
+                    //         [
+                    //             'data' => 'amount',
+                    //             'name' => 'amount',
+                    //             'className' => 'text-right number-format display-on-view',
+                    //         ],
+                    //         [
+                    //             'data' => 'used_amount',
+                    //             'name' => 'used_amount',
+                    //             'className' => 'text-right number-format  display-on-view',
+                    //         ],
+                    //         [
+                    //             'data' => 'balance',
+                    //             'name' => 'balance',
+                    //             'className' => 'text-right number-format number-color display-on-view',
+                    //         ],
+                    //     ],
+                    //     // disable sort table
+                    //     'aoColumnDefs' => [
+                    //         ['bSortable' => false, 'aTargets' => [0]],
+                    //         ['bSearchable' => false, 'aTargets' => [0]],
+                    //     ],
+                    // ];
 
-                    (function () {
-                        function getDataTableSetting($isExist, $dataTableConfig, $url = null)
-                        {
-                            if ($url) {
-                                $dataTableConfig['ajax'] = $url;
-                            }
-                            return $dataTableConfig;
-                        }
-                    })();
+                    // (function () {
+                    //     function getDataTableSetting($isExist, $dataTableConfig, $url = null)
+                    //     {
+                    //         if ($url) {
+                    //             $dataTableConfig['ajax'] = $url;
+                    //         }
+                    //         return $dataTableConfig;
+                    //     }
+                    // })();
 
-                    (function () {
-                        function getTableHeader($isExist)
-                        {
-                            $header = [
-                                ['name' => 'Period', 'class' => ''],
-                                ['name' => 'amount', 'class' => 'display-on-view'],
-                                ['name' => 'Used amount', 'class' => 'display-on-view'],
-                                ['name' => 'Balance', 'class' => 'display-on-view'],
-                            ];
-                            return $header;
-                        }
-                    })();
+                    // (function () {
+                    //     function getTableHeader($isExist)
+                    //     {
+                    //         $header = [
+                    //             ['name' => 'Period', 'class' => ''],
+                    //             ['name' => 'amount', 'class' => 'display-on-view'],
+                    //             ['name' => 'Used amount', 'class' => 'display-on-view'],
+                    //             ['name' => 'Balance', 'class' => 'display-on-view'],
+                    //         ];
+                    //         return $header;
+                    //     }
+                    // })();
 
-                    (function () {
-                        function getUrl($range, $coa, $businessIdentityDefault)
-                        {
-                            return '/budget/plans?report_range=' .
-                                $range .
-                                '&chart_of_account_id=' .
-                                collect($coa)->keys()->first() .
-                                '&business_units_id=' .
-                                (collect(
-                                    collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ??
-                                        [],
-                                )->first()->id ??
-                                    null) .
-                                '&business_entities_id=' .
-                                ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
-                                '&business_sites_id=' .
-                                (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
-                                '&financial_year=' .
-                                \Illuminate\Support\Carbon::now()->year;
-                        }
-                    })();
+                    // (function () {
+                    //     function getUrl($range, $coa, $businessIdentityDefault)
+                    //     {
+                    //         return '/budget/plans?report_range=' .
+                    //             $range .
+                    //             '&chart_of_account_id=' .
+                    //             collect($coa)->keys()->first() .
+                    //             '&business_units_id=' .
+                    //             (collect(
+                    //                 collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ??
+                    //                     [],
+                    //             )->first()->id ??
+                    //                 null) .
+                    //             '&business_entities_id=' .
+                    //             ($businessIdentityDefault ? $businessIdentityDefault->id : null) .
+                    //             '&business_sites_id=' .
+                    //             (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null) .
+                    //             '&financial_year=' .
+                    //             \Illuminate\Support\Carbon::now()->year;
+                    //     }
+                    // })();
                 @endphp
-
                 <div class="row form-add-budget">
                     <div class="col-md-4">
                         <div class="form-group">
@@ -709,7 +708,7 @@
                 $('#budget-plan-table tbody').on('click', '#insert-btn ', function(e) {
                     e.preventDefault();
                     swal({
-                        title: `insert new item`,
+                        title: `save new item`,
                         text: ' are you sure ?',
                         icon: 'warning',
                         buttons: true,
@@ -1200,7 +1199,7 @@
                                 "orderable": false,
                                 "render": function(data, type, rowData, meta) {
                                     if (type === 'display') {
-                                        return `<button class="btn btn-sm btn-success insert-btn" style="margin-right: 0.25rem" data-id="${rowData.id}" id="insert-btn" ><i class="fas fa-plus"></i> Insert</button>
+                                        return `<button class="btn btn-sm btn-success insert-btn" style="margin-right: 0.25rem" data-id="${rowData.id}" id="insert-btn" ><i class="fas fa-plus"></i> Save</button>
                                         <button class="btn btn-sm btn-primary edit-btn" style="width:30%" data-id="${rowData.id}" id="edit-btn" >Edit</button>
                                         <button class="btn btn-sm btn-danger delete-btn" style="background-color: var(--cikal-red); border: none;" data-id="${rowData.id}" id="delete-btn" >Delete</button>`;
                                     }
@@ -1303,8 +1302,9 @@
                         let month = $('#financial_month').val();
 
                         if (!$('#business_entities_id ').val().length || !$('#business_sites_id ').val()
-                            .length || !$('#business_units_id ').val().length || !$('#coa ').val().length || !$(
+                            .length || !$('#coa ').val().length || !$( // unit can be null
                                 '#amount ').val().length || !$('#quantity ').val().length) {
+                            //  || !$('#business_units_id ').val().length
                             swal({
                                 title: 'please fill entities, sites, units, coa, amount, qty completed',
                                 text: '',
@@ -1838,86 +1838,89 @@
                 //     dataTable = [];
                 //     reloadTable();
                 // });
+                function checkGridRejected(payload) {
+                    $.ajax({
+                        method: 'GET',
+                        url: '/budget/plans/reload-rejected',
+                        dataType: 'json',
+                        data: payload,
+                        success: function(result) {
+                            dataTable = [];
+                            if (result['data'].length) {
+                                result['data'].forEach((item) => {
+                                    newItem = {
+                                        business_entities_id: item
+                                            .business_entities_id,
+                                        business_sites_id: item.business_sites_id,
+                                        business_units_id: item.business_units_id,
+                                        coa_sub_name: item.coa_sub_name ?? null,
+                                        coa_name: item.coa_name,
+                                        gl_code: item.gl_code,
+                                        coa: `${item.coa_id}`,
+                                        coa_sub: item.coa_sub_id ?
+                                            `${item.coa_sub_id}` : null,
+                                        unit_name: item.units_name,
+                                        site_name: item.sitess_name,
+                                        financial_month: item.month < 10 ?
+                                            `0${item.month}` : `${item.month}`,
+                                        financial_year: `${item.year}`,
+                                        quantity: item.qty,
+                                        amount: item.amount,
+                                        note: item.note,
+                                        is_approve: 0,
+                                    }
+                                    dataTable.push(newItem);
+                                });
+                                addSelection();
+                            }
+                        },
+                    });
+                }
 
-                $('#business_units_id').change(function() {
-                    const entities = $('#business_entities_id').val();
-                    const sites = $('#business_sites_id').val();
-                    const units = $('#business_units_id').val();
-                    if (entities && sites && !dataTable.length) {
-                        const payload = {
-                            created_by: {{ $userId }},
-                            business_entities_id: entities,
-                            business_sites_id: sites,
-                            business_units_id: units,
-                        }
-                        $.ajax({
-                            method: 'GET',
-                            url: '/budget/plans/reload-rejected',
-                            dataType: 'json',
-                            data: payload,
-                            success: function(result) {
-                                dataTable = [];
-                                if (result['data'].length) {
-                                    result['data'].forEach((item) => {
-                                        newItem = {
-                                            business_entities_id: item
-                                                .business_entities_id,
-                                            business_sites_id: item.business_sites_id,
-                                            business_units_id: item.business_units_id,
-                                            coa_sub_name: item.coa_sub_name ?? null,
-                                            coa_name: item.coa_name,
-                                            gl_code: item.gl_code,
-                                            coa: `${item.coa_id}`,
-                                            coa_sub: item.coa_sub_id ?
-                                                `${item.coa_sub_id}` : null,
-                                            unit_name: item.units_name,
-                                            site_name: item.sitess_name,
-                                            financial_month: item.month < 10 ?
-                                                `0${item.month}` : `${item.month}`,
-                                            financial_year: `${item.year}`,
-                                            quantity: item.qty,
-                                            amount: item.amount,
-                                            note: item.note,
-                                            is_approve: 0,
-                                        }
-                                        dataTable.push(newItem);
-                                    });
-                                    addSelection();
-                                }
-                            },
-                        });
-                    }
-                });
+                // $('#business_units_id').change(function() {
+                //     const entities = $('#business_entities_id').val();
+                //     const sites = $('#business_sites_id').val();
+                //     const units = $('#business_units_id').val();
+                //     if (entities && sites && !dataTable.length) {
+                //         const payload = {
+                //             created_by: {{ $userId }},
+                //             business_entities_id: entities,
+                //             business_sites_id: sites,
+                //             business_units_id: units,
+                //         }
+                //         checkGridRejected(payload);
+                //     }
+                // });
 
                 var $businessUnitsSelect = $('#business_units_id');
                 var previousUnitValue = $('#business_units_id option:selected').text();
-                $businessUnitsSelect.on('select2:select', function(e) {
-                    var newValue = $businessUnitsSelect.val();
-                    if (dataTable.length) {
-                        swal({
-                            title: 'change business units, list of data table will disappear',
-                            text: 'are you sure ?',
-                            icon: 'warning',
-                            buttons: true,
-                            dangerMode: true,
-                        }).then((result) => {
-                            if (result) {
-                                dataTable = [];
-                                previousUnitValue = newValue;
-                                reloadTable();
-                                clearFormEntry();
-                            } else {
-                                $businessUnitsSelect.val(previousUnitValue).trigger('change');
-                            }
-                        });
-                    } else {
-                        previousUnitValue = newValue;
-                        getCoa();
-                        dataTable = [];
-                        reloadTable();
+                // $businessUnitsSelect.on('select2:select', function(e) {
+                //     var newValue = $businessUnitsSelect.val();
+                //     if (dataTable.length) {
+                //         swal({
+                //             title: 'change business units, list of data table will disappear',
+                //             text: 'are you sure ?',
+                //             icon: 'warning',
+                //             buttons: true,
+                //             dangerMode: true,
+                //         }).then((result) => {
+                //             if (result) {
+                //                 dataTable = [];
+                //                 previousUnitValue = newValue;
+                //                 reloadTable();
+                //                 clearFormEntry();
+                //             } else {
+                //                 $businessUnitsSelect.val(previousUnitValue).trigger('change');
+                //             }
+                //         });
+                //     } else {
+                //         previousUnitValue = newValue;
+                //         getCoa();
+                //         dataTable = [];
+                //         reloadTable();
 
-                    }
-                });
+                //     }
+                // });
 
                 var $businessSitesSelect = $('#business_sites_id');
                 var previousSiteValue = $('#business_sites_id option:selected').text();
@@ -1932,10 +1935,12 @@
                             dangerMode: true,
                         }).then((result) => {
                             if (result) {
+
                                 dataTable = [];
                                 previousSiteValue = newValue;
                                 reloadTable();
                                 clearFormEntry();
+                                getUnits();
                             } else {
                                 $businessSitesSelect.val(previousSiteValue).trigger('change');
                             }
@@ -1943,6 +1948,17 @@
                     } else {
                         previousSiteValue = newValue;
                         getUnits();
+                        const entities = $('#business_entities_id').val();
+                        if (entities) {
+                            const payload = {
+                                created_by: {{ $userId }},
+                                business_entities_id: entities,
+                                business_sites_id: newValue,
+                                business_units_id: null,
+                            }
+
+                            checkGridRejected(payload);
+                        }
                     }
                 });
 
@@ -1963,6 +1979,7 @@
                                 previousEntitiValue = newValue;
                                 reloadTable();
                                 clearFormEntry();
+                                getSites();
                             } else {
                                 $businessEntitiesSelect.val(previousEntitiValue).trigger('change');
                             }

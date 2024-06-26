@@ -23,7 +23,8 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('business_entities_id', __('Location entity') . ':') !!}
-                                            {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, [
+                                            {{-- {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, [ --}}
+                                            {!! Form::select('business_entities_id', $entities, null, [
                                                 'data-id' => 'location',
                                                 'class' => 'form-control select2',
                                                 'required',
@@ -37,7 +38,8 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('business_sites_id', __('Location site') . ':') !!}
-                                            {!! Form::select('business_sites_id', $sites, $sites_default->id ?? null, [
+                                            {{-- {!! Form::select('business_sites_id', $sites, $sites_default->id ?? null, [ --}}
+                                            {!! Form::select('business_sites_id', $sites, null, [
                                                 'class' => 'form-control select2',
                                                 'required',
                                                 'style' => 'width: 100%;',
@@ -50,7 +52,8 @@
                                     <div class="form-group" id="location_unit">
                                         <div>
                                             {!! Form::label('business_units_from_id', __('Location unit') . ':') !!}
-                                            {!! Form::select('business_units_from_id', $units, $units_default->id ?? null, [
+                                            {{-- {!! Form::select('business_units_from_id', $units, $units_default->id ?? null, [ --}}
+                                            {!! Form::select('business_units_from_id', $units, null, [
                                                 'class' => 'form-control select2',
                                                 'style' => 'width: 100%;',
                                                 'placeholder' => __('business.business_units'),
