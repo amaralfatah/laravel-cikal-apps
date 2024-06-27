@@ -49,15 +49,29 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <div class="form-group" id="location_unit">
+                                    {{-- <div class="form-group" id="location_unit">
                                         <div>
                                             {!! Form::label('business_units_from_id', __('Location unit') . ':') !!}
-                                            {{-- {!! Form::select('business_units_from_id', $units, $units_default->id ?? null, [ --}}
                                             {!! Form::select('business_units_from_id', $units, null, [
                                                 'class' => 'form-control select2',
                                                 'style' => 'width: 100%;',
                                                 'placeholder' => __('business.business_units'),
                                             ]) !!}
+                                        </div>
+                                    </div> --}}
+                                    <div class="form-group">
+                                        {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                                        <div>
+                                            {!! Form::select(
+                                                'invoice_type',
+                                                [
+                                                    'all' => 'All',
+                                                    'split_by_amount' => 'Split By Amount',
+                                                    'split_by_percent' => 'Split By Percent',
+                                                ],
+                                                'all',
+                                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
+                                            ) !!}
                                         </div>
                                     </div>
                                 </div>
@@ -125,12 +139,13 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-4 hidden">
                                     <div class="form-group">
                                         {!! Form::label('employee_name', __('Employee Name') . ':') !!}
-                                        {!! Form::text('employee_name', null, [
+                                        {!! Form::text('employee_name', auth()->user()->first_name . ' ' . auth()->user()->last_name, [
                                             'class' => 'form-control',
                                             'required',
+                                            'disabled',
                                             'placeholder' => __('Employee Name'),
                                         ]) !!}
                                     </div>
@@ -149,7 +164,7 @@
                                     <div class="form-group">
                                         <label for="invoice_date">{{ trans_choice('Invoice Date', 1) }}</label>
                                         <input type="text" class="form-control month-datepicker" name="invoice_date"
-                                            id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Ymd') }}">
+                                            id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Y-m-d') }}">
                                     </div>
                                 </div>
                             </div>
@@ -164,87 +179,52 @@
                     </div>
 
                     <div class="request-item">
+                        {{-- <div class=" margin-bottom-20"> --}}
+                        {{-- <div class="row col-md-12 "> --}}
                         <div class="row col-md-12 margin-bottom-20">
-                            <div class="row col-md-12 ">
-                                <div class="row col-md-12">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <div>
-                                                {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
-                                                {!! Form::select('business_units_id', $businessSites, null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => __('business.business_units'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <div>
-                                                {!! Form::label('category_id', __('Department') . ':') !!}
-                                                {!! Form::select('category_id', $categories, null, [
-                                                    'class' => 'form-control select2',
-                                                    'required',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => __('Department'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <div class="form-group">
-                                                {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
-                                                {!! Form::select('expense_id', $expanseCategories, null, [
-                                                    'class' => 'form-control select2',
-                                                    'required',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => __('expense.expense_category'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                                <div class="row col-md-12">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-                                            <div>
-                                                {!! Form::select(
-                                                    'invoice_type',
-                                                    [
-                                                        'all' => 'All',
-                                                        'split_by_amount' => 'Split By Amount',
-                                                        'split_by_percent' => 'Split By Percent',
-                                                    ],
-                                                    'all',
-                                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
-                                                ) !!}
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div class="form-group">
-                                            {!! Form::label('split_units', __('Split by units') . ':') !!}
-                                            <div>
-                                                {!! Form::select('split_units', [], null, [
-                                                    'disabled',
-                                                    'class' => 'form-control select2',
-                                                    'multiple',
-                                                    'required',
-                                                    'style' => 'width: 100%;',
-                                                    'id' => 'split_units',
-                                                ]) !!}
-                                            </div>
-                                        </div>
-
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
+                                        {!! Form::select('business_units_id', $businessSites, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('business.business_units'),
+                                        ]) !!}
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('category_id', __('Department') . ':') !!}
+                                        {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
+                                            'placeholder' => __('Department'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div class="form-group">
+                                        {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
+                                        {!! Form::select('expense_id', $expanseCategories, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('expense.expense_category'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
+                        {{-- </div> --}}
                         <div class="row col-md-12 margin-bottom-20">
                             <div class="row col-md-12">
                                 <div class="row col-md-12 no-padding">
@@ -274,63 +254,6 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6 no-padding">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label
-                                                        for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                                                    <input type="text" class="form-control year-datepicker" name="financial_year"
-                                                        id="financial_year" value="{{ \Illuminate\Support\Carbon::now()->year }}">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
-                                                    <input type="text" class="form-control month-datepicker"
-                                                        name="financial_month" id="financial_month"
-                                                        value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12">
-                                            <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
-                                                <br>
-                                                <label>
-                                                    {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck ', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
-                                                </label>
-                                                @show_tooltip('Unplan budget request')
-                                            </div>
-                                        </div>
-                                        <div class=" unplan-form" hidden>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                                                    <div>
-                                                        {!! Form::select('request_coa', $coa, null, [
-                                                            'class' => 'form-control select2',
-                                                            'style' => 'width: 100%;',
-                                                            'required',
-                                                            'placeholder' => __('Charts Of Accounts'),
-                                                        ]) !!}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
-                                                    <div>
-                                                        {!! Form::select('request_coa_sub', $coaSubs, null, [
-                                                            'class' => 'form-control select2',
-                                                            'style' => 'width: 100%;',
-                                                            'placeholder' => __('Sub chart of account'),
-                                                        ]) !!}
-                                                    </div>
-                                                </div>
-
-
-                                            </div>
-                                        </div>
-
                                     </div>
                                     <div class="col-md-6">
                                         <div class="col-md-6">
@@ -353,23 +276,119 @@
 
                                             </div>
                                         </div>
-                                        <div class=" col-md-12">
-                                            <div class="form-group">
-                                                {!! Form::label('desc', __('Description') . ':') !!}
-                                                <div style="height: 100px">
-                                                    {!! Form::textarea('desc', '', [
-                                                        'class' => 'form-control',
-                                                        'style' => 'width: 100%; height:100px;',
-                                                        'placeholder' => __('Description'),
-                                                    ]) !!}
-                                                </div>
-                                            </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row col-md-12">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        {!! Form::label('split_units', __('Split by units') . ':') !!}
+                                        <div>
+                                            {!! Form::select('split_units', [], null, [
+                                                'disabled',
+                                                'class' => 'form-control select2',
+                                                'multiple',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                'id' => 'split_units',
+                                            ]) !!}
+                                        </div>
+                                    </div>
 
+                                </div>
+                                <div class="col-md-4">
+                                    {{-- <div class="form-group">
+                                                {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                                                <div>
+                                                    {!! Form::select(
+                                                        'invoice_type',
+                                                        [
+                                                            'all' => 'All',
+                                                            'split_by_amount' => 'Split By Amount',
+                                                            'split_by_percent' => 'Split By Percent',
+                                                        ],
+                                                        'all',
+                                                        ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
+                                                    ) !!}
+                                                </div>
+                                            </div> --}}
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row col-md-12 margin-bottom-20">
+                            <div class="col-md-6">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
+                                        <input type="text" class="form-control year-datepicker" name="financial_year"
+                                            id="financial_year" value="{{ \Illuminate\Support\Carbon::now()->year }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                                        <input type="text" class="form-control month-datepicker" name="financial_month"
+                                            id="financial_month" value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="col-md-4">
+                                    <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
+                                        <br>
+                                        <label>
+                                            {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck ', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
+                                        </label>
+                                        @show_tooltip('Unplan budget request')
+                                    </div>
+                                </div>
+                                <div class="unplan-form hidden">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
+                                            <div>
+                                                {!! Form::select('request_coa', $coa, null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'required',
+                                                    'placeholder' => __('Charts Of Accounts'),
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
+                                            <div>
+                                                {!! Form::select('request_coa_sub', $coaSubs, null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'placeholder' => __('Sub chart of account'),
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        {!! Form::label('desc', __('Description') . ':') !!}
+                                        <div style="height: 100px">
+                                            {!! Form::textarea('desc', '', [
+                                                'class' => 'form-control',
+                                                'style' => 'width: 100%; height:100px;',
+                                                'placeholder' => __('Description'),
+                                            ]) !!}
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
                         </div>
+                        {{-- </div> --}}
+
                     </div>
 
 

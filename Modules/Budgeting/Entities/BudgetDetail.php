@@ -18,7 +18,7 @@ use Modules\Accounting\Entities\CoaSub;
 
 class BudgetDetail extends Model
 {
-    use HasFactory,HasUuids,SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = [];
 
@@ -56,5 +56,4 @@ class BudgetDetail extends Model
     {
         return $this->hasOne(BudgetApprovalHistory::class, 'budget_detail_id', 'id');
     }
-
 }

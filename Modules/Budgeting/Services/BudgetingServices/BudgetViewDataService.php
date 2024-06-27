@@ -366,7 +366,7 @@ class BudgetViewDataService
 
 
                 $data = collect($budgetRequestDetail)->except(['split_bills'])->toArray();
-                $data['business_units_from_id'] = $budgetRequest->business_units_id;
+                $data['business_units_from_id'] = optional($budgetRequest)->business_units_id;
                 $data['category_name'] = $budgetRequest->category->name;
                 $data['tax_amount'] = $taxAmount;
                 $data['transaction_id'] = $transaction ? $transaction->id : null;
@@ -382,8 +382,8 @@ class BudgetViewDataService
                 $data['expense_name'] = $budgetRequest->expenseCategory->name;
                 $data['entity_name'] = $budgetRequest->businessLocation->name;
                 $data['site_name'] = $budgetRequest->businessSite->name;
-                $data['unit_from_name'] = $budgetRequest->businessUnit->name;
-                $data['unit_name'] = $budgetRequestDetail->businessUnit->name;
+                $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
+                $data['unit_name'] = optional($budgetRequestDetail->businessUnit)->name;
                 $data['budget_type_name'] = $budgetRequest->budget_type;
                 $data['desc'] = $budgetRequestDetail->note;
                 $data['ftaName'] = optional($budgetRequest->ftaStatuses)->name ?? null;
@@ -413,7 +413,7 @@ class BudgetViewDataService
                         $data['expense_name'] = $budgetRequest->expenseCategory->name;
                         $data['entity_name'] = $budgetRequest->businessLocation->name;
                         $data['site_name'] = $budgetRequest->businessSite->name;
-                        $data['unit_from_name'] = $budgetRequest->businessUnit->name;
+                        $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                         $data['unit_name'] = $splitBill->businessUnit->name;
                         $data['desc'] = $splitBill->note;
                         $data['budget_type_name'] = $budgetRequest->budget_type;
@@ -425,7 +425,8 @@ class BudgetViewDataService
 
     public function showDetails($id): array
     {
-        $query = BudgetRequests::query()->where('id', $id)
+        $query = BudgetRequests::query()
+            ->where('id', $id)
             ->with([
                 'budgetRequestDetails' => function ($query) {
                     $query->whereNull('parent_id')
@@ -463,6 +464,8 @@ class BudgetViewDataService
                     return $query->withTrashed();
                 },
             ])
+            ->withSum('transactions', 'total_before_tax')
+            ->withSum('transactions', 'wht_tax_amount')
             ->first();
 
         $dataTable = $this->mapBudgetRequestToDataTableData($query);

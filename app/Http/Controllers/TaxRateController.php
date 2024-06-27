@@ -431,6 +431,7 @@ class TaxRateController extends Controller
 
             $query = $data['query'];
             $dataTable = $data['dataTable'];
+            $paymentTypes = $data['paymentTypes'];
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
             $selectedContactType = $contactType ? 1 : 0;
@@ -438,7 +439,7 @@ class TaxRateController extends Controller
 
             return view(
                 'tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable')
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes')
             );
         }
         return false;

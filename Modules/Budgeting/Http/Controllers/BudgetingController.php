@@ -626,15 +626,21 @@ class BudgetingController extends Controller
         $params = [
             ['business_entities_id', '=', $props['business_entities_id']],
             ['business_sites_id', '=', $props['business_sites_id']],
-            ['business_units_id', '=', $props['business_units_id']],
+            // ['business_units_id', '=', $props['business_units_id']],
             ['chart_of_account_id', '=', $props['chart_of_account_id']],
-            ['coa_sub_id', '=', $props['coa_sub_id']],
+            // ['coa_sub_id', '=', $props['coa_sub_id']],
             ['financial_year', '=', $props['financial_year']],
             ['financial_month', '=', $props['financial_month']],
         ];
 
         $budgetPlanDetailId = BudgetDetail::query()
             ->where($params)
+            ->when($props['business_units_id'], function ($query) use ($props) {
+                $query->where('business_units_id', $props['business_units_id']);
+            })
+            ->when($props['coa_sub_id'], function ($query) use ($props) {
+                $query->where('coa_sub_id', $props['coa_sub_id']);
+            })
             ->pluck('id');
 
         return response()->json([
@@ -1460,6 +1466,8 @@ class BudgetingController extends Controller
             abort(403, 'Tidak ada akses');
         }
 
+        // return response()->json(['payload' => $request->all()]);
+
         DB::beginTransaction();
 
         try {
@@ -1502,7 +1510,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.split_units.*.amount' => 'nullable|numeric|required_if:budget_requests.*.invoice_type,split_by_amount',
                 'budget_requests.*.split_units.*.quantity' => 'required|numeric',
                 'budget_requests.*.split_units.*.coa' => 'string|required',
-                'budget_requests.*.split_units.*.coa_sub' => 'string|required',
+                'budget_requests.*.split_units.*.coa_sub' => 'string|nullable',
                 'budget_requests.*.split_units.*.category_id' => 'string|required',
                 'budget_requests.*.split_units.*.expense_id' => 'string|required',
                 'budget_requests.*.split_units.*.invoice_type' => 'string|required',
@@ -1562,6 +1570,7 @@ class BudgetingController extends Controller
                 $data['parent_id'] = null;
                 $budgetRequestData = $data;
                 $budgetRequestDetails[] = $budgetRequestData;
+
                 // $budgetRequestData['amount'] = $amount;
                 $budgetRequestData['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
                 $budgetRequestData['wht_tax_amount'] = $amount * $amountTaxRateVendor;
@@ -1596,6 +1605,7 @@ class BudgetingController extends Controller
                     );
                 }
 
+                $splitBudgetRequestDetails = [];
                 foreach ($budgetRequest['split_units'] ?? [] as $index => $split) {
                     $note = $split['desc'];
                     $finalAmount = $split['amount'] * $split['quantity'];
@@ -1605,19 +1615,30 @@ class BudgetingController extends Controller
                     ])
                         ->toArray();
                     $data['note'] = $note;
+                    $data['financial_month'] = $budgetRequest['financial_month'];
+                    $data['financial_year'] = $budgetRequest['financial_year'];
                     $data['coa_id'] = $split['coa'];
                     $data['coa_sub_id'] = $split['coa_sub'];
-                    $data['request_coa_id'] = $budgetRequestData['request_coa_id'];
-                    $data['request_coa_sub_id'] = $budgetRequestData['request_coa_sub_id'];
+                    $data['request_coa_id'] = $split['coa'];
+                    $data['request_coa_sub_id'] = $split['coa_sub'];
                     $data['budget_request_id'] = $saveBudgetRequest->id;
                     $data['id'] = Str::uuid()->toString();
                     $data['parent_id'] = $parentId;
+                    $data['budget_detail_id'] = $budgetRequest['budget_detail_id'];
                     $data['final_amount'] = $finalAmount;
                     if ($budgetRequest['invoice_type'] == 'split_by_percent') {
                         $data['amount'] = $shareBillAmount[$index] / $split['quantity'];
                         $data['final_amount'] = $shareBillAmount[$index] ?? 0;
                     }
+                    // utk totaal beforree taxnyaa mmengacu kee masng2 unit jika dissplit (solved)
                     $budgetRequestDetails[] = $data;
+                    // $splitBudgetRequestDetails[] = $data;
+                    $data['contact_id'] = $vendorId;
+                    $data['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
+                    $data['wht_tax_amount'] = $data['amount'] * $amountTaxRateVendor;
+                    $data['wht_percentage'] = $amountTaxRateVendor;
+                    $data['total_before_tax'] = $data['amount'];
+                    $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
 
                     $transactions[] = $this->budgetService->createTransactionData(
                         userId: auth()->user()->id,
@@ -1628,6 +1649,7 @@ class BudgetingController extends Controller
                 }
             }
 
+            // blank($budgetRequest['split_units'] ?? []) ? BudgetRequestDetail::upsert($budgetRequestDetails, ['id']) : BudgetRequestDetail::upsert($splitBudgetRequestDetails, ['id']);
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
             Transaction::insert($transactions);
 

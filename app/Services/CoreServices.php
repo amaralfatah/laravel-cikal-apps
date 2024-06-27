@@ -18,6 +18,7 @@ use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
 use Modules\Budgeting\Entities\BudgetApprovals;
+use Modules\Budgeting\Entities\BudgetDetail;
 use Modules\Budgeting\Entities\BudgetUserPermissions;
 use Modules\Budgeting\Services\BudgetService;
 use View;
@@ -204,41 +205,109 @@ class CoreServices
     public function getSplitBusinessUnits($request)
     {
         $business_id = request()->session()->get('user.business_id');
+        $month = $request->get('month');
+        $year = $request->get('year');
+        $coa_id = $request->get('coaId');
         $sites_id = $request->get('sites_id');
         $entities_id = $request->get('entities_id');
+        $units_id = $request->get('units_id');
         $formType = $request->get('form_type') ?? '';
 
-        $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budgets' => function ($query) {
-            $query->where('financial_year', Carbon::now()->year)->with(['chartOfAccount']);
-        }])->get();
+        // $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budgets' => function ($query) use ($coa_id) {
+        //     $query->where('financial_year', Carbon::now()->year)
+        //         ->when($coa_id, function ($query) use ($coa_id) {
+        //             $query->where('chart_of_account_id', $coa_id);
+        //         })
+        //         ->with(['chartOfAccount']);
+        // }])->get();
 
-        $unitWithBudget = collect($unitWithBudget)->map(function ($item) {
+        // $unitWithBudget = collect($unitWithBudget)->map(function ($item) use ($coa_id) {
+        //     return [
+        //         'id' => $item->id,
+        //         'name' => $item->name,
+        //         'budgets' => collect($item->budgets ?? [])->unique('chart_of_account_id')->map(function ($item) use ($coa_id) {
+        //             if (!blank($coa_id)) {
+        //                 $result =  $coa_id == $item->chartOfAccount->id ? ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name] : [];
+        //             } else {
+        //                 $result =   ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name];
+        //             }
+        //             return $result;
+        //         })->pluck('name', 'id')->toArray()
+        //     ];
+        // })->toArray();
+
+        $unitWithBudget = BudgetDetail::query()
+            ->select('business_entities_id', 'business_sites_id', 'business_units_id', 'financial_year', 'financial_month', 'chart_of_account_id', 'coa_sub_id')
+            ->distinct()
+            ->where('business_entities_id', $entities_id)
+            ->where('business_sites_id', $sites_id)
+            ->where('financial_month', $month)
+            ->where('financial_year', $year)
+            ->where('status_id', ApprovalStatusEnum::APPROVED)
+            ->when($units_id, function ($query) use ($units_id) {
+                $query->where('business_units_id', $units_id);
+            })
+            ->when($coa_id, function ($query) use ($coa_id) {
+                $query->where('chart_of_account_id', $coa_id);
+            })
+            ->with(['businessUnit:id,name', 'chartOfAccount:id,name'])
+            ->get();
+
+        $coaAll = [];
+        $unitWithBudget = collect($unitWithBudget)->map(function ($item) use (&$coaAll) {
+            $coa = json_decode($item->chartOfAccount, true);
+            $coaArray = [
+                'id' => $coa['id'],
+                'name' => $coa['name'],
+            ];
+            $coaAll[] = $coaArray;
+            $coaBudget =  collect([$coaArray])->pluck('name', 'id')->toArray();
             return [
-                'id' => $item->id,
-                'name' => $item->name,
-                'budgets' => collect($item->budgets ?? [])->unique('chart_of_account_id')->map(function ($item) {
-                    return ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name];
-                })->pluck('name', 'id')->toArray()
+                'id' => $item->businessUnit['id'] ?? null,
+                'name' => $item->businessUnit['name'] ?? null,
+                'coa_id' => $coaArray['id'],
+                'budgets' =>  $coaBudget,
             ];
         })->toArray();
 
-        $query = BusinessUnits::where('business_sites_id', $sites_id);
+        $unitsPerSite = BusinessUnits::where('business_sites_id', $sites_id)
+            ->select(['id', 'name'])
+            ->Active()
+            ->get();
+        $unitsPerSite = collect($unitsPerSite)->map(function ($unit)  use ($unitWithBudget) {
+            $newItem = null;
+            collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
+                if ($item['id'] == $unit['id']) {
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => $item['coa_id']];
+                }
+                if (blank($newItem)) {
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => null];
+                }
+            });
+            return $newItem;
+        })->toArray();
+        $query = BusinessUnits::where('business_sites_id', $sites_id)->Active();
         $units = $query->pluck('name', 'id');
-        $coa = (new CoreServices())->getChartOfAccount([
-            'business_entities_id' => $entities_id ?? null,
-            'business_sites_id' => $sites_id ?? null,
-            'business_units_id' => null,
-            'type' => 'budget_request',
-        ])
-            ->whereNotNull('gl_code')
-            ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-            ->orDoesntHave('coaHasLocations')
-            ->whereNotNull('gl_code')
-            ->pluck('name', 'id') ?? [];
+        $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
+        // $coa = (new CoreServices())->getChartOfAccount([
+        //     'business_entities_id' => $entities_id ?? null,
+        //     'business_sites_id' => $sites_id ?? null,
+        //     'business_units_id' => null,
+        //     'type' => 'budget_request',
+        // ])
+        //     ->whereNotNull('gl_code')
+        //     ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+        //     ->orDoesntHave('coaHasLocations')
+        //     ->whereNotNull('gl_code')
+        //     ->pluck('name', 'id') ?? [];
 
         //dynamically generate dropdown
+        // return  compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'coaAll', 'unitsPerSite');
+        // return View::make('budgeting::core.business_units' . $formType)
+        //     ->with(compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'unitsPerSite', 'coaAll'))
+        //     ->render();
         return View::make('budgeting::core.business_units' . $formType)
-            ->with(compact('units', 'unitWithBudget', 'coa'))
+            ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'unitsPerSite', 'coaAll'))
             ->render();
     }
 
@@ -295,7 +364,10 @@ class CoreServices
                 ->where('month', Carbon::now()->month)
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
-                ->where('business_units_id', $unitId)
+                // ->where('business_units_id', $unitId)
+                ->when($unitId, function ($query) use ($unitId) {
+                    $query->where('business_units_id', $unitId);
+                })
                 ->where('coa_id', $coaId)
                 ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                 ->orderBy('created_at', 'desc')

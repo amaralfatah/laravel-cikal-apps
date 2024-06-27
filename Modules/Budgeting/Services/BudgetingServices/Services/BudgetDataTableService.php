@@ -190,7 +190,7 @@ class BudgetDataTableService
                     }
                 }
             })
-            ->rawColumns(['action', 'budget_no', 'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
+            ->rawColumns(['action', 'budget_no',  'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
             ->make(true);
     }
 

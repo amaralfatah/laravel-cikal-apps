@@ -428,6 +428,7 @@ class BusinessUnitController extends Controller
     public function getSplitUnits(Request $request)
     {
         return $this->coreServices->getSplitBusinessUnits($request);
+        // return response()->json(['data' => $this->coreServices->getSplitBusinessUnits($request)]);
     }
 
     public function getChartOfAccount(Request $request)

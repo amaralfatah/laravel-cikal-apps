@@ -72,7 +72,10 @@ class BudgetService
                 ->where('year', \Illuminate\Support\Carbon::now()->year)
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
-                ->where('business_units_id', $payload['business_units_id'])
+                // ->where('business_units_id', $payload['business_units_id'])
+                ->when($payload['business_units_id'], function ($query) use ($payload) {
+                    $query->where('business_units_id', $payload['business_units_id']);
+                })
                 ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
                 ->get();
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
@@ -336,17 +339,17 @@ class BudgetService
     {
         $userId = auth()->user()->id;
         return BudgetRequests::query()
-            ->whereNull('budget_requests.deleted_at')
-            ->with(['approval'])
             ->select(
                 DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
-                'budget_requests.id as id',
+                'budget_requests.id',
+                // 'brd.business_units_id as units_id',
                 'bl.name as entities_name',
                 'bls.name as sites_name',
                 'bu.name as units_name',
                 'budget_requests.desc',
                 'budget_requests.budget_type',
                 'budget_requests.amount',
+                // 'brd.final_amount as amount',
                 'budget_requests.note_incomplete',
                 'budget_requests.note_fta',
                 'tc.wht_percentage',
@@ -382,6 +385,7 @@ class BudgetService
                 'cat.name as department',
                 DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
             )
+            // ->leftJoin('budget_request_details  as brd', 'budget_requests.id', '=', 'brd.budget_request_id')
             ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
@@ -396,7 +400,10 @@ class BudgetService
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             // ->where('budget_requests.created_by', $userId)
+            ->whereNull('budget_requests.deleted_at')
+            // ->with(['approval', 'budgetRequestDetails'])
             ->groupBy('budget_no')
+            // ->groupBy('brd.id')
             ->orderBy('budget_requests.id', 'desc');
     }
 
@@ -551,7 +558,9 @@ class BudgetService
             });
             $businessUnitIds = collect($payloads['budget_requests'])->whereNotNull('business_units_id')->pluck('business_units_id')->toArray();
             $businessSiteIds = collect($payloads['budget_requests'])->pluck('business_sites_id')->toArray();
-
+            if (count($payloads['budget_requests'][0]['split_units']) > 0) {
+                $budgetRequest['is_split'] = 1;
+            }
 
             $userPermissions = BudgetUserPermissions::query()
                 ->select(['owner', 'creator', 'requester'])

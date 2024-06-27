@@ -29,6 +29,56 @@
             </div>
         </div>
 
+        @php
+            $getMethodElement = function ($transactionPayment, $paymentTypes) {
+                $method = '' . ($transactionPayment->method ? $paymentTypes[$transactionPayment->method] ?? '' : '');
+                if ($transactionPayment->method == 'cheque') {
+                    $method .= '<br>(' . __('lang_v1.cheque_no') . ': ' . $transactionPayment->cheque_number . ')';
+                } elseif ($transactionPayment->method == 'card') {
+                    $method .=
+                        '<br>(' .
+                        __('lang_v1.card_transaction_no') .
+                        ': ' .
+                        $transactionPayment->card_transaction_number .
+                        ')';
+                } elseif ($transactionPayment->method == 'bank_transfer') {
+                    $method .= blank($transactionPayment->bank_account_name)
+                        ? ''
+                        : '<br>' . strtoupper($transactionPayment->bank_account_name);
+                    $method .= blank($transactionPayment->bank_account_holder)
+                        ? ''
+                        : ' | ' . $transactionPayment->bank_account_holder;
+                    $method .=
+                        '<br>(' . __('lang_v1.bank_account_no') . ': ' . $transactionPayment->bank_account_number . ')';
+                } elseif ($transactionPayment->method == 'custom_pay_1') {
+                    $method =
+                        __('lang_v1.custom_payment_1') .
+                        '<br>(' .
+                        __('lang_v1.transaction_no') .
+                        ': ' .
+                        $transactionPayment->transaction_no .
+                        ')';
+                } elseif ($transactionPayment->method == 'custom_pay_2') {
+                    $method =
+                        __('lang_v1.custom_payment_2') .
+                        '<br>(' .
+                        __('lang_v1.transaction_no') .
+                        ': ' .
+                        $transactionPayment->transaction_no .
+                        ')';
+                } elseif ($transactionPayment->method == 'custom_pay_3') {
+                    $method =
+                        __('lang_v1.custom_payment_3') .
+                        '<br>(' .
+                        __('lang_v1.transaction_no') .
+                        ': ' .
+                        $transactionPayment->transaction_no .
+                        ')';
+                }
+                return $method;
+            };
+        @endphp
+
         <!-- Budget Detail-->
         <div class="modal-body tab-item-detail">
             <div class="row" id="budget_detail">
@@ -72,8 +122,8 @@
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                 {!! Form::select(
                                     'business_units_id',
-                                    [$query->businessUnit->id => $query->businessUnit->name],
-                                    $query->businessUnit->id,
+                                    [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
+                                    optional($query->businessUnit)->id,
                                     ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
@@ -342,7 +392,8 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
-                                {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
+                                {{-- {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [ --}}
+                                {!! Form::text('dpp_input', number_format($query->transactions_sum_total_before_tax, 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'dpp_input',
                                     optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
@@ -411,18 +462,12 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
-                                {!! Form::text(
-                                    'tax_wht',
-                                    $query->contact->taxRate
-                                        ? number_format($query->amount * optional($query->contact->taxRate)->amount, 0, ',', '.')
-                                        : 0,
-                                    [
-                                        'class' => 'form-control',
-                                        'disabled',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('Withholding Tax'),
-                                    ],
-                                ) !!}
+                                {!! Form::text('tax_wht', number_format($query->transactions_sum_wht_tax_amount, 0, ',', '.') ?? 0, [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                ]) !!}
                             </div>
                         </div>
                     </div>
@@ -755,7 +800,8 @@
                                     {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
                                     {!! Form::text(
                                         'bill_tax_wht',
-                                        number_format(optional($query->contact->taxRate)->amount * $query->amount, 0, ',', '.'),
+                                        // number_format(optional($query->contact->taxRate)->amount * $query->amount, 0, ',', '.'),
+                                        number_format($query->transactions[0]['wht_tax_amount'], 0, ',', '.'),
                                         [
                                             'class' => 'form-control',
                                             'disabled',
@@ -770,7 +816,7 @@
                                 <div>
                                     {!! Form::label('bill_final_total', __('Total Payment') . ':') !!}
                                     {!! Form::text(
-                                        'bill_final_total[]["' . $transaction->businessUnit->id . '"]',
+                                        'bill_final_total[]["' . optional($transaction->businessUnit)->id . '"]',
                                         number_format($transaction->final_total, 0, ',', '.'),
                                         [
                                             'step' => 'any',

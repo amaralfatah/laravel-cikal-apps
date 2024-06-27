@@ -344,7 +344,8 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('dpp_input', __('Tax Basis') . ':') !!}
-                                {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [
+                                {{-- {!! Form::text('dpp_input', number_format($query->transactions[0]['total_before_tax'], 0, ',', '.') ?? 0, [ --}}
+                                {!! Form::text('dpp_input', number_format($query->transactions_sum_total_before_tax, 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'id' => 'dpp_input',
                                     optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
@@ -569,7 +570,8 @@
                                 {!! Form::label('employee_name', __('Employee Name') . ':') !!}
                                 {!! Form::text('employee_name', $query->employee_name ?? null, [
                                     'class' => 'form-control',
-                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                    'disabled',
+                                    // optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('Withholding Tax'),
                                 ]) !!}
@@ -867,6 +869,7 @@
                                 <div>
                                     {!! Form::label('bill_total_before_tax', __('Tax Basis') . ':') !!}
                                     {!! Form::text('bill_total_before_tax', number_format($transaction->total_before_tax, 0, ',', '.'), [
+                                        // {{-- {!! Form::text('bill_total_before_tax', number_format($query->transactions_sum_total_before_tax, 0, ',', '.'), [ --}}
                                         'class' => 'form-control',
                                         'disabled',
                                         'style' => 'width: 100%;',
@@ -893,9 +896,10 @@
                                     {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
                                     {!! Form::text(
                                         'bill_tax_wht',
-                                        $query->contact->taxRate
-                                            ? number_format(optional($query->contact->taxRate)->amount * $query->amount, 0, ',', '.')
-                                            : 0,
+                                        // $query->contact->taxRate
+                                        //     ? number_format(optional($query->contact->taxRate)->amount * $query->amount, 0, ',', '.')
+                                        //     : 0,
+                                        number_format($query->transactions[0]['wht_tax_amount'], 0, ',', '.') ?? 0,
                                         [
                                             'class' => 'form-control',
                                             'disabled',
@@ -910,7 +914,7 @@
                                 <div>
                                     {!! Form::label('bill_final_total', __('Total Payment') . ':') !!}
                                     {!! Form::text(
-                                        'bill_final_total[]["' . $transaction->businessUnit->id . '"]',
+                                        'bill_final_total[]["' . optional($transaction->businessUnit)->id . '"]',
                                         number_format($transaction->final_total, 0, ',', '.'),
                                         [
                                             'step' => 'any',
