@@ -240,10 +240,10 @@ class ManageUserController extends Controller
 		$permitted_locations_entities = $user->permitted_locations_entities();
 		$permitted_locations_units = $user->permitted_locations_units();
 		$username_ext        = $this->moduleUtil->getUsernameExtension();
-
+		// return response()->json(['unit' => $permitted_locations_units]);
 
 		$businessLocations = BusinessUnits::query()
-			->whereIn('id', $permitted_locations_units)
+			->whereIn('id', is_array($permitted_locations_units) ? $permitted_locations_units  : [])
 			->select(['id', 'alias', 'name', 'business_sites_id'])
 			->with([
 				'businessEntity' => function ($query) use ($permitted_locations_entities) {
