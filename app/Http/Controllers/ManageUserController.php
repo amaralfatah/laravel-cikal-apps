@@ -368,6 +368,7 @@ class ManageUserController extends Controller
 			$role_id       = $request->input('role');
 			$user_role     = $user->roles->first();
 			$previous_role = !empty($user_role->id) ? $user_role->id : 0;
+
 			if ($previous_role != $role_id) {
 				$is_admin   = $this->moduleUtil->is_admin($user);
 				$all_admins = $this->getAdmins();
@@ -400,7 +401,7 @@ class ManageUserController extends Controller
 			$this->moduleUtil->activityLog($user, 'edited', null, ['name' => $user->user_full_name]);
 
 			event(new UserCreatedOrModified($user, 'updated'));
-
+			// return response()->json(['res' => $request->all()]);
 			$output = [
 				'success' => 1,
 				'msg'     => __('user.user_added'),
