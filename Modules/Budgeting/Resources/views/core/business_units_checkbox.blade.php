@@ -97,8 +97,8 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::label('amount_unit', __('Amount') . ':') !!}
-                                        {!! Form::number('amount_unit', '', [
+                                        {!! Form::label('amount', __('Amount') . ':') !!}
+                                        {!! Form::number('amount', '', [
                                             'class' => 'form-control form-amount',
                                             'style' => 'width: 100%; ',
                                             'required',
@@ -153,13 +153,13 @@
         });
     })
 
-    document.addEventListener('DOMContentLoaded', function() {
-        // Correct the selector to include the dot (.) for class selection
-        document.querySelectorAll('.form-amount').forEach((element) => {
-            const unitId = element.getAttribute('data-unit-id');
-            element.addEventListener('change', function() {
-                console.log(`New Value for unit ${unitId}: ${element.value}`);
-            });
-        });
-    });
+    // document.addEventListener('DOMContentLoaded', function() {
+    //     // Correct the selector to include the dot (.) for class selection
+    //     document.querySelectorAll('.form-amount').forEach((element) => {
+    //         const unitId = element.getAttribute('data-unit-id');
+    //         element.addEventListener('change', function() {
+    //             console.log(`New Value for unit ${unitId}: ${element.value}`);
+    //         });
+    //     });
+    // });
 </script>
