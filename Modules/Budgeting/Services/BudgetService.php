@@ -525,7 +525,11 @@ class BudgetService
             ->whereNotNull('bah.business_entities_id')
             // ->where('bah.created_by', $userId)
             ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')
-            ->orderBy('bah.created_at', 'desc');
+            ->orderBy('bl.name', 'asc')
+            ->orderBy('bls.name', 'asc')
+            ->orderBy('bu.name', 'asc')
+            ->orderBy('bah.year', 'desc')
+            ->orderBy('bah.month', 'desc');
     }
 
     public function findTaxRate($id): Model|Builder|null

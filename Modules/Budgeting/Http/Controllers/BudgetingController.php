@@ -154,6 +154,7 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getListBudgetPlan();
+
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);
         }
 

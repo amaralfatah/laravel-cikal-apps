@@ -729,7 +729,14 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
-                pageLength: 10,
+                pageLength: 25,
+                orderable: [
+                    ['business_entities_id', 'asc'],
+                    ['business_sites_id', 'asc'],
+                    ['business_units_id', 'asc'],
+                    ['financial_year', 'desc'],
+                    ['financial_month', 'desc'],
+                ],
                 ajax: {
                     url: '/budget/listBudgetPlan',
                     data: function(d) {
