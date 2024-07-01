@@ -50,12 +50,17 @@
                                 <div class="form-group">
                                     {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
                                     <div>
-                                        {!! Form::select('coa_sub', [], null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width: 100%;',
-                                            'data-id' => $unit['id'],
-                                            'placeholder' => __('Sub chart of account'),
-                                        ]) !!}
+                                        {!! Form::select(
+                                            'coa_sub',
+                                            $coaSubAllSite,
+                                            count($coaSubAllSite) == 1 ? $coaSubAll[0]['id'] : $unit['coa_sub_id'],
+                                            [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width: 100%;',
+                                                'data-id' => $unit['id'],
+                                                'placeholder' => __('Sub chart of account'),
+                                            ],
+                                        ) !!}
                                     </div>
                                 </div>
                             </div>

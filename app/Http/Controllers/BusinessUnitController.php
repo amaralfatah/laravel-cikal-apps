@@ -436,7 +436,9 @@ class BusinessUnitController extends Controller
         $payload = [
             'business_entities_id' => $request->get('entities_id'),
             'business_sites_id' => $request->get('sites_id'),
-            'business_units_id' => $request->get('units_id'),
+            'business_units_id' => $request->get('units_id') ?? null,
+            'month' => $request->get('financial_month') ?? null,
+            'year' => $request->get('financial_year') ?? null,
             'entity_type' => $request->get('entity_type'),
             'type' => $request->get('type') ?? null,
         ];

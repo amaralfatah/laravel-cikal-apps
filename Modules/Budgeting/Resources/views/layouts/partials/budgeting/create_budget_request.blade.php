@@ -823,8 +823,14 @@
                         $('.form-amount').show();
                     }
 
-                    getUnits('_checkbox');
-                    getUnits('_multiple_selections');
+                    if (this.value === 'all') {
+                        getUnits();
+                    } else {
+                        $('#business_units_id').val('');
+                        $('#business_units_id').val('').trigger('change');
+                        getUnits('_checkbox');
+                        getUnits('_multiple_selections');
+                    }
                 });
 
                 $(document).on('change', '#business_sites_id', function() {
@@ -834,9 +840,9 @@
                     getCoa();
                 });
 
-                // $(document).on('change', '#business_units_id', function (e) {
-                //     getCoa();
-                // });
+                $(document).on('change', '#business_units_id', function(e) {
+                    getCoa();
+                });
 
                 $('#coa').on('change', function() {
                     getCoaSubs($(this).data('id'));
@@ -924,6 +930,21 @@
                     }, // Adjust as needed
                 });
 
+                $('#financial_month').change(function() {
+                    getUnits();
+                    getUnits('_checkbox');
+                    // getUnits('_multiple_selections');
+                    getCoa();
+                });
+
+                $('#financial_year').change(function() {
+                    getUnits();
+                    getUnits('_checkbox');
+                    // getUnits('_multiple_selections');
+                    getCoa();
+                    getCoaSubs()
+                });
+
                 $('#invoice_date').datepicker({
                     uiLibrary: 'bootstrap4',
                     format: 'yyyy-mm-dd', // Set the date format to show month and year
@@ -971,6 +992,8 @@
                         business_sites_id: $('#business_sites_id').val(),
                         business_units_id: $('#business_units_id').val(),
                         business_entities_id: $('#business_entities_id').val(),
+                        financial_year: $('#financial_year').val(),
+                        financial_month: $('#financial_month').val(),
                         coa_id: $('#coa').val(),
                         type: 'budget_request',
                         category: $('#category_id').val() ?? null,
@@ -1086,8 +1109,8 @@
                 function getUnits(formType = null, unitId = null) {
                     var data = {
                         coaId: $('#coa').val() ?? null,
-                        month: $('#financial_month').val(),
-                        year: $('#financial_year').val(),
+                        financial_month: $('#financial_month').val(),
+                        financial_year: $('#financial_year').val(),
                         sites_id: $('#business_sites_id').val(),
                         units_id: unitId ?? $('#business_units_id').val(),
                         entities_id: $('#business_entities_id').val(),
@@ -1211,6 +1234,8 @@
                         sites_id: $('#business_sites_id').val(),
                         units_id: unit ?? null,
                         entities_id: $('#business_entities_id').val(),
+                        financial_month: $('#financial_month').val(),
+                        financial_year: $('#financial_year').val(),
                         type: 'budget_request',
                     };
 
@@ -1294,12 +1319,6 @@
                         let splitData = getAllSplitInput(data);
 
                         data['split_units'] = splitData;
-                        // .map((split) => {
-                        //     delete split['budget_detail_id'];
-                        //     split['budget_detail_id'] = data.budget_detail_id;
-                        //     console.log({ split, data });
-                        //     return split;
-                        // });
 
                         if (data['invoice_type'] !== 'all') {
                             if (splitData.length <= 0) {

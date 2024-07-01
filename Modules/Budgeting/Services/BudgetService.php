@@ -68,15 +68,17 @@ class BudgetService
             //     ])
             //     ->get();
             // $coaIds = collect($budgets)->pluck('chart_of_account_id')->toArray();
+
             $budgets = BudgetApprovalHistory::withTrashed()
-                ->where('year', \Illuminate\Support\Carbon::now()->year)
+                ->where('year', $payload['year'])
+                ->where('month', $payload['month'])
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 // ->where('business_units_id', $payload['business_units_id'])
                 ->when($payload['business_units_id'], function ($query) use ($payload) {
                     $query->where('business_units_id', $payload['business_units_id']);
                 })
-                ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->get();
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
             $query = ChartOfAccount::query()

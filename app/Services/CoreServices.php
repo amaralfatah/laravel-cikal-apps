@@ -205,12 +205,12 @@ class CoreServices
     public function getSplitBusinessUnits($request)
     {
         $business_id = request()->session()->get('user.business_id');
-        $month = $request->get('month');
-        $year = $request->get('year');
+        $month = $request->get('financial_month') ?? null;
+        $year = $request->get('financial_year') ?? null;
         $coa_id = $request->get('coaId');
         $sites_id = $request->get('sites_id');
         $entities_id = $request->get('entities_id');
-        $units_id = $request->get('units_id');
+        $units_id = $request->get('units_id') ?? null;
         $formType = $request->get('form_type') ?? '';
 
         // $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budgets' => function ($query) use ($coa_id) {
@@ -254,7 +254,8 @@ class CoreServices
             ->get();
 
         $coaAll = [];
-        $unitWithBudget = collect($unitWithBudget)->map(function ($item) use (&$coaAll) {
+        $coaSubAll = [];
+        $unitWithBudget = collect($unitWithBudget)->map(function ($item) use (&$coaAll, &$coaSubAll) {
             $coa = json_decode($item->chartOfAccount, true);
             $coaArray = [
                 'id' => $coa['id'],
@@ -262,10 +263,16 @@ class CoreServices
             ];
             $coaAll[] = $coaArray;
             $coaBudget =  collect([$coaArray])->pluck('name', 'id')->toArray();
+            $coaSub = CoaSub::select(['id', 'name'])
+                ->where('coa_id', $coaArray['id'])
+                ->where('is_active', 1)
+                ->first();
+            $coaSubAll[] = $coaSub;
             return [
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
                 'coa_id' => $coaArray['id'],
+                'coa_sub_id' => $coaSub['id'],
                 'budgets' =>  $coaBudget,
             ];
         })->toArray();
@@ -274,21 +281,22 @@ class CoreServices
             ->select(['id', 'name'])
             ->Active()
             ->get();
-        $unitsPerSite = collect($unitsPerSite)->map(function ($unit)  use ($unitWithBudget) {
+        $unitsPerSite = count($unitWithBudget) > 0 ? collect($unitsPerSite)->map(function ($unit)  use ($unitWithBudget) {
             $newItem = null;
             collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
                 if ($item['id'] == $unit['id']) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => $item['coa_id']];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
                 }
                 if (blank($newItem)) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => null];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => null, 'coa_sub_id' => null];
                 }
             });
             return $newItem;
-        })->toArray();
+        })->toArray() : [];
         $query = BusinessUnits::where('business_sites_id', $sites_id)->Active();
         $units = $query->pluck('name', 'id');
         $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
+        $coaSubAllSite = collect($coaSubAll)->pluck('name', 'id')->toArray();
         // $coa = (new CoreServices())->getChartOfAccount([
         //     'business_entities_id' => $entities_id ?? null,
         //     'business_sites_id' => $sites_id ?? null,
@@ -302,12 +310,12 @@ class CoreServices
         //     ->pluck('name', 'id') ?? [];
 
         //dynamically generate dropdown
-        // return  compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'coaAll', 'unitsPerSite');
+        // return  compact('units', 'unitWithBudget',  'coaAllSite', 'coaAll', 'unitsPerSite');
         // return View::make('budgeting::core.business_units' . $formType)
         //     ->with(compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'unitsPerSite', 'coaAll'))
         //     ->render();
         return View::make('budgeting::core.business_units' . $formType)
-            ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'unitsPerSite', 'coaAll'))
+            ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))
             ->render();
     }
 
@@ -333,9 +341,11 @@ class CoreServices
     {
         $business_id = request()->session()->get('user.business_id');
         $coaId = $request->get('coa_id');
-        $unitId = $request->get('business_units_id');
+        $unitId = $request->get('business_units_id') ?? null;
         $entityId = $request->get('business_entities_id');
         $siteId = $request->get('business_sites_id');
+        $year = $request->get('financial_year');
+        $month = $request->get('financial_month');
         $type = $request->get('type');
         $category = $request->get('category');
         $formType = $request->get('form_type') ?? '';
@@ -360,8 +370,10 @@ class CoreServices
             // $coaSubIds = collect($budget->budgetDetails ?? [])->pluck('coa_sub_id')->toArray();
 
             $budget = BudgetApprovalHistory::withTrashed()
-                ->where('year', Carbon::now()->year)
-                ->where('month', Carbon::now()->month)
+                // ->where('year', Carbon::now()->year)
+                // ->where('month', Carbon::now()->month)
+                ->where('year', $year)
+                ->where('month', $month)
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
                 // ->where('business_units_id', $unitId)
@@ -369,7 +381,7 @@ class CoreServices
                     $query->where('business_units_id', $unitId);
                 })
                 ->where('coa_id', $coaId)
-                ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
+                ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->orderBy('created_at', 'desc')
                 ->get();
             $coaSubIds = collect($budget ?? [])->pluck('coa_sub_id')->toArray();
@@ -396,19 +408,22 @@ class CoreServices
                 ['coa_id', '=', $props['coa_id']],
                 ['business_entities_id', '=', $props['business_entities_id']],
                 ['business_sites_id', '=', $props['business_sites_id']],
-                ['business_units_id', '=', $props['business_units_id']],
+                // ['business_units_id', '=', $props['business_units_id']],
             ];
 
-            $query = CoaSub::query('coa_id', 'business_entities_id', 'business_sites_id', 'business_units_id')
+            // $query = CoaSub::query('coa_id', 'business_entities_id', 'business_sites_id', 'business_units_id')
+            $query = CoaSub::select('id', 'name', 'business_entities_id', 'business_sites_id')
                 // ->where('coa_id', $coaId)
                 ->where($params)
+                ->when($props['business_units_id'], function ($query) use ($props) {
+                    $query->addSelect('business_units_id')
+                        ->where('business_units_id', $props['business_units_id'])
+                        ->groupBy('business_units_id');
+                })
                 ->distinct()
+                ->groupBy('coa_id', 'business_entities_id', 'business_sites_id')
                 ->get();
-            // return response()->json([
-            //     'status' => 'success',
-            //     'message' => 'Data processed successfully',
-            //     'data' => $props
-            // ]);
+            // return response()->json(['query' => $query]);
         } else {
             $query = CoaSub::query()
                 ->where('business_entities_id', $entityId ?? null)

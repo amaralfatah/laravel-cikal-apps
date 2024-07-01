@@ -161,7 +161,8 @@
                             <div class="form-group">
                                 {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}
                                 <div class="fa-w-14 fs-16">
-                                    {!! Form::select('coa', $coa, blank($coa ?? []) ? null : collect($coa)->keys()->first(), [
+                                    {{-- {!! Form::select('coa', $coa, blank($coa ?? []) ? null : collect($coa)->keys()->first(), [ --}}
+                                    {!! Form::select('coa', $coa, null, [
                                         'class' => 'form-control select2 select2-bigger-font select2-results__option',
                                         'style' => 'width: 100%; font-size: 16px; font-weight: bold',
                                         'placeholder' => __('Charts Of Accounts'),
@@ -2065,9 +2066,6 @@
                         // contentType: 'application/json',
                         data: data,
                         success: function(result) {
-                            console.log({
-                                result
-                            });
                             $('select#coa_sub').html(result);
                         },
                         // error: function(jqXHR, textStatus, errorThrown) {
