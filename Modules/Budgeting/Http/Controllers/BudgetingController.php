@@ -1450,6 +1450,7 @@ class BudgetingController extends Controller
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
         $viewData = $this->budgetService->viewData->createBudget($businessId);
+
         return view(
             'budgeting::layouts.partials.budgeting.create_budget_request',
             $viewData
