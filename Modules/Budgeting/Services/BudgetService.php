@@ -354,6 +354,7 @@ class BudgetService
                 // 'brd.final_amount as amount',
                 'budget_requests.note_incomplete',
                 'budget_requests.note_fta',
+                'tc.payment_status',
                 'tc.wht_percentage',
                 'tc.final_total',
                 'budget_requests.coa',

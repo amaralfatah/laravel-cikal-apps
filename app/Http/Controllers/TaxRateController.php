@@ -703,7 +703,9 @@ class TaxRateController extends Controller
     {
         if (request()->ajax()) {
 
-            $query = (new BudgetService())->getDetailBudgetRequest()->with('transactions:id,ref_no,payment_status');
+            $query = (new BudgetService())->getDetailBudgetRequest()
+                ->where('tc.payment_status', 'paid')
+                ->with('transactions:id,ref_no,payment_status');
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
