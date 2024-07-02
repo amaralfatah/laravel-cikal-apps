@@ -704,7 +704,7 @@ class TaxRateController extends Controller
         if (request()->ajax()) {
 
             $query = (new BudgetService())->getDetailBudgetRequest()
-                ->where('tc.payment_status', 'paid')
+                ->where('tc.payment_status', PaymentStatusEnum::PAID)
                 ->with('transactions:id,ref_no,payment_status');
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
@@ -738,7 +738,19 @@ class TaxRateController extends Controller
         }
 
         $filename = 'tax-rate-export-' . \Carbon::now()->format('Y-m-d') . '.xlsx';
-
         return Excel::download(new TaxRateExport, $filename);
+
+        // $budgetRequests = BudgetRequests::query()
+        //     ->whereHas('transactions', function (Builder $query) {
+        //         $query->where('business_id', 1);
+        //     })
+        //     ->whereHas('contact')
+        //     ->whereHas('taxRate')
+        //     ->whereHas('businessSite')
+        //     ->whereHas('codeOfAccount')
+        //     ->with(['transactions', 'transactionPayments', 'contact', 'taxRate', 'businessLocation', 'businessSite', 'businessSite', 'codeOfAccount'])
+        //     ->get();
+
+        // return response()->json(['report' => $budgetRequests]);
     }
 }
