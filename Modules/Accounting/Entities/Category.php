@@ -100,6 +100,11 @@ class Category extends Model
 		return $this->hasMany(\App\Category::class, 'parent_id');
 	}
 
+	public static function getCateegory($id)
+	{
+		return Category::where('id', $id)->first();
+	}
+
 	/**
 	 * Scope a query to only include main categories.
 	 *

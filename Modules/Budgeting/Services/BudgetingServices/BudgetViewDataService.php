@@ -7,7 +7,9 @@ use App\Business;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
+use App\Category;
 use App\Enums\ApprovalStatusEnum;
+use App\ExpenseCategory;
 use App\Services\CoreServices;
 use App\User;
 use App\Utils\TransactionUtil;
@@ -152,6 +154,17 @@ class BudgetViewDataService
         }
 
         $expanseCategories = $this->dropdown->expanseCategories($businessId);
+        // $ownExpenseCategories = collect($expanseCategories)->keys();
+        // if (!in_array($roleId, [1, 4, 6])) {
+        $keyExpanseCategories = ExpenseCategory::select('expense_categories.id', 'expense_categories.name')
+            ->leftJoin('categories as cat', 'expense_categories.code', '=', 'cat.short_code')
+            ->where('cat.id', $categoryId)
+            ->where('cat.category_type', 'hrm_department')
+            ->orderBy('cat.short_code', 'asc')
+            ->orderBy('expense_categories.name', 'asc')
+            ->pluck('name', 'id');
+        $ownExpenseCategories = collect($keyExpanseCategories)->keys();
+        // }
         $taxRates = $this->dropdown->taxRates($businessId);
 
         $businessEntities = $this->dropdown->businessEntities($businessId);
@@ -222,6 +235,7 @@ class BudgetViewDataService
             'categories',
             'taxRates',
             'expanseCategories',
+            'ownExpenseCategories',
             'url',
             'coaSubs',
             'budgetOwner',
@@ -375,10 +389,10 @@ class BudgetViewDataService
                 $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
                 $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
                 $data['coa_sub_name'] = optional($budgetRequestDetail->coaSub)->name;
-                $data['request_coa'] = $budgetRequestDetail->request_coa_id;
-                $data['request_coa_name'] = $budgetRequestDetail->request_coa;
-                $data['request_coa_sub'] = $budgetRequestDetail->request_coa_sub_id;
-                $data['request_coa_sub_name'] = $budgetRequestDetail->request_coa_sub;
+                $data['request_coa'] = $budgetRequestDetail->requestCoa->id;
+                $data['request_coa_name'] = $budgetRequestDetail->requestCoa->name;
+                $data['request_coa_sub'] = $budgetRequestDetail->requestCoaSub->id;
+                $data['request_coa_sub_name'] = $budgetRequestDetail->requestCoaSub->name;
                 $data['expense_name'] = $budgetRequest->expenseCategory->name;
                 $data['entity_name'] = $budgetRequest->businessLocation->name;
                 $data['site_name'] = $budgetRequest->businessSite->name;

@@ -774,6 +774,15 @@
                                             'placeholder' => __('-'),
                                         ]) !!}
                                     </div>
+                                    {{-- units --}}
+                                    <div class="form-group">
+                                        {!! Form::label('unit_id', __('Units')) !!}
+                                        {!! Form::text('unit_id', $transaction->businessUnit->name, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
 
                                     {{-- <div class="form-group">
                                         <div>

@@ -25,24 +25,42 @@ class ExpenseCategory extends Model
 
     public static function forDropDown($business_id)
     {
-        return \App\ExpenseCategory::where('business_id', $business_id)
-            ->whereNull('parent_id')
-            ->pluck('name', 'id');
-
+        $roleId = collect(auth()->user()->roles)->map(function ($role) {
+            return $role->id;
+        })->first();
+        $categoryId = auth()->user()->essentials_department_id;
+        $result = null;
+        if (!in_array($roleId, [1, 4, 6])) {
+            $result = ExpenseCategory::select('expense_categories.id', 'expense_categories.name')
+                ->leftJoin('categories as cat', 'expense_categories.code', '=', 'cat.short_code')
+                ->where('expense_categories.business_id', $business_id)
+                ->where('cat.id', $categoryId)
+                ->where('cat.category_type', 'hrm_department')
+                ->orderBy('cat.short_code', 'asc')
+                ->orderBy('expense_categories.name', 'asc')
+                ->pluck('name', 'id');
+        } else {
+            $result  =   \App\ExpenseCategory::where('business_id', $business_id)
+                ->whereNull('parent_id')
+                ->orderBy('code', 'asc')
+                ->orderBy('name', 'asc')
+                ->pluck('name', 'id');
+        }
+        return $result;
     }
 
     public static function forDropDownBudget($business_id, $append_code = true): \Illuminate\Support\Collection
     {
         $query = ExpenseCategory::where('business_id', $business_id)
-        ->whereNull('parent_id')
-        ->select('id', 'name');
+            ->whereNull('parent_id')
+            ->select('id', 'name');
 
-    if ($append_code) {
-        $query->selectRaw(
-            "IF(id IS NULL OR id='', name, CONCAT(code, ' - ', name, '')) AS name"
-        );
-    }
+        if ($append_code) {
+            $query->selectRaw(
+                "IF(id IS NULL OR id='', name, CONCAT(code, ' - ', name, '')) AS name"
+            );
+        }
 
-    return $query->pluck('name', 'id');
+        return $query->pluck('name', 'id');
     }
 }

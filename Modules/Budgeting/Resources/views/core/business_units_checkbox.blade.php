@@ -64,7 +64,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class=" unplan-form" hidden>
+                            <div class="unplan-form" hidden>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
@@ -116,7 +116,12 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     {!! Form::label('quantity', __('Quantity') . ':') !!}
-                                    {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
+                                    {!! Form::text('quantity', null, [
+                                        'class' => 'form-control',
+                                        'required',
+                                        'placeholder' => __('Quantity'),
+                                        'data-unit-id' => $unit['id'],
+                                    ]) !!}
 
                                 </div>
                             </div>
@@ -128,6 +133,7 @@
                                             'class' => 'form-control',
                                             'style' => 'width: 100%; height:100px;',
                                             'placeholder' => __('Description'),
+                                            'data-unit-id' => $unit['id'],
                                         ]) !!}
                                     </div>
                                 </div>

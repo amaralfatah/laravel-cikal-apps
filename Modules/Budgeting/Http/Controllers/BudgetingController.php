@@ -1451,11 +1451,27 @@ class BudgetingController extends Controller
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
         $viewData = $this->budgetService->viewData->createBudget($businessId);
-
+        // return response()->json(['expanseCategories' => $viewData['expanseCategories'], 'ownExpanseCategories' => $viewData['ownExpenseCategories']]);
         return view(
             'budgeting::layouts.partials.budgeting.create_budget_request',
             $viewData
         );
+    }
+
+    public function getAmountAndQty(Request $request)
+    {
+        $props = $request->all();
+        $payload = [
+            'entities' => $props['business_entities_id'],
+            'sites' => $props['business_sites_id'],
+            'units' => $props['business_units_id'],
+            'year' => $props['financial_year'],
+            'month' =>  $props['financial_month'],
+            'coa_id' => $props['coa_id'],
+            'type' => $props['type'],
+        ];
+        return $this->budgetService->getAmountAndQty($payload);
+        // return response()->json(['res' => $request->all()]);
     }
 
     /**
@@ -1489,6 +1505,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.financial_month' => 'numeric|nullable',
                 'budget_requests.*.budget_detail_id' => 'string|nullable',
                 'budget_requests.*.request_coa' => 'string|required',
+                'budget_requests.*.is_unplan' => 'boolean|nullable',
                 // 'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.request_coa_sub' => 'string|nullable', // to be revised to cover coa doessnt have ssub coa
                 'budget_requests.*.category_id' => 'string|required',
@@ -1513,6 +1530,8 @@ class BudgetingController extends Controller
                 'budget_requests.*.split_units.*.quantity' => 'required|numeric',
                 'budget_requests.*.split_units.*.coa' => 'string|required',
                 'budget_requests.*.split_units.*.coa_sub' => 'string|nullable',
+                'budget_requests.*.split_units.*.request_coa' => 'string|nullable',
+                'budget_requests.*.split_units.*.request_coa_sub' => 'string|nullable',
                 'budget_requests.*.split_units.*.category_id' => 'string|required',
                 'budget_requests.*.split_units.*.expense_id' => 'string|required',
                 'budget_requests.*.split_units.*.invoice_type' => 'string|required',
@@ -1554,18 +1573,19 @@ class BudgetingController extends Controller
                 $note = $budgetRequest['desc'];
                 $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
-                    'desc', 'coa', 'coa_sub', 'payment_type',
+                    'desc', 'coa', 'coa_sub', 'payment_type', 'request_coa', 'request_coa_sub',
                     'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
-                    'request_coa', 'request_coa_sub', 'vendor_id',
-                    'employee_name', 'invoice_number', 'invoice_date'
+                    'vendor_id', 'employee_name', 'invoice_number', 'invoice_date', 'is_unplan'
                 ])
                     ->toArray();
                 $parentId = Str::uuid()->toString();
                 $data['note'] = $note;
                 $data['coa_id'] = $budgetRequest['coa'];
                 $data['coa_sub_id'] = $budgetRequest['coa_sub'];
-                $data['request_coa_id'] = $budgetRequest['request_coa'];
-                $data['request_coa_sub_id'] = $budgetRequest['request_coa_sub'];
+                if ($budgetRequest['is_unplan']) {
+                    $data['request_coa_id'] = $budgetRequest['request_coa'];
+                    $data['request_coa_sub_id'] = $budgetRequest['request_coa_sub'];
+                }
                 $data['budget_request_id'] = $saveBudgetRequest->id;
                 $data['final_amount'] = $finalAmount;
                 $data['id'] = $parentId;
@@ -1607,13 +1627,12 @@ class BudgetingController extends Controller
                     );
                 }
 
-                $splitBudgetRequestDetails = [];
                 foreach ($budgetRequest['split_units'] ?? [] as $index => $split) {
                     $note = $split['desc'];
                     $finalAmount = $split['amount'] * $split['quantity'];
                     $data = collect($split)->except([
-                        'desc', 'coa', 'coa_sub', 'payment_type',
-                        'vendor_type', 'budget_type', 'business_units_from_id'
+                        'desc', 'coa', 'coa_sub', 'payment_type', 'request_coa', 'request_coa_sub',
+                        'vendor_type', 'budget_type', 'business_units_from_id', 'is_unplan'
                     ])
                         ->toArray();
                     $data['note'] = $note;
@@ -1621,8 +1640,8 @@ class BudgetingController extends Controller
                     $data['financial_year'] = $budgetRequest['financial_year'];
                     $data['coa_id'] = $split['coa'];
                     $data['coa_sub_id'] = $split['coa_sub'];
-                    $data['request_coa_id'] = $split['coa'];
-                    $data['request_coa_sub_id'] = $split['coa_sub'];
+                    $data['request_coa_id'] = $split['request_coa'];
+                    $data['request_coa_sub_id'] = $split['request_coa_sub'];
                     $data['budget_request_id'] = $saveBudgetRequest->id;
                     $data['id'] = Str::uuid()->toString();
                     $data['parent_id'] = $parentId;
@@ -1634,7 +1653,7 @@ class BudgetingController extends Controller
                     }
                     // utk totaal beforree taxnyaa mmengacu kee masng2 unit jika dissplit (solved)
                     $budgetRequestDetails[] = $data;
-                    // $splitBudgetRequestDetails[] = $data;
+
                     $data['contact_id'] = $vendorId;
                     $data['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
                     $data['wht_tax_amount'] = $data['amount'] * $amountTaxRateVendor;

@@ -748,6 +748,7 @@
                                     });
                                     dataTable = newDataTable;
                                     addSelection();
+                                    toastr.success('save succeeded');
                                 },
                                 error: function(e) {
                                     console.error(e.responseText);
@@ -955,6 +956,7 @@
                                         .length) ? [] : data;
                                     reloadTable();
                                     itemBudgetPlan = [];
+                                    toastr.success('save succeeded');
                                 },
                                 error: function(e) {
                                     console.error(e.responseText);

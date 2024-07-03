@@ -27,6 +27,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			->whereHas('businessSite')
 			->whereHas('codeOfAccount')
 			->with(['transactions', 'contact', 'taxRate', 'businessSite', 'codeOfAccount'])
+			->orderBy('tp.paid_on', 'desc')
 			->get();
 
 		$tax_rate_array = [['No.', 'Invoice To', 'WHT Date', 'Nama Penerima Penghasilan', 'NPWP', 'NIK', 'Description',  'WHT Art', 'Tax Object Code', 'Tax Base', 'WHT Tax Rate', 'Tax Deduction', 'VAT', 'Tax Invoice No.', 'VAT Credited', 'Net Paid', 'Invoice / Document No.', 'Invoice / Document Date', 'Paid Date', 'Site/Location', 'COA Expense']];

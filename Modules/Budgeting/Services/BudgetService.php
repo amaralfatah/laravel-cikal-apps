@@ -337,6 +337,24 @@ class BudgetService
         return $monthly_budget;
     }
 
+    public function getAmountAndQty($payload)
+    {
+        return BudgetDetail::query()
+            // ->select('budget_request_id', DB::raw('SUM(amount) as amount'), 'quantity', 'note')
+            ->select('amount', 'quantity', 'note')
+            ->where('business_entities_id', $payload['entities'])
+            ->where('business_sites_id', $payload['sites'])
+            ->where('chart_of_account_id', $payload['coa_id'])
+            ->where('financial_year', $payload['year'])
+            ->where('financial_month', $payload['month'])
+            ->where('status_id', ApprovalStatusEnum::APPROVED)
+            ->when($payload['units'], function ($query) use ($payload) {
+                $query->where('business_units_id', $payload['units']);
+            })
+            // ->groupBy('budget_request_id')
+            ->first();
+    }
+
     public function getDetailBudgetRequest(): Builder
     {
         $userId = auth()->user()->id;

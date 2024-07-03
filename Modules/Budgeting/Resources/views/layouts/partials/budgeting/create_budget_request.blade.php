@@ -167,6 +167,20 @@
                                             id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Y-m-d') }}">
                                     </div>
                                 </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('category_id', __('Department') . ':') !!}
+                                            {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
+                                                'placeholder' => __('Department'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                         </div>
@@ -182,7 +196,7 @@
                         {{-- <div class=" margin-bottom-20"> --}}
                         {{-- <div class="row col-md-12 "> --}}
                         <div class="row col-md-12 margin-bottom-20">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <div>
                                         {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
@@ -194,26 +208,37 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::label('category_id', __('Department') . ':') !!}
-                                        {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
+                                        {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
+                                        {!! Form::select('coa', $chart_of_accounts, null, [
                                             'class' => 'form-control select2',
-                                            'required',
                                             'style' => 'width: 100%;',
-                                            in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
-                                            'placeholder' => __('Department'),
+                                            'required',
+                                            'placeholder' => __('Charts Of Accounts'),
                                         ]) !!}
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
+                                    <div>
+                                        {!! Form::select('coa_sub', $coaSubs, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('Sub chart of account'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <div class="form-group">
                                         {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
-                                        {!! Form::select('expense_id', $expanseCategories, null, [
+                                        {{-- {!! Form::select('expense_id', $expanseCategories, null, [ --}}
+                                        {!! Form::select('expense_id', $expanseCategories, $ownExpenseCategories, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -229,29 +254,20 @@
                             <div class="row col-md-12">
                                 <div class="row col-md-12 no-padding">
                                     <div class="col-md-6">
-                                        <div class="col-md-6">
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                <div>
-                                                    {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
-                                                    {!! Form::select('coa', $chart_of_accounts, null, [
-                                                        'class' => 'form-control select2',
-                                                        'style' => 'width: 100%;',
-                                                        'required',
-                                                        'placeholder' => __('Charts Of Accounts'),
-                                                    ]) !!}
-                                                </div>
+                                                <label
+                                                    for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
+                                                <input type="text" class="form-control year-datepicker" name="financial_year"
+                                                    id="financial_year" value="{{ \Illuminate\Support\Carbon::now()->year }}">
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
-                                                <div>
-                                                    {!! Form::select('coa_sub', $coaSubs, null, [
-                                                        'class' => 'form-control select2',
-                                                        'style' => 'width: 100%;',
-                                                        'placeholder' => __('Sub chart of account'),
-                                                    ]) !!}
-                                                </div>
+                                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                                                <input type="text" class="form-control month-datepicker" name="financial_month"
+                                                    id="financial_month"
+                                                    value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
                                             </div>
                                         </div>
                                     </div>
@@ -281,7 +297,7 @@
                             </div>
                             <div class="row col-md-12">
                                 <div class="col-md-8">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         {!! Form::label('split_units', __('Split by units') . ':') !!}
                                         <div>
                                             {!! Form::select('split_units', [], null, [
@@ -293,8 +309,7 @@
                                                 'id' => 'split_units',
                                             ]) !!}
                                         </div>
-                                    </div>
-
+                                    </div> --}}
                                 </div>
                                 <div class="col-md-4">
                                     {{-- <div class="form-group">
@@ -316,79 +331,100 @@
                             </div>
 
                         </div>
-                        <div class="row col-md-12 margin-bottom-20">
-                            <div class="col-md-6">
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                                        <input type="text" class="form-control year-datepicker" name="financial_year"
-                                            id="financial_year" value="{{ \Illuminate\Support\Carbon::now()->year }}">
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
-                                        <input type="text" class="form-control month-datepicker" name="financial_month"
-                                            id="financial_month" value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
+                        <div class="row col-md-12">
+                            <div class="col-md-8">
+                                <div class="col-md-8">
+                                    <div class="unplan-form" hidden>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
+                                                <div>
+                                                    {!! Form::select('request_coa', $coa, null, [
+                                                        'class' => 'form-control select2',
+                                                        'style' => 'width: 100%;',
+                                                        'required',
+                                                        'placeholder' => __('Charts Of Accounts'),
+                                                    ]) !!}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
+                                                <div>
+                                                    {!! Form::select('request_coa_sub', $coaSubs, null, [
+                                                        'class' => 'form-control select2',
+                                                        'style' => 'width: 100%;',
+                                                        'placeholder' => __('Sub chart of account'),
+                                                    ]) !!}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-md-6">
-                                <div class="col-md-4">
-                                    <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
-                                        <br>
-                                        <label>
-                                            {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck ', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
-                                        </label>
-                                        @show_tooltip('Unplan budget request')
-                                    </div>
-                                </div>
-                                <div class="unplan-form hidden">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                                            <div>
-                                                {!! Form::select('request_coa', $coa, null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'required',
-                                                    'placeholder' => __('Charts Of Accounts'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
-                                            <div>
-                                                {!! Form::select('request_coa_sub', $coaSubs, null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => __('Sub chart of account'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        {!! Form::label('desc', __('Description') . ':') !!}
-                                        <div style="height: 100px">
-                                            {!! Form::textarea('desc', '', [
-                                                'class' => 'form-control',
-                                                'style' => 'width: 100%; height:100px;',
-                                                'placeholder' => __('Description'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
+                            <div class="col-md-2">
+                                <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
+                                    <br>
+                                    <label>
+                                        {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck ', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
+                                    </label>
+                                    @show_tooltip('Unplan budget request')
+
                                 </div>
                             </div>
 
                         </div>
-                        {{-- </div> --}}
 
+                        {{-- </div> --}}
+                        <div class="row col-md-12 margin-bottom-20">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    {!! Form::label('split_units', __('Split by units') . ':') !!}
+                                    <div>
+                                        {!! Form::select('split_units', [], null, [
+                                            'disabled',
+                                            'class' => 'form-control select2',
+                                            'multiple',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'id' => 'split_units',
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                            {{-- <div class="col-md-4">
+                                <div class="form-group">
+                                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                                            <div>
+                                                {!! Form::select(
+                                                    'invoice_type',
+                                                    [
+                                                        'all' => 'All',
+                                                        'split_by_amount' => 'Split By Amount',
+                                                        'split_by_percent' => 'Split By Percent',
+                                                    ],
+                                                    'all',
+                                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
+                                                ) !!}
+                                            </div>
+                                        </div>
+                            </div> --}}
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('desc', __('Description') . ':') !!}
+                                    <div style="height: 100px">
+                                        {!! Form::textarea('desc', '', [
+                                            'class' => 'form-control',
+                                            'style' => 'width: 100%; height:100px;',
+                                            'placeholder' => __('Description'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
 
@@ -621,6 +657,12 @@
                 let selections = [];
 
                 var groupColumn = [1, 2];
+
+                $('.input-icheck').iCheck({
+                    checkboxClass: 'icheckbox_square-blue',
+                    radioClass: 'iradio_square-blue'
+                });
+
                 let table = $('#data-table-budget-request').DataTable({
                     data: dataTable,
                     // .sort((a, b) => {
@@ -824,6 +866,11 @@
                     }
 
                     if (this.value === 'all') {
+                        $('#split_units').val('');
+                        // $('#split_units').val('').trigger('change');
+                        $('.select2-selection__choice').remove();
+                        $('select#split_units').prop('disabled', true);
+                        $('#business_units_id').prop('disabled', false);
                         getUnits();
                     } else {
                         $('#business_units_id').val('');
@@ -847,6 +894,7 @@
                 $('#coa').on('change', function() {
                     getCoaSubs($(this).data('id'));
                     getUnits('_checkbox');
+                    getAmountAndQty();
                 });
 
                 $('#request_coa').on('change', function() {
@@ -1008,6 +1056,37 @@
                         data: data,
                         success: function(result) {
                             $('select#coa_sub:not([data-id])').html(result);
+                            var options = $('select#coa_sub:not([data-id])').find('option');
+                            $('select#coa_sub:not([data-id])').val(options.eq(1).val()).trigger('change');
+                        },
+                    });
+                }
+
+                function getAmountAndQty() {
+                    const payload = {
+                        business_sites_id: $('#business_sites_id').val(),
+                        business_units_id: $('#business_units_id').val() ?? null,
+                        business_entities_id: $('#business_entities_id').val(),
+                        financial_year: $('#financial_year').val(),
+                        financial_month: $('#financial_month').val(),
+                        coa_id: $('#coa').val(),
+                        type: 'budget_request',
+                    }
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/budget/amount-and-qty',
+                        // dataType: 'html',
+                        dataType: 'json',
+                        // contentType: 'application/json',
+                        data: payload,
+                        success: function(result) {
+                            console.log({
+                                result
+                            });
+                            $('#amount:not([data-id])').val(result.amount);
+                            $('#quantity:not([data-id])').val(result.quantity);
+                            $('#desc:not([data-id])').val(result.note);
                         },
                     });
                 }
@@ -1316,7 +1395,65 @@
 
                     if (id == 'add-selection') {
                         let data = getAllInput();
-                        let splitData = getAllSplitInput(data);
+                        let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
+
+                        if (!data.amount || !data.budget_type || !data.business_entities_id || !data
+                            .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !data
+                            .payment_type || !data.vendor_id || !data.quantity) {
+                            if (!data.business_entities_id) {
+                                toastr.error('Please fill business entities column');
+                                return false;
+                            }
+                            if (!data.business_sites_id) {
+                                toastr.error('Please fill business sites column');
+                                return false;
+                            }
+                            if (!data.budget_type) {
+                                toastr.error('Please fill budget type column');
+                                return false;
+                            }
+                            if (!data.payment_type) {
+                                toastr.error('Please fill payment type column');
+                                return false;
+                            }
+                            if (!data.vendor_id) {
+                                toastr.error('Please fill vendor column');
+                                return false;
+                            }
+                            if (!data.coa) {
+                                toastr.error('Please fill coa column');
+                                return false;
+                            }
+                            if (!data.amount) {
+                                toastr.error('Please fill amount column');
+                                return false;
+                            }
+                            if (!data.quantity) {
+                                toastr.error('Please fill quantity column');
+                                return false;
+                            }
+
+                        }
+                        let isSplitCompleted = true,
+                            amountSplit = 0;
+                        splitData.forEach((item) => {
+                            if (!item.amount || !item.coa || !item.business_units_id || !item.quantity)
+                                isSplitCompleted = false;
+                            amountSplit += parseInt(item.amount);
+                        });
+
+                        if (!isSplitCompleted) {
+                            toastr.error(
+                                'Please fill several column split bill business units to completed');
+                            return false;
+                        }
+
+                        if (splitData.length) {
+                            if (data.amount !== amountSplit) {
+                                toastr.error('Amount header and amount split are not Equal');
+                                return false;
+                            }
+                        }
 
                         data['split_units'] = splitData;
 
@@ -1368,9 +1505,10 @@
                             method: 'POST',
                             url: 'budget-requests/save',
                             dataType: 'json',
-                            data: {
+                            contentType: 'application/json',
+                            data: JSON.stringify({
                                 budget_requests: dataTable,
-                            },
+                            }),
                             beforeSend: function(xhr) {
                                 console.log('waiting');
                             },
@@ -1426,20 +1564,20 @@
                         let splitData = data['split_units'] ?? [];
                         if (splitData.length > 0) {
                             let tableSplit = `
-                                            <table class="split-table">
-                                                <thead>
-                                                    <tr>
-                                                        <td> Unit </td>
-                                                        <td> Budget COA name</td>
-        
-                                                        <td> Budget COA Detail</td>
-                                                        <td> Quantity </td>
-                                                        <td> amount </td>
-                                                        <td> Description </td>
-                                                        <td> total </td>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>`;
+                                                    <table class="split-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <td> Unit </td>
+                                                                <td> Budget COA name</td>
+                
+                                                                <td> Budget COA Detail</td>
+                                                                <td> Quantity </td>
+                                                                <td> amount </td>
+                                                                <td> Description </td>
+                                                                <td> total </td>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>`;
 
                             let splitData = data['split_units'] ?? [];
                             splitData.forEach(function(d) {
@@ -1466,8 +1604,8 @@
                             tableSplit =
                                 tableSplit +
                                 `
-                                                </tbody>
-                                             </table>`;
+                                                        </tbody>
+                                                     </table>`;
                             this.child('<dl>  ' + tableSplit + '</dl>').show();
                         }
                         // ... do something with data(), or this.node(), etc
@@ -1641,6 +1779,8 @@
                             value = checkEmptyString(value, null) ?? values['request_coa'];
                         } else if (this.name == 'request_coa_sub') {
                             value = checkEmptyString(value, null) ?? values['request_coa_sub'];
+                        } else if (this.name == 'is_unplan') {
+                            value = $(this).is(':checked') ? true : false;
                         } else {
                             value = checkEmptyString(value, null);
                         }
@@ -1699,6 +1839,9 @@
                         financial_month: values['financial_month'],
                     };
 
+                    console.log({
+                        values
+                    });
                     $.ajax({
                         method: 'GET',
                         url: '/budget/plans/detail',
@@ -1707,10 +1850,12 @@
                         data: payload,
                         success: function(result) {
                             values['budget_detail_id'] = result['data'][0];
-                            values['split_units'] = values['split_units'].map((split) => {
-                                split['budget_detail_id'] = result['data'][0];
-                                return split;
-                            });
+                            // values['split_units'] = Array.isArray(values['split_units']) ? values[
+                            //         'split_units']
+                            //     .map((split) => {
+                            //         split['budget_detail_id'] = result['data'][0];
+                            //         return split;
+                            //     }) : values['split_units'];
                         },
                     });
                     return values;
@@ -1754,11 +1899,14 @@
                             values[this.name] = value;
                         });
 
-                        values['business_units_id'] = val;
+                        values['business_units_id'] = `${val}`;
                         values['unit_name'] = text;
                         values['coa_name'] = coa_name;
                         values['coa_sub_name'] = coa_sub;
                         values['gl_code'] = gl_code;
+                        values['request_coa'] = input['request_coa'];
+                        values['request_coa_sub'] = input['request_coa_sub'];
+
                         data.push(values);
                     });
 
