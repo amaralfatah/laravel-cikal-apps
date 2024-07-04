@@ -1066,9 +1066,19 @@
                         // contentType: 'application/json',
                         data: data,
                         success: function(result) {
+                            // Get the updated options after AJAX response
+                            // var options = $('#coa_sub option');
+                            // if (options.length === 2) { // Length 2 includes "Please Select" and one valid option
+                            //     // Automatically select the first valid option
+                            //     $('#coa_sub').val(options.eq(1).val()).trigger('change');
+                            // }
                             $('select#coa_sub:not([data-id])').html(result);
                             var options = $('select#coa_sub:not([data-id])').find('option');
-                            $('select#coa_sub:not([data-id])').val(options.eq(1).val()).trigger('change');
+                            if (options.length === 1 || options.length > 2) $(
+                                'select#coa_sub:not([data-id])').val(options.eq(0)
+                                .val()).trigger('change');
+                            if (options.length === 2) $('select#coa_sub:not([data-id])').val(options.eq(1)
+                                .val()).trigger('change');
                         },
                     });
                 }

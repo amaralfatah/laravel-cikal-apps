@@ -159,10 +159,7 @@
                     <div class="col-md-6 no-padding">
                         <div class="col-md-6">
                             <div class="form-group">
-                                {{-- {!! Form::label('coa', __('Charts Of Accounts') . ':') !!} --}}
-                                <label for="coa" class="control-label">
-                                    {{ __('Charts Of Accounts') }}:<span class="text-danger label-large">*</span>
-                                </label>
+                                {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}<span class="text-danger label-large">*</span>
                                 <div class="fa-w-14 fs-16">
                                     {{-- {!! Form::select('coa', $coa, blank($coa ?? []) ? null : collect($coa)->keys()->first(), [ --}}
                                     {!! Form::select('coa', $coa, null, [
@@ -228,10 +225,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row col-md-12">
+                <div class="row col-md-12 form-add-budget">
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('amount', __('Amount') . ':') !!}<span class="text-danger label-large">*</span>
+                            {!! Form::label('amount', __('Amount') . ':') !!}
+                            <span class="text-danger label-large">*</span>
                             <div>
                                 {!! Form::number('amount', '', [
                                     'class' => 'form-control',
@@ -244,7 +242,8 @@
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('quantity', __('Quantity') . ':') !!}<span class="text-danger label-large">*</span>
+                            {!! Form::label('quantity', __('Quantity') . ':') !!}
+                            <span class="text-danger label-large">*</span>
                             <div>
                                 {!! Form::number('quantity', '', [
                                     'class' => 'form-control',
@@ -1409,7 +1408,8 @@
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
-                                    toastr.info('Add budget plan successfully');
+                                    // toastr.info('Add budget plan successfully');
+                                    toastr.success('Add budget plan successfully');
                                     clearFormEntry();
                                 }
                             }
@@ -2131,7 +2131,13 @@
                     // contentType: 'application/json',
                     data: data,
                     success: function(result) {
+                        // $('select#coa_sub').html(result);
                         $('select#coa_sub').html(result);
+                        var options = $('select#coa_sub').find('option');
+                        if (options.length === 1 || options.length > 2) $('select#coa_sub').val(options
+                            .eq(0).val()).trigger('change');
+                        if (options.length === 2) $('select#coa_sub').val(options.eq(1)
+                            .val()).trigger('change');
                     },
                     // error: function(jqXHR, textStatus, errorThrown) {
                     //     console.log({
