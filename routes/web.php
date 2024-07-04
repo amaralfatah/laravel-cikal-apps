@@ -356,6 +356,7 @@ Route::middleware(
 	Route::resource('business-location', BusinessLocationController::class);
 	Route::resource('business-entities', BusinessEntitiesController::class);
 	Route::resource('business-units', BusinessUnitController::class);
+	Route::post('business-units/delete', [BusinessUnitController::class, 'delete']);
 
 	//Invoice layouts..
 	Route::resource('invoice-layouts', InvoiceLayoutController::class);

@@ -30,6 +30,7 @@ use Modules\Budgeting\Entities\ShareBillRate;
 use Modules\Budgeting\Services\BudgetService;
 use Spatie\Permission\Models\Permission;
 use App\Services\CoreServices;
+use App\Transaction;
 
 class BusinessUnitController extends Controller
 {
@@ -101,11 +102,12 @@ class BusinessUnitController extends Controller
                     'spg.id'
                 )
                 ->select([
-                    'business_units.name', 'bl.name as business_sites_name', 'bl.alias as aliases',
+                    'bl.name as business_sites_name', 'bl.alias as aliases', 'business_units.name',
                     'business_school_types.name as school_name',
                     'business_units.landmark',
                     'business_units.city', 'business_units.zip_code', 'business_units.state',
-                    'business_units.country', 'business_units.id', 'spg.name as price_group', 'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
+                    'business_units.country', 'business_units.id', 'spg.name as price_group',
+                    'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
                 ]);
 
             $permitted_locations = auth()->user()->permitted_locations();
@@ -352,7 +354,37 @@ class BusinessUnitController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $unitsAlready =  Transaction::query()
+            ->where('business_units_id', $id)
+            ->get();
+
+        if (count($unitsAlready) > 0) {
+            $result = ['success' => false, 'msg' => 'Business unit cant be deleted, unit ID already in transactions', 'data' => $unitsAlready];
+        } else {
+            $businessUnit = BusinessUnits::findOrFail($id);
+            $businessUnit->delete();
+            $result = ['success' => true, 'msg' => 'Business unit deleted successfully!'];
+        }
+
+        return $result;
+    }
+
+    public function delete(Request $request)
+    {
+        $props = $request->all();
+        $unitsAlready =  Transaction::query()
+            ->where('business_units_id', $props['id'])
+            ->get();
+
+        if (count($unitsAlready) > 0) {
+            $result = ['success' => false, 'msg' => 'Business unit cant be deleted, unit ID already in transactions', 'data' => $unitsAlready];
+        } else {
+            $businessUnit = BusinessUnits::findOrFail($props['id']);
+            $businessUnit->delete();
+            $result = ['success' => true, 'msg' => 'Business unit deleted successfully!'];
+        }
+
+        return $result;
     }
 
     /**

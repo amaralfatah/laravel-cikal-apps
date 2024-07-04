@@ -22,7 +22,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('business_entities_id', __('Location entity') . ':') !!}
+                                            {!! Form::label('business_entities_id', __('Location entity') . ':') !!}<span class="text-danger label-large">*</span>
                                             {{-- {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, [ --}}
                                             {!! Form::select('business_entities_id', $entities, null, [
                                                 'data-id' => 'location',
@@ -37,7 +37,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('business_sites_id', __('Location site') . ':') !!}
+                                            {!! Form::label('business_sites_id', __('Location site') . ':') !!}<span class="text-danger label-large">*</span>
                                             {{-- {!! Form::select('business_sites_id', $sites, $sites_default->id ?? null, [ --}}
                                             {!! Form::select('business_sites_id', $sites, null, [
                                                 'class' => 'form-control select2',
@@ -60,7 +60,7 @@
                                         </div>
                                     </div> --}}
                                     <div class="form-group">
-                                        {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
+                                        {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'invoice_type',
@@ -80,7 +80,7 @@
                             <div class="row col-md-12">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                                        {!! Form::label('budget_type', __('Budget Type') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'budget_type',
@@ -99,7 +99,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('payment_type', __('Payment Type') . ':') !!}
+                                        {!! Form::label('payment_type', __('Payment Type') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'payment_type',
@@ -115,7 +115,7 @@
                                 </div>
                                 <div id="vendor" class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('vendor_id', __('Vendor') . ':') !!}
+                                        {!! Form::label('vendor_id', __('Vendor') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select('vendor_id', $vendor, null, [
                                                 'class' => 'form-control select2',
@@ -127,7 +127,7 @@
                                 </div>
                                 <div id="employee" class="col-md-4 hidden">
                                     <div class="form-group">
-                                        {!! Form::label('employee_id', __('Employee') . ':') !!}
+                                        {!! Form::label('employee_id', __('Employee') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select('employee_id', $employee, null, [
                                                 'class' => 'form-control select2',
@@ -170,7 +170,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
-                                            {!! Form::label('category_id', __('Department') . ':') !!}
+                                            {!! Form::label('category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
                                             {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
                                                 'class' => 'form-control select2',
                                                 'required',
@@ -211,7 +211,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
+                                        {!! Form::label('coa', __('COA Budget Plan') . ':') !!}<span class="text-danger label-large">*</span>
                                         {!! Form::select('coa', $chart_of_accounts, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
@@ -236,7 +236,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <div class="form-group">
-                                        {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
+                                        {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
                                         {{-- {!! Form::select('expense_id', $expanseCategories, null, [ --}}
                                         {!! Form::select('expense_id', $expanseCategories, $ownExpenseCategories, [
                                             'class' => 'form-control select2',
@@ -257,14 +257,16 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label
-                                                    for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
+                                                    for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label><span
+                                                    class="text-danger label-large">*</span>
                                                 <input type="text" class="form-control year-datepicker" name="financial_year"
                                                     id="financial_year" value="{{ \Illuminate\Support\Carbon::now()->year }}">
                                             </div>
                                         </div>
                                         <div class="col-md-3">
                                             <div class="form-group">
-                                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label><span
+                                                    class="text-danger label-large">*</span>
                                                 <input type="text" class="form-control month-datepicker" name="financial_month"
                                                     id="financial_month"
                                                     value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
@@ -275,7 +277,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <div>
-                                                    {!! Form::label('amount', __('Amount') . ':') !!}
+                                                    {!! Form::label('amount', __('Amount') . ':') !!}<span class="text-danger label-large">*</span>
                                                     {!! Form::number('amount', '', [
                                                         'class' => 'form-control',
                                                         'style' => 'width: 100%;',
@@ -287,7 +289,7 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                {!! Form::label('quantity', __('Quantity') . ':') !!}
+                                                {!! Form::label('quantity', __('Quantity') . ':') !!}<span class="text-danger label-large">*</span>
                                                 {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
 
                                             </div>
@@ -543,6 +545,15 @@
     @section('css')
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/main.css') }}">
+        <style>
+            .label-large {
+                font-size: 1.50rem;
+                /* Adjust as needed */
+                font-weight: bold;
+                /* Optional: Make the text bold */
+                padding-left: 5px;
+            }
+        </style>
     @endsection
 
     {{-- @section('css')

@@ -83,10 +83,11 @@ class Category extends Model
 	 */
 	public static function forDropdown($business_id, $type)
 	{
-		$categories = Category::where('business_id', $business_id)
+		$categories = Category::select('name', 'id')
+			// ->select(DB::raw('IF(short_code IS NOT NULL, CONCAT(name, " ", short_code), name) as name'), 'id')
+			->where('business_id', $business_id)
 			->where('parent_id', 0)
 			->where('category_type', $type)
-			->select(DB::raw('IF(short_code IS NOT NULL, CONCAT(name, " ", short_code), name) as name'), 'id')
 			->orderBy('name', 'asc')
 			->get();
 
