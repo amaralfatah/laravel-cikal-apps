@@ -353,10 +353,11 @@ Route::middleware(
 	Route::get('business-units/get-split-units', [BusinessUnitController::class, 'getSplitUnits']);
 	Route::get('business-units/get-coa', [BusinessUnitController::class, 'getChartOfAccount']);
 	Route::get('business-units/get-balance-coa', [BusinessUnitController::class, 'getBalanceCoa']);
+	Route::post('business-units/delete', [BusinessUnitController::class, 'delete']);
+	Route::post('business-entities/delete/{id}', [BusinessEntitiesController::class, 'delete']);
 	Route::resource('business-location', BusinessLocationController::class);
 	Route::resource('business-entities', BusinessEntitiesController::class);
 	Route::resource('business-units', BusinessUnitController::class);
-	Route::post('business-units/delete', [BusinessUnitController::class, 'delete']);
 
 	//Invoice layouts..
 	Route::resource('invoice-layouts', InvoiceLayoutController::class);

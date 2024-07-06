@@ -1408,8 +1408,8 @@
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
-                                    // toastr.info('Add budget plan successfully');
-                                    toastr.success('Add budget plan successfully');
+                                    toastr.info('Add budget plan successfully');
+                                    // toastr.success('Add budget plan successfully');
                                     clearFormEntry();
                                 }
                             }

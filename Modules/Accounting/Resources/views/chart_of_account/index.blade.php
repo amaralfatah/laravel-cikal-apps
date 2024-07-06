@@ -185,6 +185,7 @@
                                                         {{ trans('accounting::lang.current') }}
                                                         {{ trans_choice('accounting::lang.balance', 1) }}
                                                     </th>
+                                                    <th>Action</th>
                                                 </tr>
                                             </thead>
                                             {{-- <tbody>
@@ -309,6 +310,12 @@
                 @endcomponent
             </div>
         @endif
+
+        <div class="modal fade coa_edit_modal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+            data-backdrop="static" data-keyboard="false"></div>
+        <div class="modal fade coa_delete_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
+
     </section>
 
 @stop
@@ -328,14 +335,14 @@
                 serverSide: true,
                 paging: true,
                 ajax: {
-                    'method': 'POST',
+                    url: '/accounting/chart_of_account/search-coa',
+                    method: 'GET',
                     data: function(d) {
                         let input = getAllInput()
                         input.input_search = d.search.value
                         d.search.value = ''
                         return Object.assign({}, d, input);
                     },
-                    url: '/accounting/chart_of_account/search-coa',
                 },
                 columns: [{
                         data: 'action',
@@ -420,6 +427,19 @@
                         name: 'current_balance',
                         defaultContent: '-'
                     },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function(data, type, rowData, meta) {
+                            if (type === 'display') {
+                                @can('accounting.chart_of_accounts.edit')
+                                    return `<button class="btn btn-sm btn-primary edit-btn" style="width:90%" data-id="${rowData.coa_id}" id="edit-btn" >Edit</button>`;
+                                @endcan
+                                return '<span></span>'
+                            }
+                            return data;
+                        }
+                    }
                 ],
             });
 
@@ -441,6 +461,67 @@
 
             $(document).on('change', '#group', function() {
                 coa_table.ajax.reload();
+            });
+
+            $(document).on('click', '.destroy', function() {
+                swal({
+                    title: `delete this chart of account`,
+                    text: ' are you sure ?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        var url = $(this).data('href');
+                        $.ajax({
+                            url: url,
+                            method: 'POST',
+                            dataType: 'json',
+                            success: function(result) {
+                                // $('.coa_delete_modal').html(result).modal('show');
+                                if (result.success) {
+                                    window.location.href =
+                                        "{{ route('accounting.chart_of_account.index') }}";
+                                } else {
+                                    swal({
+                                        title: 'deleted failed',
+                                        text: result.msg,
+                                        icon: 'warning',
+                                        dangerMode: true,
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+            });
+
+            $('#data-table tbody').on('click', '#edit-btn ', function(e) {
+                e.preventDefault();
+                const coaId = $('#edit-btn').data('id');
+                $.ajax({
+                    url: `/accounting/chart_of_account/edit-coa/${coaId}`,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(result) {
+                        if (result.success) {
+                            $('.coa_edit_modal').html(result.view).modal('show');
+                            // $('.coa_edit_modal').modal('show');
+                        } else {
+                            swal({
+                                title: 'edited failed',
+                                text: result.msg,
+                                icon: 'warning',
+                                dangerMode: true,
+                            });
+                        }
+                    }
+                });
+            });
+
+            $('#data-table tbody').on('click', '#delete-btn ', function(e) {
+                alert('delete');
             });
 
             function getSites() {
@@ -490,22 +571,22 @@
 
     <script>
         /*var app = new Vue({
-                                                el: '#vue-app',
-                                                data: {
-                                                    records: {{-- {!! json_encode($data) !!} --}},
-                                                    selectAll: false,
-                                                    selectedRecords: [],
-                                                },
-                                                methods: {
-                                                    // selectAllRecords() {
-                                                    //     this.selectedRecords = [];
-                                                    //     if (this.selectAll) {
-                                                    //         this.records.data.forEach(item => {
-                                                    //             this.selectedRecords.push(item.id);
-                                                    //         });
-                                                    //     }
-                                                    // },
-                                                },
-                                            });*/
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        el: '#vue-app',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        data: {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            records: {{-- {!! json_encode($data) !!} --}},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            selectAll: false,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            selectedRecords: [],
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        methods: {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // selectAllRecords() {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     this.selectedRecords = [];
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     if (this.selectAll) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //         this.records.data.forEach(item => {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //             this.selectedRecords.push(item.id);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //         });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    });*/
     </script>
 @endsection

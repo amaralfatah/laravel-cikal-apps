@@ -345,10 +345,10 @@
     </style>
 @endsection
 
-<script>
+<script type="text/javascript">
     function confirmDelete() {
         swal({
-            title: `do you want to delete this business unit`,
+            title: `delete this business unit`,
             text: 'are you sure ?',
             icon: 'warning',
             buttons: true,
@@ -362,7 +362,6 @@
                 $.ajax({
                     // url: $(this).attr('action'),
                     url: '/business-units/delete',
-                    // method: 'DELETE',
                     method: 'POST',
                     dataType: 'json',
                     contentType: 'application/json',
@@ -370,7 +369,6 @@
                     data: JSON.stringify(payload),
                     success: function(result) {
                         if (result.success) {
-                            // toastr.success('Business unit deleted successfully!');
                             toastr.success(result.msg);
                             window.location.href = "{{ route('business-units.index') }}";
                         } else {
@@ -381,7 +379,6 @@
                                 // buttons: true,
                                 dangerMode: true,
                             });
-                            // toastr.error(result.msg);
                         }
                     },
                     error: function(xhr) {

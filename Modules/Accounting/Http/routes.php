@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Accounting\Http\Controllers\ChartOfAccountController;
 use Modules\Accounting\Http\Controllers\CoaSubController;
 
 Route::group([
@@ -28,16 +29,19 @@ Route::group([
 
 	//chart of accounts
 	Route::prefix('chart_of_account')->group(function () {
-		Route::get('/', 'ChartOfAccountController@index');
+		Route::get('/', 'ChartOfAccountController@index')->name('accounting.chart_of_account.index');
 		Route::get('get_chart_of_accounts', 'ChartOfAccountController@get_chart_of_accounts');
-		Route::post('search-coa', 'ChartOfAccountController@searchCoa');
+		Route::get('search-coa', 'ChartOfAccountController@searchCoa');
 		Route::get('create', 'ChartOfAccountController@create');
 		Route::post('store', 'ChartOfAccountController@store');
 		Route::get('{id}/show', 'ChartOfAccountController@show');
 		Route::get('{id}/edit', 'ChartOfAccountController@edit');
 		Route::post('{id}/update', 'ChartOfAccountController@update');
-		Route::get('{id}/destroy', 'ChartOfAccountController@destroy');
+		// Route::get('{id}/destroy', 'ChartOfAccountController@destroy');
+		Route::post('destroy/{id}', 'ChartOfAccountController@destroy');
 		Route::get('export', 'ChartOfAccountController@export');
+		Route::get('edit-coa/{id}', [ChartOfAccountController::class, 'editCoa']);
+		Route::get('pre-destroy/{id}', [ChartOfAccountController::class, 'preDestroy']);
 	});
 
 	// sub coa
@@ -114,6 +118,7 @@ Route::group([
 
 		Route::prefix('account_subtypes')->group(function () {
 			Route::get('/', 'AccountingSettingsController@account_subtypes');
+			Route::get('/search/{accountType}', 'AccountingSettingsController@accountSubtypeSearchDropdown');
 			Route::post('store', 'AccountingSettingsController@store_account_subtypes');
 			Route::get('{id}/edit', 'AccountingSettingsController@edit_account_subtypes');
 			Route::post('{id}/update', 'AccountingSettingsController@update_account_subtypes');
@@ -122,6 +127,7 @@ Route::group([
 
 		Route::prefix('detail_types')->group(function () {
 			Route::get('/', 'AccountingSettingsController@detail_types');
+			Route::get('/search/{id}', 'AccountingSettingsController@searchDropdownDeetailTypes');
 			Route::post('store', 'AccountingSettingsController@store_detail_types');
 			Route::get('{id}/edit', 'AccountingSettingsController@edit_detail_types');
 			Route::post('{id}/update', 'AccountingSettingsController@update_detail_types');

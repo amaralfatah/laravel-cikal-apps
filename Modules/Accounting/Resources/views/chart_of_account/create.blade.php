@@ -23,8 +23,7 @@
 
     <!-- Main content -->
     <section class="content no-print" id="vue-app">
-        @if (auth()->user()->can('product.view') ||
-                auth()->user()->can('accounting.chart_of_accounts.create'))
+        @if (auth()->user()->can('product.view') || auth()->user()->can('accounting.chart_of_accounts.create'))
             <div class="row">
 
                 @component('accounting::components.box')
@@ -83,12 +82,12 @@
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="account_type"
-													       class="control-label">{{ trans_choice('accounting::lang.account', 1) }}
-														{{ trans_choice('accounting::lang.type', 1) }}</label>
+                                                        class="control-label">{{ trans_choice('accounting::lang.account', 1) }}
+                                                        {{ trans_choice('accounting::lang.type', 1) }}</label>
                                                     <select class="form-control @error('account_type') is-invalid @enderror"
                                                         name="account_type" id="account_type" v-model="account_type"
                                                         v-on:change="resetAccountSubtypeAndDetailTypeId">
-                        
+
                                                         <option value="" disabled></option>
 
                                                         <option v-for="account_type in account_types" :value="account_type.id">

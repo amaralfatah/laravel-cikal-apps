@@ -78,6 +78,12 @@ class BusinessUnitController extends Controller
                     'bl.id'
                 )
                 ->leftjoin(
+                    'business_locations as be',
+                    'bl.business_sites_id',
+                    '=',
+                    'be.id'
+                )
+                ->leftjoin(
                     'business_school_types',
                     'business_units.unit_school_type',
                     '=',
@@ -102,13 +108,18 @@ class BusinessUnitController extends Controller
                     'spg.id'
                 )
                 ->select([
-                    'bl.name as business_sites_name', 'bl.alias as aliases', 'business_units.name',
+                    'be.name as entitas_name', 'be.alias as entitas_alias',
+                    'bl.name as business_sites_name', 'bl.alias as aliases',
+                    'business_units.name',
                     'business_school_types.name as school_name',
                     'business_units.landmark',
                     'business_units.city', 'business_units.zip_code', 'business_units.state',
                     'business_units.country', 'business_units.id', 'spg.name as price_group',
                     'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
-                ]);
+                ])
+                ->orderBy('be.name', 'asc')
+                ->orderBy('bl.name', 'asc')
+                ->orderBy('business_units.name', 'asc');
 
             $permitted_locations = auth()->user()->permitted_locations();
             if ($permitted_locations != 'all') {
@@ -126,7 +137,7 @@ class BusinessUnitController extends Controller
                 )
                 ->removeColumn('id')
                 ->removeColumn('is_active')
-                ->rawColumns([13])
+                ->rawColumns([15])
                 ->make(false);
         }
         return view('business_unit.index');

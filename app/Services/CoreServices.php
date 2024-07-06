@@ -99,7 +99,7 @@ class CoreServices
                 'accountDetailType',
                 'currency'
             ])
-            ->where('active', 1)
+            // ->where('active', 1)
             ->when(!blank($payload['business_entities_id'] ?? null), function ($query) use ($payload) {
                 $query
                     ->whereHas('coaHasLocations', function ($q) use ($payload) {

@@ -13,6 +13,7 @@ use Illuminate\Routing\Redirector;
 use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Transaction;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
@@ -71,10 +72,14 @@ class ChartOfAccountController extends Controller
         $account_subtypes = AccountSubtype::forBusiness()->active()->get();
         $account_detail_types = AccountDetailType::forBusiness()->active()->get();
 
-        return view('accounting::chart_of_account.index', compact('business_locations', 'businessSites', 'businessUnits',
-            'account_types' ,
-            'account_subtypes' ,
-            'account_detail_types'));
+        return view('accounting::chart_of_account.index', compact(
+            'business_locations',
+            'businessSites',
+            'businessUnits',
+            'account_types',
+            'account_subtypes',
+            'account_detail_types'
+        ));
     }
 
     private function get_account_chart_data(Request $request)
@@ -330,6 +335,26 @@ class ChartOfAccountController extends Controller
         return view('accounting::chart_of_account.edit', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'account_subtypes', 'account_detail_types', 'chart_of_accounts'));
     }
 
+    public function editCoa(int $id)
+    {
+        try {
+            // $coa = ChartOfAccount::forBusiness(session('business.id'))->where('active', 1)->findOrFail($id);
+            $coa = ChartOfAccount::forBusiness(session('business.id'))->findOrFail($id);
+            $payment_types = PaymentType::getTypesCollection()->pluck('name', 'id');
+            $currs = Currency::select(DB::raw('CONCAT(country," - ",currency) as name'), 'country', 'currency', 'id')
+                ->orderBy('currency')->get();
+            $currencies =  $currs->pluck('currency', 'id');
+            $account_types = AccountType::getTypes()->pluck('name', 'id');
+            $account_subtypes = AccountSubtype::forBusiness()->where('account_type', $coa['account_type'])->active()->pluck('name', 'id');
+            $account_detail_types = AccountDetailType::forBusiness()->where('account_subtype_id', $coa['account_subtype_id'])->active()->pluck('name', 'id');
+
+            $result = ['success' => true, 'view' => view('accounting::chart_of_account.edit_modal', compact('coa', 'account_types', 'payment_types', 'account_subtypes', 'account_detail_types', 'currencies'))->render()];
+        } catch (\Throwable $th) {
+            $result = ['success' => false, 'msg' => $th->getMessage()];
+        }
+        return response()->json($result);
+    }
+
     /**
      * Update the specified resource in storage.
      * @param Request $request
@@ -338,44 +363,63 @@ class ChartOfAccountController extends Controller
      */
     public function update(Request $request, int $id)
     {
-        $request->validate([
-            'name' => ['required'],
-            'gl_code' => ['required', Rule::unique('chart_of_accounts', 'gl_code')->ignore($id)],
-            'currency_id' => ['required'],
-            'opening_balance' => ['sometimes', 'required', 'numeric'],
-            'payment_type_id' => ['sometimes', 'required'],
-            'account_subtype_id' => ['required'],
-            'detail_type_id' => ['required'],
-            'business_entities_id' => ['required'],
-            'business_sites_id' => ['required'],
-            'business_units_id' => ['required'],
-        ]);
+        try {
+            // return response()->json(['data' => $request->all(), 'id' => $id]);
+            $request->validate([
+                'name' => ['required'],
+                // 'gl_code' => ['required', Rule::unique('chart_of_accounts', 'gl_code')->ignore($id)],
+                // 'accounting_code' => ['required', Rule::unique('chart_of_accounts', 'accounting_code')->ignore($id)],
+                'gl_code' => ['required'],
+                'accounting_code' => ['required'],
+                'currency_id' => ['required'],
+                'opening_balance' => ['sometimes', 'required', 'numeric'],
+                'payment_type_id' => ['sometimes', 'required'],
+                'account_subtype_id' => ['required'],
+                // 'detail_type_id' => ['required'],
+                'detail_type_id' => ['nullable'],
+                // 'business_entities_id' => ['required'],
+                // 'business_sites_id' => ['required'],
+                // 'business_units_id' => ['required'],
+                'business_entities_id' => ['nullable'],
+                'business_sites_id' => ['nullable'],
+                'business_units_id' => ['nullable'],
+            ]);
 
-        $chart_of_account = ChartOfAccount::findOrFail($id);
-        $chart_of_account->name = $request->name;
-        $chart_of_account->parent_id = $request->parent_id;
-        $chart_of_account->gl_code = $request->gl_code;
-        $chart_of_account->account_type = $request->account_type;
-        $chart_of_account->allow_manual = $request->allow_manual;
-        $chart_of_account->active = $request->active;
-        $chart_of_account->notes = $request->notes;
-        $chart_of_account->business_id = session('business.id');
-        $chart_of_account->business_entities_id = $request->business_entities_id;
-        $chart_of_account->business_sites_id = $request->business_sites_id;
-        $chart_of_account->business_units_id = $request->business_units_id;
-        $chart_of_account->opening_balance = $request->opening_balance ?: 0;
-        $chart_of_account->currency_id = $request->currency_id;
-        $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
-        $chart_of_account->account_subtype_id = $request->account_subtype_id;
-        $chart_of_account->detail_type_id = $request->detail_type_id;
-        $chart_of_account->save();
-        activity()->on($chart_of_account)
-            ->withProperties(['id' => $chart_of_account->id])
-            ->log('Update Chart Of Account');
-        (new FlashService())->onSave();
-        return redirect('accounting/chart_of_account');
+            $chart_of_account = ChartOfAccount::findOrFail($id);
+            $chart_of_account->name = $request->name;
+            $chart_of_account->parent_id = $request->parent_id;
+            $chart_of_account->gl_code = $request->gl_code;
+            $chart_of_account->account_type = $request->account_type;
+            $chart_of_account->allow_manual = $request->allow_manual;
+            $chart_of_account->active = $request->active;
+            $chart_of_account->notes = $request->notes;
+            $chart_of_account->business_id = session('business.id');
+            $chart_of_account->business_entities_id = $request->business_entities_id;
+            $chart_of_account->business_sites_id = $request->business_sites_id;
+            $chart_of_account->business_units_id = $request->business_units_id;
+            $chart_of_account->opening_balance = $request->opening_balance ?: 0;
+            $chart_of_account->currency_id = $request->currency_id;
+            $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
+            $chart_of_account->account_subtype_id = $request->account_subtype_id;
+            $chart_of_account->detail_type_id = $request->detail_type_id;
+            $chart_of_account->save();
+            activity()->on($chart_of_account)
+                ->withProperties(['id' => $chart_of_account->id])
+                ->log('Update Chart Of Account');
+            (new FlashService())->onSave();
+            // return redirect('accounting/chart_of_account');
+            $result =  ['success' => true, 'msg' => 'update successfully'];
+        } catch (\Throwable $th) {
+            $result =  ['success' => false, 'msg' => $th->getMessage()];
+        }
+        return $result;
     }
 
+    public function preDestroy(int $id)
+    {
+        return view('accounting::chart_of_account.edit_modal');
+        // return response()->json(['res' => $request->all()]);
+    }
     /**
      * Remove the specified resource from storage.
      * @param int $id
@@ -383,13 +427,22 @@ class ChartOfAccountController extends Controller
      */
     public function destroy(int $id)
     {
-        $chart_of_account = ChartOfAccount::forBusiness(session('business.id'))->findOrFail($id);
-        $chart_of_account->delete();
-        activity()->on($chart_of_account)
-            ->withProperties(['id' => $chart_of_account->id])
-            ->log('Delete Chart Of Account');
-        (new FlashService())->onDelete();
-        return redirect()->back();
+        $checked = Transaction::query()
+            ->where('coa_id', $id)
+            ->get();
+        if (count($checked) == 0) {
+            $chart_of_account = ChartOfAccount::forBusiness(session('business.id'))->findOrFail($id);
+            $chart_of_account->delete();
+            activity()->on($chart_of_account)
+                ->withProperties(['id' => $chart_of_account->id])
+                ->log('Delete Chart Of Account');
+            (new FlashService())->onDelete();
+            // return redirect()->back();
+            $result = ['success' => true];
+        } else {
+            $result = ['success' =>  false, 'msg' => 'coa already used in transactions'];
+        }
+        return $result;
     }
 
     public function searchCOA(Request $request)
@@ -406,31 +459,36 @@ class ChartOfAccountController extends Controller
 
         $query = (new CoreServices())->getChartOfAccount($payload);
 
-        if(blank($payload['group'] ?? null) && blank($payload['search'] ?? null)){
-//            $query = $query->orDoesntHave('coaHasLocations');
+        if (blank($payload['group'] ?? null) && blank($payload['search'] ?? null)) {
+            //            $query = $query->orDoesntHave('coaHasLocations');
         }
 
-//        dd($query->first()->toArray());
+        //        dd($query->first()->toArray());
         return datatables()->of($query)
             ->editColumn('user', function ($data) {
                 return $data->first_name . ' ' . $data->last_name;
             })->addColumn('action', function ($data) {
                 $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-left" role="menu">';
                 $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '" class="">' . trans_choice('accounting::lang.detail', 2) . '</a></li>';
-                if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit')) {
-                    $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
-                }
-                if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit') || Auth::user()->hasRole('Admin#1') ) {
+
+                // if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit')) {
+                // if (Auth::user()->can('accounting.chart_of_accounts.edit')) {
+                //     $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
+                // }
+                if (Auth::user()->can('accounting.chart_of_accounts.edit') || Auth::user()->hasRole('Admin#1')) {
                     $action .= '<li><a href="' . url('accounting/sub-coa/show-all/' . $data->id) . '" class="">' . trans_choice('Edit sub coa', 2) . '</a></li>';
                 }
-                if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
-                    $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/destroy') . '" class="confirm">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
+                if (Auth::user()->can('accounting.chart_of_accounts.destroy')) {
+                    // $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/destroy') . '" class="confirm">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
+                    $action .= '<li><a data-href="' . action([ChartOfAccountController::class, 'destroy'], ['id' => $data->id]) . '" class="confirm destroy">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
                 }
 
                 $action .= "</ul></li></div>";
                 return $action;
             })->editColumn('id', function ($data) {
                 return '<a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '">' . $data->id . '</a>';
+            })->editColumn('coa_id', function ($data) {
+                return $data->id;
             })->editColumn('name', function ($data) {
                 return '<a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '">' . $data->name . ' ' . $data->last_name . '</a>';
             })->editColumn('account_type', function ($data) {
@@ -474,6 +532,6 @@ class ChartOfAccountController extends Controller
             })->editColumn('currency_code', function ($data) {
                 return $data->currency->code ?? '-';
             })
-            ->rawColumns(['id', 'name', 'action', 'sites', 'subtype_account_name', 'account_detail_name','currency_code'])->make(true);
+            ->rawColumns(['id', 'coa_id', 'name', 'action', 'sites', 'subtype_account_name', 'account_detail_name', 'currency_code'])->make(true);
     }
 }
