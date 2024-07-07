@@ -202,10 +202,10 @@
             const unitId = $(this).data('unit-id');
             const newValue = $(this).val();
 
-            console.log(`New Value for unit ${unitId}: ${newValue}`);
-            console.log({
-                amountHeader: $('.form-amount-header').val()
-            });
+            // console.log(`New Value for unit ${unitId}: ${newValue}`);
+            // console.log({
+            //     amountHeader: $('.form-amount-header').val()
+            // });
 
             $('#units-container .split-units').each(function() {
                 const unitDiv = $(this),

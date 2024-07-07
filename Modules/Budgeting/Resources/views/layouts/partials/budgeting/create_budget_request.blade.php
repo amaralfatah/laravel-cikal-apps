@@ -962,7 +962,7 @@
                                     .length ===
                                     multipleSelect.length) {
                                     const unitShareCalculate = calculateShareRatePercentage(
-                                        unitShare, parseInt(amountHeader));
+                                        unitShare, parseFloat(amountHeader));
 
                                     unitShareCalculate.forEach((item) => {
                                         $('.form-amount[data-unit-id="' + item.unit + '"]').val(
@@ -996,12 +996,13 @@
                     percentAccumulate =
                         percentAccumulate ?? 100;
 
-                    const adjustment = 100 / percentAccumulate;
+                    const adjustment = percentAccumulate === 0 ? 0 : (100 / percentAccumulate);
                     let shareAll = 0,
                         shareEach = [];
                     percentages.forEach((item) => {
                         const normalizedPercentage = item.percent * adjustment;
-                        const shareReal = (normalizedPercentage / 100) * amount;
+                        const shareReal = normalizedPercentage === 0 ? 0 : (normalizedPercentage / 100) *
+                            amount;
                         shareEach.push({
                             unit: item.unit,
                             percent: Math.ceil(shareReal)
