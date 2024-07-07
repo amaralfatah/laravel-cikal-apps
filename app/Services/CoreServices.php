@@ -250,7 +250,7 @@ class CoreServices
             ->when($coa_id, function ($query) use ($coa_id) {
                 $query->where('chart_of_account_id', $coa_id);
             })
-            ->with(['businessUnit:id,name', 'chartOfAccount:id,name'])
+            ->with(['businessUnit:id,name,share_rate', 'chartOfAccount:id,name'])
             ->get();
 
         $coaAll = [];
@@ -271,6 +271,7 @@ class CoreServices
             return [
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
+                'share_rate' => $item->businessUnit->share_rate,
                 'coa_id' => $coaArray['id'],
                 'coa_sub_id' => $coaSub['id'],
                 'budgets' =>  $coaBudget,
@@ -278,25 +279,27 @@ class CoreServices
         })->toArray();
 
         $unitsPerSite = BusinessUnits::where('business_sites_id', $sites_id)
-            ->select(['id', 'name'])
+            ->select(['id', 'name', 'share_rate'])
             ->Active()
             ->get();
         $unitsPerSite = count($unitWithBudget) > 0 ? collect($unitsPerSite)->map(function ($unit)  use ($unitWithBudget) {
             $newItem = null;
             collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
                 if ($item['id'] == $unit['id']) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => ($unit['share_rate'] * 100) . '%', 'share_rate_orig' => $unit['share_rate'], 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
                 }
                 if (blank($newItem)) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'coa_id' => null, 'coa_sub_id' => null];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => ($unit['share_rate'] * 100) . '%', 'share_rate_orig' => $unit['share_rate'], 'coa_id' => null, 'coa_sub_id' => null];
                 }
             });
             return $newItem;
         })->toArray() : [];
+
         $query = BusinessUnits::where('business_sites_id', $sites_id)->Active();
         $units = $query->pluck('name', 'id');
         $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
         $coaSubAllSite = collect($coaSubAll)->pluck('name', 'id')->toArray();
+
         // $coa = (new CoreServices())->getChartOfAccount([
         //     'business_entities_id' => $entities_id ?? null,
         //     'business_sites_id' => $sites_id ?? null,

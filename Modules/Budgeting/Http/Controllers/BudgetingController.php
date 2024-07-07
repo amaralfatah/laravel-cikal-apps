@@ -1504,7 +1504,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.financial_year' => 'numeric|nullable',
                 'budget_requests.*.financial_month' => 'numeric|nullable',
                 'budget_requests.*.budget_detail_id' => 'string|nullable',
-                'budget_requests.*.request_coa' => 'string|required',
+                'budget_requests.*.request_coa' => 'string|nullable',
                 'budget_requests.*.is_unplan' => 'boolean|nullable',
                 // 'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.request_coa_sub' => 'string|nullable', // to be revised to cover coa doessnt have ssub coa
@@ -1541,6 +1541,7 @@ class BudgetingController extends Controller
             ]);
 
             $payloads = $validation->validate();
+
             $vendorId = $payloads['budget_requests'][0]['vendor_id'];
             $amount  = $payloads['budget_requests'][0]['amount'];
             // get tax rate from contact via vendor id
@@ -1557,6 +1558,7 @@ class BudgetingController extends Controller
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
             //            $this->budgetService->validateBudgetAmount($payload);
             $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
+
             $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
 
             //            $saveBudgetRequest = $this->budgetService->create(
@@ -1640,8 +1642,10 @@ class BudgetingController extends Controller
                     $data['financial_year'] = $budgetRequest['financial_year'];
                     $data['coa_id'] = $split['coa'];
                     $data['coa_sub_id'] = $split['coa_sub'];
-                    $data['request_coa_id'] = $split['request_coa'];
-                    $data['request_coa_sub_id'] = $split['request_coa_sub'];
+                    if ($budgetRequest['is_unplan']) {
+                        $data['request_coa_id'] = $split['request_coa'];
+                        $data['request_coa_sub_id'] = $split['request_coa_sub'];
+                    }
                     $data['budget_request_id'] = $saveBudgetRequest->id;
                     $data['id'] = Str::uuid()->toString();
                     $data['parent_id'] = $parentId;

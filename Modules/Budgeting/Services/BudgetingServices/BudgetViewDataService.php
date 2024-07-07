@@ -389,10 +389,10 @@ class BudgetViewDataService
                 $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
                 $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
                 $data['coa_sub_name'] = optional($budgetRequestDetail->coaSub)->name;
-                $data['request_coa'] = $budgetRequestDetail->requestCoa->id;
-                $data['request_coa_name'] = $budgetRequestDetail->requestCoa->name;
-                $data['request_coa_sub'] = $budgetRequestDetail->requestCoaSub->id;
-                $data['request_coa_sub_name'] = $budgetRequestDetail->requestCoaSub->name;
+                $data['request_coa'] = optional($budgetRequestDetail->requestCoa)->id;
+                $data['request_coa_name'] = optional($budgetRequestDetail->requestCoa)->name;
+                $data['request_coa_sub'] = optional($budgetRequestDetail->requestCoaSub)->id;
+                $data['request_coa_sub_name'] = optional($budgetRequestDetail->requestCoaSub)->name;
                 $data['expense_name'] = $budgetRequest->expenseCategory->name;
                 $data['entity_name'] = $budgetRequest->businessLocation->name;
                 $data['site_name'] = $budgetRequest->businessSite->name;

@@ -278,8 +278,9 @@
                                             <div class="form-group">
                                                 <div>
                                                     {!! Form::label('amount', __('Amount') . ':') !!}<span class="text-danger label-large">*</span>
-                                                    {!! Form::number('amount', '', [
-                                                        'class' => 'form-control',
+                                                    {{-- {!! Form::number('amount', '', [ --}}
+                                                    {!! Form::text('amount', '', [
+                                                        'class' => 'form-control form-amount-header',
                                                         'style' => 'width: 100%;',
                                                         'required',
                                                         'placeholder' => __('Amount'),
@@ -769,7 +770,8 @@
                             orderable: false,
                             render: function(data, type, rowData, meta) {
                                 if (type === 'display') {
-                                    data = formatNumber(rowData.amount * rowData.quantity);
+                                    data = formatNumber(cleanValue(rowData.amount.toString()) * rowData
+                                        .quantity);
                                 }
                                 return data;
                             },
@@ -808,7 +810,7 @@
                                             a) {
                                             if (a.unit_name == group) {
                                                 return s + a.quantity *
-                                                    a.amount;
+                                                    cleanValue(a.amount);
                                             } else {
                                                 return s;
                                             }
@@ -914,28 +916,100 @@
 
                 $('#split_units').on('change', function() {
                     let multipleSelect = [];
+                    const amountHeader = cleanValue($('.form-amount-header').val());
+
                     $('select#split_units option:selected').each(function(i, sel) {
                         // getUnits('_checkbox', $(sel).val() * 1);
                         multipleSelect.push($(sel).val() * 1);
                     });
 
-                    $('.split-units').each(function(i, sel) {
+                    $('#units-container .split-units').each(function(i, sel) {
                         let unitId = $(sel).data('id');
 
+
                         if (multipleSelect.indexOf(unitId) !== -1) {
-                            $(sel).show();
+                            if (multipleSelect.includes(unitId)) {
+                                $(sel).show();
+                                let unitShare = [];
+                                $('#units-container .split-units').each(function() {
+                                    const unitDiv = $(this),
+                                        unitId = unitDiv.data('id');
+
+                                    if (!unitDiv.is(':visible')) return;
+
+                                    const amountInputEl = unitDiv.find(
+                                        '.form-amount[data-unit-id="' + unitId + '"]');
+                                    const shareRateInputEl = unitDiv.find(
+                                        '.form-share_rate[data-unit-id="' + unitId + '"]');
+
+                                    if ($('#invoice_type').val() === 'split_by_amount') {
+                                        const eachAmount = (Math.ceil(amountHeader /
+                                                multipleSelect
+                                                .length)).toString(),
+                                            formattedAmount = formatCurrency(eachAmount);
+                                        amountInputEl.val(formattedAmount);
+                                    }
+
+                                    if ($('#invoice_type').val() === 'split_by_percent' &&
+                                        multipleSelect.includes(unitId)) {
+                                        unitShare.push({
+                                            unit: unitId,
+                                            percent: parseFloat(shareRateInputEl.val())
+                                        })
+                                    }
+                                });
+
+                                if ($('#invoice_type').val() === 'split_by_percent' && unitShare
+                                    .length ===
+                                    multipleSelect.length) {
+                                    const unitShareCalculate = calculateShareRatePercentage(
+                                        unitShare, parseFloat(amountHeader));
+                                    unitShareCalculate.forEach((item) => {
+                                        $('.form-amount[data-unit-id="' + item.unit + '"]').val(
+                                            formatCurrency(Math.ceil(item.percent)
+                                                .toString()));
+                                    });
+                                }
+                            }
                         } else {
                             if (multipleSelect.length > 0 && unitId == 'title') {
                                 $(sel).show();
                             } else {
-                                console.log(multipleSelect.indexOf(unitId), multipleSelect,
-                                    unitId, $(
-                                        sel));
+                                // console.log(multipleSelect.indexOf(unitId), multipleSelect,
+                                //     unitId, $(
+                                //         sel));
                                 $(sel).hide();
                             }
                         }
                     });
                 });
+
+                function calculateShareRatePercentage(percentages, amount) {
+                    if (!Array.isArray(percentages) || typeof amount !== 'number') {
+                        throw new TypeError('Invalid argument types');
+                    }
+
+                    // let percentAccumulate = percentages.reduce((acc, curr) => acc + curr, 0); if just element
+                    let percentAccumulate = percentages.reduce((acc, item) => acc + item.percent,
+                        0); // if element object
+                    percentAccumulate =
+                        percentAccumulate ?? 100;
+
+                    const adjustment = 100 / percentAccumulate;
+                    let shareAll = 0,
+                        shareEach = [];
+                    percentages.forEach((item) => {
+                        const normalizedPercentage = item.percent * adjustment;
+                        const shareReal = (normalizedPercentage / 100) * amount;
+                        shareEach.push({
+                            unit: item.unit,
+                            percent: shareReal
+                        });
+                        shareAll += shareReal;
+                    });
+
+                    return shareEach;
+                }
 
                 $('#data-table-budget-request').on('click', 'tr.group', function() {
                     $(this).nextUntil('.group').toggle();
@@ -944,6 +1018,67 @@
 
                 table.on('click', 'tbody tr', function(e) {
                     e.currentTarget.classList.toggle('selected');
+                });
+
+                function formatCurrency(value) {
+                    const number = parseFloat(value);
+                    if (isNaN(number)) return '';
+                    return new Intl.NumberFormat('id-ID', {
+                        style: 'currency',
+                        currency: 'IDR',
+                        minimumFractionDigits: 0,
+                    }).format(number);
+                }
+
+                function roundUpValue(localizedValue) {
+                    if (!localizedValue) return '';
+                    if (typeof localizedValue !== 'string') return '';
+                    // Replace comma with dot and remove thousand separators
+                    let normalizedValue = localizedValue.replace(/\./g, '').replace(',', '.');
+
+                    // Convert to number
+                    let number = parseFloat(normalizedValue);
+
+                    if (isNaN(number)) return localizedValue; // Return original if it's not a valid number
+
+                    // Round up
+                    number = Math.ceil(number * 100) / 100;
+
+                    // Convert back to localized string
+                    return formatNumberAsLocalized(number);
+                }
+
+                function formatNumberAsLocalized(number) {
+                    // Convert number to string with two decimal places
+                    let stringValue = number.toFixed(2);
+
+                    // Replace dot with comma
+                    stringValue = stringValue.replace('.', ',');
+
+                    // Add thousand separators
+                    const parts = stringValue.split(',');
+                    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+                    return parts.join(',');
+                }
+
+                $('.request-item').on('input', '.form-amount-header', function() {
+                    // On input, display the plain numeric value
+                    const cleanedValue = cleanValue($(this).val());
+                    $(this).val(cleanedValue);
+                });
+
+                $('.request-item').on('focus', '.form-amount-header', function() {
+                    // On focus, remove currency formatting to allow plain numeric input
+                    const cleanedValue = cleanValue($(this).val());
+                    $(this).val(cleanedValue);
+                });
+
+                $('.request-item').on('blur', '.form-amount-header', function() {
+                    // On blur, format as currency
+                    const cleanedValue = parseFloat(cleanValue($(this).val())) || 0;
+                    const formattedValue = formatCurrency(cleanedValue);
+                    $(this).val(formattedValue);
                 });
 
                 // $('input#is_unplan').on('ifChecked', function(event) {
@@ -1077,7 +1212,8 @@
                             if (options.length === 1 || options.length > 2) $(
                                 'select#coa_sub:not([data-id])').val(options.eq(0)
                                 .val()).trigger('change');
-                            if (options.length === 2) $('select#coa_sub:not([data-id])').val(options.eq(1)
+                            if (options.length === 2) $('select#coa_sub:not([data-id])').val(options.eq(
+                                    1)
                                 .val()).trigger('change');
                         },
                     });
@@ -1102,12 +1238,11 @@
                         // contentType: 'application/json',
                         data: payload,
                         success: function(result) {
-                            console.log({
-                                result
-                            });
-                            $('#amount:not([data-id])').val(result.amount);
+                            const amountFormated = formatCurrency(Math.ceil(result.amount));
+                            $('#amount:not([data-id])').val(amountFormated);
                             $('#quantity:not([data-id])').val(result.quantity);
                             $('#desc:not([data-id])').val(result.note);
+                            getUnits('_checkbox', null, result.amount);
                         },
                     });
                 }
@@ -1128,6 +1263,15 @@
                         data: data,
                         success: function(result) {
                             $('select#request_coa_sub').html(result);
+
+                            var options = $('select#request_coa_sub:not([data-id])').find('option');
+                            if (options.length === 1 || options.length > 2) $(
+                                'select#request_coa_sub:not([data-id])').val(options.eq(0)
+                                .val()).trigger('change');
+                            if (options.length === 2) $('select#request_coa_sub:not([data-id])').val(
+                                options
+                                .eq(1)
+                                .val()).trigger('change');
                         },
                     });
                 }
@@ -1206,7 +1350,7 @@
                     });
                 }
 
-                function getUnits(formType = null, unitId = null) {
+                function getUnits(formType = null, unitId = null, amount = null) {
                     var data = {
                         coaId: $('#coa').val() ?? null,
                         financial_month: $('#financial_month').val(),
@@ -1231,13 +1375,65 @@
                             if (formType == '_checkbox') {
                                 $('#split_business_units_checkbox').html(result);
 
+                                if (amount && $('#invoice_type').val() !== 'all') {
+                                    $('#invoice_type').val() == 'split_by_percent' ? $(
+                                            '.split-units #share_rate_el').show() : $(
+                                            '.split-units #share_rate_el')
+                                        .hide();
+
+                                    $('#units-container .split-units').each(function() {
+                                        const unitDiv = $(this),
+                                            unitId = unitDiv.data('id');
+
+                                        const countBusinessUnits = parseInt(
+                                            unitDiv.find(
+                                                '.count_business_units[data-id="' + unitId +
+                                                '"]').val()) || 0;
+                                        const shareRateInput = unitDiv.find(
+                                                '.share_rate_orig[data-id="' + unitId + '"]'),
+                                            shareRate = parseFloat(shareRateInput.val()) || 0;
+
+                                        const shareRateEl = unitDiv.find(
+                                                '.form-share_rate[data-unit-id="' + unitId +
+                                                '"]'),
+                                            amountInputEl = unitDiv.find(
+                                                '.form-amount[data-unit-id="' + unitId + '"]'),
+                                            qtyInputEl = unitDiv.find(
+                                                '.form-quantity[data-unit-id="' + unitId + '"]'
+                                            );
+
+                                        qtyInputEl.val('1');
+
+                                        if ($('#invoice_type').val() == 'split_by_percent') {
+                                            if (shareRateEl.length && amountInputEl.length) {
+                                                const amountCalculated = formatCurrency(Math
+                                                    .ceil(
+                                                        shareRate * amount).toString());
+                                                amountInputEl.val(amountCalculated);
+                                            }
+                                        } else {
+                                            if (amountInputEl.length) {
+                                                const eachAmount = formatCurrency(Math.ceil(
+                                                    amount /
+                                                    countBusinessUnits));
+                                                amountInputEl.val(eachAmount);
+                                            }
+                                        }
+                                    });
+
+                                }
+
+
                                 setTimeout(function() {
                                     $('.split-units').each(function(indexDiv, div) {
                                         $(div)
                                             .find('.is_unplan')
+                                            // .find('#is_unplan')
                                             .each(function(index, el) {
                                                 $(el).on('change', function(
                                                     event) {
+                                                    console.log(
+                                                        'is unplan');
                                                     getSplitRequestCoa
                                                         ($(this)
                                                             .data(
@@ -1315,6 +1511,16 @@
                                                             );
                                                         }
                                                     });
+
+                                                $('#share_rate').each(function(i,
+                                                    sel) {
+                                                    selectedInvoiceType ==
+                                                        'split_by_percent' ?
+                                                        $(
+                                                            sel).show() : $(
+                                                            sel)
+                                                        .hide();
+                                                });
                                             }, 500);
                                         });
                                 }, 500);
@@ -1419,7 +1625,8 @@
                         let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
 
                         if (!data.amount || !data.budget_type || !data.business_entities_id || !data
-                            .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !data
+                            .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
+                            data
                             .payment_type || !data.vendor_id || !data.quantity) {
                             if (!data.business_entities_id) {
                                 toastr.error('Please fill business entities column');
@@ -1453,14 +1660,15 @@
                                 toastr.error('Please fill quantity column');
                                 return false;
                             }
-
                         }
+
                         let isSplitCompleted = true,
                             amountSplit = 0;
                         splitData.forEach((item) => {
-                            if (!item.amount || !item.coa || !item.business_units_id || !item.quantity)
+                            if (!item.amount || !item.coa || !item.business_units_id || !item
+                                .quantity)
                                 isSplitCompleted = false;
-                            amountSplit += parseInt(item.amount);
+                            amountSplit += parseInt(cleanValue(item.amount));
                         });
 
                         if (!isSplitCompleted) {
@@ -1522,6 +1730,16 @@
                         // groupedData = [];
                         // addSelection()
                     } else if (id == 'submit-selection') {
+                        if (!dataTable.length) {
+                            toastr.error('please ADD data first');
+                            return;
+                        }
+                        const splitUnits = dataTable[0].split_units.map((unit) => {
+                            unit.amount = cleanValue(unit.amount);
+                            return unit;
+                        });
+                        dataTable[0]['split_units'] = splitUnits;
+
                         $.ajax({
                             method: 'POST',
                             url: 'budget-requests/save',
@@ -1583,7 +1801,7 @@
                     table.rows().every(function(rowIdx, tableLoop, rowLoop) {
                         var data = this.data();
                         let splitData = data['split_units'] ?? [];
-                        if (splitData.length > 0) {
+                        if (splitData.length) {
                             let tableSplit = `
                                                     <table class="split-table">
                                                         <thead>
@@ -1615,7 +1833,8 @@
                                 tableSplit = tableSplit + '<td>' + d.amount ?? '-' +
                                     '</td>';
                                 tableSplit = tableSplit + '<td>' + d.desc ?? '-' + '</td>';
-                                tableSplit = tableSplit + '<td>' + d.quantity * d.amount ??
+                                tableSplit = tableSplit + '<td>' + formatCurrency(d.quantity *
+                                        cleanValue(d.amount).toString()) ??
                                     '-' +
                                     '</td>';
 
@@ -1762,7 +1981,7 @@
                         if (this.name == 'quantity') {
                             value = checkEmptyString(value, 1) * 1;
                         } else if (this.name == 'amount') {
-                            value = checkEmptyString(value, 0) * 1;
+                            value = checkEmptyString(cleanValue(value), 0) * 1;
                         } else if (this.name == 'business_units_id') {
                             value = checkEmptyString(value, null);
                             values['unit_name'] = value ? text : null;
@@ -1772,8 +1991,10 @@
                         } else if (this.name == 'coa_sub') {
                             value = checkEmptyString(value, null);
                             values['coa_sub_name'] = value ? text : null;
-                            values['request_coa_sub_name'] = value ? text : null;
-                            values['request_coa_sub'] = value;
+                            // values['request_coa_sub_name'] = value ? text : null;
+                            // values['request_coa_sub'] = value;
+                            values['request_coa_sub_name'] = null;
+                            values['request_coa_sub'] = null;
                         } else if (this.name == 'coa') {
                             value = checkEmptyString(value, null);
                             const match = text.match(/\(([^)]+)\)/);
@@ -1784,9 +2005,12 @@
                             }
                             values['coa_name'] = value ? text : null;
                             values['gl_code'] = gl_code;
-                            values['request_coa'] = value;
-                            values['request_coa_name'] = value ? text : null;
-                            values['request_coa_gl_code'] = gl_code;
+                            // values['request_coa'] = value;
+                            // values['request_coa_name'] = value ? text : null;
+                            // values['request_coa_gl_code'] = gl_code;
+                            values['request_coa'] = null;
+                            values['request_coa_name'] = null;
+                            values['request_coa_gl_code'] = null;
                         } else if (this.name == 'category_id') {
                             value = checkEmptyString(value, null);
                             values['category_name'] = value ? text : null;
@@ -1797,9 +2021,17 @@
                             value = checkEmptyString(value, null);
                             values['budget_type_name'] = value ? text : null;
                         } else if (this.name == 'request_coa') {
-                            value = checkEmptyString(value, null) ?? values['request_coa'];
+                            if ($('#is_unplan').is(':checked')) {
+                                value = checkEmptyString(value, null) ?? values['request_coa'];
+                            } else {
+                                value = null;
+                            }
                         } else if (this.name == 'request_coa_sub') {
-                            value = checkEmptyString(value, null) ?? values['request_coa_sub'];
+                            if ($('#is_unplan').is(':checked')) {
+                                value = checkEmptyString(value, null) ?? values['request_coa_sub'];
+                            } else {
+                                value = null;
+                            }
                         } else if (this.name == 'is_unplan') {
                             value = $(this).is(':checked') ? true : false;
                         } else {
@@ -1860,9 +2092,6 @@
                         financial_month: values['financial_month'],
                     };
 
-                    console.log({
-                        values
-                    });
                     $.ajax({
                         method: 'GET',
                         url: '/budget/plans/detail',
@@ -1917,6 +2146,10 @@
                                 values['unit_from_name'] = value ? values[
                                     'unit_from_name'] : null;
                             }
+                            // else if (this.name === 'amount') {
+                            //     value = cleanValue(value);
+                            // }
+
                             values[this.name] = value;
                         });
 
@@ -1928,6 +2161,7 @@
                         values['request_coa'] = input['request_coa'];
                         values['request_coa_sub'] = input['request_coa_sub'];
 
+                        // delete values['share_rate'];
                         data.push(values);
                     });
 
@@ -2016,6 +2250,13 @@
                     style: 'currency',
                     currency: 'IDR',
                 }).format(number);
+            }
+
+            function cleanValue(formattedValue) {
+                return formattedValue
+                    .replace(/[^0-9,.-]/g, '') // Remove non-numeric characters
+                    // .replace(',', '.'); // Replace comma with dot for decimal
+                    .replace('.', ''); // Replace comma with dot for decimal
             }
 
             function appendTd(tbody, row, value) {
