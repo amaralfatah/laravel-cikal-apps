@@ -271,7 +271,7 @@ class CoreServices
             return [
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
-                'share_rate' => $item->businessUnit->share_rate,
+                'share_rate' => optional($item->businessUnit)->share_rate,
                 'coa_id' => $coaArray['id'],
                 'coa_sub_id' => $coaSub['id'],
                 'budgets' =>  $coaBudget,
@@ -286,10 +286,10 @@ class CoreServices
             $newItem = null;
             collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
                 if ($item['id'] == $unit['id']) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => ($unit['share_rate'] * 100) . '%', 'share_rate_orig' => $unit['share_rate'], 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (optional($unit)->share_rate * 100) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
                 }
                 if (blank($newItem)) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => ($unit['share_rate'] * 100) . '%', 'share_rate_orig' => $unit['share_rate'], 'coa_id' => null, 'coa_sub_id' => null];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (optional($unit)->share_rate * 100) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => null, 'coa_sub_id' => null];
                 }
             });
             return $newItem;

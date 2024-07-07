@@ -265,9 +265,15 @@
             });
         };
 
-        const cleanValue = (value) => {
+        const cleanValue = (formattedValue) => {
+            return formattedValue.replace(/[^\d]/g, '');
+            // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
+            // if (cleanedValue.includes(',')) {
+            //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
+            // }
+            // return cleanedValue.replace(/\.(?=\d{3,})/g, '');            
             // Remove any formatting to get a plain numeric value
-            return value.replace(/[^0-9,.-]/g, '').replace(',', '').replace('.', '');
+            // return value.replace(/[^0-9,.-]/g, '').replace(',', '').replace('.', '');
         };
 
 

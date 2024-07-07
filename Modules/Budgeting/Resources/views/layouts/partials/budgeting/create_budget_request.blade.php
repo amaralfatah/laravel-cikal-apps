@@ -926,7 +926,6 @@
                     $('#units-container .split-units').each(function(i, sel) {
                         let unitId = $(sel).data('id');
 
-
                         if (multipleSelect.indexOf(unitId) !== -1) {
                             if (multipleSelect.includes(unitId)) {
                                 $(sel).show();
@@ -963,7 +962,8 @@
                                     .length ===
                                     multipleSelect.length) {
                                     const unitShareCalculate = calculateShareRatePercentage(
-                                        unitShare, parseFloat(amountHeader));
+                                        unitShare, parseInt(amountHeader));
+
                                     unitShareCalculate.forEach((item) => {
                                         $('.form-amount[data-unit-id="' + item.unit + '"]').val(
                                             formatCurrency(Math.ceil(item.percent)
@@ -992,6 +992,7 @@
                     // let percentAccumulate = percentages.reduce((acc, curr) => acc + curr, 0); if just element
                     let percentAccumulate = percentages.reduce((acc, item) => acc + item.percent,
                         0); // if element object
+
                     percentAccumulate =
                         percentAccumulate ?? 100;
 
@@ -1003,7 +1004,7 @@
                         const shareReal = (normalizedPercentage / 100) * amount;
                         shareEach.push({
                             unit: item.unit,
-                            percent: shareReal
+                            percent: Math.ceil(shareReal)
                         });
                         shareAll += shareReal;
                     });
@@ -2253,10 +2254,16 @@
             }
 
             function cleanValue(formattedValue) {
-                return formattedValue
-                    .replace(/[^0-9,.-]/g, '') // Remove non-numeric characters
-                    // .replace(',', '.'); // Replace comma with dot for decimal
-                    .replace('.', ''); // Replace comma with dot for decimal
+                return formattedValue.replace(/[^\d]/g, '');
+                // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
+                // if (cleanedValue.includes(',')) {
+                //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
+                // }
+                // return cleanedValue.replace(/\.(?=\d{3,})/g, '');
+                // return formattedValue
+                //     .replace(/[^0-9,.-]/g, '') // Remove non-numeric characters
+                //     // .replace(',', '.'); // Replace comma with dot for decimal
+                //     .replace('.', ''); // Replace comma with dot for decimal
             }
 
             function appendTd(tbody, row, value) {
