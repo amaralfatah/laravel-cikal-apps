@@ -32,7 +32,8 @@
             <div class="row">
                 <div class="col-sm-6">
                     <div class="form-group">
-                        {!! Form::label('business_sites_id', __('business.business_entities') . ':') !!}
+                        {{-- {!! Form::label('business_sites_id', __('business.business_entities') . ':') !!} --}}
+                        {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                         {!! Form::select('business_sites_id', $businessSites, $location->business_sites_id, [
                             'class' => 'form-control select2',
                             'style' => 'width: 100%',
