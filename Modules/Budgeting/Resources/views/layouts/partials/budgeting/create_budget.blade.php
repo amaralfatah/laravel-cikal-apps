@@ -231,8 +231,9 @@
                             {!! Form::label('amount', __('Amount') . ':') !!}
                             <span class="text-danger label-large">*</span>
                             <div>
-                                {!! Form::number('amount', '', [
-                                    'class' => 'form-control',
+                                {{-- {!! Form::number('amount', '', [ --}}
+                                {!! Form::text('amount', '', [
+                                    'class' => 'form-control form-amount',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('Amount'),
                                 ]) !!}
@@ -358,7 +359,7 @@
                             <button id="new-selection" class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
                                 style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
                                 data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
-                                <span class="ladda-label">@lang('Add')</span>
+                                <span class="ladda-label">@lang('Create')</span>
                             </button>
                         </div>
 
@@ -836,6 +837,7 @@
                 $('#editFinancialMonth').val(data.financial_month);
                 $('#editQty').val(data.quantity);
                 $('#editAmount').val(data.amount);
+                $('#editNote').val(data.note);
 
                 dataTableClone = dataTable;
                 dataTableClone = dataTableClone.filter((item) => {
@@ -854,6 +856,47 @@
                 $('#editModal').modal('hide');
             });
 
+            $('.form-add-budget').on('input', '.form-amount', function() {
+                // On input, display the plain numeric value
+                const cleanedValue = cleanValue($(this).val());
+                $(this).val(cleanedValue);
+            });
+
+            $('.form-add-budget').on('focus', '.form-amount', function() {
+                // On focus, remove currency formatting to allow plain numeric input
+                const cleanedValue = cleanValue($(this).val());
+                $(this).val(cleanedValue);
+            });
+
+            $('.form-add-budget').on('blur', '.form-amount', function() {
+                // On blur, format as currency
+                const cleanedValue = parseFloat(cleanValue($(this).val())) || 0;
+                const formattedValue = formatCurrency(cleanedValue);
+                $(this).val(formattedValue);
+            });
+
+            const formatCurrency = (value) => {
+                // Format number as currency
+                return value.toLocaleString('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR', // Adjust to your desired currency
+                    minimumFractionDigits: 0,
+                    // minimumFractionDigits: 2
+                });
+            };
+
+            const cleanValue = (formattedValue) => {
+                return formattedValue.replace(/[^\d]/g, '');
+                // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
+                // if (cleanedValue.includes(',')) {
+                //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
+                // }
+                // return cleanedValue.replace(/\.(?=\d{3,})/g, '');            
+                // Remove any formatting to get a plain numeric value
+                // return value.replace(/[^0-9,.-]/g, '').replace(',', '').replace('.', '');
+            };
+
+
             // $('#editModal').on('show.bs.modal', function(e) {
             //     $('#status_modal .close').removeAttr('data-dismiss');
             // });
@@ -869,6 +912,9 @@
                     return obj;
                 }, {});
 
+                console.log({
+                    updatedData
+                });
                 let dataOld = JSON.parse($('#textHidden').val());
                 dataOld.amount = updatedData.amount;
                 dataOld.coa = updatedData.editCoaId;
@@ -876,6 +922,7 @@
                 dataOld.financial_month = updatedData.editFinancialMonth;
                 dataOld.quantity = updatedData.qty;
                 dataOld.coa_sub = updatedData.editSubCoaId;
+                dataOld.note = updatedData.editNote;
 
                 let rowIndex = table.row('.selected').index(); // this return undefned
                 let rowData = table.row(rowIndex).data();
@@ -1118,7 +1165,7 @@
                     if (this.name == 'quantity') {
                         value = checkEmptyString(value, 1) * 1
                     } else if (this.name == 'amount') {
-                        value = checkEmptyString(value, 0) * 1
+                        value = checkEmptyString(cleanValue(value), 0) * 1
                     } else if (this.name == 'business_units_id') {
                         value = checkEmptyString(value, null)
                         values['unit_name'] = value ? values['unit_name'] : null;
@@ -1367,9 +1414,8 @@
                     let month = $('#financial_month').val();
 
                     if (!$('#business_entities_id ').val().length || !$('#business_sites_id ').val()
-                        .length || !$('#coa ').val().length || !$( // unit can be null
-                            '#amount ').val().length || !$('#quantity ').val().length) {
-                        //  || !$('#business_units_id ').val().length
+                        .length || !$('#coa ').val().length || !cleanValue($('#amount').val()).length || !$(
+                            '#quantity ').val().length) {
                         swal({
                             title: 'please fill entities, sites, units, coa, amount, qty completed',
                             text: '',
@@ -1410,7 +1456,7 @@
                                     addSelection();
                                     toastr.info('Add budget plan successfully');
                                     // toastr.success('Add budget plan successfully');
-                                    clearFormEntry();
+                                    // clearFormEntry();
                                 }
                             }
                         },
@@ -2189,7 +2235,7 @@
                 <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Plan') }}</h5>
             </div>
             <div class="modal-body">
-                <input type="hidden" name="textHidden" id="textHidden">
+                <input type="text" name="textHidden" id="textHidden">
                 <form id="editForm">
                     <div class="form-group">
                         <div>
@@ -2234,6 +2280,11 @@
                     <div class="form-group">
                         <label for="editAmount">{{ __('Amount') }}</label>
                         <input type="text" class="form-control" id="editAmount" name="amount">
+                    </div>
+
+                    <div class="form-group">
+                        {!! Form::label('editNote', __('Note') . ':') !!}
+                        {!! Form::textarea('editNote', null, ['class' => 'form-control', 'rows' => 3]) !!}
                     </div>
 
                 </form>

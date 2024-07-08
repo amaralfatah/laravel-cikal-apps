@@ -36,7 +36,13 @@ class BusinessEntities extends Model
 	 */
 	public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
 	{
-		$query = BusinessEntities::where('business_id', $business_id)->Active();
+		$query = BusinessEntities::where('business_locations_sites.business_id', $business_id)
+			->where('business_locations_sites.is_active', '1')
+			->leftjoin('business_locations as bl', 'business_locations_sites.business_sites_id', '=', 'bl.id')
+			// ->orderBy('bl.name', 'asc')
+			->orderBy('business_locations_sites.name', 'asc')
+			->orderBy('bl.name', 'asc');
+		// ->Active();
 
 		if ($check_permission) {
 			$permitted_locations = auth()->user()->permitted_locations_entities();
@@ -48,14 +54,14 @@ class BusinessEntities extends Model
 
 		if ($append_id) {
 			$query->select(
-				DB::raw("IF(business_sites_id IS NULL OR business_sites_id='', name, CONCAT(name, ' (', alias, ')')) AS name"),
-				'id',
-				'receipt_printer_type',
-				'selling_price_group_id',
-				'default_payment_accounts',
-				'invoice_scheme_id',
-				'invoice_layout_id',
-				'sale_invoice_scheme_id'
+				DB::raw("IF(business_locations_sites.business_sites_id IS NULL OR business_locations_sites.business_sites_id='', business_locations_sites.name, CONCAT(business_locations_sites.name, ' (', CONCAT(business_locations_sites.alias,' - ',bl.location_id), ')')) AS name"),
+				'business_locations_sites.id',
+				'business_locations_sites.receipt_printer_type',
+				'business_locations_sites.selling_price_group_id',
+				'business_locations_sites.default_payment_accounts',
+				'business_locations_sites.invoice_scheme_id',
+				'business_locations_sites.invoice_layout_id',
+				'business_locations_sites.sale_invoice_scheme_id'
 			);
 		}
 

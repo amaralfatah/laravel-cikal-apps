@@ -43,6 +43,7 @@ class BudgetService
     private mixed $financial_year;
 
     public const DEFAULT_APPROVAL_REQUEST = 1;
+    public const DEFAULT_APPROVAL_CREATOR = 3;
     public BudgetViewDataService $viewData;
 
     public function __construct($starting_month = '', $financial_year = '')
@@ -75,9 +76,9 @@ class BudgetService
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 // ->where('business_units_id', $payload['business_units_id'])
-                ->when($payload['business_units_id'], function ($query) use ($payload) {
-                    $query->where('business_units_id', $payload['business_units_id']);
-                })
+                // ->when($payload['business_units_id'], function ($query) use ($payload) {
+                //     $query->where('business_units_id', $payload['business_units_id']);
+                // })
                 ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->get();
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
@@ -591,7 +592,9 @@ class BudgetService
                 ->select(['owner', 'creator', 'requester'])
                 ->where('business_entities_id', $budgetRequest['business_entities_id'])
                 ->whereIn('business_sites_id', $businessSiteIds)
-                ->whereIn('business_units_id', $businessUnitIds)
+                ->when($businessUnitIds, function ($query) use ($businessUnitIds) {
+                    $query->whereIn('business_units_id', $businessUnitIds);
+                })
                 ->get();
 
 
@@ -834,9 +837,12 @@ class BudgetService
         return $shares;
     }
 
-    public function createApproval($budgetId, $type, $data = null)
+    // public function createApproval($budgetId, $type, $data = null)
+    public function createApproval($budgetRequest, $type, $data = null)
     {
-        $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type);
+        $budgetId = $budgetRequest->id;
+        $approvalCreator = in_array($budgetRequest->created_by, json_decode($budgetRequest->recipient, true)) ? $this::DEFAULT_APPROVAL_CREATOR  : $this::DEFAULT_APPROVAL_REQUEST;
+        $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type, approvalCreator: $approvalCreator);
         $budgetApproval = BudgetApprovals::create($approvals);
 
         // the createApproval method to be comment because when approve budget  its also create approve history record to avoid redundant data and more clean and not to big record in approval history table
@@ -848,13 +854,14 @@ class BudgetService
         // );
     }
 
-    public function getBudgetApproval(string $budgetId, string $type): array
+    public function getBudgetApproval(string $budgetId, string $type,  int $approvalCreator): array
     {
         // permision user
         return [
             'budget_id' => $budgetId,
             'approval_type' => $type,
-            'approval_by_budget_creator' => $this::DEFAULT_APPROVAL_REQUEST,
+            // 'approval_by_budget_creator' => $this::DEFAULT_APPROVAL_REQUEST,
+            'approval_by_budget_creator' => $approvalCreator,
             'approval_by_budget_owner' => $this::DEFAULT_APPROVAL_REQUEST,
             'approval_by_budget_controller' => $this::DEFAULT_APPROVAL_REQUEST
         ];

@@ -58,7 +58,7 @@ class BusinessLocation extends Model
 			);
 		}
 
-		$result = $query->get();
+		$result = $query->orderBy('name', 'asc')->get();
 
 		$locations = $result->pluck('name', 'id');
 

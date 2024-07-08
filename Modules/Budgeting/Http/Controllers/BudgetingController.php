@@ -1559,7 +1559,8 @@ class BudgetingController extends Controller
             //            $this->budgetService->validateBudgetAmount($payload);
             $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
 
-            $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
+            // $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
+            $this->budgetService->createApproval(budgetRequest: $saveBudgetRequest, type: 'budget_requests');
 
             //            $saveBudgetRequest = $this->budgetService->create(
             //                input: $budgetRequestData,
@@ -1713,13 +1714,16 @@ class BudgetingController extends Controller
                     $notificationMail->title('New Budget Request Approval')
                         ->text('There is a new budget request, please approve this:');
 
-                    // --creator
-                    $recipients = User::whereIn('id', json_decode($payload['recipient'] ?? '[]'))->get();
+                    // --creator // apakah properties recipieent diamil ddari payload atau budgetRequestData  
+                    // sementara dari payload bukan payloads juga itu tidak ada properties  recipieent mungkin bissa ambil dari saveBudgetRequest
+                    // $recipients = User::whereIn('id', json_decode($payload['recipient'] ?? '[]'))->get();
+                    $recipients = User::whereIn('id', json_decode($saveBudgetRequest->recipient ?? '[]'))->get();
                     Notification::send($recipients, new NotifyBudgetCreator($saveBudgetRequest));
                     $notificationMail->subject('Budget Request Approval (Creator)')->to($recipients)->send();
 
                     // -- owner
-                    $recipientsOwner = User::whereIn('id', json_decode($payload['recipient_owner'] ?? '[]'))->get();
+                    // $recipientsOwner = User::whereIn('id', json_decode($payload['recipient_owner'] ?? '[]'))->get();
+                    $recipientsOwner = User::whereIn('id', json_decode($saveBudgetRequest->recipient_owner ?? '[]'))->get();
                     //                Notification::send($recipientsOwner, new NotifyBudgetOwner($saveBudgetRequest));
                     $notificationMail->subject('Budget Request Approval (Owner)')->to($recipientsOwner)->send();
 

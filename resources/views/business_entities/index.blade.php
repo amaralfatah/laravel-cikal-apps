@@ -9,9 +9,9 @@
             <small>@lang('business.manage_your_business_sites')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                <li class="active">Here</li>
-            </ol> -->
+                            <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                            <li class="active">Here</li>
+                        </ol> -->
     </section>
 
     <!-- Main content -->
@@ -29,8 +29,8 @@
                 <table class="table table-bordered table-striped" id="business_entities_table">
                     <thead>
                         <tr>
-                            <th>{{ __('Entities') }}</th>
-                            <th> Entities Alias</th>
+                            <th>{{ __('Entitas Name') }}</th>
+                            <th> Entitas Alias</th>
                             <th>@lang('invoice.name_new_sites')</th>
                             <th> Site Alias</th>
                             <th>@lang('business.landmark')</th>
