@@ -777,7 +777,7 @@
                                     {{-- units --}}
                                     <div class="form-group">
                                         {!! Form::label('unit_id', __('Units')) !!}
-                                        {!! Form::text('unit_id', $transaction->businessUnit->name, [
+                                        {!! Form::text('unit_id', optional($transaction->businessUnit)->name, [ 
                                             'class' => 'form-control',
                                             'disabled',
                                             'placeholder' => __('-'),

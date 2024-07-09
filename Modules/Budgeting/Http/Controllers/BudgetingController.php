@@ -1549,6 +1549,7 @@ class BudgetingController extends Controller
             $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
             $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
             // create budget
+
             $budgetRequestData = $this->budgetService->createBudgetRequestData(
                 payloads: $payloads,
                 userId: auth()->user()->id,
@@ -1558,7 +1559,6 @@ class BudgetingController extends Controller
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
             //            $this->budgetService->validateBudgetAmount($payload);
             $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
-
             // $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
             $this->budgetService->createApproval(budgetRequest: $saveBudgetRequest, type: 'budget_requests');
 

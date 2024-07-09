@@ -565,8 +565,8 @@ class BudgetService
     public function createBudgetRequestData(array $payloads, string $userId, bool $withValidation = false): array
     {
         try {
-
             $firstData = collect($payloads['budget_requests'])->first();
+
             $budgetRequest = collect($firstData)
                 ->except(['quantity', 'business_units_id', 'business_units_from_id'])
                 ->put('business_units_id', $firstData['business_units_id'])
@@ -600,9 +600,9 @@ class BudgetService
 
             $approveList = $this->getApproveListData($userPermissions, true);
             $budgetRequest['is_has_permission'] = !blank($userPermissions);
-            $budgetRequest['recipient'] = $approveList['creator'] ?? null;
-            $budgetRequest['recipient_owner'] = $approveList['owner'] ?? null;
-            $budgetRequest['recipient_controller'] = $approveList['requester'] ?? null;
+            $budgetRequest['recipient'] = $approveList['creator'] ?? json_encode([]);
+            $budgetRequest['recipient_owner'] = $approveList['owner'] ?? json_encode([]);
+            $budgetRequest['recipient_controller'] = $approveList['requester'] ?? json_encode([]);
 
             return $budgetRequest;
         } catch (Exception $e) {
@@ -840,10 +840,15 @@ class BudgetService
     // public function createApproval($budgetId, $type, $data = null)
     public function createApproval($budgetRequest, $type, $data = null)
     {
-        $budgetId = $budgetRequest->id;
-        $approvalCreator = in_array($budgetRequest->created_by, json_decode($budgetRequest->recipient, true)) ? $this::DEFAULT_APPROVAL_CREATOR  : $this::DEFAULT_APPROVAL_REQUEST;
-        $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type, approvalCreator: $approvalCreator);
-        $budgetApproval = BudgetApprovals::create($approvals);
+        try {
+            $budgetId = $budgetRequest->id;
+
+            $approvalCreator = in_array($budgetRequest->created_by, json_decode($budgetRequest->recipient, true) ?? []) ? $this::DEFAULT_APPROVAL_CREATOR  : $this::DEFAULT_APPROVAL_REQUEST;
+            $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type, approvalCreator: $approvalCreator);
+            $budgetApproval = BudgetApprovals::create($approvals);
+        } catch (\Throwable $th) {
+            throw $th->getMessage();
+        }
 
         // the createApproval method to be comment because when approve budget  its also create approve history record to avoid redundant data and more clean and not to big record in approval history table
         // $this->createBudgetApprovalHistory(
