@@ -201,5 +201,14 @@ class UsersTableSeeder extends Seeder
                     'deleted_at' => null,
                 ]);
         }
+
+        foreach ($editUsers as $user) {
+            \DB::table('asset_transactions')
+                ->where('receiver', $user['id'])
+                ->delete();
+            \DB::table('users')
+                ->whereIn('id', [19, 59])
+                ->delete();
+        }
     }
 }

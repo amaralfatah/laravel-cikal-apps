@@ -22,6 +22,9 @@ use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use App\Events\UserCreatedOrModified;
 use App\Services\CoreServices;
+use App\Transaction;
+use Modules\Accounting\Entities\Budget;
+use Modules\AssetManagement\Entities\AssetTransaction;
 
 class ManageUserController extends Controller
 {
@@ -276,7 +279,22 @@ class ManageUserController extends Controller
 		$form_partials = $this->moduleUtil->getModuleData('moduleViewPartials', ['view' => 'manage_user.edit', 'user' => $user]);
 
 		return view('manage_user.edit')
-			->with(compact('businessEntities', 'userPermittedLocations', 'roles', 'user', 'permitted_locations_units', 'locationsUnits', 'locationsEntities', 'permitted_locations_entities', 'contact_access', 'is_checked_checkbox', 'locations', 'permitted_locations', 'form_partials', 'username_ext'));
+			->with(compact(
+				'businessEntities',
+				'userPermittedLocations',
+				'roles',
+				'user',
+				'permitted_locations_units',
+				'locationsUnits',
+				'locationsEntities',
+				'permitted_locations_entities',
+				'contact_access',
+				'is_checked_checkbox',
+				'locations',
+				'permitted_locations',
+				'form_partials',
+				'username_ext'
+			));
 	}
 
 	/**
@@ -305,7 +323,7 @@ class ManageUserController extends Controller
 				'surname', 'first_name', 'last_name', 'email', 'selected_contacts', 'marital_status',
 				'blood_group', 'contact_number', 'fb_link', 'twitter_link', 'social_media_1',
 				'social_media_2', 'permanent_address', 'current_address',
-				'guardian_name', 'custom_field_1', 'custom_field_2',
+				'guardian_name', 'custom_field_1', 'custom_field_2', 'activeHidden', 'allowLoginHidden',
 				'custom_field_3', 'custom_field_4', 'id_proof_name', 'id_proof_number', 'cmmsn_percent', 'gender', 'max_sales_discount_percent', 'family_number', 'alt_number',
 			]);
 
@@ -459,15 +477,25 @@ class ManageUserController extends Controller
 				$user = User::where('business_id', $business_id)
 					->findOrFail($id);
 
-				$this->moduleUtil->activityLog($user, 'deleted', null, ['name' => $user->user_full_name, 'id' => $user->id]);
+				$budgetTr = Budget::query()->where('created_by', $id)->first();
+				$assetTr = AssetTransaction::query()->where('receiver', $id)->first();
+				$tr =  Transaction::query()->where('created_by', $id)->first();
+				if (!empty($tr) || !empty($assetTr) || !empty($budgetTr)) {
+					$output = [
+						'success' => false,
+						'msg'     => __('User cannot be deleted, user ID already in transaction'),
+					];
+				} else {
+					$this->moduleUtil->activityLog($user, 'deleted', null, ['name' => $user->user_full_name, 'id' => $user->id]);
 
-				$user->delete();
-				event(new UserCreatedOrModified($user, 'deleted'));
+					$user->delete();
+					event(new UserCreatedOrModified($user, 'deleted'));
 
-				$output = [
-					'success' => true,
-					'msg'     => __('user.user_delete_success'),
-				];
+					$output = [
+						'success' => true,
+						'msg'     => __('user.user_delete_success'),
+					];
+				}
 			} catch (Exception $e) {
 				\Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 

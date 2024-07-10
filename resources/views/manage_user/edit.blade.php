@@ -16,8 +16,11 @@
             'method' => 'PUT',
             'id' => 'user_edit_form',
         ]) !!}
+
         <div class="row">
             <div class="col-md-12">
+                <input type="hidden" name="activeHidden" id="activeHidden" value="{{ $is_checked_checkbox }}">
+                <input type="hidden" name="allowLoginHidden" id="allowLoginHidden" value="{{ $user->allow_login }}">
                 @component('components.widget', ['class' => 'box-primary'])
                     <div class="col-md-6">
                         <div class="form-group">
@@ -55,7 +58,11 @@
                             <div class="checkbox">
                                 <br>
                                 <label>
-                                    {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, ['class' => 'input-icheck status']) !!} {{ __('lang_v1.status_for_user') }}
+                                    {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, [
+                                        'class' => 'input-icheck status',
+                                        // 'class' => 'form-check-input status',
+                                        'id' => 'is_active',
+                                    ]) !!} {{ __('lang_v1.status_for_user') }}
                                 </label>
                                 @show_tooltip(__('lang_v1.tooltip_enable_user_active'))
                             </div>
@@ -71,6 +78,7 @@
                                 <label>
                                     {!! Form::checkbox('allow_login', 1, !empty($user->allow_login), [
                                         'class' => 'input-icheck',
+                                        // 'class' => 'form-check-input',
                                         'id' => 'allow_login',
                                     ]) !!} {{ __('lang_v1.allow_login') }}
                                 </label>
@@ -406,6 +414,27 @@
             let userPermittedLocations = @json($userPermittedLocations ?? []);
             dataTable = userPermittedLocations;
             console.log('userPermittedLocations', userPermittedLocations)
+
+            // $('#is_active').change(function() {
+            //     console.log('tests');
+            //     $('#is_active').is(':checked') ? $('#activeHidden').val(1) : $('#activeHidden').val(
+            //         0);
+            // });
+
+            // $('input.input-icheck .status').iCheck({
+            //     checkboxClass: 'icheckbox_square-blue',
+            //     radioClass: 'iradio_square-blue'
+            // }).on('ifChanged', function(event) {
+            //     $('#is_active').is(':checked') ? $('#activeHidden').val(1) : $('#activeHidden').val(0);
+            // });
+
+            $('#is_active').on('ifChecked', function(event) {
+                $('#activeHidden').val(1);
+            });
+            $('#is_active').on('ifUnchecked', function(event) {
+                $('#activeHidden').val(0);
+            });
+
             let table = $('#user-locations').DataTable({
                 data: dataTable,
                 'searching': false,
@@ -687,9 +716,11 @@
             });
             $('#allow_login').on('ifChecked', function(event) {
                 $('div.user_auth_fields').removeClass('hide');
+                $('#allowLoginHidden').val(1);
             });
             $('#allow_login').on('ifUnchecked', function(event) {
                 $('div.user_auth_fields').addClass('hide');
+                $('#allowLoginHidden').val(0);
             });
 
             $('#user_allowed_contacts').select2({

@@ -15,7 +15,7 @@ class User extends Authenticatable
 {
 	use HasFactory;
 	use Notifiable;
-	use SoftDeletes;
+	// use SoftDeletes;
 	use HasRoles;
 	use HasApiTokens;
 
