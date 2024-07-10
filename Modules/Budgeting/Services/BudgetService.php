@@ -72,7 +72,7 @@ class BudgetService
 
             $budgets = BudgetApprovalHistory::withTrashed()
                 ->where('year', $payload['year'])
-                ->where('month', $payload['month'])
+                // ->where('month', $payload['month'])
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 // ->where('business_units_id', $payload['business_units_id'])

@@ -380,9 +380,9 @@ class CoreServices
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
                 // ->where('business_units_id', $unitId)
-                ->when($unitId, function ($query) use ($unitId) {
-                    $query->where('business_units_id', $unitId);
-                })
+                // ->when($unitId, function ($query) use ($unitId) {
+                //     $query->where('business_units_id', $unitId);
+                // })
                 ->where('coa_id', $coaId)
                 ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->orderBy('created_at', 'desc')

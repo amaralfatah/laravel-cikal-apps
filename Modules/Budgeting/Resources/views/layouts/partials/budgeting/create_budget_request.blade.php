@@ -237,8 +237,8 @@
                                 <div class="form-group">
                                     <div class="form-group">
                                         {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
-                                        {{-- {!! Form::select('expense_id', $expanseCategories, null, [ --}}
-                                        {!! Form::select('expense_id', $expanseCategories, $ownExpenseCategories, [
+                                        {{-- {!! Form::select('expense_id', $expanseCategories, $ownExpenseCategories, [ --}}
+                                        {!! Form::select('expense_id', $expanseCategories, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -907,7 +907,7 @@
                 $('#coa').on('change', function() {
                     getCoaSubs($(this).data('id'));
                     getUnits('_checkbox');
-                    getAmountAndQty();
+                    // getAmountAndQty();
                 });
 
                 $('#request_coa').on('change', function() {
@@ -1162,6 +1162,8 @@
                         .hide();
 
                     var selectedInvoiceType = $(this).val();
+                    $('#coa_sub').val('');
+                    $('#coa_sub').val('').trigger('change');
                     if (
                         selectedInvoiceType === 'split_by_amount' ||
                         selectedInvoiceType === 'split_by_percent'
@@ -1733,7 +1735,7 @@
                         // addSelection()
                     } else if (id == 'submit-selection') {
                         if (!dataTable.length) {
-                            toastr.error('please ADD data first');
+                            toastr.error('please hit ADD button first');
                             return;
                         }
                         const splitUnits = dataTable[0].split_units.map((unit) => {
