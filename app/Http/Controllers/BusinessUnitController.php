@@ -58,12 +58,13 @@ class BusinessUnitController extends Controller
      * @return Application|Factory|View|JsonResponse
      * @throws Exception
      */
-    public function index()
+    // public function index()
+    public function index(Request $request)
     {
 
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
-
+            // return  response()->json(['data' => $request->all()]);
             $locations = BusinessUnits::where('business_units.business_id', $business_id)
                 ->leftjoin(
                     'invoice_schemes as ic',
@@ -124,6 +125,17 @@ class BusinessUnitController extends Controller
             $permitted_locations = auth()->user()->permitted_locations();
             if ($permitted_locations != 'all') {
                 $locations->whereIn('business_units.id', $permitted_locations);
+            }
+
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $locations->where(function ($query) use ($searchValue) {
+                    $query->where('be.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('business_units.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bl.alias', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('be.location_id', 'LIKE', "%{$searchValue}%");
+                });
             }
 
             return datatables()->eloquent($locations)

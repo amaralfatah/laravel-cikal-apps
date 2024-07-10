@@ -128,7 +128,7 @@ class BudgetingController extends Controller
     /**
      * @throws Exception
      */
-    public function owner()
+    public function owner(Request $request)
     {
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
@@ -137,6 +137,17 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments']);
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_requests.budget_no', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
+                });
+            }
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -154,7 +165,16 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getListBudgetPlan();
-
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('coa.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
+                });
+            }
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);
         }
 
@@ -164,7 +184,7 @@ class BudgetingController extends Controller
         );
     }
 
-    public function dataVerification()
+    public function dataVerification(Request $request)
     {
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
@@ -179,6 +199,17 @@ class BudgetingController extends Controller
 
         if (request()->ajax()) {
             $query          = $this->ftaService->getDataFta();
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_requests.budget_no', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
+                });
+            }
             $this->ftaService->filteredData($query);
             return $this->ftaService->datatablesList($query);
         }
@@ -460,6 +491,12 @@ class BudgetingController extends Controller
         $isCanApproveBudget = auth()->user()->hasAnyPermission('budgeting.approval_budget_plan');
         $isCanCreateBudget = auth()->user()->hasAnyPermission('budgeting.create_budget_plan');
 
+        // $categories = $this->dropdown->categories($businessId);
+        $categoryId = auth()->user()->essentials_department_id;
+        // if (!in_array($roleId, [1, 4, 6]) && array_key_exists($categoryId, collect($categories)->toArray())) {
+        //     $categories = [$categoryId => $categories[$categoryId]];
+        // }
+
         if ($isAjax) {
             $viewData = [];
             $isBudgetApprove = Budget::query()
@@ -601,6 +638,7 @@ class BudgetingController extends Controller
             $viewData = $this->budgetService->viewData->plan($businessId);
             $viewData['userId'] = auth()->user()->id;
             $viewData['isAdmin'] = $isAdmin;
+            $viewData['categoryId'] = $categoryId;
             $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
             $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
             $viewData['showButton'] = false;

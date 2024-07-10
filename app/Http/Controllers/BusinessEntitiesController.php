@@ -46,7 +46,7 @@ class BusinessEntitiesController extends Controller
 	 * @return Application|Factory|View|JsonResponse
 	 * @throws Exception
 	 */
-	public function index()
+	public function index(Request $request)
 	{
 
 		if (request()->ajax()) {
@@ -99,6 +99,16 @@ class BusinessEntitiesController extends Controller
 			$permitted_locations = auth()->user()->permitted_locations();
 			if ($permitted_locations != 'all') {
 				$locations->whereIn('business_locations_sites.id', $permitted_locations);
+			}
+
+			if ($request->has('search') && !empty($request->search['value'])) {
+				$searchValue = $request->search['value'];
+				$locations->where(function ($query) use ($searchValue) {
+					$query->where('business_locations_sites.name', 'LIKE', "%{$searchValue}%")
+						->orWhere('business_locations_sites.alias', 'LIKE', "%{$searchValue}%")
+						->orWhere('bl.name', 'LIKE', "%{$searchValue}%")
+						->orWhere('bl.location_id', 'LIKE', "%{$searchValue}%");
+				});
 			}
 
 			return datatables()->eloquent($locations)

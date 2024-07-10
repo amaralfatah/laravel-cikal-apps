@@ -121,6 +121,48 @@ class FTAService
             ->addColumn('email', function ($row) {
                 return $row->user_mail;
             })
+            ->filterColumn('entities_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bl.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('site_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bls.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('units_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bu.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('coa_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(coa.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('coa_sub_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(coa_subs.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            // ->filterColumn('status', function ($query, $keyword) {
+            //     $query->whereRaw('LOWER(bah.status_controller) LIKE ?', ["%{$keyword}%"]);
+            // })
+            ->filterColumn('status_controller', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bah.approval_by_budget_controller) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('financial_year', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.financial_year) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('financial_month', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.financial_month) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('amount', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.amount) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('note', function ($query, $keyword) {
+                $query->whereRaw('LOWER(budget_details.note) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('approval_status_color', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bas.color) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('approval_status_name', function ($query, $keyword) {
+                $query->whereRaw('LOWER(bas.name) LIKE ?', ["%{$keyword}%"]);
+            })
+            ->filterColumn('department', function ($query, $keyword) {
+                $query->whereRaw('LOWER(cat.name) LIKE ?', ["%{$keyword}%"]);
+            })
             ->rawColumns([
                 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'report_documents', 'actual',
                 'reported_document', 'is_verify', 'amount', 'action', 'email', 'status'

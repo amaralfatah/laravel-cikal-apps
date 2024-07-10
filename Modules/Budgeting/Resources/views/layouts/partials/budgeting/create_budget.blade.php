@@ -96,6 +96,7 @@
                     })();
                 @endphp
                 <div class="row form-add-budget">
+                    <input type="hidden" name="categoryId" id="categoryId" value="{{ $categoryId }}">
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
@@ -793,6 +794,7 @@
                             financial_year: data.financial_year,
                             note: data.note,
                             is_approve: 0,
+                            category_id: $('#categoryId').val(),
                         };
 
                         $.ajax({
@@ -1041,13 +1043,17 @@
                     dangerMode: true,
                 }).then((result) => {
                     if (result) {
+                        itemBudgetPlans = itemBudgetPlan.map((item) => {
+                            item['category_id'] = $('#categoryId').val();
+                            return item;
+                        })
                         $.ajax({
                             method: 'post',
                             url: '/budget/plans/insert-bulk',
                             dataType: 'json',
                             contentType: 'application/json',
                             data: JSON.stringify({
-                                budget_details: itemBudgetPlan
+                                budget_details: itemBudgetPlans
                             }),
                             success: function(result) {
                                 const data = dataTable.filter((item) =>
