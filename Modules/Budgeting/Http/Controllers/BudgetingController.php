@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Http\Controllers;
 
+use App\Attachment;
 use App\BudgetApprovalHistory;
 use App\Business;
 use App\BusinessEntities;
@@ -677,9 +678,9 @@ class BudgetingController extends Controller
             ->when($props['business_units_id'], function ($query) use ($props) {
                 $query->where('business_units_id', $props['business_units_id']);
             })
-            ->when($props['coa_sub_id'], function ($query) use ($props) {
-                $query->where('coa_sub_id', $props['coa_sub_id']);
-            })
+            // ->when($props['coa_sub_id'], function ($query) use ($props) {
+            //     $query->where('coa_sub_id', $props['coa_sub_id']);
+            // })
             ->pluck('id');
 
         return response()->json([
@@ -1690,10 +1691,12 @@ class BudgetingController extends Controller
                     $data['parent_id'] = $parentId;
                     $data['budget_detail_id'] = $budgetRequest['budget_detail_id'];
                     $data['final_amount'] = $finalAmount;
-                    if ($budgetRequest['invoice_type'] == 'split_by_percent') {
-                        $data['amount'] = $shareBillAmount[$index] / $split['quantity'];
-                        $data['final_amount'] = $shareBillAmount[$index] ?? 0;
-                    }
+
+                    // commented becausse already calculate in frontend so just grab actual data from frontend
+                    // if ($budgetRequest['invoice_type'] == 'split_by_percent') {
+                    //     $data['amount'] = $shareBillAmount[$index] / $split['quantity'];
+                    //     $data['final_amount'] = $shareBillAmount[$index] ?? 0;
+                    // }
                     // utk totaal beforree taxnyaa mmengacu kee masng2 unit jika dissplit (solved)
                     $budgetRequestDetails[] = $data;
 
@@ -1907,12 +1910,18 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()
+                ->with(['attachments'])
                 ->getBudgetReject('approval_by_budget_creator')
                 ->findOrFail($id);
-
-            $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = $this->budgetService->getRejectedStatus();
-            return view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status', 'rejectedStatus'));
+            $attachment = count($query->attachments);
+            if ($attachment == 0) {
+                $view = view('budgeting::layouts.partials.budgeting.upload_attachment_blank');
+            } else {
+                $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
+                $rejectedStatus = $this->budgetService->getRejectedStatus();
+                $view =  view('budgeting::layouts.partials.budgeting.change_status_creator', compact('query', 'status', 'rejectedStatus'));
+            }
+            return  $view;
         }
     }
 
@@ -1921,11 +1930,18 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()
+                ->with(['attachments'])
                 ->getBudgetReject('approval_by_budget_owner')
                 ->findOrFail($id);
-            $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = $this->budgetService->getRejectedStatus();
-            return view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status', 'rejectedStatus'));
+            $attachment = count($query->attachments);
+            if ($attachment == 0) {
+                $view = view('budgeting::layouts.partials.budgeting.upload_attachment_blank');
+            } else {
+                $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
+                $rejectedStatus = $this->budgetService->getRejectedStatus();
+                $view = view('budgeting::layouts.partials.budgeting.change_status_owner', compact('query', 'status', 'rejectedStatus'));
+            }
+            return $view;
         }
     }
 
@@ -1934,13 +1950,18 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $query = $this->budgetService->getDetailBudgetRequest()
-                ->with('transactions')
+                ->with(['transactions', 'attachments'])
                 ->getBudgetReject('approval_by_budget_controller')
                 ->findOrFail($id);
-
-            $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
-            $rejectedStatus = $this->budgetService->getRejectedStatus();
-            return view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status', 'rejectedStatus'));
+            $attachment = count($query->attachments);
+            if ($attachment == 0) {
+                $view = view('budgeting::layouts.partials.budgeting.upload_attachment_blank');
+            } else {
+                $status = $this->budgetService->viewData->dropdown->budgetApprovalStatus($business_id);
+                $rejectedStatus = $this->budgetService->getRejectedStatus();
+                $view = view('budgeting::layouts.partials.budgeting.change_status_controller', compact('query', 'status', 'rejectedStatus'));
+            }
+            return $view;
         }
     }
 

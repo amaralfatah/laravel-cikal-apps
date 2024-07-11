@@ -286,10 +286,10 @@
                 <th style="font-size: 13px;">Date</th>
                 <th style="font-size: 13px;">Added By</th>
                 <th style="font-size: 13px;">priority</th>
+                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                 <th style="font-size: 13px;">{{ __('creator approval') }}</th>
                 <th style="font-size: 13px;">{{ __('owner approval') }}</th>
                 <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                 <th style="font-size: 13px;">{{ __('Payment status') }}</th>
                 <th style="font-size: 13px;">Business Entities</th>
                 <th style="font-size: 13px;">Business Sites</th>
@@ -506,6 +506,10 @@
                 });
 
             // console.log("Document is ready!");
+            $('#waiting_upload').click(function(e) {
+                e.preventDefault();
+                console.log('test');
+            });
             $(document).on('change', '#business_entities_id', function() {
                 getSites();
                 getCoa();
@@ -672,71 +676,74 @@
                 //     className: 'dt-center',
                 // }, ],
                 columns: [{
-                    data: null,
-                    orderable: false,
-                    searchable: false,
-                    render: function(data, type, row, meta) {
-                        return '<input type="checkbox" class="row-checkbox" value="' + row.id +
-                            '">';
-                    }
-                }, {
-                    data: 'budget_no',
-                    name: 'budget_no'
-                }, {
-                    data: 'date',
-                    name: 'budget_requests.created_at'
-                }, {
-                    data: 'added_by',
-                    name: 'users.first_name'
-                }, {
-                    data: 'payment_type',
-                    name: 'budget_requests.payment_type'
-                }, {
-                    data: 'approval_creator',
-                    name: 'budget_approvals.approval_by_budget_creator'
-                }, {
-                    data: 'approval_owner',
-                    name: 'budget_approvals.approval_by_budget_owner'
-                }, {
-                    data: 'approval_controller',
-                    name: 'budget_approvals.approval_by_budget_controller'
-                }, {
-                    data: 'reported_document',
-                    name: 'tc.document',
-                }, {
-                    data: 'status',
-                    name: 'budget_requests.status'
-                }, {
-                    data: 'entities_name',
-                    name: 'bl.name'
-                }, {
-                    data: 'sites_name',
-                    name: 'bls.name'
-                }, {
-                    data: 'units_name',
-                    name: 'bu.name'
-                }, {
-                    data: 'department',
-                    name: 'cat.name'
-                }, {
-                    data: 'desc',
-                    name: 'budget_requests.desc'
-                }, {
-                    data: 'note_incomplete',
-                    name: 'budget_requests.note_incomplete'
-                }, {
-                    data: 'budget_type',
-                    name: 'budget_requests.budget_type'
-                }, {
-                    data: 'coa_name',
-                    name: 'budget_requests.coa'
-                }, {
-                    data: 'invoice_type',
-                    name: 'budget_requests.invoice_type'
-                }, {
-                    data: 'amount',
-                    name: 'budget_requests.amount'
-                }, ],
+                        data: null,
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row, meta) {
+                            return '<input type="checkbox" class="row-checkbox" value="' + row.id +
+                                '">';
+                        }
+                    }, {
+                        data: 'budget_no',
+                        name: 'budget_no'
+                    }, {
+                        data: 'date',
+                        name: 'budget_requests.created_at'
+                    }, {
+                        data: 'added_by',
+                        name: 'users.first_name'
+                    }, {
+                        data: 'payment_type',
+                        name: 'budget_requests.payment_type'
+                    },
+                    {
+                        data: 'reported_document',
+                        name: 'tc.document',
+                    },
+                    {
+                        data: 'approval_creator',
+                        name: 'budget_approvals.approval_by_budget_creator'
+                    }, {
+                        data: 'approval_owner',
+                        name: 'budget_approvals.approval_by_budget_owner'
+                    }, {
+                        data: 'approval_controller',
+                        name: 'budget_approvals.approval_by_budget_controller'
+                    }, {
+                        data: 'status',
+                        name: 'budget_requests.status'
+                    }, {
+                        data: 'entities_name',
+                        name: 'bl.name'
+                    }, {
+                        data: 'sites_name',
+                        name: 'bls.name'
+                    }, {
+                        data: 'units_name',
+                        name: 'bu.name'
+                    }, {
+                        data: 'department',
+                        name: 'cat.name'
+                    }, {
+                        data: 'desc',
+                        name: 'budget_requests.desc'
+                    }, {
+                        data: 'note_incomplete',
+                        name: 'budget_requests.note_incomplete'
+                    }, {
+                        data: 'budget_type',
+                        name: 'budget_requests.budget_type'
+                    }, {
+                        data: 'coa_name',
+                        name: 'budget_requests.coa'
+                    }, {
+                        data: 'invoice_type',
+                        name: 'budget_requests.invoice_type'
+                    }, {
+                        data: 'amount',
+                        name: 'budget_requests.amount'
+                    },
+                ],
                 headerCallback: function(thead, data, start, end, display) {
                     if (!$('#select-all-checkbox').length) {
                         $(thead).find('th').eq(0).html(

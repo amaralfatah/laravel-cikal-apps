@@ -169,7 +169,7 @@ class BudgetDataTableService
                         . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
                         . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
                         . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:'
+                                <span id="waiting_upload" class="label" style="background-color:'
                         . $row->approval_color_controller . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em"  title="' . "" . '" >
                                     ' . (blank($row->attachments) ?  "Waiting upload" : "Uploaded") . '
                                 </span>

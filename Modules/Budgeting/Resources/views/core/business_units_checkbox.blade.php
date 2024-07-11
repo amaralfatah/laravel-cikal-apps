@@ -1,6 +1,8 @@
-<div>
-    <div class=" row col-md-12 sub-title split-units" data-id="title" hidden>
-        Split bill
+<div class="margin-top-20">
+    <div id="title_split_bill" class="margin-top-20">
+        <div class=" row col-md-12 sub-title split-units" data-id="title" hidden>
+            Split bill
+        </div>
     </div>
 
     {{-- @if (!empty($unitWithBudget)) --}}
