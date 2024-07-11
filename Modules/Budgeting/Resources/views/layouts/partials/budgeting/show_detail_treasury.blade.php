@@ -116,8 +116,8 @@
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                 {!! Form::select(
                                     'business_units_id',
-                                    [$query->businessUnit->id => $query->businessUnit->name],
-                                    $query->businessUnit->id,
+                                    [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
+                                    optional($query->businessUnit)->id,
                                     ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
@@ -530,7 +530,7 @@
                                                 'bill_business_units_id',
                                                 // [$transaction->businessUnit->id => $transaction->businessUnit->id],
                                                 $units,
-                                                $transaction->businessUnit->id,
+                                                optional($transaction->businessUnit)->id,
                                                 [
                                                     'class' => 'form-control select2',
                                                     'style' => 'width: 100%;',
@@ -616,7 +616,7 @@
                                 <div>
                                     {!! Form::label('final_total', __('Total Payment') . ':') !!}
                                     {!! Form::text(
-                                        'final_total[]["' . $transaction->businessUnit->id . '"]',
+                                        'final_total[]["' . optional($transaction->businessUnit)->id . '"]',
                                         number_format($transaction->final_total, 0, ',', '.'),
                                         [
                                             'step' => 'any',

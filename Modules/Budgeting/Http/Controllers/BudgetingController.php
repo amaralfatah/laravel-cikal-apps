@@ -1660,14 +1660,15 @@ class BudgetingController extends Controller
                     $shareBillAmount = $this->budgetService->viewData->calculateShares($shareRates, $finalAmount);
                 }
 
-                if (blank($budgetRequest['split_units'] ?? [])) {
-                    $transactions[] = $this->budgetService->createTransactionData(
-                        userId: auth()->user()->id,
-                        budgetSplitBills: $budgetRequestData,
-                        businessId: auth()->user()->business_id,
-                        budgetRequest: $saveBudgetRequest
-                    );
-                }
+                // filter blank to be  commmeeented becausse berpengaruh kepadaa proses jurnal jadi yg masuk ke  transaksi hanya satu row (to be confirm to stackholdeerr)
+                // if (blank($budgetRequest['split_units'] ?? [])) {
+                $transactions[] = $this->budgetService->createTransactionData(
+                    userId: auth()->user()->id,
+                    budgetSplitBills: $budgetRequestData,
+                    businessId: auth()->user()->business_id,
+                    budgetRequest: $saveBudgetRequest
+                );
+                // }
 
                 foreach ($budgetRequest['split_units'] ?? [] as $index => $split) {
                     $note = $split['desc'];
@@ -1707,12 +1708,13 @@ class BudgetingController extends Controller
                     $data['total_before_tax'] = $data['amount'];
                     $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
 
-                    $transactions[] = $this->budgetService->createTransactionData(
-                        userId: auth()->user()->id,
-                        budgetSplitBills: $data,
-                        businessId: auth()->user()->business_id,
-                        budgetRequest: $saveBudgetRequest
-                    );
+                    // this commented because to insseert to transaction table  should be one  because it gooing  to bee proccesss to payment an jurrnal
+                    // $transactions[] = $this->budgetService->createTransactionData(
+                    //     userId: auth()->user()->id,
+                    //     budgetSplitBills: $data,
+                    //     businessId: auth()->user()->business_id,
+                    //     budgetRequest: $saveBudgetRequest
+                    // );
                 }
             }
 

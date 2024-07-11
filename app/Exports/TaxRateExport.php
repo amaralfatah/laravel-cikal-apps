@@ -26,15 +26,17 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			->whereHas('taxRate')
 			->whereHas('businessSite')
 			->whereHas('codeOfAccount')
-			->with(['transactions', 'contact', 'taxRate', 'businessSite', 'codeOfAccount'])
+			->with(['transactions', 'contact.taxRate', 'taxRate', 'businessSite', 'codeOfAccount'])
 			->orderBy('tp.paid_on', 'desc')
 			->get();
 
 		$tax_rate_array = [['No.', 'Invoice To', 'WHT Date', 'Nama Penerima Penghasilan', 'NPWP', 'NIK', 'Description',  'WHT Art', 'Tax Object Code', 'Tax Base', 'WHT Tax Rate', 'Tax Deduction', 'VAT', 'Tax Invoice No.', 'VAT Credited', 'Net Paid', 'Invoice / Document No.', 'Invoice / Document Date', 'Paid Date', 'Site/Location', 'COA Expense']];
 
 		foreach ($budgetRequests as $budgetRequest) {
-			$amountNPWP = $budgetRequest->taxRate ? $budgetRequest->taxRate->amount * $budgetRequest->amount : 0;
-			$amountNonNPWP = $budgetRequest->taxRate ? $budgetRequest->taxRate->amount_non_npwp * $budgetRequest->amount : 0;
+			// $amountNPWP = $budgetRequest->contact->taxRate ? $budgetRequest->contact->taxRate->amount * $budgetRequest->amount : 0;
+			// $amountNonNPWP = $budgetRequest->contact->taxRate ? $budgetRequest->contact->taxRate->amount_non_npwp * $budgetRequest->amount : 0;
+			$amountNPWP = $budgetRequest->contact->taxRate ? $budgetRequest->contact->taxRate->amount * $budgetRequest->transactions->first()->total_before_tax : 0;
+			$amountNonNPWP = $budgetRequest->contact->taxRate ? $budgetRequest->contact->taxRate->amount_non_npwp * $budgetRequest->transactions->first()->total_before_tax : 0;
 
 			$transaction_arr = [
 				$budgetRequest->transactions->first()->id,
@@ -45,12 +47,13 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$budgetRequest->contact->tax_number, // $budgetRequest->contact->is_npwp == 1 ? $budgetRequest->contact->tax_number : '',
 				$budgetRequest->contact->tax_number,  // $budgetRequest->contact->is_npwp == 0 ?$budgetRequest->contact->tax_number : '',
 				$budgetRequest->desc,
-				// $budgetRequest->taxRate->name,
-				$budgetRequest->taxRate->tax_object_desc,
-				$budgetRequest->taxRate->tax_object_code,
+				// $budgetRequest->taxRate->tax_object_desc,
+				$budgetRequest->contact->taxRate->name,
+				$budgetRequest->contact->taxRate->tax_object_code,
 
-				$budgetRequest->amount,
-				$budgetRequest->contact->is_npwp == 1 ? $budgetRequest->taxRate->amount * 100 . '%' : $budgetRequest->taxRate->amount_non_npwp * 100 . '%',
+				// $budgetRequest->amount,
+				$budgetRequest->transactions->first()->total_before_tax,
+				$budgetRequest->contact->is_npwp == 1 ? $budgetRequest->contact->taxRate->amount * 100 . '%' : $budgetRequest->contact->taxRate->amount_non_npwp * 100 . '%',
 				$budgetRequest->contact->is_npwp == 1 ? $amountNPWP : $amountNonNPWP, // WHT amount
 				// $budgetRequest->taxRate->amount, //VAT -> amount dari table tax
 				$budgetRequest->transactions->first()->tax_amount, //VAT -> VAT amount dari total document
@@ -77,14 +80,23 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 	public function columnFormats(): array
 	{
 		return [
-			'B' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+			// 'B' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+			'C' => 'mmm-yyyy',
+			'E' => '@',
+			'F' => '@',
 			'Q' => NumberFormat::FORMAT_DATE_DDMMYYYY,
 			'R' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+			'S' => NumberFormat::FORMAT_DATE_DDMMYYYY,
 			'D' => NumberFormat::FORMAT_NUMBER,
 			'E' => NumberFormat::FORMAT_NUMBER,
 			'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'Q' => '@',
 		];
 	}
 }

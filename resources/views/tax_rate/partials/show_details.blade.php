@@ -203,7 +203,7 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
+                                {!! Form::label('invoice_number', __('Invoice No.') . ':') !!}
                                 {!! Form::text('invoice_number', $query->invoice_number ?? null, [
                                     'class' => 'form-control ',
                                     'id' => 'invoice_number',
@@ -699,6 +699,22 @@
                                             'placeholder' => __('-'),
                                         ]) !!}
                                     </div>
+                                    <div class="form-group">
+                                        {!! Form::label('site_id', __('location')) !!}
+                                        {!! Form::text('site_id', $query->businessSite->name, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
+                                    <div class="form-group">
+                                        {!! Form::label('unit_id', __('Units')) !!}
+                                        {!! Form::text('unit_id', optional($query->businessUnit)->name, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
 
                                     {{-- <div class="form-group">
                                         <div>
@@ -712,8 +728,8 @@
                                         </div>
                                     </div> --}}
                                     <div class="form-group">
-                                        {!! Form::label('invoice_no', __('Invoice Number')) !!}
-                                        {!! Form::text('invoice_no', 'invoice_number', [
+                                        {!! Form::label('invoice_no', __('Invoice No')) !!}
+                                        {!! Form::text('invoice_no', $query->invoice_number, [
                                             'class' => 'form-control',
                                             'disabled',
                                             'placeholder' => __('-'),

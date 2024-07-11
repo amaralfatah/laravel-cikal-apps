@@ -748,7 +748,7 @@ class TaxRateController extends Controller
         //     ->whereHas('taxRate')
         //     ->whereHas('businessSite')
         //     ->whereHas('codeOfAccount')
-        //     ->with(['transactions', 'transactionPayments', 'contact', 'taxRate', 'businessLocation', 'businessSite', 'businessSite', 'codeOfAccount'])
+        //     ->with(['transactions', 'transactionPayments', 'contact.taxRate', 'taxRate', 'businessLocation', 'businessSite', 'businessSite', 'codeOfAccount'])
         //     ->get();
 
         // return response()->json(['report' => $budgetRequests]);

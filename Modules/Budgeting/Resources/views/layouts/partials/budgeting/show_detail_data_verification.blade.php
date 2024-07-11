@@ -776,8 +776,16 @@
                                     </div>
                                     {{-- units --}}
                                     <div class="form-group">
+                                        {!! Form::label('site_id', __('Location')) !!}
+                                        {!! Form::text('site_id', optional($query->businessSite)->name, [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'placeholder' => __('-'),
+                                        ]) !!}
+                                    </div>
+                                    <div class="form-group">
                                         {!! Form::label('unit_id', __('Units')) !!}
-                                        {!! Form::text('unit_id', optional($transaction->businessUnit)->name, [ 
+                                        {!! Form::text('unit_id', optional($transaction->businessUnit)->name, [
                                             'class' => 'form-control',
                                             'disabled',
                                             'placeholder' => __('-'),
@@ -817,7 +825,7 @@
                                     </div> --}}
                                     <div class="form-group">
                                         {!! Form::label('invoice_no', __('Invoice Number')) !!}
-                                        {!! Form::text('invoice_no', 'invoice_number', [
+                                        {!! Form::text('invoice_no', $query->invoice_number, [
                                             'class' => 'form-control',
                                             'disabled',
                                             'placeholder' => __('-'),

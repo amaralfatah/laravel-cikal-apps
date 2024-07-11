@@ -1714,8 +1714,6 @@
                                 }
                             }
 
-                            data['split_units'] = splitData;
-
                             if (data['invoice_type'] !== 'all') {
                                 if (splitData.length <= 0) {
                                     var $validator = $('select#split_units')
@@ -1724,6 +1722,9 @@
                                     toastr.error('Split bill cannot be empty');
                                 }
                             }
+
+                            data['split_units'] = splitData;
+                            data['amount'] = amountValue;
 
                             if (data) {
                                 dataTable.push(data);
@@ -1776,7 +1777,9 @@
                                 return unit;
                             });
                             dataTable[0]['split_units'] = splitUnits;
-
+                            console.log({
+                                dataTable
+                            });
                             $.ajax({
                                 method: 'POST',
                                 url: 'budget-requests/save',
