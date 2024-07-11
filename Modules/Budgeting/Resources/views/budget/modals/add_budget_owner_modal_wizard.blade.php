@@ -667,6 +667,10 @@
                         // d = __datatable_ajax_callback(d);
                     },
                 },
+                // columnDefs: [{
+                //     targets: 8, // Assuming the 'reported_document' column is the 9th column (index 8)
+                //     className: 'dt-center',
+                // }, ],
                 columns: [{
                     data: null,
                     orderable: false,
@@ -698,7 +702,7 @@
                     name: 'budget_approvals.approval_by_budget_controller'
                 }, {
                     data: 'reported_document',
-                    name: 'tc.document'
+                    name: 'tc.document',
                 }, {
                     data: 'status',
                     name: 'budget_requests.status'

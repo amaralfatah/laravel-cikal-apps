@@ -169,7 +169,7 @@
                         @forelse ($budgetRequest->transactions??[] as $transaction)
                             <tr>
                                 <td>{{ @format_datetime($budgetRequest->created_at) }}</td>
-                                <td>{{ $transaction->businessUnit->name }}</td>
+                                <td>{{ optional($transaction->businessUnit)->name }}</td>
                                 <td>{{ $budgetRequest->category->name }}</td>
                                 <td><span class="display_currency"
                                         data-currency_symbol="true">{{ @num_format($transaction->final_total) }}</span>

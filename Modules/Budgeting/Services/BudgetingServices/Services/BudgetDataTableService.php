@@ -108,39 +108,39 @@ class BudgetDataTableService
             ->editColumn('approval_creator', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_creator')) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalCreator'], ['id' => $row->id]) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_creator . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_creator . '
                                 </span>
                             </a>
                         ';
                 }
-                return '<span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                return '<span class="label" style="background-color:' . $row->approval_color_creator . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_creator . '
                                 </span>';
             })
             ->editColumn('approval_owner', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_owner')) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalOwner'], ['id' => $row->id]) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_owner . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_owner . '
                                 </span>
                             </a>
                         ';
                 }
-                return ' <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                return ' <span class="label" style="background-color:' . $row->approval_color_owner . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_owner . '
                                 </span>';
             })
             ->editColumn('approval_controller', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_controller')) {
                     return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalController'], ['id' => $row->id]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_controller . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_controller . '
                                 </span>
                             </a>
                         ';
                 }
-                return '<span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                return '<span class="label" style="background-color:' . $row->approval_color_controller . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_controller . '
                                 </span>';
             })
@@ -170,7 +170,7 @@ class BudgetDataTableService
                         . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
                         . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:'
-                        . $row->approval_color_controller . ';"  title="' . "" . '" >
+                        . $row->approval_color_controller . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em"  title="' . "" . '" >
                                     ' . (blank($row->attachments) ?  "Waiting upload" : "Uploaded") . '
                                 </span>
                             </a>
@@ -186,7 +186,7 @@ class BudgetDataTableService
                             </a>
                         ';
                     } else {
-                        return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
+                        return '<span style ="font-size: 1.em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" title="' . "" . '">' . 'Uploaded' . '<span>';
                     }
                 }
             })
@@ -225,19 +225,19 @@ class BudgetDataTableService
             ->editColumn('status_controller', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
                     if ($row->status_controller == ApprovalStatusEnum::REJECTED) {
-                        return '<span class="label" style="background-color:' . $row->status_color . ';" >
+                        return '<span class="label" style="background-color:' . $row->status_color . '; font-size: 0.9em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                         ' . $row->status_name . '
                     </span>';
                     } else {
                         return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
-                                <span class="label" style="background-color:' . $row->status_color . ';" >
+                                <span class="label" style="background-color:' . $row->status_color . '; font-size: 0.8em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->status_name . '
                                 </span>
                             </a>
                         ';
                     }
                 }
-                return '<span class="label" style="background-color:' . $row->status_color . ';" >
+                return '<span class="label" style="background-color:' . $row->status_color . '; font-size: 0.9em; padding: 1em 1.5em; width: 100px; display: inline-block; text-align: center" >
                                     ' . $row->status_name . '
                                 </span>';
             })
