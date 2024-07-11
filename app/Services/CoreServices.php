@@ -241,7 +241,7 @@ class CoreServices
             ->distinct()
             ->where('business_entities_id', $entities_id)
             ->where('business_sites_id', $sites_id)
-            ->where('financial_month', $month)
+            // ->where('financial_month', $month)
             ->where('financial_year', $year)
             ->where('status_id', ApprovalStatusEnum::APPROVED)
             ->when($units_id, function ($query) use ($units_id) {
