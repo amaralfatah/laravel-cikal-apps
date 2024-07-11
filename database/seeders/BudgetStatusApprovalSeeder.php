@@ -61,7 +61,7 @@ class BudgetStatusApprovalSeeder extends Seeder
             \DB::table('budget_approval_statuses')
                 ->where('status_id', 1)
                 ->update([
-                    'name' => 'Waiting for Approval',
+                    'name' => 'Waiting Approval',
                 ]);
         }
     }
