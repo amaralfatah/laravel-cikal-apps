@@ -55,7 +55,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$budgetRequest->contact->is_npwp == 1 ? $amountNPWP : $amountNonNPWP, // WHT amount
 				// $budgetRequest->taxRate->amount, //VAT -> amount dari table tax
 				$budgetRequest->transactions->first()->tax_amount, //VAT -> VAT amount dari total document
-				$budgetRequest->budget_no, // Tax Invoice NO
+				$budgetRequest->vat_invoice_number, // Tax Invoice NO
 				// $budgetRequest->taxRate->amount_non_npwp, //VAT Creditd
 				$budgetRequest->transactions->first()->tax_amount, //VAT -> VAT amount dari total document
 				$budgetRequest->transactions->first()->final_total,
@@ -98,7 +98,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 					$budgetRequest->contact->is_npwp == 1 ? $amountNPWP : $amountNonNPWP, // WHT amount
 					// $budgetRequest->taxRate->amount, //VAT -> amount dari table tax
 					$budgetRequest->transactions->first()->tax_amount, //VAT -> VAT amount dari total document
-					$budgetRequest->budget_no, // Tax Invoice NO
+					$budgetRequest->vat_invoice_number, // Tax Invoice NO
 					// $budgetRequest->taxRate->amount_non_npwp, //VAT Creditd
 					$budgetRequest->transactions->first()->tax_amount, //VAT -> VAT amount dari total document
 					$budgetRequest->transactions->first()->final_total,
@@ -135,6 +135,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+			'N' => '@',
 			'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
 			'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,

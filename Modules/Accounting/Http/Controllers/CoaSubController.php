@@ -21,6 +21,7 @@ use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Utils\AccountingUtil;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
+use Modules\Budgeting\Entities\BudgetDetail;
 
 class CoaSubController extends Controller
 {
@@ -53,36 +54,64 @@ class CoaSubController extends Controller
             'name'
         );
 
-
         if ($isAjax) {
+            // return response()->json(['data' => $payload]);
             $coaSubs = CoaSub::query()
-                ->where('coa_id', $payload['coa_id'])
-                ->where('business_id', $business_id)
+                ->leftjoin('business_locations as bl', 'coa_subs.business_entities_id', 'bl.id')
+                ->leftjoin('business_locations_sites as bls', 'coa_subs.business_sites_id', 'bls.id')
+                ->leftjoin('business_units as bu', 'coa_subs.business_units_id', 'bu.id')
+                ->where('coa_subs.coa_id', $payload['coa_id'])
+                ->where('coa_subs.business_id', $business_id)
+                ->where('bu.is_active', '1')
+                ->where('bls.is_active', '1')
                 ->when(!blank($payload['entity_type'] ?? null), function ($query) use ($payload) {
                     $query->whereHas('coa', function ($query) use ($payload) {
                         $query->where('entity_type', $payload['entity_type']);
                     });
                 })
                 ->when(!blank($payload['business_entities_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('business_entities_id', $payload['business_entities_id']);
+                    $query->where('coa_subs.business_entities_id', $payload['business_entities_id']);
                 })
                 ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('business_sites_id', $payload['business_sites_id']);
+                    $query->where('coa_subs.business_sites_id', $payload['business_sites_id']);
                 })
                 ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('business_units_id', $payload['business_units_id']);
+                    $query->where('coa_subs.business_units_id', $payload['business_units_id']);
                 })
                 ->when(!blank($payload['is_master'] ?? null), function ($query) use ($payload) {
-                    $query->where('is_master', $payload['is_master']);
+                    $query->where('coa_subs.is_master', $payload['is_master']);
                 })
                 ->when(!blank($payload['is_active'] ?? null), function ($query) use ($payload) {
-                    $query->where('is_active', $payload['is_active']);
+                    $query->where('coa_subs.is_active', $payload['is_active']);
                 })
-                ->with(['coa', 'businessLocation', 'businessSite', 'businessUnit']);
-            return datatables()->eloquent($coaSubs)->editColumn('action', function ($row) {
-                return view('accounting::partials.datatables.coa_sub.action', compact('row'))
-                    ->render();
-            })->rawColumns(['action'])->make(true);
+                ->with(['coa', 'businessLocation' => function ($query) {
+                    $query->withDefault(['name' => null]);
+                }, 'businessSite' => function ($query) {
+                    $query->withDefault(['name' => null]);
+                }, 'businessUnit' => function ($query) {
+                    $query->withDefault(['name' => null]);
+                }])
+                ->select([
+                    'coa_subs.*'
+                ]);
+            // return response()->json(['data' => $coaSubs->get()]);s
+            return datatables()->eloquent($coaSubs)
+                ->editColumn('business_location.name', function ($row) {
+                    return $row->businessLocation->name;
+                })
+                ->editColumn('business_site.name', function ($row) {
+                    return $row->businessSite->name;
+                })
+                ->editColumn('business_unit.name', function ($row) {
+                    return $row->businessUnit->name;
+                })
+                ->editColumn('is_active', function ($row) {
+                    return $row->is_active == 1  ? 'Yes' : 'No';
+                })
+                ->editColumn('action', function ($row) {
+                    return view('accounting::partials.datatables.coa_sub.action', compact('row'))
+                        ->render();
+                })->rawColumns(['action'])->make(true);
         }
         return null;
     }
@@ -102,8 +131,8 @@ class CoaSubController extends Controller
 
         $defaultEntity = $businessIdentityDefault?->id;
         $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
-        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->Active()->pluck('name', 'id');
+        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->Active()->pluck('name', 'id');
 
         return view('accounting::coa_subs.show-all')
             ->with(compact('coa', 'coas', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits'));
@@ -327,11 +356,19 @@ class CoaSubController extends Controller
         try {
             DB::beginTransaction();
             if (!blank(CoaSub::where('id', $id)->first())) {
-                CoaSub::where('id', $id)->delete();
-                $output = [
-                    'success' => true,
-                    'msg' => 'Success'
-                ];
+                $coaTrx = BudgetDetail::query()->where('coa_sub_id', $id)->first();
+                if (!empty($coaTrx)) {
+                    CoaSub::where('id', $id)->delete();
+                    $output = [
+                        'success' => true,
+                        'msg' => 'Success'
+                    ];
+                } else {
+                    $output = [
+                        'success' => false,
+                        'msg' => 'Sub coa already in transaction'
+                    ];
+                }
             } else {
                 $output = [
                     'success' => false,

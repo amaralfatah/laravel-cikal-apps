@@ -1,5 +1,5 @@
-$(document).ready(function() {
-   //Business locations CRUD
+$(document).ready(function () {
+    //Business locations CRUD
     let business_entities = $('#business_entities_table').DataTable({
         processing: true,
         serverSide: true,
@@ -8,7 +8,7 @@ $(document).ready(function() {
         ajax: '/business-entities',
         columnDefs: [
             {
-                targets: 13,
+                targets: 14,
                 orderable: false,
                 searchable: false,
             },
@@ -30,10 +30,9 @@ $(document).ready(function() {
         ],
     });
 
-
-       $('.entities_add_modal, .entities_edit_modal').on('shown.bs.modal', function(e) {
+    $('.entities_add_modal, .entities_edit_modal').on('shown.bs.modal', function (e) {
         $('form#business_entities_add_form')
-            .submit(function(e) {
+            .submit(function (e) {
                 e.preventDefault();
             })
             .validate({
@@ -43,10 +42,10 @@ $(document).ready(function() {
                             url: '/business-location/check-location-id',
                             type: 'post',
                             data: {
-                                location_id: function() {
+                                location_id: function () {
                                     return $('#location_id').val();
                                 },
-                                hidden_id: function() {
+                                hidden_id: function () {
                                     if ($('#hidden_id').length) {
                                         return $('#hidden_id').val();
                                     } else {
@@ -62,7 +61,7 @@ $(document).ready(function() {
                         remote: LANG.location_id_already_exists,
                     },
                 },
-                submitHandler: function(form) {
+                submitHandler: function (form) {
                     e.preventDefault();
                     var data = $(form).serialize();
 
@@ -71,10 +70,10 @@ $(document).ready(function() {
                         url: $(form).attr('action'),
                         dataType: 'json',
                         data: data,
-                        beforeSend: function(xhr) {
+                        beforeSend: function (xhr) {
                             __disable_submit_button($(form).find('button[type="submit"]'));
                         },
-                        success: function(result) {
+                        success: function (result) {
                             if (result.success == true) {
                                 $('div.entities_add_modal').modal('hide');
                                 $('div.entities_edit_modal').modal('hide');
@@ -88,35 +87,36 @@ $(document).ready(function() {
                 },
             });
 
-        $('form#business_entities_add_form').find('#featured_products').select2({
-            minimumInputLength: 2,
-            allowClear: true,
-            placeholder: '',
-            ajax: {
-                url: '/products/list?not_for_selling=true',
-                dataType: 'json',
-                delay: 250,
-                data: function(params) {
-                    return {
-                        term: params.term, // search term
-                        page: params.page,
-                    };
-                },
-                processResults: function(data) {
-                    return {
-                        results: $.map(data, function(obj) {
-                            var string = obj.name;
-                            if (obj.type == 'variable') {
-                                string += '-' + obj.variation;
-                            }
+        $('form#business_entities_add_form')
+            .find('#featured_products')
+            .select2({
+                minimumInputLength: 2,
+                allowClear: true,
+                placeholder: '',
+                ajax: {
+                    url: '/products/list?not_for_selling=true',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            term: params.term, // search term
+                            page: params.page,
+                        };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: $.map(data, function (obj) {
+                                var string = obj.name;
+                                if (obj.type == 'variable') {
+                                    string += '-' + obj.variation;
+                                }
 
-                            string += ' (' + obj.sub_sku + ')';
-                            return { id: obj.variation_id, text: string };
-                        }),
-                    };
+                                string += ' (' + obj.sub_sku + ')';
+                                return { id: obj.variation_id, text: string };
+                            }),
+                        };
+                    },
                 },
-            },
-        });
+            });
     });
-
 });

@@ -330,7 +330,7 @@
 
         <div class="modal-footer d-flex justify-content-between">
             {{-- <div> --}}
-            <button type="button" class="btn btn-danger" onclick="confirmDelete()">@lang('messages.delete')</button>
+            <button type="button" class="btn btn-danger" id="delete-btn">@lang('messages.delete')</button>
             {{-- </div> --}}
             {{-- <div> --}}
             <button type="submit" class="btn btn-primary">@lang('messages.save')</button>
@@ -423,5 +423,11 @@
                 }
             });
         }
+
+
+        // Attach the click event handler to the button
+        $('#delete-btn').click(function() {
+            confirmDelete();
+        });
     });
 </script>

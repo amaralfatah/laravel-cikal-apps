@@ -88,10 +88,11 @@ class BusinessEntitiesController extends Controller
 					'bl.alias as aliases',
 					'business_locations_sites.name',
 					'business_locations_sites.alias',
+					'business_locations_sites.is_active',
 					'business_locations_sites.landmark',
 					'business_locations_sites.city', 'business_locations_sites.zip_code', 'business_locations_sites.state',
 					'business_locations_sites.country', 'business_locations_sites.id', 'spg.name as price_group',
-					'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_locations_sites.is_active',
+					'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
 				])
 				->orderBy('bl.name', 'asc')
 				->orderBy('business_locations_sites.name', 'asc');
@@ -112,6 +113,9 @@ class BusinessEntitiesController extends Controller
 			}
 
 			return datatables()->eloquent($locations)
+				->editColumn('is_active', function ($row) {
+					return $row->is_active == 1 ?  'Yes' : 'No';
+				})
 				->addColumn(
 					'action',
 					'<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessEntitiesController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".entities_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
@@ -121,8 +125,8 @@ class BusinessEntitiesController extends Controller
                     -->'
 				)
 				->removeColumn('id')
-				->removeColumn('is_active')
-				->rawColumns([13])
+				// ->removeColumn('is_active')
+				->rawColumns([14])
 				->make(false);
 		}
 

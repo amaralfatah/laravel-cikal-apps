@@ -9,9 +9,9 @@
             <small>@lang('business.manage_your_business_sites')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                            <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                            <li class="active">Here</li>
-                        </ol> -->
+                                    <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                                    <li class="active">Here</li>
+                                </ol> -->
     </section>
 
     <!-- Main content -->
@@ -33,6 +33,7 @@
                             <th> Entitas Alias</th>
                             <th>@lang('invoice.name_new_sites')</th>
                             <th> Site Alias</th>
+                            <th> Active</th>
                             <th>@lang('business.landmark')</th>
                             <th>@lang('business.city')</th>
                             <th>@lang('business.zip_code')</th>

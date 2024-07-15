@@ -7,9 +7,15 @@ $(document).ready(function () {
         bPaginate: false,
         buttons: [],
         ajax: '/business-units',
+        // columns: [
+        //     {
+        //         data: entitas_name,
+        //     },
+        // ],
         columnDefs: [
             {
-                targets: 15,
+                // targets: 15,
+                targets: 11,
                 orderable: false,
                 searchable: false,
             },

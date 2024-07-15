@@ -554,6 +554,14 @@
                     /* Optional: Make the text bold */
                     padding-left: 5px;
                 }
+
+                .text-red {
+                    color: red;
+                }
+
+                .text-normal {
+                    color: black;
+                }
             </style>
         @endsection
 
@@ -954,9 +962,12 @@
                                             '.form-amount[data-unit-id="' + unitId + '"]');
                                         const shareRateInputEl = unitDiv.find(
                                             '.form-share_rate[data-unit-id="' + unitId + '"]');
+                                        const shareRateInputDynamic = unitDiv.find(
+                                            '.form-share_rate_dynamic[data-unit-id="' + unitId +
+                                            '"]');
 
                                         if ($('#invoice_type').val() === 'split_by_amount') {
-                                            const eachAmount = (Math.ceil(amountHeader /
+                                            const eachAmount = (Math.round(amountHeader /
                                                     multipleSelect
                                                     .length)).toString(),
                                                 formattedAmount = formatCurrency(eachAmount);
@@ -978,11 +989,25 @@
                                         const unitShareCalculate = calculateShareRatePercentage(
                                             unitShare, parseFloat(amountHeader));
 
+                                        let allAmount = 0;
                                         unitShareCalculate.forEach((item) => {
+                                            // $('.form-amount[data-unit-id="' + item.unit + '"]').val(
+                                            //     formatCurrency(Math.ceil(item.percent)
+                                            //         .toString()));
                                             $('.form-amount[data-unit-id="' + item.unit + '"]').val(
-                                                formatCurrency(Math.ceil(item.percent)
-                                                    .toString()));
+                                                formatCurrency(item.percent.toString()));
+
+                                            allAmount += item.percent;
+                                            $('.form-share_rate_dynamic[data-unit-id="' + item
+                                                .unit + '"]').val(item.normalizedPercentage);
                                         });
+
+                                        $('#total_amount_split').text(formatCurrency(allAmount));
+                                        if (allAmount !== parseInt(amountHeader)) {
+                                            $('#total_amount_split').css('color', 'red');
+                                        } else {
+                                            $('#total_amount_split').css('color', 'black');
+                                        }
                                     }
                                 }
                             } else {
@@ -1017,9 +1042,13 @@
                             const normalizedPercentage = item.percent * adjustment;
                             const shareReal = normalizedPercentage === 0 ? 0 : (normalizedPercentage / 100) *
                                 amount;
+                            // shareRealRound = Math.round(shareReal * 100) / 100;
                             shareEach.push({
                                 unit: item.unit,
-                                percent: Math.ceil(shareReal)
+                                percent: Math.round(shareReal),
+                                // percent: shareRealRound.toFixed(2),
+                                normalizedPercentage: normalizedPercentage.toString().concat(
+                                    '%'),
                             });
                             shareAll += shareReal;
                         });
@@ -1035,48 +1064,6 @@
                     table.on('click', 'tbody tr', function(e) {
                         e.currentTarget.classList.toggle('selected');
                     });
-
-                    function formatCurrency(value) {
-                        const number = parseFloat(value);
-                        if (isNaN(number)) return '';
-                        return new Intl.NumberFormat('id-ID', {
-                            style: 'currency',
-                            currency: 'IDR',
-                            minimumFractionDigits: 0,
-                        }).format(number);
-                    }
-
-                    function roundUpValue(localizedValue) {
-                        if (!localizedValue) return '';
-                        if (typeof localizedValue !== 'string') return '';
-                        // Replace comma with dot and remove thousand separators
-                        let normalizedValue = localizedValue.replace(/\./g, '').replace(',', '.');
-
-                        // Convert to number
-                        let number = parseFloat(normalizedValue);
-
-                        if (isNaN(number)) return localizedValue; // Return original if it's not a valid number
-
-                        // Round up
-                        number = Math.ceil(number * 100) / 100;
-
-                        // Convert back to localized string
-                        return formatNumberAsLocalized(number);
-                    }
-
-                    function formatNumberAsLocalized(number) {
-                        // Convert number to string with two decimal places
-                        let stringValue = number.toFixed(2);
-
-                        // Replace dot with comma
-                        stringValue = stringValue.replace('.', ',');
-
-                        // Add thousand separators
-                        const parts = stringValue.split(',');
-                        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-                        return parts.join(',');
-                    }
 
                     $('.request-item').on('input', '.form-amount-header', function() {
                         // On input, display the plain numeric value
@@ -1395,10 +1382,18 @@
 
                                     // if (amount && $('#invoice_type').val() !== 'all') {
                                     if ($('#invoice_type').val() !== 'all') {
-                                        $('#invoice_type').val() == 'split_by_percent' ? $(
-                                                '.split-units #share_rate_el').show() : $(
-                                                '.split-units #share_rate_el')
-                                            .hide();
+                                        // $('#invoice_type').val() == 'split_by_percent' ? $(
+                                        //         '.split-units #share_rate_el').show() : $(
+                                        //         '.split-units #share_rate_el')
+                                        //     .hide();
+
+                                        if ($('#invoice_type').val() === 'split_by_percent') {
+                                            $('.split-units #share_rate_el').show();
+                                            $('.split-units #share_rate_dynamic').show();
+                                        } else {
+                                            $('.split-units #share_rate_el').hide();
+                                            $('.split-units #share_rate_dynamic').hide();
+                                        }
 
                                         $('#units-container .split-units').each(function() {
                                             const unitDiv = $(this),
@@ -1428,13 +1423,14 @@
                                                     // const amountCalculated = formatCurrency(Math
                                                     //     .ceil(
                                                     //         shareRate * amount).toString());
-                                                    const amountCalculated = formatCurrency(shareRate *
+                                                    const amountCalculated = formatCurrency(
+                                                        shareRate *
                                                         amount).toString();
                                                     amountInputEl.val(amountCalculated);
                                                 }
                                             } else {
                                                 if (amountInputEl.length) {
-                                                    const eachAmount = formatCurrency(Math.ceil(
+                                                    const eachAmount = formatCurrency(Math.round(
                                                         amount /
                                                         countBusinessUnits));
                                                     amountInputEl.val(eachAmount);
@@ -1548,6 +1544,10 @@
                                 } else if (formType == '_multiple_selections') {
                                     $('select#split_units').html(result);
                                 } else {
+                                    console.log({
+                                        result
+                                    });
+
                                     $('select#business_units_id').html(result);
                                     $('select#business_units_from_id').html(result);
                                 }
@@ -2293,7 +2293,10 @@
                 }
 
                 function cleanValue(formattedValue) {
-                    return formattedValue.replace(/[^\d]/g, '');
+                    let cleanedString = formattedValue.replace(/[Rp.\s]/g, ''); //.replace(/\./g, ''); //.replace(',', '.');
+                    // cleanedString = roundUpValue(cleanedString);
+                    return cleanedString;
+                    // return parseFloat(formattedValue).replace(/[^\d]/g, '');
                     // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
                     // if (cleanedValue.includes(',')) {
                     //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
@@ -2303,6 +2306,45 @@
                     //     .replace(/[^0-9,.-]/g, '') // Remove non-numeric characters
                     //     // .replace(',', '.'); // Replace comma with dot for decimal
                     //     .replace('.', ''); // Replace comma with dot for decimal
+                }
+
+                function formatCurrency(value) {
+                    const number = parseFloat(value);
+                    if (isNaN(number)) return '';
+                    return new Intl.NumberFormat('id-ID', {
+                        style: 'currency',
+                        currency: 'IDR',
+                        minimumFractionDigits: 0,
+                    }).format(number);
+                }
+
+                function roundUpValue(localizedValue) {
+                    if (!localizedValue) return '';
+                    if (typeof localizedValue !== 'string') return '';
+                    // Replace comma with dot and remove thousand separators
+                    let normalizedValue = localizedValue.replace(/\./g, '').replace(',', '.');
+                    // Convert to number
+                    let number = parseFloat(normalizedValue);
+
+                    if (isNaN(number)) return localizedValue; // Return original if it's not a valid number
+
+                    // Round up
+                    number = Math.ceil(number * 100) / 100;
+                    // Convert back to localized string
+                    return formatNumberAsLocalized(number);
+                }
+
+                function formatNumberAsLocalized(number) {
+                    // Convert number to string with two decimal places
+                    let stringValue = number.toFixed(2);
+
+                    // Replace dot with comma
+                    stringValue = stringValue.replace('.', ',');
+
+                    // Add thousand separators
+                    const parts = stringValue.split(',');
+                    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    return parts.join(',');
                 }
 
                 function appendTd(tbody, row, value) {

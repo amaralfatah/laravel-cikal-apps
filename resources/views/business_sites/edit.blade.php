@@ -303,7 +303,7 @@
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn btn-danger" onclick="confirmDelete()">@lang('messages.delete')</button>
+            <button type="button" class="btn btn-danger" id="delete-btn">@lang('messages.delete')</button>
             <button type="submit" class="btn btn-primary">@lang('messages.save')</button>
             <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
         </div>
@@ -382,5 +382,9 @@
                 }
             });
         }
+
+        $('#delete-btn').click(function() {
+            confirmDelete();
+        });
     });
 </script>

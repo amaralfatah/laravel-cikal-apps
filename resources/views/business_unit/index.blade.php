@@ -9,9 +9,9 @@
             <small>@lang('business.manage_your_business_units')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                                <li class="active">Here</li>
-                            </ol> -->
+                                                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                                                <li class="active">Here</li>
+                                            </ol> -->
     </section>
 
     <!-- Main content -->
@@ -36,11 +36,12 @@
                             {{-- <th style='width: 20% !important;'>@lang('invoice.name_new_units')</th> --}}
                             <th style='width: 20% !important;'>Unit Name</th>
                             <th> Type</th>
-                            <th>@lang('business.landmark')</th>
+                            <th> Active</th>
+                            {{-- <th>@lang('business.landmark')</th>
                             <th>@lang('business.city')</th>
                             <th>@lang('business.zip_code')</th>
                             <th>@lang('business.state')</th>
-                            <th>@lang('business.country')</th>
+                            <th>@lang('business.country')</th> --}}
                             <th>@lang('lang_v1.price_group')</th>
                             <th>@lang('invoice.invoice_scheme')</th>
                             <th>@lang('lang_v1.invoice_layout_for_pos')</th>

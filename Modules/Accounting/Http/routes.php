@@ -54,7 +54,7 @@ Route::group([
 		Route::get('/coa-sub', [CoaSubController::class, 'getCoaSubs'])->name('sub-coa.selection');
 		Route::get('/coa-sub-fresh', [CoaSubController::class, 'getCoaSubFresh']);
 		Route::post('/store', [CoaSubController::class, 'store'])->name('sub-coa.store');
-		Route::post('/table-coa-sub', [CoaSubController::class, 'tableCoaSub'])->name('sub-coa.table-coa-sub');
+		Route::get('/table-coa-sub', [CoaSubController::class, 'tableCoaSub'])->name('sub-coa.table-coa-sub');
 		Route::put('/edit/{id}', [CoaSubController::class, 'edit'])->name('sub-coa.edit');
 	});
 

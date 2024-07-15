@@ -113,10 +113,10 @@ class BusinessUnitController extends Controller
                     'bl.name as business_sites_name', 'bl.alias as aliases',
                     'business_units.name',
                     'business_school_types.name as school_name',
-                    'business_units.landmark',
-                    'business_units.city', 'business_units.zip_code', 'business_units.state',
-                    'business_units.country', 'business_units.id', 'spg.name as price_group',
-                    'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout', 'business_units.is_active',
+                    'business_units.is_active',
+                    // 'business_units.landmark', 'business_units.city', 'business_units.zip_code', 'business_units.state','business_units.country', 
+                    'business_units.id', 'spg.name as price_group',
+                    'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
                 ])
                 ->orderBy('be.name', 'asc')
                 ->orderBy('bl.name', 'asc')
@@ -139,6 +139,9 @@ class BusinessUnitController extends Controller
             }
 
             return datatables()->eloquent($locations)
+                ->editColumn('is_active', function ($row) {
+                    return $row->is_active == 1 ?  'Yes' : 'No';
+                })
                 ->addColumn(
                     'action',
                     '<button type="button" data-href="{{action(\'App\Http\Controllers\BusinessUnitController@edit\', [$id])}}" class="btn btn-xs btn-primary btn-modal" data-container=".units_edit_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
@@ -148,8 +151,9 @@ class BusinessUnitController extends Controller
                     -->'
                 )
                 ->removeColumn('id')
-                ->removeColumn('is_active')
-                ->rawColumns([15])
+                // ->removeColumn('is_active')
+                // ->rawColumns([15])
+                ->rawColumns([11])
                 ->make(false);
         }
         return view('business_unit.index');

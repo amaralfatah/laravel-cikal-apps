@@ -292,12 +292,12 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('vat_invoice_number', __('VAT Invoice Number (%)') . ':') !!}
-                                {!! Form::text('vat_invoice_number', number_format($query->vat_invoice_number, 0, ',', '.') ?? 0, [
+                                {!! Form::label('vat_invoice_number', __('VAT Invoice No.') . ':') !!}
+                                {!! Form::text('vat_invoice_number', $query->vat_invoice_number, [
                                     'class' => 'form-control ',
                                     'id' => 'vat_invoice_number',
                                     optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
-                                    'placeholder' => __('Enter VAT Invoice Number'),
+                                    'placeholder' => __('Enter VAT Invoice No.'),
                                 ]) !!}
                             </div>
                         </div>

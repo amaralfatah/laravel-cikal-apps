@@ -377,6 +377,7 @@ class ChartOfAccountController extends Controller
                 'account_subtype_id' => ['required'],
                 // 'detail_type_id' => ['required'],
                 'detail_type_id' => ['nullable'],
+                'entity_type' => ['nullable'],
                 // 'business_entities_id' => ['required'],
                 // 'business_sites_id' => ['required'],
                 // 'business_units_id' => ['required'],
@@ -402,6 +403,7 @@ class ChartOfAccountController extends Controller
             $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
             $chart_of_account->account_subtype_id = $request->account_subtype_id;
             $chart_of_account->detail_type_id = $request->detail_type_id;
+            $chart_of_account->entity_type = $request->entity_type;
             $chart_of_account->save();
             activity()->on($chart_of_account)
                 ->withProperties(['id' => $chart_of_account->id])

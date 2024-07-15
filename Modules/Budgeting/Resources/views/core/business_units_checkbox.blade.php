@@ -1,7 +1,9 @@
 <div class="margin-top-20">
-    <div id="title_split_bill" class="margin-top-20">
-        <div class=" row col-md-12 sub-title split-units" data-id="title" hidden>
+    <div id="title_split_bill" class="d-flex align-items-center margin-top-20">
+        <div class="row col-md-12 sub-title split-units" data-id="title" hidden>
             Split bill
+            <div class="row split-units" style="margin-top: 10px" id="total_amount_split" hidden><span
+                    id="total_amount_span">Total Split Bill</span> </div>
         </div>
     </div>
 
@@ -135,7 +137,20 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-3 share_rate_form" id="share_rate_el" hidden>
+                                <div class="col-md-4 share_rate_dynamic_form" id="share_rate_dynamic" hidden>
+                                    <div class="form-group">
+                                        {!! Form::label('share_rate', __('Actual rate') . ':') !!}
+                                        {!! Form::text('share_rate', $unit['share_rate'], [
+                                            'class' => 'form-control form-share_rate_dynamic',
+                                            'required',
+                                            'disabled',
+                                            'placeholder' => __('Actual rate'),
+                                            'data-unit-id' => $unit['id'],
+                                            'data-share_rate' => $unit['share_rate_orig'],
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-2 share_rate_form" id="share_rate_el" hidden>
                                     <div class="form-group">
                                         {!! Form::label('share_rate', __('Share rate') . ':') !!}
                                         {!! Form::text('share_rate', $unit['share_rate'], [
@@ -148,7 +163,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <div class="form-group">
                                         {!! Form::label('quantity', __('Quantity') . ':') !!}
                                         {!! Form::text('quantity', null, [
@@ -201,13 +216,11 @@
         // });
 
         $('#units-container').on('input change', '.form-amount', function() {
-            const unitId = $(this).data('unit-id');
-            const newValue = $(this).val();
-
+            const unitId = $(this).data('unit-id'),
+                newValue = $(this).val(),
+                amountHeader = cleanValue($('.form-amount-header').val())
             // console.log(`New Value for unit ${unitId}: ${newValue}`);
-            // console.log({
-            //     amountHeader: $('.form-amount-header').val()
-            // });
+            let allAmountDetil = 0;
 
             $('#units-container .split-units').each(function() {
                 const unitDiv = $(this),
@@ -231,15 +244,13 @@
                     amountInputEl = unitDiv.find(
                         '.form-amount[data-unit-id="' + unitId + '"]');
 
-                // console.log({
-                //     unitId,
-                //     amount: amountInputEl.val()
-                // });
+                const newAmountDetil = parseFloat(cleanValue(amountInputEl.val()));
             });
+
         });
 
         $('#units-container').on('input', '.form-amount', function() {
-            // On input, display the plain numeric value
+            // On input, display the plain numeric value            
             const cleanedValue = cleanValue($(this).val());
             $(this).val(cleanedValue);
         });
@@ -251,24 +262,76 @@
         });
 
         $('#units-container').on('blur', '.form-amount', function() {
+            const unitId = $(this).data('unit-id');
+            let allAmountDetil = 0;
+
+            $('#units-container .split-units').each(function() {
+                const unitDiv = $(this),
+                    unitId = unitDiv.data('id');
+
+                if (!unitDiv.is(':visible')) {
+                    return;
+                }
+
+                const countBusinessUnits = parseInt(
+                    unitDiv.find(
+                        '.count_business_units[data-id="' + unitId +
+                        '"]').val()) || 0;
+                const shareRateInput = unitDiv.find(
+                        '.share_rate_orig[data-id="' + unitId + '"]'),
+                    shareRate = parseFloat(shareRateInput.val()) || 0;
+
+                const shareRateEl = unitDiv.find(
+                        '.form-share_rate[data-unit-id="' + unitId +
+                        '"]'),
+                    amountInputEl = unitDiv.find(
+                        '.form-amount[data-unit-id="' + unitId + '"]');
+
+                const newAmountDetil = parseFloat(cleanValue(amountInputEl.val()));
+                allAmountDetil += newAmountDetil;
+            });
+
+            const amountHeader = parseFloat(cleanValue($('.form-amount-header').val()));
+            $('#total_amount_split').text(formatCurrency(allAmountDetil));
+
+            if (allAmountDetil !== amountHeader) {
+                $('#total_amount_split').css('color', 'red');
+            } else {
+                console.log('same');
+                $('#total_amount_split').css('color', 'green');
+            }
+
             // On blur, format as currency
             const cleanedValue = parseFloat(cleanValue($(this).val())) || 0;
             const formattedValue = formatCurrency(cleanedValue);
             $(this).val(formattedValue);
         });
 
-        const formatCurrency = (value) => {
-            // Format number as currency
-            return value.toLocaleString('id-ID', {
+        // const formatCurrency = (value) => {
+        //     // Format number as currency
+        //     return value.toLocaleString('id-ID', {
+        //         style: 'currency',
+        //         currency: 'IDR', // Adjust to your desired currency
+        //         // minimumFractionDigits: 0,
+        //         minimumFractionDigits: 2
+        //     });
+        // };
+
+        function formatCurrency(value) {
+            const number = parseFloat(value);
+            if (isNaN(number)) return '';
+            return new Intl.NumberFormat('id-ID', {
                 style: 'currency',
-                currency: 'IDR', // Adjust to your desired currency
+                currency: 'IDR',
                 minimumFractionDigits: 0,
-                // minimumFractionDigits: 2
-            });
-        };
+            }).format(number);
+        }
 
         const cleanValue = (formattedValue) => {
-            return formattedValue.replace(/[^\d]/g, '');
+            const cleanedString = formattedValue.replace(/[Rp.\s]/g, '');
+            //.replace(/\./g, '').replace(',','.');
+            return cleanedString;
+            // return formattedValue.replace(/[^\d]/g, '');
             // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
             // if (cleanedValue.includes(',')) {
             //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');

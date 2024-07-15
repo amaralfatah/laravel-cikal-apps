@@ -76,7 +76,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('currency', __('Currency') . ':') !!}
@@ -88,7 +88,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('payment_type', __('Payment Type') . ':') !!}
@@ -99,6 +99,26 @@
                                 ]) !!}
                             </div>
                         </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('entity_type', __('Entity Type') . ':') !!}
+                                {!! Form::select(
+                                    'entity_type',
+                                    [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN],
+                                    $coa->entity_type ?? null,
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'required',
+                                        'placeholder' => __('Entity type'),
+                                    ],
+                                ) !!}
+                            </div>
+                        </div>
+
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
@@ -112,6 +132,7 @@
                             </div>
                         </div>
                     </div>
+
 
                 </div>
                 <div class="row">
@@ -152,6 +173,7 @@
                     payment_type_id: $('#payment_type').val(),
                     allow_manual: $('#allow_manual').val(),
                     active: $('#active').is(':checked') ? 1 : 0,
+                    entity_type: $('#entity_type').val(),
                     notes: $('#note').val(),
                     business_entities_id: null,
                     business_sites_id: null,
