@@ -9,9 +9,9 @@
             <small>@lang('business.manage_your_business_units')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                                                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                                                <li class="active">Here</li>
-                                            </ol> -->
+                                                        <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                                                        <li class="active">Here</li>
+                                                    </ol> -->
     </section>
 
     <!-- Main content -->
@@ -55,7 +55,7 @@
 
         <div class="modal fade units_add_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
-        <div class="modal fade units_edit_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade units_edit_modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
 
     </section>

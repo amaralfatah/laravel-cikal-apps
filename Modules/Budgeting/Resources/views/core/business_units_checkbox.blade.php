@@ -220,7 +220,6 @@
                 newValue = $(this).val(),
                 amountHeader = cleanValue($('.form-amount-header').val())
             // console.log(`New Value for unit ${unitId}: ${newValue}`);
-            let allAmountDetil = 0;
 
             $('#units-container .split-units').each(function() {
                 const unitDiv = $(this),
@@ -243,8 +242,6 @@
                         '"]'),
                     amountInputEl = unitDiv.find(
                         '.form-amount[data-unit-id="' + unitId + '"]');
-
-                const newAmountDetil = parseFloat(cleanValue(amountInputEl.val()));
             });
 
         });
@@ -297,7 +294,6 @@
             if (allAmountDetil !== amountHeader) {
                 $('#total_amount_split').css('color', 'red');
             } else {
-                console.log('same');
                 $('#total_amount_split').css('color', 'green');
             }
 
