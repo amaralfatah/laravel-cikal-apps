@@ -99,7 +99,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('payment_type', __('Payment Type') . ':') !!}<span class="text-danger label-large">*</span>
+                                        {!! Form::label('payment_type', __('Due of  Payment') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'payment_type',
@@ -108,12 +108,76 @@
                                                     'urgent' => 'Urgent Payment',
                                                 ],
                                                 null,
-                                                ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
+                                                ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Due of Payment')],
                                             ) !!}
                                         </div>
                                     </div>
                                 </div>
-                                <div id="vendor" class="col-md-4">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        {!! Form::label('payment_type2', __('Payment Type') . ':') !!}<span class="text-danger label-large">*</span>
+                                        <div>
+                                            {!! Form::select(
+                                                'payment_type2',
+                                                [
+                                                    'bank_transfer' => 'Bank Transfer',
+                                                    'cash' => 'Cash (Maximum IDR 1,000,000)',
+                                                    'credit_card' => 'Corporate Credit Card',
+                                                    'auto_debet' => 'Auto Debet',
+                                                ],
+                                                null,
+                                                ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Payment Type')],
+                                            ) !!}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 hidden">
+                                    <div class="form-group">
+                                        {!! Form::label('employee_name', __('Employee Name') . ':') !!}
+                                        {!! Form::text('employee_name', auth()->user()->first_name . ' ' . auth()->user()->last_name, [
+                                            'class' => 'form-control',
+                                            'required',
+                                            'disabled',
+                                            'placeholder' => __('Employee Name'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
+                                        {!! Form::text('invoice_number', null, [
+                                            'class' => 'form-control',
+                                            'required',
+                                            'placeholder' => __('Invoice Number'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="invoice_date">{{ trans_choice('Invoice Date', 1) }}</label>
+                                        <input type="text" class="form-control month-datepicker" name="invoice_date"
+                                            id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Y-m-d') }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
+                                            {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
+                                                'placeholder' => __('Department'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="vendor" class="col-md-3">
                                     <div class="form-group">
                                         {!! Form::label('vendor_id', __('Vendor') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
@@ -125,7 +189,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="employee" class="col-md-4 hidden">
+                                <div id="employee" class="col-md-3 hidden">
                                     <div class="form-group">
                                         {!! Form::label('employee_id', __('Employee') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
@@ -133,50 +197,6 @@
                                                 'class' => 'form-control select2',
                                                 'required',
                                                 'style' => 'width: 100%;',
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-4 hidden">
-                                    <div class="form-group">
-                                        {!! Form::label('employee_name', __('Employee Name') . ':') !!}
-                                        {!! Form::text('employee_name', auth()->user()->first_name . ' ' . auth()->user()->last_name, [
-                                            'class' => 'form-control',
-                                            'required',
-                                            'disabled',
-                                            'placeholder' => __('Employee Name'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
-                                        {!! Form::text('invoice_number', null, [
-                                            'class' => 'form-control',
-                                            'required',
-                                            'placeholder' => __('Invoice Number'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="invoice_date">{{ trans_choice('Invoice Date', 1) }}</label>
-                                        <input type="text" class="form-control month-datepicker" name="invoice_date"
-                                            id="invoice_date" value="{{ \Illuminate\Support\Carbon::now()->format('Y-m-d') }}">
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
-                                            {!! Form::select('category_id', $categories, auth()->user()->essentials_department_id ?? null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
-                                                'placeholder' => __('Department'),
                                             ]) !!}
                                         </div>
                                     </div>
@@ -1644,34 +1664,100 @@
                         if (id == 'add-selection') {
                             let data = getAllInput();
                             let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
+
                             const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
+
                             // if (!data.amount || !data.budget_type || !data.business_entities_id || !data
                             if (!amountValue || !data.budget_type || !data.business_entities_id || !data
                                 .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
                                 data
-                                .payment_type || !data.vendor_id || !data.quantity) {
+                                .payment_type || !data.payment_type2 || !data.vendor_id || !data.quantity) {
                                 if (!data.business_entities_id) {
-                                    toastr.error('Please fill business entities column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill business entities column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill business entities column');
                                     return false;
                                 }
                                 if (!data.business_sites_id) {
-                                    toastr.error('Please fill business sites column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill business sites column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill business sites column');
                                     return false;
                                 }
                                 if (!data.budget_type) {
-                                    toastr.error('Please fill budget type column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill budget type column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill budget type column');
                                     return false;
                                 }
                                 if (!data.payment_type) {
-                                    toastr.error('Please fill payment type column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill ddue of payment column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill payment type column');
+                                    return false;
+                                }
+                                if (!data.payment_type2) {
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill payment type column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill payment type column');
                                     return false;
                                 }
                                 if (!data.vendor_id) {
-                                    toastr.error('Please fill vendor column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill vendor column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill vendor column');
+                                    return false;
+                                }
+                                if (!data.expense_id) {
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill expense category column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill expense category column');
                                     return false;
                                 }
                                 if (!data.coa) {
-                                    toastr.error('Please fill coa column');
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill coa column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill coa column');
                                     return false;
                                 }
                                 // if (!data.amount) {
@@ -1777,9 +1863,7 @@
                                 return unit;
                             });
                             dataTable[0]['split_units'] = splitUnits;
-                            console.log({
-                                dataTable
-                            });
+
                             $.ajax({
                                 method: 'POST',
                                 url: 'budget-requests/save',
@@ -2293,6 +2377,7 @@
                 }
 
                 function cleanValue(formattedValue) {
+                    if (typeof formattedValue !== 'string') return formattedValue;
                     let cleanedString = formattedValue.replace(/[Rp.\s]/g, ''); //.replace(/\./g, ''); //.replace(',', '.');
                     // cleanedString = roundUpValue(cleanedString);
                     return cleanedString;

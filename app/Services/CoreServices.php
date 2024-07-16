@@ -254,7 +254,7 @@ class CoreServices
             ->where('budget_details.financial_year', $year)
             ->where('budget_details.status_id', ApprovalStatusEnum::APPROVED)
             ->when($units_id, function ($query) use ($units_id) {
-                $query->where('bu.siness_units_id', $units_id);
+                $query->where('budget_details.business_units_id', $units_id);
             })
             ->when($coa_id, function ($query) use ($coa_id) {
                 $query->where('budget_details.chart_of_account_id', $coa_id);

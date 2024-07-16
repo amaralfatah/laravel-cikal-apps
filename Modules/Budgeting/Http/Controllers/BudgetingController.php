@@ -1551,6 +1551,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.expense_id' => 'string|required',
                 'budget_requests.*.invoice_type' => 'string|required',
                 'budget_requests.*.payment_type' => 'string|required',
+                'budget_requests.*.payment_type2' => 'string|required',
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
                 'budget_requests.*.vendor_id' => 'integer|nullable',
@@ -1615,7 +1616,7 @@ class BudgetingController extends Controller
                 $note = $budgetRequest['desc'];
                 $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
-                    'desc', 'coa', 'coa_sub', 'payment_type', 'request_coa', 'request_coa_sub',
+                    'desc', 'coa', 'coa_sub', 'payment_type', 'payment_type2', 'request_coa', 'request_coa_sub',
                     'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
                     'vendor_id', 'employee_name', 'invoice_number', 'invoice_date', 'is_unplan'
                 ])
