@@ -445,8 +445,8 @@
                                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                             {!! Form::select(
                                                 'business_units_id',
-                                                [$transaction->businessUnit->id => $transaction->businessUnit->name],
-                                                $transaction->businessUnit->id,
+                                                [optional($transaction->businessUnit)->id => optional($transaction->businessUnit)->name],
+                                                optional($transaction->businessUnit)->id,
                                                 [
                                                     'class' => 'form-control select2',
                                                     'style' => 'width: 100%;',
@@ -503,7 +503,7 @@
                                 <div>
                                     {!! Form::label('final_total', __('Total') . ':') !!}
                                     {!! Form::text(
-                                        'final_total[]["' . $transaction->businessUnit->id . '"]',
+                                        'final_total[]["' . optional($transaction->businessUnit)->id . '"]',
                                         number_format($transaction->final_total, 0, ',', '.'),
                                         [
                                             'step' => 'any',
