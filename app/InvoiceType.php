@@ -13,6 +13,6 @@ class InvoiceType extends Model
 
     public static function dropdown()
     {
-        return InvoiceType::select('id', 'name')->where('is_active', '1')->orderBy('code', 'asc')->pluck('name', 'id');
+        return InvoiceType::select('id', 'code', 'name')->where('is_active', '1')->orderBy('code', 'asc')->pluck('name', 'id');
     }
 }
