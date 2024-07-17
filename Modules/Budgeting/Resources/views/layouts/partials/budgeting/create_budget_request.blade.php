@@ -236,6 +236,7 @@
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'required',
+                                            'id' => 'coa',
                                             'placeholder' => __('Charts Of Accounts'),
                                         ]) !!}
                                     </div>
@@ -1564,10 +1565,6 @@
                                 } else if (formType == '_multiple_selections') {
                                     $('select#split_units').html(result);
                                 } else {
-                                    console.log({
-                                        result
-                                    });
-
                                     $('select#business_units_id').html(result);
                                     $('select#business_units_from_id').html(result);
                                 }
@@ -1592,6 +1589,9 @@
                             dataType: 'html',
                             data: data,
                             success: function(result) {
+                                console.log({
+                                    result
+                                });
                                 $('select#coa').html(result);
                                 // getCoaSubs();
                             },
@@ -1667,6 +1667,9 @@
 
                             const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
 
+                            console.log({
+                                data
+                            });
                             // if (!data.amount || !data.budget_type || !data.business_entities_id || !data
                             if (!amountValue || !data.budget_type || !data.business_entities_id || !data
                                 .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
@@ -1708,7 +1711,7 @@
                                 if (!data.payment_type) {
                                     swal({
                                         title: `Budget Request`,
-                                        text: 'please fill ddue of payment column',
+                                        text: 'please fill due of payment column',
                                         icon: 'warning',
                                         // buttons: true,
                                         dangerMode: true,
@@ -1907,7 +1910,7 @@
                         $('#employee_name').val();
                         $('#invoice_number').val();
                         $('#invoice_date').val();
-                        $('#business_unit_id').val();
+                        $('#business_units_id').val();
                         $('#category_id').val();
                         $('#expense_id').val();
                         $('#split_units').val();
@@ -2045,14 +2048,18 @@
                     }
 
                     function getAllInput(check = false) {
-                        const invoiceNumber = $('#invoice_number').val();
-                        const invoiceDate = $('#invoice_date').val();
-                        const employeeName = $('#employee_name').val();
-                        let year = $('#financial_year').val();
-                        let month = $('#financial_month').val();
-                        let coa_name = $('.budgeting_header_form #coa  option:selected').text();
-                        let site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
+                        const invoiceNumber = $('#invoice_number').val(),
+                            invoiceDate = $('#invoice_date').val(),
+                            employeeName = $('#employee_name').val();
+
+                        let year = $('#financial_year').val(),
+                            month = $('#financial_month').val(),
+                            coa_name = $('.request-item #coa  option:selected').text(),
+                            site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
                         // let unit_name = $('.budgeting_header_form #business_units_id  option:selected').text();
+                        console.log({
+                            coa_name
+                        });
                         let unit_name = $('.request-items #business_units_id  option:selected').text();
                         let unit_from_name =
                             $('#invoice_type').val() ===
@@ -2060,10 +2067,10 @@
                             // ? $('.budgeting_header_form #business_units_from_id  option:selected').text()
                             $('.request-item #business_units_from_id  option:selected').text() :
                             null;
-                        let coa_sub_name = $('.budgeting_header_form #coa_sub option:selected').text();
-                        let category_name = $('.budgeting_header_form #category_id  option:selected').text();
-                        let expense_name = $('.budgeting_header_form #expense_id  option:selected').text();
-                        let budget_type_name = $('.budgeting_header_form #budget_type  option:selected').text();
+                        let coa_sub_name = $('.request-item #coa_sub option:selected').text(),
+                            category_name = $('.budgeting_header_form #category_id  option:selected').text(),
+                            expense_name = $('.request-item #expense_id  option:selected').text(),
+                            budget_type_name = $('.budgeting_header_form #budget_type  option:selected').text();
 
                         let gl_code = '-';
 
@@ -2120,14 +2127,21 @@
                                 values['request_coa_sub_name'] = null;
                                 values['request_coa_sub'] = null;
                             } else if (this.name == 'coa') {
+                                value = $('#coa').val();
                                 value = checkEmptyString(value, null);
-                                const match = text.match(/\(([^)]+)\)/);
-                                text = text.replace(/\([^)]+\)/g, '').trim();
+                                // const match = text.match(/\(([^)]+)\)/);
+                                // text = text.replace(/\([^)]+\)/g, '').trim();
+                                // const match = coa_name.match(/\(([^)]+)\)/);
+                                // text = coa_name.replace(/\([^)]+\)/g, '').trim();
+                                // if (match) {
+                                //     gl_code = match[1].trim();
+                                // }
+                                // values['coa_name'] = value ? text : null;
+                                // values['coa_name'] = match;
 
-                                if (match) {
-                                    gl_code = match[1].trim();
-                                }
-                                values['coa_name'] = value ? text : null;
+                                coa_name = coa_name.match(/[a-zA-Z\s]+\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0];
+                                const gl_code = coa_name.match(/\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0].slice(1, -1);
+                                values['coa_name'] = coa_name;
                                 values['gl_code'] = gl_code;
                                 // values['request_coa'] = value;
                                 // values['request_coa_name'] = value ? text : null;

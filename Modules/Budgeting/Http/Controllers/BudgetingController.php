@@ -137,7 +137,12 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
+            $locationPermitted = auth()->user()->permitted_locations();
+            $entitiesPermitted = auth()->user()->permitted_locations_entities();
+            $unitsPermitted = auth()->user()->permitted_locations_units();
+            // return response()->json(['locations' => $locationPermitted, 'entitiesPermitted' => $entitiesPermitted, 'unitsPermitted' => $unitsPermitted, 'user' => auth()->user()]);
             $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments']);
+            // return response()->json(['data' => $query->get()]);
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {

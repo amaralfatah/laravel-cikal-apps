@@ -664,7 +664,7 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
-                pageLength: 10,
+                pageLength: 25,
                 ajax: {
                     url: '/budget/requests',
                     data: function(d) {

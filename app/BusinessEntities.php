@@ -48,7 +48,7 @@ class BusinessEntities extends Model
 			$permitted_locations = auth()->user()->permitted_locations_entities();
 
 			if ($permitted_locations != 'all') {
-				$query->whereIn('id', $permitted_locations);
+				$query->whereIn('business_locations_sites.id', $permitted_locations);
 			}
 		}
 

@@ -83,7 +83,10 @@ class BudgetService
                 ->get();
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
             $query = ChartOfAccount::query()
-                ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->select(\Illuminate\Support\Facades\DB::raw(
+                    "IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, 
+                    id, business_id, business_entities_id, business_sites_id, business_units_id"
+                ))
                 ->whereIn('id', $coaIds);
         } else if ($payload['type'] == 'budget') {
             $query = (new CoreServices())->getChartOfAccount($payload)

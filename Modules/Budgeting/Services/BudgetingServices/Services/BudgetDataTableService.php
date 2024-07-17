@@ -47,27 +47,38 @@ class BudgetDataTableService
     public function owner($query)
     {
 
+        $locationPermitted = auth()->user()->permitted_locations();
         $entitiesPermitted = auth()->user()->permitted_locations_entities();
         $unitsPermitted = auth()->user()->permitted_locations_units();
 
-        if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+        // if ($locationPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+        if ($locationPermitted != 'all') {
+            $query->where(function (Builder $query) use ($locationPermitted) {
+                $query->whereIn('budget_requests.business_entities_id', $locationPermitted);
+            });
+        }
+
+        // if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+        if ($entitiesPermitted != 'all') {
             $query->where(function (Builder $query) use ($entitiesPermitted) {
                 $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
             });
         }
 
-        if ($unitsPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+        // if ($unitsPermitted != 'all' && auth()->user()->can('budgeting.approval_as_creator')) {
+        if ($unitsPermitted != 'all') {
             $query->where(function (Builder $query) use ($unitsPermitted) {
                 $query->whereIn('budget_requests.business_units_id', $unitsPermitted);
+                $query->orWhere('budget_requests.business_units_id', null);
             });
         }
 
         if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
             $userId = auth()->user()->id;
             $categoryId = auth()->user()->essentials_department_id;
-            $query->where(function (Builder $query) use ($userId, $categoryId) {
-                // $query->where('budget_requests.created_by', $userId);
-                $query->where('budget_requests.category_id', $categoryId);
+            $query->orWhere(function (Builder $query) use ($userId, $categoryId) {
+                $query->orWhere('budget_requests.created_by', $userId);
+                // $query->where('budget_requests.category_id', $categoryId);
             });
         }
 
@@ -182,7 +193,7 @@ class BudgetDataTableService
                             . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
                             . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
                             . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . "" . '" >Incomplete</span>
+                                <span class="label" style="background-color:' . $row->approval_color_controller . ';font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em"  title="' . "" . '" >Incomplete</span>
                             </a>
                         ';
                     } else {

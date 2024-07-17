@@ -188,13 +188,13 @@ class CoreServices
         $sites_id = $request->get('sites_id');
         $formType = $request->get('form_type') ?? '';
 
-        $query = BusinessUnits::where('business_sites_id', $sites_id)->orderBy('unit_school_type', 'asc')->Active()->get();
+        $query = BusinessUnits::where('business_sites_id', $sites_id)->orderBy('unit_school_type', 'asc')->Active();
         $permitted_locations = auth()->user()->permitted_locations_units();
         if ($permitted_locations != 'all') {
             $query->whereIn('id', $permitted_locations);
         }
 
-        $units = $query->pluck('name', 'id');
+        $units = $query->get()->pluck('name', 'id');
 
         //dynamically generate dropdown
         return View::make('budgeting::core.business_units' . $formType)
