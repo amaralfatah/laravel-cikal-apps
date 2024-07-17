@@ -60,17 +60,24 @@
                                         </div>
                                     </div> --}}
                                     <div class="form-group">
-                                        {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}<span class="text-danger label-large">*</span>
+                                        {!! Form::label('invoice_type', __('Invoice Types') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'invoice_type',
-                                                [
-                                                    'all' => 'All',
-                                                    'split_by_amount' => 'Split By Amount',
-                                                    'split_by_percent' => 'Split By Percent',
-                                                ],
-                                                'all',
-                                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
+                                                // [
+                                                //     'all' => 'All',
+                                                //     'split_by_amount' => 'Split By Amount',
+                                                //     'split_by_percent' => 'Split By Percent',
+                                                // ],
+                                                // 'all',
+                                                // [
+                                                //     'all' => 'Full Payment',
+                                                //     'split_by_amount' => 'Split Bill By Amount',
+                                                //     'split_by_percent' => 'Split Bill By Percent',
+                                                // ],
+                                                $invoiceTypes,
+                                                null,
+                                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required', 'placeholder' => 'Invoice Types'],
                                             ) !!}
                                         </div>
                                     </div>
@@ -170,6 +177,7 @@
                                                 'class' => 'form-control select2',
                                                 'required',
                                                 'style' => 'width: 100%;',
+                                                'id' => 'category_id',
                                                 in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
                                                 'placeholder' => __('Department'),
                                             ]) !!}
@@ -258,11 +266,12 @@
                                 <div class="form-group">
                                     <div class="form-group">
                                         {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
-                                        {{-- {!! Form::select('expense_id', $expanseCategories, $ownExpenseCategories, [ --}}
-                                        {!! Form::select('expense_id', $expanseCategories, null, [
+                                        {{-- {!! Form::select('expense_id', $expanseCategories, null, [ --}}
+                                        {!! Form::select('expense_id', $keyExpanseCategories, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
+                                            'id' => 'expense_id',
                                             'placeholder' => __('expense.expense_category'),
                                         ]) !!}
                                     </div>
@@ -438,12 +447,12 @@
                             </div> --}}
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('desc', __('Description') . ':') !!}
+                                        {!! Form::label('desc', __('Notes / Remark') . ':') !!}
                                         <div style="height: 100px">
                                             {!! Form::textarea('desc', '', [
                                                 'class' => 'form-control',
                                                 'style' => 'width: 100%; height:100px;',
-                                                'placeholder' => __('Description'),
+                                                'placeholder' => __('Notes / Remark'),
                                             ]) !!}
                                         </div>
                                     </div>
@@ -972,7 +981,8 @@
                             if (multipleSelect.indexOf(unitId) !== -1) {
                                 if (multipleSelect.includes(unitId)) {
                                     $(sel).show();
-                                    let unitShare = [];
+                                    let unitShare = [],
+                                        allAmount = 0;
                                     $('#units-container .split-units').each(function() {
                                         const unitDiv = $(this),
                                             unitId = unitDiv.data('id');
@@ -988,10 +998,11 @@
                                             '"]');
 
                                         if ($('#invoice_type').val() === 'split_by_amount') {
-                                            const eachAmount = (Math.round(amountHeader /
-                                                    multipleSelect
-                                                    .length)).toString(),
-                                                formattedAmount = formatCurrency(eachAmount);
+                                            const eachAmount = Math.round(amountHeader /
+                                                    multipleSelect.length),
+                                                formattedAmount = formatCurrency(eachAmount
+                                                    .toString());
+                                            allAmount += eachAmount;
                                             amountInputEl.val(formattedAmount);
                                         }
 
@@ -1010,7 +1021,6 @@
                                         const unitShareCalculate = calculateShareRatePercentage(
                                             unitShare, parseFloat(amountHeader));
 
-                                        let allAmount = 0;
                                         unitShareCalculate.forEach((item) => {
                                             // $('.form-amount[data-unit-id="' + item.unit + '"]').val(
                                             //     formatCurrency(Math.ceil(item.percent)
@@ -1022,13 +1032,13 @@
                                             $('.form-share_rate_dynamic[data-unit-id="' + item
                                                 .unit + '"]').val(item.normalizedPercentage);
                                         });
+                                    }
 
-                                        $('#total_amount_split').text(formatCurrency(allAmount));
-                                        if (allAmount !== parseInt(amountHeader)) {
-                                            $('#total_amount_split').css('color', 'red');
-                                        } else {
-                                            $('#total_amount_split').css('color', 'black');
-                                        }
+                                    $('#total_amount_split').text(formatCurrency(allAmount));
+                                    if (allAmount !== parseInt(amountHeader)) {
+                                        $('#total_amount_split').css('color', 'red');
+                                    } else {
+                                        $('#total_amount_split').css('color', 'black');
                                     }
                                 }
                             } else {
@@ -1068,7 +1078,7 @@
                                 unit: item.unit,
                                 percent: Math.round(shareReal),
                                 // percent: shareRealRound.toFixed(2),
-                                normalizedPercentage: normalizedPercentage.toString().concat(
+                                normalizedPercentage: normalizedPercentage.toFixed(2).concat(
                                     '%'),
                             });
                             shareAll += shareReal;
@@ -1205,6 +1215,22 @@
                             $('select#split_units').prop('disabled', false);
                             $('#business_units_id').prop('disabled', true);
                         }
+                    });
+
+                    $('#category_id').change(function() {
+                        const payload = {
+                            category_id: $('#category_id').val()
+                        }
+
+                        $.ajax({
+                            method: 'get',
+                            url: '/budget/get-expense-by-category',
+                            dataType: 'html',
+                            data: payload,
+                            success: function(result) {
+                                $('#expense_id').html(result);
+                            }
+                        });
                     });
 
                     function getCoaSubs() {
@@ -2057,9 +2083,7 @@
                             coa_name = $('.request-item #coa  option:selected').text(),
                             site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
                         // let unit_name = $('.budgeting_header_form #business_units_id  option:selected').text();
-                        console.log({
-                            coa_name
-                        });
+
                         let unit_name = $('.request-items #business_units_id  option:selected').text();
                         let unit_from_name =
                             $('#invoice_type').val() ===

@@ -737,8 +737,10 @@
                         data: 'coa_name',
                         name: 'budget_requests.coa'
                     }, {
-                        data: 'invoice_type',
-                        name: 'budget_requests.invoice_type'
+                        // data: 'invoice_type',
+                        // name: 'budget_requests.invoice_type'
+                        data: 'invoice_types.name',
+                        name: 'invoice_types.name'
                     }, {
                         data: 'amount',
                         name: 'budget_requests.amount'

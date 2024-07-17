@@ -168,12 +168,31 @@ class CoreServices
                 $query->select([$approveBy]);
             })
             ->where('business_entities_id', $entitiesId)
-            ->where('business_sites_id', $siteId)
-            ->where('business_units_id', $unitId)
-            ->first();
+            // ->where('business_sites_id', $siteId)
+            ->when($siteId, function ($query) use ($siteId) {
+                $query->where('business_sites_id', $siteId);
+            })
+            // ->where('business_units_id', $unitId)
+            ->when($unitId, function ($query) use ($unitId) {
+                $query->where('business_units_id', $unitId);
+            })
+            // ->first();
+            ->get();
 
+        $userIds = [];
 
-        $recipients = !blank($budgetService) ? User::whereIn('id', json_decode($budgetService ? $budgetService->$approveBy : "[]"))->pluck('id') : null;
+        foreach ($budgetService as $service) {
+            // Decode the JSON value to get an array of IDs
+            $ids = json_decode($service->$approveBy, true);
+
+            // Check if $ids is an array and merge it with $userIds
+            if (is_array($ids)) {
+                $userIds = array_merge($userIds, $ids);
+            }
+        }
+
+        // $recipients = !blank($budgetService) ? User::whereIn('id', json_decode($budgetService ? $budgetService->$approveBy : "[]"))->pluck('id') : null;
+        $recipients = !blank($userIds) ? User::whereIn('id', $userIds)->pluck('id') : null;
 
 
         //dynamically generate dropdown
@@ -297,10 +316,10 @@ class CoreServices
             $newItem = null;
             collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
                 if ($item['id'] == $unit['id']) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (optional($unit)->share_rate * 100) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => $item['coa_id'], 'coa_sub_id' => $item['coa_sub_id']];
                 }
                 if (blank($newItem)) {
-                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (optional($unit)->share_rate * 100) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => null, 'coa_sub_id' => null];
+                    $newItem = ['id' => $unit['id'], 'name' => $unit['name'], 'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%', 'share_rate_orig' => optional($unit)->share_rate, 'coa_id' => null, 'coa_sub_id' => null];
                 }
             });
             return $newItem;

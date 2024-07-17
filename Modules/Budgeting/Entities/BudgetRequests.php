@@ -7,6 +7,7 @@ use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\FtaStatus;
+use App\InvoiceType;
 use App\TransactionPayment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -87,6 +88,11 @@ class BudgetRequests extends Model
     public function expenseCategory(): BelongsTo
     {
         return $this->belongsTo(ExpenseCategory::class, 'expense_id');
+    }
+
+    public function invoiceTypes(): BelongsTo
+    {
+        return  $this->belongsTo(InvoiceType::class, 'invoice_type', 'id');
     }
 
     public function businessUnit(): BelongsTo

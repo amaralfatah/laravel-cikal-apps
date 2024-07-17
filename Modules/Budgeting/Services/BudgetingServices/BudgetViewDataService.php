@@ -130,6 +130,12 @@ class BudgetViewDataService
         );
     }
 
+    public function getExpenseByCategory(string $categoryId)
+    {
+        $businessId = auth()->user()->business_id;
+        return $this->dropdown->expanseByCategoryId($businessId, $categoryId);
+    }
+
     public function createBudget(string $businessId): array
     {
         $roleId = collect(auth()->user()->roles)->map(function ($role) {
@@ -147,6 +153,7 @@ class BudgetViewDataService
         ];
 
         // Dropdown
+        $invoiceTypes = $this->dropdown->invoiceType();
         $categories = $this->dropdown->categories($businessId);
         $categoryId = auth()->user()->essentials_department_id;
         if (!in_array($roleId, [1, 4, 6]) && array_key_exists($categoryId, collect($categories)->toArray())) {
@@ -233,8 +240,10 @@ class BudgetViewDataService
             'financial_year_start',
             'financial_year',
             'categories',
+            'invoiceTypes',
             'taxRates',
             'expanseCategories',
+            'keyExpanseCategories',
             'ownExpenseCategories',
             'url',
             'coaSubs',

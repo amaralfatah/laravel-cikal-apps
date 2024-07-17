@@ -38,6 +38,7 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::get('budget-requests/show-details-data-verification/{id}', [BudgetingController::class, 'showDetailsDataVerification']);
     Route::get('/budget/{id}/edit', 'BudgetController@edit')->name('edit');
     Route::get('/amount-and-qty', [BudgetingController::class, 'getAmountAndQty']);
+    Route::get('/get-expense-by-category', [BudgetingController::class, 'getExpenseByCategory']);
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);

@@ -9,17 +9,87 @@ $(document).ready(function () {
         ajax: '/business-units',
         // columns: [
         //     {
-        //         data: entitas_name,
+        //         data: 'entitas_name',
+        //         name: 'entitas_name',
+        //     },
+        //     {
+        //         data: 'entitas_alias',
+        //         name: 'entitas_alias',
+        //     },
+        //     {
+        //         data: 'business_sites_name',
+        //         name: 'business_sites_name',
+        //     },
+        //     {
+        //         data: 'aliases',
+        //         name: 'aliases',
+        //     },
+        //     {
+        //         data: 'name',
+        //         name: 'name',
+        //     },
+        //     {
+        //         data: 'school_name',
+        //         name: 'school_name',
+        //     },
+        //     {
+        //         data: 'share_rate',
+        //         name: 'share_rate',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'is_active',
+        //         name: 'is_active',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'price_group',
+        //         name: 'price_group',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'invoice_scheme',
+        //         name: 'invoice_scheme',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'invoice_layout',
+        //         name: 'invoice_layout',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'sale_invoice_layout',
+        //         name: 'sale_invoice_layout',
+        //         orderable: false,
+        //         searchable: false,
+        //     },
+        //     {
+        //         data: 'action',
+        //         name: 'action',
+        //         orderable: false,
+        //         searchable: false,
         //     },
         // ],
         columnDefs: [
             {
                 // targets: 15,
-                targets: 11,
+                targets: 12,
                 orderable: false,
                 searchable: false,
             },
         ],
+        createdRow: function (row, data, dataIndex) {
+            // Format the share_rate column on the client-side
+            if (data[6]) {
+                const newShareRate = (parseFloat(data[6]) * 100).toFixed(2) + '%';
+                $('td:eq(6)', row).html(newShareRate);
+            }
+        },
     });
 
     $('.units_add_modal, .units_edit_modal').on('shown.bs.modal', function (e) {

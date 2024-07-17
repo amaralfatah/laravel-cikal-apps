@@ -141,7 +141,7 @@ class BudgetingController extends Controller
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
             $unitsPermitted = auth()->user()->permitted_locations_units();
             // return response()->json(['locations' => $locationPermitted, 'entitiesPermitted' => $entitiesPermitted, 'unitsPermitted' => $unitsPermitted, 'user' => auth()->user()]);
-            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments']);
+            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes']);
             // return response()->json(['data' => $query->get()]);
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -1516,6 +1516,12 @@ class BudgetingController extends Controller
         ];
         return $this->budgetService->getAmountAndQty($payload);
         // return response()->json(['res' => $request->all()]);
+    }
+
+    public function getExpenseByCategory(Request $request)
+    {
+        $props = $request->all();
+        return $this->budgetService->viewData->getExpenseByCategory($props['category_id']);
     }
 
     /**

@@ -137,7 +137,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4 share_rate_dynamic_form" id="share_rate_dynamic" hidden>
+                                <div class="col-md-3 share_rate_dynamic_form" id="share_rate_dynamic" hidden>
                                     <div class="form-group">
                                         {!! Form::label('share_rate', __('Actual rate') . ':') !!}
                                         {!! Form::text('share_rate', $unit['share_rate'], [
@@ -150,7 +150,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-2 share_rate_form" id="share_rate_el" hidden>
+                                <div class="col-md-3 share_rate_form" id="share_rate_el" hidden>
                                     <div class="form-group">
                                         {!! Form::label('share_rate', __('Share rate') . ':') !!}
                                         {!! Form::text('share_rate', $unit['share_rate'], [
@@ -176,7 +176,7 @@
                                     </div>
                                 </div>
                                 <div class=" col-md-10">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         {!! Form::label('desc', __('Description') . ':') !!}
                                         <div style="height: 100px">
                                             {!! Form::textarea('desc', '', [
@@ -186,7 +186,7 @@
                                                 'data-unit-id' => $unit['id'],
                                             ]) !!}
                                         </div>
-                                    </div>
+                                    </div> --}}
 
                                 </div>
                             </div>

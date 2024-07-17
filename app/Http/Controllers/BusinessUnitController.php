@@ -113,6 +113,8 @@ class BusinessUnitController extends Controller
                     'bl.name as business_sites_name', 'bl.alias as aliases',
                     'business_units.name',
                     'business_school_types.name as school_name',
+                    // DB::raw('CONCAT(FORMAT(business_units.share_rate * 100,2), "%") as share_rate'),
+                    'business_units.share_rate',
                     'business_units.is_active',
                     // 'business_units.landmark', 'business_units.city', 'business_units.zip_code', 'business_units.state','business_units.country', 
                     'business_units.id', 'spg.name as price_group',
@@ -153,8 +155,10 @@ class BusinessUnitController extends Controller
                 ->removeColumn('id')
                 // ->removeColumn('is_active')
                 // ->rawColumns([15])
-                ->rawColumns([11])
+                ->rawColumns([12])
                 ->make(false);
+            // ->rawColumns(['action', 'is_active'])
+            // ->make(true);
         }
         return view('business_unit.index');
     }

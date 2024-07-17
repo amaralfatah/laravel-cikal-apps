@@ -4,6 +4,7 @@ namespace Modules\Budgeting\Services\BudgetingServices\Services;
 
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\InvoiceType;
 use App\User;
 use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\BusinessLocation;
@@ -53,6 +54,11 @@ class BudgetDropdownService
         return ExpenseCategory::forDropdown($businessId) ?? [];
     }
 
+    public function expanseByCategoryId(string $businessId, string $categoryId)
+    {
+        return ExpenseCategory::forDropDownByCategoryId($businessId, $categoryId);
+    }
+
     public function taxRates(string $businessId): Collection|array
     {
 
@@ -63,5 +69,10 @@ class BudgetDropdownService
     {
 
         return BudgetApprovalStatus::fordropdown($businessId);
+    }
+
+    public function invoiceType(): Collection|array
+    {
+        return InvoiceType::dropdown();
     }
 }
