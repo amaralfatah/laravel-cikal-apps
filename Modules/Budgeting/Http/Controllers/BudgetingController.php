@@ -141,7 +141,7 @@ class BudgetingController extends Controller
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
             $unitsPermitted = auth()->user()->permitted_locations_units();
             // return response()->json(['locations' => $locationPermitted, 'entitiesPermitted' => $entitiesPermitted, 'unitsPermitted' => $unitsPermitted, 'user' => auth()->user()]);
-            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes']);
+            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
             // return response()->json(['data' => $query->get()]);
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -1566,6 +1566,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
                 'budget_requests.*.vendor_id' => 'integer|nullable',
+                'budget_requests.*.employee_id' => 'integer|nullable',
                 'budget_requests.*.employee_name' => 'string|nullable',
                 'budget_requests.*.invoice_number' => 'string|nullable',
                 'budget_requests.*.invoice_date' => 'string|nullable',
@@ -1592,13 +1593,19 @@ class BudgetingController extends Controller
             ]);
 
             $payloads = $validation->validate();
-
+            // return response()->json(['payload' => ((object) collect($payloads['budget_requests'])->first())->vendor_id]);
             $vendorId = $payloads['budget_requests'][0]['vendor_id'];
+            $employeeId = $payloads['budget_requests'][0]['employee_id'];
             $amount  = $payloads['budget_requests'][0]['amount'];
-            // get tax rate from contact via vendor id
-            $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
-            $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
-            $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
+            if (empty($employeeId)) {
+                // get tax rate from contact via vendor id
+                $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
+                $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
+                $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
+            } else {
+                $supplierAndTaxRate = null;
+                $amountTaxRateVendor = 0;
+            }
             // create budget
 
             $budgetRequestData = $this->budgetService->createBudgetRequestData(
@@ -1627,7 +1634,7 @@ class BudgetingController extends Controller
                 $note = $budgetRequest['desc'];
                 $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
-                    'desc', 'coa', 'coa_sub', 'payment_type', 'payment_type2', 'request_coa', 'request_coa_sub',
+                    'desc', 'coa', 'coa_sub', 'payment_type', 'payment_type2', 'employee_id', 'request_coa', 'request_coa_sub',
                     'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
                     'vendor_id', 'employee_name', 'invoice_number', 'invoice_date', 'is_unplan'
                 ])
@@ -1648,7 +1655,7 @@ class BudgetingController extends Controller
                 $budgetRequestDetails[] = $budgetRequestData;
 
                 // $budgetRequestData['amount'] = $amount;
-                $budgetRequestData['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
+                $budgetRequestData['is_npwp'] = optional($supplierAndTaxRate)->is_npwp == 1 ? 1 : 0;
                 $budgetRequestData['wht_tax_amount'] = $amount * $amountTaxRateVendor;
                 $budgetRequestData['wht_percentage'] = $amountTaxRateVendor;
                 $budgetRequestData['total_before_tax'] = $amount;
@@ -1714,7 +1721,7 @@ class BudgetingController extends Controller
                     $budgetRequestDetails[] = $data;
 
                     $data['contact_id'] = $vendorId;
-                    $data['is_npwp'] = $supplierAndTaxRate->is_npwp == 1 ? 1 : 0;
+                    $data['is_npwp'] = optional($supplierAndTaxRate)->is_npwp == 1 ? 1 : 0;
                     $data['wht_tax_amount'] = $data['amount'] * $amountTaxRateVendor;
                     $data['wht_percentage'] = $amountTaxRateVendor;
                     $data['total_before_tax'] = $data['amount'];

@@ -2,6 +2,7 @@
 
 namespace Modules\Budgeting\Services\BudgetingServices\Services;
 
+use App\BudgetType;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\InvoiceType;
@@ -74,5 +75,10 @@ class BudgetDropdownService
     public function invoiceType(): Collection|array
     {
         return InvoiceType::dropdown();
+    }
+
+    public function budgetType(): Collection|array
+    {
+        return BudgetType::dropdown();
     }
 }

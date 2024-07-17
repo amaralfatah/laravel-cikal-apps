@@ -91,12 +91,13 @@
                                         <div>
                                             {!! Form::select(
                                                 'budget_type',
-                                                [
-                                                    'vendor_payment' => 'Vendor Payment',
-                                                    'advance' => 'Advance',
-                                                    'reimbursement' => 'Reimbursement',
-                                                    'funds_receipt' => 'Funds Receipt',
-                                                ],
+                                                // [
+                                                //     'vendor_payment' => 'Vendor Payment',
+                                                //     'advance' => 'Advance',
+                                                //     'reimbursement' => 'Reimbursement',
+                                                //     'funds_receipt' => 'Funds Receipt',
+                                                // ],
+                                                $budgetTypes,
                                                 null,
                                                 ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
                                             ) !!}
@@ -889,7 +890,8 @@
                         var selectedValue = $(this).val();
                         // selectedValue === 'advance' ? $('label[for="vendor_id"]').text('Employee') : $('label[for="vendor_id"]').text('Vendor');
 
-                        if (selectedValue === 'advance') {
+                        // if (selectedValue === 'advance') {
+                        if (selectedValue === '2') {
                             $('#vendor').addClass('hidden');
                             $('#employee').removeClass('hidden');
                         } else {
@@ -904,19 +906,22 @@
                     });
 
                     $(document).on('change', '#invoice_type', function() {
-                        if (this.value === 'all') {
+                        // if (this.value === 'all') {
+                        if (this.value === '1') {
                             $('#location_unit').removeClass('hidden');
                         } else {
                             $('#location_unit').addClass('hidden');
                         }
 
-                        if (this.value == 'split_by_percent') {
+                        // if (this.value == 'split_by_percent') {
+                        if (this.value == '3') {
                             $('.form-amount').hide();
                         } else {
                             $('.form-amount').show();
                         }
 
-                        if (this.value === 'all') {
+                        // if (this.value === 'all') {
+                        if (this.value === '1') {
                             $('#split_units').val('');
                             // $('#split_units').val('').trigger('change');
                             $('.select2-selection__choice').remove();
@@ -997,7 +1002,8 @@
                                             '.form-share_rate_dynamic[data-unit-id="' + unitId +
                                             '"]');
 
-                                        if ($('#invoice_type').val() === 'split_by_amount') {
+                                        // if ($('#invoice_type').val() === 'split_by_amount') {
+                                        if ($('#invoice_type').val() === '2') {
                                             const eachAmount = Math.round(amountHeader /
                                                     multipleSelect.length),
                                                 formattedAmount = formatCurrency(eachAmount
@@ -1006,7 +1012,8 @@
                                             amountInputEl.val(formattedAmount);
                                         }
 
-                                        if ($('#invoice_type').val() === 'split_by_percent' &&
+                                        // if ($('#invoice_type').val() === 'split_by_percent' &&
+                                        if ($('#invoice_type').val() === '3' &&
                                             multipleSelect.includes(unitId)) {
                                             unitShare.push({
                                                 unit: unitId,
@@ -1015,8 +1022,8 @@
                                         }
                                     });
 
-                                    if ($('#invoice_type').val() === 'split_by_percent' && unitShare
-                                        .length ===
+                                    // if ($('#invoice_type').val() === 'split_by_percent' && unitShare.length ===multipleSelect.length) {
+                                    if ($('#invoice_type').val() === '3' && unitShare.length ===
                                         multipleSelect.length) {
                                         const unitShareCalculate = calculateShareRatePercentage(
                                             unitShare, parseFloat(amountHeader));
@@ -1196,14 +1203,13 @@
                         var selectedInvoiceType = $(this).val();
                         $('#coa_sub').val('');
                         $('#coa_sub').val('').trigger('change');
-                        if (
-                            selectedInvoiceType === 'split_by_amount' ||
-                            selectedInvoiceType === 'split_by_percent'
-                        ) {
+                        // if (selectedInvoiceType === 'split_by_amount' ||selectedInvoiceType === 'split_by_percent') {
+                        if (selectedInvoiceType === '2' || selectedInvoiceType === '3') {
                             $('#split_business_units_checkbox').closest('.qlok-form').show();
                             // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
                         }
-                        if (selectedInvoiceType === 'all') {
+                        // if (selectedInvoiceType === 'all') {
+                        if (selectedInvoiceType === '1') {
                             $('#split_business_units_checkbox').closest('.qlok-form').hide();
                             // $("select#split_units").clear()
                             $('.select2-selection__choice').remove();
@@ -1428,13 +1434,15 @@
                                     $('#split_business_units_checkbox').html(result);
 
                                     // if (amount && $('#invoice_type').val() !== 'all') {
-                                    if ($('#invoice_type').val() !== 'all') {
+                                    // if ($('#invoice_type').val() !== 'all') {
+                                    if ($('#invoice_type').val() !== '1') {
                                         // $('#invoice_type').val() == 'split_by_percent' ? $(
                                         //         '.split-units #share_rate_el').show() : $(
                                         //         '.split-units #share_rate_el')
                                         //     .hide();
 
-                                        if ($('#invoice_type').val() === 'split_by_percent') {
+                                        // if ($('#invoice_type').val() === 'split_by_percent') {
+                                        if ($('#invoice_type').val() === '3') {
                                             $('.split-units #share_rate_el').show();
                                             $('.split-units #share_rate_dynamic').show();
                                         } else {
@@ -1465,7 +1473,8 @@
 
                                             qtyInputEl.val('1');
 
-                                            if ($('#invoice_type').val() == 'split_by_percent') {
+                                            // if ($('#invoice_type').val() == 'split_by_percent') {
+                                            if ($('#invoice_type').val() == '3') {
                                                 if (shareRateEl.length && amountInputEl.length) {
                                                     // const amountCalculated = formatCurrency(Math
                                                     //     .ceil(
@@ -1561,9 +1570,9 @@
                                                     $('.form-amount').each(
                                                         function(i,
                                                             sel) {
+                                                            // if (selectedInvoiceType =='split_by_percent') {
                                                             if (selectedInvoiceType ==
-                                                                'split_by_percent'
-                                                            ) {
+                                                                '3') {
                                                                 $(sel).prop(
                                                                     'disabled',
                                                                     true
@@ -1576,13 +1585,10 @@
                                                             }
                                                         });
 
-                                                    $('#share_rate').each(function(i,
-                                                        sel) {
-                                                        selectedInvoiceType ==
-                                                            'split_by_percent' ?
-                                                            $(
-                                                                sel).show() : $(
-                                                                sel)
+                                                    $('#share_rate').each(function(i, sel) {
+                                                        // selectedInvoiceType =='split_by_percent' ?$(sel).show() : $(sel).hide();
+                                                        selectedInvoiceType == '3' ?
+                                                            $(sel).show() : $(sel)
                                                             .hide();
                                                     });
                                                 }, 500);
@@ -1689,7 +1695,8 @@
 
                         if (id == 'add-selection') {
                             let data = getAllInput();
-                            let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
+                            // let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
+                            let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
                             const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
 
@@ -1829,7 +1836,8 @@
                                 }
                             }
 
-                            if (data['invoice_type'] !== 'all') {
+                            // if (data['invoice_type'] !== 'all') {
+                            if (data['invoice_type'] !== '1') {
                                 if (splitData.length <= 0) {
                                     var $validator = $('select#split_units')
                                         .validate()
@@ -2086,8 +2094,8 @@
 
                         let unit_name = $('.request-items #business_units_id  option:selected').text();
                         let unit_from_name =
-                            $('#invoice_type').val() ===
-                            'all' ?
+                            // $('#invoice_type').val() ==='all' ?
+                            $('#invoice_type').val() === '1' ?
                             // ? $('.budgeting_header_form #business_units_from_id  option:selected').text()
                             $('.request-item #business_units_from_id  option:selected').text() :
                             null;
@@ -2122,8 +2130,8 @@
                                 value = checkEmptyString(value, null);
                                 values['site_name'] = value ? text : null;
                             } else if (this.name == 'business_units_from_id') {
-                                value = $('#invoice_type').val() === 'all' ? checkEmptyString(value,
-                                    null) : null;
+                                // value = $('#invoice_type').val() === 'all' ? checkEmptyString(value,null) : null;
+                                value = $('#invoice_type').val() === '1' ? checkEmptyString(value, null) : null;
                                 values['unit_from_name'] = value ? text : null;
                             }
 
@@ -2240,7 +2248,8 @@
                             }
                         }
 
-                        if (values['budget_type'] === 'advance') {
+                        // if (values['budget_type'] === 'advance') {
+                        if (values['budget_type'] === '2') {
                             values['vendor_id'] = values['employee_id'];
                         }
 
@@ -2302,8 +2311,8 @@
                                     values['site_name'] = value ? values['site_name'] : null;
                                 } else if (this.name == 'business_units_from_id') {
                                     value =
-                                        $('#invoice_type').val() === 'all' ? checkEmptyString(
-                                            value, null) :
+                                        // $('#invoice_type').val() === 'all' ? checkEmptyString(value, null) :null;
+                                        $('#invoice_type').val() === '1' ? checkEmptyString(value, null) :
                                         null;
                                     values['unit_from_name'] = value ? values[
                                         'unit_from_name'] : null;

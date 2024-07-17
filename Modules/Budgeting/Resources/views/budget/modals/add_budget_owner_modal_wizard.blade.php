@@ -731,8 +731,10 @@
                         data: 'note_incomplete',
                         name: 'budget_requests.note_incomplete'
                     }, {
-                        data: 'budget_type',
-                        name: 'budget_requests.budget_type'
+                        // data: 'budget_type',
+                        // name: 'budget_requests.budget_type'
+                        data: 'budget_types.name',
+                        name: 'budget_types.name'
                     }, {
                         data: 'coa_name',
                         name: 'budget_requests.coa'

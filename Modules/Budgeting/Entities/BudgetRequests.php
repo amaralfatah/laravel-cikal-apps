@@ -4,6 +4,7 @@ namespace Modules\Budgeting\Entities;
 
 use App\Attachment;
 use App\BudgetApprovalHistory;
+use App\BudgetType;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use App\FtaStatus;
@@ -93,6 +94,11 @@ class BudgetRequests extends Model
     public function invoiceTypes(): BelongsTo
     {
         return  $this->belongsTo(InvoiceType::class, 'invoice_type', 'id');
+    }
+
+    public function budgetTypes(): BelongsTo
+    {
+        return  $this->belongsTo(BudgetType::class, 'budget_type', 'id');
     }
 
     public function businessUnit(): BelongsTo

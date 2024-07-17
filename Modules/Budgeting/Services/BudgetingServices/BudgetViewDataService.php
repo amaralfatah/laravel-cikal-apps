@@ -154,6 +154,7 @@ class BudgetViewDataService
 
         // Dropdown
         $invoiceTypes = $this->dropdown->invoiceType();
+        $budgetTypes = $this->dropdown->budgetType();
         $categories = $this->dropdown->categories($businessId);
         $categoryId = auth()->user()->essentials_department_id;
         if (!in_array($roleId, [1, 4, 6]) && array_key_exists($categoryId, collect($categories)->toArray())) {
@@ -241,6 +242,7 @@ class BudgetViewDataService
             'financial_year',
             'categories',
             'invoiceTypes',
+            'budgetTypes',
             'taxRates',
             'expanseCategories',
             'keyExpanseCategories',
