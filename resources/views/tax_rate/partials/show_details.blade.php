@@ -16,7 +16,7 @@
             <div class="row">
                 <h4 class="modal-title text-black text-capitalize"
                     style='font-size: 1.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
-                    {{ __('Tax management :  ') }} ( {{ $query->budget_no }} )</h4>
+                    {{ __('Tax management :  ') }} ( #{{ $query->budget_no }} )</h4>
                 <hr>
 
                 <div class="col-md-12">

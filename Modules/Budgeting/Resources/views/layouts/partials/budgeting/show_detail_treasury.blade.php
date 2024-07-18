@@ -12,8 +12,8 @@
                     aria-hidden="true">&times;</span></button>
             <div class="row">
                 <h4 class="modal-title text-black text-capitalize"
-                    style='font-size: 2.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
-                    {{ __('Budget Request ') }}</h4>
+                    style='font-size: 1.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
+                    {{ __('Budget Request ') }} ( #{{ $query->budget_no }} )</h4>
                 <hr>
 
                 <div class="col-md-12">
