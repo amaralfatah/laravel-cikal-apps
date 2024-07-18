@@ -1707,7 +1707,8 @@
                             if (!amountValue || !data.budget_type || !data.business_entities_id || !data
                                 .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
                                 data
-                                .payment_type || !data.payment_type2 || !data.vendor_id || !data.quantity) {
+                                .payment_type || !data.payment_type2 || !data.vendor_id || !data.employee_id || !
+                                data.quantity) {
                                 if (!data.business_entities_id) {
                                     swal({
                                         title: `Budget Request`,
@@ -1763,10 +1764,21 @@
                                     // toastr.error('Please fill payment type column');
                                     return false;
                                 }
-                                if (!data.vendor_id) {
+                                if (!data.vendor_id && $('#budget_type').val() !== '2') {
                                     swal({
                                         title: `Budget Request`,
                                         text: 'please fill vendor column',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    // toastr.error('Please fill vendor column');
+                                    return false;
+                                }
+                                if (!data.employee_id && $('#budget_type').val() === '2') {
+                                    swal({
+                                        title: `Budget Request`,
+                                        text: 'please fill employee column',
                                         icon: 'warning',
                                         // buttons: true,
                                         dangerMode: true,
@@ -2250,7 +2262,8 @@
 
                         // if (values['budget_type'] === 'advance') {
                         if (values['budget_type'] === '2') {
-                            values['vendor_id'] = values['employee_id'];
+                            // values['vendor_id'] = values['employee_id'];
+                            values['vendor_id'] = null;
                         }
 
                         const payload = {

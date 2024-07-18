@@ -1595,9 +1595,10 @@ class BudgetingController extends Controller
             $payloads = $validation->validate();
             // return response()->json(['payload' => ((object) collect($payloads['budget_requests'])->first())->vendor_id]);
             $vendorId = $payloads['budget_requests'][0]['vendor_id'];
-            $employeeId = $payloads['budget_requests'][0]['employee_id'];
+            $employee_vendor_id = $payloads['budget_requests'][0]['employee_id'];
+            $payloads['budget_requests'][0]['employee_vendor_id'] = $payloads['budget_requests'][0]['employee_id'];
             $amount  = $payloads['budget_requests'][0]['amount'];
-            if (empty($employeeId)) {
+            if (!empty($vendorId)) {
                 // get tax rate from contact via vendor id
                 $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
                 $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
@@ -1634,8 +1635,8 @@ class BudgetingController extends Controller
                 $note = $budgetRequest['desc'];
                 $finalAmount = $budgetRequest['amount'] * $budgetRequest['quantity'];
                 $data = collect($budgetRequest)->except([
-                    'desc', 'coa', 'coa_sub', 'payment_type', 'payment_type2', 'employee_id', 'request_coa', 'request_coa_sub',
-                    'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
+                    'desc', 'coa', 'coa_sub', 'payment_type', 'payment_type2', 'employee_id', 'employee_vendor_id',
+                    'request_coa', 'request_coa_sub', 'vendor_type', 'budget_type', 'business_units_from_id', 'split_units',
                     'vendor_id', 'employee_name', 'invoice_number', 'invoice_date', 'is_unplan'
                 ])
                     ->toArray();
@@ -1660,6 +1661,7 @@ class BudgetingController extends Controller
                 $budgetRequestData['wht_percentage'] = $amountTaxRateVendor;
                 $budgetRequestData['total_before_tax'] = $amount;
                 $budgetRequestData['contact_id'] = $vendorId;
+                $budgetRequestData['employee_vendor_id'] = $employee_vendor_id;
                 $budgetRequestData['final_total'] = $amount - ($amount * $amountTaxRateVendor);
 
                 if ($budgetRequest['invoice_type'] == 'split_by_amount') {

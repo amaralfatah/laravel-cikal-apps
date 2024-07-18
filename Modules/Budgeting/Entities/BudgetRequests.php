@@ -138,6 +138,11 @@ class BudgetRequests extends Model
         return $this->belongsTo(Contact::class, 'vendor_id', 'id');
     }
 
+    public function userContact(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'employee_vendor_id', 'id');
+    }
+
     public function budgetReject(): HasOne
     {
         return $this->hasOne(BudgetApprovalHistory::class, 'budget_id', 'id');

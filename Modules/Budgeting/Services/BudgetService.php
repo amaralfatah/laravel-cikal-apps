@@ -669,7 +669,8 @@ class BudgetService
     public function createTransactionData(string $userId, array $budgetSplitBills, string $businessId, BudgetRequests $budgetRequest)
     {
 
-        $employeeId = $budgetRequest->budget_type === 'advance' ? $budgetRequest->vendor_id : null;
+        // $employeeId = $budgetRequest->budget_type === 'advance' ? $budgetRequest->vendor_id : null;
+        $employeeId = $budgetRequest->budget_type === '2' ? $budgetRequest->employee_vendor_id : null;
         return [
             'business_entities_id' => $budgetRequest->business_entities_id,
             'business_units_id' => $budgetSplitBills['business_units_id'],
@@ -683,6 +684,7 @@ class BudgetService
             'expense_category_id' => $budgetRequest->expense_id,
             'tax_id' => null,
             'contact_id' => $budgetSplitBills['contact_id'],
+            'employee_vendor_id' => $budgetSplitBills['employee_vendor_id'],
             'is_npwp' => $budgetSplitBills['is_npwp'],
             'expense_for' => $budgetRequest->created_by ? $employeeId ?? $userId : null, //$budgetRequest->expense_id ?? null,
             'wht_tax_amount' =>  $budgetSplitBills['wht_tax_amount'],

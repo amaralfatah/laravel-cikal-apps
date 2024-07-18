@@ -22,7 +22,7 @@ class Transaction extends Model
 	 *
 	 * @var array
 	 */
-	protected $guarded = [ 'id' ];
+	protected $guarded = ['id'];
 
 	/**
 	 * The attributes that should be cast to native types.
@@ -45,155 +45,160 @@ class Transaction extends Model
 
 	public function purchase_lines()
 	{
-		return $this->hasMany ( \App\PurchaseLine::class );
+		return $this->hasMany(\App\PurchaseLine::class);
 	}
 
-    public function sell_lines(): HasMany
-    {
-		return $this->hasMany ( \App\TransactionSellLine::class );
+	public function sell_lines(): HasMany
+	{
+		return $this->hasMany(\App\TransactionSellLine::class);
 	}
 
-    public function contact(): BelongsTo
-    {
-        return $this->belongsTo(Contact::class, 'contact_id', 'id');
+	public function contact(): BelongsTo
+	{
+		return $this->belongsTo(Contact::class, 'contact_id', 'id');
 	}
 
-    public function chartOfAccount(): BelongsTo
-    {
-        return $this->belongsTo(ChartOfAccount::class, 'coa_id');
+	public function userContact(): BelongsTo
+	{
+		return $this->belongsTo(User::class, 'employee_vendor_id', 'id');
 	}
 
-    public function delivery_person_user(): BelongsTo
-    {
-		return $this->belongsTo ( \App\User::class, 'delivery_person' );
+	public function chartOfAccount(): BelongsTo
+	{
+		return $this->belongsTo(ChartOfAccount::class, 'coa_id');
 	}
 
-    public function payment_lines(): HasMany
-    {
-		return $this->hasMany ( \App\TransactionPayment::class, 'transaction_id' );
+	public function delivery_person_user(): BelongsTo
+	{
+		return $this->belongsTo(\App\User::class, 'delivery_person');
+	}
+
+	public function payment_lines(): HasMany
+	{
+		return $this->hasMany(\App\TransactionPayment::class, 'transaction_id');
 	}
 
 	public function location(): BelongsTo
-    {
-		return $this->belongsTo ( \App\BusinessLocation::class, 'location_id' );
+	{
+		return $this->belongsTo(\App\BusinessLocation::class, 'location_id');
 	}
 	public function site()
 	{
-		return $this->belongsTo ( \App\BusisinessEntities::class, 'business_sites_id' );
+		return $this->belongsTo(\App\BusisinessEntities::class, 'business_sites_id');
 	}
 	public function unit()
 	{
-		return $this->belongsTo ( \App\BusinessUnits::class, 'business_units_id' );
+		return $this->belongsTo(\App\BusinessUnits::class, 'business_units_id');
 	}
 
-    public function entities(): BelongsTo
-    {
-        return $this->belongsTo(\App\BusinessEntities::class, 'business_sites_id');
-    }
+	public function entities(): BelongsTo
+	{
+		return $this->belongsTo(\App\BusinessEntities::class, 'business_sites_id');
+	}
 
-    public function units(): BelongsTo
-    {
-        return $this->belongsTo(\App\BusinessUnits::class, 'business_sites_id');
-    }
+	public function units(): BelongsTo
+	{
+		return $this->belongsTo(\App\BusinessUnits::class, 'business_sites_id');
+	}
 
 	public function business(): BelongsTo
-    {
-		return $this->belongsTo ( \App\Business::class, 'business_id' );
+	{
+		return $this->belongsTo(\App\Business::class, 'business_id');
 	}
 
 	public function tax(): BelongsTo
-    {
-		return $this->belongsTo ( \App\TaxRate::class, 'tax_id' );
+	{
+		return $this->belongsTo(\App\TaxRate::class, 'tax_id');
 	}
 
 	public function stock_adjustment_lines(): HasMany
-    {
-		return $this->hasMany ( \App\StockAdjustmentLine::class );
+	{
+		return $this->hasMany(\App\StockAdjustmentLine::class);
 	}
 
 	public function sales_person(): BelongsTo
-    {
-		return $this->belongsTo ( \App\User::class, 'created_by' );
+	{
+		return $this->belongsTo(\App\User::class, 'created_by');
 	}
 
 	public function sale_commission_agent(): BelongsTo
-    {
-		return $this->belongsTo ( \App\User::class, 'commission_agent' );
+	{
+		return $this->belongsTo(\App\User::class, 'commission_agent');
 	}
 
 	public function return_parent(): HasOne
-    {
-		return $this->hasOne ( \App\Transaction::class, 'return_parent_id' );
+	{
+		return $this->hasOne(\App\Transaction::class, 'return_parent_id');
 	}
 
 	public function return_parent_sell()
 	{
-		return $this->belongsTo ( \App\Transaction::class, 'return_parent_id' );
+		return $this->belongsTo(\App\Transaction::class, 'return_parent_id');
 	}
 
 	public function table()
 	{
-		return $this->belongsTo ( \App\Restaurant\ResTable::class, 'res_table_id' );
+		return $this->belongsTo(\App\Restaurant\ResTable::class, 'res_table_id');
 	}
 
 	public function service_staff()
 	{
-		return $this->belongsTo ( \App\User::class, 'res_waiter_id' );
+		return $this->belongsTo(\App\User::class, 'res_waiter_id');
 	}
 
 	public function recurring_invoices()
 	{
-		return $this->hasMany ( \App\Transaction::class, 'recur_parent_id' );
+		return $this->hasMany(\App\Transaction::class, 'recur_parent_id');
 	}
 
 	public function recurring_parent()
 	{
-		return $this->hasOne ( \App\Transaction::class, 'id', 'recur_parent_id' );
+		return $this->hasOne(\App\Transaction::class, 'id', 'recur_parent_id');
 	}
 
 	public function price_group()
 	{
-		return $this->belongsTo ( \App\SellingPriceGroup::class, 'selling_price_group_id' );
+		return $this->belongsTo(\App\SellingPriceGroup::class, 'selling_price_group_id');
 	}
 
 	public function types_of_service()
 	{
-		return $this->belongsTo ( \App\TypesOfService::class, 'types_of_service_id' );
+		return $this->belongsTo(\App\TypesOfService::class, 'types_of_service_id');
 	}
 
-    public function budgetRequest()
-    {
-        return $this->belongsTo ( BudgetRequests::class, 'ref_no','budget_no' );
-    }
+	public function budgetRequest()
+	{
+		return $this->belongsTo(BudgetRequests::class, 'ref_no', 'budget_no');
+	}
 
 	/**
 	 * Retrieves documents path if exists
 	 */
 	public function getDocumentPathAttribute()
 	{
-		$path = !empty( $this->document ) ? asset ( '/uploads/documents/' . $this->document ) : null;
+		$path = !empty($this->document) ? asset('/uploads/documents/' . $this->document) : null;
 
 		return $path;
 	}
 
-    public function scopeForVendor()
-    {
-        return Contact::where('id', $this->vendor()->vendor_id);
-    }
+	public function scopeForVendor()
+	{
+		return Contact::where('id', $this->vendor()->vendor_id);
+	}
 
 	/**
 	 * Removes timestamp from document name
 	 */
 	public function getDocumentNameAttribute()
 	{
-		$document_name = !empty( explode ( '_', $this->document, 2 )[1] ) ? explode ( '_', $this->document, 2 )[1] : $this->document;
+		$document_name = !empty(explode('_', $this->document, 2)[1]) ? explode('_', $this->document, 2)[1] : $this->document;
 
 		return $document_name;
 	}
 
 	public function subscription_invoices()
 	{
-		return $this->hasMany ( \App\Transaction::class, 'recur_parent_id' );
+		return $this->hasMany(\App\Transaction::class, 'recur_parent_id');
 	}
 
 	/**
@@ -201,33 +206,33 @@ class Transaction extends Model
 	 */
 	public function shipping_address($array = false)
 	{
-		$addresses = !empty( $this->order_addresses ) ? json_decode ( $this->order_addresses, true ) : [];
+		$addresses = !empty($this->order_addresses) ? json_decode($this->order_addresses, true) : [];
 
 		$shipping_address = [];
 
-		if (!empty( $addresses['shipping_address'] )) {
-			if (!empty( $addresses['shipping_address']['shipping_name'] )) {
+		if (!empty($addresses['shipping_address'])) {
+			if (!empty($addresses['shipping_address']['shipping_name'])) {
 				$shipping_address['name'] = $addresses['shipping_address']['shipping_name'];
 			}
-			if (!empty( $addresses['shipping_address']['company'] )) {
+			if (!empty($addresses['shipping_address']['company'])) {
 				$shipping_address['company'] = $addresses['shipping_address']['company'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_address_line_1'] )) {
+			if (!empty($addresses['shipping_address']['shipping_address_line_1'])) {
 				$shipping_address['address_line_1'] = $addresses['shipping_address']['shipping_address_line_1'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_address_line_2'] )) {
+			if (!empty($addresses['shipping_address']['shipping_address_line_2'])) {
 				$shipping_address['address_line_2'] = $addresses['shipping_address']['shipping_address_line_2'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_city'] )) {
+			if (!empty($addresses['shipping_address']['shipping_city'])) {
 				$shipping_address['city'] = $addresses['shipping_address']['shipping_city'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_state'] )) {
+			if (!empty($addresses['shipping_address']['shipping_state'])) {
 				$shipping_address['state'] = $addresses['shipping_address']['shipping_state'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_country'] )) {
+			if (!empty($addresses['shipping_address']['shipping_country'])) {
 				$shipping_address['country'] = $addresses['shipping_address']['shipping_country'];
 			}
-			if (!empty( $addresses['shipping_address']['shipping_zip_code'] )) {
+			if (!empty($addresses['shipping_address']['shipping_zip_code'])) {
 				$shipping_address['zipcode'] = $addresses['shipping_address']['shipping_zip_code'];
 			}
 		}
@@ -235,7 +240,7 @@ class Transaction extends Model
 		if ($array) {
 			return $shipping_address;
 		} else {
-			return implode ( ', ', $shipping_address );
+			return implode(', ', $shipping_address);
 		}
 	}
 
@@ -244,33 +249,33 @@ class Transaction extends Model
 	 */
 	public function billing_address($array = false)
 	{
-		$addresses = !empty( $this->order_addresses ) ? json_decode ( $this->order_addresses, true ) : [];
+		$addresses = !empty($this->order_addresses) ? json_decode($this->order_addresses, true) : [];
 
 		$billing_address = [];
 
-		if (!empty( $addresses['billing_address'] )) {
-			if (!empty( $addresses['billing_address']['billing_name'] )) {
+		if (!empty($addresses['billing_address'])) {
+			if (!empty($addresses['billing_address']['billing_name'])) {
 				$billing_address['name'] = $addresses['billing_address']['billing_name'];
 			}
-			if (!empty( $addresses['billing_address']['company'] )) {
+			if (!empty($addresses['billing_address']['company'])) {
 				$billing_address['company'] = $addresses['billing_address']['company'];
 			}
-			if (!empty( $addresses['billing_address']['billing_address_line_1'] )) {
+			if (!empty($addresses['billing_address']['billing_address_line_1'])) {
 				$billing_address['address_line_1'] = $addresses['billing_address']['billing_address_line_1'];
 			}
-			if (!empty( $addresses['billing_address']['billing_address_line_2'] )) {
+			if (!empty($addresses['billing_address']['billing_address_line_2'])) {
 				$billing_address['address_line_2'] = $addresses['billing_address']['billing_address_line_2'];
 			}
-			if (!empty( $addresses['billing_address']['billing_city'] )) {
+			if (!empty($addresses['billing_address']['billing_city'])) {
 				$billing_address['city'] = $addresses['billing_address']['billing_city'];
 			}
-			if (!empty( $addresses['billing_address']['billing_state'] )) {
+			if (!empty($addresses['billing_address']['billing_state'])) {
 				$billing_address['state'] = $addresses['billing_address']['billing_state'];
 			}
-			if (!empty( $addresses['billing_address']['billing_country'] )) {
+			if (!empty($addresses['billing_address']['billing_country'])) {
 				$billing_address['country'] = $addresses['billing_address']['billing_country'];
 			}
-			if (!empty( $addresses['billing_address']['billing_zip_code'] )) {
+			if (!empty($addresses['billing_address']['billing_zip_code'])) {
 				$billing_address['zipcode'] = $addresses['billing_address']['billing_zip_code'];
 			}
 		}
@@ -278,23 +283,23 @@ class Transaction extends Model
 		if ($array) {
 			return $billing_address;
 		} else {
-			return implode ( ', ', $billing_address );
+			return implode(', ', $billing_address);
 		}
 	}
 
 	public function cash_register_payments()
 	{
-		return $this->hasMany ( \App\CashRegisterTransaction::class );
+		return $this->hasMany(\App\CashRegisterTransaction::class);
 	}
 
 	public function media()
 	{
-		return $this->morphMany ( \App\Media::class, 'model' );
+		return $this->morphMany(\App\Media::class, 'model');
 	}
 
 	public function transaction_for()
 	{
-		return $this->belongsTo ( \App\User::class, 'expense_for' );
+		return $this->belongsTo(\App\User::class, 'expense_for');
 	}
 
 	/**
@@ -303,7 +308,7 @@ class Transaction extends Model
 	 */
 	public function preferredAccount()
 	{
-		return $this->belongsTo ( \App\Account::class, 'prefer_payment_account' );
+		return $this->belongsTo(\App\Account::class, 'prefer_payment_account');
 	}
 
 	/**
@@ -312,21 +317,21 @@ class Transaction extends Model
 	public static function discountTypes()
 	{
 		return [
-			'fixed'      => __ ( 'lang_v1.fixed' ),
-			'percentage' => __ ( 'lang_v1.percentage' ),
+			'fixed'      => __('lang_v1.fixed'),
+			'percentage' => __('lang_v1.percentage'),
 		];
 	}
 
 	public static function transactionTypes()
 	{
 		return [
-			'sell'            => __ ( 'sale.sale' ),
-			'purchase'        => __ ( 'lang_v1.purchase' ),
-			'sell_return'     => __ ( 'lang_v1.sell_return' ),
-			'purchase_return' => __ ( 'lang_v1.purchase_return' ),
-			'opening_balance' => __ ( 'lang_v1.opening_balance' ),
-			'payment'         => __ ( 'lang_v1.payment' ),
-			'ledger_discount' => __ ( 'lang_v1.ledger_discount' ),
+			'sell'            => __('sale.sale'),
+			'purchase'        => __('lang_v1.purchase'),
+			'sell_return'     => __('lang_v1.sell_return'),
+			'purchase_return' => __('lang_v1.purchase_return'),
+			'opening_balance' => __('lang_v1.opening_balance'),
+			'payment'         => __('lang_v1.payment'),
+			'ledger_discount' => __('lang_v1.ledger_discount'),
 		];
 	}
 
@@ -334,11 +339,11 @@ class Transaction extends Model
 	{
 		$payment_status = $transaction->payment_status;
 
-		if (in_array ( $payment_status, [ 'partial', 'due' ] ) && !empty( $transaction->pay_term_number ) && !empty( $transaction->pay_term_type )) {
-			$transaction_date = \Carbon::parse ( $transaction->transaction_date );
-			$due_date         = $transaction->pay_term_type == 'days' ? $transaction_date->addDays ( $transaction->pay_term_number ) : $transaction_date->addMonths ( $transaction->pay_term_number );
-			$now              = \Carbon::now ();
-			if ($now->gt ( $due_date )) {
+		if (in_array($payment_status, ['partial', 'due']) && !empty($transaction->pay_term_number) && !empty($transaction->pay_term_type)) {
+			$transaction_date = \Carbon::parse($transaction->transaction_date);
+			$due_date         = $transaction->pay_term_type == 'days' ? $transaction_date->addDays($transaction->pay_term_number) : $transaction_date->addMonths($transaction->pay_term_number);
+			$now              = \Carbon::now();
+			if ($now->gt($due_date)) {
 				$payment_status = $payment_status == 'due' ? 'overdue' : 'partial-overdue';
 			}
 		}
@@ -351,11 +356,11 @@ class Transaction extends Model
 	 */
 	public function getDueDateAttribute()
 	{
-		$transaction_date = \Carbon::parse ( $this->transaction_date );
-		if (!empty( $this->pay_term_type ) && !empty( $this->pay_term_number )) {
-			$due_date = $this->pay_term_type == 'days' ? $transaction_date->addDays ( $this->pay_term_number ) : $transaction_date->addMonths ( $this->pay_term_number );
+		$transaction_date = \Carbon::parse($this->transaction_date);
+		if (!empty($this->pay_term_type) && !empty($this->pay_term_number)) {
+			$due_date = $this->pay_term_type == 'days' ? $transaction_date->addDays($this->pay_term_number) : $transaction_date->addMonths($this->pay_term_number);
 		} else {
-			$due_date = $transaction_date->addDays ( 0 );
+			$due_date = $transaction_date->addDays(0);
 		}
 
 		return $due_date;
@@ -363,7 +368,7 @@ class Transaction extends Model
 
 	public static function getSellStatuses()
 	{
-		return [ 'final' => __ ( 'sale.final' ), 'draft' => __ ( 'sale.draft' ), 'quotation' => __ ( 'lang_v1.quotation' ), 'proforma' => __ ( 'lang_v1.proforma' ) ];
+		return ['final' => __('sale.final'), 'draft' => __('sale.draft'), 'quotation' => __('lang_v1.quotation'), 'proforma' => __('lang_v1.proforma')];
 	}
 
 	/**
@@ -373,18 +378,18 @@ class Transaction extends Model
 	{
 		$properties = [];
 
-		if (in_array ( $this->type, [ 'sell_transfer' ] )) {
-			$properties = [ 'status' ];
-		} elseif (in_array ( $this->type, [ 'sell' ] )) {
-			$properties = [ 'type', 'status', 'sub_status', 'shipping_status', 'payment_status', 'final_total' ];
-		} elseif (in_array ( $this->type, [ 'purchase' ] )) {
-			$properties = [ 'type', 'status', 'payment_status', 'final_total' ];
-		} elseif (in_array ( $this->type, [ 'expense' ] )) {
-			$properties = [ 'payment_status' ];
-		} elseif (in_array ( $this->type, [ 'sell_return' ] )) {
-			$properties = [ 'type', 'payment_status', 'final_total' ];
-		} elseif (in_array ( $this->type, [ 'purchase_return' ] )) {
-			$properties = [ 'type', 'payment_status', 'final_total' ];
+		if (in_array($this->type, ['sell_transfer'])) {
+			$properties = ['status'];
+		} elseif (in_array($this->type, ['sell'])) {
+			$properties = ['type', 'status', 'sub_status', 'shipping_status', 'payment_status', 'final_total'];
+		} elseif (in_array($this->type, ['purchase'])) {
+			$properties = ['type', 'status', 'payment_status', 'final_total'];
+		} elseif (in_array($this->type, ['expense'])) {
+			$properties = ['payment_status'];
+		} elseif (in_array($this->type, ['sell_return'])) {
+			$properties = ['type', 'payment_status', 'final_total'];
+		} elseif (in_array($this->type, ['purchase_return'])) {
+			$properties = ['type', 'payment_status', 'final_total'];
 		}
 
 		return $properties;
@@ -392,20 +397,19 @@ class Transaction extends Model
 
 	public function scopeOverDue($query)
 	{
-		return $query->whereIn ( 'transactions.payment_status', [ 'due', 'partial' ] )
-		             ->whereNotNull ( 'transactions.pay_term_number' )
-		             ->whereNotNull ( 'transactions.pay_term_type' )
-		             ->whereRaw ( "IF(transactions.pay_term_type='days', DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number DAY) < CURDATE(), DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number MONTH) < CURDATE())" )
-		;
+		return $query->whereIn('transactions.payment_status', ['due', 'partial'])
+			->whereNotNull('transactions.pay_term_number')
+			->whereNotNull('transactions.pay_term_type')
+			->whereRaw("IF(transactions.pay_term_type='days', DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number DAY) < CURDATE(), DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number MONTH) < CURDATE())");
 	}
 
 	public static function sell_statuses()
 	{
 		return [
-			'final'     => __ ( 'sale.final' ),
-			'draft'     => __ ( 'sale.draft' ),
-			'quotation' => __ ( 'lang_v1.quotation' ),
-			'proforma'  => __ ( 'lang_v1.proforma' ),
+			'final'     => __('sale.final'),
+			'draft'     => __('sale.draft'),
+			'quotation' => __('lang_v1.quotation'),
+			'proforma'  => __('lang_v1.proforma'),
 		];
 	}
 
@@ -413,23 +417,23 @@ class Transaction extends Model
 	{
 		if ($only_key_value) {
 			return [
-				'ordered'   => __ ( 'lang_v1.ordered' ),
-				'partial'   => __ ( 'lang_v1.partial' ),
-				'completed' => __ ( 'restaurant.completed' ),
+				'ordered'   => __('lang_v1.ordered'),
+				'partial'   => __('lang_v1.partial'),
+				'completed' => __('restaurant.completed'),
 			];
 		}
 
 		return [
 			'ordered'   => [
-				'label' => __ ( 'lang_v1.ordered' ),
+				'label' => __('lang_v1.ordered'),
 				'class' => 'bg-info',
 			],
 			'partial'   => [
-				'label' => __ ( 'lang_v1.partial' ),
+				'label' => __('lang_v1.partial'),
 				'class' => 'bg-yellow',
 			],
 			'completed' => [
-				'label' => __ ( 'restaurant.completed' ),
+				'label' => __('restaurant.completed'),
 				'class' => 'bg-green',
 			],
 		];
@@ -438,12 +442,11 @@ class Transaction extends Model
 	public function salesOrders()
 	{
 		$sales_orders = null;
-		if (!empty( $this->sales_order_ids )) {
-			$sales_orders = Transaction::where ( 'business_id', $this->business_id )
-			                           ->where ( 'type', 'sales_order' )
-			                           ->whereIn ( 'id', $this->sales_order_ids )
-			                           ->get ()
-			;
+		if (!empty($this->sales_order_ids)) {
+			$sales_orders = Transaction::where('business_id', $this->business_id)
+				->where('type', 'sales_order')
+				->whereIn('id', $this->sales_order_ids)
+				->get();
 		}
 
 		return $sales_orders;
@@ -451,16 +454,16 @@ class Transaction extends Model
 
 	public function hms_booking_lines()
 	{
-		return $this->hasMany ( \Modules\Hms\Entities\HmsBookingLine::class );
+		return $this->hasMany(\Modules\Hms\Entities\HmsBookingLine::class);
 	}
 
 	public function hms_booking_extras()
 	{
-		return $this->hasMany ( \Modules\Hms\Entities\HmsBookingExtra::class );
+		return $this->hasMany(\Modules\Hms\Entities\HmsBookingExtra::class);
 	}
 
-    public function TransactionPayments(): HasMany
-    {
-        return $this->hasMany ( TransactionPayment::class,);
-    }
+	public function TransactionPayments(): HasMany
+	{
+		return $this->hasMany(TransactionPayment::class,);
+	}
 }
