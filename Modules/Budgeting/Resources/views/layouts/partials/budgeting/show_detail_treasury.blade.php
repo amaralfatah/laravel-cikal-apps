@@ -116,7 +116,8 @@
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                 {!! Form::select(
                                     'business_units_id',
-                                    [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
+                                    // [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
+                                    $units,
                                     optional($query->businessUnit)->id,
                                     ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
                                 ) !!}

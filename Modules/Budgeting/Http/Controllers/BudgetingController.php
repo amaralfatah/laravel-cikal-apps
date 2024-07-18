@@ -1878,11 +1878,13 @@ class BudgetingController extends Controller
     {
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
+            $business_id = auth()->user()->business_id;
             $data = $this->budgetService->viewData->showDetails($id);
-            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $data['budgetTypes'] = BudgetType::dropdown();
+            $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
+            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
 
-            // return response()->json(['data' => $data]);
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }
     }
@@ -1893,11 +1895,11 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id);
             $data['budget_types'] = BudgetType::dropdown();
-            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
+            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['taxRates'] = TaxRate::forDropdown($business_id);
 
-            // return response()->json(['data' => $data]);
             return view('budgeting::layouts.partials.budgeting.show_detail_treasury', $data);
         }
     }
@@ -1912,7 +1914,8 @@ class BudgetingController extends Controller
             $data['coa']    = ChartOfAccount::forDropdown($business_id);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);
-            $data['units']    = BusinessUnits::forDropdown($business_id);
+            $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
+            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['expenseCategories'] = ExpenseCategory::forDropDownBudget($business_id);
             $data['vendor'] = Contact::suppliersDropdown($business_id);

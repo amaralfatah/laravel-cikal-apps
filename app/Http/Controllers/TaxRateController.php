@@ -452,11 +452,13 @@ class TaxRateController extends Controller
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
             $selectedContactType = $contactType ? 1 : 0;
+            $coreUnits = collect(BusinessUnits::forDropdown($business_id))->toArray();
+            $units = array_merge(['' => 'Multiple Units'], $coreUnits ?? []);
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
             return view(
                 'tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes', 'budgetTypes')
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes', 'budgetTypes', 'units')
             );
         }
         return false;

@@ -114,8 +114,9 @@
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                 {!! Form::select(
                                     'business_units_id',
-                                    [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
-                                    optional($query->businessUnit)->id,
+                                    // [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
+                                    $units,
+                                    optional($query->businessUnit)->ids,
                                     ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
@@ -158,13 +159,14 @@
                             <div>
                                 {!! Form::select(
                                     'budget_type',
-                                    [
-                                        'vendor_payment' => 'Vendor Payment',
-                                        'advance' => 'Advance',
-                                        'reimbursement' => 'Reimbursement',
-                                        'runds_receipt' => 'Funds Receipt',
-                                        'lpj' => 'LPJ',
-                                    ],
+                                    // [
+                                    //     'vendor_payment' => 'Vendor Payment',
+                                    //     'advance' => 'Advance',
+                                    //     'reimbursement' => 'Reimbursement',
+                                    //     'runds_receipt' => 'Funds Receipt',
+                                    //     'lpj' => 'LPJ',
+                                    // ],
+                                    $budgetTypes,
                                     $query->budget_type,
                                     ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
                                 ) !!}

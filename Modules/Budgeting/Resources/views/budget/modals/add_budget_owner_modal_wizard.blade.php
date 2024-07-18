@@ -722,7 +722,7 @@
                         data: 'units_name',
                         name: 'bu.name',
                         render: function(data, type, row, meta) {
-                            return data ? data : 'Multiple Unit';
+                            return data ? data : 'Multiple Units';
                         }
                     }, {
                         data: 'department',
