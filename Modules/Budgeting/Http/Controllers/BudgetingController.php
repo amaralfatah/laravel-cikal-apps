@@ -1882,7 +1882,7 @@ class BudgetingController extends Controller
             $data = $this->budgetService->viewData->showDetails($id);
             $data['budgetTypes'] = BudgetType::dropdown();
             $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
-            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
+            $data['units'] = [null => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
 
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
@@ -1896,7 +1896,7 @@ class BudgetingController extends Controller
             $data = $this->budgetService->viewData->showDetails($id);
             $data['budget_types'] = BudgetType::dropdown();
             $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
-            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
+            $data['units'] = ['' => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['taxRates'] = TaxRate::forDropdown($business_id);
 
@@ -1915,7 +1915,7 @@ class BudgetingController extends Controller
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);
             $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
-            $data['units'] = array_merge(['' => 'Multiple Units'], $units ?? []);
+            $data['units'] = ['' => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['expenseCategories'] = ExpenseCategory::forDropDownBudget($business_id);
             $data['vendor'] = Contact::suppliersDropdown($business_id);

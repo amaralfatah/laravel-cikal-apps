@@ -453,7 +453,7 @@ class TaxRateController extends Controller
             $taxRates = TaxRate::forDropdown($business_id);
             $selectedContactType = $contactType ? 1 : 0;
             $coreUnits = collect(BusinessUnits::forDropdown($business_id))->toArray();
-            $units = array_merge(['' => 'Multiple Units'], $coreUnits ?? []);
+            $units = ['' => 'Multiple Units'] + $coreUnits;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
 
             return view(
