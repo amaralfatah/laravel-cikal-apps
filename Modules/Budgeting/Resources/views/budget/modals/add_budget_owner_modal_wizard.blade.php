@@ -734,7 +734,9 @@
                         // data: 'budget_type',
                         // name: 'budget_requests.budget_type'
                         data: 'budget_types.name',
-                        name: 'budget_types.name'
+                        name: 'budget_types.name',
+                        orderable: false,
+                        searchable: false,
                     }, {
                         data: 'coa_name',
                         name: 'budget_requests.coa'
@@ -742,7 +744,9 @@
                         // data: 'invoice_type',
                         // name: 'budget_requests.invoice_type'
                         data: 'invoice_types.name',
-                        name: 'invoice_types.name'
+                        name: 'invoice_types.name',
+                        orderable: false,
+                        searchable: false,
                     }, {
                         data: 'amount',
                         name: 'budget_requests.amount'
