@@ -4,6 +4,7 @@ namespace Modules\Budgeting\Http\Controllers;
 
 use App\Attachment;
 use App\BudgetApprovalHistory;
+use App\BudgetType;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
@@ -137,12 +138,7 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $locationPermitted = auth()->user()->permitted_locations();
-            $entitiesPermitted = auth()->user()->permitted_locations_entities();
-            $unitsPermitted = auth()->user()->permitted_locations_units();
-            // return response()->json(['locations' => $locationPermitted, 'entitiesPermitted' => $entitiesPermitted, 'unitsPermitted' => $unitsPermitted, 'user' => auth()->user()]);
             $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
-            // return response()->json(['data' => $query->get()]);
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {
@@ -151,7 +147,9 @@ class BudgetingController extends Controller
                         ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bt.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
                 });
             }
             return $this->budgetService->viewData->table->owner($query);
@@ -213,6 +211,8 @@ class BudgetingController extends Controller
                         ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bt.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('it.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
                 });
             }
@@ -1892,6 +1892,7 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id);
+            $data['budget_types'] = BudgetType::dropdown();
             $data['units']    = BusinessUnits::forDropdown($business_id);
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['taxRates'] = TaxRate::forDropdown($business_id);
@@ -1907,6 +1908,7 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
             // return response()->json(['data' => $data['query']]);
+            $data['budgetTypes'] = BudgetType::dropdown();
             $data['coa']    = ChartOfAccount::forDropdown($business_id);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
             $data['sites'] = BusinessLocation::forDropdown($business_id);

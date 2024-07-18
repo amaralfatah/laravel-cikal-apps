@@ -29,6 +29,7 @@
                                     <th>@lang('budgeting::general.budget_no')</th>
                                     <th>@lang('budgeting::general.budget_type')</th>
                                     <th>@lang('budgeting::core.status')</th>
+                                    <th>invoice type</th>
                                     <th>@lang('business.business_units')</th>
                                     <th>@lang('essentials::lang.employee')</th>
                                     <th>@lang('lang_v1.email_address')</th>
@@ -160,8 +161,11 @@
                         name: 'budget_no'
                     },
                     {
-                        data: 'budget_type',
-                        name: 'budget_requests.budget_type'
+                        // data: 'budget_type',
+                        // name: 'budget_requests.budget_type'
+                        data: 'budget_type_name',
+                        name: 'bt.name',
+                        orderable: false,
                     },
                     {
                         data: 'status',
@@ -169,10 +173,17 @@
                         search: false
                     },
                     {
+                        data: 'invoice_type_name',
+                        name: 'it.name',
+                    },
+                    {
                         data: 'units_name',
                         // name: 'bu.name',
                         name: 'units_name',
-                        search: false
+                        // searchable: false,
+                        render: function(data, type, row, meta) {
+                            return data ? data : 'Multiple Unit';
+                        }
                     },
                     {
                         data: 'added_by',

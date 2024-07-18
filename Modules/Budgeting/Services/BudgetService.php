@@ -380,6 +380,8 @@ class BudgetService
                 'tc.payment_status',
                 'tc.wht_percentage',
                 'tc.final_total',
+                'bt.name as budget_type_name',
+                'it.name as invoice_type_name',
                 'budget_requests.coa',
                 'budget_requests.created_at as date',
                 'budget_requests.status',
@@ -425,6 +427,8 @@ class BudgetService
             ->leftJoin('categories as cat', 'budget_requests.category_id', '=', 'cat.id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
+            ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
+            ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             // ->where('budget_requests.created_by', $userId)
             ->whereNull('budget_requests.deleted_at')
             // ->with(['approval', 'budgetRequestDetails'])
@@ -454,6 +458,8 @@ class BudgetService
                 'budget_requests.invoice_type',
                 'coas.name as coa_name',
                 'budget_requests.tax_rate_id',
+                'bt.name as budget_type_name',
+                'it.name as invoice_type_name',
                 'tr.tax_object_desc as tax_rate_name',
                 'tr.tax_object_code as tax_rate_code',
                 'budget_requests.budget_no',
@@ -490,6 +496,8 @@ class BudgetService
             ->leftJoin('budget_approval_statuses as bc', 'budget_approvals.approval_by_budget_controller', '=', 'bc.status_id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
+            ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
+            ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             ->groupBy('budget_no')
             ->orderBy('tc.payment_status', 'desc')
             ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
@@ -958,11 +966,11 @@ class BudgetService
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
 
-        $isNpwpVendor = $budgetRequest->contact->is_npwp;
+        $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
         // $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
-        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount : $data['finalAmount'] * optional($payloadBR->contact->tax_rate)->amount_non_npwp;
-        $wht = $payloadBR->contact->tax_rate ? $wht : 0;
+        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+        $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
 
         $budgetRequest['employee_name'] = $data['employeeName'];
         $budgetRequest['invoice_number'] = $data['invoiceNumber'];
@@ -1016,7 +1024,7 @@ class BudgetService
             $transaction_number = generateUniqueNumber();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
             // $coaVendor = Contact::where('id', $request->vendor_id)->select('coa_id')->firstOrFail();
-            $coaVendor = $request->contact->coa_id;
+            $coaVendor = optional($request->contact)->coa_id ?? null;
 
             // -- new logic
             $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
@@ -1049,7 +1057,8 @@ class BudgetService
                 'notes' => $request->desc,
             ];
             $ppn = null;
-            if (!blank($request->taxRate->coa_id)) {
+
+            if (!blank(optional($request->taxRate)->coa_id)) {
                 $ppn = [
                     'created_by_id' => $request->created_by,
                     'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
@@ -1058,7 +1067,7 @@ class BudgetService
                     'business_sites_id' => $request->business_sites_id,
                     'business_units_id' => $request->business_units_id,
                     'currency_id' => $business->currency_id,
-                    'chart_of_account_id' => $request->taxRate->coa_id,
+                    'chart_of_account_id' => optional($request->taxRate)->coa_id ?? null,
                     'transaction_type' => $transaction_type,
                     'date' => Carbon::now()->toDateString(),
                     'month' => Carbon::now()->month,
@@ -1069,9 +1078,10 @@ class BudgetService
                     'notes' => $request->desc,
                 ];
             }
+
             $pph = null;
-            if (!blank($request->contact->taxRate->coa_id)) {
-                $pphName = $request->contact->taxRate->name;
+            if (!blank(optional(optional($request->contact)->taxRate)->coa_id)) {
+                $pphName = optional(optional($request->contact)->taxRate)->name;
                 $pph = [
                     'created_by_id' => $request->created_by,
                     'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
@@ -1080,7 +1090,7 @@ class BudgetService
                     'business_sites_id' => $request->business_sites_id,
                     'business_units_id' => $request->business_units_id,
                     'currency_id' => $business->currency_id,
-                    'chart_of_account_id' => $request->contact->taxRate->coa_id,
+                    'chart_of_account_id' => optional(optional($request->contact)->taxRate)->coa_id ?? null,
                     'transaction_type' => $transaction_type,
                     'date' => Carbon::now()->toDateString(),
                     'month' => Carbon::now()->month,
@@ -1095,6 +1105,7 @@ class BudgetService
                     'notes' => $request->desc,
                 ];
             }
+
             $totalPayment = [
                 'created_by_id' => $request->created_by,
                 'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,

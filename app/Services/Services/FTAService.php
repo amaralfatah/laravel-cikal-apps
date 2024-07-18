@@ -29,7 +29,7 @@ class FTAService
                 'transactions',
                 'attachments', 'transactionPayments', 'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
-                }, 'budgetRequestDetails'
+                }, 'budgetRequestDetails', 'budgetTypes'
             ])
             ->where(function ($query) {
                 $query->where('budget_approvals.approval_by_budget_creator', 3)

@@ -300,23 +300,26 @@
                     },
                     {
                         data: 'units_name',
-                        name: 'bu.name'
+                        name: 'bu.name',
+                        render: function(data, type, row, meta) {
+                            return data ? data : 'Multiple Unit';
+                        }
                     },
                     {
                         data: 'desc',
                         name: 'budget_requests.desc'
                     },
                     {
-                        data: 'budget_type',
-                        name: 'budget_requests.budget_type'
+                        data: 'budget_type_name',
+                        name: 'bt.name'
                     },
                     {
                         data: 'coa_name',
                         name: 'budget_requests.coa'
                     },
                     {
-                        data: 'invoice_type',
-                        name: 'budget_requests.invoice_type'
+                        data: 'invoice_type_name',
+                        name: 'it.name'
                     },
                     {
                         data: 'vendor_name',

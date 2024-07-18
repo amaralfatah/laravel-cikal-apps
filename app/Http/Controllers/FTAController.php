@@ -112,9 +112,10 @@ class FTAController extends Controller
                             $query->withoutGlobalScope('isShow');
                         }])
                         ->findOrFail($id);
-                    // -- save journal entry to accounting
 
+                    // -- save journal entry to accounting when change status to verify to payment
                     $this->budgetService->mappingToAccounting($budgetDetail);
+                    // return response()->json(['data' => $test]);
                     // end new flow
                 }
 

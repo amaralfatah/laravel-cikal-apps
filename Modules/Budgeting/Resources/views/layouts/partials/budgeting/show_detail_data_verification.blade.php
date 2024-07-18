@@ -197,13 +197,14 @@
                             <div>
                                 {!! Form::select(
                                     'budget_type_name',
-                                    [
-                                        'vendor_payment' => 'Vendor Payment',
-                                        'advance' => 'Advance',
-                                        'reimbursement' => 'Reimbursement',
-                                        'runds_receipt' => 'Funds Receipt',
-                                        'lpj' => 'LPJ',
-                                    ],
+                                    // [
+                                    //     'vendor_payment' => 'Vendor Payment',
+                                    //     'advance' => 'Advance',
+                                    //     'reimbursement' => 'Reimbursement',
+                                    //     'runds_receipt' => 'Funds Receipt',
+                                    //     'lpj' => 'LPJ',
+                                    // ],
+                                    $budgetTypes,
                                     $query->budget_type,
                                     [
                                         'class' => 'form-control select2',
@@ -474,8 +475,10 @@
                                 {!! Form::label('tax_wht_desc', __('Withholding Tax Description') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht_desc',
-                                    $query->contact->taxRate
-                                        ? optional($query->contact->taxRate)->name . '  -  ' . optional($query->contact->taxRate)->tax_object_desc
+                                    optional($query->contact)->taxRate
+                                        ? optional(optional($query->contact)->taxRate)->name .
+                                            '  -  ' .
+                                            optional(optional($query->contact)->taxRate)->tax_object_desc
                                         : 'No-WHT',
                                     [
                                         'class' => 'form-control',
@@ -518,10 +521,15 @@
                                 {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht',
-                                    $query->contact->taxRate
-                                        ? ($query->contact->is_npwp == 1
-                                            ? number_format($query->amount * optional($query->contact->taxRate)->amount, 0, ',', '.')
-                                            : number_format($query->amount * optional($query->contact->taxRate)->amount_non_npwp, 0, ',', '.'))
+                                    optional($query->contact)->taxRate
+                                        ? (optional($query->contact)->is_npwp == 1
+                                            ? number_format($query->amount * optional(optional($query->contact)->taxRate)->amount, 0, ',', '.')
+                                            : number_format(
+                                                $query->amount * optional(optional($query->contact)->taxRate)->amount_non_npwp,
+                                                0,
+                                                ',',
+                                                '.',
+                                            ))
                                         : 0,
                                     [
                                         'class' => 'form-control',
@@ -620,7 +628,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_name', __('Bank Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_name', $query->contact->custom_field2, [
+                            {!! Form::text('bank_name', optional($query->contact)->custom_field2, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -631,7 +639,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_name', $query->contact->custom_field3, [
+                            {!! Form::text('bank_account_name', optional($query->contact)->custom_field3, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -642,7 +650,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_number', $query->contact->custom_field1, [
+                            {!! Form::text('bank_account_number', optional($query->contact)->custom_field1, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -653,7 +661,7 @@
                         <div class="form-group">
                             {!! Form::label('bank_account_address', __('Bank Account Adddress')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_address', $query->contact->custom_field4, [
+                            {!! Form::text('bank_account_address', optional($query->contact)->custom_field4, [
                                 'class' => 'form-control',
                                 'disabled',
                                 'placeholder' => __('-'),
@@ -838,7 +846,7 @@
 
                             <div class="form-group">
                                 {!! Form::label('vendor', __('tax_rate.vendor')) !!}
-                                {!! Form::text('vendor', $query->contact->supplier_business_name, [
+                                {!! Form::text('vendor', optional($query->contact)->supplier_business_name, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -856,7 +864,7 @@
 
                             <div class="form-group">
                                 {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
-                                {!! Form::text('bank_account_number', $query->contact->custom_field1, [
+                                {!! Form::text('bank_account_number', optional($query->contact)->custom_field1, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -864,7 +872,7 @@
                             </div>
                             <div class="form-group">
                                 {!! Form::label('bank_name', __('Bank Name')) !!}
-                                {!! Form::text('bank_name', $query->contact->custom_field2, [
+                                {!! Form::text('bank_name', optional($query->contact)->custom_field2, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -872,7 +880,7 @@
                             </div>
                             <div class="form-group">
                                 {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
-                                {!! Form::text('bank_account_name', $query->contact->custom_field3, [
+                                {!! Form::text('bank_account_name', optional($query->contact)->custom_field3, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'placeholder' => __('-'),
@@ -1554,7 +1562,9 @@
                     obj[item.name] = item.value;
                     return obj;
                 }, {});
-
+                console.log({
+                    updatedData
+                });
                 updatedData['coa_id'] = updatedData['editCoaId'];
                 updatedData['coa_sub_id'] = updatedData['editSubCoaId'];
                 // Update the row data in DataTable

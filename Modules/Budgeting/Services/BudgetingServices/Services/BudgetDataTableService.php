@@ -201,6 +201,9 @@ class BudgetDataTableService
                     }
                 }
             })
+            // ->filterColumn('budget_types.name', function ($query, $keyword) {
+            //     $query->whereRaw('LOWER(budget_types.name) LIKE ?', ["%{$keyword}%"]);
+            // })
             ->rawColumns(['action', 'budget_no',  'amount', 'reported_document', 'date', 'status', 'approval_creator', 'approval_owner', 'approval_controller'])
             ->make(true);
     }

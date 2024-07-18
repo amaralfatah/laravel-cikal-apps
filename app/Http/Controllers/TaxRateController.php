@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\BudgetType;
 use App\Enums\PaymentStatusEnum;
 use App\BusinessLocation;
 use App\BusinessEntities;
@@ -365,7 +366,7 @@ class TaxRateController extends Controller
         return view('tax_rate.setting');
     }
 
-    public function budgetRequestTable()
+    public function budgetRequestTable(Request $request)
     {
         if (request()->ajax()) {
 
@@ -373,7 +374,21 @@ class TaxRateController extends Controller
                 ->getDetailBudgetRequest()
                 ->with(['transactions:id,ref_no,payment_status', 'contact', 'taxRate', 'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
-                }]);
+                }, 'budgetTypes', 'invoiceTypes']);
+
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_requests.budget_no', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bt.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
+                });
+            }
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
@@ -391,7 +406,8 @@ class TaxRateController extends Controller
             }
 
             if (request()->has('is_advance')) {
-                $query->where('budget_requests.budget_type', 'advance');
+                // $query->where('budget_requests.budget_type', 'advance');
+                $query->where('budget_requests.budget_type', '2');
             }
 
             if (request()->filled('business_sites_id')) {
@@ -432,6 +448,7 @@ class TaxRateController extends Controller
             $query = $data['query'];
             $dataTable = $data['dataTable'];
             $paymentTypes = $data['paymentTypes'];
+            $budgetTypes = BudgetType::dropdown();
             $contactType = Contact::checkContactType($business_id, $query->vendor->id);
             $taxRates = TaxRate::forDropdown($business_id);
             $selectedContactType = $contactType ? 1 : 0;
@@ -439,7 +456,7 @@ class TaxRateController extends Controller
 
             return view(
                 'tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes')
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes', 'budgetTypes')
             );
         }
         return false;

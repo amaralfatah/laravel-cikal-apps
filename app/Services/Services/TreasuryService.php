@@ -149,25 +149,25 @@ class TreasuryService
                 return '<span class="text-capitalize">' . $row->invoice_type . '</span>';
             })
             ->addColumn('vendor_name', function ($row) {
-                return $row->contact->supplier_business_name;
+                return optional($row->contact)->supplier_business_name;
             })
             ->addColumn('vendor_email', function ($row) {
-                return $row->contact->email;
+                return optional($row->contact)->email;
             })
             ->addColumn('vendor_phone_number', function ($row) {
-                return $row->contact->mobile;
+                return optional($row->contact)->mobile;
             })
             ->addColumn('vendor_tax_number', function ($row) {
-                return $row->contact->tax_number;
+                return optional($row->contact)->tax_number;
             })
             ->addColumn('vendor_bank_name', function ($row) {
-                return $row->contact->custom_field1;
+                return optional($row->contact)->custom_field1;
             })
             ->addColumn('vendor_bank_accounts', function ($row) {
-                return $row->contact->custom_field2;
+                return optional($row->contact)->custom_field2;
             })
             ->addColumn('vendor_bank_account_holder', function ($row) {
-                return $row->contact->custom_field3;
+                return optional($row->contact)->custom_field3;
             })
             ->addColumn('fta_status', function ($row) {
                 return $row->ftaStatuses->name;
@@ -217,7 +217,7 @@ class TreasuryService
                 'contact', 'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
                 }, 'transactionPayments',
-                'transactions'
+                'transactions', 'budgetTypes', 'invoiceTypes'
             ])
             ->addSelect('budget_requests.vendor_id')
             // ->whereHas('taxRate') // this part to  be commented becaus tax rate not update any more from tax systeem but direectly from ddata verificaation

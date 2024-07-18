@@ -74,6 +74,7 @@
                                     <th>status</th>
                                     <th>{{ __('Tax Selection') }}</th>
                                     <th>Budget Type</th>
+                                    <th>Invoice Type</th>
                                     <th>CoA</th>
                                     <th>Date</th>
                                     <th>Added By</th>
@@ -197,8 +198,20 @@
                         name: 'tr.tax_object_desc'
                     },
                     {
-                        data: 'budget_type',
-                        name: 'budget_requests.budget_type'
+                        // data: 'budget_type',
+                        // name: 'budget_requests.budget_type'
+                        data: 'budget_type_name',
+                        name: 'bt.name',
+                        orderaable: false,
+                        // searchable: false,
+                    },
+                    {
+                        // data: 'budget_type',
+                        // name: 'budget_requests.budget_type'
+                        data: 'invoice_type_name',
+                        name: 'it.name',
+                        orderaable: false,
+                        // searchable: false,
                     },
                     {
                         data: 'coa_name',
@@ -250,7 +263,10 @@
                     },
                     {
                         data: 'units_name',
-                        name: 'bu.name'
+                        name: 'bu.name',
+                        render: function(data, type, row, meta) {
+                            return data ? data : 'Multiple Unit';
+                        }
                     },
                     {
                         data: 'desc',
