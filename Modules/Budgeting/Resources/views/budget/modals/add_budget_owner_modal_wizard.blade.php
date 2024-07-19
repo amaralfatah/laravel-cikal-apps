@@ -284,7 +284,6 @@
                         data-table-id="data-table-recent"></th>
                 <th style="font-size: 13px;">Budget No</th>
                 <th style="font-size: 13px;">Date</th>
-                <th style="font-size: 13px;">priority</th>
                 <th style="font-size: 13px;">Chart of Account</th>
                 <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                 <th style="font-size: 13px;">{{ __('creator approval') }}</th>
@@ -294,6 +293,7 @@
                 <th style="font-size: 13px;">Business Entities</th>
                 <th style="font-size: 13px;">Business Sites</th>
                 <th style="font-size: 13px;">Business Units</th>
+                <th style="font-size: 13px;">priority</th>
                 <th style="font-size: 13px;">Budget Type</th>
                 <th style="font-size: 13px;">Department</th>
                 <th style="font-size: 13px;">Added By</th>
@@ -692,10 +692,6 @@
                         name: 'budget_requests.created_at'
                     },
                     {
-                        data: 'payment_type',
-                        name: 'budget_requests.payment_type'
-                    },
-                    {
                         data: 'coa_name',
                         name: 'budget_requests.coa'
                     },
@@ -733,6 +729,10 @@
                         render: function(data, type, row, meta) {
                             return data ? data : 'Multiple Units';
                         }
+                    },
+                    {
+                        data: 'payment_type',
+                        name: 'budget_requests.payment_type'
                     },
                     {
                         data: 'budget_type_name',

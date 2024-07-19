@@ -85,6 +85,7 @@
                                 <tr>
                                     <th>{{ __('messages.action') }}</th>
                                     <th>Budget No</th>
+                                    <th>Chart of Account</th>
                                     <th>{{ __('Aging') }}</th>
                                     <th>Amount</th>
                                     <th>{{ __('Payment status') }}</th>
@@ -92,16 +93,15 @@
                                     <th>{{ __(' FTA Status') }}</th>
                                     <th>{{ __('lang_v1.budget_created_at') }}</th>
                                     <th>{{ __('Budget Payment Schedule') }}</th>
+                                    <th>{{ __('budget Due Date At') }}</th>s
+                                    <th>Budget Type</th>
                                     <th>{{ __('lang_v1.budget_processing_date') }}</th>
                                     <th>{{ __('lang_v1.budget_paid_date') }}</th>
-                                    <th>{{ __('budget Due Date At') }}</th>
-                                    <th>Added By</th>
                                     <th>Requiring attention</th>
                                     <th>Business Units</th>
                                     <th>Description</th>
-                                    <th>Budget Type</th>
-                                    <th>CoA</th>
                                     <th>Invoice</th>
+                                    <th>Added By</th>
                                     <th>{{ __('Vendor Name') }}</th>
                                     <th>{{ __('Vendor Email') }}</th>
                                     <th>{{ __('Vendor Phone Number') }}</th>
@@ -246,6 +246,10 @@
                         name: 'budget_no'
                     },
                     {
+                        data: 'coa_name',
+                        name: 'budget_requests.coa'
+                    },
+                    {
                         data: 'aging',
                         name: 'budget_no',
                         search: false
@@ -279,20 +283,20 @@
                         name: 'schedule'
                     },
                     {
+                        data: 'due_date',
+                        name: 'transactions.due_date_at'
+                    },
+                    {
+                        data: 'budget_type_name',
+                        name: 'bt.name'
+                    },
+                    {
                         data: 'processing_date',
                         name: 'transactions.processing_date'
                     },
                     {
                         data: 'transaction_dates',
                         name: 'transactions.transaction_date'
-                    },
-                    {
-                        data: 'due_date',
-                        name: 'transactions.due_date_at'
-                    },
-                    {
-                        data: 'added_by',
-                        name: 'users.first_name'
                     },
                     {
                         data: 'payment_type',
@@ -310,16 +314,12 @@
                         name: 'budget_requests.desc'
                     },
                     {
-                        data: 'budget_type_name',
-                        name: 'bt.name'
-                    },
-                    {
-                        data: 'coa_name',
-                        name: 'budget_requests.coa'
-                    },
-                    {
                         data: 'invoice_type_name',
                         name: 'it.name'
+                    },
+                    {
+                        data: 'added_by',
+                        name: 'users.first_name'
                     },
                     {
                         data: 'vendor_name',

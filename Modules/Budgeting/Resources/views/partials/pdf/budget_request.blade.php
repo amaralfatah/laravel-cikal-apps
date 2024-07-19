@@ -29,14 +29,17 @@
             </div>
 
             <div class="dua">
-                <label for="">FUNCTION (sebutkan):<p></p></label>
-                <label for="">{{ $query->category->name }}:<p>{{ $query->expenseCategory->name }}</p></label>
+                <label for="">FUNCTION (sebutkan):<p>{{ $query->category->name }}</p></label>
+                <label for="">Non Program:<p>.............................</p></label>
+                {{-- <label for="">{{ $query->category->name }}:<p>{{ $query->expenseCategory->name }}</p></label> --}}
 
             </div>
 
             <div class="tiga">
-                <label for="">JENIS PERMINTAN ANGGARAN:<p></p></label>
-                <p>{{ $query->budget_type }}:</p>
+                {{-- <label for="">JENIS PERMINTAN ANGGARAN:<p></p></label> --}}
+                <label for="">BUDGET TYPE:<p>{{ $query->budgetTypes->name }}</p></label>
+                <p>...............................</p>
+                {{-- <p>{{ $query->budget_type }}:</p> --}}
             </div>
         </div>
     </div>
@@ -49,7 +52,7 @@
                 <th>No.</th>
                 <th>BUSINESS UNIT</th>
                 <th>BUDGET ACCOUNT</th>
-                <th>FUNCTION (sebutkan)</th>
+                {{-- <th>FUNCTION (sebutkan)</th> --}}
                 <th>DESCRIPTION</th>
                 <th>INVOICE/RECEIPTS/BILLS/TICKET NO.</th>
                 <th>UNIT</th>
@@ -65,16 +68,17 @@
             @foreach ($dataTable as $item)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Split bill') . ')' }}
+                    {{-- <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Split bill') . ')' }} --}}
+                    <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Multiple Units') . ')' }}
                     </td>
                     <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td>
-                    <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td>
+                    {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
 
                     <td>{{ $item['desc'] }}</td>
                     <td></td>
-                    <td>{{ $item['quantity'] }}</td>
-                    <td>{{ $item['amount'] }}</td>
-                    <td>{{ $item['final_amount'] }}</td>
+                    <td style="text-align: right">{{ $item['quantity'] }}</td>
+                    <td style="text-align: right">{{ number_format($item['amount'], 0, ',') }}</td>
+                    <td style="text-align: right">{{ number_format($item['final_amount'], 0, ',') }}</td>
                     <td></td>
                 </tr>
                 @foreach ($item['split_units'] ?? [] as $item)
@@ -82,13 +86,13 @@
                         <td style="border-right: 0px"> </td>
                         <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td>
                         <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td>
-                        <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td>
+                        {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
 
                         <td>{{ $item['desc'] }}</td>
                         <td></td>
-                        <td>{{ $item['quantity'] }}</td>
-                        <td>{{ $item['amount'] ?? '-' }}</td>
-                        <td>{{ $item['final_amount'] }}</td>
+                        <td style="text-align: right">{{ $item['quantity'] }}</td>
+                        <td style="text-align: right">{{ number_format($item['amount'], 0, ',') ?? '-' }}</td>
+                        <td style="text-align: right">{{ number_format($item['final_amount'], 0, ',') }}</td>
                         <td></td>
                     </tr>
                 @endforeach
@@ -96,25 +100,34 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="5"></td>
-                <td colspan="3" style="text-align: right">
+                <td colspan="4"></td>
+                <td class="print-background" colspan="3"
+                    style="font-size: 1rem; text-align: right; background-color: #ddd;">
                     TOTAL PERMINTAAAN ANGGARAN:
                 </td>
-                <td>{{ $query->amount }}</td>
+                <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
+                    {{ number_format($query->amount, 0, ',') }}</td>
+            </tr>
+            <tr>
+                <td colspan="4"></td>
+                <td colspan="3" style="font-size: 1rem; text-align: right">
+                    TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**:
+                </td>
+                <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
+                    {{ number_format($query->transactions[0]->final_total, 0, ',') }}</td>
+                <td>
+                    <h6 style="font-size: 0.75rem;"> **Diisi oleh FTA</h6>
+                </td>
+
             </tr>
         </tfoot>
     </table>
     <div class="total"></div>
 
-    <div class="kotak">
-        <h6>Total Pembayaran (setelah dipotong pajak):</h6>
-        <div id="total_pembayaran" class="kotak-cek" style="height: 30px; width: 100px" readonly></div>
-        <h6>**Diisi Oleh FTA</h6>
-        <br />
-    </div>
+    {{-- <div cs --}}
 
     <div class="mb-3">
-        <textarea placeholder="Note" class="kotak-cek" style="width: 100%;
+        <textarea placeholder="Notes:" class="kotak-cek" style="width: 100%;
         height: 72px;"
             id="exampleFormControlTextarea1" rows="3"></textarea>
     </div>
@@ -132,16 +145,16 @@
             <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
             <label for="">KETERANGAN SISTEM PEMBAYARAN: </label>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>CASH MELALUI KASIR (Maks. Rp 1,000,000)</h6>
             </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>CORPORATE CC</h6>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>TRANSFER</h6>
             </div>
         </div>
@@ -150,18 +163,25 @@
             <label for="">DIAJUKAN OLEH:
                 <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p>
             </label>
-            <label for="">TANGGAL:
-                <p>1/18/2024</p>
-            </label>
-            <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
-            <h6>*Disetujui oleh Budget Owner atau yg telah ditunjuk
-            </h6>
+            <div style="display: flex; flex-direction: row;">
+                <label for="">TANGGAL:
+                    <p>1/18/2024</p>
+                </label>
+                <label for="">MENGETAHUI,</label>
+            </div>
 
-            <label for="">MENGETAHUI,</label>
-            <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
-            <h6>(Optional)
+            <div style="display: flex; flex-direction: row;">
+                <div style="flex: 1">
+                    <div class="kotak-cek" style="width: 90%;height: 60px;" readonly></div>
+                    <h6 style="font-size: 0.6rem">*Disetujui oleh Budget Owner atau yg telah ditunjuk</h6>
+                </div>
+                <div style="flex: 1">
+                    <div class="kotak-cek" style="width: 80%;height: 60px;" readonly></div>
+                    <h6 style="font-size: 0.6rem">(Optional)</h6>
+                </div>
+            </div>
 
-            </h6>
+
             <label for="">
                 DITERIMA OLEH :
                 <p></p>
@@ -200,13 +220,16 @@
 
         <div class="tiga">
             <label for="">CHECKLIST DOCUMENTS: </label>
+            <div>
+
+            </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>Submit form permintaan anggaran</h6>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>
                     Supporting document ASLI - bukan copy/scan (pilih satu/lebih) :
                 </h6>
@@ -214,32 +237,34 @@
 
             <div class="" style="margin-left: 40px;">
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                     <h6>Invoice dari vendor</h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                     <h6>Faktur Pajak, jika ada tagihan PPN</h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                     <h6>Bills/Kwitansi (pembelian barang, makan, dll)
                     </h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                     <h6>Ticket (pesawat, kereta, travel, dll)
                     </h6>
                 </div>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
-                <h6>Lain-lain, sebutkan :<p></p>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <h6>Lain-lain, sebutkan :................................
+                    <p style="font-size: 0.5rem">(Optional)</p>
                 </h6>
+
             </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                 <h6>Khusus Advance :
                     <p></p>
                 </h6>
@@ -247,13 +272,13 @@
 
             <div style="margin-left: 40px;">
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
                     <h6>Rincian alokasi & cost penggunaan advance
                         <p></p>
                     </h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 30px; width: 30px"></div>
+                    <div class="kotak-cek" style="height: 20px; width: 30px"></div>
                     <h6>Apakah ada outstanding advance (> 1 bulan)?
 
                         <p></p>
@@ -273,44 +298,46 @@
 
 
     </div>
-    <div class="kotak2">
-        <div class="kotak-cek0" style="height: 180px; width: 100%;border: 1px solid black;">
-            <div class="additional-info" style="display: flex;width: 100%;">
-                <div class="satu">
-                    <label for="">PEMOTONGAN PAJAK </label>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Jenis Pajak</th>
-                                <th>Tarif %</th>
-                                <th>Jumlah (Rp)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+    <div style="margin-top: 10rem">
+        <div class="kotak2">
+            <div class="kotak-cek0" style="height: 180px; width: 100%;border: 1px solid black;">
+                <div class="additional-info" style="display: flex;width: 100%;">
+                    <div class="satu">
+                        <label for="">PEMOTONGAN PAJAK </label>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jenis Pajak</th>
+                                    <th>Tarif %</th>
+                                    <th>Jumlah (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="padding: 0.25rem; height: 5rem;">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
-                <div class="dua">
-                    <p>DIPERIKSA OLEH BAG. KEUANGAN</p>
-                    <label for="">TANGGAL:<p></p></label>
-                    <label for="">PARAF<p>
-                        <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
-                        </p>
-                    </label>
+                    <div class="dua">
+                        <p>DIPERIKSA OLEH BAG. KEUANGAN</p>
+                        <label for="">TANGGAL:<p></p></label>
+                        <label for="">PARAF<p>
+                            <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
+                            </p>
+                        </label>
 
-                </div>
+                    </div>
 
-                <div class="tiga">
-                    <p>STANDARD (10 WORKDAYS)</p>
-                    <label for="">TGL PROSES DI KEUANGAN:<p></p></label>
-                    <label for="">TGL PENCAIRAN DANA**:<p></p></label>
+                    <div class="tiga">
+                        <p>STANDARD (10 WORKDAYS)</p>
+                        <label for="">TGL PROSES DI KEUANGAN:<p></p></label>
+                        <label for="">TGL PENCAIRAN DANA**:<p></p></label>
 
+                    </div>
                 </div>
             </div>
         </div>
@@ -366,7 +393,18 @@
         }
 
         /* ... the rest of the rules ... */
+
+        th,
+        .print-background {
+            background-color: #ddd !important;
+            -webkit-print-color-adjust: exact;
+            /* For WebKit browsers */
+            print-color-adjust: exact;
+            /* For other browsers */
+        }
+
     }
+
 
     * {
         padding: 5px;
@@ -377,12 +415,18 @@
         margin-top: -5px;
     }
 
+    h6 {
+        margin-top: 0;
+        margin-bottom: 0;
+        padding: 0;
+    }
+
     .kotak {
         margin-left: 50%;
         margin-top: 10px;
         margin-bottom: 10px;
         display: flex;
-        gap: 1rem;
+        /* gap: 0.5rem; */
     }
 
     .satu,
@@ -393,6 +437,12 @@
         flex-direction: column;
     }
 
+    .tiga label,
+    .tiga h6 {
+        margin: 0;
+        padding: 0;
+    }
+
     label {
         display: flex;
         gap: 1rem;
@@ -401,8 +451,12 @@
 
     .kotak2 {
         display: flex;
-        gap: 1rem;
-        height: 40px;
+        align-items: center;
+        /* flex-direction: row; */
+        gap: 0.25rem;
+        height: 30px;
+        margin-bottom: 0.25rem;
+        padding: 0;
     }
 
     table {
@@ -445,7 +499,9 @@
 
     .kotak-cek {
         padding: 0px;
-        margin-top: 21px;
+        /* margin-top: 21px; */
+        margin-top: 0;
+        margin-bottom: 0;
         border: 1px solid black;
     }
 
