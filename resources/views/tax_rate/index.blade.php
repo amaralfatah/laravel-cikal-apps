@@ -73,23 +73,22 @@
                                     <th>Amount</th>
                                     <th>status</th>
                                     <th>{{ __('Tax Selection') }}</th>
-                                    <th>Budget Type</th>
-                                    <th>Invoice Type</th>
-                                    <th>CoA</th>
+                                    <th>Chart of Account</th>
                                     <th>Date</th>
-                                    <th>Added By</th>
                                     <th>Requiring attention</th>
-                                    <th>Note Needs Correction</th>
-                                    <th>{{ __('Approve by creator') }}</th>
-                                    <th>{{ __('Approve by owner') }}</th>
-                                    <th>{{ __('Approve by controller') }}</th>
-                                    <th>{{ __('Reported Documents') }}</th>
                                     <th>{{ __('Payment status') }}</th>
                                     <th>Business Entities</th>
                                     <th>Business Sites</th>
                                     <th>Business Units</th>
+                                    <th>Budget Type</th>
+                                    <th>{{ __('Approve by creator') }}</th>
+                                    <th>{{ __('Approve by owner') }}</th>
+                                    <th>{{ __('Approve by controller') }}</th>
+                                    <th>{{ __('Reported Documents') }}</th>
+                                    <th>Note Needs Correction</th>
+                                    <th>Invoice Type</th>
+                                    <th>Added By</th>
                                     <th>Description</th>
-                                    <th>Invoice</th>
                                 </tr>
                             </thead>
                         </table>
@@ -198,22 +197,6 @@
                         name: 'tr.tax_object_desc'
                     },
                     {
-                        // data: 'budget_type',
-                        // name: 'budget_requests.budget_type'
-                        data: 'budget_type_name',
-                        name: 'bt.name',
-                        orderaable: false,
-                        // searchable: false,
-                    },
-                    {
-                        // data: 'budget_type',
-                        // name: 'budget_requests.budget_type'
-                        data: 'invoice_type_name',
-                        name: 'it.name',
-                        orderaable: false,
-                        // searchable: false,
-                    },
-                    {
                         data: 'coa_name',
                         name: 'budget_requests.coa'
                     },
@@ -222,16 +205,32 @@
                         name: 'budget_requests.created_at'
                     },
                     {
-                        data: 'added_by',
-                        name: 'users.first_name'
-                    },
-                    {
                         data: 'payment_type',
                         name: 'budget_requests.payment_type'
                     },
                     {
-                        data: 'note_fta',
-                        name: 'budget_requests.note_fta'
+                        data: 'status_payment',
+                        name: 'budget_requests.status'
+                    },
+                    {
+                        data: 'entities_name',
+                        name: 'bl.name'
+                    },
+                    {
+                        data: 'sites_name',
+                        name: 'bls.name'
+                    },
+                    {
+                        data: 'units_name',
+                        name: 'bu.name',
+                        render: function(data, type, row, meta) {
+                            return data ? data : 'Multiple Units';
+                        }
+                    },
+                    {
+                        data: 'budget_type_name',
+                        name: 'bt.name',
+                        orderaable: false,
                     },
                     {
                         data: 'approval_creator',
@@ -250,31 +249,21 @@
                         name: 'bc.color'
                     },
                     {
-                        data: 'status_payment',
-                        name: 'budget_requests.status'
+                        data: 'note_fta',
+                        name: 'budget_requests.note_fta'
                     },
                     {
-                        data: 'entities_name',
-                        name: 'bl.name'
+                        data: 'invoice_type_name',
+                        name: 'it.name',
+                        orderaable: false,
                     },
                     {
-                        data: 'sites_name',
-                        name: 'bls.name'
-                    },
-                    {
-                        data: 'units_name',
-                        name: 'bu.name',
-                        render: function(data, type, row, meta) {
-                            return data ? data : 'Multiple Unit';
-                        }
+                        data: 'added_by',
+                        name: 'users.first_name'
                     },
                     {
                         data: 'desc',
                         name: 'budget_requests.desc'
-                    },
-                    {
-                        data: 'invoice_type',
-                        name: 'budget_requests.invoice_type'
                     },
                 ],
             });

@@ -138,7 +138,9 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getDetailBudgetRequest()->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
+            $query = $this->budgetService->getDetailBudgetRequest()
+                ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
+
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {
@@ -152,6 +154,7 @@ class BudgetingController extends Controller
                         ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
                 });
             }
+
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -2012,10 +2015,12 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $budgetRequest = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
             $budgetRequestId = $budgetRequest->id;
+            $noteIncomplete = $budgetRequest->note_incomplete;
 
             $query = $this->budgetService->findTaxRate($budgetRequest->tax_rate_id ?? null) ?? null;
             $status = $this->budgetService->viewData->dropdown->taxRates($business_id);
-            return view('budgeting::layouts.partials.budgeting.upload_attachments', compact('query', 'status', 'budgetRequestId'));
+            // return response()->json(['res' => $noteIncomplete]);
+            return view('budgeting::layouts.partials.budgeting.upload_attachments', compact('query', 'status', 'budgetRequestId', 'noteIncomplete'));
         }
     }
 

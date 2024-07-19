@@ -90,7 +90,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_creator . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_creator . '
                                 </span>
                             </a>
@@ -108,7 +108,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_owner . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_owner . '
                                 </span>
                             </a>
@@ -126,7 +126,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_controller . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_controller . '
                                 </span>
                             </a>
@@ -225,7 +225,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_creator cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_creator . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_creator . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_creator . '
                                 </span>
                             </a>
@@ -243,7 +243,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_owner cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_owner . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_owner . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_owner . '
                                 </span>
                             </a>
@@ -261,7 +261,7 @@ class TaxService
                         ],
                         ['id' => $row->id]
                     ) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-                                <span class="label" style="background-color:' . $row->approval_color_controller . ';" >
+                                <span class="label" style="background-color:' . $row->approval_color_controller . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em" >
                                     ' . $row->approval_name_controller . '
                                 </span>
                             </a>

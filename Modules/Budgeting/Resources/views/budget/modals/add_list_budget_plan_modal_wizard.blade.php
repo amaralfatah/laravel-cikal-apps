@@ -287,15 +287,15 @@
                 <th>Units id</th>
                 <th>coa id</th>
                 <th>coa sub id</th>
-                <th>Entities</th>
-                <th>Site</th>
-                <th>Unit</th>
+                <th>Business Entities</th>
+                <th>Business Sites</th>
+                <th>Business Units</th>
                 <th>Department</th>
                 <th>Status</th>
                 <th>Year</th>
                 <th>Month</th>
                 <th>Chart of Account</th>
-                <th>CoA Sub</th>
+                <th>Sub Chart of Account</th>
                 <th>Amount</th>
                 <th>Quantity</th>
                 <th>Note</th>
@@ -782,7 +782,10 @@
                     },
                     {
                         data: 'unit_name',
-                        name: 'unit_name'
+                        name: 'unit_name',
+                        render: function(data, type, row, meta) {
+                            return data ? data : 'Multiple Units';
+                        }
                     },
                     {
                         data: 'department',

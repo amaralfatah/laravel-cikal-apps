@@ -1134,7 +1134,8 @@ class BudgetService
                 $journalEntry = new JournalEntry();
                 $journalEntry->fill($entryData);
                 $journalEntry->save();
-                $transaction = Transaction::where('ref_no', $request->budget_no)->update(['journal_entry_id' => $journalEntry->id, 'journal_no' => $entryData['transaction_number']]);
+                Transaction::where('ref_no', $request->budget_no)
+                    ->update(['journal_entry_id' => $journalEntry->id, 'journal_no' => $entryData['transaction_number']]);
                 // $transaction = Transaction::where('ref_no', $request->budget_no)->firstOrFail();
                 // $transaction_before = $transaction->replicate();
                 // $transaction->journal_entry_id = $journalEntry->id;

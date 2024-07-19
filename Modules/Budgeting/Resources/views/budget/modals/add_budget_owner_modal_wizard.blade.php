@@ -284,8 +284,8 @@
                         data-table-id="data-table-recent"></th>
                 <th style="font-size: 13px;">Budget No</th>
                 <th style="font-size: 13px;">Date</th>
-                <th style="font-size: 13px;">Added By</th>
                 <th style="font-size: 13px;">priority</th>
+                <th style="font-size: 13px;">Chart of Account</th>
                 <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                 <th style="font-size: 13px;">{{ __('creator approval') }}</th>
                 <th style="font-size: 13px;">{{ __('owner approval') }}</th>
@@ -294,12 +294,11 @@
                 <th style="font-size: 13px;">Business Entities</th>
                 <th style="font-size: 13px;">Business Sites</th>
                 <th style="font-size: 13px;">Business Units</th>
-                <th style="font-size: 13px;">Department</th>
-                <th style="font-size: 13px;">Description</th>
-                <th style="font-size: 13px;">Note Incomplete</th>
                 <th style="font-size: 13px;">Budget Type</th>
-                <th style="font-size: 13px;">CoA</th>
-                <th style="font-size: 13px;">Invoice</th>
+                <th style="font-size: 13px;">Department</th>
+                <th style="font-size: 13px;">Added By</th>
+                <th style="font-size: 13px;">Description</th>
+                <th style="font-size: 13px;">Invoice Type</th>
                 <th style="font-size: 13px;">Amount</th>
             </thead>
         </table>
@@ -683,18 +682,22 @@
                             return '<input type="checkbox" class="row-checkbox" value="' + row.id +
                                 '">';
                         }
-                    }, {
+                    },
+                    {
                         data: 'budget_no',
                         name: 'budget_no'
-                    }, {
+                    },
+                    {
                         data: 'date',
                         name: 'budget_requests.created_at'
-                    }, {
-                        data: 'added_by',
-                        name: 'users.first_name'
-                    }, {
+                    },
+                    {
                         data: 'payment_type',
                         name: 'budget_requests.payment_type'
+                    },
+                    {
+                        data: 'coa_name',
+                        name: 'budget_requests.coa'
                     },
                     {
                         data: 'reported_document',
@@ -703,54 +706,59 @@
                     {
                         data: 'approval_creator',
                         name: 'budget_approvals.approval_by_budget_creator'
-                    }, {
+                    },
+                    {
                         data: 'approval_owner',
                         name: 'budget_approvals.approval_by_budget_owner'
-                    }, {
+                    },
+                    {
                         data: 'approval_controller',
                         name: 'budget_approvals.approval_by_budget_controller'
-                    }, {
+                    },
+                    {
                         data: 'status',
                         name: 'budget_requests.status'
-                    }, {
+                    },
+                    {
                         data: 'entities_name',
                         name: 'bl.name'
-                    }, {
+                    },
+                    {
                         data: 'sites_name',
                         name: 'bls.name'
-                    }, {
+                    },
+                    {
                         data: 'units_name',
                         name: 'bu.name',
                         render: function(data, type, row, meta) {
                             return data ? data : 'Multiple Units';
                         }
-                    }, {
-                        data: 'department',
-                        name: 'cat.name'
-                    }, {
-                        data: 'desc',
-                        name: 'budget_requests.desc'
-                    }, {
-                        data: 'note_incomplete',
-                        name: 'budget_requests.note_incomplete'
-                    }, {
-                        // data: 'budget_type',
-                        // name: 'budget_requests.budget_type'
+                    },
+                    {
                         data: 'budget_type_name',
                         name: 'bt.name',
                         orderable: false,
                         // searchable: false,
-                    }, {
-                        data: 'coa_name',
-                        name: 'budget_requests.coa'
-                    }, {
-                        // data: 'invoice_type',
-                        // name: 'budget_requests.invoice_type'
+                    },
+                    {
+                        data: 'department',
+                        name: 'cat.name'
+                    },
+                    {
+                        data: 'added_by',
+                        name: 'users.first_name'
+                    },
+                    {
+                        data: 'desc',
+                        name: 'budget_requests.desc'
+                    },
+                    {
                         data: 'invoice_type_name',
                         name: 'it.name',
                         orderable: false,
                         // searchable: false,
-                    }, {
+                    },
+                    {
                         data: 'amount',
                         name: 'budget_requests.amount'
                     },
