@@ -24,7 +24,8 @@
             <div class="satu">
                 <label for="">NO. ANGGARAN:<p>{{ $query->budget_no }}</p></label>
                 <label for="">LOKASI:<p>{{ $query->businessSite->name }}</p></label>
-                <label for="">TANGGAL: <p>{{ $query->created_at }}</p></label>
+                <label for="">TANGGAL: <p>{{ \Carbon\Carbon::parse($query->created_at)->format('d/m/Y') }}</p>
+                </label>
 
             </div>
 
@@ -83,8 +84,9 @@
                 </tr>
                 @foreach ($item['split_units'] ?? [] as $item)
                     <tr>
-                        <td style="border-right: 0px"> </td>
-                        <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td>
+                        {{-- <td colspan="2" style="border-right: 0px"> </td> --}}
+                        {{-- <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td> --}}
+                        <td colspan="2"> {{ $item['unit_name'] }}</td>
                         <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td>
                         {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
 
@@ -140,7 +142,7 @@
                 <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p>
             </label>
             <label for="">TANGGAL:
-                <p>1/18/2024</p>
+                <p>{{ \Carbon\Carbon::parse($query->created_at)->format('d/m/Y') }}</p>
             </label>
             <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
             <label for="">KETERANGAN SISTEM PEMBAYARAN: </label>
@@ -160,12 +162,13 @@
         </div>
 
         <div class="dua">
-            <label for="">DIAJUKAN OLEH:
-                <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p>
+            <label for="">DISETUJUI OLEH:
+                {{-- <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p> --}}
+                <p>{{ $owner['name'] }}</p>
             </label>
             <div style="display: flex; flex-direction: row;">
                 <label for="">TANGGAL:
-                    <p>1/18/2024</p>
+                    <p>{{ \Carbon\Carbon::parse($owner['created_at'])->format('d/m/Y') }}</p>
                 </label>
                 <label for="">MENGETAHUI,</label>
             </div>
@@ -198,22 +201,22 @@
             </label>
             <label for="">
                 NAMA VENDOR **:
-                <p>Manis Kartomo</p>
+                <p>{{ $query->contact->supplier_business_name }}</p>
                 <p></p>
             </label>
             <label for="">
                 NAMA BANK:
-                <p>Bank Rakyat Indonesia</p>
+                <p>{{ $query->contact->custom_field2 }}</p>
                 <p></p>
             </label>
             <label for="">
                 NAMA REKENING :
-                <p>Manis Kartomo</p>
+                <p>{{ $query->contact->custom_field3 }}</p>
                 <p></p>
             </label>
             <label for="">
                 NO. REKENING :
-                <p>50101000282539</p>
+                <p>{{ $query->contact->custom_field1 }}</p>
                 <p></p>
             </label>
         </div>
@@ -333,7 +336,8 @@
                     </div>
 
                     <div class="tiga">
-                        <p>STANDARD (10 WORKDAYS)</p>
+                        {{-- <p>STANDARD (10 WORKDAYS)</p> --}}
+                        <p>{{ strtoupper($query->payment_type) }} (10 WORKDAYS)</p>
                         <label for="">TGL PROSES DI KEUANGAN:<p></p></label>
                         <label for="">TGL PENCAIRAN DANA**:<p></p></label>
 

@@ -1484,7 +1484,8 @@ class BudgetingController extends Controller
             Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
                 'success' => false,
-                'errors' => $e->getPrevious(),
+                // 'errors' => $e->getPrevious(),
+                'errors' => $e->getMessage(),
                 'msg' => __('messages.something_went_wrong')
             ];
         }

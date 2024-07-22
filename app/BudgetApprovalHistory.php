@@ -23,4 +23,9 @@ class BudgetApprovalHistory extends Model
     {
         return $this->belongsTo(BudgetApprovalStatus::class, 'approval_by_budget_controller', 'id');
     }
+
+    public function userApproval(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
 }

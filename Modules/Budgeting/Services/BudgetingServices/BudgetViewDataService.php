@@ -488,13 +488,23 @@ class BudgetViewDataService
                 'transactions.transactionPayments',
                 'budgetApproval',
                 'budgetApproval.budgetApprovalHistories' => function ($query) {
-                    return $query->withTrashed();
+                    return $query->withTrashed()->with('userApproval:id,first_name,last_name,username,email');
                 },
             ])
             ->withSum('transactions', 'total_before_tax')
             ->withSum('transactions', 'wht_tax_amount')
             ->first();
 
+        $budgetApprovalHistories = $query->budgetApproval->budgetApprovalHistories;
+        foreach ($budgetApprovalHistories as $history) {
+            if ($history['change_by'] === 'owner') {
+                $owner = [
+                    'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
+                    'created_at' => $history->created_at
+                ];
+                break;
+            }
+        }
         $dataTable = $this->mapBudgetRequestToDataTableData($query);
         $budgetApprovalStatus = BudgetApprovalStatus::query()->get();
 
@@ -502,7 +512,7 @@ class BudgetViewDataService
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus');
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner');
     }
 
     public function calculateShares(array $percentages, int $amount,): array

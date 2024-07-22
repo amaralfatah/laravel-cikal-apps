@@ -144,6 +144,7 @@ class BudgetService
             ->put('change_by', $changeBy ?? null)
             ->put('data', $data ?? null)
             ->put('budget_approval_id', $budgetApproval->id ?? null)
+            ->put('created_by', auth()->user()->id)
             ->except([
                 'id', 'budget_approval_history',
                 "deleted_at", "created_at", "update_at"
@@ -198,7 +199,8 @@ class BudgetService
         })->toArray();
 
         if (count($budgetDetails) > 0) {
-            // BudgetApprovalHistory::query()->upsert($budgetDetails, ['budget_id', 'budget_detail_id', 'month', 'year', 'coa_id', 'coa_sub_id', 'business_entities_id', 'business_sites_id', 'business_units_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data', 'qty', 'amount']);
+            // BudgetApprovalHistory::query()
+            //->upsert($budgetDetails, ['budget_id', 'budget_detail_id', 'month', 'year', 'coa_id', 'coa_sub_id', 'business_entities_id', 'business_sites_id', 'business_units_id'], ['approval_by_budget_controller', 'note', 'change_by', 'data', 'qty', 'amount']);
             $uniqueColumns = [
                 // 'created_by',
                 'budget_id',
@@ -744,7 +746,8 @@ class BudgetService
                 $validation = \Validator::make($input, [
                     'business_entities_id' => 'string|required',
                     'business_sites_id' => 'string|required',
-                    'business_units_id' => 'string|required',
+                    // 'business_units_id' => 'string|required',
+                    'business_units_id' => 'string|nullable',
                     'creator' => 'array|required',
                     'owner' => 'array|required',
                     'requester' => 'array|required',
@@ -770,32 +773,55 @@ class BudgetService
         }
     }
 
-    public function createOrUpdateSetting(array $input): array
+    public function createOrUpdateSetting(array $input) //: array
     {
         $userPermissions = BudgetUserPermissions::query()
-            ->select(['owner', 'creator', 'requester'])
+            ->select(['id', 'owner', 'creator', 'requester'])
             ->where('business_entities_id', $input['business_entities_id'])
             ->where('business_sites_id', $input['business_sites_id'])
-            ->where('business_units_id', $input['business_units_id'])
-            ->first();
+            // ->where('business_units_id', $input['business_units_id'])
+            ->when($input['business_units_id'], function ($q) use ($input) {
+                $q->where('business_units_id', $input['business_units_id']);
+            })
+            // ->first();
+            ->get();
 
-        if ($userPermissions) {
-            BudgetUserPermissions::query()
-                ->where('business_entities_id', $input['business_entities_id'])
-                ->where('business_sites_id', $input['business_sites_id'])
-                ->where('business_units_id', $input['business_units_id'])
-                ->update([
-                    'owner' => $input['recipient'],
-                    'creator' => $input['recipient_owner'],
-                    'requester' => $input['recipient_controller'],
-                ]);
+        // if ($userPermissions) {
+        if (count($userPermissions) > 0) {
+            // BudgetUserPermissions::query()
+            //     ->where('business_entities_id', $input['business_entities_id'])
+            //     ->where('business_sites_id', $input['business_sites_id'])
+            //     // ->where('business_units_id', $input['business_units_id'])
+            //     ->when($input['business_units_id'], function ($q) use ($input) {
+            //         $q->where('business_units_id', $input['business_units_id']);
+            //     })
+            //     ->update([
+            //         // 'owner' => $input['recipient'],
+            //         // 'creator' => $input['recipient_owner'],
+            //         'creator' => $input['recipient'],
+            //         'owner' => $input['recipient_owner'],
+            //         'requester' => $input['recipient_controller'],
+            //     ]);
+            foreach ($userPermissions as $userPermission) {
+                BudgetUserPermissions::query()
+                    ->where('id', $userPermission->id)
+                    ->update([
+                        // 'owner' => $input['recipient'],
+                        // 'creator' => $input['recipient_owner'],
+                        'creator' => $input['recipient'],
+                        'owner' => $input['recipient_owner'],
+                        'requester' => $input['recipient_controller'],
+                    ]);
+            }
         } else {
             BudgetUserPermissions::create([
                 'business_sites_id' => $input['business_sites_id'],
                 'business_units_id' => $input['business_units_id'],
                 'business_entities_id' => $input['business_entities_id'],
-                'owner' => $input['recipient'],
-                'creator' => $input['recipient_owner'],
+                // 'owner' => $input['recipient'],
+                // 'creator' => $input['recipient_owner'],
+                'creator' => $input['recipient'],
+                'owner' => $input['recipient_owner'],
                 'requester' => $input['recipient_controller'],
             ]);
         }
