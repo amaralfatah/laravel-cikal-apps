@@ -671,7 +671,8 @@ class TransactionPaymentController extends Controller
                     $payment_line = new TransactionPayment();
                     $payment_line->amount = $amount;
                     // $payment_line->method = 'cash';
-                    $payment_line->method = 'bank_transfer';
+                    // $payment_line->method = 'bank_transfer';
+                    $payment_line->method = '4'; // 4 = bank  transfer from $payment_types
                     $payment_line->paid_on = \Carbon::now()->toDateTimeString();
 
                     //Accounts

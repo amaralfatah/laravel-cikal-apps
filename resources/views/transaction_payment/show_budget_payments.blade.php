@@ -6,7 +6,7 @@
             <h4 class="modal-title no-print">
                 @lang('Select payment')
                 (
-                @lang('purchase.ref_no'): {{ $budgetRequest->budget_no }}
+                @lang('purchase.ref_no'): #{{ $budgetRequest->budget_no }}
                 )
             </h4>
             <h4 class="modal-title visible-print-block">
@@ -169,7 +169,7 @@
                         @forelse ($budgetRequest->transactions??[] as $transaction)
                             <tr>
                                 <td>{{ @format_datetime($budgetRequest->created_at) }}</td>
-                                <td>{{ optional($transaction->businessUnit)->name }}</td>
+                                <td>{{ optional($transaction->businessUnit)->name ?? 'Multiple Units' }}</td>
                                 <td>{{ $budgetRequest->category->name }}</td>
                                 <td><span class="display_currency"
                                         data-currency_symbol="true">{{ @num_format($transaction->final_total) }}</span>

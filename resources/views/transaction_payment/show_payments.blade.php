@@ -7,17 +7,17 @@
                 @lang('purchase.view_payments')
 
                 @if (in_array($transaction->type, ['purchase', 'expense', 'purchase_return', 'payroll']))
-                    @lang('purchase.ref_no'): {{ $transaction->ref_no }}
+                    @lang('purchase.ref_no'): #{{ $transaction->ref_no }}
                 @elseif(in_array($transaction->type, ['sell', 'sell_return']))
-                    @lang('sale.invoice_no'): {{ $transaction->invoice_no }}
+                    @lang('sale.invoice_no'): #{{ $transaction->invoice_no }}
                 @endif
 
             </h4>
             <h4 class="modal-title visible-print-block">
                 @if (in_array($transaction->type, ['purchase', 'expense', 'purchase_return', 'payroll']))
-                    @lang('purchase.ref_no'): {{ $transaction->ref_no }}
+                    @lang('purchase.ref_no'): #{{ $transaction->ref_no }}
                 @elseif($transaction->type == 'sell')
-                    @lang('sale.invoice_no'): {{ $transaction->invoice_no }}
+                    @lang('sale.invoice_no'): #{{ $transaction->invoice_no }}
                 @endif
             </h4>
         </div>
