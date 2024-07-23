@@ -296,8 +296,8 @@
                                         </div>
                                         <div class="col-md-3">
                                             <div class="form-group">
-                                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label><span
-                                                    class="text-danger label-large">*</span>
+                                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
+                                                {{-- <span class="text-danger label-large">*</span> --}}
                                                 <input type="text" class="form-control month-datepicker" name="financial_month"
                                                     id="financial_month"
                                                     value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
@@ -1540,6 +1540,8 @@
                                                 .each(function(index, el) {
                                                     $(el).on('ifChecked',
                                                         function(event) {
+                                                            console.log(
+                                                                'input checked');
                                                             getRequestCoa();
                                                             $(div).find(
                                                                     '.unplan-form'
@@ -1699,10 +1701,6 @@
                             let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
                             const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
-
-                            console.log({
-                                data
-                            });
                             // if (!data.amount || !data.budget_type || !data.business_entities_id || !data
                             if (!amountValue || !data.budget_type || !data.business_entities_id || !data
                                 .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
@@ -1818,6 +1816,24 @@
                                 // }
                             }
 
+                            // if (data['invoice_type'] !== 'all') {
+                            if (data['invoice_type'] !== '1') {
+                                if (splitData.length <= 0) {
+                                    // var $validator = $('select#split_units')
+                                    //     .validate()
+                                    //     .showErrors('Split bill cannot be empty');
+                                    // toastr.error('Split bill cannot be empty');
+                                    swal({
+                                        title: `Budget request`,
+                                        text: 'Split bill cannot be empty',
+                                        icon: 'warning',
+                                        // buttons: true,
+                                        dangerMode: true,
+                                    });
+                                    return;
+                                }
+                            }
+
                             let isSplitCompleted = true,
                                 amountSplit = 0;
                             splitData.forEach((item) => {
@@ -1828,8 +1844,15 @@
                             });
 
                             if (!isSplitCompleted) {
-                                toastr.error(
-                                    'Please fill several column split bill business units to be completed');
+                                // toastr.error(
+                                //     'Please fill several column split bill business units to be completed');
+                                swal({
+                                    title: `Budget request`,
+                                    text: 'Please fill several column split bill business units to be completed',
+                                    icon: 'warning',
+                                    // buttons: true,
+                                    dangerMode: true,
+                                });
                                 return false;
                             }
 
@@ -1848,15 +1871,6 @@
                                 }
                             }
 
-                            // if (data['invoice_type'] !== 'all') {
-                            if (data['invoice_type'] !== '1') {
-                                if (splitData.length <= 0) {
-                                    var $validator = $('select#split_units')
-                                        .validate()
-                                        .showErrors('Split bill cannot be empty');
-                                    toastr.error('Split bill cannot be empty');
-                                }
-                            }
 
                             data['split_units'] = splitData;
                             data['amount'] = amountValue;
@@ -1938,7 +1952,14 @@
                                                 '/budget/create-budget-request';
                                         }, 500);
                                     } else {
-                                        toastr.error(result.msg);
+                                        // toastr.error(result.msg);
+                                        swal({
+                                            title: `Budget request`,
+                                            text: result.msg,
+                                            icon: 'warning',
+                                            // buttons: true,
+                                            dangerMode: true,
+                                        });
                                     }
                                 },
                             });

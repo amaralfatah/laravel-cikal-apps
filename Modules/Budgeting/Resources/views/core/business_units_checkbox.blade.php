@@ -78,7 +78,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="unplan-form" hidden>
+                                <div class="unplan-form2" hidden>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             {!! Form::label('request_coa', __('Unplan COA') . ':') !!}

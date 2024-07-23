@@ -1396,11 +1396,11 @@ class BudgetService
 
             if ($emptyAttachment) {
                 throw new Exception(
-                    'Budget request cannot be create because '
+                    'cannot create budget request, user '
                         . ($emptyAttachment->createdBy->first_name ?? 'user_first_name')
-                        . ' '
-                        . ($emptyAttachment->createdBy->last_name ?? 'user_last_name')
-                        . ' not upload document on Budget Request '
+                        // . ' - '
+                        // . ($emptyAttachment->createdBy->last_name ?? 'user_last_name')
+                        . ' not yet uploaded document on budget request number  #'
                         . ($emptyAttachment->budget_no ?? '-')
                 );
             }

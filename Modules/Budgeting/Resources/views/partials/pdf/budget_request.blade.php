@@ -144,19 +144,19 @@
             <label for="">TANGGAL:
                 <p>{{ \Carbon\Carbon::parse($query->created_at)->format('d/m/Y') }}</p>
             </label>
-            <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
+            <div class="kotak-cek" style="width: 70%;height: 15%;" readonly></div>
             <label for="">KETERANGAN SISTEM PEMBAYARAN: </label>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>CASH MELALUI KASIR (Maks. Rp 1,000,000)</h6>
             </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>CORPORATE CC</h6>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>TRANSFER</h6>
             </div>
         </div>
@@ -164,22 +164,23 @@
         <div class="dua">
             <label for="">DISETUJUI OLEH:
                 {{-- <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p> --}}
-                <p>{{ $owner['name'] }}</p>
+                <p>{{ optional($owner)['name'] }}</p>
             </label>
             <div style="display: flex; flex-direction: row;">
                 <label for="">TANGGAL:
-                    <p>{{ \Carbon\Carbon::parse($owner['created_at'])->format('d/m/Y') }}</p>
+                    <p>{{ \Carbon\Carbon::parse(optional($owner)['created_at'])->format('d/m/Y') }}</p>
                 </label>
-                <label for="">MENGETAHUI,</label>
+
+                <label for="" style="margin-left: 1.5rem">MENGETAHUI,</label>
             </div>
 
-            <div style="display: flex; flex-direction: row;">
+            <div style="display: flex; flex-direction: row; margin-top: -10px;">
                 <div style="flex: 1">
-                    <div class="kotak-cek" style="width: 90%;height: 60px;" readonly></div>
+                    <div class="kotak-cek" style="width: 100%;height: 50px;" readonly></div>
                     <h6 style="font-size: 0.6rem">*Disetujui oleh Budget Owner atau yg telah ditunjuk</h6>
                 </div>
                 <div style="flex: 1">
-                    <div class="kotak-cek" style="width: 80%;height: 60px;" readonly></div>
+                    <div class="kotak-cek" style="width: 100%;height: 50px;" readonly></div>
                     <h6 style="font-size: 0.6rem">(Optional)</h6>
                 </div>
             </div>
@@ -201,22 +202,22 @@
             </label>
             <label for="">
                 NAMA VENDOR **:
-                <p>{{ $query->contact->supplier_business_name }}</p>
+                <p>{{ optional($query->contacts)->supplier_business_name }}</p>
                 <p></p>
             </label>
             <label for="">
                 NAMA BANK:
-                <p>{{ $query->contact->custom_field2 }}</p>
+                <p>{{ optional($query->contact)->custom_field2 }}</p>
                 <p></p>
             </label>
             <label for="">
                 NAMA REKENING :
-                <p>{{ $query->contact->custom_field3 }}</p>
+                <p>{{ optional($query->contact)->custom_field3 }}</p>
                 <p></p>
             </label>
             <label for="">
                 NO. REKENING :
-                <p>{{ $query->contact->custom_field1 }}</p>
+                <p>{{ optional($query->contact)->custom_field1 }}</p>
                 <p></p>
             </label>
         </div>
@@ -227,12 +228,12 @@
 
             </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>Submit form permintaan anggaran</h6>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>
                     Supporting document ASLI - bukan copy/scan (pilih satu/lebih) :
                 </h6>
@@ -240,34 +241,34 @@
 
             <div class="" style="margin-left: 40px;">
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Invoice dari vendor</h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Faktur Pajak, jika ada tagihan PPN</h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Bills/Kwitansi (pembelian barang, makan, dll)
                     </h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Ticket (pesawat, kereta, travel, dll)
                     </h6>
                 </div>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>Lain-lain, sebutkan :................................
                     <p style="font-size: 0.5rem">(Optional)</p>
                 </h6>
 
             </div>
             <div class="kotak2">
-                <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>Khusus Advance :
                     <p></p>
                 </h6>
@@ -275,13 +276,13 @@
 
             <div style="margin-left: 40px;">
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 25px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Rincian alokasi & cost penggunaan advance
                         <p></p>
                     </h6>
                 </div>
                 <div class="kotak2">
-                    <div class="kotak-cek" style="height: 20px; width: 30px"></div>
+                    <div class="kotak-cek-list" style="height: 20px; width: 30px"></div>
                     <h6>Apakah ada outstanding advance (> 1 bulan)?
 
                         <p></p>
@@ -394,6 +395,7 @@
 
         .page-break {
             page-break-before: always;
+            margin-top: 5rem;
         }
 
         /* ... the rest of the rules ... */
@@ -407,6 +409,27 @@
             /* For other browsers */
         }
 
+        .kotak-cek {
+            /* width: 80%;
+            height: 30%; */
+            padding: 0px;
+            /* margin-top: 21px; */
+            margin-top: 0;
+            margin-bottom: 0;
+            border: 1px solid black;
+        }
+
+        .kotak-cek-list {
+            width: 25px !important;
+            height: 17px !important;
+            /* background-color: #f0f0f0; */
+            padding: 0px;
+            /* margin-top: 21px; */
+            /* margin-top: 5px; */
+            margin-bottom: 0.5px;
+            border: 1px solid black;
+            /* Ensure background color if necessary */
+        }
     }
 
 
@@ -509,7 +532,17 @@
         border: 1px solid black;
     }
 
-
+    .kotak-cek-list {
+        width: 25px !important;
+        height: 17px !important;
+        /* background-color: #f0f0f0; */
+        padding: 0px;
+        /* margin-top: 21px; */
+        /* margin-top: 5px; */
+        margin-bottom: 2.5px;
+        border: 1px solid black;
+        /* Ensure background color if necessary */
+    }
 
     .title {
         max-width: 80%;

@@ -1611,8 +1611,14 @@ class BudgetingController extends Controller
                 $supplierAndTaxRate = null;
                 $amountTaxRateVendor = 0;
             }
-            // create budget
 
+            // if vendor  do  not have coa orr tax rate then budget requeest cannot be created
+            if (empty($supplierAndTaxRate->coa_id) || empty($supplierAndTaxRate->tax_rate)) {
+                $msg = empty($supplierAndTaxRate->coa_id) ? 'Vendor Coa ID cannot be empty' : 'Vendor Tax Rate cannot be empty';
+                return ['success' => false, 'msg' => $msg];
+            }
+
+            // create budget
             $budgetRequestData = $this->budgetService->createBudgetRequestData(
                 payloads: $payloads,
                 userId: auth()->user()->id,
@@ -2765,6 +2771,7 @@ class BudgetingController extends Controller
     public function downloads($id)
     {
         $data = $this->budgetService->viewData->showDetails($id);
+        // return response()->json(['data' => $data['owner']]);
         return view('budgeting::partials.pdf.budget_request', $data);
     }
 }

@@ -495,9 +495,10 @@ class BudgetViewDataService
             ->withSum('transactions', 'wht_tax_amount')
             ->first();
 
+        $owner = null;
         $budgetApprovalHistories = $query->budgetApproval->budgetApprovalHistories;
         foreach ($budgetApprovalHistories as $history) {
-            if ($history['change_by'] === 'owner') {
+            if ($history['change_by'] == 'owner') {
                 $owner = [
                     'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
                     'created_at' => $history->created_at
