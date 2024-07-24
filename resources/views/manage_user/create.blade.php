@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __( 'user.add_user' ))
+@section('title', __('user.add_user'))
 
 @section('content')
 
@@ -389,7 +389,8 @@
                 margin-left: 0%;
                 margin-top: 14%;
             }
-            .checkbox>label{
+
+            .checkbox>label {
                 margin-left: -6%;
             }
         </style>
@@ -786,6 +787,7 @@
                     formData['location_units_permissions'] = Array.from(new Set(dataTable.map(data =>
                         'location_units.' + data.business_units_id)));
                     console.log(formData)
+                    console.log('test');
                     $.ajax({
                         method: $(form).attr('method'),
                         url: $(form).attr('action'),

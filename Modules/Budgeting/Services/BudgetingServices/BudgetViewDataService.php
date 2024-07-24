@@ -11,6 +11,7 @@ use App\Category;
 use App\Enums\ApprovalStatusEnum;
 use App\ExpenseCategory;
 use App\Services\CoreServices;
+use App\TaxRate;
 use App\User;
 use App\Utils\TransactionUtil;
 use Carbon\Carbon;
@@ -228,7 +229,7 @@ class BudgetViewDataService
         $units = $allLocation['business_units'];
         $units_default = $allLocation['default_business_units'];
         $vendor = Contact::suppliersDropdown($businessId);
-        $employee = User::forDropdown($businessId);
+        $employee = User::forDropdown($businessId, true, false, false, false, true);
 
         return compact(
             'chart_of_accounts',
@@ -475,6 +476,7 @@ class BudgetViewDataService
                 'contact' => function ($query) {
                     $query->with('taxRate:id,business_id,name,tax_object_desc,amount,amount_non_npwp');
                 },
+                'userContact:id,first_name,bank_details',
                 'businessSite:id,name',
                 'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
@@ -506,6 +508,19 @@ class BudgetViewDataService
                 break;
             }
         }
+        $userContact = null;
+        if ($query->budget_type == '2' && !empty($query->userContact)) {
+            $userContact = [
+                'id' => optional($query->userContact)->id,
+                'first_naame' => optional($query->userContact)->first_name,
+                'bank_details' => optional($query->userContact)->bank_details
+            ] ?? null;
+            $userContact['bank_details'] = $userContact['bank_details'] ? json_decode($userContact['bank_details']) : null;
+            $taxRateUser = TaxRate::where('id', optional($userContact['bank_details'])->tax_rate_id)
+                ->select('id', 'name', 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'coa_id')
+                ->first() ?? null;
+            $userContact['tax_rate']  = $taxRateUser;
+        }
         $dataTable = $this->mapBudgetRequestToDataTableData($query);
         $budgetApprovalStatus = BudgetApprovalStatus::query()->get();
 
@@ -513,7 +528,7 @@ class BudgetViewDataService
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner');
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact');
     }
 
     public function calculateShares(array $percentages, int $amount,): array

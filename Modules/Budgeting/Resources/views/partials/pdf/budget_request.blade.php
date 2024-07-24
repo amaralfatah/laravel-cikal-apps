@@ -48,7 +48,6 @@
 
     <table>
         <thead>
-
             <tr>
                 <th>No.</th>
                 <th>BUSINESS UNIT</th>
@@ -134,7 +133,11 @@
             id="exampleFormControlTextarea1" rows="3"></textarea>
     </div>
 
-    <div class="page-break"></div>
+    @foreach ($dataTable as $item)
+        @if (empty($item['unit_name']))
+            <div class="page-break"></div>
+        @endif
+    @endforeach
 
     <div class="additional-info" style="display: flex; border: 1px solid black;">
         <div class="satu">
@@ -302,7 +305,7 @@
 
 
     </div>
-    <div style="margin-top: 10rem">
+    <div style="margin-top: 9rem">
         <div class="kotak2">
             <div class="kotak-cek0" style="height: 180px; width: 100%;border: 1px solid black;">
                 <div class="additional-info" style="display: flex;width: 100%;">
@@ -347,7 +350,8 @@
             </div>
         </div>
     </div>
-    <h6 style="display: flex; justify-content: space-between;margin-top: 12%;">***Disarankan untuk men-scan semua
+    {{-- <h6 style="display: flex; justify-content: space-between;margin-top: 12%;">***Disarankan untuk men-scan semua --}}
+    <h6 style="display: flex; justify-content: space-between;margin-top: 10%;">***Disarankan untuk men-scan semua
         dokumen dan supporting nya dalam satu file sebelum disubmit ke FTA
         <label for="">Update:<p></p></label>
     </h6>
@@ -409,6 +413,20 @@
             /* For other browsers */
         }
 
+        h6 {
+            margin-top: 0;
+            margin-bottom: 0;
+            padding: 0;
+        }
+
+        .kotak {
+            margin-left: 50%;
+            /* margin-top: 10px;
+        margin-bottom: 10px; */
+            display: flex;
+            /* gap: 0.5rem; */
+        }
+
         .kotak-cek {
             /* width: 80%;
             height: 30%; */
@@ -450,8 +468,8 @@
 
     .kotak {
         margin-left: 50%;
-        margin-top: 10px;
-        margin-bottom: 10px;
+        /* margin-top: 10px;
+        margin-bottom: 10px; */
         display: flex;
         /* gap: 0.5rem; */
     }
@@ -481,13 +499,13 @@
         align-items: center;
         /* flex-direction: row; */
         gap: 0.25rem;
-        height: 30px;
+        height: 25px;
         margin-bottom: 0.25rem;
         padding: 0;
     }
 
     table {
-        margin-top: 20px;
+        margin-top: 10px;
         border-collapse: collapse;
         width: 100%;
     }

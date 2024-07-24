@@ -475,11 +475,20 @@
                                 {!! Form::label('tax_wht_desc', __('Withholding Tax Description') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht_desc',
-                                    optional($query->contact)->taxRate
-                                        ? optional(optional($query->contact)->taxRate)->name .
-                                            '  -  ' .
-                                            optional(optional($query->contact)->taxRate)->tax_object_desc
-                                        : 'No-WHT',
+                                    $query->budget_type == '2'
+                                        ? optional($userContact['tax_rate'])->name . ' - ' . optional($userContact['tax_rate'])->tax_object_desc ??
+                                            'No-WHT'
+                                        : optional(optional($query->contact)->taxRate)->name .
+                                                '  -  ' .
+                                                optional(optional($query->contact)->taxRate)->tax_object_desc ??
+                                            'No-WHT',
+                                    // ($query->budget_type == '2'
+                                    //         ? $userContact['tax_rate']->name
+                                    //         : optional($query->contact)->taxRate)
+                                    //     ? optional(optional($query->contact)->taxRate)->name .
+                                    //         '  -  ' .
+                                    //         optional(optional($query->contact)->taxRate)->tax_object_desc
+                                    //     : 'No-WHT',
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -521,16 +530,19 @@
                                 {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht',
-                                    optional($query->contact)->taxRate
-                                        ? (optional($query->contact)->is_npwp == 1
-                                            ? number_format($query->amount * optional(optional($query->contact)->taxRate)->amount, 0, ',', '.')
-                                            : number_format(
-                                                $query->amount * optional(optional($query->contact)->taxRate)->amount_non_npwp,
-                                                0,
-                                                ',',
-                                                '.',
-                                            ))
-                                        : 0,
+                                    number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.'),
+                                    // ($query->budget_type == '2'
+                                    //         ? number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.')
+                                    //         : optional($query->contact)->taxRate)
+                                    //     ? (optional($query->contact)->is_npwp == 1
+                                    //         ? number_format($query->amount * optional(optional($query->contact)->taxRate)->amount, 0, ',', '.')
+                                    //         : number_format(
+                                    //             $query->amount * optional(optional($query->contact)->taxRate)->amount_non_npwp,
+                                    //             0,
+                                    //             ',',
+                                    //             '.',
+                                    //         ))
+                                    //     : 0,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -562,7 +574,7 @@
                                     //     ]
                                     //     : [],
                                     $vendor,
-                                    $query->contact ? $query->contact->id : null,
+                                    $query->budget_type == '2' ? $userContact['id'] ?? null : ($query->contact ? optional($query->contact)->id : null),
                                     [
                                         'class' => 'form-control select2 ',
                                         optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
@@ -855,11 +867,19 @@
 
                             <div class="form-group">
                                 {!! Form::label('tax_number', __('contact.tax_no')) !!}
-                                {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'tax_number',
+                                    ($query->budget_type == '2'
+                                            ? $userContact['bank_details']->account_number
+                                            : $query->contact)
+                                        ? optional($query->contact)->tax_number
+                                        : null,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'placeholder' => __('-'),
+                                    ],
+                                ) !!}
                             </div>
 
                             <div class="form-group">

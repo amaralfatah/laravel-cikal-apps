@@ -24,6 +24,8 @@ use App\Events\UserCreatedOrModified;
 use App\Services\CoreServices;
 use App\Transaction;
 use Modules\Accounting\Entities\Budget;
+use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\TaxRate;
 use Modules\AssetManagement\Entities\AssetTransaction;
 
 class ManageUserController extends Controller
@@ -122,11 +124,14 @@ class ManageUserController extends Controller
 		$locationsEntities      = $this->coreService->sitesForDropdown($business_id);
 		$locationsUnits         = $this->coreService->unitsForDropdown($business_id);
 		$businessEntities = BusinessLocation::forDropdown($business_id);
+		$coa = ChartOfAccount::forDropdown($business_id);
+		$taxRates = TaxRate::forDropdown($business_id);
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData('moduleViewPartials', ['view' => 'manage_user.create']);
 
+		// return response()->json(['form' => $taxRates]);
 		return view('manage_user.create')
-			->with(compact('businessEntities', 'roles', 'username_ext', 'locations', 'form_partials', 'locationsEntities', 'locationsUnits'));
+			->with(compact('businessEntities', 'roles', 'username_ext', 'locations', 'form_partials', 'locationsEntities', 'locationsUnits', 'coa', 'taxRates'));
 	}
 
 	/**
@@ -142,6 +147,7 @@ class ManageUserController extends Controller
 		}
 
 		$props = $request->all();
+		// return response()->json(['data' => $props]);
 		if (blank($props['essentials_department_id'])) {
 			return response()->json(['success' => 0, 'msg' => 'please fill HRIS Department']);
 		}
@@ -274,6 +280,8 @@ class ManageUserController extends Controller
 			->values()
 			->toArray();
 
+		$coa = ChartOfAccount::forDropdown($business_id);
+		$taxRates = TaxRate::forDropdown($business_id);
 		$businessEntities = BusinessLocation::forDropdown($business_id);
 		//Get user form part from modules
 		$form_partials = $this->moduleUtil->getModuleData('moduleViewPartials', ['view' => 'manage_user.edit', 'user' => $user]);
@@ -293,7 +301,9 @@ class ManageUserController extends Controller
 				'locations',
 				'permitted_locations',
 				'form_partials',
-				'username_ext'
+				'username_ext',
+				'coa',
+				'taxRates'
 			));
 	}
 

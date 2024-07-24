@@ -590,7 +590,8 @@ class BudgetService
 
             $budgetRequest['status'] = 2;
             $budgetRequest['created_by'] = $userId;
-            $budgetRequest['expense_for'] = $budgetRequest['budget_type'] === 'advance' ? $budgetRequest['vendor_id'] : $userId;
+            // $budgetRequest['expense_for'] = $budgetRequest['budget_type'] === 'advance' ? $budgetRequest['vendor_id'] : $userId;
+            $budgetRequest['expense_for'] = $budgetRequest['budget_type'] != '2' ? $budgetRequest['vendor_id'] : $budgetRequest['employee_id'];
             $budgetRequest['status_fta_id'] = $statusFta->status_id;
             $budgetRequest['budget_no'] = $this->getBudgetNo();
             $budgetRequest['amount'] = collect($payloads['budget_requests'])->sum(function ($budgetRequest) {

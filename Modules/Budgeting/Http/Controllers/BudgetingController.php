@@ -1499,7 +1499,7 @@ class BudgetingController extends Controller
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
         $viewData = $this->budgetService->viewData->createBudget($businessId);
-        // return response()->json(['expanseCategories' => $viewData['expanseCategories'], 'ownExpanseCategories' => $viewData['ownExpenseCategories']]);
+        // return response()->json(['employee' => $viewData['employee'], 'expanseCategories' => $viewData['expanseCategories'], 'ownExpanseCategories' => $viewData['ownExpenseCategories']]);
         return view(
             'budgeting::layouts.partials.budgeting.create_budget_request',
             $viewData
@@ -1608,11 +1608,23 @@ class BudgetingController extends Controller
                 $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
                 $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
             } else {
-                $supplierAndTaxRate = null;
-                $amountTaxRateVendor = 0;
+                $supplierAndTaxRate = User::where('id', $employee_vendor_id)
+                    ->select(
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.account_holder_name')) as account_holder_name"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.account_number')) as account_number"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.bank_name')) as bank_name"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.bank_code')) as bank_code"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.branch')) as branch"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.tax_payer_id')) as tax_payer_id"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.coa_id')) as coa_id"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.tax_rate_id')) as tax_rate")
+                    )->first();
+                $supplierAndTaxRate['is_npwp'] = 1;
+                $amountTaxRateVendor = TaxRate::where('id', $supplierAndTaxRate->tax_rate)->first() ?? null;
+                $amountTaxRateVendor = $amountTaxRateVendor->amount ?? 0;
             }
 
-            // if vendor  do  not have coa orr tax rate then budget requeest cannot be created
+            // if vendor or userVendor doesnt have coa orr tax rate then budget requeest cannot be created
             if (empty($supplierAndTaxRate->coa_id) || empty($supplierAndTaxRate->tax_rate)) {
                 $msg = empty($supplierAndTaxRate->coa_id) ? 'Vendor Coa ID cannot be empty' : 'Vendor Tax Rate cannot be empty';
                 return ['success' => false, 'msg' => $msg];
@@ -1684,7 +1696,8 @@ class BudgetingController extends Controller
                     }
                 }
 
-                if (($budgetRequest['invoice_type'] ?? 'all') == 'split_by_percent') {
+                // if (($budgetRequest['invoice_type'] ?? 'all') == 'split_by_percent') {
+                if (($budgetRequest['invoice_type'] ?? '1') == '3') {
                     $splitUnitIds = collect($budgetRequest['split_units'])->pluck('business_units_id')->toArray();
                     $businessUnits = BusinessUnits::query()->whereIn('id', $splitUnitIds)->get();
                     $shareRates = collect($businessUnits)->pluck('share_rate')->toArray();
@@ -1739,7 +1752,7 @@ class BudgetingController extends Controller
                     $data['total_before_tax'] = $data['amount'];
                     $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
 
-                    // this commented because to insseert to transaction table  should be one  because it gooing  to bee proccesss to payment an jurrnal
+                    // this commented because to insseert to transaction table  should be one  because it gooing  to bee proccesss to payment and jurrnal
                     // $transactions[] = $this->budgetService->createTransactionData(
                     //     userId: auth()->user()->id,
                     //     budgetSplitBills: $data,
@@ -1748,6 +1761,7 @@ class BudgetingController extends Controller
                     // );
                 }
             }
+            // return response()->json(['ddaata' => $transactions]);
 
             // blank($budgetRequest['split_units'] ?? []) ? BudgetRequestDetail::upsert($budgetRequestDetails, ['id']) : BudgetRequestDetail::upsert($splitBudgetRequestDetails, ['id']);
             BudgetRequestDetail::upsert($budgetRequestDetails, ['id']);
@@ -1919,7 +1933,10 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
-            // return response()->json(['data' => $data['query']]);
+            if (($data['query']->budget_type == '2')) {
+                $data['query']['contact'] = $data['userContact'];
+            }
+            // return response()->json(['data' => $data]);
             $data['budgetTypes'] = BudgetType::dropdown();
             $data['coa']    = ChartOfAccount::forDropdown($business_id);
             $data['entities']    = BusinessEntities::forDropdown($business_id);
@@ -1928,7 +1945,7 @@ class BudgetingController extends Controller
             $data['units'] = ['' => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['expenseCategories'] = ExpenseCategory::forDropDownBudget($business_id);
-            $data['vendor'] = Contact::suppliersDropdown($business_id);
+            $data['vendor'] = $data['query']->budget_type == '2' ? User::forDropdown($business_id, true, false, false, false, true) : Contact::suppliersDropdown($business_id);
             $data['budget_type'] = [
                 'vendor_payment' => 'Vendor Payment',
                 'advance' => 'Advance',
@@ -1937,7 +1954,7 @@ class BudgetingController extends Controller
                 'lpj' => 'LPJ',
             ];
             $data['subCoa'] = CoaSub::query()->where('name', '!=', '')->get()->pluck('name', 'id');
-            // return response()->json(['query' => $data['query']]);
+            // return response()->json(['query' => $data['taxRateUser']]);
             // return response()->json(['subCoa' => $data['subCoa'], 'coa' => $data['coa'], 'units' => $data['units'], 'sites' => $data['sites'], 'entitiess' => $data['entities']]);
             return view('budgeting::layouts.partials.budgeting.show_detail_data_verification', $data);
         }

@@ -4,6 +4,7 @@ namespace App;
 
 use DB;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -51,7 +52,7 @@ class User extends Authenticatable
 
 	public function scopeUser($query)
 	{
-		return $query->where('users.user_type', 'user');
+		return $query->where('users.user_type', 'user')->where('status', 'active');
 	}
 
 	/**
@@ -64,6 +65,10 @@ class User extends Authenticatable
 		return $this->belongsToMany(\App\Contact::class, 'user_contact_access');
 	}
 
+	// public function taxRate(): BelongsTo
+	// {
+	// 	return $this->belongsTo(TaxRate::class, 'tax_rates_id', 'id');
+	// }
 	/**
 	 * Get all of the users's notes & documents.
 	 */
@@ -221,6 +226,20 @@ class User extends Authenticatable
 		}
 	}
 
+
+	public function scopeWithNonNullBankDetails($query)
+	{
+		return $query->where(function ($query) {
+			$query->whereNotNull('bank_details->account_holder_name')
+				->orWhereNotNull('bank_details->account_number')
+				->orWhereNotNull('bank_details->bank_name')
+				->orWhereNotNull('bank_details->bank_code')
+				->orWhereNotNull('bank_details->branch')
+				->orWhereNotNull('bank_details->tax_payer_id')
+				->orWhereNotNull('bank_details->coa_id')
+				->orWhereNotNull('bank_details->tax_rate_id');
+		});
+	}
 	/**
 	 * Return list of users dropdown for a business
 	 *
@@ -229,7 +248,7 @@ class User extends Authenticatable
 	 * @param $include_commission_agents = false (boolean)
 	 * @return array users
 	 */
-	public static function forDropdown($business_id, $prepend_none = true, $include_commission_agents = false, $prepend_all = false, $check_location_permission = false)
+	public static function forDropdown($business_id, $prepend_none = true, $include_commission_agents = false, $prepend_all = false, $check_location_permission = false, $isBank = false)
 	{
 		$query = User::where('business_id', $business_id)
 			->user();
@@ -242,6 +261,9 @@ class User extends Authenticatable
 			$query->onlyPermittedLocations();
 		}
 
+		if ($isBank) {
+			$query->withNonNullBankDetails();
+		}
 		$all_users = $query->select('id', DB::raw("CONCAT(COALESCE(surname, ''),' ',COALESCE(first_name, ''),' ',COALESCE(last_name,'')) as full_name"))->get();
 		$users     = $all_users->pluck('full_name', 'id');
 
