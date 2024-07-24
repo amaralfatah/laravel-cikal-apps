@@ -372,9 +372,13 @@ class TaxRateController extends Controller
 
             $query = (new BudgetService())
                 ->getDetailBudgetRequest()
-                ->with(['transactions:id,ref_no,payment_status', 'contact', 'taxRate', 'ftaStatuses' => function ($query) {
-                    $query->withoutGlobalScope('isShow');
-                }, 'budgetTypes', 'invoiceTypes']);
+                ->with([
+                    'transactions:id,ref_no,payment_status', 'contact',
+                    'userContact:id,first_name,last_name,email,bank_details', 'taxRate',
+                    'ftaStatuses' => function ($query) {
+                        $query->withoutGlobalScope('isShow');
+                    }, 'budgetTypes', 'invoiceTypes'
+                ]);
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -455,10 +459,12 @@ class TaxRateController extends Controller
             $coreUnits = collect(BusinessUnits::forDropdown($business_id))->toArray();
             $units = ['' => 'Multiple Units'] + $coreUnits;
             $contact = Contact::suppliersDropdown(business_id: $business_id, type: $selectedContactType);
+            $userContact  = $data['userContact'];
+            $vendor = $query->budget_type == '2' ? User::forDropdown($business_id, true, false, false, false, true) : Contact::suppliersDropdown($business_id);
 
             return view(
                 'tax_rate.partials.show_details',
-                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes', 'budgetTypes', 'units')
+                compact('query', 'taxRates', 'contact', 'selectedContactType', 'dataTable', 'paymentTypes', 'budgetTypes', 'units', 'userContact', 'vendor')
             );
         }
         return false;

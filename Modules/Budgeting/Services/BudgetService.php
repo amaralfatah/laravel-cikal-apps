@@ -465,6 +465,8 @@ class BudgetService
                 'tr.tax_object_desc as tax_rate_name',
                 'tr.tax_object_code as tax_rate_code',
                 'budget_requests.budget_no',
+                'budget_requests.vendor_id',
+                'budget_requests.employee_vendor_id',
                 'budget_requests.created_at as budget_date_at',
                 'budget_requests.payment_type',
                 'budget_statuses.status_id as status_id',
@@ -975,10 +977,17 @@ class BudgetService
     public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
     {
         /** masih ada PR jika vendorrnya digaanti di edit di menu data vereificaation makaa haarus query ke masteer vendor dan update dg data vendor teerbarau termaasuk merubah WHT  */
-        $budgetRequest = BudgetRequests::where('id', $budgetId)->with(['contact' => function ($query) {
-            $query->with('taxRate');
-        }])->first();
+        $budgetRequest = BudgetRequests::where('id', $budgetId)
+            ->with(['contact' => function ($query) {
+                $query->with('taxRate');
+            }, 'userContact:id,first_name,email,bank_details'])->first();
         $payloadBR = json_decode($budgetRequest);
+
+        $userContactTaxRate = null;
+        if (!blank($payloadBR->user_contact)) {
+            $bankDetails = json_decode($payloadBR->user_contact->bank_details);
+            $userContactTaxRate = TaxRate::where('id', $bankDetails->tax_rate_id)->first();
+        }
 
         $BrDetail = null;
         if (!blank($data['BRDetailId'])) {
@@ -993,11 +1002,19 @@ class BudgetService
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
 
-        $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
+        if ($budgetRequest->budget_type == '2') {
+            $isNpwpVendor = 1;
+        } else {
+            $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
+        }
         // $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
-        $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-        $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+        if ($budgetRequest->budget_type == '2') {
+            $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
+        } else {
+            $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+            $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+        }
 
         $budgetRequest['employee_name'] = $data['employeeName'];
         $budgetRequest['invoice_number'] = $data['invoiceNumber'];
@@ -1009,7 +1026,7 @@ class BudgetService
         if (!blank($data['coaId'])) {
             $budgetRequest['coa'] = $data['coaId'];
         }
-        $budgetRequest['vendor_id'] = $data['vendor'];
+        $budgetRequest['vendor_id'] = $budgetRequest->budget_type == '2' ? null : $data['vendor'];
         $budgetRequest['budget_type'] = $data['budgetType'];
         $budgetRequest['payment_type'] = $data['paymentType'];
         $budgetRequest['category_id'] = $data['categoryId'];

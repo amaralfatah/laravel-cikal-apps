@@ -225,11 +225,11 @@
 </div>
 <div class="form-group col-md-3">
     <div>
-        {!! Form::mylabel('coa_id', __('COA ID') . ':') !!}
+        {!! Form::mylabel('coa_id', __('Chart of Account') . ':') !!}
         {!! Form::select('bank_details[coa_id]', $coa, $bank_details['coa_id'] ?? null, [
             'class' => 'form-control select2',
             'style' => 'width: 100%;',
-            'placeholder' => __('COA ID'),
+            'placeholder' => __('Chart of Account'),
         ]) !!}
     </div>
 </div>

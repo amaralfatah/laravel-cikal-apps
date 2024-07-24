@@ -205,22 +205,26 @@
             </label>
             <label for="">
                 NAMA VENDOR **:
-                <p>{{ optional($query->contacts)->supplier_business_name }}</p>
+                <p>{{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contacts)->supplier_business_name }}
+                </p>
                 <p></p>
             </label>
             <label for="">
                 NAMA BANK:
-                <p>{{ optional($query->contact)->custom_field2 }}</p>
+                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2 }}
+                </p>
                 <p></p>
             </label>
             <label for="">
                 NAMA REKENING :
-                <p>{{ optional($query->contact)->custom_field3 }}</p>
+                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->account_holder_name : optional($query->contact)->custom_field3 }}
+                </p>
                 <p></p>
             </label>
             <label for="">
                 NO. REKENING :
-                <p>{{ optional($query->contact)->custom_field1 }}</p>
+                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->account_number : optional($query->contact)->custom_field1 }}
+                </p>
                 <p></p>
             </label>
         </div>

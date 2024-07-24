@@ -149,25 +149,36 @@ class TreasuryService
                 return '<span class="text-capitalize">' . $row->invoice_type . '</span>';
             })
             ->addColumn('vendor_name', function ($row) {
-                return optional($row->contact)->supplier_business_name;
+                $name = $row->budget_type == '2' ? optional($row->userContact)->first_name . ' ' . optional($row->userContact)->last_name : null;
+                return $row->budget_type == '2' ? $name : optional($row->contact)->supplier_business_name;
             })
             ->addColumn('vendor_email', function ($row) {
-                return optional($row->contact)->email;
+                $email = $row->budget_type == '2' ? optional($row->userContact)->email : null;
+                return  $row->budget_type == '2' ? $email : optional($row->contact)->email;
             })
             ->addColumn('vendor_phone_number', function ($row) {
-                return optional($row->contact)->mobile;
+                $contact_number = $row->budget_type == '2' ? optional($row->userContact)->contact_number : null;
+                return $row->budget_type == '2' ? $contact_number : optional($row->contact)->mobile;
             })
             ->addColumn('vendor_tax_number', function ($row) {
-                return optional($row->contact)->tax_number;
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $taxPayerId = $bank_details ? optional($bank_details)->tax_payer_id : null;
+                return $row->budget_type == '2' ? $taxPayerId : optional($row->contact)->tax_number;
             })
             ->addColumn('vendor_bank_name', function ($row) {
-                return optional($row->contact)->custom_field1;
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $bank_name = $bank_details ? optional($bank_details)->bank_name : null;
+                return $row->budget_type == '2' ? $bank_name : optional($row->contact)->custom_field2;
             })
             ->addColumn('vendor_bank_accounts', function ($row) {
-                return optional($row->contact)->custom_field2;
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_number = $bank_details ? optional($bank_details)->account_number : null;
+                return $row->budget_type == '2' ? $account_number : optional($row->contact)->custom_field1;
             })
             ->addColumn('vendor_bank_account_holder', function ($row) {
-                return optional($row->contact)->custom_field3;
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_holder_name = $bank_details ? optional($bank_details)->account_holder_name : null;
+                return $row->budget_type == '2' ? $account_holder_name : optional($row->contact)->custom_field3;
             })
             ->addColumn('fta_status', function ($row) {
                 return $row->ftaStatuses->name;
@@ -214,7 +225,9 @@ class TreasuryService
         return (new BudgetService())
             ->getDetailBudgetRequestTreasury()
             ->with([
-                'contact', 'ftaStatuses' => function ($query) {
+                'contact',
+                'userContact:id,first_name,last_name,email,contact_number,bank_details',
+                'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
                 }, 'transactionPayments',
                 'transactions', 'budgetTypes', 'invoiceTypes'

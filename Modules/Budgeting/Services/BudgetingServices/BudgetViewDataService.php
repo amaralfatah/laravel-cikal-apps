@@ -476,7 +476,7 @@ class BudgetViewDataService
                 'contact' => function ($query) {
                     $query->with('taxRate:id,business_id,name,tax_object_desc,amount,amount_non_npwp');
                 },
-                'userContact:id,first_name,bank_details',
+                'userContact:id,first_name,last_name,email,bank_details',
                 'businessSite:id,name',
                 'businessUnit:name,id,share_rate',
                 'expenseCategory:name,id',
@@ -512,7 +512,7 @@ class BudgetViewDataService
         if ($query->budget_type == '2' && !empty($query->userContact)) {
             $userContact = [
                 'id' => optional($query->userContact)->id,
-                'first_naame' => optional($query->userContact)->first_name,
+                'name' => optional($query->userContact)->first_name . ' ' . optional($query->userContact)->last_name,
                 'bank_details' => optional($query->userContact)->bank_details
             ] ?? null;
             $userContact['bank_details'] = $userContact['bank_details'] ? json_decode($userContact['bank_details']) : null;

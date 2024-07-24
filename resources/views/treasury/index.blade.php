@@ -338,12 +338,12 @@
                         name: 'vendor_tax_number'
                     },
                     {
-                        data: 'vendor_bank_accounts',
-                        name: 'vendor_bank_accounts'
-                    },
-                    {
                         data: 'vendor_bank_name',
                         name: 'vendor_bank_name'
+                    },
+                    {
+                        data: 'vendor_bank_accounts',
+                        name: 'vendor_bank_accounts'
                     },
                     {
                         data: 'vendor_bank_account_holder',

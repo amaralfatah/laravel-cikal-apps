@@ -1908,6 +1908,7 @@ class BudgetingController extends Controller
             $units = collect(BusinessUnits::forDropdown($business_id))->toArray();
             $data['units'] = [null => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
+            $data['vendor'] = $data['query']->budget_type == '2' ? User::forDropdown($business_id, true, false, false, false, true) : Contact::suppliersDropdown($business_id);
 
             return view('budgeting::layouts.partials.budgeting.show_details', $data);
         }
@@ -1923,6 +1924,7 @@ class BudgetingController extends Controller
             $data['units'] = ['' => 'Multiple Units'] + $units;
             $data['categories'] = Category::forDropdown($business_id, 'hrm_department');
             $data['taxRates'] = TaxRate::forDropdown($business_id);
+            $data['vendor'] = $data['query']->budget_type == '2' ? User::forDropdown($business_id, true, false, false, false, true) : Contact::suppliersDropdown($business_id);
 
             return view('budgeting::layouts.partials.budgeting.show_detail_treasury', $data);
         }
@@ -1934,7 +1936,7 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $data = $this->budgetService->viewData->showDetails($id, $business_id);
             if (($data['query']->budget_type == '2')) {
-                $data['query']['contact'] = $data['userContact'];
+                $data['query']->contact = $data['userContact'];
             }
             // return response()->json(['data' => $data]);
             $data['budgetTypes'] = BudgetType::dropdown();
@@ -2442,7 +2444,8 @@ class BudgetingController extends Controller
             try {
                 $payload = $request->all() ?? null;
                 if ($payload) {
-                    $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
+                    $res = $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
+                    // return response()->json(['ddata' => $res]);
                     $output = [
                         'success' => true,
                         'msg' => __("lang_v1.success")

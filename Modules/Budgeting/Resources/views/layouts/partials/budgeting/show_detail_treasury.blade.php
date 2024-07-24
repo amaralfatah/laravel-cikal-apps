@@ -335,9 +335,10 @@
                                 {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
                                 {!! Form::text(
                                     'amount_tax_wht',
-                                    optional($query->contact)->is_npwp == 1
-                                        ? $query->contact->taxRate->amount
-                                        : optional(optional($query->contact)->taxRate)->amount_non_npwp,
+                                    // optional($query->contact)->is_npwp == 1
+                                    //     ? $query->contact->taxRate->amount
+                                    //     : optional(optional($query->contact)->taxRate)->amount_non_npwp,
+                                    $query->transactions[0]['wht_percentage'] ?? 0,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -355,9 +356,16 @@
                                 {!! Form::label('tax_wht_desc', __('Withholding Tax Rate Description') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht_desc',
-                                    optional(optional($query->contact)->taxRate)->name .
-                                        '  -  ' .
-                                        optional(optional($query->contact)->taxRate)->tax_object_desc,
+                                    $query->budget_type == '2'
+                                        ? optional($userContact['tax_rate'])->name . ' - ' . optional($userContact['tax_rate'])->tax_object_desc ??
+                                            'No-WHT'
+                                        : optional(optional($query->contact)->taxRate)->name .
+                                                '  -  ' .
+                                                optional(optional($query->contact)->taxRate)->tax_object_desc ??
+                                            'No-WHT',
+                                    // optional(optional($query->contact)->taxRate)->name .
+                                    //     '  -  ' .
+                                    //     optional(optional($query->contact)->taxRate)->tax_object_desc,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -373,9 +381,10 @@
                                 {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
                                 {!! Form::text(
                                     'tax_wht',
-                                    optional($query->contact)->is_npwp == 1
-                                        ? number_format($query->amount * optional(optional($query->contact)->taxRate)->amount, 0, ',', '.')
-                                        : number_format($query->amount * optional(optional($query->contact)->taxRate)->amount_non_npwp, 0, ',', '.'),
+                                    // optional($query->contact)->is_npwp == 1
+                                    //     ? number_format($query->amount * optional(optional($query->contact)->taxRate)->amount, 0, ',', '.')
+                                    //     : number_format($query->amount * optional(optional($query->contact)->taxRate)->amount_non_npwp, 0, ',', '.'),
+                                    number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.'),
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -398,15 +407,17 @@
                                 {!! Form::label('vendor', __('tax_rate.vendor')) !!}
                                 {!! Form::select(
                                     'vendor',
-                                    $query->contact
-                                        ? [
-                                            $query->contact->id =>
-                                                $query->contact->supplier_business_name .
-                                                ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
-                                                $query->contact->name,
-                                        ]
-                                        : [],
-                                    $query->contact ? $query->contact->id : null,
+                                    // $query->contact
+                                    //     ? [
+                                    //         $query->contact->id =>
+                                    //             $query->contact->supplier_business_name .
+                                    //             ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
+                                    //             $query->contact->name,
+                                    //     ]
+                                    //     : [],
+                                    // $query->contact ? $query->contact->id : null,
+                                    $vendor,
+                                    $query->budget_type == '2' ? $userContact['id'] ?? null : ($query->contact ? optional($query->contact)->id : null),
                                     ['class' => 'form-control select2 ', 'style' => 'width: 100%;', 'disabled', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
@@ -422,18 +433,25 @@
                                         '0' => 'Individual',
                                         '1' => 'Business',
                                     ],
-                                    $query->contact ? (blank(optional($query->contact)->supplier_business_name) ? '0' : '1') : null,
+                                    $query->budget_type == '2' ? '0' : 1,
+                                    // $query->contact ? (blank(optional($query->contact)->supplier_business_name) ? '0' : '1') : null,
                                     ['class' => 'form-control select2', 'style' => 'width: 100%;', 'disabled', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
                         </div>
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no')) !!}
-                            {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'tax_number',
+                                $query->budget_type == '2'
+                                    ? optional($userContact['bank_details'])->tax_payer_id ?? null
+                                    : optional($query->contact)->tax_number ?? null,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                 </div>
@@ -611,7 +629,8 @@
                                     {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
                                     {!! Form::text(
                                         'bill_tax_wht',
-                                        number_format(optional(optional($query->contact)->taxRate)->amount * $query->amount, 0, ',', '.'),
+                                        number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.'),
+                                        // number_format(optional(optional($query->contact)->taxRate)->amount * $query->amount, 0, ',', '.'),
                                         [
                                             'class' => 'form-control',
                                             'disabled',

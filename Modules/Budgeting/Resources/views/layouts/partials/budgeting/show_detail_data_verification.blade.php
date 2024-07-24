@@ -640,44 +640,64 @@
                         <div class="form-group">
                             {!! Form::label('bank_name', __('Bank Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_name', optional($query->contact)->custom_field2, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'bank_name',
+                                $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_name', optional($query->contact)->custom_field3, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'bank_account_name',
+                                $query->budget_type == '2'
+                                    ? $userContact['bank_details']->account_holder_name
+                                    : optional($query->contact)->custom_field3,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_number', optional($query->contact)->custom_field1, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'bank_account_number',
+                                $query->budget_type == '2'
+                                    ? $userContact['bank_details']->account_number
+                                    : optional($query->contact)->custom_field1,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('bank_account_address', __('Bank Account Adddress')) !!}
                             {{-- {!! Form::text('bank_name', $query->desc, [ --}}
-                            {!! Form::text('bank_account_address', optional($query->contact)->custom_field4, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'bank_account_address',
+                                $query->budget_type == '2' ? $userContact['bank_details']->branch : optional($query->contact)->custom_field4,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                 </div>
@@ -858,22 +878,22 @@
 
                             <div class="form-group">
                                 {!! Form::label('vendor', __('tax_rate.vendor')) !!}
-                                {!! Form::text('vendor', optional($query->contact)->supplier_business_name, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'vendor',
+                                    $query->budget_type == '2' ? $userContact['name'] : optional($query->contact)->supplier_business_name,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'placeholder' => __('-'),
+                                    ],
+                                ) !!}
                             </div>
 
                             <div class="form-group">
                                 {!! Form::label('tax_number', __('contact.tax_no')) !!}
                                 {!! Form::text(
                                     'tax_number',
-                                    ($query->budget_type == '2'
-                                            ? $userContact['bank_details']->account_number
-                                            : $query->contact)
-                                        ? optional($query->contact)->tax_number
-                                        : null,
+                                    $query->budget_type == '2' ? optional($userContact['bank_details'])->tax_payer_id : optional($query->contact)->tax_number,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -884,27 +904,43 @@
 
                             <div class="form-group">
                                 {!! Form::label('bank_account_number', __('Bank Account Number')) !!}
-                                {!! Form::text('bank_account_number', optional($query->contact)->custom_field1, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'bank_account_number',
+                                    $query->budget_type == '2'
+                                        ? $userContact['bank_details']->account_number
+                                        : optional($query->contact)->custom_field1,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'placeholder' => __('-'),
+                                    ],
+                                ) !!}
                             </div>
                             <div class="form-group">
                                 {!! Form::label('bank_name', __('Bank Name')) !!}
-                                {!! Form::text('bank_name', optional($query->contact)->custom_field2, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'bank_name',
+                                    $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'placeholder' => __('-'),
+                                    ],
+                                ) !!}
                             </div>
                             <div class="form-group">
                                 {!! Form::label('bank_account_name', __('Bank Account Name')) !!}
-                                {!! Form::text('bank_account_name', optional($query->contact)->custom_field3, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'placeholder' => __('-'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'bank_account_name',
+                                    $query->budget_type == '2'
+                                        ? $userContact['bank_details']->account_holder_name
+                                        : optional($query->contact)->custom_field3,
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'placeholder' => __('-'),
+                                    ],
+                                ) !!}
                             </div>
 
                         </div>

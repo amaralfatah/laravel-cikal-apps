@@ -311,15 +311,17 @@
                                 {!! Form::label('vendor', __('tax_rate.vendor')) !!}
                                 {!! Form::select(
                                     'vendor',
-                                    $query->contact
-                                        ? [
-                                            $query->contact->id =>
-                                                $query->contact->supplier_business_name .
-                                                ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
-                                                $query->contact->name,
-                                        ]
-                                        : [],
-                                    $query->contact ? $query->contact->id : null,
+                                    // $query->contact
+                                    //     ? [
+                                    //         $query->contact->id =>
+                                    //             $query->contact->supplier_business_name .
+                                    //             ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
+                                    //             $query->contact->name,
+                                    //     ]
+                                    //     : [],
+                                    // $query->contact ? $query->contact->id : null,
+                                    $vendor,
+                                    $query->budget_type == '2' ? $userContact['id'] ?? null : ($query->contact ? optional($query->contact)->id : null),
                                     ['class' => 'form-control select2 ', 'disabled', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
@@ -335,18 +337,25 @@
                                         '0' => 'Individual',
                                         '1' => 'Business',
                                     ],
-                                    $query->contact ? (blank($query->contact->supplier_business_name) ? '0' : '1') : null,
+                                    $query->budget_type == '2' ? '0' : 1,
+                                    // $query->contact ? (blank($query->contact->supplier_business_name) ? '0' : '1') : null,
                                     ['class' => 'form-control select2', 'style' => 'width: 100%;', 'disabled', 'placeholder' => __('-')],
                                 ) !!}
                             </div>
                         </div>
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no')) !!}
-                            {!! Form::text('tax_number', $query->contact ? $query->contact->tax_number : null, [
-                                'class' => 'form-control',
-                                'disabled',
-                                'placeholder' => __('-'),
-                            ]) !!}
+                            {!! Form::text(
+                                'tax_number',
+                                $query->budget_type == '2'
+                                    ? optional($userContact['bank_details'])->tax_payer_id ?? null
+                                    : optional($query->contact)->tax_number ?? null,
+                                [
+                                    'class' => 'form-control',
+                                    'disabled',
+                                    'placeholder' => __('-'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                 </div>
@@ -447,7 +456,8 @@
                                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                             {!! Form::select(
                                                 'business_units_id',
-                                                [optional($transaction->businessUnit)->id => optional($transaction->businessUnit)->name],
+                                                // [optional($transaction->businessUnit)->id => optional($transaction->businessUnit)->name],
+                                                $units,
                                                 optional($transaction->businessUnit)->id,
                                                 [
                                                     'class' => 'form-control select2',
@@ -498,6 +508,23 @@
                                         'style' => 'width: 100%;',
                                         'placeholder' => __('Amount'),
                                     ]) !!}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('bill_tax_wht', __('Withholding Tax') . ':') !!}
+                                    {!! Form::text(
+                                        'bill_tax_wht',
+                                        number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.'),
+                                        // number_format(optional(optional($query->contact)->taxRate)->amount * $query->amount, 0, ',', '.'),
+                                        [
+                                            'class' => 'form-control',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('WithHolding Tax'),
+                                        ],
+                                    ) !!}
                                 </div>
                             </div>
 
