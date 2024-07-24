@@ -205,7 +205,7 @@
             </label>
             <label for="">
                 NAMA VENDOR **:
-                <p>{{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contacts)->supplier_business_name }}
+                <p>{{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contact)->supplier_business_name }}
                 </p>
                 <p></p>
             </label>
