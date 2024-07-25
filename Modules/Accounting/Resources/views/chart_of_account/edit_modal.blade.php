@@ -122,6 +122,22 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
+                            <div>
+                                {!! Form::label('groupCoa', __('Group') . ':') !!}
+                                {!! Form::select('groupCoa', $group, $coa['group'], [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'id' => 'groupCoa',
+                                    'placeholder' => __('Group'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
                             <div class="form-check">
                                 {!! Form::checkbox('active', $coa['active'] == 1 ? 1 : 0, $coa->active == 1 ? true : false, [
                                     'class' => 'form-check-input',
@@ -132,11 +148,9 @@
                             </div>
                         </div>
                     </div>
-
-
                 </div>
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-md-6s">
                         <div class="form-group">
                             {!! Form::label('note', __('Note') . ':') !!}
                             {!! Form::textarea('note', $coa['notes'], ['class' => 'form-control', 'rows' => 3]) !!}
@@ -163,6 +177,7 @@
                     coaId: $('#coa_id').val(),
                     parent_id: $('#parent_id').val(),
                     name: $('#coa_name').val(),
+                    group: $('#groupCoa').val(),
                     gl_code: $('#gl_code').val(),
                     accounting_code: $('#acc_code').val(),
                     account_type: $('#account_type').val(),
@@ -242,5 +257,7 @@
         $('#account_sub_type').select2();
         $('#account_detail_type').select2();
         $('#currency').select2();
+        $('#groupCoa').select2();
+        $('#entity_type').select2();
     });
 </script>

@@ -78,7 +78,7 @@ $(document).ready(function () {
         columnDefs: [
             {
                 // targets: 15,
-                targets: 12,
+                targets: 8,
                 orderable: false,
                 searchable: false,
             },

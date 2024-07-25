@@ -223,7 +223,7 @@
 
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <strong>@lang('lang_v1.payment_options'): @show_tooltip(__('lang_v1.payment_option_help'))</strong>
                 <div class="form-group">
                     <table class="table table-condensed table-striped">
@@ -250,7 +250,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> --}}
             {{-- </div> --}}
         </div>
 

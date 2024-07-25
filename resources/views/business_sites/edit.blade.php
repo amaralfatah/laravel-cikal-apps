@@ -116,7 +116,7 @@
                 </div>
             </div>
             <div class="clearfix"></div>
-            <div class="col-sm-6">
+            {{-- <div class="col-sm-6">
                 <div class="form-group">
                     {!! Form::label('mobile', __('business.mobile') . ':') !!}
                     {!! Form::text('mobile', $location->mobile, ['class' => 'form-control', 'placeholder' => __('business.mobile')]) !!}
@@ -130,9 +130,9 @@
                         'placeholder' => __('business.alternate_number'),
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
-            <div class="col-sm-6">
+            {{-- <div class="col-sm-6">
                 <div class="form-group">
                     {!! Form::label('email', __('business.email') . ':') !!}
                     {!! Form::email('email', $location->email, ['class' => 'form-control', 'placeholder' => __('business.email')]) !!}
@@ -146,7 +146,7 @@
                         'placeholder' => __('lang_v1.website'),
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             {{-- <div class="col-sm-6">
                     <div class="form-group">
@@ -164,7 +164,7 @@
                     </div>
                 </div> --}}
 
-            <div class="col-sm-6">
+            {{-- <div class="col-sm-6">
                 <div class="form-group">
                     {!! Form::label('invoice_layout_id', __('lang_v1.invoice_layout_for_pos') . ':*') !!} @show_tooltip(__('tooltip.invoice_layout'))
                     {!! Form::select('invoice_layout_id', $invoice_layouts, $location->invoice_layout_id, [
@@ -183,8 +183,8 @@
                         'placeholder' => __('messages.please_select'),
                     ]) !!}
                 </div>
-            </div>
-            <div class="col-sm-12">
+            </div> --}}
+            {{-- <div class="col-sm-12">
                 <div class="form-group">
                     {!! Form::label('selling_price_group_id', __('lang_v1.default_selling_price_group') . ':') !!} @show_tooltip(__('lang_v1.location_price_group_help'))
                     {!! Form::select('selling_price_group_id', $price_groups, $location->selling_price_group_id, [
@@ -192,7 +192,7 @@
                         'placeholder' => __('messages.please_select'),
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             @php
                 $custom_labels = json_decode(session('business.custom_labels'), true);
@@ -209,7 +209,7 @@
                     ? $custom_labels['location']['custom_field_4']
                     : __('lang_v1.location_custom_field4');
             @endphp
-            <div class="col-sm-3">
+            {{-- <div class="col-sm-3">
                 <div class="form-group">
                     {!! Form::label('custom_field1', $location_custom_field1 . ':') !!}
                     {!! Form::text('custom_field1', $location->custom_field1, [
@@ -244,10 +244,10 @@
                         'placeholder' => $location_custom_field4,
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <div class="form-group">
                     {!! Form::label('featured_products', __('lang_v1.pos_screen_featured_products') . ':') !!} @show_tooltip(__('lang_v1.featured_products_help'))
                     {!! Form::select('featured_products[]', $featured_products, $location->featured_products, [
@@ -256,10 +256,10 @@
                         'multiple',
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <strong>@lang('lang_v1.payment_options'): @show_tooltip(__('lang_v1.payment_option_help'))</strong>
                 <div class="form-group">
                     <table class="table table-condensed table-striped">
@@ -298,7 +298,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> --}}
             {{-- </div> --}}
         </div>
 

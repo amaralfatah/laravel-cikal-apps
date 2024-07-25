@@ -109,16 +109,18 @@ class BusinessUnitController extends Controller
                     'spg.id'
                 )
                 ->select([
-                    'be.name as entitas_name', 'be.alias as entitas_alias',
-                    'bl.name as business_sites_name', 'bl.alias as aliases',
+                    'be.name as entitas_name',
+                    'be.alias as entitas_alias',
+                    'bl.name as business_sites_name',
+                    'bl.alias as aliases',
                     'business_units.name',
                     'business_school_types.name as school_name',
                     // DB::raw('CONCAT(FORMAT(business_units.share_rate * 100,2), "%") as share_rate'),
                     'business_units.share_rate',
                     'business_units.is_active',
                     // 'business_units.landmark', 'business_units.city', 'business_units.zip_code', 'business_units.state','business_units.country', 
-                    'business_units.id', 'spg.name as price_group',
-                    'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
+                    'business_units.id',
+                    // 'spg.name as price_group','ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
                 ])
                 ->orderBy('be.name', 'asc')
                 ->orderBy('bl.name', 'asc')
@@ -155,7 +157,7 @@ class BusinessUnitController extends Controller
                 ->removeColumn('id')
                 // ->removeColumn('is_active')
                 // ->rawColumns([15])
-                ->rawColumns([12])
+                ->rawColumns([8])
                 ->make(false);
             // ->rawColumns(['action', 'is_active'])
             // ->make(true);
@@ -356,19 +358,22 @@ class BusinessUnitController extends Controller
                 'landmark', 'city', 'state', 'country', 'zip_code',
                 'invoice_scheme_id', 'invoice_layout_id', 'mobile', 'alternate_number', 'email',
                 'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'location_id',
-                'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id', 'share_rate'
+                'selling_price_group_id', 'default_payment_accounts', 'featured_products', 'sale_invoice_layout_id', 'sale_invoice_scheme_id',
+                'share_rate'
             ]);
+
             $business_id = $request->session()->get('user.business_id');
 
             $input['default_payment_accounts'] = !empty($input['default_payment_accounts']) ? json_encode($input['default_payment_accounts']) : null;
-
             $input['featured_products'] = !empty($input['featured_products']) ? json_encode($input['featured_products']) : null;
+
             $input['share_rate'] = ($input['share_rate'] ?? 100) / 100;
             $input['is_active'] = (int) $props['activeHidden'];
             BusinessUnits::where('business_id', $business_id)
                 ->where('id', $id)
                 ->update((collect($input)->toArray()));
 
+            // return response()->json(['daata' => $props]);
             $output = [
                 'success' => true,
                 'msg' => __('business.business_location_updated_success'),

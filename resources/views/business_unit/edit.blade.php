@@ -261,7 +261,7 @@
                 <div class="col-sm-6">
                     <div class="form-group">
                         {!! Form::label('share_rate', 'Share bill rate (%)' . ':') !!}
-                        {!! Form::number('share_rate', $location->share_rate ? $location->share_rate * 100 : 0, [
+                        {!! Form::number('share_rate', $location->share_rate ? number_format($location->share_rate * 100, 2) : 0, [
                             'class' => 'form-control',
                             'placeholder' => 'Share bill rate',
                         ]) !!}
@@ -285,7 +285,7 @@
 
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <strong>@lang('lang_v1.payment_options'): @show_tooltip(__('lang_v1.payment_option_help'))</strong>
                 <div class="form-group">
                     <table class="table table-condensed table-striped">
@@ -324,7 +324,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> --}}
             {{-- </div> --}}
         </div>
 

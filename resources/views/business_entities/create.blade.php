@@ -85,7 +85,7 @@
                 </div>
             </div>
             <div class="clearfix"></div>
-            <div class="col-sm-6">
+            {{-- <div class="col-sm-6">
                 <div class="form-group">
                     {!! Form::label('mobile', __('business.mobile') . ':') !!}
                     {!! Form::text('mobile', null, ['class' => 'form-control', 'placeholder' => __('business.mobile')]) !!}
@@ -112,7 +112,7 @@
                     {!! Form::label('website', __('lang_v1.website') . ':') !!}
                     {!! Form::text('website', null, ['class' => 'form-control', 'placeholder' => __('lang_v1.website')]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             {{-- <div class="col-sm-6">
                     <div class="form-group">
@@ -131,7 +131,7 @@
                 </div> --}}
 
 
-            <div class="col-sm-6">
+            {{-- <div class="col-sm-6">
                 <div class="form-group">
                     {!! Form::label('invoice_layout_id', __('lang_v1.invoice_layout_for_pos') . ':*') !!} @show_tooltip(__('tooltip.invoice_layout'))
                     {!! Form::select('invoice_layout_id', $invoice_layouts, null, [
@@ -159,7 +159,7 @@
                         'placeholder' => __('messages.please_select'),
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             @php
                 $custom_labels = json_decode(session('business.custom_labels'), true);
@@ -176,7 +176,7 @@
                     ? $custom_labels['location']['custom_field_4']
                     : __('lang_v1.location_custom_field4');
             @endphp
-            <div class="col-sm-3">
+            {{-- <div class="col-sm-3">
                 <div class="form-group">
                     {!! Form::label('custom_field1', $location_custom_field1 . ':') !!}
                     {!! Form::text('custom_field1', null, ['class' => 'form-control', 'placeholder' => $location_custom_field1]) !!}
@@ -199,10 +199,10 @@
                     {!! Form::label('custom_field4', $location_custom_field4 . ':') !!}
                     {!! Form::text('custom_field4', null, ['class' => 'form-control', 'placeholder' => $location_custom_field4]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <div class="form-group">
                     {!! Form::label('featured_products', __('lang_v1.pos_screen_featured_products') . ':') !!} @show_tooltip(__('lang_v1.featured_products_help'))
                     {!! Form::select('featured_products[]', [], null, [
@@ -211,10 +211,10 @@
                         'multiple',
                     ]) !!}
                 </div>
-            </div>
+            </div> --}}
             <div class="clearfix"></div>
             <hr>
-            <div class="col-sm-12">
+            {{-- <div class="col-sm-12">
                 <strong>@lang('lang_v1.payment_options'): @show_tooltip(__('lang_v1.payment_option_help'))</strong>
                 <div class="form-group">
                     <table class="table table-condensed table-striped">
@@ -241,7 +241,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> --}}
             {{-- </div> --}}
         </div>
 

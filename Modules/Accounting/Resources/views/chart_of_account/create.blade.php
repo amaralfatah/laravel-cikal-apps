@@ -38,7 +38,7 @@
                                             <div class="col-md-12">
                                                 <input type="hidden" name="date" value="{{ date('Y-m-d') }}">
                                                 <div class="row">
-                                                    <div class="col-md-4">
+                                                    {{-- <div class="col-md-3">
                                                         <div class="form-group">
                                                             <div>
                                                                 {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
@@ -51,7 +51,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <div class="form-group">
                                                             <div>
                                                                 {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
@@ -65,7 +65,7 @@
                                                         </div>
 
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <div class="form-group">
                                                             <div>
                                                                 {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
@@ -77,29 +77,74 @@
                                                                 ]) !!}
                                                             </div>
                                                         </div>
+                                                    </div> --}}
+                                                    {{-- <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <div>
+                                                                {!! Form::mylabel('group', __('Group') . ':') !!}
+                                                                {!! Form::select(
+                                                                    'group',
+                                                                    // $businessSites,
+                                                                    [
+                                                                        \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
+                                                                        \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA,
+                                                                    ],
+                                                                    null,
+                                                                    [
+                                                                        'class' => 'form-control select2',
+                                                                        'required',
+                                                                        'style' => 'width: 100%;',
+                                                                        'placeholder' => __('Group'),
+                                                                    ],
+                                                                ) !!}
+                                                            </div>
+                                                        </div>
+                                                    </div> --}}
 
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="group" {{-- class="control-label">{{ trans_choice('accounting::general.manual_entries_allowed', 1) }}</label> --}}
+                                                            class="control-label">Group</label>
+                                                        <select class="form-control @error('group') is-invalid @enderror"
+                                                            name="group" id="group" v-model="group">
+                                                            <option value="P & L">P & L</option>
+                                                            <option value="NERACA">NERACA</option>
+                                                        </select>
+                                                        @error('group')
+                                                            <span class="invalid-feedback" role="alert">
+                                                                <strong>{{ $message }}</strong>
+                                                            </span>
+                                                        @enderror
                                                     </div>
                                                 </div>
-                                                <div class="form-group">
-                                                    <label for="account_type"
-                                                        class="control-label">{{ trans_choice('accounting::lang.account', 1) }}
-                                                        {{ trans_choice('accounting::lang.type', 1) }}</label>
-                                                    <select class="form-control @error('account_type') is-invalid @enderror"
-                                                        name="account_type" id="account_type" v-model="account_type"
-                                                        v-on:change="resetAccountSubtypeAndDetailTypeId">
 
-                                                        <option value="" disabled></option>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="account_type"
+                                                            class="control-label">{{ trans_choice('accounting::lang.account', 1) }}
+                                                            {{ trans_choice('accounting::lang.type', 1) }}</label>
+                                                        <select class="form-control @error('account_type') is-invalid @enderror"
+                                                            name="account_type" id="account_type" v-model="account_type"
+                                                            v-on:change="resetAccountSubtypeAndDetailTypeId">
 
-                                                        <option v-for="account_type in account_types" :value="account_type.id">
-                                                            @{{ account_type.name }}
-                                                        </option>
-                                                    </select>
-                                                    @error('account_type')
-                                                        <span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $message }}</strong>
-                                                        </span>
-                                                    @enderror
+                                                            <option value="" disabled></option>
+
+                                                            <option v-for="account_type in account_types" :value="account_type.id">
+                                                                @{{ account_type.name }}
+                                                            </option>
+                                                        </select>
+                                                        @error('account_type')
+                                                            <span class="invalid-feedback" role="alert">
+                                                                <strong>{{ $message }}</strong>
+                                                            </span>
+                                                        @enderror
+                                                    </div>
                                                 </div>
+
                                             </div>
 
                                             <div class="col-md-6">
@@ -347,6 +392,7 @@
             el: '#vue-app',
             data: {
                 name: "{{ old('name') }}",
+                group: "{{ old('group') }}",
                 account_type: "{{ old('account_type') }}",
                 parent_id: "{{ old('parent_id') }}",
                 gl_code: "{{ old('gl_code') }}",

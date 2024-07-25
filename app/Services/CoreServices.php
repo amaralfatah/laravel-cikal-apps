@@ -135,7 +135,8 @@ class CoreServices
 
                 $query
                     ->where('name', 'like', '%' . $payload['input_search'] . '%')
-                    ->orWhere('gl_code', 'like', '%' . $payload['input_search'] . '%');
+                    ->orWhere('gl_code', 'like', '%' . $payload['input_search'] . '%')
+                    ->orWhere('accounting_code', 'like', '%' . $payload['input_search'] . '%');
             })
             //            ->orDoesntHave('coaHasLocations') // coa for all site
             ->orderBy('gl_code');

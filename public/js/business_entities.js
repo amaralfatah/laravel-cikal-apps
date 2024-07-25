@@ -8,7 +8,8 @@ $(document).ready(function () {
         ajax: '/business-entities',
         columnDefs: [
             {
-                targets: 14,
+                // targets: 14,
+                targets: 10,
                 orderable: false,
                 searchable: false,
             },

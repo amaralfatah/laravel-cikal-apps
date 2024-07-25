@@ -9,9 +9,9 @@
             <small>@lang('business.manage_your_business_sites')</small>
         </h1>
         <!-- <ol class="breadcrumb">
-                                    <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-                                    <li class="active">Here</li>
-                                </ol> -->
+                                        <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                                        <li class="active">Here</li>
+                                    </ol> -->
     </section>
 
     <!-- Main content -->
@@ -39,10 +39,10 @@
                             <th>@lang('business.zip_code')</th>
                             <th>@lang('business.state')</th>
                             <th>@lang('business.country')</th>
-                            <th>@lang('lang_v1.price_group')</th>
+                            {{-- <th>@lang('lang_v1.price_group')</th>
                             <th>@lang('invoice.invoice_scheme')</th>
                             <th>@lang('lang_v1.invoice_layout_for_pos')</th>
-                            <th>@lang('lang_v1.invoice_layout_for_sale')</th>
+                            <th>@lang('lang_v1.invoice_layout_for_sale')</th> --}}
                             <th>@lang('messages.action')</th>
                         </tr>
                     </thead>

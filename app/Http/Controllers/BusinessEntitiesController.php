@@ -91,8 +91,8 @@ class BusinessEntitiesController extends Controller
 					'business_locations_sites.is_active',
 					'business_locations_sites.landmark',
 					'business_locations_sites.city', 'business_locations_sites.zip_code', 'business_locations_sites.state',
-					'business_locations_sites.country', 'business_locations_sites.id', 'spg.name as price_group',
-					'ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
+					'business_locations_sites.country', 'business_locations_sites.id',
+					// 'spg.name as price_group','ic.name as invoice_scheme', 'il.name as invoice_layout', 'sil.name as sale_invoice_layout',
 				])
 				->orderBy('bl.name', 'asc')
 				->orderBy('business_locations_sites.name', 'asc');
@@ -126,7 +126,7 @@ class BusinessEntitiesController extends Controller
 				)
 				->removeColumn('id')
 				// ->removeColumn('is_active')
-				->rawColumns([14])
+				->rawColumns([10])
 				->make(false);
 		}
 
