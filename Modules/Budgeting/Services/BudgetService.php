@@ -375,6 +375,8 @@ class BudgetService
                 'budget_requests.desc',
                 'budget_requests.budget_type',
                 'budget_requests.amount',
+                'budget_requests.vendor_id',
+                'budget_requests.employee_vendor_id',
                 // 'brd.final_amount as amount',
                 'budget_requests.note_incomplete',
                 'budget_requests.note_fta',
@@ -1068,7 +1070,15 @@ class BudgetService
             $transaction_number = generateUniqueNumber();
             $transaction_type = "map_expense_budget_request_transaction_to_journal_entry";
             // $coaVendor = Contact::where('id', $request->vendor_id)->select('coa_id')->firstOrFail();
-            $coaVendor = optional($request->contact)->coa_id ?? null;
+            $coaVendor = null;
+            $taxRateUserContact = null;
+            if ($request->budget_type == '2') {
+                $bankDetails = json_decode(optional($request->userContact)->bank_details);
+                $coaVendor = optional($bankDetails)->coa_id;
+                $taxRateUserContact = optional($bankDetails)->tax_rate_id;
+            } else {
+                $coaVendor = optional($request->contact)->coa_id ?? null;
+            }
 
             // -- new logic
             $journalEntry = JournalEntry::find($request->journal_id) ?? new JournalEntry();
@@ -1124,30 +1134,61 @@ class BudgetService
             }
 
             $pph = null;
-            if (!blank(optional(optional($request->contact)->taxRate)->coa_id)) {
-                $pphName = optional(optional($request->contact)->taxRate)->name;
-                $pph = [
-                    'created_by_id' => $request->created_by,
-                    'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
-                    'payment_detail_id' => $payDetail->id,
-                    'location_id' => $request->business_entities_id,
-                    'business_sites_id' => $request->business_sites_id,
-                    'business_units_id' => $request->business_units_id,
-                    'currency_id' => $business->currency_id,
-                    'chart_of_account_id' => optional(optional($request->contact)->taxRate)->coa_id ?? null,
-                    'transaction_type' => $transaction_type,
-                    'date' => Carbon::now()->toDateString(),
-                    'month' => Carbon::now()->month,
-                    'year' => Carbon::now()->year,
-                    'credit' => $request->transactions[0]->wht_tax_amount,
-                    'is_pph' => 1,
-                    'is_pph21' => $pphName == 'PPH21' ? 1 : 0,
-                    'is_pph23' => $pphName == 'PPH23' ? 1 : 0,
-                    'is_pph26' => $pphName == 'PPH26' ? 1 : 0,
-                    'is_pph42' => $pphName == 'PPH4-2' ? 1 : 0,
-                    'manual_entry' => 0,
-                    'notes' => $request->desc,
-                ];
+            if ($request->budget_type == '2') {
+                $taxRateAdvance = TaxRate::where('id', $taxRateUserContact)
+                    ->select('id', 'coa_id', 'name', 'tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp')
+                    ->first();
+                if (!blank($taxRateAdvance)) {
+                    $pphName = $taxRateAdvance->name;
+                    $pph = [
+                        'created_by_id' => $request->created_by,
+                        'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                        'payment_detail_id' => $payDetail->id,
+                        'location_id' => $request->business_entities_id,
+                        'business_sites_id' => $request->business_sites_id,
+                        'business_units_id' => $request->business_units_id,
+                        'currency_id' => $business->currency_id,
+                        'chart_of_account_id' => $taxRateAdvance->coa_id ?? null,
+                        'transaction_type' => $transaction_type,
+                        'date' => Carbon::now()->toDateString(),
+                        'month' => Carbon::now()->month,
+                        'year' => Carbon::now()->year,
+                        'credit' => $request->transactions[0]->wht_tax_amount,
+                        'is_pph' => 1,
+                        'is_pph21' => $pphName == 'PPH21' ? 1 : 0,
+                        'is_pph23' => $pphName == 'PPH23' ? 1 : 0,
+                        'is_pph26' => $pphName == 'PPH26' ? 1 : 0,
+                        'is_pph42' => $pphName == 'PPH4-2' ? 1 : 0,
+                        'manual_entry' => 0,
+                        'notes' => $request->desc,
+                    ];
+                }
+            } else {
+                if (!blank(optional(optional($request->contact)->taxRate)->coa_id)) {
+                    $pphName = optional(optional($request->contact)->taxRate)->name;
+                    $pph = [
+                        'created_by_id' => $request->created_by,
+                        'transaction_number' => $journalEntry->transaction_number ?? $transaction_number,
+                        'payment_detail_id' => $payDetail->id,
+                        'location_id' => $request->business_entities_id,
+                        'business_sites_id' => $request->business_sites_id,
+                        'business_units_id' => $request->business_units_id,
+                        'currency_id' => $business->currency_id,
+                        'chart_of_account_id' => optional(optional($request->contact)->taxRate)->coa_id ?? null,
+                        'transaction_type' => $transaction_type,
+                        'date' => Carbon::now()->toDateString(),
+                        'month' => Carbon::now()->month,
+                        'year' => Carbon::now()->year,
+                        'credit' => $request->transactions[0]->wht_tax_amount,
+                        'is_pph' => 1,
+                        'is_pph21' => $pphName == 'PPH21' ? 1 : 0,
+                        'is_pph23' => $pphName == 'PPH23' ? 1 : 0,
+                        'is_pph26' => $pphName == 'PPH26' ? 1 : 0,
+                        'is_pph42' => $pphName == 'PPH4-2' ? 1 : 0,
+                        'manual_entry' => 0,
+                        'notes' => $request->desc,
+                    ];
+                }
             }
 
             $totalPayment = [
@@ -1167,7 +1208,6 @@ class BudgetService
                 'is_to_be_paid' => 1,
                 'manual_entry' => 0,
                 'notes' => $request->desc,
-
             ];
             $data = collect([$invoiceAmount, $ppn, $pph, $totalPayment])->filter(function ($item) {
                 return $item != null;

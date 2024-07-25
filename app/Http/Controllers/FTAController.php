@@ -105,14 +105,19 @@ class FTAController extends Controller
                             'budget_requests.vendor_id',
                             'tc.journal_entry_id as journal_id'
                         )
-                        ->with(['transactions:id,ref_no,payment_status,type,total_before_tax,tax_amount,wht_tax_amount,final_total', 'contact' => function ($query) {
-                            $query->select('id', 'supplier_business_name', 'coa_id', 'coa_name', 'tax_rates_id')
-                                ->with(['taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp']);
-                        }, 'taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp', 'ftaStatuses' => function ($query) {
-                            $query->withoutGlobalScope('isShow');
-                        }])
+                        ->with([
+                            'transactions:id,ref_no,payment_status,type,total_before_tax,tax_amount,wht_tax_amount,final_total',
+                            'contact' => function ($query) {
+                                $query->select('id', 'supplier_business_name', 'coa_id', 'coa_name', 'tax_rates_id')
+                                    ->with(['taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp']);
+                            },
+                            'userContact:id,first_name,last_name,email,bank_details',
+                            'taxRate:id,name,coa_id,tax_object_desc,amount,amount_non_npwp',
+                            'ftaStatuses' => function ($query) {
+                                $query->withoutGlobalScope('isShow');
+                            }
+                        ])
                         ->findOrFail($id);
-
                     // -- save journal entry to accounting when change status to verify to payment
                     $this->budgetService->mappingToAccounting($budgetDetail);
                     // return response()->json(['data' => $test]);
