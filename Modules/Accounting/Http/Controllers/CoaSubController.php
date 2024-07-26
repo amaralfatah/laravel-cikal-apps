@@ -239,6 +239,16 @@ class CoaSubController extends Controller
             if (blank($coa)) {
                 throw new \Exception('COA not found');
             }
+            $check = CoaSub::query()
+                ->where('business_entities_id', $data['business_entities_id'])
+                ->where('business_sites_id', $data['business_sites_id'])
+                ->where('business_units_id', $data['business_units_id'])
+                ->where('coa_id', $data['coa_id'])
+                ->first();
+            if (!empty($check)) {
+                throw new \Exception('Sub chart of account already exist');
+            }
+
             CoaSub::create($data);
             $output = [
                 'success' => true,

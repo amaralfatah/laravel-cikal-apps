@@ -403,7 +403,14 @@
                             $('#name').val(null);
                             $('#description').val(null);
                         } else {
-                            toastr.error(result.msg);
+                            // toastr.error(result.msg);
+                            swal({
+                                title: 'Sub chart of account',
+                                text: result.msg,
+                                icon: "warning",
+                                // buttons: true,
+                                dangerMode: true,
+                            });
                         }
                         $('#sub-coa-create-form-btn').attr('disabled', false);
 
@@ -461,8 +468,14 @@
             });
 
             $(document).on('change', '#coa_id', function() {
+                const payload = {
+                    id: $('#coa_id').val(),
+                };
+                const newUrl = `/accounting/sub-coa/show-all/${payload.id}`;
+                history.pushState(null, '', newUrl);
                 coaSubTable.ajax.reload();
             });
+
             $(document).on('change', '#entity_type', function() {
                 getCoa()
                 coaSubTable.ajax.reload();
@@ -541,9 +554,14 @@
 
         function getAllInput() {
             var values = {};
+            const urlObject = new URL(window.location.href),
+                pathSegments = urlObject.pathname.split('/'),
+                param = pathSegments[pathSegments.length - 1];
+
             $('.form-control').each(function() {
                 values[this.name] = this.value;
             });
+            values['coa_id'] = param;
             return values;
         }
 
