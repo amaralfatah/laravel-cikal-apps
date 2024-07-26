@@ -31,8 +31,22 @@ class CoreServices
         $business_id = request()->session()->get('user.business_id');
         $entities_id = $request->get('entities_id');
 
-        $query = BusinessEntities::where('business_id', $business_id)->Active()
-            ->where('business_sites_id', $entities_id);
+        // $query = BusinessEntities::where('business_id', $business_id)->Active()
+        //     ->where('business_sites_id', $entities_id)
+        //     ->orderBy('name', 'asc');
+
+        $query = BusinessEntities::query()
+            ->select(
+                DB::raw("CONCAT(business_locations_sites.name, ' (', CONCAT(business_locations_sites.alias,' - ',bl.location_id), ')') AS name"),
+                'business_locations_sites.id'
+            )
+            ->leftjoin('business_locations as bl', 'business_locations_sites.business_sites_id', '=', 'bl.id')
+            ->where('business_locations_sites.business_id', $business_id)
+            ->where('business_locations_sites.business_sites_id', $entities_id)
+            ->where('business_locations_sites.is_active', '1')
+            ->orderBy('bl.name', 'asc')
+            ->orderBy('business_locations_sites.name', 'asc');
+
         $permitted_locations = auth()->user()->permitted_locations_entities();
 
         if ($permitted_locations != 'all') {

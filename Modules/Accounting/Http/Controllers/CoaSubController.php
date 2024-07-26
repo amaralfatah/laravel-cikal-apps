@@ -55,7 +55,6 @@ class CoaSubController extends Controller
         );
 
         if ($isAjax) {
-            // return response()->json(['data' => $payload]);
             $coaSubs = CoaSub::query()
                 ->leftjoin('business_locations as bl', 'coa_subs.business_entities_id', 'bl.id')
                 ->leftjoin('business_locations_sites as bls', 'coa_subs.business_sites_id', 'bls.id')
@@ -64,6 +63,9 @@ class CoaSubController extends Controller
                 ->where('coa_subs.business_id', $business_id)
                 ->where('bu.is_active', '1')
                 ->where('bls.is_active', '1')
+                ->orderBy('bl.name', 'asc')
+                ->orderBy('bls.name', 'asc')
+                ->orderBy('bu.unit_school_type', 'asc')
                 ->when(!blank($payload['entity_type'] ?? null), function ($query) use ($payload) {
                     $query->whereHas('coa', function ($query) use ($payload) {
                         $query->where('entity_type', $payload['entity_type']);
@@ -94,7 +96,7 @@ class CoaSubController extends Controller
                 ->select([
                     'coa_subs.*'
                 ]);
-            // return response()->json(['data' => $coaSubs->get()]);s
+
             return datatables()->eloquent($coaSubs)
                 ->editColumn('business_location.name', function ($row) {
                     return $row->businessLocation->name;
@@ -133,9 +135,12 @@ class CoaSubController extends Controller
         $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->Active()->pluck('name', 'id');
         $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->Active()->pluck('name', 'id');
+        $addBusinessEntities = collect(BusinessLocation::forDropdown($businessId, false))->toArray();
+        $addBusinessSites = BusinessEntities::siteByEntities($defaultEntity);
+        $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
 
         return view('accounting::coa_subs.show-all')
-            ->with(compact('coa', 'coas', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits'));
+            ->with(compact('coa', 'coas', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
     }
 
     /**
@@ -194,23 +199,23 @@ class CoaSubController extends Controller
         }
 
         $payload = $request->only(
-            'business_entities_id',
-            'business_sites_id',
-            'business_units_id',
+            'add_business_entities_id',
+            'add_business_sites_id',
+            'add_business_units_id',
             'coa_id',
             'entity_type',
             'description',
             'is_master',
-            'is_active',
+            // 'is_active',
             'name'
         );
         $rules = [
-            'business_entities_id' => 'string|required',
-            'business_sites_id' => 'string|nullable',
-            'business_units_id' => 'string|nullable',
+            'add_business_entities_id' => 'string|required',
+            'add_business_sites_id' => 'string|nullable',
+            'add_business_units_id' => 'string|nullable',
             'coa_id' => 'string|required',
             'is_master' => 'string|nullable',
-            'is_active' => 'string|nullable',
+            // 'is_active' => 'string|nullable',
             'description' => 'string|nullable',
             'name' => 'string|required'
         ];
@@ -220,11 +225,21 @@ class CoaSubController extends Controller
             DB::beginTransaction();
             $payload = \Validator::make($payload, $rules)->validate();
             $payload['business_id'] = $business_id;
+            $data = [
+                'business_id' => $payload['business_id'],
+                'business_entities_id' => $payload['add_business_entities_id'],
+                'business_sites_id' => $payload['add_business_sites_id'],
+                'business_units_id' => $payload['add_business_units_id'],
+                'coa_id' => $payload['coa_id'],
+                'is_master' => $payload['is_master'],
+                'description' => $payload['description'],
+                'name' => $payload['name'],
+            ];
             $coa = ChartOfAccount::find($payload['coa_id']);
             if (blank($coa)) {
                 throw new \Exception('COA not found');
             }
-            CoaSub::create($payload);
+            CoaSub::create($data);
             $output = [
                 'success' => true,
                 'msg' => 'Success'
@@ -272,8 +287,14 @@ class CoaSubController extends Controller
         }
 
         if (request()->ajax()) {
+            $businessEntities = collect(BusinessLocation::forDropdown($business_id, false))->toArray();
+            // $$businessSites = BusinessEntities::forDropdown($business_id, false);
+            // $businessUnits = BusinessUnits::forDropdown($business_id, false);
+
             $coaSub = CoaSub::where('id', $id)->with(['coa', 'businessLocation', 'businessSite', 'businessUnit'])->first();
-            return view('accounting::coa_subs.edit')->with(compact('coaSub'));
+            $businessSites = BusinessEntities::siteByEntities($coaSub->business_entities_id);
+            $businessUnits = BusinessUnits::unitBysites($coaSub->business_sites_id);
+            return view('accounting::coa_subs.edit')->with(compact('coaSub', 'businessEntities', 'businessSites', 'businessUnits'));
         }
     }
 
@@ -282,11 +303,11 @@ class CoaSubController extends Controller
     {
         $business_id = $request->session()->get('user.business_id');
         $payload = $request->only(
-            'business_entities_id',
-            'business_sites_id',
-            'business_units_id',
-            'coa',
-            'entity_type',
+            'edit_business_entities_id',
+            'edit_business_sites_id',
+            'edit_business_units_id',
+            // 'coa',
+            // 'entity_type',
             'name',
             'description',
             'is_master',
@@ -304,13 +325,26 @@ class CoaSubController extends Controller
         try {
             DB::beginTransaction();
             $payload = Validator::make($payload, [
+                'edit_business_entities_id' => 'string|required',
+                'edit_business_sites_id' => 'string|required',
+                'edit_business_units_id' => 'string|nullable',
                 'name' => 'string|required',
                 'description' => 'string|nullable',
                 'is_master' => 'bool|required',
                 'is_active' => 'bool|required'
             ])->validate();
+            $data = [
+                'business_entities_id' => $payload['edit_business_entities_id'],
+                'business_sites_id' => $payload['edit_business_sites_id'],
+                'business_units_id' => $payload['edit_business_units_id'],
+                'name' => $payload['name'],
+                'description' => $payload['description'],
+                'is_master' => $payload['is_master'],
+                'is_active' => $payload['is_active'],
+            ];
+
             if (!blank(CoaSub::where('id', $id)->first())) {
-                CoaSub::where('id', $id)->update($payload);
+                CoaSub::where('id', $id)->update($data);
                 $output = [
                     'success' => true,
                     'msg' => 'Success'

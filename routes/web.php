@@ -354,7 +354,9 @@ Route::middleware(
 	Route::get('business-units/get-coa', [BusinessUnitController::class, 'getChartOfAccount']);
 	Route::get('business-units/get-balance-coa', [BusinessUnitController::class, 'getBalanceCoa']);
 	Route::post('business-units/delete', [BusinessUnitController::class, 'delete']);
+	Route::get('business-units/unit-by-site/{id}', [BusinessUnitController::class, 'getUnitBySite']);
 	Route::post('business-entities/delete/{id}', [BusinessEntitiesController::class, 'delete']);
+	Route::get('business-entities/site-by-entities/{id}', [BusinessEntitiesController::class, 'getSiteByEntities']);
 	Route::resource('business-location', BusinessLocationController::class);
 	Route::resource('business-entities', BusinessEntitiesController::class);
 	Route::resource('business-units', BusinessUnitController::class);

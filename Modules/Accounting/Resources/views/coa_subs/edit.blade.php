@@ -1,4 +1,4 @@
-<div class="modal-dialog modal-lg" role="document">
+<div class="modal-dialog modal-lg" role="document" style="width: 60%">
     <div class="modal-content">
 
         {!! Form::open([
@@ -15,11 +15,57 @@
 
         <div class="modal-body">
 
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('edit_business_entities_id', __('business.business_entities') . ':') !!}
+                            {!! Form::select('edit_business_entities_id', $businessEntities, $coaSub->business_entities_id, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'id' => 'edit_business_entities_id',
+                                'placeholder' => __('business.business_entities'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('edit_business_sites_id', __('business.business_locations') . ':') !!}
+                            {!! Form::select('edit_business_sites_id', $businessSites, $coaSub->business_sites_id, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'id' => 'edit_business_sites_id',
+                                'placeholder' => __('business.business_locations'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('edit_business_units_id', __('business.business_units') . ':') !!}
+                            {!! Form::select('edit_business_units_id', $businessUnits, $coaSub->business_units_id, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'id' => 'edit_business_units_id',
+                                'placeholder' => __('business.business_units'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div class="row col-md-12">
                 <div class="col-md-12">
                     <div class="form-group">
-                        {!! Form::label('name', __('Sub Charts Of Accounts') . ':') !!}
+                        {!! Form::label('name', __('Sub Charts of account') . ':') !!}
                         <div>
                             {!! Form::text('name', $coaSub->name, [
                                 'class' => 'form-control select2',
@@ -34,13 +80,13 @@
             <div class="row col-md-12">
                 <div class="col-md-12">
                     <div class="form-group">
-                        {!! Form::label('description', __('Sub Charts Of Accounts Description') . ':') !!}
+                        {!! Form::label('description', __('Sub Charts of accounts description') . ':') !!}
                         <div>
                             {!! Form::textArea('description', $coaSub->description, [
                                 'class' => 'form-control select2',
                                 'style' => 'width: 100%;',
                                 'required',
-                                'placeholder' => __('Sub Charts Of Accounts Description'),
+                                'placeholder' => __('Sub Charts of accounts description'),
                             ]) !!}
                         </div>
                     </div>
@@ -49,7 +95,7 @@
             <div class="row col-md-12">
                 <div class="col-md-12">
                     <div class="form-group">
-                        {!! Form::label('coa_id', __('Charts Of Accounts') . ':') !!}
+                        {!! Form::label('coa_id', __('Charts of account name') . ':') !!}
                         <div>
                             {!! Form::select('coa_id', [$coaSub->coa->id => $coaSub->coa->name], $coaSub->coa->id ?? null, [
                                 'class' => 'form-control select2',
@@ -108,10 +154,7 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
-
         </div>
 
         <div class="modal-footer">
@@ -122,3 +165,45 @@
         {!! Form::close() !!}
     </div>
 </div><!-- /.modal-content -->
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#edit_business_entities_id').change(function() {
+            const payload = {
+                entities_id: $('#edit_business_entities_id').val(),
+            }
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-entities/get-entities',
+                dataType: 'html',
+                data: payload,
+                success: function(result) {
+                    $('select#edit_business_sites_id').html(result);
+                }
+            });
+        });
+
+        $('#edit_business_sites_id').change(function() {
+            const payload = {
+                sites_id: $('#edit_business_sites_id').val(),
+            }
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: payload,
+                success: function(result) {
+                    $('select#edit_business_units_id').html(result);
+                }
+            });
+        });
+
+        $('#edit_business_entities_id').select2();
+        $('#edit_business_sites_id').select2();
+        $('#edit_business_units_id').select2();
+        $('#is_master').select2();
+        $('#is_active').select2();
+    });
+</script>

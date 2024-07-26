@@ -153,8 +153,8 @@
         @endcan
     </section>
 
-    <div class="modal fade create-sub-coa-modal " tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
-        <div class="modal-dialog modal-lg" role="document">
+    <div class="modal fade create-sub-coa-modal " role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal-dialog modal-lg" role="document" style="width: 60%">
             <div class="modal-content">
 
                 {!! Form::open([
@@ -170,19 +170,121 @@
                 </div>
 
                 <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('add_business_entities_id', __('business.business_entities') . ':') !!}
+                                    {!! Form::select('add_business_entities_id', $addBusinessEntities, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'id' => 'add_business_entities_id',
+                                        'placeholder' => __('business.business_entities'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('add_business_sites_id', __('business.business_locations') . ':') !!}
+                                    {!! Form::select('add_business_sites_id', $addBusinessSites, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'id' => 'add_business_sites_id',
+                                        'placeholder' => __('business.business_locations'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('add_business_units_id', __('business.business_units') . ':') !!}
+                                    {!! Form::select('add_business_units_id', $addBusinessUnits, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'id' => 'add_business_units_id',
+                                        'placeholder' => __('business.business_units'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        {!! Form::mylabel('name', __('Sub coa name') . ':*') !!}
-                        {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __('sub coa name')]) !!}
+                        {!! Form::label('name', __('Sub chart of account name') . ':*') !!}
+                        <div>
+                            {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __('sub coa name')]) !!}
+                        </div>
                     </div>
                     <div class="form-group">
-                        {!! Form::mylabel('description', __('description') . ':') !!}
-                        {!! Form::textarea('description', null, ['class' => 'form-control', 'placeholder' => __('description')]) !!}
+                        {!! Form::label('description', __('Sub chart of account description') . ':') !!}
+                        <div>
+                            {!! Form::textarea('description', null, ['class' => 'form-control', 'placeholder' => __('description')]) !!}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('coa_id', __('Charts of account name') . ':') !!}
+                                <div>
+                                    {!! Form::select('coa_id', [$coa->id => $coa->name], $coa->id ?? null, [
+                                        'class' => 'form-control select2',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'required',
+                                        'placeholder' => __('Charts Of account name'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                {!! Form::label('entity_type', __('Entity type') . ':') !!}
+                                <div>
+                                    {!! Form::select(
+                                        'entity_type',
+                                        [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN],
+                                        $coa->entity_type ?? null,
+                                        [
+                                            'class' => 'form-control select2',
+                                            'disabled',
+                                            'style' => 'width: 100%;',
+                                            'required',
+                                            'placeholder' => __('Entity type'),
+                                        ],
+                                    ) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                {!! Form::label('is_master', __('Master sub coa') . ':') !!}
+                                <div>
+                                    {!! Form::select('is_master', [1 => 'Yes', 0 => 'No'], '1', [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'required',
+                                        'placeholder' => __('All'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
 
                 <div class="modal-footer">
-                    <button type="submit" id="sub-coa-create-form-btn" class="btn btn-primary">@lang('messages.update')</button>
+                    <button type="submit" id="sub-coa-create-form-btn" class="btn btn-primary">@lang('messages.save')</button>
                     <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
                 </div>
 
@@ -190,7 +292,8 @@
             </div>
         </div><!-- /.modal-content -->
     </div>
-    <div class="modal fade edit-sub-coa-modal " tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"> </div>
+    <div class="modal fade edit-sub-coa-modal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
+        aria-hidden="true" data-backdrop="static" data-keyboard="false"> </div>
 
 
 @stop
@@ -266,7 +369,17 @@
             });
 
             $(document).on('click', '#create-sub-coa', function() {
-                $('.create-sub-coa-modal').modal('show')
+                const coaId = $('#coa_id').val();
+                if (coaId) {
+                    $('.create-sub-coa-modal').modal('show')
+                } else {
+                    swal({
+                        title: 'Sub chart of account',
+                        text: 'Please select chart of account',
+                        icon: 'warning',
+                        dangerMode: true,
+                    });
+                }
             });
 
             $(document).on('submit', '#sub-coa-create-form', function(e) {
@@ -339,6 +452,14 @@
                 coaSubTable.ajax.reload();
             });
 
+            $(document).on('change', '#add_business_entities_id', function() {
+                getSitesAdd();
+            });
+
+            $(document).on('change', '#add_business_sites_id', function() {
+                getUnitsAdd();
+            });
+
             $(document).on('change', '#coa_id', function() {
                 coaSubTable.ajax.reload();
             });
@@ -400,8 +521,9 @@
                             if (result) {
                                 // toastr.success(result.msg);
                                 coaSubTable.ajax.reload();
-                                $('.edit-sub-coa-modal').html(result)
-                                $('.edit-sub-coa-modal').modal('show')
+                                $('.edit-sub-coa-modal').html(result).modal('show');
+                                // $('.edit-sub-coa-modal').html(result)
+                                // $('.edit-sub-coa-modal').modal('show')
                             } else {
                                 toastr.error(result.msg);
                             }
@@ -441,9 +563,9 @@
             });
         }
 
-        function getSites() {
+        function getSitesAdd() {
             var data = {
-                entities_id: $("#business_entities_id").val()
+                entities_id: $("#add_business_entities_id").val()
             };
 
             $.ajax({
@@ -452,7 +574,7 @@
                 dataType: 'html',
                 data: data,
                 success: function(result) {
-                    $('select#business_sites_id').html(result);
+                    $('select#add_business_sites_id').html(result);
                 }
             });
         }
@@ -476,6 +598,22 @@
                     } else {
                         $('select#business_units_id').html(result);
                     }
+                }
+            });
+        }
+
+        function getUnitsAdd() {
+            var data = {
+                sites_id: $("#add_business_sites_id").val(),
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-units',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#add_business_units_id').html(result);
                 }
             });
         }

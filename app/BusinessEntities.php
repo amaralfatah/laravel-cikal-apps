@@ -180,6 +180,20 @@ class BusinessEntities extends Model
 		return $address;
 	}
 
+	public static function siteByEntities($entities)
+	{
+		return BusinessEntities::query()
+			->select(
+				DB::raw("CONCAT(business_locations_sites.name, ' (', CONCAT(business_locations_sites.alias,' - ',bl.location_id), ')') AS name"),
+				'business_locations_sites.id'
+			)
+			->leftjoin('business_locations as bl', 'business_locations_sites.business_sites_id', '=', 'bl.id')
+			->where('business_locations_sites.business_sites_id', $entities)
+			->where('business_locations_sites.is_active', '1')
+			->orderBy('bl.name', 'asc')
+			->orderBy('business_locations_sites.name', 'asc')
+			->pluck('name', 'id');
+	}
 
 	public function businessUnits(): HasMany
 	{

@@ -399,6 +399,11 @@ class BusinessEntitiesController extends Controller
 		exit;
 	}
 
+	public function getSiteByEntities($id)
+	{
+		return BusinessEntities::siteByEntities($id);
+	}
+
 	/**
 	 * Function to activate or deactivate a location.
 	 *
