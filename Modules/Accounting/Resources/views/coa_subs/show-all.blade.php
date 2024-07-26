@@ -235,7 +235,7 @@
                             <div class="form-group">
                                 {!! Form::label('coa_id', __('Charts of account name') . ':') !!}
                                 <div>
-                                    {!! Form::select('coa_id', [$coa->id => $coa->name], $coa->id ?? null, [
+                                    {!! Form::select('coa_id', [optional($coa)->id => optinal($coa)->name], optional($coa)->id ?? null, [
                                         'class' => 'form-control select2',
                                         'disabled',
                                         'style' => 'width: 100%;',
@@ -253,7 +253,7 @@
                                     {!! Form::select(
                                         'entity_type',
                                         [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN],
-                                        $coa->entity_type ?? null,
+                                        optional($coa)->entity_type ?? null,
                                         [
                                             'class' => 'form-control select2',
                                             'disabled',
