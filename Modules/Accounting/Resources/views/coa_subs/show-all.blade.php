@@ -235,7 +235,7 @@
                             <div class="form-group">
                                 {!! Form::label('coa_id', __('Charts of account name') . ':') !!}
                                 <div>
-                                    {!! Form::select('coa_id', [optional($coa)->id => optinal($coa)->name], optional($coa)->id ?? null, [
+                                    {!! Form::select('coa_id', [optional($coa)->id => optional($coa)->name], optional($coa)->id ?? null, [
                                         'class' => 'form-control select2',
                                         'disabled',
                                         'style' => 'width: 100%;',
