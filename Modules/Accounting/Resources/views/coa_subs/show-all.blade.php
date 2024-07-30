@@ -233,9 +233,9 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                {!! Form::label('coa_id', __('Charts of account name') . ':') !!}
+                                {!! Form::label('add_coa_id', __('Charts of account name') . ':') !!}
                                 <div>
-                                    {!! Form::select('coa_id', [optional($coa)->id => optional($coa)->name], optional($coa)->id ?? null, [
+                                    {!! Form::select('add_coa_id', [optional($coa)->id => optional($coa)->name], optional($coa)->id ?? null, [
                                         'class' => 'form-control select2',
                                         'disabled',
                                         'style' => 'width: 100%;',
@@ -248,10 +248,10 @@
 
                         <div class="col-md-3">
                             <div class="form-group">
-                                {!! Form::label('entity_type', __('Entity type') . ':') !!}
+                                {!! Form::label('add_entity_type', __('Entity type') . ':') !!}
                                 <div>
                                     {!! Form::select(
-                                        'entity_type',
+                                        'add_entity_type',
                                         [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN],
                                         optional($coa)->entity_type ?? null,
                                         [
@@ -471,6 +471,34 @@
                 const payload = {
                     id: $('#coa_id').val(),
                 };
+
+                $.ajax({
+                    url: `/accounting/chart_of_account/get-coa-by-id/${payload.id}`,
+                    method: 'get',
+                    dataType: 'json',
+                    success: function(result) {
+                        const option = document.createElement('option');
+                        option.value = result.id;
+                        option.textContent = result.name
+                        // const selectElement = document.getElementById('add_coa_id');
+                        const selectElement = document.querySelector(
+                            'select[name="add_coa_id"]');
+                        selectElement.appendChild(option);
+                        selectElement.value = result.id;
+                        $('#add_coa_id').trigger('change');
+                        // $(selectElement).select2().trigger('change');
+
+                        const opt = document.createElement('option');
+                        opt.value = result.entity_type;
+                        opt.textContent = result.entity_type;
+                        const selectEntity = document.querySelector(
+                            'select[name="add_entity_type"]');
+                        selectEntity.appendChild(opt);
+                        selectEntity.value = result.entity_type;
+                        $('#add_entity_type').trigger('change');
+
+                    }
+                });
                 const newUrl = `/accounting/sub-coa/show-all/${payload.id}`;
                 history.pushState(null, '', newUrl);
                 coaSubTable.ajax.reload();
@@ -480,6 +508,7 @@
                 getCoa()
                 coaSubTable.ajax.reload();
             });
+
             $(document).on('change', '#is_active', function() {
                 coaSubTable.ajax.reload();
             });

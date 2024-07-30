@@ -35,6 +35,7 @@ Route::group([
 		Route::get('create', 'ChartOfAccountController@create');
 		Route::post('store', 'ChartOfAccountController@store');
 		Route::get('{id}/show', 'ChartOfAccountController@show');
+		Route::get('/get-coa-by-id/{id}', 'ChartOfAccountController@getCoaById');
 		Route::get('{id}/edit', 'ChartOfAccountController@edit');
 		Route::post('{id}/update', 'ChartOfAccountController@update');
 		// Route::get('{id}/destroy', 'ChartOfAccountController@destroy');

@@ -82,6 +82,11 @@ class ChartOfAccountController extends Controller
         ));
     }
 
+    public function getCoaById($id)
+    {
+        return ChartOfAccount::select(['id', 'name', 'entity_type'])->where('id', $id)->first() ?? null;
+    }
+
     private function get_account_chart_data(Request $request)
     {
         $perPage = $request->per_page;

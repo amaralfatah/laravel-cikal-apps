@@ -2810,7 +2810,6 @@ class BudgetingController extends Controller
     public function downloads($id)
     {
         $data = $this->budgetService->viewData->showDetails($id);
-        // return response()->json(['data' => $data['owner']]);
         return view('budgeting::partials.pdf.budget_request', $data);
     }
 }

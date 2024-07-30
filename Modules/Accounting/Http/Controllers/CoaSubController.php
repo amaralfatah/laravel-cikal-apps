@@ -387,7 +387,6 @@ class CoaSubController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-
         $business_id = $request->session()->get('user.business_id');
         if (
             !(auth()->user()->can('superadmin') ||
@@ -401,7 +400,7 @@ class CoaSubController extends Controller
             DB::beginTransaction();
             if (!blank(CoaSub::where('id', $id)->first())) {
                 $coaTrx = BudgetDetail::query()->where('coa_sub_id', $id)->first();
-                if (!empty($coaTrx)) {
+                if (empty($coaTrx)) {
                     CoaSub::where('id', $id)->delete();
                     $output = [
                         'success' => true,
