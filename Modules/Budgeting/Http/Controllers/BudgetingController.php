@@ -136,13 +136,28 @@ class BudgetingController extends Controller
     public function owner(Request $request)
     {
         $businessId = auth()->user()->business_id;
+        $props = $request->all();
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
+            // return response()->json(['data' => $request->all()]);
             $query = $this->budgetService->getDetailBudgetRequest()
+                ->when($props['entities'], function ($q) use ($props) {
+                    $q->where('budget_requests.business_entities_id', $props['entities']);
+                })
+                ->when($props['sites'], function ($q) use ($props) {
+                    $q->where('budget_requests.business_sites_id', $props['sites']);
+                })
+                ->when($props['units'], function ($q) use ($props) {
+                    $q->where('budget_requests.business_units_id', $props['units']);
+                })
+                ->when($props['coa'], function ($q) use ($props) {
+                    $q->where('budget_requests.coa', $props['coa']);
+                })
                 ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
+
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -169,12 +184,26 @@ class BudgetingController extends Controller
     public function listBudgetPlan(Request $request)
     {
         $businessId = auth()->user()->business_id;
+        $props = $request->all();
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            $query = $this->budgetService->getListBudgetPlan();
+            $query = $this->budgetService->getListBudgetPlan()
+                ->when($props['entities'], function ($q) use ($props) {
+                    $q->where('budget.business_entities_id', $props['entities']);
+                })
+                ->when($props['sites'], function ($q) use ($props) {
+                    $q->where('budget.business_sites_id', $props['sites']);
+                })
+                ->when($props['units'], function ($q) use ($props) {
+                    $q->where('budget.business_units_id', $props['units']);
+                })
+                ->when($props['coa'], function ($q) use ($props) {
+                    $q->where('budget.chart_of_account_id', $props['coa']);
+                });
+
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {

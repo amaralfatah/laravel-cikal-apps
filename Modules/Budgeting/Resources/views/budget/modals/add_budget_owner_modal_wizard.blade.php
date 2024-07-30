@@ -24,8 +24,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                        {!! Form::select('business_entities_id', $businessEntities, null, [
+                                        {!! Form::mylabel('add_business_entities_id', __('business.business_entities') . ':') !!}
+                                        {!! Form::select('add_business_entities_id', $businessEntities, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -37,8 +37,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-                                        {!! Form::select('business_sites_id', $businessSites, null, [
+                                        {!! Form::mylabel('add_business_sites_id', __('business.business_locations') . ':') !!}
+                                        {!! Form::select('add_business_sites_id', $businessSites, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -51,8 +51,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
-                                        {!! Form::select('business_units_id', $businessSites, null, [
+                                        {!! Form::mylabel('add_business_units_id', __('business.business_units') . ':') !!}
+                                        {!! Form::select('add_business_units_id', $businessSites, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'placeholder' => __('business.business_units'),
@@ -67,8 +67,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::mylabel('category_id', __('Department') . ':') !!}
-                                        {!! Form::select('category_id', $categories, null, [
+                                        {!! Form::mylabel('add_category_id', __('Department') . ':') !!}
+                                        {!! Form::select('add_category_id', $categories, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -81,8 +81,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div class="form-group">
-                                        {!! Form::mylabel('expense_id', __('expense.expense_category') . ':') !!}
-                                        {!! Form::select('expense_id', $expanseCategories, null, [
+                                        {!! Form::mylabel('add_expense_id', __('expense.expense_category') . ':') !!}
+                                        {!! Form::select('add_expense_id', $expanseCategories, null, [
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
@@ -94,10 +94,10 @@
 
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::mylabel('budget_type', __('Budget Type') . ':') !!}
+                                    {!! Form::mylabel('add_budget_type', __('Budget Type') . ':') !!}
                                     <div>
                                         {!! Form::select(
-                                            'budget_type',
+                                            'add_budget_type',
                                             [
                                                 'vendor_payment' => 'Vendor Payment',
                                                 'reimbursement' => 'Reimbursement',
@@ -115,10 +115,10 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::mylabel('payment_type', __('Payment Type') . ':') !!}
+                                    {!! Form::mylabel('add_payment_type', __('Payment Type') . ':') !!}
                                     <div>
                                         {!! Form::select(
-                                            'payment_type',
+                                            'add_payment_type',
                                             [
                                                 'standard' => 'Standard Payment',
                                                 'urgent' => 'Urgent Payment',
@@ -132,9 +132,9 @@
 
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::mylabel('coa', __('Charts Of Accounts') . ':') !!}
+                                    {!! Form::mylabel('add_coa', __('Charts Of Accounts') . ':') !!}
                                     <div>
-                                        {!! Form::select('coa', $coa, null, [
+                                        {!! Form::select('add_coa', $coa, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'required',
@@ -146,9 +146,9 @@
 
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::mylabel('coa_sub', __('Sub coa') . ':') !!}
+                                    {!! Form::mylabel('add_coa_sub', __('Sub coa') . ':') !!}
                                     <div>
-                                        {!! Form::select('coa_sub', $coaSubs, null, [
+                                        {!! Form::select('add_coa_sub', $coaSubs, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'placeholder' => __('Sub chart of account'),
@@ -163,8 +163,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::mylabel('amount', __('Amount') . ':') !!}
-                                        {!! Form::number('amount', '', [
+                                        {!! Form::mylabel('add_amount', __('Amount') . ':') !!}
+                                        {!! Form::number('add_amount', '', [
                                             'class' => 'form-control',
                                             'style' => 'width: 100%;',
                                             'required',
@@ -175,18 +175,18 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    {!! Form::mylabel('quantity', __('Quantity') . ':') !!}
-                                    {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
+                                    {!! Form::mylabel('add_quantity', __('Quantity') . ':') !!}
+                                    {!! Form::text('add_quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
 
                                 </div>
                             </div>
                             <div class="col-md-4">
 
                                 <div class="form-group">
-                                    {!! Form::mylabel('invoice_type', __('Invoice Type') . ':') !!}
+                                    {!! Form::mylabel('add_invoice_type', __('Invoice Type') . ':') !!}
                                     <div>
                                         {!! Form::select(
-                                            'invoice_type',
+                                            'add_invoice_type',
                                             [
                                                 'all' => 'All',
                                                 'split' => 'Split Bill',
@@ -218,9 +218,9 @@
 
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    {!! Form::mylabel('desc', __('Description') . ':') !!}
+                                    {!! Form::mylabel('add_desc', __('Description') . ':') !!}
                                     <div style="height: 100px">
-                                        {!! Form::textarea('desc', '', [
+                                        {!! Form::textarea('add_desc', '', [
                                             'class' => 'form-control',
                                             'style' => 'width: 100%; height:100px;',
                                             'placeholder' => __('Description'),
@@ -275,6 +275,55 @@
         </div>
     </div>
 </div>
+
+<section class="content">
+    <div class="row">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
+                        {!! Form::select('business_entities_id', $businessEntities, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('Business Entities'),
+                        ]) !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
+                        {!! Form::select('business_sites_id', $businessSites2, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('Business Sites'),
+                        ]) !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('business_units_id', __('Business Units') . ':') !!}
+                        {!! Form::select('business_units_id', $businessUnits2, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('Business Units'),
+                        ]) !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
+                        {!! Form::select('coa', $coa, null, [
+                            'class' => 'form-control select2',
+                            'style' => 'width:100%',
+                            'placeholder' => __('Chart of accounts'),
+                        ]) !!}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <div class="row">
     <div class="table-responsive tbl-own">
@@ -509,29 +558,51 @@
                 e.preventDefault();
                 console.log('test');
             });
+
+            function fetchData() {
+                // const payload = {
+                //     entities: $('#business_entities_id').val()
+                // }
+                // $.ajax({
+                //     url: '/budget/requests',
+                //     method: 'get',
+                //     dataType: 'json',
+                //     data: payload,
+                //     success: function(result) {
+                //         budget_table.ajax.reload();
+                //     }
+                // });
+                budget_table.ajax.reload();
+            }
+
             $(document).on('change', '#business_entities_id', function() {
                 getSites();
-                getCoa();
+                getUnits();
+                // getCoa();
+                fetchData();
             });
 
             $(document).on('change', '#business_sites_id', function() {
                 getUnits();
-                getUnits('_checkbox');
-                getCoa();
+                // getUnits('_checkbox');
+                // getCoa();
+                fetchData();
             });
 
             $(document).on('change', '#invoice_type', function() {
                 getUnits();
-                getUnits('_checkbox');
-                getCoa();
+                // getUnits('_checkbox');
+                // getCoa();
             });
 
             $(document).on('change', '#business_units_id', function() {
-                getCoa();
+                // getCoa();
+                fetchData();
             });
 
             $('#coa').on('change', function() {
-                getCoaSubs();
+                // getCoaSubs();
+                fetchData();
             });
 
 
@@ -598,6 +669,7 @@
                         }
                     }
                 });
+                // getCoa();
             }
 
             function getCoa() {
@@ -668,6 +740,12 @@
                     url: '/budget/requests',
                     data: function(d) {
                         // d = __datatable_ajax_callback(d);
+                        return {
+                            entities: $('#business_entities_id').val(),
+                            sites: $('#business_sites_id').val(),
+                            units: $('#business_units_id').val(),
+                            coa: $('#coa').val(),
+                        }
                     },
                 },
                 // columnDefs: [{
