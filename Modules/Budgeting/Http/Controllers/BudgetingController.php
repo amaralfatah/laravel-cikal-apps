@@ -103,11 +103,12 @@ class BudgetingController extends Controller
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
             if (request()->is_filter == 1) {
-                $query = $this->budgetService->dashboardAnalytics('yes');
+                // $query = $this->budgetService->dashboardAnalytics('yes');
+                $query = $this->budgetService->dashboardAnalyticsRevise('yes');
             } else {
-                $query = $this->budgetService->dashboardAnalytics('no');
+                // $query = $this->budgetService->dashboardAnalytics('no');
+                $query = $this->budgetService->dashboardAnalyticsRevise('no');
             }
-
             return $this->budgetService->viewData->table->dashboardDatatable($query);
         }
         $expense = ExpenseCategory::forDropDownBudget($business_id);
@@ -118,8 +119,10 @@ class BudgetingController extends Controller
         $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
         $defaultEntity = $businessIdentityDefault?->id;
         $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
-        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        // $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
+        // $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+        $BusinessSites = BusinessEntities::siteByEntities($defaultEntity);
+        $BusinessUnits = BusinessUnits::unitBysites($defaultSite);
 
         return view(
             'budgeting::layouts.partials.budgeting.index',
@@ -2720,37 +2723,53 @@ class BudgetingController extends Controller
 
     public function dashboardBudgeting(Request $request)
     {
-        $dashboard = $this->budgetService->dashboardCount('no')->get();
-        $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
+        // $dashboard = $this->budgetService->dashboardCount('no')->get();
+        // $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
+        $dashboard = $this->budgetService->dashboardCountRevise('no')->get();
+        $dashboardAssets = $this->budgetService->dashboardCountRevise('yes')->get();
 
-        $sumMonths = $dashboard->sum('sum_month') / 2;
+        // $sumMonths = $dashboard->sum('sum_month') / 2;
+        $sumMonths = $dashboard->sum('sum_month');
         $sumRequests = $dashboard->sum('budget_request_summary');
         $sumActual = $dashboard->sum('actual_sum');
-        $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
+        // $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
+        $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
         $leftOver = $sumMonths - $sumRequests;
 
-        $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
+        // $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
+        $sumMonthsAssets = $dashboardAssets->sum('sum_month');
         $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
         $sumActualAssets = $dashboardAssets->sum('actual_sum');
-        $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
+        // $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
+        $percentageAssets = $sumMonthsAssets != 0 ? ($sumRequestsAssets / $sumMonthsAssets) * 100 : 0;
         $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
 
         if ($request->is_filter == 1) {
-            $query = $this->budgetService->dashboardAnalytics('yes');
-            $dataTable = $this->budgetService->viewData->table->dashboardDatatable($query);
-            $dashboard = $this->budgetService->dashboardCount('no', 'yes')->get();
-            $dashboardAssets = $this->budgetService->dashboardCount('yes', 'yes')->get();
+            // $query = $this->budgetService->dashboardAnalytics('yes');
+            $query = $this->budgetService->dashboardAnalyticsRevise('yes');
 
-            $sumMonths = $dashboard->sum('sum_month') / 2;
+            $dataTable = $this->budgetService->viewData->table->dashboardDatatable($query);
+
+            // $dashboard = $this->budgetService->dashboardCount('no', 'yes')->get();
+            $dashboard = $this->budgetService->dashboardCountRevise('no', 'yes')->get();
+
+            // $dashboardAssets = $this->budgetService->dashboardCount('yes', 'yes')->get();
+            $dashboardAssets = $this->budgetService->dashboardCountRevise('yes', 'yes')->get();
+
+            // $sumMonths = $dashboard->sum('sum_month') / 2;
+            $sumMonths = $dashboard->sum('sum_month');
             $sumRequests = $dashboard->sum('budget_request_summary');
             $sumActual = $dashboard->sum('actual_sum');
-            $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
+            // $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
+            $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
             $leftOver = $sumMonths - $sumRequests;
 
-            $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
+            // $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
+            $sumMonthsAssets = $dashboardAssets->sum('sum_month');
             $sumRequestsAssets = $dashboardAssets->sum('budget_request_summary');
             $sumActualAssets = $dashboardAssets->sum('actual_sum');
-            $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
+            // $percentageAssets = $sumMonthsAssets != 0 ? min(($sumRequestsAssets / $sumMonthsAssets) * 100, 100) : 0;
+            $percentageAssets = $sumMonthsAssets != 0 ? ($sumRequestsAssets / $sumMonthsAssets) * 100 : 0;
             $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
             return response()->json([
                 'dashboard' => [

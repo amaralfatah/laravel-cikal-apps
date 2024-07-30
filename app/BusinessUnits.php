@@ -176,9 +176,13 @@ class BusinessUnits extends Model
 		return $featured_products;
 	}
 
-	public static function unitBysites($site)
+	public static function unitBysites($site = null)
 	{
-		return BusinessUnits::where('business_sites_id', $site)
+		return BusinessUnits::query()
+			// ->where('business_sites_id', $site)
+			->when($site, function ($q) use ($site) {
+				$q->where('business_sites_id', $site);
+			})
 			->Active()
 			->orderBy('unit_school_type', 'asc')
 			->pluck('name', 'id');

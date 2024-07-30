@@ -180,7 +180,7 @@ class BusinessEntities extends Model
 		return $address;
 	}
 
-	public static function siteByEntities($entities)
+	public static function siteByEntities($entities = null)
 	{
 		return BusinessEntities::query()
 			->select(
@@ -188,7 +188,10 @@ class BusinessEntities extends Model
 				'business_locations_sites.id'
 			)
 			->leftjoin('business_locations as bl', 'business_locations_sites.business_sites_id', '=', 'bl.id')
-			->where('business_locations_sites.business_sites_id', $entities)
+			// ->where('business_locations_sites.business_sites_id', $entities)
+			->when($entities, function ($q) use ($entities) {
+				$q->where('business_locations_sites.business_sites_id', $entities);
+			})
 			->where('business_locations_sites.is_active', '1')
 			->orderBy('bl.name', 'asc')
 			->orderBy('business_locations_sites.name', 'asc')

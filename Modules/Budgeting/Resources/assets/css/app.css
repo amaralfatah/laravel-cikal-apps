@@ -15,7 +15,6 @@
     font-weight: 200;
 }
 
-
 .progress {
     width: 150px;
     height: 150px;
@@ -212,7 +211,6 @@
     width: 75%;
     border-radius: 10px;
     background-color: darkblue !important;
-
 }
 
 .text-progress {
@@ -267,12 +265,12 @@ input.invalid {
 
 /* Mark the steps that are finished and valid: */
 .step.finish {
-    background-color: #04AA6D;
+    background-color: #04aa6d;
 }
 
 .tbl-own {
     background-color: #fff;
-    padding: 10px
+    padding: 10px;
 }
 
 /* budget owner */
@@ -399,8 +397,9 @@ col.did {
     width: 9em;
 }
 
-.nav-tabs > li > a, .nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+.nav-tabs > li > a,
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:focus,
+.nav-tabs > li.active > a:hover {
     border: none;
 }
-	
-

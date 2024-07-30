@@ -1551,58 +1551,228 @@ class BudgetService
 
     public function dashboardAnalytics($isFilter = null): Builder
     {
-        $query = $this->getDetailBudgetRequest()
+        // $query = $this->getDetailBudgetRequest()
+        $query = BudgetRequests::query()
+            ->distinct()
             ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
             ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
             ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+            ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
             ->whereHas('budget')
             ->whereHas('transactions', function ($query) {
-                $query->where('payment_status', 'paid');
+                // $query->where('payment_status', 'paid');
                 $query->where('ref_no', 'like', '%BDT%');
             })
             ->whereHas('chartOfAccount')
             ->where('transactions.ref_no', 'like', '%BDT%')
+            // ->groupBy('budgets.category_id')
             ->groupBy('expense_categories.id')
+            // ->orderBy('budgets.category_id')
+            ->orderBy('expense_categories.code')
+            ->orderBy('expense_categories.name')
             ->AddSelect(
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
                 DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
-                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
-                                  budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + 
+                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 + 
+                                  budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + 
+                                  budgets.yearly) as sum_month'),
                 DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                 DB::raw('SUM(transactions.final_total) as actual_sum')
             );
         if ($isFilter == 'yes') {
             $query->where('expense_categories.id', request()->expense_id);
-            $query->where('budget_requests.business_entities_id', request()->entities_id);
-            $query->where('budget_requests.business_sites_id', request()->sites_id);
-            $query->where('budget_requests.business_units_id', request()->units_id);
-            $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+            // $query->where('budget_requests.business_entities_id', request()->entities_id);
+            $query->when(request()->entities_id, function ($q) {
+                $q->where('budget_requests.business_entities_id', request()->entities_id);
+            });
+            // $query->where('budget_requests.business_sites_id', request()->sites_id);
+            $query->when(request()->sites_id, function ($q) {
+                $q->where('budget_requests.business_sites_id', request()->sites_id);
+            });
+            // $query->where('budget_requests.business_units_id', request()->units_id);
+            $query->when(request()->units_id, function ($q) {
+                $q->where('budget_requests.business_units_id', request()->units_id);
+            });
+
+            // $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
         }
-        return $query;
+        return $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+    }
+
+    public function dashboardAnalyticsRevise($isFilter = null): Builder
+    {
+        $budgetsSubQuery = DB::table('budgets as b')
+            ->select(
+                'b.id',
+                'b.chart_of_account_id',
+                DB::raw('SUM(b.month_1) as month_1'),
+                DB::raw('SUM(b.month_2) as month_2'),
+                DB::raw('SUM(b.month_3) as month_3'),
+                DB::raw('SUM(b.month_4) as month_4'),
+                DB::raw('SUM(b.month_5) as month_5'),
+                DB::raw('SUM(b.month_6) as month_6'),
+                DB::raw('SUM(b.month_7) as month_7'),
+                DB::raw('SUM(b.month_8) as month_8'),
+                DB::raw('SUM(b.month_9) as month_9'),
+                DB::raw('SUM(b.month_10) as month_10'),
+                DB::raw('SUM(b.month_11) as month_11'),
+                DB::raw('SUM(b.month_12) as month_12'),
+                DB::raw('SUM(b.semester_1) as semester_1'),
+                DB::raw('SUM(b.semester_2) as semester_2'),
+                DB::raw('SUM(b.quarter_1) as quarter_1'),
+                DB::raw('SUM(b.quarter_2) as quarter_2'),
+                DB::raw('SUM(b.quarter_3) as quarter_3'),
+                DB::raw('SUM(b.quarter_4) as quarter_4'),
+                DB::raw('SUM(b.yearly) as yearly')
+            )
+            ->groupBy('b.id', 'b.chart_of_account_id');
+
+        if ($isFilter == 'yes') {
+            $budgetsSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('b.business_entities_id', request()->entities_id);
+            });
+            $budgetsSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('b.business_sites_id', request()->sites_id);
+            });
+            $budgetsSubQuery->when(request()->units_id, function ($q) {
+                $q->where('b.business_units_id', request()->units_id);
+            });
+            // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        }
+
+        $budgetRequestsSubQuery = DB::table('budget_requests as br')
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(br.amount) as amount'),
+                DB::raw('SUM(tr.final_total) as final_total'),
+                'b.month_1',
+                'b.month_2',
+                'b.month_3',
+                'b.month_4',
+                'b.month_5',
+                'b.month_6',
+                'b.month_7',
+                'b.month_8',
+                'b.month_9',
+                'b.month_10',
+                'b.month_11',
+                'b.month_12',
+                'b.semester_1',
+                'b.semester_2',
+                'b.quarter_1',
+                'b.quarter_2',
+                'b.quarter_3',
+                'b.quarter_4',
+                'b.yearly'
+            )
+            ->distinct()
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_id')
+            ->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
+            ->mergeBindings($budgetsSubQuery)
+            ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'br.coa')
+            ->groupBy(
+                'ec.id',
+                'ec.code',
+                'ec.name',
+                'b.month_1',
+                'b.month_2',
+                'b.month_3',
+                'b.month_4',
+                'b.month_5',
+                'b.month_6',
+                'b.month_7',
+                'b.month_8',
+                'b.month_9',
+                'b.month_10',
+                'b.month_11',
+                'b.month_12',
+                'b.semester_1',
+                'b.semester_2',
+                'b.quarter_1',
+                'b.quarter_2',
+                'b.quarter_3',
+                'b.quarter_4',
+                'b.yearly'
+            );
+
+        // if ($isAssets) {
+        //     $budgetRequestsSubQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
+        // }
+
+        if ($isFilter == 'yes') {
+            $budgetRequestsSubQuery->when(request()->expense_id, function ($q) {
+                $q->where('ec.id', request()->expense_id);
+            });
+            $budgetRequestsSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('br.business_entities_id', request()->entities_id);
+            });
+            $budgetRequestsSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('br.business_sites_id', request()->sites_id);
+            });
+            $budgetRequestsSubQuery->when(request()->units_id, function ($q) {
+                $q->where('br.business_units_id', request()->units_id);
+            });
+        }
+        $budgetRequestsSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
+
+        $finalQuery = DB::table(DB::raw("({$budgetRequestsSubQuery->toSql()}) as br"))
+            ->mergeBindings($budgetRequestsSubQuery)
+            ->select(
+                'br.expense_id',
+                'br.expense_code',
+                'br.expense_name',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                DB::raw('SUM(IFNULL(
+                    br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
+                    br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
+                ,0)) as sum_month')
+                // DB::raw('SUM(IFNULL(br.yearly,0)) as sum_month')
+            )
+            ->groupBy('br.expense_id')
+            ->orderBy('br.expense_code')
+            ->orderBy('br.expense_name');
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$finalQuery->toSql()}) as br"))
+            ->mergeBindings($finalQuery);
     }
 
     public function dashboardCount($isAssets = null, $isFilter = null): Builder
     {
-        $query = $this->getDetailBudgetRequest()
+        // $query = $this->getDetailBudgetRequest()
+        $query = BudgetRequests::query()
+            ->distinct()
             ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
             ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
             ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
             ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
-            ->whereHas('budget')->groupBy('budget_requests.coa')
+            ->whereHas('budget')
+            // ->groupBy('budget_requests.coa')
             ->whereHas('transactions', function ($query) {
                 // $query->where('payment_status', 'paid');
                 $query->where('ref_no', 'like', '%BDT%');
             })
+            ->whereHas('chartOfAccount')
             ->where('transactions.ref_no', 'like', '%BDT%')
-            ->groupBy('budget_requests.coa')
+            ->groupBy('expense_categories.id')
+            // ->groupBy('budget_requests.coa')
+            ->orderBy('expense_categories.code')
+            ->orderBy('expense_categories.name')
             ->addSelect(
+                'expense_categories.id as expense_category_id',
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
-                'chart_of_accounts.account_type',
                 DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
-                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + budgets.month_11 + budgets.month_12 + 
-                                  budgets.semester_1 + budgets.semester_2 + budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + budgets.yearly) as sum_month'),
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + 
+                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 + 
+                                  budgets.quarter_1 + budgets.quarter_2  + budgets.quarter_3 + budgets.quarter_4 + 
+                                  budgets.yearly) as sum_month'),
                 DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                 DB::raw('SUM(transactions.final_total) as actual_sum')
             );
@@ -1613,14 +1783,166 @@ class BudgetService
 
         if ($isFilter) {
             $query->where('expense_categories.id', request()->expense_id)
-                ->where('budget_requests.business_entities_id', request()->entities_id)
-                ->where('budget_requests.business_sites_id', request()->sites_id)
-                ->where('budget_requests.business_units_id', request()->units_id)
-                ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+                // ->where('budget_requests.business_entities_id', request()->entities_id)
+                ->when(request()->entities_id, function ($q) {
+                    $q->where('budget_requests.business_entities_id', request()->entities_id);
+                })
+                // ->where('budget_requests.business_sites_id', request()->sites_id)
+                ->when(request()->sites_id, function ($q) {
+                    $q->where('budget_requests.business_sites_id', request()->sites_id);
+                })
+                // ->where('budget_requests.business_units_id', request()->units_id)
+                ->when(request()->units_id, function ($q) {
+                    $q->where('budget_requests.business_units_id', request()->units_id);
+                });
+            // ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
         }
 
-        return $query;
+        return $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
     }
+
+    public function dashboardCountRevise($isAssets = null, $isFilter = null): Builder
+    {
+        $budgetsSubQuery = DB::table('budgets as b')
+            ->select(
+                'b.id',
+                'b.chart_of_account_id',
+                DB::raw('SUM(b.month_1) as month_1'),
+                DB::raw('SUM(b.month_2) as month_2'),
+                DB::raw('SUM(b.month_3) as month_3'),
+                DB::raw('SUM(b.month_4) as month_4'),
+                DB::raw('SUM(b.month_5) as month_5'),
+                DB::raw('SUM(b.month_6) as month_6'),
+                DB::raw('SUM(b.month_7) as month_7'),
+                DB::raw('SUM(b.month_8) as month_8'),
+                DB::raw('SUM(b.month_9) as month_9'),
+                DB::raw('SUM(b.month_10) as month_10'),
+                DB::raw('SUM(b.month_11) as month_11'),
+                DB::raw('SUM(b.month_12) as month_12'),
+                DB::raw('SUM(b.semester_1) as semester_1'),
+                DB::raw('SUM(b.semester_2) as semester_2'),
+                DB::raw('SUM(b.quarter_1) as quarter_1'),
+                DB::raw('SUM(b.quarter_2) as quarter_2'),
+                DB::raw('SUM(b.quarter_3) as quarter_3'),
+                DB::raw('SUM(b.quarter_4) as quarter_4'),
+                DB::raw('SUM(b.yearly) as yearly')
+            )
+            ->groupBy('b.id', 'b.chart_of_account_id');
+
+        if ($isFilter) {
+            $budgetsSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('b.business_entities_id', request()->entities_id);
+            });
+            $budgetsSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('b.business_sites_id', request()->sites_id);
+            });
+            $budgetsSubQuery->when(request()->units_id, function ($q) {
+                $q->where('b.business_units_id', request()->units_id);
+            });
+            // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        }
+
+        $budgetRequestsSubQuery = DB::table('budget_requests as br')
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(br.amount) as amount'),
+                DB::raw('SUM(tr.final_total) as final_total'),
+                'b.month_1',
+                'b.month_2',
+                'b.month_3',
+                'b.month_4',
+                'b.month_5',
+                'b.month_6',
+                'b.month_7',
+                'b.month_8',
+                'b.month_9',
+                'b.month_10',
+                'b.month_11',
+                'b.month_12',
+                'b.semester_1',
+                'b.semester_2',
+                'b.quarter_1',
+                'b.quarter_2',
+                'b.quarter_3',
+                'b.quarter_4',
+                'b.yearly'
+            )
+            ->distinct()
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_id')
+            ->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
+            ->mergeBindings($budgetsSubQuery)
+            ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'br.coa')
+            ->groupBy(
+                'ec.id',
+                'ec.code',
+                'ec.name',
+                'b.month_1',
+                'b.month_2',
+                'b.month_3',
+                'b.month_4',
+                'b.month_5',
+                'b.month_6',
+                'b.month_7',
+                'b.month_8',
+                'b.month_9',
+                'b.month_10',
+                'b.month_11',
+                'b.month_12',
+                'b.semester_1',
+                'b.semester_2',
+                'b.quarter_1',
+                'b.quarter_2',
+                'b.quarter_3',
+                'b.quarter_4',
+                'b.yearly'
+            );
+
+        if ($isAssets) {
+            $budgetRequestsSubQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
+        }
+
+        if ($isFilter) {
+            $budgetRequestsSubQuery->when(request()->expense_id, function ($q) {
+                $q->where('ec.id', request()->expense_id);
+            });
+
+            $budgetRequestsSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('br.business_entities_id', request()->entities_id);
+            });
+            $budgetRequestsSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('br.business_sites_id', request()->sites_id);
+            });
+            $budgetRequestsSubQuery->when(request()->units_id, function ($q) {
+                $q->where('br.business_units_id', request()->units_id);
+            });
+        }
+        $budgetRequestsSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
+
+        $finalQuery = DB::table(DB::raw("({$budgetRequestsSubQuery->toSql()}) as br"))
+            ->mergeBindings($budgetRequestsSubQuery)
+            ->select(
+                'br.expense_id',
+                'br.expense_code',
+                'br.expense_name',
+                'br.amount as budget_request_summary',
+                'br.final_total as actual_sum',
+                DB::raw('IFNULL(
+                    br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
+                    br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
+                ,0) as sum_month')
+                // DB::raw('IFNULL(br.yearly,0) as sum_month')
+            )
+            ->orderBy('br.expense_code')
+            ->orderBy('br.expense_name');
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$finalQuery->toSql()}) as br"))
+            ->mergeBindings($finalQuery);
+    }
+
 
     public function getBudgetType(): array
     {

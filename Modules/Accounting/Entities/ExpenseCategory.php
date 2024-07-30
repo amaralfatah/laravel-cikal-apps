@@ -70,11 +70,13 @@ class ExpenseCategory extends Model
     {
         $query = ExpenseCategory::where('business_id', $business_id)
             ->whereNull('parent_id')
+            ->orderBy('code', 'asc')
+            ->orderBy('name', 'asc')
             ->select('id', 'name');
 
         if ($append_code) {
             $query->selectRaw(
-                "IF(id IS NULL OR id='', name, CONCAT(code, ' - ', name, '')) AS name"
+                "IF(id IS NULL OR id='', name, CONCAT(COALESCE(code, ''), IF(code IS NULL,'',' - '), name, '')) AS name"
             );
         }
 
