@@ -1605,29 +1605,30 @@ class BudgetService
     {
         $budgetsSubQuery = DB::table('budgets as b')
             ->select(
-                'b.id',
+                // 'b.id',
                 'b.chart_of_account_id',
-                DB::raw('SUM(b.month_1) as month_1'),
-                DB::raw('SUM(b.month_2) as month_2'),
-                DB::raw('SUM(b.month_3) as month_3'),
-                DB::raw('SUM(b.month_4) as month_4'),
-                DB::raw('SUM(b.month_5) as month_5'),
-                DB::raw('SUM(b.month_6) as month_6'),
-                DB::raw('SUM(b.month_7) as month_7'),
-                DB::raw('SUM(b.month_8) as month_8'),
-                DB::raw('SUM(b.month_9) as month_9'),
-                DB::raw('SUM(b.month_10) as month_10'),
-                DB::raw('SUM(b.month_11) as month_11'),
-                DB::raw('SUM(b.month_12) as month_12'),
-                DB::raw('SUM(b.semester_1) as semester_1'),
-                DB::raw('SUM(b.semester_2) as semester_2'),
-                DB::raw('SUM(b.quarter_1) as quarter_1'),
-                DB::raw('SUM(b.quarter_2) as quarter_2'),
-                DB::raw('SUM(b.quarter_3) as quarter_3'),
-                DB::raw('SUM(b.quarter_4) as quarter_4'),
+                // DB::raw('SUM(b.month_1) as month_1'),
+                // DB::raw('SUM(b.month_2) as month_2'),
+                // DB::raw('SUM(b.month_3) as month_3'),
+                // DB::raw('SUM(b.month_4) as month_4'),
+                // DB::raw('SUM(b.month_5) as month_5'),
+                // DB::raw('SUM(b.month_6) as month_6'),
+                // DB::raw('SUM(b.month_7) as month_7'),
+                // DB::raw('SUM(b.month_8) as month_8'),
+                // DB::raw('SUM(b.month_9) as month_9'),
+                // DB::raw('SUM(b.month_10) as month_10'),
+                // DB::raw('SUM(b.month_11) as month_11'),
+                // DB::raw('SUM(b.month_12) as month_12'),
+                // DB::raw('SUM(b.semester_1) as semester_1'),
+                // DB::raw('SUM(b.semester_2) as semester_2'),
+                // DB::raw('SUM(b.quarter_1) as quarter_1'),
+                // DB::raw('SUM(b.quarter_2) as quarter_2'),
+                // DB::raw('SUM(b.quarter_3) as quarter_3'),
+                // DB::raw('SUM(b.quarter_4) as quarter_4'),
                 DB::raw('SUM(b.yearly) as yearly')
             )
-            ->groupBy('b.id', 'b.chart_of_account_id');
+            // ->groupBy('b.id', 'b.chart_of_account_id');
+            ->groupBy('b.chart_of_account_id');
 
         if ($isFilter == 'yes') {
             $budgetsSubQuery->when(request()->entities_id, function ($q) {
@@ -1649,24 +1650,24 @@ class BudgetService
                 'ec.name as expense_name',
                 DB::raw('SUM(br.amount) as amount'),
                 DB::raw('SUM(tr.final_total) as final_total'),
-                'b.month_1',
-                'b.month_2',
-                'b.month_3',
-                'b.month_4',
-                'b.month_5',
-                'b.month_6',
-                'b.month_7',
-                'b.month_8',
-                'b.month_9',
-                'b.month_10',
-                'b.month_11',
-                'b.month_12',
-                'b.semester_1',
-                'b.semester_2',
-                'b.quarter_1',
-                'b.quarter_2',
-                'b.quarter_3',
-                'b.quarter_4',
+                // 'b.month_1',
+                // 'b.month_2',
+                // 'b.month_3',
+                // 'b.month_4',
+                // 'b.month_5',
+                // 'b.month_6',
+                // 'b.month_7',
+                // 'b.month_8',
+                // 'b.month_9',
+                // 'b.month_10',
+                // 'b.month_11',
+                // 'b.month_12',
+                // 'b.semester_1',
+                // 'b.semester_2',
+                // 'b.quarter_1',
+                // 'b.quarter_2',
+                // 'b.quarter_3',
+                // 'b.quarter_4',
                 'b.yearly'
             )
             ->distinct()
@@ -1679,24 +1680,24 @@ class BudgetService
                 'ec.id',
                 'ec.code',
                 'ec.name',
-                'b.month_1',
-                'b.month_2',
-                'b.month_3',
-                'b.month_4',
-                'b.month_5',
-                'b.month_6',
-                'b.month_7',
-                'b.month_8',
-                'b.month_9',
-                'b.month_10',
-                'b.month_11',
-                'b.month_12',
-                'b.semester_1',
-                'b.semester_2',
-                'b.quarter_1',
-                'b.quarter_2',
-                'b.quarter_3',
-                'b.quarter_4',
+                // 'b.month_1',
+                // 'b.month_2',
+                // 'b.month_3',
+                // 'b.month_4',
+                // 'b.month_5',
+                // 'b.month_6',
+                // 'b.month_7',
+                // 'b.month_8',
+                // 'b.month_9',
+                // 'b.month_10',
+                // 'b.month_11',
+                // 'b.month_12',
+                // 'b.semester_1',
+                // 'b.semester_2',
+                // 'b.quarter_1',
+                // 'b.quarter_2',
+                // 'b.quarter_3',
+                // 'b.quarter_4',
                 'b.yearly'
             );
 
@@ -1728,11 +1729,11 @@ class BudgetService
                 'br.expense_name',
                 DB::raw('SUM(br.amount) as budget_request_summary'),
                 DB::raw('SUM(br.final_total) as actual_sum'),
-                DB::raw('SUM(IFNULL(
-                    br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
-                    br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
-                ,0)) as sum_month')
-                // DB::raw('SUM(IFNULL(br.yearly,0)) as sum_month')
+                // DB::raw('SUM(IFNULL(
+                //     br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
+                //     br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
+                // ,0)) as sum_month')
+                DB::raw('SUM(IFNULL(br.yearly,0)) as sum_month')
             )
             ->groupBy('br.expense_id')
             ->orderBy('br.expense_code')
@@ -1805,29 +1806,30 @@ class BudgetService
     {
         $budgetsSubQuery = DB::table('budgets as b')
             ->select(
-                'b.id',
+                // 'b.id',
                 'b.chart_of_account_id',
-                DB::raw('SUM(b.month_1) as month_1'),
-                DB::raw('SUM(b.month_2) as month_2'),
-                DB::raw('SUM(b.month_3) as month_3'),
-                DB::raw('SUM(b.month_4) as month_4'),
-                DB::raw('SUM(b.month_5) as month_5'),
-                DB::raw('SUM(b.month_6) as month_6'),
-                DB::raw('SUM(b.month_7) as month_7'),
-                DB::raw('SUM(b.month_8) as month_8'),
-                DB::raw('SUM(b.month_9) as month_9'),
-                DB::raw('SUM(b.month_10) as month_10'),
-                DB::raw('SUM(b.month_11) as month_11'),
-                DB::raw('SUM(b.month_12) as month_12'),
-                DB::raw('SUM(b.semester_1) as semester_1'),
-                DB::raw('SUM(b.semester_2) as semester_2'),
-                DB::raw('SUM(b.quarter_1) as quarter_1'),
-                DB::raw('SUM(b.quarter_2) as quarter_2'),
-                DB::raw('SUM(b.quarter_3) as quarter_3'),
-                DB::raw('SUM(b.quarter_4) as quarter_4'),
+                // DB::raw('SUM(b.month_1) as month_1'),
+                // DB::raw('SUM(b.month_2) as month_2'),
+                // DB::raw('SUM(b.month_3) as month_3'),
+                // DB::raw('SUM(b.month_4) as month_4'),
+                // DB::raw('SUM(b.month_5) as month_5'),
+                // DB::raw('SUM(b.month_6) as month_6'),
+                // DB::raw('SUM(b.month_7) as month_7'),
+                // DB::raw('SUM(b.month_8) as month_8'),
+                // DB::raw('SUM(b.month_9) as month_9'),
+                // DB::raw('SUM(b.month_10) as month_10'),
+                // DB::raw('SUM(b.month_11) as month_11'),
+                // DB::raw('SUM(b.month_12) as month_12'),
+                // DB::raw('SUM(b.semester_1) as semester_1'),
+                // DB::raw('SUM(b.semester_2) as semester_2'),
+                // DB::raw('SUM(b.quarter_1) as quarter_1'),
+                // DB::raw('SUM(b.quarter_2) as quarter_2'),
+                // DB::raw('SUM(b.quarter_3) as quarter_3'),
+                // DB::raw('SUM(b.quarter_4) as quarter_4'),
                 DB::raw('SUM(b.yearly) as yearly')
             )
-            ->groupBy('b.id', 'b.chart_of_account_id');
+            // ->groupBy('b.id', 'b.chart_of_account_id');
+            ->groupBy('b.chart_of_account_id');
 
         if ($isFilter) {
             $budgetsSubQuery->when(request()->entities_id, function ($q) {
@@ -1849,24 +1851,24 @@ class BudgetService
                 'ec.name as expense_name',
                 DB::raw('SUM(br.amount) as amount'),
                 DB::raw('SUM(tr.final_total) as final_total'),
-                'b.month_1',
-                'b.month_2',
-                'b.month_3',
-                'b.month_4',
-                'b.month_5',
-                'b.month_6',
-                'b.month_7',
-                'b.month_8',
-                'b.month_9',
-                'b.month_10',
-                'b.month_11',
-                'b.month_12',
-                'b.semester_1',
-                'b.semester_2',
-                'b.quarter_1',
-                'b.quarter_2',
-                'b.quarter_3',
-                'b.quarter_4',
+                // 'b.month_1',
+                // 'b.month_2',
+                // 'b.month_3',
+                // 'b.month_4',
+                // 'b.month_5',
+                // 'b.month_6',
+                // 'b.month_7',
+                // 'b.month_8',
+                // 'b.month_9',
+                // 'b.month_10',
+                // 'b.month_11',
+                // 'b.month_12',
+                // 'b.semester_1',
+                // 'b.semester_2',
+                // 'b.quarter_1',
+                // 'b.quarter_2',
+                // 'b.quarter_3',
+                // 'b.quarter_4',
                 'b.yearly'
             )
             ->distinct()
@@ -1879,24 +1881,24 @@ class BudgetService
                 'ec.id',
                 'ec.code',
                 'ec.name',
-                'b.month_1',
-                'b.month_2',
-                'b.month_3',
-                'b.month_4',
-                'b.month_5',
-                'b.month_6',
-                'b.month_7',
-                'b.month_8',
-                'b.month_9',
-                'b.month_10',
-                'b.month_11',
-                'b.month_12',
-                'b.semester_1',
-                'b.semester_2',
-                'b.quarter_1',
-                'b.quarter_2',
-                'b.quarter_3',
-                'b.quarter_4',
+                // 'b.month_1',
+                // 'b.month_2',
+                // 'b.month_3',
+                // 'b.month_4',
+                // 'b.month_5',
+                // 'b.month_6',
+                // 'b.month_7',
+                // 'b.month_8',
+                // 'b.month_9',
+                // 'b.month_10',
+                // 'b.month_11',
+                // 'b.month_12',
+                // 'b.semester_1',
+                // 'b.semester_2',
+                // 'b.quarter_1',
+                // 'b.quarter_2',
+                // 'b.quarter_3',
+                // 'b.quarter_4',
                 'b.yearly'
             );
 
@@ -1927,14 +1929,17 @@ class BudgetService
                 'br.expense_id',
                 'br.expense_code',
                 'br.expense_name',
-                'br.amount as budget_request_summary',
-                'br.final_total as actual_sum',
-                DB::raw('IFNULL(
-                    br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
-                    br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
-                ,0) as sum_month')
-                // DB::raw('IFNULL(br.yearly,0) as sum_month')
+                // 'br.amount as budget_request_summary',
+                // 'br.final_total as actual_sum',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                // DB::raw('IFNULL(
+                //     br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
+                //     br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
+                // ,0) as sum_month')
+                DB::raw('SUM(IFNULL(br.yearly,0)) as sum_month')
             )
+            ->groupBy('br.expense_id')
             ->orderBy('br.expense_code')
             ->orderBy('br.expense_name');
 

@@ -28,7 +28,7 @@
             <div class="container-fluid">
                 @component('components.filters', ['title' => __('report.filters')])
                     @if (empty($only) || in_array('coa_list_filter_location_id', $only))
-                        <div class="col-md-3">
+                        {{-- <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::mylabel('business_entities_id', __('Business Entities') . ':') !!}
                                 {!! Form::select('business_entities_id', $business_locations, null, [
@@ -37,10 +37,10 @@
                                     'placeholder' => __('Business Entities'),
                                 ]) !!}
                             </div>
-                        </div>
+                        </div> --}}
                     @endif
                     @if (empty($only) || in_array('coa_list_filter_site_id', $only))
-                        <div class="col-md-3">
+                        {{-- <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::mylabel('business_sites_id', __('Business Sites') . ':') !!}
                                 {!! Form::select('business_sites_id', $businessSites, null, [
@@ -49,10 +49,10 @@
                                     'placeholder' => __('Business Sites'),
                                 ]) !!}
                             </div>
-                        </div>
+                        </div> --}}
                     @endif
                     @if (empty($only) || in_array('coa_list_filter_unit_id', $only))
-                        <div class="col-md-3">
+                        {{-- <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::mylabel('business_units_id', __('Business Units') . ':') !!}
                                 {!! Form::select('business_units_id', $businessUnits, null, [
@@ -61,7 +61,7 @@
                                     'placeholder' => __('Business Units'),
                                 ]) !!}
                             </div>
-                        </div>
+                        </div> --}}
                     @endif
 
                     <div class="col-md-3">
@@ -136,7 +136,7 @@
                                                     <th style='width: 30% !important;'>
                                                         {{ trans_choice('accounting::lang.name', 1) }}
                                                     </th>
-                                                    <th>
+                                                    {{-- <th>
                                                         {{ trans_choice('business.business_entities', 1) }}
                                                     </th>
                                                     <th>
@@ -144,7 +144,7 @@
                                                     </th>
                                                     <th>
                                                         {{ trans_choice('business.business_units', 1) }}
-                                                    </th>
+                                                    </th> --}}
                                                     <th>
                                                         {{ trans_choice('accounting::general.gl_code', 2) }}
                                                     </th>
@@ -356,21 +356,21 @@
                         data: 'name',
                         name: 'name'
                     },
-                    {
-                        data: 'entities',
-                        name: 'entities',
-                        defaultContent: 'All'
-                    },
-                    {
-                        data: 'sites',
-                        name: 'sites',
-                        defaultContent: 'All'
-                    },
-                    {
-                        data: 'units',
-                        name: 'units',
-                        defaultContent: 'All'
-                    },
+                    // {
+                    //     data: 'entities',
+                    //     name: 'entities',
+                    //     defaultContent: 'All'
+                    // },
+                    // {
+                    //     data: 'sites',
+                    //     name: 'sites',
+                    //     defaultContent: 'All'
+                    // },
+                    // {
+                    //     data: 'units',
+                    //     name: 'units',
+                    //     defaultContent: 'All'
+                    // },
                     {
                         data: 'gl_code',
                         name: 'gl_code',
@@ -572,22 +572,22 @@
 
     <script>
         /*var app = new Vue({
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        el: '#vue-app',
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        data: {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            records: {{-- {!! json_encode($data) !!} --}},
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            selectAll: false,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            selectedRecords: [],
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        },
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        methods: {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // selectAllRecords() {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     this.selectedRecords = [];
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     if (this.selectAll) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //         this.records.data.forEach(item => {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //             this.selectedRecords.push(item.id);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //         });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            //     }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // },
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        },
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    });*/
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    el: '#vue-app',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    data: {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        records: {{-- {!! json_encode($data) !!} --}},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        selectAll: false,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        selectedRecords: [],
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    methods: {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        // selectAllRecords() {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //     this.selectedRecords = [];
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //     if (this.selectAll) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //         this.records.data.forEach(item => {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //             this.selectedRecords.push(item.id);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //         });
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        //     }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        // },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    },
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                });*/
     </script>
 @endsection

@@ -408,26 +408,27 @@
                 columns: [{
                         data: 'expense',
                         // name: 'budget_requests.payment_type'
-                        name: 'expense_code'
+                        name: 'br.expense_code'
                     },
                     {
                         data: 'budget',
                         // name: 'budget_requests.payment_type'
-                        name: 'sum_month'
+                        name: 'br.sum_month'
                     },
                     {
                         data: 'budget_request',
                         // name: 'budget_requests.payment_type'
-                        name: 'budget_request_summary'
+                        name: 'br.budget_request_summary'
                     },
                     {
                         data: 'budget_left_over',
-                        name: 'budget_requests.payment_type'
+                        // name: 'budget_requests.payment_type'
+                        name: 'br.expense_name'
                     },
                     {
                         data: 'budget_actual',
                         // name: 'budget_requests.payment_type'
-                        name: 'actual_sum'
+                        name: 'br.actual_sum'
                     },
                 ],
 
