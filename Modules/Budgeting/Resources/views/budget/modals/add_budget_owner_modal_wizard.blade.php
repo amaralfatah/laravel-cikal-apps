@@ -321,6 +321,18 @@
                     </div>
                 </div>
             </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
+                        {!! Form::text('budget_range_dashboard', null, [
+                            'placeholder' => __('lang_v1.select_a_date_range'),
+                            'class' => 'form-control',
+                            'readonly',
+                        ]) !!}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -392,6 +404,23 @@
             let coa = @json($coa);
             let formCreateData = null;
             let tableData = [];
+
+            $('#budget_range_dashboard').daterangepicker(
+                dateRangeSettings,
+                function(start, end) {
+                    $('#budget_range_dashboard').val(start.format(moment_date_format) + ' ~ ' + end.format(
+                        moment_date_format));
+                    budget_table.ajax.reload();
+                },
+            );
+            $('#budget_range_dashboard').on('cancel.daterangepicker', function(ev, picker) {
+                $('#budget_range_dashboard').val('');
+                budget_table.ajax.reload();
+            });
+
+            $('#budget_range_dashboard').change(function() {
+                fetchData();
+            });
 
             @if (auth()->user()->can('budgeting.change_status'))
                 $(document).on('click', '.edit_budget_status', function() {
@@ -747,11 +776,18 @@
                     url: '/budget/requests',
                     data: function(d) {
                         // d = __datatable_ajax_callback(d);
+                        const start = $('#budget_range_dashboard').data('daterangepicker').startDate
+                            .format(
+                                'YYYY-MM-DD'),
+                            end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
+                                'YYYY-MM-DD');
                         return {
                             entities: $('#business_entities_id').val(),
                             sites: $('#business_sites_id').val(),
                             units: $('#business_units_id').val(),
                             coa: $('#coa').val(),
+                            start,
+                            end,
                         }
                     },
                 },

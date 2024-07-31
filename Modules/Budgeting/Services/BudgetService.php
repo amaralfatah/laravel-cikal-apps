@@ -1701,10 +1701,6 @@ class BudgetService
                 'b.yearly'
             );
 
-        // if ($isAssets) {
-        //     $budgetRequestsSubQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
-        // }
-
         if ($isFilter == 'yes') {
             $budgetRequestsSubQuery->when(request()->expense_id, function ($q) {
                 $q->where('ec.id', request()->expense_id);

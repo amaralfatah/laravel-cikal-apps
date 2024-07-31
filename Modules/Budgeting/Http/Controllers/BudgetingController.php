@@ -156,7 +156,9 @@ class BudgetingController extends Controller
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
+                ->whereBetween('budget_requests.created_at', [request()->start, request()->end])
                 ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
+
 
 
             if ($request->has('search') && !empty($request->search['value'])) {
