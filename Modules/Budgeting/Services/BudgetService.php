@@ -1729,6 +1729,8 @@ class BudgetService
                 'br.expense_name',
                 DB::raw('SUM(br.amount) as budget_request_summary'),
                 DB::raw('SUM(br.final_total) as actual_sum'),
+                // DB::raw('br.amount as budget_request_summary'),
+                // DB::raw('br.final_total as actual_sum'),
                 // DB::raw('SUM(IFNULL(
                 //     br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
                 //     br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly
@@ -1933,6 +1935,8 @@ class BudgetService
                 // 'br.final_total as actual_sum',
                 DB::raw('SUM(br.amount) as budget_request_summary'),
                 DB::raw('SUM(br.final_total) as actual_sum'),
+                // DB::raw('br.amount as budget_request_summary'),
+                // DB::raw('br.final_total as actual_sum'),
                 // DB::raw('IFNULL(
                 //     br.month_1+br.month_2+br.month_3+br.month_4+br.month_5+br.month_6+br.month_7+br.month_8+br.month_9+br.month_10+
                 //     br.month_11+br.month_12+br.semester_1+br.semester_2+br.quarter_1+br.quarter_2+br.quarter_3+br.quarter_4+br.yearly

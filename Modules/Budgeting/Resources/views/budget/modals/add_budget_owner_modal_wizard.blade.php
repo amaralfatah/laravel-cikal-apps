@@ -350,6 +350,13 @@
                 <th style="font-size: 13px;">Invoice Type</th>
                 <th style="font-size: 13px;">Amount</th>
             </thead>
+            <tfoot>
+                <tr>
+                    <th colspan="16"></th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </div>
@@ -846,6 +853,60 @@
                         $(thead).find('th').eq(0).html(
                             '<input type="checkbox" id="select-all-checkbox">');
                     }
+                },
+                footerCallback: function(row, data, start, end, display) {
+                    var api = this.api(),
+                        data;
+
+                    // Remove the formatting to get integer data for summation
+                    // i.replace(/[\$,]/g, '') * 1
+                    // parseFloat(i.replace(/[^\d.-]/g, '')) 
+                    // i.replace(/[Rp.\s]/g, '')
+                    // var intVal = function(i) {
+                    //     return typeof i === 'string' ?
+                    //         parseFloat(i.replace(/[^0-9.-]+/g, '')) :
+                    //         typeof i === 'number' ?
+                    //         i : 0;
+                    // };
+                    var intVal = function(i) {
+                        if (typeof i === 'string') {
+                            var wrapper = document.createElement('div');
+                            wrapper.innerHTML = i;
+                            var span = wrapper.querySelector('.amount');
+                            return span ? parseFloat(span.getAttribute('data-orig-value')) : 0;
+                        }
+                        return typeof i === 'number' ? i : 0;
+                    };
+
+                    // Total over all pages
+                    total = api
+                        .column(18)
+                        .data()
+                        .reduce(function(a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                    // Total over this page
+                    pageTotal = api
+                        .column(18, {
+                            page: 'current'
+                        })
+                        .data()
+                        .reduce(function(a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+                    console.log('Page Total: ', pageTotal);
+                    console.log('Total: ', total);
+                    // Update footer
+                    // $(api.column(16).footer()).html(
+                    //     'Rp ' + pageTotal
+                    //     .toLocaleString() //+ ' (Rp ' + total.toLocaleString() +' total)'
+                    // );
+                    $(api.column(17).footer()).html(
+                        //'Rp ' + pageTotal.toLocaleString() + 
+                        // ' (Rp ' + total.toLocaleString() + ')'
+                        'Rp ' + total.toLocaleString()
+                    );
                 },
                 // createdRow: function(row, data, dataIndex) {
                 //     // if ($('input#is_rack_enabled').val() == 1) {
