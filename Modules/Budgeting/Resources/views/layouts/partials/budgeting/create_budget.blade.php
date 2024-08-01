@@ -2241,7 +2241,7 @@
                 <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Plan') }}</h5>
             </div>
             <div class="modal-body">
-                <input type="text" name="textHidden" id="textHidden">
+                <input type="hidden" name="textHidden" id="textHidden">
                 <form id="editForm">
                     <div class="form-group">
                         <div>

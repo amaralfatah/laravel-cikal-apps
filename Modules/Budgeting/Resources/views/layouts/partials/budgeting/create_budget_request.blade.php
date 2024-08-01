@@ -716,6 +716,8 @@
 
                     let table = $('#data-table-budget-request').DataTable({
                         data: dataTable,
+                        scrollCollapse: true,
+                        scrollX: true,
                         // .sort((a, b) => {
                         // // Compare financial_year first
                         // if (a.financial_year !== b.financial_year) {
