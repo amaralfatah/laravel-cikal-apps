@@ -808,7 +808,7 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
-                pageLength: 25,
+                pageLength: 10,
                 orderable: [
                     ['business_entities_id', 'asc'],
                     ['business_sites_id', 'asc'],
@@ -820,12 +820,10 @@
                     url: '/budget/listBudgetPlan',
                     data: function(d) {
                         // d = __datatable_ajax_callback(d);
-                        return {
-                            entities: $('#business_entities_id').val(),
-                            sites: $('#business_sites_id').val(),
-                            units: $('#business_units_id').val(),
-                            coa: $('#coa').val(),
-                        }
+                        d.entities = $('#business_entities_id').val();
+                        d.sites = $('#business_sites_id').val();
+                        d.units = $('#business_units_id').val();
+                        d.coa = $('#coa').val();
                     },
                 },
                 columns: [{

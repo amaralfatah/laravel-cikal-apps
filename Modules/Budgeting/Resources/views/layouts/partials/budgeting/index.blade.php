@@ -8,7 +8,7 @@
             <div class="col-sm-16" style="margin-top: -40px">
                 <div class='box'>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-2">
                             <div class="form-group">
                                 {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
                                 {!! Form::text('budget_range_dashboard', null, [
@@ -18,6 +18,19 @@
                                 ]) !!}
                             </div>
                         </div>
+                        {{-- <div class="col-md-2">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('category_id', __('category.category_name') . ':') !!}
+                                    {!! Form::select('expense_id', $categories, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('category.category_name'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div> --}}
                         <div class="col-md-2">
                             <div class="form-group">
                                 <div>
@@ -31,7 +44,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
@@ -45,7 +58,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}

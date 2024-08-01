@@ -111,6 +111,7 @@ class BudgetingController extends Controller
             }
             return $this->budgetService->viewData->table->dashboardDatatable($query);
         }
+        $categories = $this->dropdown->categories($business_id);
         $expense = ExpenseCategory::forDropDownBudget($business_id);
         $businessEntities = $this->dropdown->businessEntities($business_id);
         $businessSites = $this->dropdown->businessSites($business_id);
@@ -126,7 +127,7 @@ class BudgetingController extends Controller
 
         return view(
             'budgeting::layouts.partials.budgeting.index',
-            compact('expense', 'businessEntities', 'businessSites', 'businessUnits', 'businessUnits', 'businessIdentityDefault')
+            compact('categories', 'expense', 'businessEntities', 'businessSites', 'businessUnits', 'businessUnits', 'businessIdentityDefault')
         );
     }
 
@@ -142,7 +143,6 @@ class BudgetingController extends Controller
 
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
-            // return response()->json(['data' => $request->all()]);
             $query = $this->budgetService->getDetailBudgetRequest()
                 ->when($props['entities'], function ($q) use ($props) {
                     $q->where('budget_requests.business_entities_id', $props['entities']);
@@ -156,9 +156,8 @@ class BudgetingController extends Controller
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
-                ->whereBetween('budget_requests.created_at', [request()->start, request()->end])
+                ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
                 ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
-
 
 
             if ($request->has('search') && !empty($request->search['value'])) {
@@ -2766,6 +2765,8 @@ class BudgetingController extends Controller
         // $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
         $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
         $leftOver = $sumMonths - $sumRequests;
+        // $percentage = $sumActual != 0 ? ($sumActual / $sumMonths) * 100 : 0;
+        // $leftOver = $sumMonths - $sumActual;
 
         // $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
         $sumMonthsAssets = $dashboardAssets->sum('sum_month');
@@ -2794,6 +2795,8 @@ class BudgetingController extends Controller
             // $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
             $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
             $leftOver = $sumMonths - $sumRequests;
+            // $percentage = $sumMonths != 0 ? ($sumActual / $sumMonths) * 100 : 0;
+            // $leftOver = $sumMonths - $sumActual;
 
             // $sumMonthsAssets = $dashboardAssets->sum('sum_month') / 2;
             $sumMonthsAssets = $dashboardAssets->sum('sum_month');

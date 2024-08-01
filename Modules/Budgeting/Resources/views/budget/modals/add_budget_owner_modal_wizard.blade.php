@@ -337,41 +337,45 @@
     </div>
 </section>
 
-<div class="row">
-    <div class="table-responsive tbl-own">
-        <table id="data-table-recent" class="table table-bordered table-striped">
-            <thead>
-                <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
-                        data-table-id="data-table-recent"></th>
-                <th style="font-size: 13px;">Budget No</th>
-                <th style="font-size: 13px;">Date</th>
-                <th style="font-size: 13px;">Chart of Account</th>
-                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
-                <th style="font-size: 13px;">{{ __('creator approval') }}</th>
-                <th style="font-size: 13px;">{{ __('owner approval') }}</th>
-                <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                <th style="font-size: 13px;">{{ __('Payment status') }}</th>
-                <th style="font-size: 13px;">Business Entities</th>
-                <th style="font-size: 13px;">Business Sites</th>
-                <th style="font-size: 13px;">Business Units</th>
-                <th style="font-size: 13px;">priority</th>
-                <th style="font-size: 13px;">Budget Type</th>
-                <th style="font-size: 13px;">Department</th>
-                <th style="font-size: 13px;">Added By</th>
-                <th style="font-size: 13px;">Description</th>
-                <th style="font-size: 13px;">Invoice Type</th>
-                <th style="font-size: 13px;">Amount</th>
-            </thead>
-            <tfoot>
-                <tr>
-                    <th colspan="16"></th>
-                    <th></th>
-                    <th></th>
-                </tr>
-            </tfoot>
-        </table>
+<section class="content">
+    <div class="row">
+        <div class="container-fluid">
+            <div class="table-responsive tbl-own">
+                <table id="data-table-recent" class="table table-bordered table-striped">
+                    <thead>
+                        <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
+                                data-table-id="data-table-recent"></th>
+                        <th style="font-size: 13px;">Budget No</th>
+                        <th style="font-size: 13px;">Date</th>
+                        <th style="font-size: 13px;">Chart of Account</th>
+                        <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
+                        <th style="font-size: 13px;">{{ __('creator approval') }}</th>
+                        <th style="font-size: 13px;">{{ __('owner approval') }}</th>
+                        <th style="font-size: 13px;">{{ __('controller approval') }}</th>
+                        <th style="font-size: 13px;">{{ __('Payment status') }}</th>
+                        <th style="font-size: 13px;">Business Entities</th>
+                        <th style="font-size: 13px;">Business Sites</th>
+                        <th style="font-size: 13px;">Business Units</th>
+                        <th style="font-size: 13px;">priority</th>
+                        <th style="font-size: 13px;">Budget Type</th>
+                        <th style="font-size: 13px;">Department</th>
+                        <th style="font-size: 13px;">Added By</th>
+                        <th style="font-size: 13px;">Description</th>
+                        <th style="font-size: 13px;">Invoice Type</th>
+                        <th style="font-size: 13px;">Amount</th>
+                    </thead>
+                    <tfoot>
+                        <tr>
+                            <th colspan="17"></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 
 <div class="row mt-3">
@@ -771,24 +775,21 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
-                pageLength: 25,
+                pageLength: 10,
                 ajax: {
                     url: '/budget/requests',
                     data: function(d) {
                         // d = __datatable_ajax_callback(d);
                         const start = $('#budget_range_dashboard').data('daterangepicker').startDate
-                            .format(
-                                'YYYY-MM-DD'),
-                            end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
-                                'YYYY-MM-DD');
-                        return {
-                            entities: $('#business_entities_id').val(),
-                            sites: $('#business_sites_id').val(),
-                            units: $('#business_units_id').val(),
-                            coa: $('#coa').val(),
-                            start,
-                            end,
-                        }
+                            .format('YYYY-MM-DD');
+                        const end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
+                            'YYYY-MM-DD');
+                        d.entities = $('#business_entities_id').val();
+                        d.sites = $('#business_sites_id').val();
+                        d.units = $('#business_units_id').val();
+                        d.coa = $('#coa').val();
+                        d.start_date = start;
+                        d.end_date = end;
                     },
                 },
                 // columnDefs: [{
@@ -884,26 +885,15 @@
                         name: 'budget_requests.amount'
                     },
                 ],
-                headerCallback: function(thead, data, start, end, display) {
-                    if (!$('#select-all-checkbox').length) {
-                        $(thead).find('th').eq(0).html(
-                            '<input type="checkbox" id="select-all-checkbox">');
-                    }
-                },
+                // headerCallback: function(thead, data, start, end, display) {
+                //     if (!$('#select-all-checkbox').length) {
+                //         $(thead).find('th').eq(0).html(
+                //             '<input type="checkbox" id="select-all-checkbox">');
+                //     }
+                // },
                 footerCallback: function(row, data, start, end, display) {
                     var api = this.api(),
                         data;
-
-                    // Remove the formatting to get integer data for summation
-                    // i.replace(/[\$,]/g, '') * 1
-                    // parseFloat(i.replace(/[^\d.-]/g, '')) 
-                    // i.replace(/[Rp.\s]/g, '')
-                    // var intVal = function(i) {
-                    //     return typeof i === 'string' ?
-                    //         parseFloat(i.replace(/[^0-9.-]+/g, '')) :
-                    //         typeof i === 'number' ?
-                    //         i : 0;
-                    // };
                     var intVal = function(i) {
                         if (typeof i === 'string') {
                             var wrapper = document.createElement('div');
@@ -938,10 +928,11 @@
                     //     'Rp ' + pageTotal
                     //     .toLocaleString() //+ ' (Rp ' + total.toLocaleString() +' total)'
                     // );
-                    $(api.column(17).footer()).html(
-                        //'Rp ' + pageTotal.toLocaleString() + 
+                    $(api.column(18).footer()).html(
+                        // 'Rp ' + pageTotal.toLocaleString() +
                         // ' (Rp ' + total.toLocaleString() + ')'
-                        'Rp ' + total.toLocaleString()
+                        // 'Rp ' + total.toLocaleString()
+                        total.toLocaleString()
                     );
                 },
                 // createdRow: function(row, data, dataIndex) {
@@ -1329,7 +1320,7 @@
                 const $row = $(this.node());
                 const $checkbox = $row.find('.row-checkbox');
 
-                if (data.approval_name_creator === 'Waiting') {
+                if (data.approval_name_creator === 'Waiting Approval') {
                     $checkbox.prop('checked', isChecked);
                     if (isChecked) {
                         if (!checkAll.length) checkAll.push(data.id);
@@ -1338,7 +1329,7 @@
                     if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
                 }
 
-                if (data.approval_name_owner === 'Waiting') {
+                if (data.approval_name_owner === 'Waiting Approval') {
                     $checkbox.prop('checked', isChecked);
                     if (isChecked) {
                         if (!checkAll.length) checkAll.push(data.id);
@@ -1347,7 +1338,7 @@
                     if (!isChecked) checkAll = checkAll.filter((id) => id !== data.id);
                 }
 
-                if (data.approval_name_controller === 'Waiting') {
+                if (data.approval_name_controller === 'Waiting Approval') {
                     $checkbox.prop('checked', isChecked);
                     if (isChecked) {
                         if (!checkAll.length) checkAll.push(data.id);
@@ -1367,8 +1358,9 @@
             const $checkbox = $row.find('.row-checkbox');
             const data = dataTableRecent.row($row).data();
 
-            if (data.approval_name_creator !== 'Waiting' && data.approval_name_owner !== 'Waiting' && data
-                .approval_name_controller !== 'Waiting') {
+            if (data.approval_name_creator !== 'Waiting Approval' && data.approval_name_owner !==
+                'Waiting Approval' && data
+                .approval_name_controller !== 'Waiting Approval') {
                 $checkbox.prop('checked', false);
                 toastr.info('The creator approval is already ' + JSON.stringify({
                     creator: data.approval_name_creator,
