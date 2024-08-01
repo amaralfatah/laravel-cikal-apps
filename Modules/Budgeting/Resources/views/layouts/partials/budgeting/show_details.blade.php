@@ -412,7 +412,7 @@
                             <thead>
                                 <tr>
                                     <th>Acc Code</th>
-                                    <th> Chart of account name</th>
+                                    <th>Chart of account name</th>
                                     <th> Description</th>
                                     <th> Acc Code</th>
                                     <th> Budget COA name</th>
@@ -425,7 +425,7 @@
                                     <th>Note</th>
                                     <th>Qty</th>
                                     <th>Amount</th>
-                                    <th> Total</th>
+                                    <th>Total</th>
 
                                 </tr>
                             </thead>
