@@ -413,7 +413,7 @@
                                 <tr>
                                     <th>Acc Code</th>
                                     <th>Chart of account name</th>
-                                    <th> Description</th>
+                                    <th>Description</th>
                                     <th> Acc Code</th>
                                     <th> Budget COA name</th>
                                     <th> Budget COA Detail</th>
