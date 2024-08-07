@@ -322,6 +322,23 @@
                 </div>
 
             </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div>
+                            {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                            {!! Form::label('category_id', __('Department') . ':') !!}
+                            {!! Form::select('category_id', $categories, null, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                // 'placeholder' => __('category.category_name'),
+                                'placeholder' => __('Department name'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -598,6 +615,10 @@
                 fetchData();
             });
 
+            $('#category_id').change(function() {
+                fetchData();
+            });
+
             $('#editCoaId').change(function() {
                 getCoaSubs();
             });
@@ -808,7 +829,7 @@
                 serverSide: true,
                 scrollCollapse: true,
                 scrollX: true,
-                pageLength: 10,
+                pageLength: 25,
                 orderable: [
                     ['business_entities_id', 'asc'],
                     ['business_sites_id', 'asc'],
@@ -824,6 +845,7 @@
                         d.sites = $('#business_sites_id').val();
                         d.units = $('#business_units_id').val();
                         d.coa = $('#coa').val();
+                        d.category = $('#category_id').val();
                     },
                 },
                 columns: [{
@@ -971,8 +993,8 @@
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
                         }, 0);
-                    console.log('Page Total: ', pageTotal);
-                    console.log('Total: ', total);
+                    // console.log('Page Total: ', pageTotal);
+                    // console.log('Total: ', total);
                     // Update footer
                     // $(api.column(16).footer()).html(
                     //     'Rp ' + pageTotal

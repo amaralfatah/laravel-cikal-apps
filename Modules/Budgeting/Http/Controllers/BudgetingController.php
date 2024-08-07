@@ -153,6 +153,9 @@ class BudgetingController extends Controller
                 ->when($props['units'], function ($q) use ($props) {
                     $q->where('budget_requests.business_units_id', $props['units']);
                 })
+                ->when($props['category'], function ($q) use ($props) {
+                    $q->where('budget_requests.category_id', $props['category']);
+                })
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
@@ -200,6 +203,9 @@ class BudgetingController extends Controller
                 })
                 ->when($props['units'], function ($q) use ($props) {
                     $q->where('budget.business_units_id', $props['units']);
+                })
+                ->when($props['category'], function ($q) use ($props) {
+                    $q->where('budget.category_id', $props['category']);
                 })
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);

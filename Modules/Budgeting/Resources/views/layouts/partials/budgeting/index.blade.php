@@ -18,19 +18,21 @@
                                 ]) !!}
                             </div>
                         </div>
-                        {{-- <div class="col-md-2">
+                        <div class="col-md-2">
                             <div class="form-group">
                                 <div>
-                                    {!! Form::label('category_id', __('category.category_name') . ':') !!}
-                                    {!! Form::select('expense_id', $categories, null, [
+                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                                    {!! Form::label('category_id', __('Department') . ':') !!}
+                                    {!! Form::select('category_id', $categories, null, [
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('category.category_name'),
+                                        // 'placeholder' => __('category.category_name'),
+                                        'placeholder' => __('Department name'),
                                     ]) !!}
                                 </div>
                             </div>
-                        </div> --}}
+                        </div>
                         <div class="col-md-2">
                             <div class="form-group">
                                 <div>
@@ -44,7 +46,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
@@ -58,7 +60,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
@@ -98,6 +100,9 @@
                             </div>
 
                         </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-sm-6" style="padding-left: 14.5px">
                             <div class="box">
                                 <div class="box-body" style="padding: 0px !important">
@@ -161,28 +166,31 @@
                                 </div>
                             </div>
                         </div>
-                        <div class='box-warning'>
-                            <div class="row">
-                                <div class="col-sm-12" id="budget-label">
-                                    <div class="box-body">
-                                        <div class="table-responsive">
-                                            <table id="data-table" class="table table-striped table-condensed table-hover">
-                                                <thead>
-                                                    <tr>
-                                                        <th>EXPENSES</th>
-                                                        <th>FY BUDGET</th>
-                                                        <th>FY BUDGET REQUEST</th>
-                                                        <th>FY LEFT (OVER)</th>
-                                                        <th>FY ACTUAL</th>
-                                                    </tr>
-                                                </thead>
-                                            </table>
-                                        </div>
+
+                    </div>
+
+                    <div class='box-warning'>
+                        <div class="row">
+                            <div class="col-sm-12" id="budget-label">
+                                <div class="box-body">
+                                    <div class="table-responsive">
+                                        <table id="data-table" class="table table-striped table-condensed table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>EXPENSES</th>
+                                                    <th>FY BUDGET</th>
+                                                    <th>FY BUDGET REQUEST</th>
+                                                    <th>FY LEFT (OVER)</th>
+                                                    <th>FY ACTUAL</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -223,63 +231,14 @@
             });
 
             $(document).on('change', '#business_units_id', function() {
-                // const start = $('#budget_range_dashboard').data('daterangepicker').startDate.format(
-                //     'YYYY-MM-DD');
-                // const end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
-                //     'YYYY-MM-DD');
-                // const data = {
-                //     sites_id: $('#business_sites_id').val(),
-                //     units_id: $('#business_units_id').val(),
-                //     entities_id: $('#business_entities_id').val(),
-                //     expense_id: $('#expense_id').val(),
-                //     is_filter: 1,
-                //     start_date: start,
-                //     end_date: end,
-                // };
-                // $.ajax({
-                //     url: '/budget/get-dashboard-data',
-                //     method: 'GET',
-                //     data: data,
-                //     success: function(response) {
-                //         $('#sumMonths').text(response.dashboard.sumMonths);
-                //         $('#leftover').text(response.dashboard.leftover);
-                //         $('#sumRequests').text(response.dashboard.sumRequests);
-                //         $('#sumActual').text(response.dashboard.sumActual);
-
-                //         $('#sumMonthsAssets').text(response.dashboardAssets.sumMonthsAssets);
-                //         $('#leftoverAssets').text(response.dashboardAssets.leftoverAssets);
-                //         $('#sumRequestsAssets').text(response.dashboardAssets
-                //             .sumRequestsAssets);
-                //         $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
-
-                //         $('#percentageAssets').css('--progress-value', response.dashboardAssets
-                //             .percentageAssets);
-                //         $('#percentage').css('--progress-value', response.dashboard.percentage);
-                //         updatePercentage('percentage', response.dashboard.percentage);
-                //         budget_table.ajax.url('/budget/dashboard' +
-                //             '?is_filter=1' +
-                //             '&sites_id= ' + data.sites_id + ' ' +
-                //             '&units_id= ' + data.units_id + ' ' +
-                //             '&entities_id= ' + data.entities_id + ' ' +
-                //             '&expense_id= ' + data.expense_id + ' ' +
-                //             '&start_date= ' + data.start_date + ' ' +
-                //             '&end_date= ' + data.end_date + ' ' +
-                //             '').load();
-                //     },
-                //     error: function(error) {
-                //         console.error('Error fetching data:', error);
-                //     },
-                // });
-                // console.log(data);
                 getDataDashboard();
             });
 
             $('#expense_id').change(function() {
-                // $('#business_entities_id').val();
-                // $('#business_entities_id').find('option:selected').text('Please Select');
-                // $('#business_entities_id').trigger('change');
-                // $('#business_sites_id').val();
-                // $('#business_units_id').val();
+                getDataDashboard();
+            });
+
+            $('#category_id').change(function() {
                 getDataDashboard();
             });
 
@@ -293,6 +252,7 @@
                     units_id: $('#business_units_id').val(),
                     entities_id: $('#business_entities_id').val(),
                     expense_id: $('#expense_id').val(),
+                    category_id: $('#category_id').val(),
                     is_filter: 1,
                     start_date: start,
                     end_date: end,
@@ -313,16 +273,20 @@
                             .sumRequestsAssets);
                         $('#sumActualAssets').text(response.dashboardAssets.sumActualAssets);
 
-                        $('#percentageAssets').css('--progress-value', response.dashboardAssets
-                            .percentageAssets);
+                        // $('#percentageAssets').css('--progress-value', response.dashboardAssets
+                        //     .percentageAssets);
+                        updatePercentage('percentageAssets', response.dashboardAssets.percentageAssets);
+
                         // $('#percentage').css('--progress-value', response.dashboard.percentage);
                         updatePercentage('percentage', response.dashboard.percentage);
+
                         budget_table.ajax.url('/budget/dashboard' +
                             '?is_filter=1' +
                             '&sites_id= ' + data.sites_id + ' ' +
                             '&units_id= ' + data.units_id + ' ' +
                             '&entities_id= ' + data.entities_id + ' ' +
                             '&expense_id= ' + data.expense_id + ' ' +
+                            '&category_id= ' + data.category_id + ' ' +
                             '&start_date= ' + data.start_date + ' ' +
                             '&end_date= ' + data.end_date + ' ' +
                             '').load();
@@ -395,6 +359,8 @@
 
                     $('#percentageAssets').css('--progress-value', response.dashboardAssets
                         .percentageAssets);
+                    updatePercentage('percentageAssets', response.dashboardAssets.percentageAssets);
+
                     // $('#percentage').css('--progress-value', response.dashboard.percentage);
                     updatePercentage('percentage', response.dashboard.percentage);
                     // updatePercentage('percentage', '0');
@@ -421,27 +387,27 @@
                 columns: [{
                         data: 'expense',
                         // name: 'budget_requests.payment_type'
-                        name: 'br.expense_code'
+                        name: 'z.expense_code'
                     },
                     {
                         data: 'budget',
                         // name: 'budget_requests.payment_type'
-                        name: 'br.sum_month'
+                        name: 'z.sum_month'
                     },
                     {
                         data: 'budget_request',
                         // name: 'budget_requests.payment_type'
-                        name: 'br.budget_request_summary'
+                        name: 'z.budget_request_summary'
                     },
                     {
                         data: 'budget_left_over',
                         // name: 'budget_requests.payment_type'
-                        name: 'br.expense_name'
+                        name: 'z.expense_name'
                     },
                     {
                         data: 'budget_actual',
                         // name: 'budget_requests.payment_type'
-                        name: 'br.actual_sum'
+                        name: 'z.actual_sum'
                     },
                 ],
 
@@ -451,18 +417,19 @@
                 var values = {};
 
                 const start = $('#budget_range_dashboard').data('daterangepicker').startDate.format(
-                    'YYYY-MM-DD');
-                const end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
-                    'YYYY-MM-DD');
-                const data = {
-                    sites_id: $('#business_sites_id').val(),
-                    units_id: $('#business_units_id').val(),
-                    entities_id: $('#business_entities_id').val(),
-                    expense_id: $('#expense_id').val(),
-                    // is_filter: 1,
-                    start_date: start,
-                    end_date: end,
-                };
+                        'YYYY-MM-DD'),
+                    end = $('#budget_range_dashboard').data('daterangepicker').endDate.format(
+                        'YYYY-MM-DD'),
+                    data = {
+                        sites_id: $('#business_sites_id').val(),
+                        units_id: $('#business_units_id').val(),
+                        entities_id: $('#business_entities_id').val(),
+                        expense_id: $('#expense_id').val(),
+                        category_id: $('#category_id').val(),
+                        // is_filter: 1,
+                        start_date: start,
+                        end_date: end,
+                    };
 
                 // $('.form-control').each(function() {
                 //     values[this.name] = this.value;
