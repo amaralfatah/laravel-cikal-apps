@@ -1750,13 +1750,13 @@ class BudgetService
                         ->on('b.category_id', '=', 'br.category_id');
                 })->mergeBindings($budgetsSubQuery);
             }, function ($q) use ($budgetsSubQuery) {
-                // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
-                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
-                //         $join->on('b.chart_of_account_id', '=', 'br.coa')
-                //             ->on('b.category_id', '=', 'br.category_id');
-                //     })
-                //         ->mergeBindings($budgetsSubQuery);
-                // });
+                $q->when(request()->category_id || request()->expense_id, function ($q) use ($budgetsSubQuery) {
+                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
+                        $join->on('b.chart_of_account_id', '=', 'br.coa')
+                            ->on('b.category_id', '=', 'br.category_id');
+                    })
+                        ->mergeBindings($budgetsSubQuery);
+                });
 
                 // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
                 //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
@@ -1765,15 +1765,15 @@ class BudgetService
                 //         ->mergeBindings($budgetsSubQuery);
                 // });
 
-                $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
-                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.category_id', '=', 'br.category_id')
-                        ->mergeBindings($budgetsSubQuery);
-                });
+                // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
+                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.category_id', '=', 'br.category_id')
+                //         ->mergeBindings($budgetsSubQuery);
+                // });
 
-                $q->when(request()->expense_id, function ($q) use ($budgetsSubQuery) {
-                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
-                        ->mergeBindings($budgetsSubQuery);
-                });
+                // $q->when(request()->expense_id, function ($q) use ($budgetsSubQuery) {
+                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
+                //         ->mergeBindings($budgetsSubQuery);
+                // });
             });
         }
 
@@ -1792,6 +1792,9 @@ class BudgetService
             });
             $budgetRequestsSubQuery->when(request()->category_id, function ($q) {
                 $q->where('br.category_id', request()->category_id);
+            });
+            $budgetRequestsSubQuery->when(request()->expense_id, function ($q) {
+                $q->where('br.expense_id', request()->expense_id);
             });
         }
         $budgetRequestsSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
@@ -2042,13 +2045,13 @@ class BudgetService
                         ->on('b.category_id', '=', 'br.category_id');
                 })->mergeBindings($budgetsSubQuery);
             }, function ($q) use ($budgetsSubQuery) {
-                // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
-                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
-                //         $join->on('b.chart_of_account_id', '=', 'br.coa')
-                //             ->on('b.category_id', '=', 'br.category_id');
-                //     })
-                //         ->mergeBindings($budgetsSubQuery);
-                // });
+                $q->when(request()->category_id || request()->expense_id, function ($q) use ($budgetsSubQuery) {
+                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
+                        $join->on('b.chart_of_account_id', '=', 'br.coa')
+                            ->on('b.category_id', '=', 'br.category_id');
+                    })
+                        ->mergeBindings($budgetsSubQuery);
+                });
 
                 // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
                 //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), function ($join) {
@@ -2057,16 +2060,16 @@ class BudgetService
                 //         ->mergeBindings($budgetsSubQuery);
                 // });
 
-                $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
-                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.category_id', '=', 'br.category_id')
-                        ->mergeBindings($budgetsSubQuery);
-                });
+                // $q->when(request()->category_id, function ($q) use ($budgetsSubQuery) {
+                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.category_id', '=', 'br.category_id')
+                //         ->mergeBindings($budgetsSubQuery);
+                // });
 
 
-                $q->when(request()->expense_id, function ($q) use ($budgetsSubQuery) {
-                    $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
-                        ->mergeBindings($budgetsSubQuery);
-                });
+                // $q->when(request()->expense_id, function ($q) use ($budgetsSubQuery) {
+                //     $q->leftJoin(DB::raw("({$budgetsSubQuery->toSql()}) as b"), 'b.chart_of_account_id', '=', 'br.coa')
+                //         ->mergeBindings($budgetsSubQuery);
+                // });
             });
         }
 
@@ -2091,6 +2094,9 @@ class BudgetService
             });
             $budgetRequestsSubQuery->when(request()->category_id, function ($q) {
                 $q->where('br.category_id', request()->category_id);
+            });
+            $budgetRequestsSubQuery->when(request()->expense_id, function ($q) {
+                $q->where('br.expense_id', request()->expense_id);
             });
         }
         $budgetRequestsSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
