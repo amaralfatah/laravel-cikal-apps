@@ -347,6 +347,19 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+                            {!! Form::select('expense_id', $expense, null, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('lang_v1.expense'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -363,6 +376,7 @@
                         <th style="font-size: 13px;">Budget No</th>
                         <th style="font-size: 13px;">Date</th>
                         <th style="font-size: 13px;">Chart of Account</th>
+                        <th style="font-size: 13px;">Expense</th>
                         <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                         <th style="font-size: 13px;">{{ __('creator approval') }}</th>
                         <th style="font-size: 13px;">{{ __('owner approval') }}</th>
@@ -382,8 +396,8 @@
                     <tfoot>
                         <tr>
                             <th colspan="17"></th>
-                            <th></th>
-                            <th></th>
+                            <th colspan="2"></th>
+                            {{-- <th></th> --}}
                         </tr>
                     </tfoot>
                 </table>
@@ -664,6 +678,10 @@
                 fetchData();
             });
 
+            $('#expense_id').change(function() {
+                fetchData();
+            });
+
 
             function getCoaSubs() {
                 var data = {
@@ -808,6 +826,7 @@
                         d.units = $('#business_units_id').val();
                         d.coa = $('#coa').val();
                         d.category = $('#category_id').val();
+                        d.expense = $('#expense_id').val();
                         d.start_date = start;
                         d.end_date = end;
                     },
@@ -836,6 +855,10 @@
                     {
                         data: 'coa_name',
                         name: 'budget_requests.coa'
+                    },
+                    {
+                        data: 'expense',
+                        name: 'ec.code'
                     },
                     {
                         data: 'reported_document',
@@ -926,7 +949,7 @@
 
                     // Total over all pages
                     total = api
-                        .column(18)
+                        .column(19)
                         .data()
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
@@ -934,7 +957,7 @@
 
                     // Total over this page
                     pageTotal = api
-                        .column(18, {
+                        .column(19, {
                             page: 'current'
                         })
                         .data()
@@ -951,9 +974,9 @@
                     $(api.column(18).footer()).html(
                         // 'Rp ' + pageTotal.toLocaleString() +
                         // ' (Rp ' + total.toLocaleString() + ')'
-                        // 'Rp ' + total.toLocaleString()
-                        total.toLocaleString()
-                    );
+                        'Rp ' + total.toLocaleString()
+                        // total.toLocaleString()
+                    ).css('text-align', 'right');
                 },
                 // createdRow: function(row, data, dataIndex) {
                 //     // if ($('input#is_rack_enabled').val() == 1) {

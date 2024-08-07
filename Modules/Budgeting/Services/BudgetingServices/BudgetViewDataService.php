@@ -9,7 +9,8 @@ use App\BusinessLocation;
 use App\BusinessUnits;
 use App\Category;
 use App\Enums\ApprovalStatusEnum;
-use App\ExpenseCategory;
+// use App\ExpenseCategory;
+use Modules\Accounting\Entities\ExpenseCategory;
 use App\Services\CoreServices;
 use App\TaxRate;
 use App\User;
@@ -57,6 +58,7 @@ class BudgetViewDataService
         // Dropdown
         $categories = $this->dropdown->categories($businessId);
         $expanseCategories = $this->dropdown->expanseCategories($businessId);
+        $expense = ExpenseCategory::forDropDownBudget($businessId);
         $taxRates = $this->dropdown->taxRates($businessId);
 
         $businessEntities = $this->dropdown->businessEntities($businessId);
@@ -122,6 +124,7 @@ class BudgetViewDataService
             'categories',
             'taxRates',
             'expanseCategories',
+            'expense',
             'url',
             'coaSubs',
             // 'coaSubOnly',

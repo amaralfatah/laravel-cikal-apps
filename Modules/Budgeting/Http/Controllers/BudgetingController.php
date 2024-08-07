@@ -156,6 +156,9 @@ class BudgetingController extends Controller
                 ->when($props['category'], function ($q) use ($props) {
                     $q->where('budget_requests.category_id', $props['category']);
                 })
+                ->when($props['expense'], function ($q) use ($props) {
+                    $q->where('budget_requests.expense_id', $props['expense']);
+                })
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })

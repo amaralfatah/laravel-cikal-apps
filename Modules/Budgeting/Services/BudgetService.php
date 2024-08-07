@@ -415,6 +415,7 @@ class BudgetService
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
                 'cat.name as department',
+                DB::raw("CONCAT(ec.code,' - ',ec.name) as expense"),
                 DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
             )
             // ->leftJoin('budget_request_details  as brd', 'budget_requests.id', '=', 'brd.budget_request_id')
@@ -433,6 +434,7 @@ class BudgetService
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
             ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
+            ->leftjoin('expense_categories as ec', 'budget_requests.expense_id', '=', 'ec.id')
             // ->where('budget_requests.created_by', $userId)
             ->whereNull('budget_requests.deleted_at')
             // ->with(['approval', 'budgetRequestDetails'])

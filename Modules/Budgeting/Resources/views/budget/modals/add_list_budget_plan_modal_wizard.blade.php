@@ -371,8 +371,7 @@
             <tfoot>
                 <tr>
                     <th colspan="14"></th>
-                    <th></th>
-                    <th></th>
+                    <th colspan="2"></th>
                     <th></th>
                     <th></th>
                     <th></th>
@@ -1002,9 +1001,9 @@
                     // );
                     $(api.column(15).footer()).html(
                         //'Rp ' + pageTotal.toLocaleString() + 
-                        // ' (Rp ' + total.toLocaleString() + ')'
-                        total.toLocaleString()
-                    );
+                        ' Rp ' + total.toLocaleString()
+                        // total.toLocaleString()
+                    ).css('text-align', 'right');
                 },
                 columnDefs: [{
                         targets: [1, 2, 3, 4, 5],
