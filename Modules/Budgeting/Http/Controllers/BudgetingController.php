@@ -210,6 +210,9 @@ class BudgetingController extends Controller
                 ->when($props['category'], function ($q) use ($props) {
                     $q->where('budget.category_id', $props['category']);
                 })
+                ->when($props['expense'], function ($q) use ($props) {
+                    $q->where('budget.expense_id', $props['expense']);
+                })
                 ->when($props['coa'], function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);
                 });
@@ -789,8 +792,13 @@ class BudgetingController extends Controller
     {
         return BudgetApprovalHistory::query()
             ->select([
-                'budget_approval_histories.business_entities_id', 'budget_approval_histories.business_sites_id', 'budget_approval_histories.business_units_id',
-                'coa.id as coa_id', 'coa.accounting_code as gl_code', 'coa_sub.id as coa_sub_id', 'month', 'year', 'qty', 'amount',
+                'budget_approval_histories.business_entities_id',
+                'budget_approval_histories.business_sites_id',
+                'budget_approval_histories.business_units_id',
+                'coa.id as coa_id', 'coa.accounting_code as gl_code',
+                'budget_approval_histories.category_id',
+                'budget_approval_histories.expense_id',
+                'coa_sub.id as coa_sub_id', 'month', 'year', 'qty', 'amount',
                 'coa.name as coa_name', 'coa_sub.name as coa_sub_name',
                 'bl.name as entities_name', 'bls.name as sites_name', 'bu.name as units_name',
                 'budget_approval_histories.note', 'budget_approval_histories.created_by'
@@ -835,12 +843,29 @@ class BudgetingController extends Controller
             ['business_units_id', '=', $props['business_units_id']],
             ['chart_of_account_id', '=', $props['chart_of_account_id']],
             ['coa_sub_id', '=', $props['coa_sub_id']],
+            ['category_id', '=', $props['category_id']],
+            ['expense_id', '=', $props['expense_id']],
             ['financial_year', '=', $props['financial_year']],
             ['financial_month', '=', $props['financial_month']],
         ];
 
-        $isExist = BudgetDetail::query()
-            ->where($params)
+        $isExist = Budget::query()
+            ->leftjoin('Budget_details as bd', 'budgets.id', '=', 'bd.budget_id')
+            // ->where($params)
+            ->where('budgets.category_id', $props['category_id'])
+            ->where('budgets.expense_id', $props['expense_id'])
+            ->where('bd.business_entities_id', $props['business_entities_id'])
+            ->where('bd.business_sites_id', $props['business_sites_id'])
+            // ->where('bd.business_units_id', $props['business_units_id'])
+            ->when($props['business_units_id'], function ($q) use ($props) {
+                $q->where('bd.business_units_id', $props['business_units_id']);
+            })
+            ->where('bd.chart_of_account_id', $props['chart_of_account_id'])
+            ->where('bd.financial_year', $props['financial_year'])
+            ->where('bd.financial_month', $props['financial_month'])
+            ->when($props['coa_sub_id'], function ($q) use ($props) {
+                $q->where('bd.coa_sub_id', $props['coa_sub_id']);
+            })
             ->exists();
 
         return response()->json([
@@ -856,6 +881,7 @@ class BudgetingController extends Controller
             "business_entities_id" => "required|string",
             "business_sites_id" => "required|string",
             "business_units_id" => "nullable|string",
+            "expense_id" => "required|integer",
             "coa" => "required|string",
             "coa_sub" => "nullable|string", // this to  be revised because coa could be doesnt have sub coa 20240601
             "amount" => "required|numeric",
@@ -892,6 +918,7 @@ class BudgetingController extends Controller
                 "business_entities_id",
                 "business_sites_id",
                 'category_id',
+                'expense_id',
                 "chart_of_account_id",
                 "financial_year",
                 "month_1",
@@ -914,6 +941,8 @@ class BudgetingController extends Controller
             $payloadHistory = [
                 'id',
                 'budget_id',
+                'category_id',
+                'expense_id',
                 'business_entities_id',
                 'business_sites_id',
                 'business_units_id',
@@ -1037,8 +1066,11 @@ class BudgetingController extends Controller
             }
 
             DB::commit();
+
             /** perform check rejected to update is_re_submit */
+            $coaAll[] = $payload[0]['coa'];
             $params = [
+                'coaAll' =>$coaAll,
                 'created_by' => $userId,
                 'business_entities_id' => (int) $request['business_entities_id'],
                 'business_sites_id' => (int) $request['business_sites_id'],
@@ -1066,13 +1098,13 @@ class BudgetingController extends Controller
 
     public function insertBulk(Request $request)
     {
-        // return response()->json(['res' => $request->all()]);
         $rules = [
             "budget_details" => 'required|array',
             "budget_details.*.business_entities_id" => "required|string",
             "budget_details.*.business_sites_id" => "required|string",
             "budget_details.*.business_units_id" => "nullable|string",
             "budget_details.*.coa" => "required|string",
+            "budget_details.*.expense_id" => "required|string",
             // "budget_details.*.coa_sub" => "required|string",
             "budget_details.*.coa_sub" => "nullable|string",
             "budget_details.*.amount" => "required|numeric",
@@ -1090,7 +1122,6 @@ class BudgetingController extends Controller
         ];
 
         $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
-
         $userId = auth()->user()->id;
         $categoryId = auth()->user()->essentials_department_id;
 
@@ -1125,6 +1156,7 @@ class BudgetingController extends Controller
                 'financial_year',
                 'business_id',
                 'category_id',
+                'expense_id',
                 'created_by'
             ])->toArray();
 
@@ -1157,6 +1189,8 @@ class BudgetingController extends Controller
             $payloadHistory = [
                 'id',
                 'budget_id',
+                'category_id',
+                'expense_id',
                 'business_entities_id',
                 'business_sites_id',
                 'business_units_id',

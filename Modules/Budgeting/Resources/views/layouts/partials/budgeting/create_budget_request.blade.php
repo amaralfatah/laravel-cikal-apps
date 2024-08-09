@@ -1171,15 +1171,15 @@
                         getUnits();
                         getUnits('_checkbox');
                         // getUnits('_multiple_selections');
-                        getCoa();
+                        // getCoa();
                     });
 
                     $('#financial_year').change(function() {
                         getUnits();
                         getUnits('_checkbox');
                         // getUnits('_multiple_selections');
-                        getCoa();
-                        getCoaSubs()
+                        // getCoa();
+                        // getCoaSubs()
                     });
 
                     $('#invoice_date').datepicker({
@@ -1617,6 +1617,7 @@
                             financial_month: $('#financial_month').val(),
                             financial_year: $('#financial_year').val(),
                             type: 'budget_request',
+                            category_id: $('#category_id').val(),
                         };
 
                         $.ajax({
