@@ -2037,9 +2037,6 @@
                                     category_id: item.category_id,
                                     expense_id: item.expense_id,
                                 }
-                                console.log({
-                                    newItem
-                                });
 
                                 dataTable.push(newItem);
                             });
