@@ -76,11 +76,14 @@ class BudgetService
                 ->where('business_entities_id', $payload['business_entities_id'])
                 ->where('business_sites_id', $payload['business_sites_id'])
                 // ->where('business_units_id', $payload['business_units_id'])
-                // ->when($payload['business_units_id'], function ($query) use ($payload) {
-                //     $query->where('business_units_id', $payload['business_units_id']);
-                // })
+                ->when($payload['business_units_id'], function ($q) use ($payload) {
+                    $q->where('business_units_id', $payload['business_units_id']);
+                })
+                //ditambahkan caategory id 20240808
+                ->where('category_id', $payload['category_id'])
                 ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->get();
+
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
             $query = ChartOfAccount::query()
                 ->select(\Illuminate\Support\Facades\DB::raw(
@@ -168,6 +171,8 @@ class BudgetService
                 ->where('business_units_id', $budgetDetailHistory['business_units_id'])
                 ->where('coa_id', $budgetDetailHistory['chart_of_account_id'])
                 ->where('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                ->where('category_id', $budgetDetailHistory['category_id'])
+                ->where('expense_id', $budgetDetailHistory['expense_id'])
                 ->where('year', $budgetDetailHistory['financial_year'])
                 ->where('month', $budgetDetailHistory['financial_month'])
                 ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
@@ -187,6 +192,8 @@ class BudgetService
                     ->put('month', $budgetDetailHistory['financial_month'])
                     ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
                     ->put('coa_id', $budgetDetailHistory['chart_of_account_id'])
+                    ->put('category_id', $budgetDetailHistory['category_id'])
+                    ->put('expense_id', $budgetDetailHistory['expense_id'])
                     ->put('business_entities_id', $budgetDetailHistory['business_entities_id'])
                     ->put('business_units_id', $budgetDetailHistory['business_units_id'])
                     ->put('business_sites_id', $budgetDetailHistory['business_sites_id'])
@@ -415,7 +422,7 @@ class BudgetService
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
                 'cat.name as department',
-                DB::raw("CONCAT(ec.code,' - ',ec.name) as expense"),
+                DB::raw("CONCAT(IFNULL(ec.code,''),' - ',IFNULL(ec.name,'')) as expense"),
                 DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
             )
             // ->leftJoin('budget_request_details  as brd', 'budget_requests.id', '=', 'brd.budget_request_id')
@@ -548,6 +555,7 @@ class BudgetService
                 'bah.approval_by_budget_controller as status_controller',
                 'bas.name as status_name',
                 'bas.color as status_color',
+                DB::raw("CONCAT(IFNULL(ec.code,''),' - ',IFNULL(ec.name,'')) as expense"),
                 'budget_details.created_at as created_at',
                 'budget_details.updated_at as updated_at'
             )
@@ -561,6 +569,7 @@ class BudgetService
             // ->leftJoin('budget_approval_statuses as bas', 'bah.approval_by_budget_controller', '=', 'bas.status_id')
             ->leftJoin('budget_approval_statuses as bas', 'budget_details.status_id', '=', 'bas.status_id')
             ->leftJoin('categories as cat', 'budget.category_id', '=', 'cat.id')
+            ->leftJoin('expense_categories as ec', 'budget.expense_id', '=', 'ec.id')
             ->whereNotNull('bah.business_entities_id')
             // ->where('bah.created_by', $userId)
             ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')

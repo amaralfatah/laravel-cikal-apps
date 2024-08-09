@@ -522,6 +522,7 @@ class BusinessUnitController extends Controller
             'year' => $request->get('financial_year') ?? null,
             'entity_type' => $request->get('entity_type'),
             'type' => $request->get('type') ?? null,
+            'category_id' => $request->get('category_id') ?? null,
         ];
 
 

@@ -338,6 +338,19 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+                            {!! Form::select('expense_id', $expense, null, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('lang_v1.expense'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -361,6 +374,7 @@
                 <th>Status</th>
                 <th>Year</th>
                 <th>Month</th>
+                <th>Expense</th>
                 <th>Chart of Account</th>
                 <th>Sub Chart of Account</th>
                 <th>Amount</th>
@@ -370,7 +384,8 @@
             </thead>
             <tfoot>
                 <tr>
-                    <th colspan="14"></th>
+                    <th colspan="13"></th>
+                    <th colspan="2"></th>
                     <th colspan="2"></th>
                     <th></th>
                     <th></th>
@@ -618,6 +633,10 @@
                 fetchData();
             });
 
+            $('#expense_id').change(function() {
+                fetchData();
+            });
+
             $('#editCoaId').change(function() {
                 getCoaSubs();
             });
@@ -845,6 +864,7 @@
                         d.units = $('#business_units_id').val();
                         d.coa = $('#coa').val();
                         d.category = $('#category_id').val();
+                        d.expense = $('#expense_id').val();
                     },
                 },
                 columns: [{
@@ -907,6 +927,10 @@
                     {
                         data: 'financial_month',
                         name: 'financial_month'
+                    },
+                    {
+                        data: 'expense',
+                        name: 'expense'
                     },
                     {
                         data: 'coa_name',
@@ -977,7 +1001,7 @@
 
                     // Total over all pages
                     total = api
-                        .column(15)
+                        .column(16)
                         .data()
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
@@ -985,7 +1009,7 @@
 
                     // Total over this page
                     pageTotal = api
-                        .column(15, {
+                        .column(16, {
                             page: 'current'
                         })
                         .data()

@@ -97,7 +97,7 @@
                 @endphp
                 <div class="row form-add-budget">
                     <input type="hidden" name="categoryId" id="categoryId" value="{{ $categoryId }}">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_entities_id', __('business.business_entities')) !!}<span class="text-danger label-large">*</span>
@@ -115,7 +115,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}<span class="text-danger label-large">*</span>
@@ -132,9 +132,8 @@
                                 ) !!}
                             </div>
                         </div>
-
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
@@ -151,7 +150,22 @@
                                 ) !!}
                             </div>
                         </div>
+                    </div>
 
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="form-group">
+                                {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
+                                {!! Form::select('expense_id', $expanseCategories, null, [
+                                    // {{-- {!! Form::select('expense_id', $keyExpanseCategories, null, [ --}}
+                                    'class' => 'form-control select2',
+                                    'required',
+                                    'style' => 'width: 100%;',
+                                    'id' => 'expense_id',
+                                    'placeholder' => __('expense.expense_category'),
+                                ]) !!}
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <hr>
@@ -483,7 +497,8 @@
                 <div class="col">
                     {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
                     <button class="btn btn-primary" id="saveAll">Save Selected</button>
-                    <button class="btn btn-danger" style="background-color: var(--cikal-red); border: none;" id="deleteAll">Delete
+                    <button class="btn btn-danger" style="background-color: var(--cikal-red); border: none;"
+                        id="deleteAll">Delete
                         Selected</button>
                 </div>
             </div>
@@ -706,15 +721,21 @@
                         if (!checkAll.length) {
                             checkAll.push({
                                 coa: data.coa,
+                                category_id: data.category_id,
+                                expense_id: data.expense_id,
                                 year: data.financial_year,
                                 month: data.financial_month
                             });
                             itemBudgetPlan.push(data);
                         }
-                        if (!checkAll.find((item) => item.coa === data.coa && item.year === data
+                        if (!checkAll.find((item) => item.coa === data.coa && item.category_id ===
+                                data.category_id && item.expense_id === data.expense_id && item
+                                .year === data
                                 .financial_year && item.month === data.financial_month)) {
                             checkAll.push({
                                 coa: data.coa,
+                                category_id: data.category_id,
+                                expense_id: data.expense_id,
                                 year: data.financial_year,
                                 month: data.financial_month
                             });
@@ -722,9 +743,14 @@
                         }
                     };
                     if (!isChecked) {
-                        checkAll = checkAll.filter((item) => item.coa !== data.coa && item.year !==
+                        checkAll = checkAll.filter((item) => item.coa !== data.coa && item
+                            .category_id !== data.category_id && item.expense_id !== data
+                            .expense_id && item.year !==
                             data.financial_year && item.month !== data.financial_month);
+
                         itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa &&
+                            item.category_id !== data.category_id && item.expense_id !== data
+                            .expense_id &&
                             item.financial_year !== data.financial_year && item
                             .financial_month !== data.financial_month);
                     }
@@ -746,21 +772,26 @@
                     if (!checkAll.length) {
                         checkAll.push({
                             coa: data.coa,
+                            category_id: data.category_id,
+                            expense_id: data.expense_id,
                             year: data.financial_year,
                             month: data.financial_month
                         });
                         itemBudgetPlan.push(data);
                     }
-                    if (!checkAll.find((item) => item.coa === data.coa && item.year === data
+                    if (!checkAll.find((item) => item.coa === data.coa && item.category_id === data
+                            .category_id && item.expense_id === data.expense_id && item.year === data
                             .financial_year && item.month === data.financial_month)) {
                         checkAll.push(data.coa);
                         itemBudgetPlan.push(data);
                     }
                 };
                 if (!isChecked) {
-                    checkAll = checkAll.filter((item) => item.coa !== data.coa && item.year !== data
+                    checkAll = checkAll.filter((item) => item.coa !== data.coa && item.category_id !== data
+                        .category_id && item.expense_id !== data.expense_id && item.year !== data
                         .financial_year && iteem.month !== data.financial_month);
                     itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa && item
+                        .category_id !== data.category_id && item.expense_id !== data.expense_id && item
                         .financial_year !== data.financial_year && item.financial_month !== data
                         .financial_month);
                 }
@@ -782,6 +813,7 @@
                     if (result) {
                         $(this).closest('tr').addClass('selected');
                         let data = table.row($(this).closest('tr')).data();
+
                         const payload = {
                             quantity: data.quantity,
                             amount: data.amount,
@@ -794,7 +826,8 @@
                             financial_year: data.financial_year,
                             note: data.note,
                             is_approve: 0,
-                            category_id: $('#categoryId').val(),
+                            category_id: data.category_id,
+                            expense_id: parseInt(data.expense_id),
                         };
 
                         $.ajax({
@@ -806,6 +839,10 @@
                             success: function(result) {
                                 const newDataTable = dataTable.filter((item) => {
                                     return !(item.coa === data.coa && item
+                                        .category_id === data.category_id &&
+                                        item.expense_id === data
+                                        .expense_id &&
+                                        item
                                         .financial_year === data
                                         .financial_year && item
                                         .financial_month === data
@@ -1047,6 +1084,7 @@
                             item['category_id'] = $('#categoryId').val();
                             return item;
                         })
+
                         $.ajax({
                             method: 'post',
                             url: '/budget/plans/insert-bulk',
@@ -1059,10 +1097,14 @@
                                 const data = dataTable.filter((item) =>
                                     !itemBudgetPlan.some((other) => {
                                         return (
-                                            other.coa == item.coa &&
-                                            other.financial_year == item
+                                            other.coa === item.coa && other
+                                            .category_id === item
+                                            .category_id && other
+                                            .expense_id === item
+                                            .expense_id && other
+                                            .financial_year === item
                                             .financial_year &&
-                                            other.financial_month == item
+                                            other.financial_month === item
                                             .financial_month
                                         );
                                     })
@@ -1100,6 +1142,8 @@
                             !itemBudgetPlan.some((other) => {
                                 return (
                                     other.coa == item.coa &&
+                                    other.category_id == item.category_id &&
+                                    other.expense_id == item.expense_id &&
                                     other.financial_year == item.financial_year &&
                                     other.financial_month == item.financial_month
                                 );
@@ -1419,11 +1463,12 @@
                     let year = $('#financial_year').val();
                     let month = $('#financial_month').val();
 
-                    if (!$('#business_entities_id ').val().length || !$('#business_sites_id ').val()
+                    if (!$('#business_entities_id ').val().length || !$('#expense_id').val().length || !$(
+                            '#business_sites_id ').val()
                         .length || !$('#coa ').val().length || !cleanValue($('#amount').val()).length || !$(
                             '#quantity ').val().length) {
                         swal({
-                            title: 'please fill entities, sites, units, coa, amount, qty completed',
+                            title: 'please fill entities, sites, units, expense, coa, amount, qty completed',
                             text: '',
                             icon: 'info',
                             // buttons: true,
@@ -1443,6 +1488,8 @@
                             business_units_id: $('#business_units_id').val(),
                             chart_of_account_id: $('#coa').val(),
                             coa_sub_id: $('#coa_sub').val(),
+                            category_id: $('#categoryId').val(),
+                            expense_id: $('#expense_id').val(),
                             financial_year: year,
                             financial_month: month,
                         },
@@ -1457,6 +1504,7 @@
                                 });
                             } else {
                                 let data = getAllInput();
+                                data.category_id = $('#categoryId').val();
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
@@ -1986,7 +2034,13 @@
                                     amount: item.amount,
                                     note: item.note,
                                     is_approve: 0,
+                                    category_id: item.category_id,
+                                    expense_id: item.expense_id,
                                 }
+                                console.log({
+                                    newItem
+                                });
+
                                 dataTable.push(newItem);
                             });
                             addSelection();
@@ -2073,6 +2127,7 @@
                             business_entities_id: entities,
                             business_sites_id: newValue,
                             business_units_id: null,
+                            // category_id: $('#categoryId').val(),
                         }
 
                         checkGridRejected(payload);
