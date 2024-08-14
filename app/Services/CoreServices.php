@@ -426,14 +426,16 @@ class CoreServices
                 // ->where('year', Carbon::now()->year)
                 // ->where('month', Carbon::now()->month)
                 ->where('year', $year)
-                ->where('month', $month)
+                //to be comment 20240809
+                // ->where('month', $month)
                 ->where('business_entities_id', $entityId)
                 ->where('business_sites_id', $siteId)
                 // ->where('business_units_id', $unitId)
-                // ->when($unitId, function ($query) use ($unitId) {
-                //     $query->where('business_units_id', $unitId);
-                // })
+                ->when($unitId, function ($query) use ($unitId) {
+                    $query->where('business_units_id', $unitId);
+                })
                 ->where('coa_id', $coaId)
+                ->where('category_id', $category)
                 ->where('approval_by_budget_controller', (int) ApprovalStatusEnum::APPROVED)
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -446,11 +448,13 @@ class CoreServices
             // ];
             // $query = CoaSub::query()->where($params);
 
-            $query = CoaSub::query()
-                ->when($coaSubIds, fn ($query) => $query->whereIn('id', $coaSubIds))
+            $query = count($coaSubIds) == 0 ? [] : CoaSub::query()
+                ->when($coaSubIds, fn($query) => $query->whereIn('id', $coaSubIds))
                 // ->when($category, fn ($query) => $query->where('categories_id', $category)) // this condition to be discuss because redundant
                 ->get();
+            // return response()->json(['data' => $coaSubIds]);
             // return response()->json(['data' => $query]);
+            // return response()->json(['res' => $request->all()]);
         } elseif ($type == 'budget') {
             if (blank($coaId)) {
                 return [];

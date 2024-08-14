@@ -393,7 +393,7 @@
                         <th style="font-size: 13px;">Invoice Type</th>
                         <th style="font-size: 13px;">Amount</th>
                     </thead>
-                    <tfoot>
+                    <tfoot class="footerListBudgetPlan" hidden>
                         <tr>
                             <th colspan="17"></th>
                             <th colspan="2"></th>
@@ -656,6 +656,12 @@
                 // getUnits('_checkbox');
                 // getCoa();
                 fetchData();
+
+                if ($('#business_entities_id').val().length && $('#business_sites_id').val().length) {
+                    $('.footerListBudgetPlan').show();
+                } else {
+                    $('.footerListBudgetPlan').hide();
+                }
             });
 
             $(document).on('change', '#invoice_type', function() {

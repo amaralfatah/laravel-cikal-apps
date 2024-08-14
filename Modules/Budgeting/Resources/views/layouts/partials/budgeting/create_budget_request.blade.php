@@ -232,6 +232,7 @@
                                         {!! Form::select('business_units_id', $businessSites, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
+                                            'id' => 'business_units_id',
                                             'placeholder' => __('business.business_units'),
                                         ]) !!}
                                     </div>
@@ -950,9 +951,20 @@
                     });
 
                     $('#coa').on('change', function() {
+                        const payload = {
+                            entities_id: $('#business_entities_id').val(),
+                            sites_id: $('#business_sites_id').val(),
+                            units_id: $('#business_units_id').val() ?? null,
+                            category_id: $('#category_id').val(),
+                            coa_id: $('#coa').val(),
+                            financial_year: $('#financial_year').val(),
+                        };
+
                         getCoaSubs($(this).data('id'));
                         getUnits('_checkbox');
                         // getAmountAndQty();
+
+                        getExpenseBudget(payload);
                     });
 
                     $('#request_coa').on('change', function() {
@@ -1003,6 +1015,9 @@
                                         const shareRateInputDynamic = unitDiv.find(
                                             '.form-share_rate_dynamic[data-unit-id="' + unitId +
                                             '"]');
+                                        const qtyInputEl = unitDiv.find(
+                                            '.form-quantity[data-unit-id="' + unitId + '"]');
+                                        qtyInputEl.val($('#quantity').val());
 
                                         // if ($('#invoice_type').val() === 'split_by_amount') {
                                         if ($('#invoice_type').val() === '2') {
@@ -1241,6 +1256,27 @@
                         });
                     });
 
+                    function getExpenseBudget(payload) {
+                        $.ajax({
+                            method: 'get',
+                            url: '/budget/get-expense-budget',
+                            dataType: 'json',
+                            data: payload,
+                            success: function(result) {
+                                if (result) {
+                                    const option = document.createElement('option');
+                                    option.value = result.id;
+                                    option.textContent = result.name;
+                                    const selectElement = document.querySelector(
+                                        'select[name="expense_id"]');
+                                    selectElement.appendChild(option);
+                                    selectElement.value = result.id;
+                                    $('#expense_id').trigger('change');
+                                }
+                            }
+                        });
+                    }
+
                     function getCoaSubs() {
                         var data = {
                             business_sites_id: $('#business_sites_id').val(),
@@ -1267,6 +1303,7 @@
                                 //     // Automatically select the first valid option
                                 //     $('#coa_sub').val(options.eq(1).val()).trigger('change');
                                 // }
+
                                 $('select#coa_sub:not([data-id])').html(result);
                                 var options = $('select#coa_sub:not([data-id])').find('option');
                                 if (options.length === 1 || options.length > 2) $(
@@ -1626,9 +1663,6 @@
                             dataType: 'html',
                             data: data,
                             success: function(result) {
-                                console.log({
-                                    result
-                                });
                                 $('select#coa').html(result);
                                 // getCoaSubs();
                             },
@@ -1700,6 +1734,7 @@
 
                         if (id == 'add-selection') {
                             let data = getAllInput();
+
                             // let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
                             let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
@@ -2128,7 +2163,7 @@
                             site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
                         // let unit_name = $('.budgeting_header_form #business_units_id  option:selected').text();
 
-                        let unit_name = $('.request-items #business_units_id  option:selected').text();
+                        let unit_name = $('.request-item #business_units_id  option:selected').text();
                         let unit_from_name =
                             // $('#invoice_type').val() ==='all' ?
                             $('#invoice_type').val() === '1' ?
@@ -2170,8 +2205,8 @@
                                 value = $('#invoice_type').val() === '1' ? checkEmptyString(value, null) : null;
                                 values['unit_from_name'] = value ? text : null;
                             }
-
                             values[this.name] = value;
+
                         });
 
                         $('.request-item .form-control').each(function() {
@@ -2182,8 +2217,10 @@
                             } else if (this.name == 'amount') {
                                 value = checkEmptyString(cleanValue(value), 0) * 1;
                             } else if (this.name == 'business_units_id') {
-                                value = checkEmptyString(value, null);
-                                values['unit_name'] = value ? text : null;
+                                // value = checkEmptyString(value, null);
+                                // values['unit_name'] = value ? text : null;
+                                // values['unit_name'] = unit_name;
+                                values['business_units_id'] = value;
                             } else if (this.name == 'business_sites_id') {
                                 value = checkEmptyString(value, null);
                                 values['site_name'] = value ? text : null;
@@ -2295,7 +2332,7 @@
                             business_sites_id: values['business_sites_id'],
                             business_units_id: values['business_units_id'] ?? null,
                             chart_of_account_id: values['coa'],
-                            // coa_sub_id: values['coa_sub'] ?? null,
+                            coa_sub_id: values['coa_sub'] ?? null,
                             financial_year: values['financial_year'],
                             financial_month: values['financial_month'],
                         };
@@ -2307,7 +2344,7 @@
                             contentType: 'application/json',
                             data: payload,
                             success: function(result) {
-                                values['budget_detail_id'] = result['data'][0];
+                                values['budget_detail_id'] = result['data'][0] ?? null;
                                 // values['split_units'] = Array.isArray(values['split_units']) ? values[
                                 //         'split_units']
                                 //     .map((split) => {
@@ -2332,7 +2369,8 @@
                             let val = $(sel).val() * 1;
                             let text = $(sel).text();
                             let coa_name = $('#coa[data-id="' + val + '"] option:selected').text();
-                            let coa_sub = $('#coa_sub[data-id="' + val + '"] option:selected').text();
+                            // let coa_sub = $('#coa_sub[data-id="' + val + '"] option:selected').text();
+                            let coa_sub = $('#coa_sub_check[data-id="' + val + '"] option:selected').text();
                             let gl_code = '-';
                             const match = coa_name.match(/\(([^)]+)\)/);
                             coa_name = coa_name.replace(/\([^)]+\)/g, '').trim();

@@ -264,6 +264,10 @@ class BudgetDataTableService
                 'amount',
                 '<span class="amount" data-orig-value="{{$amount}}">@format_currency($amount)</span>'
             )
+            ->editColumn(
+                'total',
+                '<span class="amount" data-orig-value="{{$total}}">@format_currency($total)</span>'
+            )
             ->filterColumn('entities_name', function ($query, $keyword) {
                 $query->whereRaw('LOWER(bl.name) LIKE ?', ["%{$keyword}%"]);
             })
@@ -306,7 +310,7 @@ class BudgetDataTableService
             ->filterColumn('department', function ($query, $keyword) {
                 $query->whereRaw('LOWER(cat.name) LIKE ?', ["%{$keyword}%"]);
             })
-            ->rawColumns(['status', 'amount', 'status_name', 'status_color', 'status_controller', 'edit_right', 'action'])
+            ->rawColumns(['status', 'amount', 'total', 'status_name', 'status_color', 'status_controller', 'edit_right', 'action'])
             ->make(true);
     }
 }

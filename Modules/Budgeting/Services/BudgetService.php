@@ -108,9 +108,7 @@ class BudgetService
                 ->whereNotNull('gl_code');
         }
 
-        $data = $query->pluck('name', 'id');
-
-        return $data;
+        return $query->pluck('name', 'id');
     }
 
     public static function getCurrentFinancialYear($start_month): string
@@ -149,8 +147,11 @@ class BudgetService
             ->put('budget_approval_id', $budgetApproval->id ?? null)
             ->put('created_by', auth()->user()->id)
             ->except([
-                'id', 'budget_approval_history',
-                "deleted_at", "created_at", "update_at"
+                'id',
+                'budget_approval_history',
+                "deleted_at",
+                "created_at",
+                "update_at"
             ])
             ->toArray();
 
@@ -368,6 +369,22 @@ class BudgetService
             ->first();
     }
 
+    public function getExpenseBudget($payload)
+    {
+        return Budget::query()
+            ->select('expense_id', 'ec.id', 'ec.name')
+            ->leftjoin('expense_categories as ec', 'budgets.expense_id', '=', 'ec.id')
+            ->where('business_entities_id', $payload['entities_id'])
+            ->where('business_sites_id', $payload['sites_id'])
+            ->when($payload['units_id'], function ($q) use ($payload) {
+                $q->where('business_units_id', $payload['units_id']);
+            })
+            ->where('category_id', $payload['category_id'])
+            ->where('chart_of_account_id', $payload['chart_of_account_id'])
+            ->where('financial_year', $payload['financial_year'])
+            ->first();
+    }
+
     public function getDetailBudgetRequest(): Builder
     {
         $userId = auth()->user()->id;
@@ -547,6 +564,7 @@ class BudgetService
                 'coa_subs.name as coa_sub_name',
                 'bah.amount',
                 'budget_details.quantity',
+                'budget_details.total',
                 'budget_details.financial_year as financial_year',
                 'budget_details.financial_month as financial_month',
                 // 'bah.note_history as note',
@@ -725,9 +743,7 @@ class BudgetService
         ];
     }
 
-    private function createBudgetApproval()
-    {
-    }
+    private function createBudgetApproval() {}
 
     private function getApproveListData($userPermissions, $isJsonDecode = false): array
     {

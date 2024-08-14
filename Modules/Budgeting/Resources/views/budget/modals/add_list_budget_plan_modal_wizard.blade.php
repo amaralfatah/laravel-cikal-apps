@@ -379,15 +379,15 @@
                 <th>Sub Chart of Account</th>
                 <th>Amount</th>
                 <th>Quantity</th>
+                <th>total</th>
                 <th>Note</th>
                 <th>Action</th>
             </thead>
-            <tfoot>
+            <tfoot class="footerListBudgetPlan" hidden>
                 <tr>
                     <th colspan="13"></th>
                     <th colspan="2"></th>
                     <th colspan="2"></th>
-                    <th></th>
                     <th></th>
                     <th></th>
                 </tr>
@@ -611,6 +611,12 @@
                 // getUnits('_checkbox');
                 // getCoa();
                 fetchData();
+
+                if ($('#business_entities_id').val().length && $('#business_sites_id').val().length) {
+                    $('.footerListBudgetPlan').show();
+                } else {
+                    $('.footerListBudgetPlan').hide();
+                }
             });
 
             $(document).on('change', '#invoice_type', function() {
@@ -949,6 +955,10 @@
                         name: 'quantity'
                     },
                     {
+                        data: 'total',
+                        name: 'total'
+                    },
+                    {
                         data: 'note',
                         name: 'note'
                     },
@@ -1001,7 +1011,7 @@
 
                     // Total over all pages
                     total = api
-                        .column(16)
+                        .column(18)
                         .data()
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
@@ -1009,7 +1019,7 @@
 
                     // Total over this page
                     pageTotal = api
-                        .column(16, {
+                        .column(18, {
                             page: 'current'
                         })
                         .data()

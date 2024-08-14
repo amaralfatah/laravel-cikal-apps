@@ -268,6 +268,10 @@ class BudgetViewDataService
 
     public function plan(string $businessId): array
     {
+        $roleId = collect(auth()->user()->roles)->map(function ($role) {
+            return $role->id;
+        })->first();
+
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
@@ -281,6 +285,10 @@ class BudgetViewDataService
 
         // Dropdown
         $categories = $this->dropdown->categories($businessId);
+        $categoryId = auth()->user()->essentials_department_id;
+        if (!in_array($roleId, [1, 4, 6]) && array_key_exists($categoryId, collect($categories)->toArray())) {
+            $categories = [$categoryId => $categories[$categoryId]];
+        }
         $expanseCategories = $this->dropdown->expanseCategories($businessId);
         $taxRates = $this->dropdown->taxRates($businessId);
 

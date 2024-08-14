@@ -20,8 +20,8 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <div>
-                                                {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
-                                                {!! Form::select('business_units_id', [], null, [
+                                                {!! Form::label('business_units_id_check', __('Request for unit') . ':') !!}
+                                                {!! Form::select('business_units_id_check', [], null, [
                                                     'class' => 'form-control select2 ',
                                                     'disabled',
                                                     'style' => 'width: 100%;',
@@ -61,10 +61,10 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
+                                        {!! Form::label('coa_sub_check', __('Budget Plan COA Detail') . ':') !!}
                                         <div>
                                             {!! Form::select(
-                                                'coa_sub',
+                                                'coa_sub_check',
                                                 $coaSubAllSite,
                                                 count($coaSubAllSite) == 1 ? $coaSubAll[0]['id'] : $unit['coa_sub_id'],
                                                 [
@@ -165,8 +165,8 @@
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        {!! Form::label('quantity', __('Quantity') . ':') !!}
-                                        {!! Form::text('quantity', null, [
+                                        {!! Form::label('quantity_check', __('Quantity') . ':') !!}
+                                        {!! Form::text('quantity_check', null, [
                                             'class' => 'form-control form-quantity',
                                             'required',
                                             'disabled',
