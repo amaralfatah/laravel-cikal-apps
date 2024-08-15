@@ -855,7 +855,7 @@ class BudgetingController extends Controller
         ];
 
         $isExist = Budget::query()
-            ->leftjoin('Budget_details as bd', 'budgets.id', '=', 'bd.budget_id')
+            ->leftjoin('budget_details as bd', 'budgets.id', '=', 'bd.budget_id')
             // ->where($params)
             ->where('budgets.category_id', $props['category_id'])
             ->where('budgets.expense_id', $props['expense_id'])
