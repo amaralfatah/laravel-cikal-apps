@@ -644,16 +644,24 @@
             });
 
             $('#editCoaId').change(function() {
-                getCoaSubs();
+                if ($('#statusEdit').val() == '1') {
+                    getCoaSubs();
+                }
+
             });
 
             $('#editEntities').change(function() {
-                getSites();
-                getCoa();
+                if ($('#statusEdit').val() == '1') {
+                    getSites();
+                    getCoa();
+                }
+
             });
 
             $('#editSites').change(function() {
-                getUnits();
+                if ($('#statusEdit').val() == '1') {
+                    getUnits();
+                }
             });
 
 
@@ -666,6 +674,7 @@
                 //     coa_id: $("#coa").val(),
                 //     'type': 'budget_request'
                 // };
+
                 var data = {
                     business_sites_id: $("#editSites").val(),
                     business_units_id: $("#editUnits").val(),
@@ -1069,34 +1078,54 @@
             });
 
             function populateEditModal(data) {
-                // console.log({
-                //     data
-                // });
-
                 $('#editEntities').val(data.entities_id);
                 var selectedEntities = $('#editEntities').find('option:selected');
                 selectedEntities.text(data.entities_name);
                 $('#editEntities').trigger('change');
 
-                // $('#editSites').val(data.sites_id);
-                // var selectedSites = $('#editSites').find('option:selected');
-                // selectedSites.text(data.site_name);
-                // $('#editSites').trigger('change');
+                // the vaalue of elemeents comment below got from function when entities change
+                $('#editSites').val(data.sites_id);
+                var selectedSites = $('#editSites').find('option:selected');
+                selectedSites.text(data.site_name);
+                $('#editSites').trigger('change');
 
-                // $('#editUnits').val(data.units_id);
-                // var selectedUnits = $('#editUnits').find('option:selected');
-                // selectedUnits.text(data.unit_name);
-                // $('#editUnits').trigger('change');
+                $('#editUnits').val(data.units_id);
+                var selectedUnits = $('#editUnits').find('option:selected');
+                selectedUnits.text(data.unit_name);
+                $('#editUnits').trigger('change');
 
-                // $('#editCoaId').val(data.coa_id);
-                // var selectedCoa = $('#editCoaId').find('option:selected');
-                // selectedCoa.text(data.coa_name);
-                // $('#editCoaId').trigger('change');
+                $('#editCoaId').val(data.coa_id);
+                var selectedCoa = $('#editCoaId').find('option:selected');
+                selectedCoa.text(data.coa_name);
+                $('#editCoaId').trigger('change');
 
                 // $('#editSubCoaId').val(data.coa_sub_id);
                 // var selectedSubCoa = $('#editSubCoaId').find('option:selected');
                 // selectedSubCoa.text(data.coa_sub_name);
                 // $('#editSubCoaId').trigger('change');
+
+                const optionSubCoa = document.createElement('option');
+                optionSubCoa.value = data.coa_sub_id;
+                optionSubCoa.textContent = data.coa_sub_name;
+                const selectElementSubCoa = document.querySelector(
+                    'select[name="editSubCoaId"]');
+                selectElementSubCoa.appendChild(optionSubCoa);
+                selectElementSubCoa.value = data.coa_sub_id;
+                $('#editSubCoaId').trigger('change');
+
+                $('#edit_category_id').val(data.category_id);
+                var selectedCategory = $('#edit_category_id').find('option:selected');
+                selectedCategory.text(data.department);
+                $('#edit_category_id').trigger('change');
+
+                const optionExpense = document.createElement('option');
+                optionExpense.value = data.expense_id;
+                optionExpense.textContent = data.expense;
+                const selectElementExpense = document.querySelector(
+                    'select[name="edit_expense_id"]');
+                selectElementExpense.appendChild(optionExpense);
+                selectElementExpense.value = data.expense_id;
+                $('#edit_expense_id').trigger('change');
 
                 // $('#populatedRow').val(JSON.stringify(data));
                 const tempDiv = document.createElement('div');
@@ -1110,6 +1139,7 @@
                 $('#editAmount').val(amountOrigin);
                 $('#note').val(data.note);
                 // Populate other fields as needed
+                $('#statusEdit').val('1');
             }
 
 
@@ -1118,6 +1148,7 @@
                 $('#data-table-budget-plan tbody tr').removeClass('selected');
                 $(this).closest('tr').addClass('selected');
                 let data = budget_table.row($(this).closest('tr')).data();
+
                 $('#textHidden').val(JSON.stringify(data));
                 populateEditModal(data);
 
@@ -1125,10 +1156,12 @@
             });
 
             $('#editModal .close').on('click', function() {
+                $('#statusEdit').val('0');
                 $('#editModal').modal('hide');
             });
 
             $('#closeModal').on('click', function() {
+                $('#statusEdit').val('0');
                 $('#editModal').modal('hide');
             });
 
@@ -1141,6 +1174,7 @@
                     dangerMode: true,
                 }).then((result) => {
                     if (result) {
+                        $('#statusEdit').val('0');
                         let updatedData = $('#editForm').serializeArray().reduce(function(obj,
                             item) {
                             obj[item.name] = item.value;
@@ -1197,6 +1231,8 @@
                                 quantity: updatedData.qty,
                                 amount: updatedData.amount,
                                 note: updatedData.note,
+                                category_id: updatedData.edit_category_id,
+                                expense_id: updatedData.edit_expense_id,
                             }),
                             success: function(result) {
                                 budget_table.ajax.reload();
@@ -1628,6 +1664,24 @@
             return jsonData;
         }
 
+        $('#edit_category_id').change(function() {
+            if ($('#statusEdit').val() == '1') {
+                const payload = {
+                    category_id: $('#edit_category_id').val()
+                }
+
+                $.ajax({
+                    method: 'get',
+                    url: '/budget/get-expense-by-category',
+                    dataType: 'html',
+                    data: payload,
+                    success: function(result) {
+                        $('#edit_expense_id').html(result);
+                    }
+                });
+            }
+        });
+
         var currentYear = new Date().getFullYear();
         var currentMonth = new Date().getMonth();
 
@@ -1669,6 +1723,7 @@
             <div class="modal-body">
                 <form id="editForm">
                     <input type="hidden" name="textHidden" id="textHidden" value="{{ $businessUnits2 }}">
+                    <input type="hidden" name="statusEdit" id="statusEdit" value="0">
                     <div class="row">
                         <div class="col-sm-4">
                             <div class="form-group">
@@ -1732,6 +1787,40 @@
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
                                         'placeholder' => __('-'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('edit_category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
+                                    {!! Form::select('edit_category_id', $categories, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'id' => 'edit_category_id',
+                                        in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
+                                        'placeholder' => __('Department'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    {!! Form::label('edit_expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
+                                    {!! Form::select('edit_expense_id', $expanseCategories, null, [
+                                        // {{-- {!! Form::select('expense_id', $keyExpanseCategories, null, [ --}}
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'id' => 'edit_expense_id',
+                                        'placeholder' => __('expense.expense_category'),
                                     ]) !!}
                                 </div>
                             </div>

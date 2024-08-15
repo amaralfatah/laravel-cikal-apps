@@ -2294,7 +2294,6 @@
                     // contentType: 'application/json',
                     data: data,
                     success: function(result) {
-                        // $('select#coa_sub').html(result);
                         $('select#coa_sub').html(result);
                         var options = $('select#coa_sub').find('option');
                         if (options.length === 1 || options.length > 2) $('select#coa_sub').val(options

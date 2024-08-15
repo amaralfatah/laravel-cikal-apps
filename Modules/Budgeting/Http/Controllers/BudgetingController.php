@@ -1371,6 +1371,8 @@ class BudgetingController extends Controller
             ->where('business_entities_id', $props['business_entities_id'])
             ->where('business_sites_id', $props['business_sites_id'])
             ->where('business_units_id', $props['business_units_id'])
+            ->where('category_id', $props['category_id'])
+            ->where('expense_id', $props['expense_id'])
             ->where('financial_year', $props['financial_year'])
             ->where('chart_of_account_id', $props['chart_of_account_id'])
             ->first();
@@ -1412,6 +1414,8 @@ class BudgetingController extends Controller
                 $budgetApprovalHistory->business_entities_id = $budget['business_entities_id'];
                 $budgetApprovalHistory->business_sites_id = $budget['business_sites_id'];
                 $budgetApprovalHistory->business_units_id = $budget['business_units_id'];
+                $budgetApprovalHistory->category_id = $props['category_id'];
+                $budgetApprovalHistory->expense_id = $props['expense_id'];
                 $budgetApprovalHistory->coa_id = $budget['chart_of_account_id'];
                 $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
                 $budgetApprovalHistory->month = $props['financial_month'];
@@ -1425,6 +1429,8 @@ class BudgetingController extends Controller
                     "business_units_id",
                     "business_entities_id",
                     "business_sites_id",
+                    "category_id",
+                    "expense_id",
                     "chart_of_account_id",
                     "financial_year",
                     "month_1",
@@ -1484,6 +1490,8 @@ class BudgetingController extends Controller
                 $budgetApprovalHistory->business_entities_id = $props['business_entities_id'];
                 $budgetApprovalHistory->business_sites_id = $props['business_sites_id'];
                 $budgetApprovalHistory->business_units_id = $props['business_units_id'];
+                $budgetApprovalHistory->category_id = $props['category_id'];
+                $budgetApprovalHistory->expense_id = $props['expense_id'];
                 $budgetApprovalHistory->coa_id = $props['chart_of_account_id'];
                 $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
                 $budgetApprovalHistory->month = $props['financial_month'];

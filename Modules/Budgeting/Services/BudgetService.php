@@ -546,6 +546,8 @@ class BudgetService
                 'bah.id',
                 'cat.name as department',
                 'budget_details.budget_id',
+                'budget.category_id',
+                'budget.expense_id',
                 // 'bah.id as budget_detail_id',
                 'budget_details.id as budget_detail_id',
                 'bl.id as entities_id',
