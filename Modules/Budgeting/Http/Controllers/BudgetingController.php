@@ -2270,8 +2270,12 @@ class BudgetingController extends Controller
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                        $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg = $budgetDetail->desc ? $msg1 : $msg2;
                         $notification = [
-                            'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                            // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                            'msg' => $msg
                         ];
                         $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                         Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2308,8 +2312,12 @@ class BudgetingController extends Controller
                                 note: $props['type'] === 'reject' ? 'Reject Bulk' : 'Approve Bulk'
                             );
                             $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
+                            $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg = $budgetDetail->desc ? $msg1 : $msg2;
                             $notification = [
-                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                'msg' => $msg
                             ];
                             $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                             Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2345,8 +2353,12 @@ class BudgetingController extends Controller
                             note: $request->note
                         );
                         $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($id);
+                        $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg = $budgetDetail->desc ? $msg1 : $msg2;
                         $notification = [
-                            'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_owner . '.'
+                            // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_owner . '.'
+                            'msg' => $msg
                         ];
                         $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                         Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2384,8 +2396,12 @@ class BudgetingController extends Controller
                                 note: $props['type'] === 'reject' ? 'Reject Bulk' : 'Approve Bulk'
                             );
                             $budgetDetail = $this->budgetService->getDetailBudgetRequest()->findOrFail($approval->id);
+                            $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg = $budgetDetail->desc ? $msg1 : $msg2;
                             $notification = [
-                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                'msg' => $msg
                             ];
                             $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                             Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2435,8 +2451,12 @@ class BudgetingController extends Controller
                         // this part going to change with new flow  start journal when tax change status to veerify to payment june 12, 2024
                         // $this->budgetService->mappingToAccounting($budgetDetail);
 
+                        $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                        $msg = $budgetDetail->desc ? $msg1 : $msg2;
                         $notification = [
-                            'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_controller . '.'
+                            // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_controller . '.'
+                            'msg' => $msg
                         ];
                         $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                         Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2487,8 +2507,12 @@ class BudgetingController extends Controller
                             // this part going to change with new flow  start journal when tax change status to veerify to payment june 12, 2024
                             // $this->budgetService->mappingToAccounting($budgetDetail);
 
+                            $msg1 = 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg2 = 'Perubahan status approval pengajuan budget dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.';
+                            $msg = $budgetDetail->desc ? $msg1 : $msg2;
                             $notification = [
-                                'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                // 'msg' => 'Perubahan status approval pengajuan budget (' . $budgetDetail->desc . ') dan status terkini adalah ' . $budgetDetail->approval_name_creator . '.'
+                                'msg' => $msg
                             ];
                             $sendUserNotification = User::where('id', $budgetDetail->created_by)->get();
                             Notification::send($sendUserNotification, new NotifyUserRequests($notification));
@@ -2740,7 +2764,6 @@ class BudgetingController extends Controller
                 return $item['budget_id'];
             })->toArray();
             $budgetDetailIds = collect($payload['budget_details'])->map(function ($item) use ($props) {
-                // return $item['budget_detail_id'];
                 return $item['budget_detail_id'];
                 // return $props['type'] ? $item['id'] : $item['budget_detail_id'];
             })->toArray();

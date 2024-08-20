@@ -129,39 +129,44 @@
 
         </div>
         {{-- <div class="col-md-4 cat" style="margin-top: -27%; margin-left: 67%;"> --}}
-        <div class="col-md-4" style="margin-top: -18%; margin-left: 67%; height:  100%;">
-            <div class="box box-solid">
-                <div class="box-header" style="height: 8.5rem">
-                    <h3 class="box-title">
-                        {{-- @lang('assetmanagement::lang.expired_or_expiring_in_one_month') --}}
-                    </h3>
-                </div>
-                <div class="box-body" style="height: 11rem">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>@lang('product.category')</th>
-                                <th>@lang('assetmanagement::lang.total_assets_allocated_to_you')</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($asset_allocation_by_category as $asset)
+        {{-- <div class="col-md-4 cat" style="margin-top: -18%; margin-left: 67%; height:  100%;"> --}}
+        <div class="row">
+            <div class="col-md-4 cat" style="margin-top: -18%; margin-left: 67%; height:  100%;">
+                {{-- <div class="col-md-4 cat" style="position:  relative; margin-left: 67%; height:  100%;"> --}}
+                <div class="box box-solid">
+                    <div class="box-header" style="height: 8.5rem">
+                        <h3 class="box-title">
+                            {{-- @lang('assetmanagement::lang.expired_or_expiring_in_one_month') --}}
+                        </h3>
+                    </div>
+                    <div class="box-body" style="height: 11rem">
+                        <table class="table">
+                            <thead>
                                 <tr>
-                                    <td>{{ $asset->category }}</td>
-                                    <td>{{ @num_format($asset->total_quantity_allocated) }}</td>
+                                    <th>@lang('product.category')</th>
+                                    <th>@lang('assetmanagement::lang.total_assets_allocated_to_you')</th>
                                 </tr>
-                            @endforeach
+                            </thead>
+                            <tbody>
+                                @foreach ($asset_allocation_by_category as $asset)
+                                    <tr>
+                                        <td>{{ $asset->category }}</td>
+                                        <td>{{ @num_format($asset->total_quantity_allocated) }}</td>
+                                    </tr>
+                                @endforeach
 
-                            @if (count($asset_allocation_by_category) == 0)
-                                <tr>
-                                    <td colspan="2" class="text-center">@lang('lang_v1.no_data')</td>
-                                </tr>
-                            @endif
-                        </tbody>
-                    </table>
+                                @if (count($asset_allocation_by_category) == 0)
+                                    <tr>
+                                        <td colspan="2" class="text-center">@lang('lang_v1.no_data')</td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
+
 
 
     </section>
@@ -187,5 +192,27 @@
             margin-left: -12%;
             margin-bottom: 3%;
         }
+
+
+        /* .cat {
+                                        position: relative;
+                                        top: -20%;
+                                        margin-left: 67%;
+                                        height: 100%;
+                                    } */
+
+        /* @-moz-document url-prefix() {
+                                    .col-md-4 {
+                                        margin-top: -20% !important;
+                                    }
+                                } */
+
+        /* @media not all and (min-resolution: 0.001dpcm) {
+                @supports (-webkit-appearance:none) {
+                    .cat {
+                        margin-top: -20% !important;
+                    }
+                }
+            } */
     </style>
 @endsection
