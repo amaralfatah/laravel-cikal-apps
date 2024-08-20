@@ -30,6 +30,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			->orderBy('tp.paid_on', 'desc')
 			->get();
 
+		$transaction_arr = [];
 		$tax_rate_array = [['No.', 'Invoice To', 'WHT Date', 'Nama Penerima Penghasilan', 'NPWP', 'NIK', 'Description',  'WHT Art', 'Tax Object Code', 'Tax Base', 'WHT Tax Rate', 'Tax Deduction', 'VAT', 'Tax Invoice No.', 'VAT Credited', 'Net Paid', 'Invoice / Document No.', 'Invoice / Document Date', 'Paid Date', 'Site/Location', 'COA Expense'], ['PPH']];
 		// PPH
 		foreach ($budgetRequests as $budgetRequest) {
@@ -72,7 +73,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			$tax_rate_array[] = $transaction_arr;
 		}
 		$tax_rate_array[] = array_fill(0, count($transaction_arr), '');
-		$tax_rate_array[] = [['PPN']];
+		$tax_rate_array[] = count($transaction_arr) == 0 ? [] : [['PPN']];
 		// PPN
 		foreach ($budgetRequests as $budgetRequest) {
 			if ($budgetRequest->taxRate->id == 1) {
