@@ -20,7 +20,8 @@
         </div>
         <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
-        <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade" id="edit_budget_plan" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        </div>
         <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     @stop
 

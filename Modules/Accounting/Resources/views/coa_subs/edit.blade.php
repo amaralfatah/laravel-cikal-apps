@@ -85,7 +85,7 @@
                             {!! Form::textArea('description', $coaSub->description, [
                                 'class' => 'form-control select2',
                                 'style' => 'width: 100%;',
-                                'required',
+                                // 'required',
                                 'placeholder' => __('Sub Charts of accounts description'),
                             ]) !!}
                         </div>

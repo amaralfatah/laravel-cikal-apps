@@ -1,5 +1,5 @@
 <!-- Add Budget Owner Modal -->
-<div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
+{{-- <div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
         <div class="modal-content">
 
@@ -274,7 +274,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
 
 <section class="content">
     <div class="row">
@@ -353,6 +353,14 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    {{-- <div class="modal fade plan_edit_modal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+        data-backdrop="static" data-keyboard="false"></div> --}}
+    <div class="modal fade plan_edit_modal" role="dialog" aria-labelledby="gridSystemModalLabel" data-backdrop="static"
+        data-keyboard="false"></div>
+
+    <div class="modal fade" id="plan_edit_id" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
 </section>
 
@@ -1153,6 +1161,33 @@
                 populateEditModal(data);
 
                 $('#editModal').modal('show');
+
+                // $.ajax({
+                //     method: 'get',
+                //     url: '/budget/plans/edit',
+                //     // url: `/accounting/chart_of_account/edit-coa/1338`,
+                //     dataType: 'json',
+                //     success: function(result) {
+                //         if (result.success) {
+
+                //             // $('.plan_edit_modal').html(result.view).modal('show');
+                //             // $('#edit_budget_plan').html(result.view).modal('show');
+                //             $('#plan_edit_id').html(result.view).modal('show');
+
+                //             // $('.plan_edit_modal').on('show.bs.modal', function() {
+                //             //     $(this).removeAttr('aria-hidden');
+                //             // });
+
+                //         } else {
+                //             swal({
+                //                 title: 'edited failed',
+                //                 text: result.msg,
+                //                 icon: 'warning',
+                //                 dangerMode: true,
+                //             });
+                //         }
+                //     }
+                // });
             });
 
             $('#editModal .close').on('click', function() {
@@ -1528,6 +1563,8 @@
                     });
             });
 
+            $('#editCoaId').select2();
+
         });
 
         let checkAll = [];
@@ -1711,8 +1748,9 @@
 @endsection
 
 {{-- Modal for editing a row --}}
-<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
-    data-backdrop="static" data-keyboard="false">
+{{-- <div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
+    data-backdrop="static" data-keyboard="false"> --}}
+<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1783,7 +1821,6 @@
                                 <div>
                                     {!! Form::label('editSubCoaId', __('Sub COA') . ':') !!}
                                     {!! Form::select('editSubCoaId', $coaSubs, null, [
-                                        // {{-- {!! Form::select('editSubCoaId', $coaSubOnly, null, [ --}}
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
                                         'placeholder' => __('-'),
@@ -1815,7 +1852,6 @@
                                 <div class="form-group">
                                     {!! Form::label('edit_expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
                                     {!! Form::select('edit_expense_id', $expanseCategories, null, [
-                                        // {{-- {!! Form::select('expense_id', $keyExpanseCategories, null, [ --}}
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
@@ -1832,15 +1868,14 @@
                             <div class="form-group">
                                 {!! Form::label('editFinancialYear', __('Financial Year') . ':') !!}
                                 <input type="text" class="form-control yearpicker" name="editFinancialYear"
-                                    id="editFinancialYear" autocomplete="off" {{-- value="{{ \Illuminate\Support\Carbon::now()->year }}" --}}
-                                    value="{{ null }}">
+                                    id="editFinancialYear" autocomplete="off" value="{{ null }}">
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-group">
                                 <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
                                 <input type="text" class="form-control month-datepicker" name="editFinancialMonth"
-                                    id="editFinancialMonth" {{-- value="{{ \Illuminate\Support\Carbon::now()->format('m') }}" --}} value="{{ null }}">
+                                    id="editFinancialMonth" value="{{ null }}">
                             </div>
                         </div>
                     </div>
@@ -1878,9 +1913,9 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="saveChanges">{{ __('Save changes') }}</button>
-                {{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}
                 <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
             </div>
         </div>
     </div>
 </div>
+{{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}

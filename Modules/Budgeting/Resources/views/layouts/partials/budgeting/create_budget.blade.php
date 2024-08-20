@@ -654,10 +654,10 @@
             color: white;
         }
 
-        .select2-bigger-font .select2-results__option {
-            font-size: 20px;
-            font-weight: bold;
-        }
+        /* .select2-bigger-font .select2-results__option {
+                                                        font-size: 20px;
+                                                        font-weight: bold;
+                                                    } */
     </style>
 @endsection
 
@@ -677,7 +677,8 @@
         let groupedData = [];
         let selections = [];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // document.addEventListener('DOMContentLoaded', () => {
+        $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
 
             const slider = document.querySelector('#budget-table-data');
@@ -700,26 +701,26 @@
             //         'select2-bigger-font');
             // }, 100);
 
-            $('.select2').on('select2:open', function(e) {
-                setTimeout(function() {
-                    $('.select2-results__option').addClass('select2-bigger-font');
-                }, 1); // Use a small delay to ensure styles are applied after dropdown opens
-            });
+            // $('.select2').on('select2:open', function(e) {
+            //     setTimeout(function() {
+            //         $('.select2-results__option').addClass('select2-bigger-font');
+            //     }, 1); // Use a small delay to ensure styles are applied after dropdown opens
+            // });
 
 
-            slider.addEventListener('mousemove', (e) => {
-                e.preventDefault();
-                if (!mouseDown) {
-                    return;
-                }
-                const x = e.pageX - slider.offsetLeft;
-                const scroll = x - startX;
-                slider.scrollLeft = scrollLeft - scroll;
-            });
+            // slider.addEventListener('mousemove', (e) => {
+            //     e.preventDefault();
+            //     if (!mouseDown) {
+            //         return;
+            //     }
+            //     const x = e.pageX - slider.offsetLeft;
+            //     const scroll = x - startX;
+            //     slider.scrollLeft = scrollLeft - scroll;
+            // });
 
-            slider.addEventListener('mousedown', startDragging, false);
-            slider.addEventListener('mouseup', stopDragging, false);
-            slider.addEventListener('mouseleave', stopDragging, false);
+            // slider.addEventListener('mousedown', startDragging, false);
+            // slider.addEventListener('mouseup', stopDragging, false);
+            // slider.addEventListener('mouseleave', stopDragging, false);
 
             let isBudgetApprove = @json($isBudgetApprove);
             let budgetPlans = []; //@json($budgetPlans);
@@ -903,10 +904,23 @@
                 $('#budget-plan-table tbody tr').removeClass('selected');
                 $(this).closest('tr').addClass('selected');
                 let data = table.row($(this).closest('tr')).data();
+                console.log({
+                    data
+                });
+
                 $('#textHidden').val(JSON.stringify(data));
                 // populateEditModal(data);
                 $('#editCoaId').val(data.coa).trigger('change');
-                $('#editSubCoaId').val(data.coa_sub).trigger('change');
+                // $('#editSubCoaId').val(data.coa_sub).trigger('change');
+                const optionSubCoa = document.createElement('option');
+                optionSubCoa.value = data.coa_sub;
+                optionSubCoa.textContent = data.coa_sub_name;
+                const selectElementSubCoa = document.querySelector(
+                    'select[name="editSubCoaId"]');
+                selectElementSubCoa.appendChild(optionSubCoa);
+                selectElementSubCoa.value = data.coa_sub;
+                $('#editSubCoaId').trigger('change');
+
                 $('#editFinancialYear').val(data.financial_year);
                 $('#editFinancialMonth').val(data.financial_month);
                 $('#editQty').val(data.quantity);
@@ -922,6 +936,10 @@
                 });
 
                 $('#editModal').modal('show');
+                // $('#editModal').on('shown.bs.modal', function() {
+                //     // Focus on the Select2 element
+                //     $('#editCoaId').select2('open');
+                // });
             });
 
             $('#editModal .close').on('click', function() {
@@ -1419,8 +1437,10 @@
                             "render": function(data, type, rowData, meta) {
                                 if (type === 'display') {
                                     return `<button class="btn btn-sm btn-success insert-btn" style="margin-right: 0.25rem" data-id="${rowData.id}" id="insert-btn" ><i class="fas fa-plus"></i> Save</button>
-                                        <button class="btn btn-sm btn-primary edit-btn" style="width:30%" data-id="${rowData.id}" id="edit-btn" >Edit</button>
-                                        <button class="btn btn-sm btn-danger delete-btn" style="background-color: var(--cikal-red); border: none;" data-id="${rowData.id}" id="delete-btn" >Delete</button>`;
+                                <button class="btn btn-sm btn-primary edit-btn" style="width:30%" data-id="${rowData.id}" id="edit-btn" >Edit</button>
+                                <button class="btn btn-sm btn-danger delete-btn" style="background-color: var(--cikal-red); border: none;" data-id="${rowData.id}" id="delete-btn" >Delete</button>`;
+                                    // return `<button class="btn btn-sm btn-success insert-btn" style="margin-right: 0.25rem" data-id="${rowData.id}" id="insert-btn" ><i class="fas fa-plus"></i> Save</button>
+                                //     <button class="btn btn-sm btn-danger delete-btn" style="background-color: var(--cikal-red); border: none;" data-id="${rowData.id}" id="delete-btn" >Delete</button>`;
                                 }
                                 return data;
                             }
@@ -1564,6 +1584,7 @@
                                 let data = getAllInput();
                                 // data.category_id = $('#categoryId').val();
                                 data.category_id = $('#category_id').val();
+
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
@@ -1807,7 +1828,12 @@
             }
 
             function addSelection() {
-                groupedData = getGroupData(dataTable, ['financial_year', 'coa_sub', 'business_sites_id',
+                // groupedData = getGroupData(dataTable, ['financial_year', 'coa_sub', 'business_sites_id',
+                //     'business_units_id'
+                // ]);
+                groupedData = getGroupData(dataTable, ['financial_year', 'financial_month', 'category_id',
+                    'expense_id', 'coa_sub',
+                    'business_sites_id',
                     'business_units_id'
                 ]);
 
@@ -1876,10 +1902,12 @@
                 let updateKey = null
                 groupedData = dataTable.reduce((result, item, i) => {
                     let key = ''
+
                     groupBys.forEach(function(d) {
                         key = key + (item[d] ?? '') + '-';
 
                     })
+
                     listPeriods[`${item.financial_year}-${item.financial_month}`] = null;
                     if (!result[key]) {
                         result[key] = [];
@@ -2223,6 +2251,10 @@
                 getCoaSubs();
             });
 
+            $('#editCoaId').on('change', function() {
+                getCoaSubs(true);
+            });
+
             function getSites() {
                 const data = {
                     entities_id: $('#business_entities_id').val(),
@@ -2277,12 +2309,12 @@
 
             }
 
-            function getCoaSubs() {
+            function getCoaSubs(status = false) {
                 var data = {
                     business_sites_id: $("#business_sites_id").val(),
                     business_units_id: $("#business_units_id").val(),
                     business_entities_id: $("#business_entities_id").val(),
-                    coa_id: $("#coa").val(),
+                    coa_id: status ? $('#editCoaId').val() : $("#coa").val(),
                     type: 'budget',
                 };
 
@@ -2295,11 +2327,22 @@
                     data: data,
                     success: function(result) {
                         $('select#coa_sub').html(result);
+                        $('select#editSubCoaId').html(result);
                         var options = $('select#coa_sub').find('option');
                         if (options.length === 1 || options.length > 2) $('select#coa_sub').val(options
                             .eq(0).val()).trigger('change');
                         if (options.length === 2) $('select#coa_sub').val(options.eq(1)
                             .val()).trigger('change');
+
+                        if (status) {
+                            var optionsEdit = $('select#editSubCoaId').find('option');
+                            if (optionsEdit.length === 1 || optionsEdit.length > 2) $(
+                                'select#editSubCoaId').val(
+                                optionsEdit
+                                .eq(0).val()).trigger('change');
+                            if (optionsEdit.length === 2) $('select#editSubCoaId').val(optionsEdit.eq(1)
+                                .val()).trigger('change');
+                        }
                     },
                     // error: function(jqXHR, textStatus, errorThrown) {
                     //     console.log({
@@ -2335,14 +2378,17 @@
                 } // Adjust as needed
             });
 
+            $('#editCoaId').select2();
         });
     </script>
 @endsection
 
 
 {{-- Modal for editing a row --}}
-<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
-    data-backdrop="static" data-keyboard="false">
+{{-- <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
+    aria-hidden="true" data-backdrop="static" data-keyboard="false"> --}}
+<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" data-backdrop="static"
+    data-keyboard="false">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">

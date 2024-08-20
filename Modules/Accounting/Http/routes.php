@@ -6,7 +6,8 @@ use Modules\Accounting\Http\Controllers\CoaSubController;
 
 Route::group([
 	'middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin'],
-	'prefix' => 'accounting', 'namespace' => 'Modules\Accounting\Http\Controllers'
+	'prefix' => 'accounting',
+	'namespace' => 'Modules\Accounting\Http\Controllers'
 ], function () {
 	Route::get('/install', 'InstallController@index');
 	Route::post('/install', 'InstallController@install');
@@ -81,11 +82,13 @@ Route::group([
 		Route::post('map_to_chart_of_account', 'AccountingTransactionController@map_to_chart_of_account');
 
 		Route::post('mass-checked', [
-			Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa'
+			Modules\Accounting\Http\Controllers\AccountingTransactionController::class,
+			'massCheckedCoa'
 		]);
 
 		Route::post('mass-approved', [
-			Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved'
+			Modules\Accounting\Http\Controllers\AccountingTransactionController::class,
+			'massCheckedApproved'
 		]);
 	});
 

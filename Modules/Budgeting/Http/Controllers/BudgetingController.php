@@ -531,6 +531,14 @@ class BudgetingController extends Controller
 
     public function approvePlan(Request $request) {}
 
+    public function editPlan()
+    {
+        $businessId = auth()->user()->business_id;
+        $viewData = $this->budgetService->viewData->owner($businessId);
+        // $result = ['success' => true, 'view' => view('budgeting::budget.modals.plan_edit_modal', compact('coa', 'group', 'account_types', 'payment_types', 'account_subtypes', 'account_detail_types', 'currencies'))->render()];
+        return ['success' => true, 'view' => view('budgeting::budget.modals.plan_edit_modal', $viewData)->render()];
+    }
+
     public function plan(Request $request)
     {
         $businessId = auth()->user()->business_id;

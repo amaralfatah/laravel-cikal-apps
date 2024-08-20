@@ -80,6 +80,7 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
         Route::get('/', [BudgetingController::class, 'plan']);
         Route::post('/create', [BudgetingController::class, 'createPlan']);
         Route::get('/view', [BudgetingController::class, 'viewPlan']);
+        Route::get('/edit', [BudgetingController::class, 'editPlan']);
         Route::get('/approve', [BudgetingController::class, 'approvePlan']);
         Route::post('/show/modal/update-status', [BudgetingController::class, 'changeStatusApprovalBudgetController']);
         Route::get('/show/modal/update-status-plan-list', [BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList']);
