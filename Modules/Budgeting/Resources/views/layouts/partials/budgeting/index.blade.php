@@ -374,7 +374,7 @@
             const budget_table = $('#data-table').DataTable({
                 processing: true,
                 serverSide: true,
-                pageLength: 10,
+                pageLength: 25,
                 ajax: {
                     url: '/budget/dashboard',
                     method: 'get',

@@ -1630,6 +1630,340 @@ class BudgetService
         return $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
     }
 
+    public function dashboardAnalyticsWithExpenseDetail($isFilter = null): Builder
+    {
+        $props = request()->all();
+        $budgetsSubquery = DB::table('budgets as bs')
+            ->select('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly')
+            ->join('budget_details as bd', 'bd.budget_id', '=', 'bs.id')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'bs.chart_of_account_id')
+            ->groupBy('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly');
+
+        if ($isFilter == 'yes') {
+            $budgetsSubquery->when(request()->entities_id, function ($q) {
+                return $q->where('bs.business_entities_id', request()->entities_id);
+            });
+            $budgetsSubquery->when(request()->sites_id, function ($q) {
+                $q->where('bs.business_sites_id', request()->sites_id);
+            });
+            $budgetsSubquery->when(request()->units_id, function ($q) {
+                $q->where('bs.business_units_id', request()->units_id);
+            });
+            $budgetsSubquery->when(request()->category_id, function ($q) {
+                $q->where('bs.category_id', request()->category_id);
+            });
+            $budgetsSubquery->when(request()->expense_id, function ($q) {
+                $q->where('bs.expense_id', request()->expense_id);
+            });
+        }
+
+        $budgetsAggregated = DB::table(DB::raw("({$budgetsSubquery->toSql()}) as nb"))
+            ->mergeBindings($budgetsSubquery)
+            ->select('nb.category_id', 'nb.expense_id', DB::raw('SUM(nb.yearly) as yearly'))
+            ->groupBy('nb.category_id', 'nb.expense_id');
+
+
+        $budgetRequestsSubquery = DB::table('budget_requests as brs')
+            ->select('brs.id', 'brs.coa', 'brs.budget_no', 'brs.expense_id', 'brs.category_id', 'brs.amount')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'brs.coa')
+            ->groupBy('brs.id', 'brs.coa',  'brs.budget_no', 'brs.expense_id', 'brs.category_id',  'brs.amount');
+
+        if ($isFilter == 'yes') {
+            $budgetRequestsSubquery->when(request()->entities_id, function ($q) {
+                return $q->where('brs.business_entities_id', request()->entities_id);
+            });
+            $budgetRequestsSubquery->when(request()->sites_id, function ($q) {
+                $q->where('brs.business_sites_id', request()->sites_id);
+            });
+            $budgetRequestsSubquery->when(request()->units_id, function ($q) {
+                $q->where('brs.business_units_id', request()->units_id);
+            });
+            $budgetRequestsSubquery->when(request()->category_id, function ($q) {
+                $q->where('brs.category_id', request()->category_id);
+            });
+            $budgetRequestsSubquery->when(request()->expense_id, function ($q) {
+                $q->where('brs.expense_id', request()->expense_id);
+            });
+        }
+        $budgetRequestsSubquery->whereBetween('brs.created_at', [request()->start_date, request()->end_date]);
+
+        $joinedSubquery = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+            ->mergeBindings($budgetsAggregated)
+            ->leftJoinSub($budgetRequestsSubquery, 'brx', function ($join) {
+                $join->on('b.category_id', '=', 'brx.category_id')
+                    ->orOn('b.expense_id', '=', 'brx.expense_id');
+            })
+            ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx.budget_no')
+            ->select(
+                'brx.expense_id as expense_br',
+                'b.expense_id as expense_bl',
+                'brx.category_id',
+                'brx.amount',
+                'tr.final_total',
+                DB::raw('IFNULL(b.yearly, 0) as yearly')
+            )
+            ->groupBy('brx.category_id', 'brx.expense_id', 'b.expense_id', 'b.yearly', 'brx.amount', 'tr.final_total');
+
+        // $joinedSubquery1 = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+        //     ->mergeBindings($budgetsAggregated)
+        //     ->leftJoinSub($budgetRequestsSubquery, 'brx', function ($join) {
+        //         // ->joinSub($budgetRequestsSubquery, 'brx', function ($join) {
+        //         $join->on('b.category_id', '=', 'brx.category_id');
+        //     })
+        //     ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx.budget_no')
+        //     ->select(
+        //         'brx.expense_id as expense_br',
+        //         'b.expense_id as expense_bl',
+        //         // 'b.expense_id',
+        //         'brx.category_id',
+        //         'brx.amount',
+        //         'tr.final_total',
+        //         DB::raw('IFNULL(b.yearly, 0) as yearly')
+        //     )
+        //     ->groupBy('brx.category_id', 'brx.expense_id', 'b.expense_id', 'b.yearly', 'brx.amount', 'tr.final_total');
+
+        // $joinedSubquery2 = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+        //     ->mergeBindings($budgetsAggregated)
+        //     ->leftJoinSub($budgetRequestsSubquery, 'brx2', function ($join) {
+        //         $join->on('b.expense_id', '=', 'brx2.expense_id');
+        //     })
+        //     ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx2.budget_no')
+        //     ->select(
+        //         'brx2.expense_id as expense_br',
+        //         'b.expense_id as expense_bl',
+        //         'brx2.category_id',
+        //         'brx2.amount',
+        //         'tr.final_total',
+        //         DB::raw('IFNULL(b.yearly, 0) as yearly')
+        //     )
+        //     ->groupBy('brx2.category_id', 'brx2.expense_id', 'b.expense_id', 'b.yearly', 'brx2.amount', 'tr.final_total');
+
+        // $joinedSubquery = $joinedSubquery1->unionAll($joinedSubquery2);
+
+        $xSubquery = DB::table(DB::raw("({$joinedSubquery->toSql()}) as br"))
+            ->mergeBindings($joinedSubquery)
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            ->leftJoin('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->select(
+                'ec.id as id_bl',
+                'ec2.id as id_br',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                DB::raw('IFNULL(br.yearly, 0) as yearly')
+            )
+            ->groupBy('ec.id', 'ec2.id', DB::raw('IFNULL(br.yearly, 0)'));
+
+        $finalQuery = DB::table(DB::raw("({$xSubquery->toSql()}) as x"))
+            ->mergeBindings($xSubquery)
+            ->select(
+                'x.id_bl',
+                'x.id_br',
+                DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0) as budget_request_summary'),
+                DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0) as actual_sum'),
+                'x.yearly'
+            )
+            ->groupBy('x.id_bl', 'x.id_br', DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0)'), DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0)'), 'x.yearly');
+
+        $finalResult = DB::table(DB::raw("({$finalQuery->toSql()}) as z"))
+            ->mergeBindings($finalQuery)
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(z.budget_request_summary) as budget_request_summary'),
+                DB::raw('SUM(z.actual_sum) as actual_sum'),
+                DB::raw('IFNULL(z.yearly, 0) as sum_month')
+            )
+            ->groupBy('ec.id', DB::raw('IFNULL(z.yearly, 0)'));
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$finalResult->toSql()}) as z"))
+            ->mergeBindings($finalResult);
+    }
+
+    public function dashboardAnalyticsWithExpense($isFilter = null): Builder
+    {
+        $innerQuery = DB::table('budgets as bs')
+            ->select(
+                'bs.id',
+                'bs.category_id',
+                'bs.expense_id',
+                'bs.yearly'
+            )
+            ->join('budget_details as bd', 'bd.budget_id', '=', 'bs.id')
+            ->groupBy('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly');
+
+        if ($isFilter == 'yes') {
+            $innerQuery->when(request()->entities_id, function ($q) {
+                $q->where('bs.business_entities_id', request()->entities_id);
+            });
+            $innerQuery->when(request()->sites_id, function ($q) {
+                $q->where('bs.business_sites_id', request()->sites_id);
+            });
+            $innerQuery->when(request()->units_id, function ($q) {
+                $q->where('bs.business_units_id', request()->units_id);
+            });
+            $innerQuery->when(request()->category_id, function ($q) {
+                $q->where('bs.category_id', request()->category_id);
+            });
+            $innerQuery->when(request()->expense_id, function ($q) {
+                $q->where('bs.expense_id', request()->expense_id);
+            });
+            // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        }
+
+        $outerQuery = DB::table(DB::raw("({$innerQuery->toSql()}) as nb"))
+            ->mergeBindings($innerQuery)
+            ->select(
+                'nb.category_id',
+                'nb.expense_id',
+                DB::raw('SUM(nb.yearly) as yearly')
+            )
+            ->groupBy('nb.category_id', 'nb.expense_id');
+
+        // $budgetQuery = DB::table('budgets as b')
+        $budgetQuery = DB::table(DB::raw("({$outerQuery->toSql()}) as b"))
+            ->select(
+                'b.category_id',
+                'b.expense_id',
+                // DB::raw('SUM(b.yearly) as yearly')
+                'b.yearly'
+            )
+            // ->join('budget_details as bd', 'bd.budget_id', '=', 'b.id')
+            // ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'b.chart_of_account_id')
+            // ->where('b.category_id', 7)
+            ->groupBy('b.category_id', 'b.expense_id');
+
+        // if ($isFilter == 'yes') {
+        //     $budgetQuery->when(request()->entities_id, function ($q) {
+        //         $q->where('b.business_entities_id', request()->entities_id);
+        //     });
+        //     $budgetQuery->when(request()->sites_id, function ($q) {
+        //         $q->where('b.business_sites_id', request()->sites_id);
+        //     });
+        //     $budgetQuery->when(request()->units_id, function ($q) {
+        //         $q->where('b.business_units_id', request()->units_id);
+        //     });
+        //     $budgetQuery->when(request()->category_id, function ($q) {
+        //         $q->where('b.category_id', request()->category_id);
+        //     });
+        //     $budgetQuery->when(request()->expense_id, function ($q) {
+        //         $q->where('b.expense_id', request()->expense_id);
+        //     });
+        //     // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        // }
+
+
+        $firstSubQuery = DB::table('budget_requests as br')
+            ->select(
+                'br.expense_id as expense_br',
+                'b.expense_id as expense_bl',
+                'br.category_id',
+                'br.amount',
+                'tr.final_total',
+                DB::raw('IFNULL(b.yearly, 0) as yearly')
+            )
+            ->distinct()
+            // ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            ->join('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            // ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'br.coa')
+            //     ->leftJoin(DB::raw('
+            //     (
+            //         SELECT b.category_id, b.expense_id, SUM(b.yearly) as yearly
+            //         FROM budgets as b
+            //         WHERE b.category_id = 7
+            //         GROUP BY b.category_id, b.expense_id
+            //     ) as b
+            // '), function ($join) {
+            //         $join->on('b.category_id', '=', 'br.category_id')
+            //             ->orOn('br.expense_id', '=', 'b.expense_id');
+            //     })
+            // ->leftJoinSub($budgetQuery, 'b', function ($join) {
+            //     $join->on('b.category_id', '=', 'br.category_id')
+            //         ->orOn('br.expense_id', '=', 'b.expense_id');
+            // })
+            ->leftJoinSub($outerQuery, 'b', function ($join) {
+                $join->on('b.category_id', '=', 'br.category_id')
+                    ->orOn('br.expense_id', '=', 'b.expense_id');
+            })
+            // ->where('br.category_id', 7)
+            // ->whereBetween('br.created_at', ['2024-06-01', '2025-05-31'])
+            ->groupBy('br.category_id', 'br.expense_id', 'b.expense_id', 'b.yearly', 'br.amount', 'tr.final_total');
+
+        if ($isFilter == 'yes') {
+            $firstSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('br.business_entities_id', request()->entities_id);
+            });
+            $firstSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('br.business_sites_id', request()->sites_id);
+            });
+            $firstSubQuery->when(request()->units_id, function ($q) {
+                $q->where('br.business_units_id', request()->units_id);
+            });
+            $firstSubQuery->when(request()->category_id, function ($q) {
+                $q->where('br.category_id', request()->category_id);
+            });
+            $firstSubQuery->when(request()->expense_id, function ($q) {
+                // $q->where('br.expense_id', request()->expense_id);
+                $q->where(function ($query) {
+                    $query->where('b.expense_id', request()->expense_id)
+                        ->orWhere('br.expense_id', request()->expense_id);
+                });
+            });
+        }
+        $firstSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
+
+        // Second Subquery
+        $secondSubQuery = DB::table(DB::raw("({$firstSubQuery->toSql()}) as br"))
+            ->mergeBindings($firstSubQuery)
+            ->select(
+                'ec.id as id_bl',
+                'ec2.id as id_br',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                'br.yearly'
+            )
+            // ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            // ->leftJoin('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->join('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            ->join('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->groupBy('ec.id', 'ec2.id', 'br.yearly');
+
+        // Third Subquery
+        $thirdSubQuery = DB::table(DB::raw("({$secondSubQuery->toSql()}) as x"))
+            ->mergeBindings($secondSubQuery)
+            ->select(
+                'x.id_bl',
+                'x.id_br',
+                #'x.budget_request_summary',
+                #'x.actual_sum',
+                DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0) as budget_request_summary'),
+                DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0) as actual_sum'),
+                'x.yearly'
+            )
+            ->groupBy('x.id_bl', 'x.id_br', 'x.yearly', 'x.budget_request_summary', 'x.actual_sum');
+
+        // Main Query
+        $mainQuery = DB::table(DB::raw("({$thirdSubQuery->toSql()}) as z"))
+            ->mergeBindings($thirdSubQuery)
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(z.budget_request_summary) as budget_request_summary'),
+                DB::raw('SUM(z.actual_sum) as actual_sum'),
+                DB::raw('IFNULL(z.yearly, 0) as sum_month')
+            )
+            // ->leftJoin('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->join('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->groupBy('ec.id', DB::raw('IFNULL(z.yearly, 0)'));
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$mainQuery->toSql()}) as z"))
+            ->mergeBindings($mainQuery);
+    }
+
     public function dashboardAnalyticsRevise($isFilter = null): Builder
     {
         $budgetsSubQuery = DB::table('budgets as b')
@@ -1923,6 +2257,354 @@ class BudgetService
         }
 
         return $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
+    }
+
+    public function dashboardCountWithExpenseDetail($isAssets = null, $isFilter = null): Builder
+    {
+        $budgetsSubquery = DB::table('budgets as bs')
+            ->select('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly')
+            ->join('budget_details as bd', 'bd.budget_id', '=', 'bs.id')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'bs.chart_of_account_id')
+            ->groupBy('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly');
+
+        if ($isFilter == 'yes') {
+            $budgetsSubquery->when(request()->entities_id, function ($q) {
+                $q->where('bs.business_entities_id', request()->entities_id);
+            });
+            $budgetsSubquery->when(request()->sites_id, function ($q) {
+                $q->where('bs.business_sites_id', request()->sites_id);
+            });
+            $budgetsSubquery->when(request()->units_id, function ($q) {
+                $q->where('bs.business_units_id', request()->units_id);
+            });
+            $budgetsSubquery->when(request()->category_id, function ($q) {
+                $q->where('bs.category_id', request()->category_id);
+            });
+            $budgetsSubquery->when(request()->expense_id, function ($q) {
+                $q->where('bs.expense_id', request()->expense_id);
+            });
+        }
+
+        $budgetsAggregated = DB::table(DB::raw("({$budgetsSubquery->toSql()}) as nb"))
+            ->mergeBindings($budgetsSubquery)
+            ->select('nb.category_id', 'nb.expense_id', DB::raw('SUM(nb.yearly) as yearly'))
+            ->groupBy('nb.category_id', 'nb.expense_id');
+
+        $budgetRequestsSubquery = DB::table('budget_requests as brs')
+            ->select('brs.id', 'brs.coa', 'brs.budget_no', 'brs.expense_id', 'brs.category_id', 'brs.amount')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'brs.coa')
+            ->groupBy('brs.id', 'brs.coa',  'brs.budget_no', 'brs.expense_id', 'brs.category_id',  'brs.amount');
+
+        if ($isFilter == 'yes') {
+            $budgetRequestsSubquery->when(request()->entities_id, function ($q) {
+                $q->where('brs.business_entities_id', request()->entities_id);
+            });
+            $budgetRequestsSubquery->when(request()->sites_id, function ($q) {
+                $q->where('brs.business_sites_id', request()->sites_id);
+            });
+            $budgetRequestsSubquery->when(request()->units_id, function ($q) {
+                $q->where('brs.business_units_id', request()->units_id);
+            });
+            $budgetRequestsSubquery->when(request()->category_id, function ($q) {
+                $q->where('brs.category_id', request()->category_id);
+            });
+            $budgetRequestsSubquery->when(request()->expense_id, function ($q) {
+                $q->where('brs.expense_id', request()->expense_id);
+            });
+        }
+        $budgetRequestsSubquery->whereBetween('brs.created_at', [request()->start_date, request()->end_date]);
+
+        if ($isAssets) {
+            if ($isAssets == 'yes') {
+                $budgetsSubquery->where('coa.account_type', 'asset');
+                $budgetRequestsSubquery->where('coa.account_type', 'asset');
+            } else {
+                $budgetsSubquery->where('coa.account_type', '!=', 'asset');
+                $budgetRequestsSubquery->where('coa.account_type', '!=', 'asset');
+            }
+        }
+
+        $joinedSubquery = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+            ->mergeBindings($budgetsAggregated)
+            ->leftJoinSub($budgetRequestsSubquery, 'brx', function ($join) {
+                $join->on('b.category_id', '=', 'brx.category_id')
+                    ->orOn('brx.expense_id', '=', 'b.expense_id');
+            })
+            ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx.budget_no')
+            ->select(
+                'brx.expense_id as expense_br',
+                'b.expense_id as expense_bl',
+                'brx.category_id',
+                'brx.amount',
+                'tr.final_total',
+                DB::raw('IFNULL(b.yearly, 0) as yearly')
+            )
+            ->groupBy('brx.category_id', 'brx.expense_id', 'b.expense_id', 'b.yearly', 'brx.amount', 'tr.final_total');
+
+        // $joinedSubquery1 = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+        //     ->mergeBindings($budgetsAggregated)
+        //     ->leftJoinSub($budgetRequestsSubquery, 'brx', function ($join) {
+        //         // ->joinSub($budgetRequestsSubquery, 'brx', function ($join) {
+        //         $join->on('b.category_id', '=', 'brx.category_id');
+        //     })
+        //     ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx.budget_no')
+        //     ->select(
+        //         'brx.expense_id as expense_br',
+        //         'b.expense_id as expense_bl',
+        //         // 'b.expense_id',
+        //         'brx.category_id',
+        //         'brx.amount',
+        //         'tr.final_total',
+        //         DB::raw('IFNULL(b.yearly, 0) as yearly')
+        //     )
+        //     ->groupBy('brx.category_id', 'brx.expense_id', 'b.expense_id', 'b.yearly', 'brx.amount', 'tr.final_total');
+
+        // $joinedSubquery2 = DB::table(DB::raw("({$budgetsAggregated->toSql()}) as b"))
+        //     ->mergeBindings($budgetsAggregated)
+        //     ->leftJoinSub($budgetRequestsSubquery, 'brx2', function ($join) {
+        //         $join->on('b.expense_id', '=', 'brx2.expense_id');
+        //     })
+        //     ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'brx2.budget_no')
+        //     ->select(
+        //         'brx2.expense_id as expense_br',
+        //         'b.expense_id as expense_bl',
+        //         'brx2.category_id',
+        //         'brx2.amount',
+        //         'tr.final_total',
+        //         DB::raw('IFNULL(b.yearly, 0) as yearly')
+        //     )
+        //     ->groupBy('brx2.category_id', 'brx2.expense_id', 'b.expense_id', 'b.yearly', 'brx2.amount', 'tr.final_total');
+
+        // $joinedSubquery = $joinedSubquery1->unionAll($joinedSubquery2);
+
+        $xSubquery = DB::table(DB::raw("({$joinedSubquery->toSql()}) as br"))
+            ->mergeBindings($joinedSubquery)
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            ->leftJoin('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->select(
+                'ec.id as id_bl',
+                'ec2.id as id_br',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                DB::raw('IFNULL(br.yearly, 0) as yearly')
+            )
+            ->groupBy('ec.id', 'ec2.id', DB::raw('IFNULL(br.yearly, 0)'));
+
+        $finalQuery = DB::table(DB::raw("({$xSubquery->toSql()}) as x"))
+            ->mergeBindings($xSubquery)
+            ->select(
+                'x.id_bl',
+                'x.id_br',
+                DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0) as budget_request_summary'),
+                DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0) as actual_sum'),
+                'x.yearly'
+            )
+            ->groupBy('x.id_bl', 'x.id_br', DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0)'), DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0)'), 'x.yearly');
+
+        $finalResult = DB::table(DB::raw("({$finalQuery->toSql()}) as z"))
+            ->mergeBindings($finalQuery)
+            ->leftJoin('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(z.budget_request_summary) as budget_request_summary'),
+                DB::raw('SUM(z.actual_sum) as actual_sum'),
+                DB::raw('IFNULL(z.yearly, 0) as sum_month')
+            )
+            ->groupBy('ec.id', DB::raw('IFNULL(z.yearly, 0)'));
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$finalResult->toSql()}) as z"))
+            ->mergeBindings($finalResult);
+    }
+
+    public function dashboardCountWithExpense($isAssets = null, $isFilter = null): Builder
+    {
+        $innerQuery = DB::table('budgets as bs')
+            ->select(
+                'bs.id',
+                'bs.category_id',
+                'bs.expense_id',
+                'bs.yearly'
+            )
+            ->join('budget_details as bd', 'bd.budget_id', '=', 'bs.id')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'bs.chart_of_account_id')
+            ->groupBy('bs.id', 'bs.category_id', 'bs.expense_id', 'bs.yearly');
+
+        if ($isFilter == 'yes') {
+            $innerQuery->when(request()->entities_id, function ($q) {
+                $q->where('bs.business_entities_id', request()->entities_id);
+            });
+            $innerQuery->when(request()->sites_id, function ($q) {
+                $q->where('bs.business_sites_id', request()->sites_id);
+            });
+            $innerQuery->when(request()->units_id, function ($q) {
+                $q->where('bs.business_units_id', request()->units_id);
+            });
+            $innerQuery->when(request()->category_id, function ($q) {
+                $q->where('bs.category_id', request()->category_id);
+            });
+            $innerQuery->when(request()->expense_id, function ($q) {
+                $q->where('bs.expense_id', request()->expense_id);
+            });
+            // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        }
+
+        if ($isAssets) {
+            $innerQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
+        }
+
+        $outerQuery = DB::table(DB::raw("({$innerQuery->toSql()}) as nb"))
+            ->mergeBindings($innerQuery)
+            ->select(
+                'nb.category_id',
+                'nb.expense_id',
+                DB::raw('SUM(nb.yearly) as yearly')
+            )
+            ->groupBy('nb.category_id', 'nb.expense_id');
+
+        $budgetQuery = DB::table('budgets as b')
+            ->select(
+                'b.category_id',
+                'b.expense_id',
+                DB::raw('SUM(b.yearly) as yearly')
+            )
+            ->join('budget_details as bd', 'bd.budget_id', '=', 'b.id')
+            ->join('chart_of_accounts as coa', 'coa.id', '=', 'b.chart_of_account_id')
+            ->groupBy('b.category_id', 'b.expense_id');
+
+        // if ($isFilter == 'yes') {
+        //     $budgetQuery->when(request()->entities_id, function ($q) {
+        //         $q->where('b.business_entities_id', request()->entities_id);
+        //     });
+        //     $budgetQuery->when(request()->sites_id, function ($q) {
+        //         $q->where('b.business_sites_id', request()->sites_id);
+        //     });
+        //     $budgetQuery->when(request()->units_id, function ($q) {
+        //         $q->where('b.business_units_id', request()->units_id);
+        //     });
+        //     $budgetQuery->when(request()->category_id, function ($q) {
+        //         $q->where('b.category_id', request()->category_id);
+        //     });
+        //     $budgetQuery->when(request()->expense_id, function ($q) {
+        //         $q->where('b.expense_id', request()->expense_id);
+        //     });
+        //     // $budgetsSubQuery->whereBetween('b.created_at', [request()->start_date, request()->end_date]);
+        // }
+
+        // if ($isAssets) {
+        //     $budgetQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
+        // }
+
+        $firstSubQuery = DB::table('budget_requests as br')
+            ->select(
+                'br.expense_id as expense_br',
+                'b.expense_id as expense_bl',
+                'br.category_id',
+                'br.amount',
+                'tr.final_total',
+                DB::raw('IFNULL(b.yearly, 0) as yearly')
+            )
+            ->distinct()
+            // ->leftJoin('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            // ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'br.coa')
+            ->join('transactions as tr', 'tr.ref_no', '=', 'br.budget_no')
+            ->join('chart_of_accounts as coa', 'coa.id', '=', 'br.coa')
+            //     ->leftJoin(DB::raw('
+            //     (
+            //         SELECT b.category_id, b.expense_id, SUM(b.yearly) as yearly
+            //         FROM budgets as b
+            //         WHERE b.category_id = 7
+            //         GROUP BY b.category_id, b.expense_id
+            //     ) as b
+            // '), function ($join) {
+            //         $join->on('b.category_id', '=', 'br.category_id')
+            //             ->orOn('br.expense_id', '=', 'b.expense_id');
+            //     })
+            // ->leftJoinSub($budgetQuery, 'b', function ($join) {
+            //     $join->on('b.category_id', '=', 'br.category_id')
+            //         ->orOn('br.expense_id', '=', 'b.expense_id');
+            // })
+            ->leftJoinSub($outerQuery, 'b', function ($join) {
+                $join->on('b.category_id', '=', 'br.category_id')
+                    ->orOn('br.expense_id', '=', 'b.expense_id');
+            })
+            ->groupBy('br.category_id', 'br.expense_id', 'b.expense_id', 'b.yearly', 'br.amount', 'tr.final_total');
+
+        if ($isFilter == 'yes') {
+            $firstSubQuery->when(request()->entities_id, function ($q) {
+                $q->where('br.business_entities_id', request()->entities_id);
+            });
+            $firstSubQuery->when(request()->sites_id, function ($q) {
+                $q->where('br.business_sites_id', request()->sites_id);
+            });
+            $firstSubQuery->when(request()->units_id, function ($q) {
+                $q->where('br.business_units_id', request()->units_id);
+            });
+            $firstSubQuery->when(request()->category_id, function ($q) {
+                $q->where('br.category_id', request()->category_id);
+            });
+            $firstSubQuery->when(request()->expense_id, function ($q) {
+                // $q->where('br.expense_id', request()->expense_id);
+                $q->where(function ($query) {
+                    $query->where('b.expense_id', request()->expense_id)
+                        ->orWhere('br.expense_id', request()->expense_id);
+                });
+            });
+        }
+        $firstSubQuery->whereBetween('br.created_at', [request()->start_date, request()->end_date]);
+
+        if ($isAssets) {
+            $firstSubQuery->where('coa.account_type', $isAssets == 'yes' ? 'asset' : '!=', 'asset');
+        }
+
+        // Second Subquery
+        $secondSubQuery = DB::table(DB::raw("({$firstSubQuery->toSql()}) as br"))
+            ->mergeBindings($firstSubQuery)
+            ->select(
+                'ec.id as id_bl',
+                'ec2.id as id_br',
+                DB::raw('SUM(br.amount) as budget_request_summary'),
+                DB::raw('SUM(br.final_total) as actual_sum'),
+                'br.yearly'
+            )
+            // ->leftJoin('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            // ->leftJoin('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->join('expense_categories as ec', 'ec.id', '=', 'br.expense_bl')
+            ->join('expense_categories as ec2', 'ec2.id', '=', 'br.expense_br')
+            ->groupBy('ec.id', 'ec2.id', 'br.yearly');
+
+        // Third Subquery
+        $thirdSubQuery = DB::table(DB::raw("({$secondSubQuery->toSql()}) as x"))
+            ->mergeBindings($secondSubQuery)
+            ->select(
+                'x.id_bl',
+                'x.id_br',
+                DB::raw('IF(x.id_bl = x.id_br, x.budget_request_summary, 0) as budget_request_summary'),
+                DB::raw('IF(x.id_bl = x.id_br, x.actual_sum, 0) as actual_sum'),
+                'x.yearly'
+            )
+            ->groupBy('x.id_bl', 'x.id_br', 'x.yearly', 'x.budget_request_summary', 'x.actual_sum');
+
+        // Main Query
+        $mainQuery = DB::table(DB::raw("({$thirdSubQuery->toSql()}) as z"))
+            ->mergeBindings($thirdSubQuery)
+            ->select(
+                'ec.id as expense_id',
+                'ec.code as expense_code',
+                'ec.name as expense_name',
+                DB::raw('SUM(z.budget_request_summary) as budget_request_summary'),
+                DB::raw('SUM(z.actual_sum) as actual_sum'),
+                DB::raw('IFNULL(z.yearly, 0) as sum_month')
+            )
+            // ->leftJoin('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->join('expense_categories as ec', 'ec.id', '=', 'z.id_bl')
+            ->groupBy('ec.id', DB::raw('IFNULL(z.yearly, 0)'));
+
+        return BudgetRequests::query()
+            ->from(DB::raw("({$mainQuery->toSql()}) as z"))
+            ->mergeBindings($mainQuery);
     }
 
     public function dashboardCountRevise($isAssets = null, $isFilter = null): Builder
