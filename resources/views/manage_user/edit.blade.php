@@ -87,24 +87,29 @@
                     </div>
                     <div class="clearfix"></div>
                     <div class="user_auth_fields @if (empty($user->allow_login)) hide @endif">
-                        @if (empty($user->allow_login))
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::label('username', __('business.username') . ':') !!}
-                                    @if (!empty($username_ext))
-                                        <div class="input-group">
-                                            {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
-                                            <span class="input-group-addon">{{ $username_ext }}</span>
-                                        </div>
-                                        <p class="help-block" id="show_username"></p>
-                                    @else
-                                        {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
-                                    @endif
-                                    <p class="help-block">@lang('lang_v1.username_help')</p>
-                                </div>
+                        {{-- @if (empty($user->allow_login)) --}}
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                {!! Form::label('username', __('business.username') . ':') !!}
+                                @if (!empty($username_ext))
+                                    <div class="input-group">
+                                        {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
+                                        {!! Form::text('username', $username_ext, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
+                                        <span class="input-group-addon">{{ $username_ext }}</span>
+                                    </div>
+                                    <p class="help-block" id="show_username"></p>
+                                @else
+                                    {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
+                                    {!! Form::text('username', $user->username, [
+                                        'class' => 'form-control',
+                                        'placeholder' => __('business.username'),
+                                    ]) !!}
+                                @endif
+                                <p class="help-block">@lang('lang_v1.username_help')</p>
                             </div>
-                        @endif
-                        <div class="col-md-4">
+                        </div>
+                        {{-- @endif --}}
+                        <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::label('password', __('business.password') . ':') !!}
                                 {!! Form::password('password', [
@@ -115,7 +120,7 @@
                                 <p class="help-block">@lang('user.leave_password_blank')</p>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::label('confirm_password', __('business.confirm_password') . ':') !!}
                                 {!! Form::password('confirm_password', [
@@ -126,7 +131,7 @@
 
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 {!! Form::label('role', __('user.role') . ':*') !!}
                                 @show_tooltip(__('lang_v1.admin_role_location_permission_help'))

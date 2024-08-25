@@ -53,16 +53,21 @@ class ManageUserController extends Controller
 		}
 
 		if (request()->ajax()) {
+			$role_id = auth()->user()->roles->first()->id;
 			$business_id = request()->session()->get('user.business_id');
 			$user_id     = request()->session()->get('user.id');
-
-			$users = User::where('business_id', $business_id)
+			$query = User::where('business_id', $business_id)
 				->user()
 				->where('is_cmmsn_agnt', 0)
 				->select([
-					'id', 'username',
-					DB::raw("CONCAT(COALESCE(surname, ''), ' ', COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) as full_name"), 'email', 'allow_login',
+					'id',
+					'username',
+					DB::raw("CONCAT(COALESCE(surname, ''), ' ', COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) as full_name"),
+					'email',
+					'allow_login',
 				]);
+
+			$users = in_array($role_id, [1, 4, 6]) ? $query  : $query->where('id', $user_id);
 
 			return Datatables::of($users)
 				->editColumn('username', '{{$username}} @if(empty($allow_login)) <span class="label bg-gray">@lang("lang_v1.login_not_allowed")</span>@endif')
@@ -147,7 +152,6 @@ class ManageUserController extends Controller
 		}
 
 		$props = $request->all();
-		// return response()->json(['data' => $props]);
 		if (blank($props['essentials_department_id'])) {
 			return response()->json(['success' => 0, 'msg' => 'please fill HRIS Department']);
 		}
@@ -319,6 +323,7 @@ class ManageUserController extends Controller
 	{
 		//dd($request);
 		//Disable in demo
+
 		$notAllowed = $this->moduleUtil->notAllowedInDemo();
 		if (!empty($notAllowed)) {
 			return $notAllowed;
@@ -330,13 +335,35 @@ class ManageUserController extends Controller
 
 		try {
 			$user_data = $request->only([
-				'surname', 'first_name', 'last_name', 'email', 'selected_contacts', 'marital_status',
-				'blood_group', 'contact_number', 'fb_link', 'twitter_link', 'social_media_1',
-				'social_media_2', 'permanent_address', 'current_address',
-				'guardian_name', 'custom_field_1', 'custom_field_2', 'activeHidden', 'allowLoginHidden',
-				'custom_field_3', 'custom_field_4', 'id_proof_name', 'id_proof_number', 'cmmsn_percent', 'gender', 'max_sales_discount_percent', 'family_number', 'alt_number',
+				'surname',
+				'first_name',
+				'last_name',
+				'email',
+				'selected_contacts',
+				'marital_status',
+				'blood_group',
+				'contact_number',
+				'fb_link',
+				'twitter_link',
+				'social_media_1',
+				'social_media_2',
+				'permanent_address',
+				'current_address',
+				'guardian_name',
+				'custom_field_1',
+				'custom_field_2',
+				'activeHidden',
+				'allowLoginHidden',
+				'custom_field_3',
+				'custom_field_4',
+				'id_proof_name',
+				'id_proof_number',
+				'cmmsn_percent',
+				'gender',
+				'max_sales_discount_percent',
+				'family_number',
+				'alt_number',
 			]);
-
 			$user_data['status'] = !empty($request->input('is_active')) ? 'active' : 'inactive';
 			$business_id         = request()->session()->get('user.business_id');
 
@@ -388,10 +415,14 @@ class ManageUserController extends Controller
 				->findOrFail($id);
 			// -- Business Entities
 			$user_data['business_entities_id'] = $request->entities_id;
+			// $user_data['business_entities_id'] = $request->business_entities_id;
 			// -- Business Sites
 			$user_data['business_sites_id'] = $request->sites_id;
+			// $user_data['business_sites_id'] = $request->business_sites_id;
 			// -- business Units
 			$user_data['business_units_id'] = $request->units_id;
+			// $user_data['business_units_id'] = $request->business_units_id;
+
 			$user->update($user_data);
 			$role_id       = $request->input('role');
 			$user_role     = $user->roles->first();
@@ -414,8 +445,8 @@ class ManageUserController extends Controller
 
 			//Grant Location permissions
 			$this->moduleUtil->giveLocationPermissions($user, $request);
-
-			//Assign selected contacts
+			// $test = $this->moduleUtil->giveLocationPermissions($user, $request);
+			// return response()->json(['grant_loccation_peermission' => $test]);			//Assign selected contacts
 			if ($user_data['selected_contacts'] == 1) {
 				$contact_ids = $request->get('selected_contact_ids');
 			} else {

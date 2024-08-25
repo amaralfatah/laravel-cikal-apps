@@ -1376,15 +1376,34 @@ class Util
 		$i             = 0;
 		$str           = [];
 		$words         = [
-			0  => '', 1 => 'one', 2 => 'two',
-			3  => 'three', 4 => 'four', 5 => 'five', 6 => 'six',
-			7  => 'seven', 8 => 'eight', 9 => 'nine',
-			10 => 'ten', 11 => 'eleven', 12 => 'twelve',
-			13 => 'thirteen', 14 => 'fourteen', 15 => 'fifteen',
-			16 => 'sixteen', 17 => 'seventeen', 18 => 'eighteen',
-			19 => 'nineteen', 20 => 'twenty', 30 => 'thirty',
-			40 => 'forty', 50 => 'fifty', 60 => 'sixty',
-			70 => 'seventy', 80 => 'eighty', 90 => 'ninety',
+			0  => '',
+			1 => 'one',
+			2 => 'two',
+			3  => 'three',
+			4 => 'four',
+			5 => 'five',
+			6 => 'six',
+			7  => 'seven',
+			8 => 'eight',
+			9 => 'nine',
+			10 => 'ten',
+			11 => 'eleven',
+			12 => 'twelve',
+			13 => 'thirteen',
+			14 => 'fourteen',
+			15 => 'fifteen',
+			16 => 'sixteen',
+			17 => 'seventeen',
+			18 => 'eighteen',
+			19 => 'nineteen',
+			20 => 'twenty',
+			30 => 'thirty',
+			40 => 'forty',
+			50 => 'fifty',
+			60 => 'sixty',
+			70 => 'seventy',
+			80 => 'eighty',
+			90 => 'ninety',
 		];
 		$digits        = ['', 'hundred', 'thousand', 'lakh', 'crore'];
 		while ($i < $digits_length) {
@@ -1570,11 +1589,39 @@ class Util
 	public function createUser($request)
 	{
 		$user_details = $request->only([
-			'surname', 'first_name', 'last_name', 'email',
-			'user_type', 'crm_contact_id', 'allow_login', 'username', 'password',
-			'cmmsn_percent', 'max_sales_discount_percent', 'dob', 'gender', 'marital_status', 'blood_group', 'contact_number', 'alt_number', 'family_number', 'fb_link',
-			'twitter_link', 'social_media_1', 'social_media_2', 'custom_field_1',
-			'custom_field_2', 'custom_field_3', 'custom_field_4', 'guardian_name', 'id_proof_name', 'id_proof_number', 'permanent_address', 'current_address', 'bank_details', 'selected_contacts',
+			'surname',
+			'first_name',
+			'last_name',
+			'email',
+			'user_type',
+			'crm_contact_id',
+			'allow_login',
+			'username',
+			'password',
+			'cmmsn_percent',
+			'max_sales_discount_percent',
+			'dob',
+			'gender',
+			'marital_status',
+			'blood_group',
+			'contact_number',
+			'alt_number',
+			'family_number',
+			'fb_link',
+			'twitter_link',
+			'social_media_1',
+			'social_media_2',
+			'custom_field_1',
+			'custom_field_2',
+			'custom_field_3',
+			'custom_field_4',
+			'guardian_name',
+			'id_proof_name',
+			'id_proof_number',
+			'permanent_address',
+			'current_address',
+			'bank_details',
+			'selected_contacts',
 		]);
 
 		$user_details['status']    = !empty($request->input('is_active')) ? $request->input('is_active') : 'inactive';
@@ -1634,7 +1681,8 @@ class Util
 
 			//Grant Location permissions
 			$this->giveLocationPermissions($user, $request);
-
+			// $grant = $this->giveLocationPermissions($user, $request);
+			// return  $grant;
 			//Assign selected contacts
 			if ($user_details['selected_contacts'] == 1) {
 				$contact_ids = $request->get('selected_contact_ids');
@@ -1718,6 +1766,7 @@ class Util
 		$location_permissions_entities = $request->input('location_entities_permissions');
 		$location_permissions_units = $request->input('location_units_permissions');
 		$revoked_permissions  = [];
+
 		//during api call if access_all_locations = 1 then generate location permissions
 		if (($permissions != 'access_all_locations') && $permissions == 1) {
 			$permissions          = 'access_all_locations';
