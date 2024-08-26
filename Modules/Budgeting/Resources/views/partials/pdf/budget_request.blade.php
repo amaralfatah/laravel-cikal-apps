@@ -30,8 +30,8 @@
             </div>
 
             <div class="dua">
-                <label for="">FUNCTION (sebutkan):<p>{{ $query->category->name }}</p></label>
-                <label for="">Non Program:<p>.............................</p></label>
+                <label for="">FUNCTION:<p>{{ $query->category->name }}</p></label>
+                {{-- <label for="">Non Program:<p>.............................</p></label> --}}
                 {{-- <label for="">{{ $query->category->name }}:<p>{{ $query->expenseCategory->name }}</p></label> --}}
 
             </div>
@@ -39,7 +39,7 @@
             <div class="tiga">
                 {{-- <label for="">JENIS PERMINTAN ANGGARAN:<p></p></label> --}}
                 <label for="">BUDGET TYPE:<p>{{ $query->budgetTypes->name }}</p></label>
-                <p>...............................</p>
+                {{-- <p>...............................</p> --}}
                 {{-- <p>{{ $query->budget_type }}:</p> --}}
             </div>
         </div>
@@ -66,31 +66,35 @@
         </thead>
         <tbody>
             @foreach ($dataTable as $item)
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    {{-- <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Split bill') . ')' }} --}}
-                    <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Multiple Units') . ')' }}
-                    </td>
-                    <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td>
-                    {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
+                @if (!$item['split_units'])
+                    <tr>
+                        <td>{{ $loop->iteration }}</td>
+                        {{-- <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Split bill') . ')' }} --}}
+                        <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Multiple Units') . ')' }}
+                        </td>
+                        {{-- <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td> --}}
+                        <td>{{ $item['coa_name'] }}</td>
+                        {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
 
-                    <td>{{ $item['desc'] }}</td>
-                    <td></td>
-                    <td style="text-align: right">{{ $item['quantity'] }}</td>
-                    <td style="text-align: right">{{ number_format($item['amount'], 0, ',') }}</td>
-                    <td style="text-align: right">{{ number_format($item['final_amount'], 0, ',') }}</td>
-                    <td></td>
-                </tr>
+                        <td>{{ $item['desc'] }}</td>
+                        <td>{{ $item['invoice_number'] }}</td>
+                        <td style="text-align: right">{{ $item['quantity'] }}</td>
+                        <td style="text-align: right">{{ number_format($item['amount'], 0, ',') }}</td>
+                        <td style="text-align: right">{{ number_format($item['final_amount'], 0, ',') }}</td>
+                        <td></td>
+                    </tr>
+                @endif
                 @foreach ($item['split_units'] ?? [] as $item)
                     <tr>
                         {{-- <td colspan="2" style="border-right: 0px"> </td> --}}
                         {{-- <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td> --}}
                         <td colspan="2"> {{ $item['unit_name'] }}</td>
-                        <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td>
+                        {{-- <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td> --}}
+                        <td>{{ $item['coa_name'] }}</td>
                         {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
 
                         <td>{{ $item['desc'] }}</td>
-                        <td></td>
+                        <td>{{ $item['invoice_number'] }} </td>
                         <td style="text-align: right">{{ $item['quantity'] }}</td>
                         <td style="text-align: right">{{ number_format($item['amount'], 0, ',') ?? '-' }}</td>
                         <td style="text-align: right">{{ number_format($item['final_amount'], 0, ',') }}</td>
@@ -112,10 +116,10 @@
             <tr>
                 <td colspan="4"></td>
                 <td colspan="3" style="font-size: 1rem; text-align: right">
-                    TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**:
+                    {{-- TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**: --}}
                 </td>
                 <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
-                    {{ number_format($query->transactions[0]->final_total, 0, ',') }}</td>
+                    {{-- {{ number_format($query->transactions[0]->final_total, 0, ',') }}</td> --}}
                 <td>
                     <h6 style="font-size: 0.75rem;"> **Diisi oleh FTA</h6>
                 </td>
@@ -235,7 +239,9 @@
 
             </div>
             <div class="kotak2">
-                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px">
+                    <p>x</p>
+                </div>
                 <h6>Submit form permintaan anggaran</h6>
             </div>
 
