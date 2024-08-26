@@ -785,21 +785,21 @@
                     confirm_password: {
                         equalTo: "#password",
                     },
-                    username: {
-                        minlength: 5,
-                        remote: {
-                            url: "/business/register/check-username",
-                            type: "post",
-                            data: {
-                                username: function() {
-                                    return $("#username").val();
-                                },
-                                @if (!empty($username_ext))
-                                    username_ext: "{{ $username_ext }}"
-                                @endif
-                            }
-                        }
-                    }
+                    // username: {
+                    //     minlength: 5,
+                    //     remote: {
+                    //         url: "/business/register/check-username",
+                    //         type: "post",
+                    //         data: {
+                    //             username: function() {
+                    //                 return $("#username").val();
+                    //             },
+                    //             @if (!empty($username_ext))
+                    //                 username_ext: "{{ $username_ext }}"
+                    //             @endif
+                    //         }
+                    //     }
+                    // }
                 },
                 messages: {
                     password: {
@@ -808,9 +808,9 @@
                     confirm_password: {
                         equalTo: 'Should be same as password'
                     },
-                    username: {
-                        remote: 'Invalid username or User already exist'
-                    },
+                    // username: {
+                    //     remote: 'Invalid username or User already exist'
+                    // },
                     email: {
                         remote: '{{ __('validation.unique', ['attribute' => __('business.email')]) }}'
                     }

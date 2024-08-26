@@ -479,7 +479,7 @@ class CoreServices
                 })
                 ->where('is_active', 1)
                 ->distinct()
-                // ->groupBy('coa_id', 'business_entities_id', 'business_sites_id')
+                ->groupBy('coa_id', 'business_entities_id', 'business_sites_id')
                 ->get();
             // return response()->json(['query' => $query]);
         } else {
