@@ -104,10 +104,14 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             if (request()->is_filter == 1) {
                 // $query = $this->budgetService->dashboardAnalytics('yes');
-                $query = $this->budgetService->dashboardAnalyticsRevise('yes');
+                // $query = $this->budgetService->dashboardAnalyticsRevise('yes');
+                $query = $this->budgetService->dashboardAnalyticsWithExpense('yes');
+                // $query = $this->budgetService->dashboardAnalyticsWithExpenseDetail('yes');
             } else {
                 // $query = $this->budgetService->dashboardAnalytics('no');
-                $query = $this->budgetService->dashboardAnalyticsRevise('no');
+                // $query = $this->budgetService->dashboardAnalyticsRevise('no');
+                $query = $this->budgetService->dashboardAnalyticsWithExpense('no');
+                // $query = $this->budgetService->dashboardAnalyticsWithExpenseDetail('no');
             }
             return $this->budgetService->viewData->table->dashboardDatatable($query);
         }
@@ -2890,13 +2894,21 @@ class BudgetingController extends Controller
     {
         // $dashboard = $this->budgetService->dashboardCount('no')->get();
         // $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
-        $dashboard = $this->budgetService->dashboardCountRevise('no')->get();
-        $dashboardAssets = $this->budgetService->dashboardCountRevise('yes')->get();
+
+        // $dashboard = $this->budgetService->dashboardCountRevise('no')->get();
+        // $dashboardAssets = $this->budgetService->dashboardCountRevise('yes')->get();
+
+        $dashboard = $this->budgetService->dashboardCountWithExpense('no')->get();
+        $dashboardAssets = $this->budgetService->dashboardCountWithExpense('yes')->get();
+
+        // $dashboard = $this->budgetService->dashboardCountWithExpenseDetail('no')->get();
+        // $dashboardAssets = $this->budgetService->dashboardCountWithExpenseDetail('yes')->get();
 
         // $sumMonths = $dashboard->sum('sum_month') / 2;
         $sumMonths = $dashboard->sum('sum_month');
         $sumRequests = $dashboard->sum('budget_request_summary');
         $sumActual = $dashboard->sum('actual_sum');
+
         // $percentage = $sumMonths != 0 ? min(($sumRequests / $sumMonths) * 100, 100) : 0;
         $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
         $leftOver = $sumMonths - $sumRequests;
@@ -2913,15 +2925,21 @@ class BudgetingController extends Controller
 
         if ($request->is_filter == 1) {
             // $query = $this->budgetService->dashboardAnalytics('yes');
-            $query = $this->budgetService->dashboardAnalyticsRevise('yes');
+            // $query = $this->budgetService->dashboardAnalyticsRevise('yes');
+            $query = $this->budgetService->dashboardAnalyticsWithExpense('yes');
+            // $query = $this->budgetService->dashboardAnalyticsWithExpenseDetail('yes');
 
             $dataTable = $this->budgetService->viewData->table->dashboardDatatable($query);
 
             // $dashboard = $this->budgetService->dashboardCount('no', 'yes')->get();
-            $dashboard = $this->budgetService->dashboardCountRevise('no', 'yes')->get();
+            // $dashboard = $this->budgetService->dashboardCountRevise('no', 'yes')->get();
+            $dashboard = $this->budgetService->dashboardCountWithExpense('no', 'yes')->get();
+            // $dashboard = $this->budgetService->dashboardCountWithExpenseDetail('no', 'yes')->get();
 
             // $dashboardAssets = $this->budgetService->dashboardCount('yes', 'yes')->get();
-            $dashboardAssets = $this->budgetService->dashboardCountRevise('yes', 'yes')->get();
+            // $dashboardAssets = $this->budgetService->dashboardCountRevise('yes', 'yes')->get();
+            $dashboardAssets = $this->budgetService->dashboardCountWithExpense('yes', 'yes')->get();
+            // $dashboardAssets = $this->budgetService->dashboardCountWithExpenseDetail('yes', 'yes')->get();
 
             // $sumMonths = $dashboard->sum('sum_month') / 2;
             $sumMonths = $dashboard->sum('sum_month');

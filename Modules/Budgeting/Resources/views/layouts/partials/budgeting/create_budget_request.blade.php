@@ -254,12 +254,12 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
-                                    {!! Form::label('coa_sub', __('Budget Plan COA Detail') . ':') !!}
+                                    {!! Form::label('coa_sub', __('Sub Coa') . ':') !!}
                                     <div>
                                         {!! Form::select('coa_sub', $coaSubs, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
-                                            'placeholder' => __('Sub chart of account'),
+                                            'placeholder' => __('Sub Coa'),
                                         ]) !!}
                                     </div>
                                 </div>
@@ -449,12 +449,12 @@
                             </div> --}}
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('desc', __('Notes / Remark') . ':') !!}
+                                        {!! Form::label('desc', __('Budget Description') . ':') !!}
                                         <div style="height: 100px">
                                             {!! Form::textarea('desc', '', [
                                                 'class' => 'form-control',
                                                 'style' => 'width: 100%; height:100px;',
-                                                'placeholder' => __('Notes / Remark'),
+                                                'placeholder' => __('Budget Description'),
                                             ]) !!}
                                         </div>
                                     </div>

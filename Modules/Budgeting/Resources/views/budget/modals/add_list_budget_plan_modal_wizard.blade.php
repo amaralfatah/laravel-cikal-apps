@@ -645,10 +645,22 @@
 
             $('#category_id').change(function() {
                 fetchData();
+
+                if ($('#category_id').val().length || !$('#expense_id').val().length) {
+                    $('.footerListBudgetPlan').show();
+                } else {
+                    $('.footerListBudgetPlan').hide();
+                }
             });
 
             $('#expense_id').change(function() {
                 fetchData();
+
+                if ($('#expense_id').val().length || !$('#category_id').val().length) {
+                    $('.footerListBudgetPlan').show();
+                } else {
+                    $('.footerListBudgetPlan').hide();
+                }
             });
 
             $('#editCoaId').change(function() {

@@ -423,6 +423,7 @@ class BudgetViewDataService
                 $data['unit_name'] = optional($budgetRequestDetail->businessUnit)->name;
                 $data['budget_type_name'] = $budgetRequest->budget_type;
                 $data['desc'] = $budgetRequestDetail->note;
+                $data['invoice_number'] = $budgetRequest->invoice_number;
                 $data['ftaName'] = optional($budgetRequest->ftaStatuses)->name ?? null;
 
                 $data['split_units'] = collect($budgetRequestDetail->splitBills ?? [])
@@ -453,6 +454,7 @@ class BudgetViewDataService
                         $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                         $data['unit_name'] = $splitBill->businessUnit->name;
                         $data['desc'] = $splitBill->note;
+                        $data['invoice_number'] = $budgetRequest->invoice_number;
                         $data['budget_type_name'] = $budgetRequest->budget_type;
                         return $data;
                     })->toArray();
