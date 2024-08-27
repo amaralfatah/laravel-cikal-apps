@@ -86,9 +86,11 @@
                 @endif
                 @foreach ($item['split_units'] ?? [] as $item)
                     <tr>
+                        <td>{{ $loop->iteration }}</td>
                         {{-- <td colspan="2" style="border-right: 0px"> </td> --}}
                         {{-- <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td> --}}
-                        <td colspan="2"> {{ $item['unit_name'] }}</td>
+                        {{-- <td colspan="2"> {{ $item['unit_name'] }}</td> --}}
+                        <td> {{ $item['unit_name'] }}</td>
                         {{-- <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td> --}}
                         <td>{{ $item['coa_name'] }}</td>
                         {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
