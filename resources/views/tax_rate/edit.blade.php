@@ -37,10 +37,7 @@
         <div class="form-group">
             <div>
                 {!! Form::label('coa_id', __('Chart Of Account') . ':') !!} 
-                {{-- <span class="text-danger label-large">*</span> --}}
-                {{-- {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, [ --}}
-                {!! Form::select('coa_id', $coa, $tax_rate->coa->id, [
-                    // 'data-id' => 'coa_id',
+                {!! Form::select('coa_id', $coa, $tax_rate->coa_id, [
                     'class' => 'form-control select2',
                     'required',
                     'style' => 'width: 100%;',

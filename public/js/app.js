@@ -219,73 +219,75 @@ $(document).ready(function () {
 
     //Start: CRUD for tax Rate
 
-    //Tax Rates table
-    var tax_rates_table = $('#tax_rates_table').DataTable({
-        processing: true,
-        serverSide: true,
-        pageLength: 25,
-        // ajax: '/tax-rates/setting',
-        ajax: {
-            url: '/tax-rates/setting',
-            data: function(d){
-                // d.tax_desc = $('#tax_object_desc').val();
-                d.tax_code = $('#tax_object_code').val();
-                d.wht_art = $('#wht_art_name').val();
-                d.coa_id = $('#coa_id').val();
+    $(document).ready(function(){
+        //Tax Rates table
+        var tax_rates_table = $('#tax_rates_table').DataTable({
+            processing: true,
+            serverSide: true,
+            pageLength: 25,
+            // ajax: '/tax-rates/setting',
+            ajax: {
+                url: '/tax-rates/setting',
+                data: function(d){
+                    // d.tax_desc = $('#tax_object_desc').val();
+                    d.tax_code = $('#tax_object_code').val();
+                    d.wht_art = $('#wht_art_name').val();
+                    d.coa_id = $('#coa_id').val();
+                },
             },
-        },
-        columns: [
-            {
-                data: 'tax_object_desc',
-            },
-            {
-                data: 'tax_object_code',
-            },
-            {
-                data: 'amount',
-            },
-            {
-                data: 'amount_non_npwp',
-            },
-            {
-                data: 'name',
-            },
-            {
-                data: 'coa_name',
-            },
-            {
-                data: 'coa_code',
-            },
-            {
-                data: 'action',
-                orderable: false,
-                searchable: false,
-            },
-        ],
-        columnDefs: [
-            {
-                targets: 2,
-                orderable: false,
-                searchable: false,
-            },
-        ],
+            columns: [
+                {
+                    data: 'tax_object_desc',
+                },
+                {
+                    data: 'tax_object_code',
+                },
+                {
+                    data: 'amount',
+                },
+                {
+                    data: 'amount_non_npwp',
+                },
+                {
+                    data: 'name',
+                },
+                {
+                    data: 'coa_name',
+                },
+                {
+                    data: 'coa_code',
+                },
+                {
+                    data: 'action',
+                    orderable: false,
+                    searchable: false,
+                },
+            ],
+            columnDefs: [
+                {
+                    targets: 2,
+                    orderable: false,
+                    searchable: false,
+                },
+            ],
+        });
+    
+        $(document).on('change', '#tax_object_desc', function() {
+            fetchDataTaxRate();
+        });
+        $(document).on('change', '#tax_object_code', function() {
+            fetchDataTaxRate();
+        });
+        $(document).on('change', '#wht_art_name', function() {
+            fetchDataTaxRate();
+        });
+        $(document).on('change', '#coa_id', function() {
+            fetchDataTaxRate();
+        });
+        function fetchDataTaxRate() {
+            tax_rates_table.ajax.reload();
+        }
     });
-
-    $(document).on('change', '#tax_object_desc', function() {
-        fetchDataTaxRate();
-    });
-    $(document).on('change', '#tax_object_code', function() {
-        fetchDataTaxRate();
-    });
-    $(document).on('change', '#wht_art_name', function() {
-        fetchDataTaxRate();
-    });
-    $(document).on('change', '#coa_id', function() {
-        fetchDataTaxRate();
-    });
-    function fetchDataTaxRate() {
-        tax_rates_table.ajax.reload();
-    }
 
 
     $(document).on('click', '.nav_bar_item', function (e) {

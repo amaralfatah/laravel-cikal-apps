@@ -114,9 +114,8 @@
             @endcan
         @endcomponent
 
-        <div class="modal fade tax_rate_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
-        </div>
-        <div class="modal fade tax_group_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade tax_rate_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade tax_group_modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
 
     </section>
@@ -139,3 +138,75 @@
     </style>
 
 @endsection
+
+<script type="text/javascript">
+    // $(document).ready(function(){
+
+    //     var tax_rates_table = $('#tax_rates_table').DataTable({
+    //         processing: true,
+    //         serverSide: true,
+    //         pageLength: 25,
+    //         // ajax: '/tax-rates/setting',
+    //         ajax: {
+    //             url: '/tax-rates/setting',
+    //             data: function(d){
+    //                 // d.tax_desc = $('#tax_object_desc').val();
+    //                 d.tax_code = $('#tax_object_code').val();
+    //                 d.wht_art = $('#wht_art_name').val();
+    //                 d.coa_id = $('#coa_id').val();
+    //             },
+    //         },
+    //         columns: [
+    //             {
+    //                 data: 'tax_object_desc',
+    //             },
+    //             {
+    //                 data: 'tax_object_code',
+    //             },
+    //             {
+    //                 data: 'amount',
+    //             },
+    //             {
+    //                 data: 'amount_non_npwp',
+    //             },
+    //             {
+    //                 data: 'name',
+    //             },
+    //             {
+    //                 data: 'coa_name',
+    //             },
+    //             {
+    //                 data: 'coa_code',
+    //             },
+    //             {
+    //                 data: 'action',
+    //                 orderable: false,
+    //                 searchable: false,
+    //             },
+    //         ],
+    //         columnDefs: [
+    //             {
+    //                 targets: 2,
+    //                 orderable: false,
+    //                 searchable: false,
+    //             },
+    //         ],
+    //     });
+    
+    //     $(document).on('change', '#tax_object_desc', function() {
+    //         fetchDataTaxRate();
+    //     });
+    //     $(document).on('change', '#tax_object_code', function() {
+    //         fetchDataTaxRate();
+    //     });
+    //     $(document).on('change', '#wht_art_name', function() {
+    //         fetchDataTaxRate();
+    //     });
+    //     $(document).on('change', '#coa_id', function() {
+    //         fetchDataTaxRate();
+    //     });
+    //     function fetchDataTaxRate() {
+    //         tax_rates_table.ajax.reload();
+    //     }        
+    // });
+</script>
