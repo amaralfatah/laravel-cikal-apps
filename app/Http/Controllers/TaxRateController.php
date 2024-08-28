@@ -35,6 +35,7 @@ use Throwable;
 use Yajra\DataTables\Facades\DataTables;
 use Excel;
 use App\Services\Services\TaxService;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class TaxRateController extends Controller
 {
@@ -98,7 +99,11 @@ class TaxRateController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        return view('tax_rate.create');
+        $business_id = request()->session()->get('user.business_id');
+        $coa = ChartOfAccount::forDropdown($business_id);
+
+        return view('tax_rate.create')
+            ->with(compact('coa'));
     }
 
     /**
@@ -114,7 +119,7 @@ class TaxRateController extends Controller
         }
 
         try {
-            $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name']);
+            $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'coa_id']);
             $input['business_id'] = $request->session()->get('user.business_id');
             $input['created_by'] = $request->session()->get('user.id');
             $input['amount'] = $this->taxUtil->num_uf($input['amount']);
@@ -175,10 +180,14 @@ class TaxRateController extends Controller
 
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
-            $tax_rate = TaxRate::where('business_id', $business_id)->find($id);
+            $tax_rate = TaxRate::where('business_id', $business_id)
+                ->with(['coa'])
+                ->find($id);
+
+            $coa = ChartOfAccount::forDropdown($business_id);
 
             return view('tax_rate.edit')
-                ->with(compact('tax_rate'));
+                ->with(compact('tax_rate', 'coa'));
         }
     }
 
@@ -197,7 +206,7 @@ class TaxRateController extends Controller
 
         if (request()->ajax()) {
             try {
-                $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name']);
+                $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'coa_id']);
                 $business_id = $request->session()->get('user.business_id');
 
                 $tax_rate = TaxRate::where('business_id', $business_id)->findOrFail($id);
@@ -207,6 +216,7 @@ class TaxRateController extends Controller
                 $tax_rate->amount_non_npwp = $this->taxUtil->num_uf($input['amount_non_npwp']);
                 $tax_rate->name = $input['name'];
                 $tax_rate->for_tax_group = !empty($request->for_tax_group) ? 1 : 0;
+                $tax_rate->coa_id = $input['coa_id'];
                 $tax_rate->save();
 
                 //update group tax amount
@@ -287,22 +297,52 @@ class TaxRateController extends Controller
      * @throws Exception|Exception
      */
 
-    public function setting()
+    public function setting(Request $request)
     {
         if (!auth()->user()->can('tax_rate.view') && !auth()->user()->can('tax_rate.create')) {
             abort(403, 'Unauthorized action.');
         }
 
+        $business_id = request()->session()->get('user.business_id');
+        $props = $request->all();
         if (request()->ajax()) {
-            $business_id = request()->session()->get('user.business_id');
+
             $tax_rates = TaxRate::where('tax_rates.business_id', $business_id)
                 ->select([
-                    'tax_rates.tax_object_desc', 'tax_rates.tax_object_code', 'tax_rates.amount',
-                    'tax_rates.amount_non_npwp', 'tax_rates.name', 'coa.name as coa_name',
-                    'coa.accounting_code as coa_code',  'tax_rates.id', 'tax_rates.for_tax_group', 'coa.id as coa_id',
+                    'tax_rates.tax_object_desc',
+                    'tax_rates.tax_object_code',
+                    'tax_rates.amount',
+                    'tax_rates.amount_non_npwp',
+                    'tax_rates.name',
+                    'coa.name as coa_name',
+                    'coa.accounting_code as coa_code',
+                    'tax_rates.id',
+                    'tax_rates.for_tax_group',
+                    'coa.id as coa_id',
                 ])
                 ->leftjoin('chart_of_accounts as coa', 'tax_rates.coa_id', '=', 'coa.id')
                 ->where('tax_rates.is_tax_group', '0');
+
+            $tax_rates->when($props['tax_code'], function ($q) use ($props) {
+                $q->where('tax_rates.tax_object_code', '=', $props['tax_code']);
+            });
+            $tax_rates->when($props['wht_art'], function ($q) use ($props) {
+                $q->where('tax_rates.name', '=', $props['wht_art']);
+            });
+            $tax_rates->when($props['coa_id'], function ($q) use ($props) {
+                $q->where('coa.id', '=', $props['coa_id']);
+            });
+
+            // $searchValue = null;
+            // if ($request->has('search') && !empty($request->search['value'])) {
+            //     $searchValue = $request->search['value'];
+            //     $tax_rates->where(function ($query) use ($searchValue) {
+            //         $query->where('tax_rates.tax_object_desc', 'LIKE', "%{$searchValue}%")
+            //             ->orWhere('tax_rates.tax_object_code', 'LIKE', "%{$searchValue}%")
+            //             ->orWhere('tax_rates.name', 'LIKE', "%{$searchValue}%")
+            //             ->orWhere('coa.name', 'LIKE', "%{$searchValue}%");
+            //     });
+            // }
 
             // return Datatables::of($tax_rates)
             return datatables()->eloquent($tax_rates)
@@ -363,7 +403,9 @@ class TaxRateController extends Controller
                 ->make(true);
         }
 
-        return view('tax_rate.setting');
+        $coa = ChartOfAccount::forDropdown($business_id);
+        return view('tax_rate.setting')
+            ->with(compact('coa'));
     }
 
     public function budgetRequestTable(Request $request)
@@ -373,11 +415,15 @@ class TaxRateController extends Controller
             $query = (new BudgetService())
                 ->getDetailBudgetRequest()
                 ->with([
-                    'transactions:id,ref_no,payment_status', 'contact',
-                    'userContact:id,first_name,last_name,email,bank_details', 'taxRate',
+                    'transactions:id,ref_no,payment_status',
+                    'contact',
+                    'userContact:id,first_name,last_name,email,bank_details',
+                    'taxRate',
                     'ftaStatuses' => function ($query) {
                         $query->withoutGlobalScope('isShow');
-                    }, 'budgetTypes', 'invoiceTypes'
+                    },
+                    'budgetTypes',
+                    'invoiceTypes'
                 ]);
 
             if ($request->has('search') && !empty($request->search['value'])) {

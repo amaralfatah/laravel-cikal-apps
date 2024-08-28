@@ -12,10 +12,48 @@
     </section>
     @include('layouts.nav')
 
-
     <!-- Main content -->
     <section class="content">
+
         @component('components.widget', ['class' => 'box-primary', 'title' => __('tax_rate.all_your_tax_rates')])
+        <div class="row">
+            <div class="container-fluid">
+                <div class="row">
+                    {{-- <div class="col-md-3">
+                        <div class="form-group">
+                            {!! Form::label('tax_object_desc', __( 'tax_rate.tax_object_description' ) . ':*') !!}
+                              {!! Form::text('tax_object_desc', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_description' )]); !!}
+                          </div>
+                    </div> --}}
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            {!! Form::label('tax_object_code', __( 'tax_rate.tax_object_code' ) . ':*') !!} 
+                              {!! Form::text('tax_object_code', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_code' )]); !!}
+                          </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            {!! Form::label('wht_art_name', __( 'tax_rate.wht_art' ) . ':*') !!}
+                              {!! Form::text('wht_art_name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.wht_art' )]); !!}
+                          </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('coa_id', __('Chart Of Account') . ':') !!} 
+                                {!! Form::select('coa_id', $coa,null, [
+                                    'class' => 'form-control select2',
+                                    'required',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Chart Of Account'),
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
             @can('tax_rate.create')
                 @slot('tool')
                     <div class="box-tools">
@@ -76,9 +114,9 @@
             @endcan
         @endcomponent
 
-        <div class="modal fade tax_rate_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade tax_rate_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
-        <div class="modal fade tax_group_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+        <div class="modal fade tax_group_modal"  role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
 
     </section>

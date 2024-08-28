@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
     $('.sidebar-toggle').click(function () {
         // $('.col-md-3.col-sm-6.col-md-offset-6.mb-10').css('margin-bottom','-3.5%');
@@ -222,8 +223,17 @@ $(document).ready(function () {
     var tax_rates_table = $('#tax_rates_table').DataTable({
         processing: true,
         serverSide: true,
-        pageLength: 10,
-        ajax: '/tax-rates/setting',
+        pageLength: 25,
+        // ajax: '/tax-rates/setting',
+        ajax: {
+            url: '/tax-rates/setting',
+            data: function(d){
+                // d.tax_desc = $('#tax_object_desc').val();
+                d.tax_code = $('#tax_object_code').val();
+                d.wht_art = $('#wht_art_name').val();
+                d.coa_id = $('#coa_id').val();
+            },
+        },
         columns: [
             {
                 data: 'tax_object_desc',
@@ -260,6 +270,23 @@ $(document).ready(function () {
             },
         ],
     });
+
+    $(document).on('change', '#tax_object_desc', function() {
+        fetchDataTaxRate();
+    });
+    $(document).on('change', '#tax_object_code', function() {
+        fetchDataTaxRate();
+    });
+    $(document).on('change', '#wht_art_name', function() {
+        fetchDataTaxRate();
+    });
+    $(document).on('change', '#coa_id', function() {
+        fetchDataTaxRate();
+    });
+    function fetchDataTaxRate() {
+        tax_rates_table.ajax.reload();
+    }
+
 
     $(document).on('click', '.nav_bar_item', function (e) {
         $.ajax({

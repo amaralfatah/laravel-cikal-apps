@@ -35,6 +35,18 @@
       </div>
 
       <div class="form-group">
+        <div>
+            {!! Form::label('coa_id', __('Chart Of Account') . ':') !!} 
+            {!! Form::select('coa_id', $coa, null, [
+                'class' => 'form-control select2',
+                'required',
+                'style' => 'width: 100%;',
+                'placeholder' => __('Chart Of Account'),
+            ]) !!}
+        </div>
+    </div>      
+
+      <div class="form-group">
         <div class="checkbox">
           <label>
              {!! Form::checkbox('for_tax_group', 1, false, [ 'class' => 'input_icheck']); !!} @lang( 'lang_v1.for_tax_group_only' )
@@ -51,3 +63,9 @@
 
   </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+
+<script type="text/javascript">
+    $(document).ready(function(){
+      $('#coa_id').select2();
+    });
+  </script>

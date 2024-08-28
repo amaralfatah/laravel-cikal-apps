@@ -34,6 +34,21 @@
           {!! Form::text('name', $tax_rate->name, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.wht_art' )]); !!}
       </div>
 
+        <div class="form-group">
+            <div>
+                {!! Form::label('coa_id', __('Chart Of Account') . ':') !!} 
+                {{-- <span class="text-danger label-large">*</span> --}}
+                {{-- {!! Form::select('business_entities_id', $entities, $entities_default->id ?? null, [ --}}
+                {!! Form::select('coa_id', $coa, $tax_rate->coa->id, [
+                    // 'data-id' => 'coa_id',
+                    'class' => 'form-control select2',
+                    'required',
+                    'style' => 'width: 100%;',
+                    'placeholder' => __('Chart Of Account'),
+                ]) !!}
+            </div>
+        </div>
+
       <div class="form-group">
         <div class="checkbox">
           <label>
@@ -53,3 +68,10 @@
 
   </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+
+<script type='text/javascript'>
+  $(document).ready(function(){
+    $('#coa_id').select2();
+  });
+
+  </script>
