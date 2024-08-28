@@ -512,7 +512,8 @@
                                     //         ? optional($query->contact->taxRate)->amount
                                     //         : optional($query->contact->taxRate)->amount_non_npwp)
                                     //     : 0,
-                                    $query->transactions[0]['wht_percentage'] ?? 0,
+                                    // $query->transactions[0]['wht_percentage']*100.'%' ?? 0,
+                                    isset($query->transactions[0]['wht_percentage']) ? number_format($query->transactions[0]['wht_percentage'] * 100, 0) . '%' : '0%',
                                     [
                                         'class' => 'form-control',
                                         'disabled',
