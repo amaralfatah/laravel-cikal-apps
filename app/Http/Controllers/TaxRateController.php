@@ -100,7 +100,8 @@ class TaxRateController extends Controller
         }
 
         $business_id = request()->session()->get('user.business_id');
-        $coa = ChartOfAccount::forDropdown($business_id);
+        // $coa = ChartOfAccount::forDropdown($business_id);
+        $coa = ChartOfAccount::query()->where('name', 'LIKE', '%pph%')->pluck('name', 'id');
 
         return view('tax_rate.create')
             ->with(compact('coa'));
@@ -184,7 +185,8 @@ class TaxRateController extends Controller
                 // ->with(['coa'])
                 ->find($id);
 
-            $coa = ChartOfAccount::forDropdown($business_id);
+            // $coa = ChartOfAccount::forDropdown($business_id);
+            $coa = ChartOfAccount::query()->where('name', 'LIKE', '%pph%')->pluck('name', 'id');
 
             return view('tax_rate.edit')
                 ->with(compact('tax_rate', 'coa'));
