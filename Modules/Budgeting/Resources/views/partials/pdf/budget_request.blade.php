@@ -118,10 +118,12 @@
             <tr>
                 <td colspan="4"></td>
                 <td colspan="3" style="font-size: 1rem; text-align: right">
-                    {{-- TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**: --}}
+                    TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**:
                 </td>
-                <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
-                    {{-- {{ number_format($query->transactions[0]->final_total, 0, ',') }}</td> --}}
+                {{-- <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
+                    {{ number_format($query->transactions[0]->final_total, 0, ',') }}
+                </td> --}}
+                <td></td>
                 <td>
                     <h6 style="font-size: 0.75rem;"> **Diisi oleh FTA</h6>
                 </td>
@@ -156,16 +158,28 @@
             <div class="kotak-cek" style="width: 70%;height: 15%;" readonly></div>
             <label for="">KETERANGAN SISTEM PEMBAYARAN: </label>
             <div class="kotak2">
-                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px">
+                    @if($query['payment_type2'] == 'cash')
+                    <p> x </p>
+                    @endif
+                </div>
                 <h6>CASH MELALUI KASIR (Maks. Rp 1,000,000)</h6>
             </div>
             <div class="kotak2">
-                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px">
+                    @if($query['payment_type2'] == 'credit_card')
+                    <p> x </p>
+                    @endif
+                </div>
                 <h6>CORPORATE CC</h6>
             </div>
 
             <div class="kotak2">
-                <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
+                <div class="kotak-cek-list" style="height: 25px; width: 30px">
+                    @if($query['payment_type2'] == 'bank_transfer')
+                    <p> x </p>
+                    @endif
+                </div>
                 <h6>TRANSFER</h6>
             </div>
         </div>
