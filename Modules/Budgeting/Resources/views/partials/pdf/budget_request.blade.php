@@ -12,8 +12,7 @@
     <div class="header">
         <div class="title-container">
             <div class="title">
-                <h4>Permintaan Anggaran</h4>
-
+                Permintaan Anggaran
             </div>
             <div class="img" style="display: flex;">
                 <img src="default.png" alt="">
@@ -107,7 +106,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="4"></td>
+                <td colspan="4" style="border: none;"></td>
                 <td class="print-background" colspan="3"
                     style="font-size: 1rem; text-align: right; background-color: #ddd;">
                     TOTAL PERMINTAAAN ANGGARAN:
@@ -115,16 +114,16 @@
                 <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
                     {{ number_format($query->amount, 0, ',') }}</td>
             </tr>
-            <tr>
-                <td colspan="4"></td>
-                <td colspan="3" style="font-size: 1rem; text-align: right">
+            <tr >
+                <td colspan="4" style="border: none;"></td>
+                <td colspan="3" style="font-size: 1rem; text-align: right; border: none;">
                     TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**:
                 </td>
                 {{-- <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
                     {{ number_format($query->transactions[0]->final_total, 0, ',') }}
                 </td> --}}
                 <td></td>
-                <td>
+                <td style="border: none;">
                     <h6 style="font-size: 0.75rem;"> **Diisi oleh FTA</h6>
                 </td>
 
@@ -592,14 +591,14 @@
         max-width: 80%;
         margin-bottom: 20px;
         border: 1px solid black;
-        padding: 0px;
+        padding: 10px;
         display: flex;
         justify-content: center;
     }
 
     .note {
         max-width: 100%;
-        border: 1px solid black;
+        border: 0.5rem solid black;
         padding: 10px;
         height: 40px;
         display: flex;
