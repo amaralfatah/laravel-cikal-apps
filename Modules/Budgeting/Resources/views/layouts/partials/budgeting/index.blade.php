@@ -21,34 +21,6 @@
                         <div class="col-md-2">
                             <div class="form-group">
                                 <div>
-                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
-                                    {!! Form::label('category_id', __('Department') . ':') !!}
-                                    {!! Form::select('category_id', $categories, null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        // 'placeholder' => __('category.category_name'),
-                                        'placeholder' => __('Department name'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
-                                    {!! Form::select('expense_id', $expense, null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('lang_v1.expense'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
                                     {{-- {!! Form::select('business_entities_id', $businessEntities, $businessIdentityDefault->id, [ --}}
                                     {!! Form::select('business_entities_id', $businessEntities, null, [
@@ -98,7 +70,34 @@
                                     ) !!}
                                 </div>
                             </div>
-
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div>
+                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                                    {!! Form::label('category_id', __('Department') . ':') !!}
+                                    {!! Form::select('category_id', $categories, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        // 'placeholder' => __('category.category_name'),
+                                        'placeholder' => __('Department name'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+                                    {!! Form::select('expense_id', $expense, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('lang_v1.expense'),
+                                    ]) !!}
+                                </div>
+                            </div>
                         </div>
                     </div>
 
