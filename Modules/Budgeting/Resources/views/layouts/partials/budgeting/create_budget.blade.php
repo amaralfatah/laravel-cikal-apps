@@ -1584,7 +1584,7 @@
                                 let data = getAllInput();
                                 // data.category_id = $('#categoryId').val();
                                 data.category_id = $('#category_id').val();
-
+                                
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
@@ -2119,6 +2119,7 @@
                                     financial_year: `${item.year}`,
                                     quantity: item.qty,
                                     amount: item.amount,
+                                    total: item.amount * item.qty,
                                     note: item.note,
                                     is_approve: 0,
                                     category_id: item.category_id,

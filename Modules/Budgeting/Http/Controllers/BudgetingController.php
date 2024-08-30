@@ -1271,7 +1271,10 @@ class BudgetingController extends Controller
                     ->where('business_id', $businessId)
                     ->where('business_entities_id', $entities)
                     ->where('business_sites_id', $sites)
-                    ->where('business_units_id', $units)
+                    // ->where('business_units_id', $units)
+                    ->when($units, function ($query) use ($units) {
+                        $query->where('business_units_id', $units);
+                    })
                     ->where('financial_year', $year)
                     ->where('chart_of_account_id', $coa)
                     ->first();
@@ -1396,7 +1399,8 @@ class BudgetingController extends Controller
                     $month = (int) $props['financial_month'];
                     $bulanUpdate = 'month_' . $range;
                     if ($range == $month) {
-                        $budget->$bulanUpdate = $props['amount'];
+                        // $budget->$bulanUpdate = $props['amount'];
+                        $budget->$bulanUpdate = $props['amount'] * $props['quantity'];
                     }
                     $totalSetahun = $totalSetahun + $budget->$bulanUpdate;
                 });
@@ -1414,6 +1418,7 @@ class BudgetingController extends Controller
                 $budgetDetail->financial_year = $props['financial_year'];
                 $budgetDetail->quantity = $props['quantity'];
                 $budgetDetail->amount = $props['amount'];
+                $budgetDetail->total = $props['amount'] * $props['quantity'];
                 $budgetDetail->note = $props['note'];
                 $budgetDetail->save();
 
@@ -1466,7 +1471,7 @@ class BudgetingController extends Controller
                 collect(range(1, 12))->each(function ($range) use (&$props) {
                     $bulanData = (int) $props['financial_month'];
                     $bulanUpdate = 'month_' . $range;
-                    $bulanValue = $props['amount'];
+                    $bulanValue = $props['amount'] * $props['quantity'];
                     if ($range == $bulanData) {
                         $props[$bulanUpdate] = $bulanValue;
                         $props['yearly'] = $bulanValue;
@@ -1490,6 +1495,7 @@ class BudgetingController extends Controller
                 $budgetDetail->financial_year = $props['financial_year'];
                 $budgetDetail->quantity = $props['quantity'];
                 $budgetDetail->amount = $props['amount'];
+                $budgetDetail->total = $props['amount'] * $props['quantity'];
                 $budgetDetail->note = $props['note'];
                 $budgetDetail->save();
 

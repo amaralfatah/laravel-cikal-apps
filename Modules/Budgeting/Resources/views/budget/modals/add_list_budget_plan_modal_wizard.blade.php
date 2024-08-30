@@ -1062,7 +1062,7 @@
                     //     'Rp ' + pageTotal
                     //     .toLocaleString() //+ ' (Rp ' + total.toLocaleString() +' total)'
                     // );
-                    $(api.column(15).footer()).html(
+                    $(api.column(16).footer()).html(
                         //'Rp ' + pageTotal.toLocaleString() + 
                         ' Rp ' + total.toLocaleString()
                         // total.toLocaleString()
