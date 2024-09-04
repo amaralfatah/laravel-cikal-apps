@@ -192,7 +192,6 @@
                                     {!! Form::label('add_business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select('add_business_sites_id', $addBusinessSites, null, [
                                         'class' => 'form-control select2',
-                                        'required',
                                         'style' => 'width: 100%;',
                                         'id' => 'add_business_sites_id',
                                         'placeholder' => __('business.business_locations'),
@@ -207,7 +206,6 @@
                                     {!! Form::label('add_business_units_id', __('business.business_units') . ':') !!}
                                     {!! Form::select('add_business_units_id', $addBusinessUnits, null, [
                                         'class' => 'form-control select2',
-                                        'required',
                                         'style' => 'width: 100%;',
                                         'id' => 'add_business_units_id',
                                         'placeholder' => __('business.business_units'),
