@@ -1032,6 +1032,7 @@ class BudgetService
 
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
+        $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
 
         if ($budgetRequest->budget_type == '2') {
             $isNpwpVendor = 1;
@@ -1042,10 +1043,12 @@ class BudgetService
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
         if ($budgetRequest->budget_type == '2') {
             // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
-            $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
+            // $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
+            $wht = $transaction['total_before_tax'] * optional($userContactTaxRate)->amount;
         } else {
             // $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+            // $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+            $wht = $isNpwpVendor == 1 ? $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
             $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
         }
 
