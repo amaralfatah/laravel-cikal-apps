@@ -12,9 +12,7 @@ use Modules\Budgeting\Services\BudgetService;
 
 class TreasuryService
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * @param $query
@@ -58,7 +56,10 @@ class TreasuryService
                 }
 
                 return (string) view('sell.partials.payment_status', [
-                    'payment_status' => $name, 'id' => $row->id, 'type' => 'budget', 'status_id' => $row->ftaStatuses->name,
+                    'payment_status' => $name,
+                    'id' => $row->id,
+                    'type' => 'budget',
+                    'status_id' => $row->ftaStatuses->name,
                     'className'      => 'edit_budget_status cursor-pointer'
                 ]);
             })
@@ -188,15 +189,33 @@ class TreasuryService
             })
             ->editColumn('payment_method', function ($row) {
                 $paymentMethod = collect($row->transactionPayments)->first()->method ?? '-';
-                if ($paymentMethod == 'bank_transfer') {
+
+                // $payment_types = [
+                //     '1' => __('lang_v1.cash'),
+                //     '2' => __('lang_v1.card'),
+                //     '3' => __('lang_v1.cheque'),
+                //     '4' => __('lang_v1.bank_transfer'),
+                //     '5' => __('lang_v1.other')
+                // ];
+
+                // if ($paymentMethod == 'bank_transfer') {
+                //     return 'Bank Transfer';
+                // }
+                if ($paymentMethod == '4') {
                     return 'Bank Transfer';
                 }
 
-                if ($paymentMethod == 'cash') {
+                // if ($paymentMethod == 'cash') {
+                //     return 'Cash';
+                // }
+                if ($paymentMethod == '1') {
                     return 'Cash';
                 }
 
-                if ($paymentMethod == 'credit_card') {
+                // if ($paymentMethod == 'credit_card') {
+                //     return 'Credit Card';
+                // }
+                if ($paymentMethod == '2') {
                     return 'Credit Card';
                 }
 
@@ -208,11 +227,25 @@ class TreasuryService
                 });
             })
             ->rawColumns([
-                'action', 'budget_no', 'amount', 'final_total', 'date', 'status',
-                'due_date', 'aging', 'approval_creator', 'approval_owner',
-                'approval_controller', 'report_documents', 'transaction_date',
-                'processing_date', 'payment_type', 'invoice_type', 'transaction_dates',
-                'vendor_name', 'payment_method'
+                'action',
+                'budget_no',
+                'amount',
+                'final_total',
+                'date',
+                'status',
+                'due_date',
+                'aging',
+                'approval_creator',
+                'approval_owner',
+                'approval_controller',
+                'report_documents',
+                'transaction_date',
+                'processing_date',
+                'payment_type',
+                'invoice_type',
+                'transaction_dates',
+                'vendor_name',
+                'payment_method'
             ])
             ->toJson();
     }
@@ -229,8 +262,11 @@ class TreasuryService
                 'userContact:id,first_name,last_name,email,contact_number,bank_details',
                 'ftaStatuses' => function ($query) {
                     $query->withoutGlobalScope('isShow');
-                }, 'transactionPayments',
-                'transactions', 'budgetTypes', 'invoiceTypes'
+                },
+                'transactionPayments',
+                'transactions',
+                'budgetTypes',
+                'invoiceTypes'
             ])
             ->addSelect('budget_requests.vendor_id')
             // ->whereHas('taxRate') // this part to  be commented becaus tax rate not update any more from tax systeem but direectly from ddata verificaation
@@ -324,7 +360,8 @@ class TreasuryService
             ->count();
 
         return [
-            'payment_due' => $countPaymentDue, 'total_budget' => $totalBudgetRequest,
+            'payment_due' => $countPaymentDue,
+            'total_budget' => $totalBudgetRequest,
             'payment_paid' => $countPaymentPaid
         ];
     }
