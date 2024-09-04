@@ -100,6 +100,7 @@
                 ]) !!}
             </div>
         </div>
+        <input type="text" name="" id="" value="{{ $payment_line }}">
         <div class="col-md-4">
             <div class="form-group">
                 {!! Form::label('amount', __('sale.amount') . ':*') !!}
@@ -107,7 +108,7 @@
                     'class' => 'form-control input_number payment_amount',
                     'required',
                     'placeholder' => 'Amount',
-                    'data-rule-max-value' => $payment_line->amount,
+                    'data-rule-max-value' => @num_format($payment_line->amount),
                     'data-msg-max-value' => __('lang_v1.max_amount_to_be_paid_is', ['amount' => $amount_formated]),
                 ]) !!}
             </div>

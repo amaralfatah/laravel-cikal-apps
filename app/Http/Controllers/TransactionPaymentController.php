@@ -282,9 +282,21 @@ class TransactionPaymentController extends Controller
 
             if ($transaction->payment_status !== 'paid') {
                 $inputs = $request->only([
-                    'amount', 'method', 'note', 'card_number', 'card_holder_name',
-                    'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                    'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder', 'document'
+                    'amount',
+                    'method',
+                    'note',
+                    'card_number',
+                    'card_holder_name',
+                    'card_transaction_number',
+                    'card_type',
+                    'card_month',
+                    'card_year',
+                    'card_security',
+                    'cheque_number',
+                    'bank_account_number',
+                    'bank_account_name',
+                    'bank_account_holder',
+                    'document'
                 ]);
                 $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
                 $inputs['transaction_id'] = $transaction->id;
@@ -306,6 +318,7 @@ class TransactionPaymentController extends Controller
                 $inputs['business_id'] = $request->session()->get('business.id');
                 $inputs['document'] = $this->transactionUtil->uploadFile($request, 'document', 'documents');
 
+                // return response()->json(['data' => $inputs]);
                 $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
                 $newJournalEntry = $this->payloadJurnal($transaction, $props);
             }
@@ -480,9 +493,20 @@ class TransactionPaymentController extends Controller
             $business_id = request()->session()->get('user.business_id');
 
             $inputs = $request->only([
-                'amount', 'method', 'note', 'card_number', 'card_holder_name',
-                'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                'cheque_number', 'bank_account_number', 'bank_account_name', 'bank_account_holder',
+                'amount',
+                'method',
+                'note',
+                'card_number',
+                'card_holder_name',
+                'card_transaction_number',
+                'card_type',
+                'card_month',
+                'card_year',
+                'card_security',
+                'cheque_number',
+                'bank_account_number',
+                'bank_account_name',
+                'bank_account_holder',
                 'ref_number'
             ]);
             $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
