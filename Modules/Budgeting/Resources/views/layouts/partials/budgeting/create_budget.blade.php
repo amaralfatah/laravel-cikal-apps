@@ -2151,6 +2151,11 @@
 
             var $businessUnitsSelect = $('#business_units_id');
             var previousUnitValue = $('#business_units_id option:selected').text();
+
+            $businessUnitsSelect.on('select2:select', function(e) {
+                getCoaSubs();
+            });
+
             // $businessUnitsSelect.on('select2:select', function(e) {
             //     var newValue = $businessUnitsSelect.val();
             //     if (dataTable.length) {
@@ -2198,6 +2203,7 @@
                             reloadTable();
                             clearFormEntry();
                             getUnits();
+                            getCoaSubs();
                         } else {
                             $businessSitesSelect.val(previousSiteValue).trigger('change');
                         }
@@ -2205,6 +2211,7 @@
                 } else {
                     previousSiteValue = newValue;
                     getUnits();
+                    getCoaSubs();
                     const entities = $('#business_entities_id').val();
                     if (entities) {
                         const payload = {
@@ -2238,6 +2245,7 @@
                             reloadTable();
                             clearFormEntry();
                             getSites();
+                            getCoaSubs();
                         } else {
                             $businessEntitiesSelect.val(previousEntitiValue).trigger('change');
                         }
@@ -2245,6 +2253,7 @@
                 } else {
                     previousEntitiValue = newValue;
                     getSites();
+                    getCoaSubs();
                 }
             });
 
