@@ -15,7 +15,7 @@
                 Permintaan Anggaran
             </div>
             <div class="img" style="display: flex;">
-                <img src="default.png" alt="">
+                <img src="/img/default.png" alt="">
                 <h2>CIKAL</h2>
             </div>
         </div>
