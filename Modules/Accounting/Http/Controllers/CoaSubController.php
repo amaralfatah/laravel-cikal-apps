@@ -61,8 +61,6 @@ class CoaSubController extends Controller
                 ->leftjoin('business_units as bu', 'coa_subs.business_units_id', 'bu.id')
                 ->where('coa_subs.coa_id', $payload['coa_id'])
                 ->where('coa_subs.business_id', $business_id)
-                ->where('bu.is_active', '1')
-                ->where('bls.is_active', '1')
                 ->orderBy('bl.name', 'asc')
                 ->orderBy('bls.name', 'asc')
                 ->orderBy('bu.unit_school_type', 'asc')
@@ -75,10 +73,12 @@ class CoaSubController extends Controller
                     $query->where('coa_subs.business_entities_id', $payload['business_entities_id']);
                 })
                 ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.business_sites_id', $payload['business_sites_id']);
+                    $query->where('coa_subs.business_sites_id', $payload['business_sites_id'])
+                        ->where('bls.is_active', '1');
                 })
                 ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.business_units_id', $payload['business_units_id']);
+                    $query->where('coa_subs.business_units_id', $payload['business_units_id'])
+                        ->where('bu.is_active', '1');
                 })
                 ->when(!blank($payload['is_master'] ?? null), function ($query) use ($payload) {
                     $query->where('coa_subs.is_master', $payload['is_master']);
@@ -148,9 +148,7 @@ class CoaSubController extends Controller
      *
      * @return Response
      */
-    public function index()
-    {
-    }
+    public function index() {}
 
     /**
      * Show the form for creating a new resource.
@@ -274,9 +272,7 @@ class CoaSubController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show($id)
-    {
-    }
+    public function show($id) {}
 
     /**
      * Show the form for editing the specified resource.
