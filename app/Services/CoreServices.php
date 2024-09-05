@@ -367,6 +367,7 @@ class CoreServices
         //     ->with(compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'unitsPerSite', 'coaAll'))
         //     ->render();
         // return response()->json(['units' => $units]);
+
         return View::make('budgeting::core.business_units' . $formType)
             ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))
             ->render();
