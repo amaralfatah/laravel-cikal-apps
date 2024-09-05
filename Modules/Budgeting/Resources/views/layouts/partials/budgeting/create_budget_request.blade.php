@@ -227,12 +227,12 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
-                                    {!! Form::label('coa_sub', __('Sub Coa') . ':') !!}
+                                    {!! Form::label('coa_sub', __('Sub Chart of Account(Sub CoA)') . ':') !!}
                                     <div>
                                         {!! Form::select('coa_sub', $coaSubs, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
-                                            'placeholder' => __('Sub Coa'),
+                                            'placeholder' => __('Sub Chart of Account(Sub CoA)'),
                                         ]) !!}
                                     </div>
                                 </div>
