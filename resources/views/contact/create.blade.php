@@ -30,25 +30,20 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <div>
-                            {!! Form::label('business_entities_id', __('business.business_entities')) !!}<span class="text-danger label-large">*</span>
-                            {!! Form::select(
-                                'business_entities_id',
-                                $businessEntities,
-                                null,
-                                [
-                                    'class' => 'form-control select2',
-                                    'required',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('business.business_entities'),
-                                ],
-                            ) !!}
+                            {!! Form::label('business_entities_id', __('business.business_entities') . ':*') !!}
+                            {!! Form::select('business_entities_id', $businessEntities, null, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('business.business_entities'),
+                            ]) !!}
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
                         <div>
-                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}<span class="text-danger label-large">*</span>
+                            {!! Form::label('business_sites_id', __('business.business_locations') . ':*') !!}
                             {!! Form::select(
                                 'business_sites_id',
                                 $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
@@ -80,7 +75,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="clearfix customer_fields"></div>
+                <div class="clearfix"></div>
                 <div class="col-md-3 contact_type_div">
                     <div class="form-group">
                         {!! Form::label('type', __('contact.contact_type') . ':*') !!}
@@ -123,7 +118,7 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                        {!! Form::label('is_npwp', __('with NPWP') . ':*') !!}
                         {{-- <div> --}}
                         {!! Form::select(
                             'is_npwp',
@@ -132,7 +127,7 @@
                                 '0' => 'No',
                             ],
                             null,
-                            ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')],
+                            ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')],
                         ) !!}
                         {{-- </div> --}}
                     </div>
@@ -176,12 +171,8 @@
                 </div>
                 <div class="col-md-3 individual" style="display: none;">
                     <div class="form-group">
-                        {!! Form::label('first_name', __('business.first_name') . ':*') !!}
-                        {!! Form::text('first_name', null, [
-                            'class' => 'form-control',
-                            'required',
-                            'placeholder' => __('business.first_name'),
-                        ]) !!}
+                        {!! Form::label('first_name', __('business.first_name') . ':') !!}
+                        {!! Form::text('first_name', null, ['class' => 'form-control', 'placeholder' => __('business.first_name')]) !!}
                     </div>
                 </div>
                 <div class="col-md-3 individual" style="display: none;">
@@ -200,16 +191,14 @@
 
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('mobile', __('contact.mobile') . ':*') !!}
-
-                        {!! Form::text('mobile', null, ['class' => 'form-control', 'required', 'placeholder' => __('contact.mobile')]) !!}
+                        {!! Form::label('mobile', __('contact.mobile') . ':') !!}
+                        {!! Form::text('mobile', null, ['class' => 'form-control', 'placeholder' => __('contact.mobile')]) !!}
                     </div>
                 </div>
 
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('alternate_number', __('contact.alternate_contact_number') . ':') !!}
-
                         {!! Form::text('alternate_number', null, [
                             'class' => 'form-control',
                             'placeholder' => __('contact.alternate_contact_number'),

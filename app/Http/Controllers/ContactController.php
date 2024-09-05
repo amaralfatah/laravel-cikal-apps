@@ -1777,18 +1777,22 @@ class ContactController extends Controller
 
 	public function checkMobile(Request $request)
 	{
-		$business_id = $request->session()->get('user.business_id');
+		$mobile_number = $request->input('mobile_number');		
+		$contacts = [];
 
-		$mobile_number = $request->input('mobile_number');
+		// Check for contacts only if the phone number is filled
+		if(!empty($mobile_number)){
+			$business_id = $request->session()->get('user.business_id');
 
-		$query = Contact::where('business_id', $business_id)
-			->where('mobile', 'like', "%{$mobile_number}");
+			$query = Contact::where('business_id', $business_id)
+				->where('mobile', 'like', "%{$mobile_number}");
 
-		if (!empty($request->input('contact_id'))) {
-			$query->where('id', '!=', $request->input('contact_id'));
+			if (!empty($request->input('contact_id'))) {
+				$query->where('id', '!=', $request->input('contact_id'));
+			}
+
+			$contacts = $query->pluck('name')->toArray();
 		}
-
-		$contacts = $query->pluck('name')->toArray();
 
 		return [
 			'is_mobile_exists' => !empty($contacts),

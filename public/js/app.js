@@ -838,7 +838,10 @@ $(document).ready(function () {
                 },
             });
 
-        $('#contact_add_form').trigger('contactFormvalidationAdded');
+            $('#contact_add_form').trigger('contactFormvalidationAdded');
+
+            // Trigger change to take effect
+            $('select#contact_type_select').trigger('change');
     });
 
     $(document).on('click', '.edit_contact_button', function (e) {
