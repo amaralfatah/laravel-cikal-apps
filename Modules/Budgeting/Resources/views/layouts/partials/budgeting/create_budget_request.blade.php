@@ -38,7 +38,6 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('business_sites_id', __('Location site') . ':') !!}<span class="text-danger label-large">*</span>
-                                            {{-- {!! Form::select('business_sites_id', $sites, $sites_default->id ?? null, [ --}}
                                             {!! Form::select('business_sites_id', $sites, null, [
                                                 'class' => 'form-control select2',
                                                 'required',
@@ -49,32 +48,12 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    {{-- <div class="form-group" id="location_unit">
-                                        <div>
-                                            {!! Form::label('business_units_from_id', __('Location unit') . ':') !!}
-                                            {!! Form::select('business_units_from_id', $units, null, [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('business.business_units'),
-                                            ]) !!}
-                                        </div>
-                                    </div> --}}
+
                                     <div class="form-group">
                                         {!! Form::label('invoice_type', __('Invoice Types') . ':') !!}<span class="text-danger label-large">*</span>
                                         <div>
                                             {!! Form::select(
                                                 'invoice_type',
-                                                // [
-                                                //     'all' => 'All',
-                                                //     'split_by_amount' => 'Split By Amount',
-                                                //     'split_by_percent' => 'Split By Percent',
-                                                // ],
-                                                // 'all',
-                                                // [
-                                                //     'all' => 'Full Payment',
-                                                //     'split_by_amount' => 'Split Bill By Amount',
-                                                //     'split_by_percent' => 'Split Bill By Percent',
-                                                // ],
                                                 $invoiceTypes,
                                                 null,
                                                 ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required', 'placeholder' => 'Invoice Types'],
@@ -91,12 +70,6 @@
                                         <div>
                                             {!! Form::select(
                                                 'budget_type',
-                                                // [
-                                                //     'vendor_payment' => 'Vendor Payment',
-                                                //     'advance' => 'Advance',
-                                                //     'reimbursement' => 'Reimbursement',
-                                                //     'funds_receipt' => 'Funds Receipt',
-                                                // ],
                                                 $budgetTypes,
                                                 null,
                                                 ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
@@ -241,7 +214,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <div>
-                                        {!! Form::label('coa', __('COA Budget Plan') . ':') !!}<span class="text-danger label-large">*</span>
+                                        {!! Form::label('coa', __('Chart Of Account (CoA)') . ':') !!}<span class="text-danger label-large">*</span>
                                         {!! Form::select('coa', $chart_of_accounts, null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
@@ -309,7 +282,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <div>
-                                                    {!! Form::label('amount', __('Amount') . ':') !!}<span class="text-danger label-large">*</span>
+                                                    {!! Form::label('amount', __('Total Amount') . ':') !!}<span class="text-danger label-large">*</span>
                                                     {{-- {!! Form::number('amount', '', [ --}}
                                                     {!! Form::text('amount', '', [
                                                         'class' => 'form-control form-amount-header',
@@ -330,41 +303,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row col-md-12">
-                                <div class="col-md-8">
-                                    {{-- <div class="form-group">
-                                        {!! Form::label('split_units', __('Split by units') . ':') !!}
-                                        <div>
-                                            {!! Form::select('split_units', [], null, [
-                                                'disabled',
-                                                'class' => 'form-control select2',
-                                                'multiple',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'id' => 'split_units',
-                                            ]) !!}
-                                        </div>
-                                    </div> --}}
-                                </div>
-                                <div class="col-md-4">
-                                    {{-- <div class="form-group">
-                                                {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-                                                <div>
-                                                    {!! Form::select(
-                                                        'invoice_type',
-                                                        [
-                                                            'all' => 'All',
-                                                            'split_by_amount' => 'Split By Amount',
-                                                            'split_by_percent' => 'Split By Percent',
-                                                        ],
-                                                        'all',
-                                                        ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
-                                                    ) !!}
-                                                </div>
-                                            </div> --}}
-                                </div>
-                            </div>
-
                         </div>
                         <div class="row col-md-12">
                             <div class="col-md-8">
@@ -429,24 +367,18 @@
                                         ]) !!}
                                     </div>
                                 </div>
+                                <div class="form-group">
+                                    {!! Form::label('note', __('Notes / Remark') . ':') !!}
+                                    <div>
+                                        {!! Form::textarea('note', '', [
+                                            'class' => 'form-control',
+                                            'style' => 'width: 100%; height:100px;',
+                                            'placeholder' => __('Note / Remark'),
+                                        ]) !!}
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group">
-                                {{-- <div class="col-md-4">
-                                            {!! Form::label('invoice_type', __('Invoice Type') . ':') !!}
-                                            <div>
-                                                {!! Form::select(
-                                                    'invoice_type',
-                                                    [
-                                                        'all' => 'All',
-                                                        'split_by_amount' => 'Split By Amount',
-                                                        'split_by_percent' => 'Split By Percent',
-                                                    ],
-                                                    'all',
-                                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required'],
-                                                ) !!}
-                                            </div>
-                                        </div>
-                            </div> --}}
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('desc', __('Budget Description') . ':') !!}
@@ -532,6 +464,7 @@
                                                 <th>Category</th>
                                                 <th>Expense type</th>
                                                 <th>Budget type</th>
+                                                <th>Desc</th>
                                                 <th>Note</th>
                                                 <th>Qty</th>
                                                 <th>Amount</th>
@@ -549,29 +482,9 @@
                             </div>
                         </div>
                     </div>
-
-
-
-
-
-
-
-
-
-
-                    {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
-                    {{--        @include('budgeting::budget.modals.add_budget_owner_modal_wizard') --}}
                 @endslot
             @endcomponent
 
-            {{--        <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div> --}}
-            {{--        <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div> --}}
-            {{--        <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" --}}
-            {{--             aria-labelledby="gridSystemModalLabel"></div> --}}
-            {{--        <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" --}}
-            {{--             aria-labelledby="gridSystemModalLabel"></div> --}}
-            {{--        <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div> --}}
-            {{--        <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div> --}}
         @stop
 
 
@@ -597,107 +510,7 @@
             </style>
         @endsection
 
-        {{-- @section('css')
-        <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
-        <style>
-            table.split-table thead {
-                background-color: aliceblue;
-                padding: 10px;
-                text-align: center;
-                font-weight: 700;
-            }
-
-            table.split-table {
-                width: 100%;
-                text-align: center;
-            }
-
-            .select2-container .select2-selection--multiple {
-                min-height: 45px;
-            }
-
-            .sub-title {
-                text-align: center;
-                font-size: 16px;
-                border-bottom: 1px solid;
-                font-weight: 600;
-                padding: 5px;
-                margin-bottom: 30px;
-            }
-
-            .select2-selection--multiple {
-                overflow: hidden !important;
-                height: auto !important;
-            }
-
-            .budgeting_header_form {
-                background-color: aliceblue;
-                height: fit-content;
-                display: inline-block;
-                border-radius: 10px;
-            }
-
-            .form-item {
-                background-color: aliceblue;
-                height: fit-content;
-                display: inline-block;
-                border-radius: 10px;
-            }
-
-            .total-nominal {
-                font-weight: normal;
-            }
-
-            .total-label {
-                font-size: 12px;
-                float: right;
-                font-weight: 600;
-                padding: 0px;
-                margin-top: -23px;
-            }
-
-            .budget-table-div {
-                width: 100%;
-                margin-bottom: 20px;
-                overflow-x: scroll;
-                position: relative;
-            }
-
-            .budget-table {
-                min-width: 100%;
-                width: max-content;
-                border-collapse: collapse;
-            }
-
-            .budget-table td {
-                min-width: 150px;
-            }
-
-            .budget-table thead td {
-                font-size: 12px;
-                border: 1px solid black;
-                text-align: center;
-                vertical-align: middle !important;
-            }
-
-            .budget-table tbody td {
-                font-size: 12px;
-                padding: 0px 10px;
-                border: 1px solid black;
-                text-align: center;
-                vertical-align: middle !important;
-            }
-
-            .bg-cikal-blue {
-                border: 1px solid white !important;
-                background-color: var(--cikal-blue);
-                color: white;
-            }
-        </style>
-    @endsection --}}
-
         @section('javascript')
-            {{-- <script src="{{ Module::asset('budgeting:js/main.js') . '?version=' . config('budgeting.module_version') }}"></script> --}}
             <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
             <script type='text/javascript'>
                 document.addEventListener('DOMContentLoaded', () => {
@@ -719,15 +532,6 @@
                         data: dataTable,
                         scrollCollapse: true,
                         scrollX: true,
-                        // .sort((a, b) => {
-                        // // Compare financial_year first
-                        // if (a.financial_year !== b.financial_year) {
-                        //     return a.financial_year - b.financial_year;
-                        // }
-
-                        // If financial_year is the same, compare financial_month
-                        //     return a.financial_month - b.financial_month;
-                        // }),
                         searching: false,
                         paging: false,
                         info: false,
@@ -793,6 +597,11 @@
                                 defaultContent: '-',
                             },
                             {
+                                data: 'note',
+                                orderable: false,
+                                defaultContent: '-',
+                            },
+                            {
                                 data: 'quantity',
                                 orderable: false,
                                 defaultContent: 1,
@@ -819,7 +628,6 @@
                                 },
                             },
                         ],
-
                         columnDefs: [{
                                 targets: [0, 1, 2],
                                 visible: false,
@@ -880,14 +688,6 @@
                             });
                         },
                     });
-
-                    // document.querySelectorAll('.form-amount').forEach((element) => {
-                    //     // $('.form-amount').forEach((element) => {
-                    //     const unitId = element.getAttribute('data-unit-id');
-                    //     element.addEventListener('change', function () {
-                    //         console.log(`new  Value ${element.value}`);
-                    //     });
-                    // });
 
                     $('#budget_type').on('change', function() {
                         var selectedValue = $(this).val();
@@ -1139,23 +939,6 @@
                         $(this).val(formattedValue);
                     });
 
-                    // $('input#is_unplan').on('ifChecked', function(event) {
-                    //     alert('aaa')
-                    // });
-
-                    // $('.request-item').each(function (indexDiv, div) {
-                    //     console.log($(div).find('.input#is_unplan'))
-                    //     $(div).find('.input-icheck').each(function (index, el) {
-                    //         $(el).on('ifChecked', function (event) {
-                    //             getRequestCoa()
-                    //             $(div).find('.unplan-form').show();
-                    //         });
-                    //         $(el).on('ifUnchecked', function (event) {
-                    //             $(div).find('.unplan-form').hide();
-                    //         });
-                    //
-                    //     });
-                    // })
                     const currentYear = new Date().getFullYear();
                     const currentMonth = new Date().getMonth();
 
@@ -1949,7 +1732,6 @@
                             // addSelection()
                         } else if (id == 'submit-selection') {
                             if (!dataTable.length) {
-                                // toastr.error('please hit ADD button first');
                                 swal({
                                     title: `Budget request`,
                                     text: 'please hit ADD button first',
@@ -2040,11 +1822,12 @@
                                                             <tr>
                                                                 <td> Unit </td>
                                                                 <td> Budget COA name</td>
-                
+
                                                                 <td> Budget COA Detail</td>
                                                                 <td> Quantity </td>
                                                                 <td> amount </td>
                                                                 <td> Description </td>
+                                                                <td> Note </td>
                                                                 <td> total </td>
                                                             </tr>
                                                         </thead>
@@ -2065,6 +1848,7 @@
                                     tableSplit = tableSplit + '<td>' + d.amount ?? '-' +
                                         '</td>';
                                     tableSplit = tableSplit + '<td>' + d.desc ?? '-' + '</td>';
+                                    tableSplit = tableSplit + '<td>' + d.note ?? '-' + '</td>';
                                     tableSplit = tableSplit + '<td>' + formatCurrency(d.quantity *
                                             cleanValue(d.amount).toString()) ??
                                         '-' +
@@ -2617,41 +2401,6 @@
                     return groupedData;
                 }
 
-                // $('#budgeting_create_form')
-                //     .submit(function (e) {
-                //         e.preventDefault();
-                //     })
-                //     .validate({
-                //         submitHandler: function (form) {
-                //             e.preventDefault();
-                //             // var data = formCreateData
-                //             // const result = urlEncodedStringToJson(data);
-                //             //
-                //             // // console.log(JSON.stringify(result, null, 2));
-                //             // // console.log(data, $(form))
-                //             // $.ajax({
-                //             //     method: 'POST',
-                //             //     url: $(form).attr('action'),
-                //             //     dataType: 'json',
-                //             //     data: {'budget_requests': budgetRequestDetails},
-                //             //     beforeSend: function (xhr) {
-                //             //         __disable_submit_button($(form).find('button[type="submit"]'));
-                //             //     },
-                //             //     success: function (result) {
-                //             //         if (result.success == true) {
-                //             //             var tbody = document.getElementById('budget-request-list');
-                //             //             tbody.innerHTML = '';
-                //             //             $('div.budget_add_modal').modal('hide');
-                //             //             // $('div.location_edit_modal').modal('hide');
-                //             //             toastr.success(result.msg);
-                //             //             budget_table.ajax.reload();
-                //             //         } else {
-                //             //             toastr.error(result.msg);
-                //             //         }
-                //             //     },
-                //             // });
-                //         },
-                //     });
 
                 $(document).on('change', '#show_all_entities', function() {
                     var entitiesDropdown = $('#business_entities_id');
