@@ -819,6 +819,9 @@
                                             '.form-quantity[data-unit-id="' + unitId + '"]');
                                         qtyInputEl.val($('#quantity').val());
 
+                                        var descValue = $('#desc').val();
+                                        $('.split-units textarea[name="budget-desc"]').val(descValue);
+
                                         // if ($('#invoice_type').val() === 'split_by_amount') {
                                         if ($('#invoice_type').val() === '2') {
                                             const eachAmount = Math.round(amountHeader /
@@ -869,9 +872,6 @@
                                 if (multipleSelect.length > 0 && unitId == 'title') {
                                     $(sel).show();
                                 } else {
-                                    // console.log(multipleSelect.indexOf(unitId), multipleSelect,
-                                    //     unitId, $(
-                                    //         sel));
                                     $(sel).hide();
                                 }
                             }
