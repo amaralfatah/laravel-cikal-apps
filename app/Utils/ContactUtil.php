@@ -217,7 +217,10 @@ class ContactUtil extends Util
 
 	public function getContactQuery($business_id, $type, $contact_ids = [])
 	{
-		$query = Contact::leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id')
+		$query = Contact::leftJoin('business_locations as bl', 'contacts.business_entities_id', '=', 'bl.id')
+			->leftJoin('business_locations_sites as bls', 'contacts.business_sites_id', '=', 'bls.id')
+			->leftJoin('business_units as bu', 'contacts.business_units_id', '=', 'bu.id')
+			->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id')
 			->leftjoin('customer_groups AS cg', 'contacts.customer_group_id', '=', 'cg.id')
 			->where('contacts.business_id', $business_id);
 
@@ -236,6 +239,12 @@ class ContactUtil extends Util
 
 		$query->select([
 			'contacts.*',
+			'bl.id as entities_id',
+			'bl.name as entities_name',
+			'bls.id as sites_id',
+			'bls.name as sites_name',
+			'bu.id as units_id',
+			'bu.name as units_name',
 			'cg.name as customer_group',
 			DB::raw("SUM(IF(t.type = 'opening_balance', final_total, 0)) as opening_balance"),
 			DB::raw("SUM(IF(t.type = 'opening_balance', (SELECT SUM(IF(is_return = 1,-1*amount,amount)) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as opening_balance_paid"),

@@ -522,6 +522,9 @@ $(document).ready(function () {
     if (contact_table_type == 'supplier') {
         var columns = [
             { data: 'action', searchable: false, orderable: false },
+            { data: 'entities_name', name: 'entities_name' },
+            { data: 'sites_name', name: 'sites_name' },
+            { data: 'units_name', name: 'units_name' },
             { data: 'contact_id', name: 'contact_id' },
             { data: 'supplier_business_name', name: 'supplier_business_name' },
             { data: 'name', name: 'name' },
@@ -835,7 +838,10 @@ $(document).ready(function () {
                 },
             });
 
-        $('#contact_add_form').trigger('contactFormvalidationAdded');
+            $('#contact_add_form').trigger('contactFormvalidationAdded');
+
+            // Trigger change to take effect
+            $('select#contact_type_select').trigger('change');
     });
 
     $(document).on('click', '.edit_contact_button', function (e) {

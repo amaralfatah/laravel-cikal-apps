@@ -156,6 +156,11 @@
                     <thead>
                         <tr>
                             <th>@lang('messages.action')</th>
+                            @if ($type == 'supplier')
+                                <th>@lang('business.business_entities')</th>
+                                <th>@lang('business.business_locations')</th>
+                                <th>@lang('business.business_units')</th>
+                            @endif
                             <th>@lang('lang_v1.contact_id')</th>
                             @if ($type == 'supplier')
                                 <th>@lang('business.business_name')</th>

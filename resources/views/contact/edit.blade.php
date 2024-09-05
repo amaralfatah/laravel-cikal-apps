@@ -27,7 +27,55 @@
         <div class="modal-body">
 
             <div class="row">
-
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_entities_id', __('business.business_entities') . ':*') !!}
+                            {!! Form::select('business_entities_id', $businessEntities, $contact->business_entities_id ?? null, [
+                                'class' => 'form-control select2',
+                                'required',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('business.business_entities'),
+                            ]) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_sites_id', __('business.business_locations') . ':*') !!}
+                            {!! Form::select(
+                                'business_sites_id',
+                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
+                                $contact->business_sites_id ?? null,
+                                [
+                                    'class' => 'form-control select2',
+                                    'required',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_locations'),
+                                ],
+                            ) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                            {!! Form::select(
+                                'business_units_id',
+                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
+                                $contact->business_units_id ?? null,
+                                [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_units'),
+                                ],
+                            ) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix customer_fields"></div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('type', __('contact.contact_type') . ':*') !!}
@@ -71,7 +119,7 @@
 
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('is_npwp', __('with NPWP') . ':') !!}
+                        {!! Form::label('is_npwp', __('with NPWP') . ':*') !!}
                         <div>
                             {!! Form::select(
                                 'is_npwp',
@@ -80,7 +128,7 @@
                                     '0' => 'No',
                                 ],
                                 $contact->is_npwp,
-                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')],
+                                ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Select NPWP')],
                             ) !!}
                         </div>
                     </div>
@@ -103,7 +151,6 @@
                 <div class="col-md-4 customer_fields">
                     <div class="form-group">
                         {!! Form::label('customer_group_id', __('lang_v1.customer_group') . ':') !!}
-
                         {!! Form::select('customer_group_id', $customer_groups, $contact->customer_group_id, [
                             'class' => 'form-control',
                         ]) !!}
@@ -113,7 +160,6 @@
                 <div class="col-md-4 business">
                     <div class="form-group">
                         {!! Form::label('supplier_business_name', __('business.business_name') . ':') !!}
-
                         {!! Form::text('supplier_business_name', $contact->supplier_business_name, [
                             'class' => 'form-control',
                             'placeholder' => __('business.business_name'),
@@ -132,10 +178,9 @@
                 </div>
                 <div class="col-md-3 individual">
                     <div class="form-group">
-                        {!! Form::label('first_name', __('business.first_name') . ':*') !!}
+                        {!! Form::label('first_name', __('business.first_name') . ':') !!}
                         {!! Form::text('first_name', $contact->first_name, [
                             'class' => 'form-control',
-                            'required',
                             'placeholder' => __('business.first_name'),
                         ]) !!}
                     </div>
@@ -159,14 +204,11 @@
                     </div>
                 </div>
                 <div class="clearfix"></div>
-
                 <div class="col-md-3">
                     <div class="form-group">
-                        {!! Form::label('mobile', __('contact.mobile') . ':*') !!}
-
+                        {!! Form::label('mobile', __('contact.mobile') . ':') !!}
                         {!! Form::text('mobile', $contact->mobile, [
                             'class' => 'form-control',
-                            'required',
                             'placeholder' => __('contact.mobile'),
                         ]) !!}
                     </div>
@@ -174,7 +216,6 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('alternate_number', __('contact.alternate_contact_number') . ':') !!}
-
                         {!! Form::text('alternate_number', $contact->alternate_number, [
                             'class' => 'form-control',
                             'placeholder' => __('contact.alternate_contact_number'),
@@ -184,7 +225,6 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('landline', __('contact.landline') . ':') !!}
-
                         {!! Form::text('landline', $contact->landline, [
                             'class' => 'form-control',
                             'placeholder' => __('contact.landline'),
@@ -194,16 +234,16 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('email', __('business.email') . ':') !!}
-
-                        {!! Form::email('email', $contact->email, ['class' => 'form-control', 'placeholder' => __('business.email')]) !!}
+                        {!! Form::email('email', $contact->email, [
+                            'class' => 'form-control',
+                            'placeholder' => __('business.email'),
+                        ]) !!}
                     </div>
                 </div>
 
-                <div class="col-sm-4">
-                    <div class="form-group individual">
+                <div class="col-sm-4 individual">
+                    <div class="form-group">
                         {!! Form::label('dob', __('lang_v1.dob') . ':') !!}
-
-
                         {!! Form::text('dob', !empty($contact->dob) ? @format_date($contact->dob) : null, [
                             'class' => 'form-control dob-date-picker',
                             'placeholder' => __('lang_v1.dob'),
@@ -710,3 +750,58 @@
 
     </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+
+<script type="text/javascript">
+    function getSites() {
+        const data = {
+            entities_id: $('#business_entities_id').val(),
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#business_sites_id').html(result);
+            },
+        });
+    }
+
+    function getUnits() {
+        let data = {
+            sites_id: $("#business_sites_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#business_units_id').html(result);
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        $('#type').select2();
+        $('#contact_type_select').select2();
+        $('#is_npwp').select2();
+        $('#tax_rates_id').select2();
+
+        $('#contact_add_form').submit(function(e) {
+            e.preventDefault();
+        });
+
+        let $businessEntitiesSelect = $('#business_entities_id');
+        $businessEntitiesSelect.on('select2:select', function(e) {
+            getSites();
+        });
+
+        let $businessSitesSelect = $('#business_sites_id');
+        $businessSitesSelect.on('select2:select', function(e) {
+            getUnits();
+        });
+    });
+</script>

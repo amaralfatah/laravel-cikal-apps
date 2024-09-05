@@ -169,14 +169,14 @@ class ContactController extends Controller
 				}
 				return '<span>' . $value . '</span>';
 			})
-			->addColumn('address', '{{implode(", ", array_filter([$address_line_1, $address_line_2, $city, $state, $country, $zip_code]))}}')
+			->addColumn('address', '{{ implode(", ", array_filter([$address_line_1, $address_line_2, $city, $state, $country, $zip_code])) }}')
 			->addColumn(
 				'due',
-				'<span class="contact_due" data-orig-value="{{$total_purchase - $purchase_paid - $total_ledger_discount}}" data-highlight=false>@format_currency($total_purchase - $purchase_paid - $total_ledger_discount)</span>'
+				'<span class="contact_due" data-orig-value="{{ $total_purchase - $purchase_paid - $total_ledger_discount }}" data-highlight=false>@format_currency($total_purchase - $purchase_paid - $total_ledger_discount)</span>'
 			)
 			->addColumn(
 				'return_due',
-				'<span class="return_due" data-orig-value="{{$total_purchase_return - $purchase_return_paid}}" data-highlight=false>@format_currency($total_purchase_return - $purchase_return_paid)'
+				'<span class="return_due" data-orig-value="{{ $total_purchase_return - $purchase_return_paid }}" data-highlight=false>@format_currency($total_purchase_return - $purchase_return_paid)'
 			)
 			->addColumn(
 				'action',
@@ -274,12 +274,7 @@ class ContactController extends Controller
 
 				return $html;
 			})
-			->editColumn('pay_term', '
-                @if(!empty($pay_term_type) && !empty($pay_term_number))
-                    {{$pay_term_number}}
-                    @lang("lang_v1.".$pay_term_type)
-                @endif
-            ')
+			->editColumn('pay_term', '@if(!empty($pay_term_type) && !empty($pay_term_number)) {{ $pay_term_number }} @lang("lang_v1.".$pay_term_type) @endif')
 			->editColumn('name', function ($row) {
 				if ($row->contact_status == 'inactive') {
 					return $row->name . ' <small class="label pull-right bg-red no-print">' . __('lang_v1.inactive') . '</small>';
@@ -287,7 +282,7 @@ class ContactController extends Controller
 					return $row->name;
 				}
 			})
-			->editColumn('created_at', '{{@format_date($created_at)}}')
+			->editColumn('created_at', '{{ @format_date($created_at) }}')
 			->removeColumn('opening_balance_paid')
 			->removeColumn('type')
 			->removeColumn('id')
@@ -395,14 +390,14 @@ class ContactController extends Controller
 		}
 
 		$contacts       = Datatables::of($query)
-			->addColumn('address', '{{implode(", ", array_filter([$address_line_1, $address_line_2, $city, $state, $country, $zip_code]))}}')
+			->addColumn('address', '{{ implode(", ", array_filter([$address_line_1, $address_line_2, $city, $state, $country, $zip_code])) }}')
 			->addColumn(
 				'due',
-				'<span class="contact_due" data-orig-value="{{$total_invoice - $invoice_received - $total_ledger_discount}}" data-highlight=true>@format_currency($total_invoice - $invoice_received - $total_ledger_discount)</span>'
+				'<span class="contact_due" data-orig-value="{{ $total_invoice - $invoice_received - $total_ledger_discount }}" data-highlight=true>@format_currency($total_invoice - $invoice_received - $total_ledger_discount)</span>'
 			)
 			->addColumn(
 				'return_due',
-				'<span class="return_due" data-orig-value="{{$total_sell_return - $sell_return_paid}}" data-highlight=false>@format_currency($total_sell_return - $sell_return_paid)</span>'
+				'<span class="return_due" data-orig-value="{{ $total_sell_return - $sell_return_paid }}" data-highlight=false>@format_currency($total_sell_return - $sell_return_paid)</span>'
 			)
 			->addColumn(
 				'action',
@@ -507,12 +502,7 @@ class ContactController extends Controller
 
 				return $html;
 			})
-			->editColumn('pay_term', '
-                @if(!empty($pay_term_type) && !empty($pay_term_number))
-                    {{$pay_term_number}}
-                    @lang("lang_v1.".$pay_term_type)
-                @endif
-            ')
+			->editColumn('pay_term', '@if(!empty($pay_term_type) && !empty($pay_term_number)) {{ $pay_term_number }} @lang("lang_v1.".$pay_term_type) @endif')
 			->editColumn('name', function ($row) {
 				$name = $row->name;
 				if ($row->contact_status == 'inactive') {
@@ -525,8 +515,8 @@ class ContactController extends Controller
 
 				return $name;
 			})
-			->editColumn('total_rp', '{{$total_rp ?? 0}}')
-			->editColumn('created_at', '{{@format_date($created_at)}}')
+			->editColumn('total_rp', '{{ $total_rp ?? 0 }}')
+			->editColumn('created_at', '{{ @format_date($created_at) }}')
 			->removeColumn('total_invoice')
 			->removeColumn('opening_balance_paid')
 			->removeColumn('invoice_received')
@@ -599,6 +589,11 @@ class ContactController extends Controller
 		$businessUnits = BusinessUnits::where('is_active', '1')->where('business_id', '1')->pluck('name', 'id');
 
 		$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+		$defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
+        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+		$businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
+        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+
 		// $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
 		//Added check because $users is of no use if enable_contact_assign if false
 		$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
@@ -615,7 +610,7 @@ class ContactController extends Controller
 			->pluck('name', 'id') ?? [];
 
 		return view('contact.create')
-			->with(compact('types', 'customer_groups', 'selected_type', 'module_form_parts', 'users', 'taxRates', 'coa'));
+			->with(compact('types', 'customer_groups', 'businessEntities', 'businessSites', 'businessUnits', 'businessIdentityDefault', 'selected_type', 'module_form_parts', 'users', 'taxRates', 'coa'));
 	}
 
 	/**
@@ -642,12 +637,23 @@ class ContactController extends Controller
 			}
 
 			$props = $request->all();
+
+			if(blank($props['business_entities_id'])) {
+				return response()->json(['success' => false, 'msg' => 'please select business entities']);
+			}
+
+			if(blank($props['business_sites_id'])) {
+				return response()->json(['success' => false, 'msg' => 'please select business site']);
+			}
+
 			if (blank($props['type'])) {
 				return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
 			}
+
 			if (blank($props['tax_rates_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please input tax rates']);
 			}
+
 			if (blank($props['coa_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please input coa code']);
 			}
@@ -657,6 +663,7 @@ class ContactController extends Controller
 			}
 
 			$input = $request->only([
+				'business_entities_id', 'business_sites_id', 'business_units_id',
 				'type', 'supplier_business_name', 'coa_id',
 				'prefix', 'first_name', 'middle_name', 'last_name', 'tax_number', 'pay_term_number', 'pay_term_type',
 				'mobile', 'landline', 'alternate_number', 'city', 'state', 'country', 'address_line_1', 'address_line_2',
@@ -845,6 +852,8 @@ class ContactController extends Controller
 			$businessUnits = BusinessUnits::where('is_active', '1')->where('business_id', '1')->pluck('name', 'id');
 
 			$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+			$businessSites = BusinessEntities::siteByEntities($contact->business_entities_id);
+            $businessUnits = BusinessUnits::unitBysites($contact->business_sites_id);
 
 			$coa = (new CoreServices())->getChartOfAccount([
 				'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
@@ -857,7 +866,7 @@ class ContactController extends Controller
 				->whereNotNull('gl_code')
 				->pluck('name', 'id') ?? [];
 			return view('contact.edit')
-				->with(compact('contact', 'types', 'customer_groups', 'opening_balance', 'users', 'taxRates', 'coa'));
+				->with(compact('contact', 'types', 'customer_groups', 'businessEntities', 'businessSites', 'businessUnits', 'businessIdentityDefault', 'opening_balance', 'users', 'taxRates', 'coa'));
 		}
 	}
 
@@ -877,6 +886,7 @@ class ContactController extends Controller
 		if (request()->ajax()) {
 			try {
 				$input = $request->only([
+					'business_entities_id', 'business_sites_id', 'business_units_id',
 					'type', 'supplier_business_name', 'prefix', 'first_name', 'middle_name', 'last_name',
 					'tax_number', 'pay_term_number', 'pay_term_type', 'mobile', 'address_line_1', 'address_line_2', 'zip_code',
 					'dob', 'alternate_number', 'city', 'state', 'country', 'landline', 'customer_group_id', 'contact_id',
@@ -1767,18 +1777,22 @@ class ContactController extends Controller
 
 	public function checkMobile(Request $request)
 	{
-		$business_id = $request->session()->get('user.business_id');
+		$mobile_number = $request->input('mobile_number');		
+		$contacts = [];
 
-		$mobile_number = $request->input('mobile_number');
+		// Check for contacts only if the phone number is filled
+		if(!empty($mobile_number)){
+			$business_id = $request->session()->get('user.business_id');
 
-		$query = Contact::where('business_id', $business_id)
-			->where('mobile', 'like', "%{$mobile_number}");
+			$query = Contact::where('business_id', $business_id)
+				->where('mobile', 'like', "%{$mobile_number}");
 
-		if (!empty($request->input('contact_id'))) {
-			$query->where('id', '!=', $request->input('contact_id'));
+			if (!empty($request->input('contact_id'))) {
+				$query->where('id', '!=', $request->input('contact_id'));
+			}
+
+			$contacts = $query->pluck('name')->toArray();
 		}
-
-		$contacts = $query->pluck('name')->toArray();
 
 		return [
 			'is_mobile_exists' => !empty($contacts),
