@@ -27,7 +27,60 @@
         <div class="modal-body">
 
             <div class="row">
-
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_entities_id', __('business.business_entities')) !!}<span class="text-danger label-large">*</span>
+                            {!! Form::select(
+                                'business_entities_id',
+                                $businessEntities,
+                                $contact->business_entities_id ?? null,
+                                [
+                                    'class' => 'form-control select2',
+                                    'required',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_entities'),
+                                ],
+                            ) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}<span class="text-danger label-large">*</span>
+                            {!! Form::select(
+                                'business_sites_id',
+                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
+                                $contact->business_sites_id ?? null,
+                                [
+                                    'class' => 'form-control select2',
+                                    'required',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_locations'),
+                                ],
+                            ) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div>
+                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                            {!! Form::select(
+                                'business_units_id',
+                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
+                                $contact->business_units_id ?? null,
+                                [
+                                    'class' => 'form-control select2',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_units'),
+                                ],
+                            ) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix customer_fields"></div>
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('type', __('contact.contact_type') . ':*') !!}
@@ -710,3 +763,58 @@
 
     </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+
+<script type="text/javascript">
+     function getSites() {
+        const data = {
+            entities_id: $('#business_entities_id').val(),
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-entities/get-entities',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#business_sites_id').html(result);
+            },
+        });
+    }
+
+    function getUnits() {
+        let data = {
+            sites_id: $("#business_sites_id").val()
+        };
+
+        $.ajax({
+            method: 'GET',
+            url: '/business-units/get-units',
+            dataType: 'html',
+            data: data,
+            success: function(result) {
+                $('select#business_units_id').html(result);
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        $('#type').select2();
+        $('#contact_type_select').select2();
+        $('#is_npwp').select2();
+        $('#tax_rates_id').select2();
+
+        $('#contact_add_form').submit(function(e) {
+            e.preventDefault();
+        });
+
+        let $businessEntitiesSelect = $('#business_entities_id');
+        $businessEntitiesSelect.on('select2:select', function(e) {
+            getSites();
+        });
+
+        let $businessSitesSelect = $('#business_sites_id');
+        $businessSitesSelect.on('select2:select', function(e) {
+            getUnits();
+        });
+    });
+</script>
