@@ -27,12 +27,12 @@
         <div class="modal-body">
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-4 supplier_fields">
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_entities_id', __('business.business_entities') . ':*') !!}
                             {!! Form::select('business_entities_id', $businessEntities, $contact->business_entities_id ?? null, [
-                                'class' => 'form-control select2',
+                                'class' => 'form-control select2 business_entities_select',
                                 'required',
                                 'style' => 'width: 100%;',
                                 'placeholder' => __('business.business_entities'),
@@ -40,7 +40,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4 supplier_fields">
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_sites_id', __('business.business_locations') . ':*') !!}
@@ -49,7 +49,7 @@
                                 $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
                                 $contact->business_sites_id ?? null,
                                 [
-                                    'class' => 'form-control select2',
+                                    'class' => 'form-control select2 business_sites_select',
                                     'required',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('business.business_locations'),
@@ -58,7 +58,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4 supplier_fields">
                     <div class="form-group">
                         <div>
                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
@@ -67,7 +67,7 @@
                                 $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
                                 $contact->business_units_id ?? null,
                                 [
-                                    'class' => 'form-control select2',
+                                    'class' => 'form-control select2 business_units_select',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('business.business_units'),
                                 ],
@@ -295,10 +295,9 @@
 
                 @if (config('constants.enable_contact_assign') && $contact->type !== 'lead')
                     <!-- User in create customer & supplier -->
-                    <div class="col-md-6">
+                    <div class="col-md-6 customer_fields">
                         <div class="form-group">
                             {!! Form::label('assigned_to_users', __('lang_v1.assigned_to') . ':') !!}
-
                             {!! Form::select('assigned_to_users[]', $users, $assigned_to_users ?? [], [
                                 'class' => 'form-control select2',
                                 'id' => 'assigned_to_users',

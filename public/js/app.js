@@ -726,9 +726,13 @@ $(document).ready(function () {
         if ($('select#contact_type').val() == 'customer') {
             $('div.supplier_fields').hide();
             $('div.customer_fields').show();
+            $('select.business_entities_select').removeAttr('required');
+            $('select.business_entities_select').removeAttr('aria-required');
         } else if ($('select#contact_type').val() == 'supplier') {
             $('div.supplier_fields').show();
             $('div.customer_fields').hide();
+            $('select.business_entities_select').attr('required', true);
+            $('select.business_entities_select').attr('aria-required', true);
         } else if ($('select#contact_type').val() == 'lead') {
             $('div.supplier_fields').hide();
             $('div.customer_fields').hide();
@@ -736,6 +740,8 @@ $(document).ready(function () {
             $('div.pay_term').hide();
             $('div.lead_additional_div').show();
             $('div.shipping_addr_div').hide();
+            $('select.business_entities_select').removeAttr('required');
+            $('select.business_entities_select').removeAttr('aria-required');
         }
 
         $('select#contact_type').change(function () {
@@ -744,12 +750,18 @@ $(document).ready(function () {
             if (t == 'supplier') {
                 $('div.supplier_fields').fadeIn();
                 $('div.customer_fields').fadeOut();
+                $('select.business_entities_select').attr('required', true);
+                $('select.business_entities_select').attr('aria-required', true);
             } else if (t == 'both') {
                 $('div.supplier_fields').fadeIn();
                 $('div.customer_fields').fadeIn();
+                $('select.business_entities_select').attr('required', true);
+                $('select.business_entities_select').attr('aria-required', true);
             } else if (t == 'customer') {
                 $('div.customer_fields').fadeIn();
                 $('div.supplier_fields').fadeOut();
+                $('select.business_entities_select').removeAttr('required');
+                $('select.business_entities_select').removeAttr('aria-required');
             } else if (t == 'lead') {
                 $('div.customer_fields').fadeOut();
                 $('div.supplier_fields').fadeOut();
@@ -757,6 +769,8 @@ $(document).ready(function () {
                 $('div.pay_term').fadeOut();
                 $('div.lead_additional_div').fadeIn();
                 $('div.shipping_addr_div').hide();
+                $('select.business_entities_select').removeAttr('required');
+                $('select.business_entities_select').removeAttr('aria-required');
             }
         });
 
