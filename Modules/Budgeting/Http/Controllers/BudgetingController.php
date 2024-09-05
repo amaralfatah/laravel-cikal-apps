@@ -458,7 +458,7 @@ class BudgetingController extends Controller
                         $budgetDetail['budget_date'] = $budgetDetail['financial_year'] . '-' . $budgetDetail['financial_month'] . '-01';
                         $budgetDetail['id'] = $budgetDetail['id'] ?? $budgetDetailId ?? $id;
 
-                        //conclusion to add severaal field in approval histories coa_id,coa_sub_id,year,month,amount to perform query approval history for approval list budget plan  
+                        //conclusion to add severaal field in approval histories coa_id,coa_sub_id,year,month,amount to perform query approval history for approval list budget plan
                         // $data = json_decode($json->data, true);
 
                         $isHistoryExist =  BudgetApprovalHistory::withTrashed()
@@ -1701,17 +1701,15 @@ class BudgetingController extends Controller
                 'budget_requests.*.payment_type2' => 'string|required',
                 'budget_requests.*.budget_type' => 'string|required',
                 'budget_requests.*.desc' => 'string|nullable',
+                'budget_requests.*.note' => 'string|nullable',
                 'budget_requests.*.vendor_id' => 'integer|nullable',
                 'budget_requests.*.employee_id' => 'integer|nullable',
                 'budget_requests.*.employee_name' => 'string|nullable',
                 'budget_requests.*.invoice_number' => 'string|nullable',
                 'budget_requests.*.invoice_date' => 'string|nullable',
-                //                'budget_requests.*.split_business_units' => 'nullable|array|required_if:budget_requests.*.invoice_type,split_by_amount',
-
                 'budget_requests.*.split_units' => 'nullable|array|required_if:invoice_type,split',
                 'budget_requests.*.split_units.*.business_entities_id' => 'string|required',
                 'budget_requests.*.split_units.*.business_sites_id' => 'string|required',
-                // 'budget_requests.*.split_units.*.business_units_from_id' => 'required|nullable',
                 'budget_requests.*.split_units.*.business_units_from_id' => 'string|nullable',
                 'budget_requests.*.split_units.*.business_units_id' => 'string|nullable',
                 'budget_requests.*.split_units.*.amount' => 'nullable|numeric|required_if:budget_requests.*.invoice_type,split_by_amount',
@@ -1729,11 +1727,9 @@ class BudgetingController extends Controller
             ]);
 
             $payloads = $validation->validate();
-            // return response()->json(['payload' => ((object) collect($payloads['budget_requests'])->first())->vendor_id]);
             $vendorId = $payloads['budget_requests'][0]['vendor_id'];
             $employee_vendor_id = $payloads['budget_requests'][0]['employee_id'];
             $payloads['budget_requests'][0]['employee_vendor_id'] = $payloads['budget_requests'][0]['employee_id'];
-            // $amount  = $payloads['budget_requests'][0]['amount'];
             $amount  = $payloads['budget_requests'][0]['amount'] * $payloads['budget_requests'][0]['quantity'];
             if (!empty($vendorId)) {
                 // get tax rate from contact via vendor id
@@ -1770,6 +1766,7 @@ class BudgetingController extends Controller
                 withValidation: true
             );
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
+
             //            $this->budgetService->validateBudgetAmount($payload);
             $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
             // $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
@@ -1907,13 +1904,6 @@ class BudgetingController extends Controller
                     $data['total_before_tax'] = $data['amount'];
                     $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
 
-                    // this commented because to insseert to transaction table  should be one  because it gooing  to bee proccesss to payment and jurrnal
-                    // $transactions[] = $this->budgetService->createTransactionData(
-                    //     userId: auth()->user()->id,
-                    //     budgetSplitBills: $data,
-                    //     businessId: auth()->user()->business_id,
-                    //     budgetRequest: $saveBudgetRequest
-                    // );
                 }
             }
             // return response()->json(['ddaata' => $transactions]);
@@ -1957,7 +1947,7 @@ class BudgetingController extends Controller
                     $notificationMail->title('New Budget Request Approval')
                         ->text('There is a new budget request, please approve this:');
 
-                    // --creator // apakah properties recipieent diamil ddari payload atau budgetRequestData  
+                    // --creator // apakah properties recipieent diamil ddari payload atau budgetRequestData
                     // sementara dari payload bukan payloads juga itu tidak ada properties  recipieent mungkin bissa ambil dari saveBudgetRequest
                     // $recipients = User::whereIn('id', json_decode($payload['recipient'] ?? '[]'))->get();
                     $recipients = User::whereIn('id', json_decode($saveBudgetRequest->recipient ?? '[]'))->get();
