@@ -15,7 +15,7 @@
                 Permintaan Anggaran
             </div>
             <div class="img" style="display: flex;">
-                <img src="/img/default.png" alt="">
+                <img src="{{ asset('default.png') }}" alt="cikal">
                 <h2>CIKAL</h2>
             </div>
         </div>
@@ -385,9 +385,9 @@
 
 </html>
 <script>
-    window.onload = function() {
-        window.print();
-    };
+    // window.onload = function() {
+    //     // window.print();
+    // };
 
     function formatNumber(number) {
         return new Intl.NumberFormat("id-ID", {
@@ -397,6 +397,7 @@
     }
 </script>
 <style>
+
     @page {
         size: A4;
         /* size: Legal; */

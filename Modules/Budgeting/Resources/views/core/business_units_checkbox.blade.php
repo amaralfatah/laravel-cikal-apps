@@ -176,17 +176,18 @@
                                     </div>
                                 </div>
                                 <div class=" col-md-10">
-                                    {{-- <div class="form-group">
+                                    <div class="form-group">
                                         {!! Form::label('desc', __('Description') . ':') !!}
                                         <div style="height: 100px">
-                                            {!! Form::textarea('desc', '', [
+                                            {!! Form::textarea('budget-desc', '', [
                                                 'class' => 'form-control',
+                                                'disabled',
                                                 'style' => 'width: 100%; height:100px;',
                                                 'placeholder' => __('Description'),
                                                 'data-unit-id' => $unit['id'],
                                             ]) !!}
                                         </div>
-                                    </div> --}}
+                                    </div>
 
                                 </div>
                             </div>

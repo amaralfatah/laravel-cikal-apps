@@ -273,10 +273,6 @@
         </style>
     @endsection
 
-
-
-
-
     @section('css')
         <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
     @endsection
