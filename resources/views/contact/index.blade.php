@@ -100,7 +100,7 @@
                 </div>
             @endif
 
-            @if (config('constants.enable_contact_assign') === true)
+            @if (config('constants.enable_contact_assign') === true && $type !== 'lead' && $type !== 'supplier')
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::mylabel('assigned_to', __('lang_v1.assigned_to') . ':') !!}

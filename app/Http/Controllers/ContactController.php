@@ -638,16 +638,18 @@ class ContactController extends Controller
 
 			$props = $request->all();
 
-			if(blank($props['business_entities_id'])) {
-				return response()->json(['success' => false, 'msg' => 'please select business entities']);
-			}
-
-			if(blank($props['business_sites_id'])) {
-				return response()->json(['success' => false, 'msg' => 'please select business site']);
-			}
-
 			if (blank($props['type'])) {
 				return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
+			}
+
+			if($props['type'] == 'supplier'){
+				if(blank($props['business_entities_id'])) {
+					return response()->json(['success' => false, 'msg' => 'please select business entities']);
+				}
+	
+				if(blank($props['business_sites_id'])) {
+					return response()->json(['success' => false, 'msg' => 'please select business site']);
+				}
 			}
 
 			if (blank($props['tax_rates_id'])) {
@@ -713,6 +715,12 @@ class ContactController extends Controller
 
 			$input['credit_limit']    = $request->input('credit_limit') != '' ? $this->commonUtil->num_uf($request->input('credit_limit')) : null;
 			$input['opening_balance'] = $this->commonUtil->num_uf($request->input('opening_balance'));
+
+			if ($input['type'] != 'supplier' && $input['type'] != 'both') {
+				$input['business_entities_id'] = null;
+				$input['business_sites_id'] = null;
+				$input['business_units_id'] = null;
+			}
 
 			DB::beginTransaction();
 			$output = $this->contactUtil->createNewContact($input);
@@ -883,6 +891,22 @@ class ContactController extends Controller
 			abort(403, 'Unauthorized action.');
 		}
 
+		$props = $request->all();
+
+		if (blank($props['type'])) {
+			return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
+		}
+
+		if($props['type'] == 'supplier'){
+			if(blank($props['business_entities_id'])) {
+				return response()->json(['success' => false, 'msg' => 'please select business entities']);
+			}
+
+			if(blank($props['business_sites_id'])) {
+				return response()->json(['success' => false, 'msg' => 'please select business site']);
+			}
+		}
+
 		if (request()->ajax()) {
 			try {
 				$input = $request->only([
@@ -932,6 +956,12 @@ class ContactController extends Controller
 
 				if (!$this->moduleUtil->isSubscribed($business_id)) {
 					return $this->moduleUtil->expiredResponse();
+				}
+
+				if ($input['type'] != 'supplier' && $input['type'] != 'both') {
+					$input['business_entities_id'] = null;
+					$input['business_sites_id'] = null;
+					$input['business_units_id'] = null;
 				}
 
 				$output = $this->contactUtil->updateContact($input, $id, $business_id);
