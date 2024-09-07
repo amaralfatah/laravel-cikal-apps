@@ -513,13 +513,11 @@ class BudgetViewDataService
         $owner = null;
         $budgetApprovalHistories = $query->budgetApproval->budgetApprovalHistories;
         foreach ($budgetApprovalHistories as $history) {
-            if ($history['change_by'] == 'owner') {
-                $owner = [
-                    'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
-                    'created_at' => $history->created_at
-                ];
-                break;
-            }
+            $owner = [
+                'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
+                'created_at' => $history->created_at
+            ];
+
         }
         $userContact = null;
         if ($query->budget_type == '2' && !empty($query->userContact)) {
@@ -534,6 +532,8 @@ class BudgetViewDataService
                 ->first() ?? null;
             $userContact['tax_rate']  = $taxRateUser;
         }
+
+
         $dataTable = $this->mapBudgetRequestToDataTableData($query);
         $budgetApprovalStatus = BudgetApprovalStatus::query()->get();
 
