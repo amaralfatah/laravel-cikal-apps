@@ -1,7 +1,7 @@
 <div class="margin-top-20">
     <div id="title_split_bill" class="d-flex align-items-center margin-top-20">
         <div class="row col-md-12 sub-title split-units" data-id="title" hidden>
-            Split bill
+            Item Details
             <div class="row split-units" style="margin-top: 10px" id="total_amount_split" hidden><span
                     id="total_amount_span">Total Split Bill</span> </div>
         </div>
@@ -13,183 +13,173 @@
         <div id="units-container">
             @foreach ($unitsPerSite ?? [] as $unit)
                 <div class="row col-md-12 margin-bottom-20 split-units" data-id="{{ $unit['id'] }}" hidden>
-                    <div class="row col-md-12">
-                        <div class="row col-md-12 no-padding" style="margin-bottom: 40px;">
-                            <div class="col-md-6">
-                                <div class="col-md-12 no-padding">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <div>
-                                                {!! Form::label('business_units_id_check', __('Request for unit') . ':') !!}
-                                                {!! Form::select('business_units_id_check', [], null, [
-                                                    'class' => 'form-control select2 ',
-                                                    'disabled',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => $unit['name'],
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                        <input type="hidden" class="count_business_units" data-id="{{ $unit['id'] }}"
-                                            name="count_business_units" id="count_business_units"
-                                            value="{{ count($unitsPerSite) }}">
-                                        <input type="hidden" class="business_unit_id" data-id="{{ $unit['id'] }}"
-                                            name="business_units_id" id="business_units_id_{{ $unit['id'] }}"
-                                            value="{{ $unit['id'] }}">
-                                        <input type="hidden" class="share_rate_orig" data-id="{{ $unit['id'] }}"
-                                            data-share_rate="{{ $unit['share_rate_orig'] }}"
-                                            name="share_rate_orig_{{ $unit['id'] }}" id="share_rate_orig"
-                                            value="{{ $unit['share_rate_orig'] }}">
-                                    </div>
+                    <div class="row col-md-12 no-padding">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_units_id_check', __('Request for unit') . ':') !!}
+                                    {!! Form::select('business_units_id_check', [], null, [
+                                        'class' => 'form-control select2 ',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => $unit['name'],
+                                    ]) !!}
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
-                                            {{-- {!! Form::select('coa', $unit['budgets'] ?? [], null, [ --}}
-                                            {{-- {!! Form::select('coa', $unit['budgets'] ?? [], $unit['coa_id'], [ --}}
-                                            {{-- {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [ --}}
-                                            {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width: 100%;',
-                                                'data-id' => $unit['id'],
-                                                'required',
-                                                'disabled',
-                                                'placeholder' => __('Charts Of Accounts'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        {!! Form::label('coa_sub_check', __('Budget Plan COA Detail') . ':') !!}
-                                        <div>
-                                            {!! Form::select(
-                                                'coa_sub_check',
-                                                $coaSubAllSite,
-                                                count($coaSubAllSite) == 1 ? $coaSubAll[0]['id'] : $unit['coa_sub_id'],
-                                                [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'data-id' => $unit['id'],
-                                                    'disabled',
-                                                    'placeholder' => __('Sub chart of account'),
-                                                ],
-                                            ) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="unplan-form2" hidden>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                                            <div>
-                                                {{-- {!! Form::select('request_coa', $coa, null, [ --}}
-                                                {!! Form::select('request_coa', $coaAllSite, null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'data-id' => $unit['id'],
-                                                    'required',
-                                                    'placeholder' => __('Charts Of Accounts'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
-                                            <div>
-                                                {!! Form::select('request_coa_sub', [], null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
-                                                    'data-id' => $unit['id'],
-                                                    'placeholder' => __('Sub chart of account'),
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- <div class="col-md-2" hidden>
-                                    <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
-                                        <br>
-                                        <label>
-                                            {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
-                                        </label>
-                                        @show_tooltip('Unplan budget request')
-                                    </div>
-                                </div> --}}
-
-
                             </div>
-                            <div class="col-md-6">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('amount', __('Amount') . ':') !!}
-                                            {{-- {!! Form::number('amount', '', [ --}}
-                                            {!! Form::text('amount', '', [
-                                                'class' => 'form-control form-amount',
-                                                'style' => 'width: 100%; ',
-                                                'required',
-                                                'placeholder' => __('Amount'),
-                                                'data-unit-id' => $unit['id'],
-                                            ]) !!}
-                                        </div>
-                                    </div>
+                            <input type="hidden" class="count_business_units" data-id="{{ $unit['id'] }}"
+                                name="count_business_units" id="count_business_units"
+                                value="{{ count($unitsPerSite) }}">
+                            <input type="hidden" class="business_unit_id" data-id="{{ $unit['id'] }}"
+                                name="business_units_id" id="business_units_id_{{ $unit['id'] }}"
+                                value="{{ $unit['id'] }}">
+                            <input type="hidden" class="share_rate_orig" data-id="{{ $unit['id'] }}"
+                                data-share_rate="{{ $unit['share_rate_orig'] }}"
+                                name="share_rate_orig_{{ $unit['id'] }}" id="share_rate_orig"
+                                value="{{ $unit['share_rate_orig'] }}">
+                            {{-- <div class="col-md-2" hidden>
+                                <div class="form-group" style="margin: 0px; margin-top: -12px; float: right ">
+                                    <br>
+                                    <label>
+                                        {!! Form::checkbox('is_unplan', false, false, ['class' => 'form-control input-icheck', 'id' => 'is_unplan']) !!} {{ __('is unplan?') }}
+                                    </label>
+                                    @show_tooltip('Unplan budget request')
                                 </div>
-                                <div class="col-md-3 share_rate_dynamic_form" id="share_rate_dynamic" hidden>
-                                    <div class="form-group">
-                                        {!! Form::label('share_rate', __('Actual rate') . ':') !!}
-                                        {!! Form::text('share_rate', $unit['share_rate'], [
-                                            'class' => 'form-control form-share_rate_dynamic',
-                                            'required',
-                                            'disabled',
-                                            'placeholder' => __('Actual rate'),
-                                            'data-unit-id' => $unit['id'],
-                                            'data-share_rate' => $unit['share_rate_orig'],
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class="col-md-3 share_rate_form" id="share_rate_el" hidden>
-                                    <div class="form-group">
-                                        {!! Form::label('share_rate', __('Share rate') . ':') !!}
-                                        {!! Form::text('share_rate', $unit['share_rate'], [
-                                            'class' => 'form-control form-share_rate',
-                                            'required',
-                                            'disabled',
-                                            'placeholder' => __('share_rate'),
-                                            'data-unit-id' => $unit['id'],
-                                            'data-share_rate' => $unit['share_rate_orig'],
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        {!! Form::label('quantity_check', __('Quantity') . ':') !!}
-                                        {!! Form::text('quantity_check', null, [
-                                            'class' => 'form-control form-quantity',
-                                            'required',
-                                            'disabled',
-                                            'placeholder' => __('Quantity'),
-                                            'data-unit-id' => $unit['id'],
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class=" col-md-10">
-                                    <div class="form-group">
-                                        {!! Form::label('desc', __('Description') . ':') !!}
-                                        <div style="height: 100px">
-                                            {!! Form::textarea('budget-desc', '', [
-                                                'class' => 'form-control',
-                                                'disabled',
-                                                'style' => 'width: 100%; height:100px;',
-                                                'placeholder' => __('Description'),
-                                                'data-unit-id' => $unit['id'],
-                                            ]) !!}
-                                        </div>
-                                    </div>
+                            </div> --}}
 
+
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
+                                    {{-- {!! Form::select('coa', $unit['budgets'] ?? [], null, [ --}}
+                                    {{-- {!! Form::select('coa', $unit['budgets'] ?? [], $unit['coa_id'], [ --}}
+                                    {{-- {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [ --}}
+                                    {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('Charts Of Accounts'),
+                                    ]) !!}
                                 </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('coa_sub_check', __('Sub Chart of Account (Sub CoA)') . ':') !!}
+                                <div>
+                                    {!! Form::select(
+                                        'coa_sub_check',
+                                        $coaSubAllSite,
+                                        count($coaSubAllSite) == 1 ? $coaSubAll[0]['id'] : $unit['coa_sub_id'],
+                                        [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'data-id' => $unit['id'],
+                                            'disabled',
+                                            'placeholder' => __('Sub chart of account'),
+                                        ],
+                                    ) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="unplan-form2 row col-md-12" hidden>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
+                                <div>
+                                    {{-- {!! Form::select('request_coa', $coa, null, [ --}}
+                                    {!! Form::select('request_coa', $coaAllSite, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'required',
+                                        'placeholder' => __('Charts Of Accounts'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
+                                <div>
+                                    {!! Form::select('request_coa_sub', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'placeholder' => __('Sub chart of account'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row col-md-12 no-padding">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('desc', __('Budget Description') . ':') !!}
+                                <div style="height: 100px">
+                                    {!! Form::textarea('budget-desc', '', [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%; height:100px; resize: vertical;',
+                                        'placeholder' => __('Description'),
+                                        'data-unit-id' => $unit['id'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" style="display: flex; align-items: start; gap: 16px;">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('amount', __('Amount') . ':') !!}
+                                    {{-- {!! Form::number('amount', '', [ --}}
+                                    {!! Form::text('amount', '', [
+                                        'class' => 'form-control form-amount',
+                                        'style' => 'width: 100%; ',
+                                        'required',
+                                        'placeholder' => __('Amount'),
+                                        'data-unit-id' => $unit['id'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="share_rate_dynamic_form" id="share_rate_dynamic" hidden>
+                                <div class="form-group">
+                                    {!! Form::label('share_rate', __('Actual rate') . ':') !!}
+                                    {!! Form::text('share_rate', $unit['share_rate'], [
+                                        'class' => 'form-control form-share_rate_dynamic',
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('Actual rate'),
+                                        'data-unit-id' => $unit['id'],
+                                        'data-share_rate' => $unit['share_rate_orig'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="share_rate_form" id="share_rate_el" hidden>
+                                <div class="form-group">
+                                    {!! Form::label('share_rate', __('Share rate') . ':') !!}
+                                    {!! Form::text('share_rate', $unit['share_rate'], [
+                                        'class' => 'form-control form-share_rate',
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('share_rate'),
+                                        'data-unit-id' => $unit['id'],
+                                        'data-share_rate' => $unit['share_rate_orig'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                {!! Form::label('quantity_check', __('Quantity') . ':') !!}
+                                {!! Form::text('quantity_check', null, [
+                                    'class' => 'form-control form-quantity',
+                                    'required',
+                                    'disabled',
+                                    'placeholder' => __('Quantity'),
+                                    'data-unit-id' => $unit['id'],
+                                ]) !!}
                             </div>
                         </div>
                     </div>
