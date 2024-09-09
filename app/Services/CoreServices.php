@@ -316,8 +316,8 @@ class CoreServices
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
                 'share_rate' => optional($item->businessUnit)->share_rate,
-                'coa_id' => $coaArray['id'],
-                'coa_sub_id' => $coaSub['id'],
+                'coa_id' => $coaArray['id'] ?? null,
+                'coa_sub_id' => $coaSub['id'] ?? null,
                 'budgets' =>  $coaBudget,
             ];
         })->toArray();
