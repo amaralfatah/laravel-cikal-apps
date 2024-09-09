@@ -1004,17 +1004,9 @@
                     method: 'GET',
                     url: '/accounting/sub-coa/coa-sub',
                     dataType: 'html',
-                    // dataType: 'json',
-                    // contentType: 'application/json',
                     data: data,
                     success: function(result) {
                         // Get the updated options after AJAX response
-                        // var options = $('#coa_sub option');
-                        // if (options.length === 2) { // Length 2 includes "Please Select" and one valid option
-                        //     // Automatically select the first valid option
-                        //     $('#coa_sub').val(options.eq(1).val()).trigger('change');
-                        // }
-
                         $('select#coa_sub:not([data-id])').html(result);
                         var options = $('select#coa_sub:not([data-id])').find('option');
                         if (options.length === 1 || options.length > 2) $(
@@ -1416,28 +1408,6 @@
                     },
                 });
             }
-
-            // function getUnitsSplit(formType = '') {
-            //     var data = {
-            //         sites_id: $("#business_sites_id").val(),
-            //         form_type: formType
-            //     };
-            //
-            //     $.ajax({
-            //         method: 'GET',
-            //         url: '/business-units/get-units',
-            //         dataType: 'html',
-            //         data: data,
-            //         success: function (result) {
-            //             if (formType == 'checkbox') {
-            //                 $('#split_business_units_checkbox').html(result);
-            //
-            //             } else {
-            //                 $('select#split_business_units_id').html(result);
-            //             }
-            //         }
-            //     });
-            // }
 
             $(document).on('click', '.create-budget-request', function(e) {
                 const id = this.id;

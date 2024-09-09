@@ -7,11 +7,10 @@
         </div>
     </div>
 
-    {{-- @if (!empty($unitWithBudget)) --}}
-    {{-- @foreach ($unitWithBudget ?? [] as $unit) --}}
     @if (!empty($unitsPerSite))
         <div id="units-container">
             @foreach ($unitsPerSite ?? [] as $unit)
+            {{ $unit['id'] }}
                 <div class="row col-md-12 margin-bottom-20 split-units" data-id="{{ $unit['id'] }}" hidden>
                     <div class="row col-md-12 no-padding">
                         <div class="col-md-3">
@@ -52,10 +51,9 @@
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
-                                    {{-- {!! Form::select('coa', $unit['budgets'] ?? [], null, [ --}}
-                                    {{-- {!! Form::select('coa', $unit['budgets'] ?? [], $unit['coa_id'], [ --}}
-                                    {{-- {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [ --}}
-                                    {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) == 1 ? $coaAll[0]['id'] : $unit['coa_id'], [
+                                    {!! Form::select('coa', 
+                                        $coaAllSite ?? [], 
+                                        count($coaAll) >= 1 ? $coaAll[0]['id'] : $unit['coa_id'], [
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
                                         'data-id' => $unit['id'],
@@ -193,19 +191,6 @@
 {{-- <script src="{{ asset('css/app.css?v=' . $asset_v) }}"></script> --}}
 <script type="text/javascript">
     $(document).ready(function() {
-        // $('.request-item').each(function(indexDiv, div) {
-        //     console.log($(div).find('.input#is_unplan'))
-        //     $(div).find('.input-icheck').each(function(index, el) {
-        //         $(el).on('ifChecked', function(event) {
-        //             getRequestCoa()
-        //             $(div).find('.unplan-form').show();
-        //         });
-        //         $(el).on('ifUnchecked', function(event) {
-        //             $(div).find('.unplan-form').hide();
-        //         });
-        //     });
-        // });
-
         $('#units-container').on('input change', '.form-amount', function() {
             const unitId = $(this).data('unit-id'),
                 newValue = $(this).val(),
@@ -294,16 +279,6 @@
             $(this).val(formattedValue);
         });
 
-        // const formatCurrency = (value) => {
-        //     // Format number as currency
-        //     return value.toLocaleString('id-ID', {
-        //         style: 'currency',
-        //         currency: 'IDR', // Adjust to your desired currency
-        //         // minimumFractionDigits: 0,
-        //         minimumFractionDigits: 2
-        //     });
-        // };
-
         function formatCurrency(value) {
             const number = parseFloat(value);
             if (isNaN(number)) return '';
@@ -316,29 +291,7 @@
 
         const cleanValue = (formattedValue) => {
             const cleanedString = formattedValue.replace(/[Rp.\s]/g, '');
-            //.replace(/\./g, '').replace(',','.');
             return cleanedString;
-            // return formattedValue.replace(/[^\d]/g, '');
-            // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
-            // if (cleanedValue.includes(',')) {
-            //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
-            // }
-            // return cleanedValue.replace(/\.(?=\d{3,})/g, '');            
-            // Remove any formatting to get a plain numeric value
-            // return value.replace(/[^0-9,.-]/g, '').replace(',', '').replace('.', '');
         };
-
-
-
     });
-
-    // document.addEventListener('DOMContentLoaded', function() {
-    //     // Correct the selector to include the dot (.) for class selection
-    //     document.querySelectorAll('.form-amount').forEach((element) => {
-    //         const unitId = element.getAttribute('data-unit-id');
-    //         element.addEventListener('change', function() {
-    //             console.log(`New Value for unit ${unitId}: ${element.value}`);
-    //         });
-    //     });
-    // });
 </script>

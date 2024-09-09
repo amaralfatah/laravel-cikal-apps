@@ -247,29 +247,6 @@ class CoreServices
         $units_id = $request->get('units_id') ?? null;
         $formType = $request->get('form_type') ?? '';
 
-        // $unitWithBudget = BusinessUnits::query()->where('business_sites_id', $sites_id)->with(['budgets' => function ($query) use ($coa_id) {
-        //     $query->where('financial_year', Carbon::now()->year)
-        //         ->when($coa_id, function ($query) use ($coa_id) {
-        //             $query->where('chart_of_account_id', $coa_id);
-        //         })
-        //         ->with(['chartOfAccount']);
-        // }])->get();
-
-        // $unitWithBudget = collect($unitWithBudget)->map(function ($item) use ($coa_id) {
-        //     return [
-        //         'id' => $item->id,
-        //         'name' => $item->name,
-        //         'budgets' => collect($item->budgets ?? [])->unique('chart_of_account_id')->map(function ($item) use ($coa_id) {
-        //             if (!blank($coa_id)) {
-        //                 $result =  $coa_id == $item->chartOfAccount->id ? ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name] : [];
-        //             } else {
-        //                 $result =   ['id' => $item->chartOfAccount->id, 'name' => $item->chartOfAccount->name];
-        //             }
-        //             return $result;
-        //         })->pluck('name', 'id')->toArray()
-        //     ];
-        // })->toArray();
-
         $unitWithBudget = BudgetDetail::query()
             ->select(
                 'budget_details.business_entities_id',
@@ -312,6 +289,7 @@ class CoreServices
                 ->where('is_active', 1)
                 ->first();
             $coaSubAll[] = $coaSub;
+            
             return [
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
@@ -327,6 +305,7 @@ class CoreServices
             ->Active()
             ->orderBy('unit_school_type', 'asc')
             ->get();
+
         $unitsPerSite = count($unitWithBudget) > 0 ? collect($unitsPerSite)->map(function ($unit)  use ($unitWithBudget) {
             $newItem = null;
             collect($unitWithBudget)->each(function ($item) use ($unit, &$newItem) {
@@ -342,31 +321,9 @@ class CoreServices
 
         $queryUnit = BusinessUnits::query()->select('name', 'id', 'unit_school_type')->where('business_sites_id', $sites_id)->orderBy('unit_school_type', 'asc')->Active()->get();
         $units = $queryUnit->pluck('name', 'id');
-        // $sortedUnits = $queryUnit->sortBy('unit_school_type');
-        // $units = $sortedUnits->mapWithKeys(function ($item) {
-        //     return [$item['id'] => $item['name']];
-        // });
+
         $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
         $coaSubAllSite = collect($coaSubAll)->pluck('name', 'id')->toArray();
-
-        // $coa = (new CoreServices())->getChartOfAccount([
-        //     'business_entities_id' => $entities_id ?? null,
-        //     'business_sites_id' => $sites_id ?? null,
-        //     'business_units_id' => null,
-        //     'type' => 'budget_request',
-        // ])
-        //     ->whereNotNull('gl_code')
-        //     ->select(\Illuminate\Support\Facades\DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-        //     ->orDoesntHave('coaHasLocations')
-        //     ->whereNotNull('gl_code')
-        //     ->pluck('name', 'id') ?? [];
-
-        //dynamically generate dropdown
-        // return  compact('units', 'unitWithBudget',  'coaAllSite', 'coaAll', 'unitsPerSite');
-        // return View::make('budgeting::core.business_units' . $formType)
-        //     ->with(compact('units', 'unitWithBudget', 'coa', 'coaAllSite', 'unitsPerSite', 'coaAll'))
-        //     ->render();
-        // return response()->json(['units' => $units]);
 
         return View::make('budgeting::core.business_units' . $formType)
             ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))
