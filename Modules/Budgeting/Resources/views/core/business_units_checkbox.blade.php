@@ -10,7 +10,6 @@
     @if (!empty($unitsPerSite))
         <div id="units-container">
             @foreach ($unitsPerSite ?? [] as $unit)
-            {{ $unit['id'] }}
                 <div class="row col-md-12 margin-bottom-20 split-units" data-id="{{ $unit['id'] }}" hidden>
                     <div class="row col-md-12 no-padding">
                         <div class="col-md-3">
