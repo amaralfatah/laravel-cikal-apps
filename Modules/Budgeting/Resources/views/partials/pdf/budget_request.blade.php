@@ -1,45 +1,45 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Budget Request {{ $query->budget_no }}</title>
-
 </head>
 
 <body>
-    <div class="header">
-        <div class="title-container">
-            <div class="title">
+    <div class="">
+        <div class="header-request-title">
+            <div class=" request-budget-title">
                 Permintaan Anggaran
             </div>
-            <div class="img" style="display: flex;">
-                <img src="{{ asset('default.png') }}" alt="cikal">
+            <div class="logo">
+                <img src="{{ asset('default.png') }}" alt="cikal" style="height: 50px;width:50px">
                 <h2>CIKAL</h2>
             </div>
         </div>
-        <div class="additional-info" style="display: flex">
-            <div class="satu">
-                <label for="">NO. ANGGARAN:<p>{{ $query->budget_no }}</p></label>
-                <label for="">LOKASI:<p>{{ $query->businessSite->name }}</p></label>
-                <label for="">TANGGAL: <p>{{ \Carbon\Carbon::parse($query->created_at)->format('d/m/Y') }}</p>
-                </label>
-
+        <div class="additional-info">
+            <div>
+                <div class="gap-form">
+                    <div class="label">NO. ANGGARAN</div>
+                    <div class="value">: {{ $query->budget_no }}</div>
+                </div>
+                <div class="gap-form">
+                    <div class="label">LOKASI</div>
+                    <div class="value">: {{ $query->businessSite->name }}</div>
+                </div>
+                <div class="gap-form">
+                    <div class="label">TANGGAL</div>
+                    <div class="value">: {{ Carbon::parse($query->created_at)->format('d/m/Y') }}</div>
+                </div>
             </div>
-
-            <div class="dua">
-                <label for="">FUNCTION:<p>{{ $query->category->name }}</p></label>
-                {{-- <label for="">Non Program:<p>.............................</p></label> --}}
-                {{-- <label for="">{{ $query->category->name }}:<p>{{ $query->expenseCategory->name }}</p></label> --}}
-
+            <div class="gap-form">
+                <div class="label">FUNCTION (sebutkan)</div>
+                <div class="value">: {{ $query->category->name }}</div>
             </div>
-
-            <div class="tiga">
-                {{-- <label for="">JENIS PERMINTAN ANGGARAN:<p></p></label> --}}
-                <label for="">BUDGET TYPE:<p>{{ $query->budgetTypes->name }}</p></label>
-                {{-- <p>...............................</p> --}}
-                {{-- <p>{{ $query->budget_type }}:</p> --}}
+            <div class="gap-form">
+                <div class="label">BUDGET TYPE</div>
+                <div class="value">: {{ $query->budgetTypes->name }}</div>
             </div>
         </div>
     </div>
@@ -51,7 +51,6 @@
                 <th>No.</th>
                 <th>BUSINESS UNIT</th>
                 <th>BUDGET ACCOUNT</th>
-                {{-- <th>FUNCTION (sebutkan)</th> --}}
                 <th>DESCRIPTION</th>
                 <th>INVOICE/RECEIPTS/BILLS/TICKET NO.</th>
                 <th>UNIT</th>
@@ -68,13 +67,9 @@
                 @if (!$item['split_units'])
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        {{-- <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Split bill') . ')' }} --}}
                         <td>{{ $item['unit_name'] . ' (' . (blank($item['split_units'] ?? []) ? '' : 'Multiple Units') . ')' }}
                         </td>
-                        {{-- <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td> --}}
                         <td>{{ $item['coa_name'] }}</td>
-                        {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
-
                         <td>{{ $item['desc'] }}</td>
                         <td>{{ $item['invoice_number'] }}</td>
                         <td style="text-align: right">{{ $item['quantity'] }}</td>
@@ -86,14 +81,8 @@
                 @foreach ($item['split_units'] ?? [] as $item)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        {{-- <td colspan="2" style="border-right: 0px"> </td> --}}
-                        {{-- <td style="border-left: 0px">&nbsp &nbsp - {{ $item['unit_name'] }}</td> --}}
-                        {{-- <td colspan="2"> {{ $item['unit_name'] }}</td> --}}
                         <td> {{ $item['unit_name'] }}</td>
-                        {{-- <td>{{ $item['coa_name'] . ' - ' . $item['coa_sub_name'] }}</td> --}}
                         <td>{{ $item['coa_name'] }}</td>
-                        {{-- <td>{{ $item['category_name'] . ' - ' . $item['expense_name'] }}</td> --}}
-
                         <td>{{ $item['desc'] }}</td>
                         <td>{{ $item['invoice_number'] }} </td>
                         <td style="text-align: right">{{ $item['quantity'] }}</td>
@@ -114,14 +103,11 @@
                 <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
                     {{ number_format($query->amount, 0, ',') }}</td>
             </tr>
-            <tr >
+            <tr>
                 <td colspan="4" style="border: none;"></td>
                 <td colspan="3" style="font-size: 1rem; text-align: right; border: none;">
                     TOTAL PEMBAYARAN (SETELAH DIPOTONG PAJAK)**:
                 </td>
-                {{-- <td class="print-background" style="font-size: 1rem; text-align: right; background-color: #ddd;">
-                    {{ number_format($query->transactions[0]->final_total, 0, ',') }}
-                </td> --}}
                 <td></td>
                 <td style="border: none;">
                     <h6 style="font-size: 0.75rem;"> **Diisi oleh FTA</h6>
@@ -132,12 +118,10 @@
     </table>
     <div class="total"></div>
 
-    {{-- <div cs --}}
-
     <div class="mb-3">
-        <textarea placeholder="Notes:" class="kotak-cek" style="width: 100%;
+        <textarea placeholder="NOTES:" class="kotak-cek" style="width: 100%;
         height: 72px;"
-            id="exampleFormControlTextarea1" rows="3"></textarea>
+            id="exampleFormControlTextarea1" rows="3">{{ $query->note }}</textarea>
     </div>
 
     @foreach ($dataTable as $item)
@@ -147,27 +131,29 @@
     @endforeach
 
     <div class="additional-info" style="display: flex; border: 1px solid black;">
-        <div class="satu">
-            <label for="">DIAJUKAN OLEH:
-                <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p>
-            </label>
-            <label for="">TANGGAL:
-                <p>{{ \Carbon\Carbon::parse($query->created_at)->format('d/m/Y') }}</p>
-            </label>
+        <div >
+            <div class="gap-form">
+                <div class="label">DIAJUKAN OLEH</div>
+                <div class="value">: {{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</div>
+            </div>
+            <div class="gap-form">
+                <div class="label">Tanggal</div>
+                <div class="value">: {{ Carbon::parse($query->created_at)->format('d/m/Y') }}</div>
+            </div>
             <div class="kotak-cek" style="width: 70%;height: 15%;" readonly></div>
             <label for="">KETERANGAN SISTEM PEMBAYARAN: </label>
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
-                    @if($query['payment_type2'] == 'cash')
-                    <p> x </p>
+                    @if ($query['payment_type2'] == 'cash')
+                        <p> x </p>
                     @endif
                 </div>
                 <h6>CASH MELALUI KASIR (Maks. Rp 1,000,000)</h6>
             </div>
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
-                    @if($query['payment_type2'] == 'credit_card')
-                    <p> x </p>
+                    @if ($query['payment_type2'] == 'credit_card')
+                        <p> x </p>
                     @endif
                 </div>
                 <h6>CORPORATE CC</h6>
@@ -175,27 +161,22 @@
 
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
-                    @if($query['payment_type2'] == 'bank_transfer')
-                    <p> x </p>
+                    @if ($query['payment_type2'] == 'bank_transfer')
+                        <p> x </p>
                     @endif
                 </div>
                 <h6>TRANSFER</h6>
             </div>
         </div>
-
-        <div class="dua">
-            <label for="">DISETUJUI OLEH:
-                {{-- <p>{{ $query->createdBy->first_name . ' ' . $query->createdBy->last_name }}</p> --}}
-                <p>{{ optional($owner)['name'] }}</p>
-            </label>
-            <div style="display: flex; flex-direction: row;">
-                <label for="">TANGGAL:
-                    <p>{{ \Carbon\Carbon::parse(optional($owner)['created_at'])->format('d/m/Y') }}</p>
-                </label>
-
-                <label for="" style="margin-left: 1.5rem">MENGETAHUI,</label>
+        <div class="">
+            <div class="gap-form">
+                <div class="label">DISETUJUI OLEH</div>
+                <div class="value">: {{ optional($owner)['name'] }}</div>
             </div>
-
+            <div class="gap-form">
+                <div class="label">TANGGAL</div>
+                <div class="value">: {{ Carbon::parse(optional($owner)['created_at'])->format('d/m/Y') }}</div>
+            </div>
             <div style="display: flex; flex-direction: row; margin-top: -10px;">
                 <div style="flex: 1">
                     <div class="kotak-cek" style="width: 100%;height: 50px;" readonly></div>
@@ -207,45 +188,34 @@
                 </div>
             </div>
 
-
-            <label for="">
-                DITERIMA OLEH :
-                <p></p>
-            </label>
-            <label for="">
-                PARAF & TANGGAL
-                <p></p>
-            </label>
-
-            <label for="">
-                NO KARTU CCC:
-                <p></p>
-                <p></p>
-            </label>
-            <label for="">
-                NAMA VENDOR **:
-                <p>{{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contact)->supplier_business_name }}
-                </p>
-                <p></p>
-            </label>
-            <label for="">
-                NAMA BANK:
-                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2 }}
-                </p>
-                <p></p>
-            </label>
-            <label for="">
-                NAMA REKENING :
-                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->account_holder_name : optional($query->contact)->custom_field3 }}
-                </p>
-                <p></p>
-            </label>
-            <label for="">
-                NO. REKENING :
-                <p>{{ $query->budget_type == '2' ? $userContact['bank_details']->account_number : optional($query->contact)->custom_field1 }}
-                </p>
-                <p></p>
-            </label>
+            <div class="gap-form">
+                <div class="label">DITERIMA OLEH</div>
+                <div class="value">:</div>
+            </div>
+             <div class="gap-form">
+                <div class="label">PARAF & TANGGAL</div>
+                <div class="value"></div>
+            </div>
+            <div class="gap-form" style="margin-top: 20px">
+                <div class="label">NO KARTU CCC</div>
+                <div class="value">:</div>
+            </div>
+            <div class="gap-form">
+                <div class="label">NAMA VENDOR ****</div>
+                <div class="value">: {{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contact)->supplier_business_name }}</div>
+            </div>
+            <div class="gap-form">
+                <div class="label">NAMA BANK</div>
+                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2 }}</div>
+            </div>
+            <div class="gap-form">
+                <div class="label">NAMA REKENING</div>
+                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_holder_name : optional($query->contact)->custom_field3 }}</div>
+            </div>
+            <div class="gap-form">
+                <div class="label">NO. REKENING</div>
+                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_number : optional($query->contact)->custom_field1 }}</div>
+            </div>
         </div>
 
         <div class="tiga">
@@ -255,7 +225,6 @@
             </div>
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
-                    <p>x</p>
                 </div>
                 <h6>Submit form permintaan anggaran</h6>
             </div>
@@ -267,7 +236,7 @@
                 </h6>
             </div>
 
-            <div class="" style="margin-left: 40px;">
+            <div class="" style="margin-left: 40px;margin-top:15px">
                 <div class="kotak2">
                     <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Invoice dari vendor</h6>
@@ -288,17 +257,16 @@
                 </div>
             </div>
 
-            <div class="kotak2">
+            <div class="kotak2" style="margin-top:15px">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
-                <h6>Lain-lain, sebutkan :................................
-                    <p style="font-size: 0.5rem">(Optional)</p>
+                <h6 style="margin-top:30px">Lain-lain, sebutkan :
+                    <p style="font-size: 10px;margin-top:-2px;margin-left:70px">(Optional)</p>
                 </h6>
 
             </div>
-            <div class="kotak2">
+            <div class="kotak2" style="margin-top:30px">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                 <h6>Khusus Advance :
-                    <p></p>
                 </h6>
             </div>
 
@@ -306,21 +274,16 @@
                 <div class="kotak2">
                     <div class="kotak-cek-list" style="height: 25px; width: 30px"></div>
                     <h6>Rincian alokasi & cost penggunaan advance
-                        <p></p>
+
                     </h6>
                 </div>
                 <div class="kotak2">
                     <div class="kotak-cek-list" style="height: 20px; width: 30px"></div>
                     <h6>Apakah ada outstanding advance (> 1 bulan)?
-
-                        <p></p>
                     </h6>
                 </div>
-                <h6 for="">Sebutkan No Anggaran :</h6> <label for=""></label>
+                <h4 style="margin-top: -3px">Sebutkan No Anggaran :</h4>
             </div>
-
-
-
         </div>
     </div>
 
@@ -354,8 +317,8 @@
                         </table>
                     </div>
 
-                    <div class="dua">
-                        <p>DIPERIKSA OLEH BAG. KEUANGAN</p>
+                    <div class="">
+                        <p class="label">DIPERIKSA OLEH BAG. KEUANGAN</p>
                         <label for="">TANGGAL:<p></p></label>
                         <label for="">PARAF<p>
                             <div class="kotak-cek" style="width: 50%;height: 60px;" readonly></div>
@@ -364,9 +327,8 @@
 
                     </div>
 
-                    <div class="tiga">
-                        {{-- <p>STANDARD (10 WORKDAYS)</p> --}}
-                        <p>{{ strtoupper($query->payment_type) }} (10 WORKDAYS)</p>
+                    <div class="" style="margin-right: 80px">
+                        <p class="label">{{ strtoupper($query->payment_type) }} (10 WORKDAYS)</p>
                         <label for="">TGL PROSES DI KEUANGAN:<p></p></label>
                         <label for="">TGL PENCAIRAN DANA**:<p></p></label>
 
@@ -375,7 +337,6 @@
             </div>
         </div>
     </div>
-    {{-- <h6 style="display: flex; justify-content: space-between;margin-top: 12%;">***Disarankan untuk men-scan semua --}}
     <h6 style="display: flex; justify-content: space-between;margin-top: 10%;">***Disarankan untuk men-scan semua
         dokumen dan supporting nya dalam satu file sebelum disubmit ke FTA
         <label for="">Update:<p></p></label>
@@ -396,12 +357,9 @@
         }).format(number);
     }
 </script>
-<style>
-
+<style lang="sass">
     @page {
         size: A4;
-        /* size: Legal; */
-        /* size: landscape; */
         margin: 20px;
         font-size: 9px;
     }
@@ -476,20 +434,31 @@
         }
     }
 
-
     * {
         padding: 5px;
         font-family: "Francisco Display Pro", sans-serif;
     }
 
-    p {
+    /* p {
         margin-top: -5px;
-    }
+        font-weight: normal
+    } */
 
     h6 {
         margin-top: 0;
         margin-bottom: 0;
         padding: 0;
+    }
+
+    textarea {
+        font-weight: bold;
+        padding: 10px !important;
+        font-size: 14px
+    }
+
+    textarea::placeholder {
+        font-weight: bold;
+        color: black;
     }
 
     .kotak {
@@ -500,13 +469,43 @@
         /* gap: 0.5rem; */
     }
 
-    .satu,
+    .additional-info {
+        display: flex;
+        font-size: 14px;
+        justify-content: space-between;
+    }
+
+    .gap-form {
+        display: flex;
+        background-color: red:
+    }
+
+    .label {
+        /* Adjust this value based on the longest label */
+        flex-shrink: 0;
+        font-weight: bold;
+        letter-spacing: 0px !important;
+
+    }
+
+    .additional-info > div:first-child {
+        .label {
+            width: 120px;
+        }
+    }
+
+    .value {
+        flex-grow: 1;
+
+    }
+
+    /* .satu,
     .dua,
     .tiga {
         width: 40%;
         display: flex;
         flex-direction: column;
-    }
+    } */
 
     .tiga label,
     .tiga h6 {
@@ -515,6 +514,7 @@
     }
 
     label {
+        font-weight: bold;
         display: flex;
         gap: 1rem;
         height: 26px;
@@ -528,6 +528,7 @@
         height: 25px;
         margin-bottom: 0.25rem;
         padding: 0;
+        font-size: 20px;
     }
 
     table {
@@ -557,20 +558,9 @@
         font-size: 14px;
     }
 
-    img {
-        width: 60px;
-        height: 60px;
-    }
-
-    .img {
-        width: 0%;
-        margin-top: -96px;
-        margin-left: 82%;
-    }
 
     .kotak-cek {
         padding: 0px;
-        /* margin-top: 21px; */
         margin-top: 0;
         margin-bottom: 0;
         border: 1px solid black;
@@ -579,13 +569,9 @@
     .kotak-cek-list {
         width: 25px !important;
         height: 17px !important;
-        /* background-color: #f0f0f0; */
         padding: 0px;
-        /* margin-top: 21px; */
-        /* margin-top: 5px; */
         margin-bottom: 2.5px;
         border: 1px solid black;
-        /* Ensure background color if necessary */
     }
 
     .title {
@@ -600,9 +586,38 @@
     .note {
         max-width: 100%;
         border: 0.5rem solid black;
-        padding: 10px;
         height: 40px;
         display: flex;
         justify-content: start;
+        padding: 10px;
+    }
+
+    .header-request-title {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        .request-budget-title {
+            border: 2px solid black;
+            width: 100% !important;
+            font-weight: bold;
+            font-size: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center
+        }
+
+        h2 {
+            color: #293773;
+            font-size: 24px;
+
+        }
     }
 </style>
