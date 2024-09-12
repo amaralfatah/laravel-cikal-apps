@@ -199,32 +199,44 @@ class ChartOfAccountController extends Controller
      */
     public function create()
     {
-        $business_id = request()->session()->get('user.business_id');
-        $payment_types = PaymentType::getTypesCollection();
+        $accountTypes = AccountType::getTypes();
         $currencies = Currency::orderBy('currency')->get();
-        $account_types = AccountType::getTypes();
-        $account_types_dropdown = AccountType::getTypes()->pluck('name', 'id');
-        $account_subtypes = AccountSubtype::forBusiness()->active()->get();
-        $account_detail_types = AccountDetailType::forBusiness()->active()->get();
-        $chart_of_accounts = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
-        $business_locations = BusinessLocation::forDropdown($business_id, false);
-        $businessSites = BusinessEntities::forDropdown($business_id, false);
-        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+        $paymentTypes = PaymentType::getTypesCollection();
+
+        $selectedAccountSubtype = null;
+        if(old('account_subtype_id')) {
+            $selectedAccountSubtype = AccountSubtype::forBusiness()
+                ->active()
+                ->where('id', old('account_subtype_id'))
+                ->first();
+        }
+
+        $selectedAccountDetailType = null;
+        if(old('detail_type_id')) {
+            $selectedAccountDetailType = AccountDetailType::forBusiness()
+                ->active()
+                ->where('id', old('detail_type_id'))
+                ->first();
+        }
+
+        $selectedParentAccount = null;
+        if(old('parent_id')) {
+            $selectedParentAccount = ChartOfAccount::forBusiness()
+                ->where('active', 1)
+                ->where('id', old('parent_id'))
+                ->first();
+        }
 
         return view(
             'accounting::chart_of_account.create',
-            compact(
-                'business_locations',
-                'businessSites',
-                'businessUnits',
-                'payment_types',
-                'currencies',
-                'account_types',
-                'account_types_dropdown',
-                'account_subtypes',
-                'account_detail_types',
-                'chart_of_accounts'
-            )
+            [
+                'account_types' => $accountTypes,
+                'currencies' => $currencies,
+                'payment_types' => $paymentTypes,
+                'selected_account_subtype' => $selectedAccountSubtype,
+                'selected_account_detail_type' => $selectedAccountDetailType,
+                'selected_parent_account' => $selectedParentAccount
+            ],
         );
     }
 
@@ -237,19 +249,21 @@ class ChartOfAccountController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            // 'business_entities_id' => ['required'],
-            // 'business_sites_id' => ['required'],
-            // 'business_units_id' => ['required'],
             'name' => ['required'],
             'group' => ['required'],
             'gl_code' => ['required', 'unique:chart_of_accounts,gl_code'],
             'currency_id' => ['required'],
-            'opening_balance' => ['sometimes', 'required', 'numeric'],
-            'payment_type_id' => ['sometimes', 'required'],
+            'has_opening_balance' => ['nullable'],
+            'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
+            'payment_type_id' => ['required_with:has_opening_balance'],
             'account_subtype_id' => ['required'],
             'detail_type_id' => ['required'],
+            'notes' => ['nullable'],
+        ], [
+            'opening_balance.required_with' => 'The :attribute field is required.',
+            'payment_type_id.required_with' => 'The payment type field is required.',
         ]);
-        // return response()->json(['ddata' => $request->all()]);
+
         try {
 
             DB::transaction(function () use ($request) {
@@ -563,5 +577,63 @@ class ChartOfAccountController extends Controller
             })
             ->rawColumns(['id', 'coa_id', 'name', 'action', 'sites', 'subtype_account_name', 'account_detail_name', 'currency_code'])
             ->make(true);
+    }
+
+    public function getAccountSubTypeOptions(Request $request) 
+    {
+        if(!$request->ajax()) {
+            abort(404);
+        }
+
+        $accountSubTypes = AccountSubtype::forBusiness()
+            ->active()
+            ->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $accountSubTypes]);
+    }
+
+    public function getAccountDetailTypeOptions(Request $request)
+    {
+        if(!$request->ajax()) {
+            abort(404);
+        }
+
+        $accountDetailTypes = AccountDetailType::forBusiness()
+            ->active()
+            ->when($request->filled('account_subtype_id'), function ($query) use ($request) {
+                $query->where('account_subtype_id', $request->account_subtype_id);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $accountDetailTypes]);
+    }
+
+    public function getParentAccountOptions(Request $request)
+    {
+        if(!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'account_subtype_id' => 'required',
+        ]);
+
+        $parentAccounts = ChartOfAccount::forBusiness()
+            ->where('active', 1)
+            ->where('account_subtype_id', $request->account_subtype_id)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })
+            ->orderBy('gl_code')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $parentAccounts]);
     }
 }

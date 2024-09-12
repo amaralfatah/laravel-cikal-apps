@@ -3450,4 +3450,27 @@ select.input-sm {
     line-height: 10px;
 }
 
+.card-box {
+    background: #FFFFFF;
+    border-radius: 1.5rem;
+    border: 1px solid #eeeeee;
+}
+
+.card-box .card-box-header {
+    padding: 3rem;
+}
+
+.card-box .card-box-title {
+    font-weight: 800;
+    color: var(--cikal-orange);
+}
+
+.card-box .card-box-body {
+    padding: 3rem;
+}
+
+.card-box .card-box-footer {
+    padding: 2.5rem 3rem;
+}
+
 /*end*/
