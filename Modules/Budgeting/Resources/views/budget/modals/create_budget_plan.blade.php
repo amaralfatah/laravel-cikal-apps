@@ -14,16 +14,13 @@
         @php
             $dataTableConfig = [
                             'processing' => true,
-//                                        'serverSide'=> true,
                             'searching' => false,
                             'paging'=> false,
                             'info'=> false,
                             'ajax' => '/budget/plans',
-                            "order"=> [],// disable sort table
+                            "order"=> [],
                             'columnDefs'=> [
-
                                 [
-                                    // disable sort table
                                     'targets'=> 'no-sort',
                                     'orderable'=> false,
                                     'searchable'=> false,
@@ -32,9 +29,6 @@
                             ],
                             'columns'=> [
                                 [ 'data'=> 'name', 'name'=> 'name', 'className'=> "width-static"],
-//                                            [ 'data'=> 'amount', 'name'=> 'amount', "className" => "text-right display-on-view"],
-//                                            [ 'data'=> 'used_amount', 'name'=> 'used_amount', "className" => "text-right display-on-view"],
-//                                            [ 'data'=> 'balance', 'name'=> 'balance', "className" => "text-right display-on-view" ],
                                 [ 'data'=> 'period', 'name'=> 'input', "className"=> "display-on-create "],
                             ],
                             // disable sort table

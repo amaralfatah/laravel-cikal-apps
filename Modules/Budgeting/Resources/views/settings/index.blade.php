@@ -64,8 +64,6 @@
             approveBy('owner');
             approveBy('creator');
             approveBy('requester');
-            // if ($('#business_sites_id').val() !== '') approveBy('creator');
-            // if ($('#business_units_id').val() !== '') approveBy('requester');
         }
 
 
@@ -174,7 +172,6 @@
                     });
 
                 })
-
 
         });
     </script>

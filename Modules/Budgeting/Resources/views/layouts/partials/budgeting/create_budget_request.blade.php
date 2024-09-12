@@ -14,6 +14,7 @@
                     Budget Request Header
                 </div>
             </div>
+            {{-- Budget Request Header --}}
             <div class="col-md-12 margin-bottom-20 budgeting_header_form">
                 <div class="row margin-bottom-20">
                     <div class="col-lg-4 col-md-6">
@@ -158,29 +159,31 @@
                     </div>
                 </div>
             </div>
-            <div class="row col-md-12 margin-bottom-20">
+            {{-- Request Items --}}
+            <div class="row col-md-12 ">
                 <div class="row col-md-12 sub-title">
                     Request items
                 </div>
             </div>
-            <div class="request-item margin-bottom-20">
-                <div class="row margin-bottom-20">
-                    <div class="col-md-6 col-lg-3">
+            <div class="request-item ">
+                <div class="row">
+                    <div class="col-md-2">
                         <div class="form-group">
                             <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label><span
                                 class="text-danger label-large">*</span>
                             <input type="text" class="form-control year-datepicker" name="financial_year" id="financial_year"
-                                value="{{ \Illuminate\Support\Carbon::now()->year }}">
+                                value="{{ Carbon::now()->year }}">
                         </div>
                     </div>
-                    <div class="col-md-6 col-lg-3">
+                    <div class="col-md-2">
                         <div class="form-group">
                             <label for="month">{{ trans_choice('Month', 1) }}</label>
+                            <span class="text-danger label-large"></span>
                             <input type="text" class="form-control month-datepicker" name="financial_month" id="financial_month"
-                                value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
+                                value="{{ Carbon::now()->format('m') }}">
                         </div>
                     </div>
-                    <div class="col-md-12 col-lg-6 row">
+                    <div class="col-md-8">
                         <div class="col-md-5">
                             <div class="form-group">
                                 <div>
@@ -211,8 +214,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="row margin-bottom-20">
-                    <div class="col-md-3">
+                <div class="row">
+                    <div class="col-md-4 ">
                         <div class="form-group">
                             {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
                             {!! Form::select('expense_id', $keyExpanseCategories, null, [
@@ -224,7 +227,7 @@
                             ]) !!}
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4 ">
                         <div class="form-group">
                             {!! Form::label('coa', __('Chart Of Account (CoA)') . ':') !!}<span class="text-danger label-large">*</span>
                             {!! Form::select('coa', $chart_of_accounts, null, [
@@ -236,9 +239,10 @@
                             ]) !!}
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('coa_sub', __('Sub Chart of Account (Sub CoA)') . ':') !!}
+                            <span class="text-danger label-large"></span>
                             {!! Form::select('coa_sub', $coaSubs, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width: 100%;',
@@ -247,54 +251,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="row margin-bottom-20">
-                    <div class="col-md-12 col-lg-6">
-                        <div class="form-group">
-                            {!! Form::label('desc', __('Budget Description') . ':') !!}
-                            {!! Form::textarea('desc', '', [
-                                'class' => 'form-control',
-                                'style' => 'width: 100%; height:100px; resize: vertical;',
-                                'placeholder' => __('Budget Description'),
-                            ]) !!}
-                        </div>
-                    </div>
-                    <div class="col-md-12 col-lg-6" id="business-units-col">
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
-                                {!! Form::select('business_units_id', $businessSites, null, [
-                                    'class' => 'form-control select2',
-                                    'style' => 'width: 100%;',
-                                    'id' => 'business_units_id',
-                                    'placeholder' => __('business.business_units'),
-                                ]) !!}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-12 col-lg-6" id="split-business-units-col" hidden>
-                        <div class="form-group">
-                            {!! Form::label('split_units', __('Split by units') . ':') !!}
-                            <div>
-                                {!! Form::select('split_units', [], null, [
-                                    'disabled',
-                                    'class' => 'form-control select2',
-                                    'multiple',
-                                    'required',
-                                    'style' => 'width: 100%;',
-                                    'id' => 'split_units',
-                                ]) !!}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row margin-bottom-20 unplan-form" hidden>
+                <div class="row unplan-form" hidden>
                     <div class="col-md-6">
                         <div class="form-group">
                             {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                            {!! Form::select('request_coa', $coa, null, [
+                            {!! Form::select('business_units_id', $coa, null, [
                                 'class' => 'form-control select2',
+                                'id' => 'business_units_id',
                                 'style' => 'width: 100%;',
-                                'required',
                                 'placeholder' => __('Charts Of Accounts'),
                             ]) !!}
                         </div>
@@ -312,7 +276,46 @@
                         </div>
                     </div>
                 </div>
-                <div class="row margin-bottom-20">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {!! Form::label('desc', __('Budget Description') . ':') !!}
+                            {!! Form::textarea('desc', '', [
+                                'class' => 'form-control',
+                                'style' => 'width: 100%; height:100px;',
+                                'placeholder' => __('Budget Description'),
+                            ]) !!}
+                        </div>
+                    </div>
+                    <div class="col-md-6" id="business-units-col">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
+                                {!! Form::select('business_units_id', $businessSites, null, [
+                                    'class' => 'form-control select2',
+                                    'id' => 'business_units_id',
+                                    'placeholder' => __('business.business_units'),
+                                ]) !!}
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-md-6" id="split-business-units-col" hidden>
+                        <div class="form-group">
+                            {!! Form::label('split_units', __('Split by units') . ':') !!}
+                            <div>
+                                {!! Form::select('split_units', [], null, [
+                                    'disabled',
+                                    'class' => 'form-control select2',
+                                    'multiple',
+                                    'required',
+                                    'id' => 'split_units',
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col-md-12">
                         <div class="form-group">
                             {!! Form::label('note', __('Notes / Remark') . ':') !!}
@@ -326,79 +329,78 @@
                         </div>
                     </div>
                 </div>
-                <div class="row margin-bottom-20 margin-top-20" style="margin-top: 20px">
-                    <div class="row col-md-12 margin-top-20">
-                        <div class="qlok-form" id="split_business_units_checkbox" hidden>
-                            <div class="qlok-form" class="split_business_units_split_bill">
-                            </div>
+            </div>
+            {{-- Split Bill --}}
+            <div class="row ">
+                <div class="row col-md-12 margin-top-20">
+                    <div class="qlok-form" id="split_business_units_checkbox" hidden>
+                        <div class="qlok-form" class="split_business_units_split_bill">
                         </div>
                     </div>
                 </div>
-                <div class="row" id="create-selection" style="">
-                    <div class="col-md-offset-2 col-md-2">
-                        <button id="clear-selection"
-                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
-                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
-                            data-style="expand-right">
-                            <span class="ladda-label">@lang('Clear')</span>
-                        </button>
-                    </div>
-                    <div class=" col-md-2">
-                        <button id="delete-selection"
-                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
-                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
-                            data-style="expand-right">
-                            <span class="ladda-label">@lang('Delete')</span>
-                        </button>
-                    </div>
-                    <div class=" col-md-2    ">
-                        <button id="submit-selection"
-                            class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
-                            style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
-                            data-style="expand-right">
-                            <span class="ladda-label">@lang('Create')</span>
-                        </button>
-                    </div>
-                    <div class="col-md-2">
-                        <button id="add-selection" class="btn  btn-primary ladda-button width-100 text-bold create-budget-request"
-                            style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
-                            data-style="expand-right">
-                            <span class="ladda-label">@lang('Add')</span>
-                        </button>
-                    </div>
+            </div>
+            {{-- Actions --}}
+            <div class="row" id="create-selection" style="">
+                <div class="col-md-offset-2 col-md-2">
+                    <button id="clear-selection" class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
+                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
+                        data-style="expand-right">
+                        <span class="ladda-label">@lang('Clear')</span>
+                    </button>
+                </div>
+                <div class=" col-md-2">
+                    <button id="delete-selection" class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
+                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
+                        data-style="expand-right">
+                        <span class="ladda-label">@lang('Delete')</span>
+                    </button>
+                </div>
+                <div class=" col-md-2    ">
+                    <button id="submit-selection" class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
+                        style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;" data-style="expand-right">
+                        <span class="ladda-label">@lang('Create')</span>
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button id="add-selection" class="btn  btn-primary ladda-button width-100 text-bold create-budget-request"
+                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                        data-style="expand-right">
+                        <span class="ladda-label">@lang('Add')</span>
+                    </button>
+                </div>
 
-                </div>
-                <div class="row">
-                    <div class="row col-md-12" style="margin-top: 30px">
-                        <div class="col-md-12">
-                            <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
-                                id="data-table-budget-request">
-                                <thead>
-                                    <tr>
-                                        <th>Acc Code</th>
-                                        <th> Chart of account name</th>
-                                        <th> Description</th>
-                                        <th> Acc Code</th>
-                                        <th> Budget COA name</th>
-                                        <th> Budget COA Detail</th>
-                                        <th> Request COA for</th>
-                                        <th> Request COA Detail for</th>
-                                        <th>Year</th>
-                                        <th>Month</th>
-                                        <th>Category</th>
-                                        <th>Expense type</th>
-                                        <th>Budget type</th>
-                                        <th>Desc</th>
-                                        <th>Note</th>
-                                        <th>Qty</th>
-                                        <th>Amount</th>
-                                        <th> Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="budget-request-list">
-                                </tbody>
-                            </table>
-                        </div>
+            </div>
+            {{-- List of budget request --}}
+            <div class="row">
+                <div class="row col-md-12" style="margin-top:60px">
+                    <div class="col-md-12">
+                        <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
+                            id="data-table-budget-request">
+                            <thead>
+                                <tr>
+                                    <th>Acc Code</th>
+                                    <th> Chart of account name</th>
+                                    <th> Description</th>
+                                    <th> Acc Code</th>
+                                    <th> Budget COA name</th>
+                                    <th> Budget COA Detail</th>
+                                    <th> Request COA for</th>
+                                    <th> Request COA Detail for</th>
+                                    <th>Year</th>
+                                    <th>Month</th>
+                                    <th>Category</th>
+                                    <th>Expense type</th>
+                                    <th>Budget type</th>
+                                    <th>Desc</th>
+                                    <th>Note</th>
+                                    <th>Qty</th>
+                                    <th>Amount</th>
+                                    <th> Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budget-request-list">
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -686,13 +688,11 @@
                                                      </table>`;
                     this.child('<dl>  ' + tableSplit + '</dl>').show();
                 }
-                // ... do something with data(), or this.node(), etc
             });
         }
 
         function reloadTableAjax(data) {
             if (data) {
-                // console.log(new URLSearchParams(data).toString());
                 $.ajax({
                     method: 'GET',
                     url: '/budget/plans',
@@ -1071,7 +1071,6 @@
 
         function removeDataTableBySelections() {
             let selectionRows = table.rows('.selected').data().toArray();
-            // let data = getAllInput();
             if (selectionRows.length > 0) {
                 let filtered = [];
                 dataTable.forEach(function(d) {
@@ -1100,10 +1099,8 @@
             if (!Array.isArray(percentages) || typeof amount !== 'number') {
                 throw new TypeError('Invalid argument types');
             }
-
-            // let percentAccumulate = percentages.reduce((acc, curr) => acc + curr, 0); if just element
             let percentAccumulate = percentages.reduce((acc, item) => acc + item.percent,
-                0); // if element object
+                0);
 
             percentAccumulate =
                 percentAccumulate ?? 100;
@@ -1115,7 +1112,6 @@
                 const normalizedPercentage = item.percent * adjustment;
                 const shareReal = normalizedPercentage === 0 ? 0 : (normalizedPercentage / 100) *
                     amount;
-                // shareRealRound = Math.round(shareReal * 100) / 100;
                 shareEach.push({
                     unit: item.unit,
                     percent: Math.round(shareReal),
@@ -1337,15 +1333,7 @@
                     if (formType == '_checkbox') {
                         $('#split_business_units_checkbox').html(result);
 
-                        // if (amount && $('#invoice_type').val() !== 'all') {
-                        // if ($('#invoice_type').val() !== 'all') {
                         if ($('#invoice_type').val() !== '1') {
-                            // $('#invoice_type').val() == 'split_by_percent' ? $(
-                            //         '.split-units #share_rate_el').show() : $(
-                            //         '.split-units #share_rate_el')
-                            //     .hide();
-
-                            // if ($('#invoice_type').val() === 'split_by_percent') {
                             if ($('#invoice_type').val() === '3') {
                                 $('.split-units #share_rate_el').show();
                                 $('.split-units #share_rate_dynamic').show();
@@ -1580,19 +1568,8 @@
 
         function cleanValue(formattedValue) {
             if (typeof formattedValue !== 'string') return formattedValue;
-            let cleanedString = formattedValue.replace(/[Rp.\s]/g, ''); //.replace(/\./g, ''); //.replace(',', '.');
-            // cleanedString = roundUpValue(cleanedString);
+            let cleanedString = formattedValue.replace(/[Rp.\s]/g, '');
             return cleanedString;
-            // return parseFloat(formattedValue).replace(/[^\d]/g, '');
-            // let cleanedValue = formattedValue.replace(/[^\d,.-]/g, '');
-            // if (cleanedValue.includes(',')) {
-            //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
-            // }
-            // return cleanedValue.replace(/\.(?=\d{3,})/g, '');
-            // return formattedValue
-            //     .replace(/[^0-9,.-]/g, '') // Remove non-numeric characters
-            //     // .replace(',', '.'); // Replace comma with dot for decimal
-            //     .replace('.', ''); // Replace comma with dot for decimal
         }
 
         function formatCurrency(value) {
@@ -1608,16 +1585,12 @@
         function roundUpValue(localizedValue) {
             if (!localizedValue) return '';
             if (typeof localizedValue !== 'string') return '';
-            // Replace comma with dot and remove thousand separators
             let normalizedValue = localizedValue.replace(/\./g, '').replace(',', '.');
             // Convert to number
             let number = parseFloat(normalizedValue);
 
-            if (isNaN(number)) return localizedValue; // Return original if it's not a valid number
-
-            // Round up
+            if (isNaN(number)) return localizedValue;
             number = Math.ceil(number * 100) / 100;
-            // Convert back to localized string
             return formatNumberAsLocalized(number);
         }
 
@@ -1752,9 +1725,6 @@
 
             $('#budget_type').on('change', function() {
                 var selectedValue = $(this).val();
-                // selectedValue === 'advance' ? $('label[for="vendor_id"]').text('Employee') : $('label[for="vendor_id"]').text('Vendor');
-                console.log(selectedValue);
-                // if (selectedValue === 'advance') {
                 if (selectedValue === '2') {
                     $('#vendor').addClass('hidden');
                     $('#employee').removeClass('hidden');
@@ -1766,18 +1736,14 @@
 
             $(document).on('change', '#business_entities_id', function(e) {
                 getSites();
-                // getCoa();
             });
 
             $(document).on('change', '#invoice_type', function() {
-                // if (this.value === 'all') {
                 if (this.value === '1') {
                     $('#location_unit').removeClass('hidden');
                 } else {
                     $('#location_unit').addClass('hidden');
                 }
-
-                // if (this.value == 'split_by_percent') {
                 if (this.value == '3') {
                     $('.form-amount').hide();
                 } else {
@@ -1790,7 +1756,6 @@
             $(document).on('change', '#business_sites_id', function() {
                 getUnits();
                 getUnits('_checkbox');
-                // getUnits('_multiple_selections');
                 getCoa();
             });
 
@@ -1810,8 +1775,6 @@
 
                 getCoaSubs($(this).data('id'));
                 getUnits('_checkbox');
-                // getAmountAndQty();
-
                 getExpenseBudget(payload);
             });
 
@@ -1827,7 +1790,6 @@
                         title: `Budget Request`,
                         text: 'please fill amount first',
                         icon: 'warning',
-                        // buttons: true,
                         dangerMode: true,
                     });
                     return;
@@ -1981,16 +1943,12 @@
             $('#financial_month').change(function() {
                 getUnits();
                 getUnits('_checkbox');
-                // getUnits('_multiple_selections');
-                // getCoa();
+
             });
 
             $('#financial_year').change(function() {
                 getUnits();
                 getUnits('_checkbox');
-                // getUnits('_multiple_selections');
-                // getCoa();
-                // getCoaSubs()
             });
 
             $('#invoice_date').datepicker({
@@ -2000,10 +1958,7 @@
                 // minViewMode: 'months', // Set the minimum view to months
                 autoclose: true,
                 todayBtn: 'linked',
-                // defaultViewDate: {
-                //     year: currentYear,
-                //     month: currentMonth,
-                // }, // Adjust as needed
+
             });
 
             $(document).on('change', '#invoice_type', function() {
@@ -2016,10 +1971,9 @@
                 var selectedInvoiceType = $(this).val();
                 $('#coa_sub').val('');
                 $('#coa_sub').val('').trigger('change');
-                // if (selectedInvoiceType === 'split_by_amount' ||selectedInvoiceType === 'split_by_percent') {
                 if (selectedInvoiceType === '2' || selectedInvoiceType === '3') {
                     $('#split_business_units_checkbox').closest('.qlok-form').show();
-                    // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
+
                 }
 
                 toggleBusinessUnitsInput();
@@ -2047,12 +2001,9 @@
 
                 if (id == 'add-selection') {
                     let data = getAllInput();
-
-                    // let splitData = $('#invoice_type').val() === 'all' ? [] : getAllSplitInput(data);
                     let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
                     const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
-                    // if (!data.amount || !data.budget_type || !data.business_entities_id || !data
                     if (!amountValue || !data.budget_type || !data.business_entities_id || !data
                         .business_sites_id || !data.category_id || !data.coa || !data.expense_id || !
                         data
@@ -2066,7 +2017,6 @@
                                 // buttons: true,
                                 dangerMode: true,
                             });
-                            // toastr.error('Please fill business entities column');
                             return false;
                         }
                         if (!data.business_sites_id) {
@@ -2077,7 +2027,7 @@
                                 // buttons: true,
                                 dangerMode: true,
                             });
-                            // toastr.error('Please fill business sites column');
+
                             return false;
                         }
                         if (!data.budget_type) {
@@ -2143,7 +2093,6 @@
                                 // buttons: true,
                                 dangerMode: true,
                             });
-                            // toastr.error('Please fill expense category column');
                             return false;
                         }
                         if (!data.coa) {
@@ -2157,23 +2106,10 @@
                             // toastr.error('Please fill coa column');
                             return false;
                         }
-                        // if (!data.amount) {
-                        //     toastr.error('Please fill amount column');
-                        //     return false;
-                        // }
-                        // if (!data.quantity) {
-                        //     toastr.error('Please fill quantity column');
-                        //     return false;
-                        // }
                     }
-
-                    // if (data['invoice_type'] !== 'all') {
                     if (data['invoice_type'] !== '1') {
                         if (splitData.length <= 0) {
-                            // var $validator = $('select#split_units')
-                            //     .validate()
-                            //     .showErrors('Split bill cannot be empty');
-                            // toastr.error('Split bill cannot be empty');
+
                             swal({
                                 title: `Budget request`,
                                 text: 'Split bill cannot be empty',
@@ -2195,8 +2131,6 @@
                     });
 
                     if (!isSplitCompleted) {
-                        // toastr.error(
-                        //     'Please fill several column split bill business units to be completed');
                         swal({
                             title: `Budget request`,
                             text: 'Please fill several column split bill business units to be completed',
@@ -2208,9 +2142,7 @@
                     }
 
                     if (splitData.length) {
-                        // if (data.amount !== amountSplit) {
                         if (amountValue !== amountSplit) {
-                            // toastr.error('Amount header and amount split are not Equal');
                             swal({
                                 title: `Budget request`,
                                 text: 'Amount header and amount split are not Equal',
@@ -2249,17 +2181,9 @@
                     groupedData = [];
                     selections = [];
                     reloadTable();
-                    // clearTableHtml()
                 } else if (id == 'delete-selection') {
                     dataTable = removeDataTableBySelections();
                     reloadTable();
-                    // dataTable = deleteBySelections(dataTable)
-                    //
-                    // monthsArray = [];
-                    // period = [];
-                    // listPeriods = [];
-                    // groupedData = [];
-                    // addSelection()
                 } else if (id == 'submit-selection') {
                     if (!dataTable.length) {
                         swal({
@@ -2295,14 +2219,12 @@
                                 tbody.innerHTML = '';
                                 $('#split_business_units_checkbox').hide();
                                 $('div.budget_add_modal').modal('hide');
-                                // $('div.location_edit_modal').modal('hide');
                                 toastr.success(result.msg);
                                 setTimeout(() => {
                                     window.location.href =
                                         '/budget/create-budget-request';
                                 }, 500);
                             } else {
-                                // toastr.error(result.msg);
                                 swal({
                                     title: `Budget request`,
                                     text: result.msg,

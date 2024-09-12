@@ -11,15 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     var groupColumn = [1, 2];
     let table = $('#data-table-budget-request').DataTable({
         data: dataTable,
-        // .sort((a, b) => {
-        // // Compare financial_year first
-        // if (a.financial_year !== b.financial_year) {
-        //     return a.financial_year - b.financial_year;
-        // }
-
-        // If financial_year is the same, compare financial_month
-        //     return a.financial_month - b.financial_month;
-        // }),
         searching: false,
         paging: false,
         info: false,
@@ -126,7 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 .nodes();
             var last = null;
             var tbodyData = this.api().data();
-            console.log('tbodyData', tbodyData);
             api.columns(groupColumn, {
                 page: 'current',
             }).every(function (groupIndex) {
@@ -165,8 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('#budget_type').on('change', function () {
         var selectedValue = $(this).val();
-        // selectedValue === 'advance' ? $('label[for="vendor_id"]').text('Employee') : $('label[for="vendor_id"]').text('Vendor');
-
         if (selectedValue === 'advance') {
             $('#vendor').addClass('hidden');
             $('#employee').removeClass('hidden');
@@ -175,8 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
             $('#vendor').removeClass('hidden');
         }
     });
-
-    // console.log("Document is ready!");
     $(document).on('change', '#business_entities_id', function (e) {
         alert('test');
         getSites();
@@ -206,13 +192,9 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('test');
         getUnits();
         getUnits('_checkbox');
-        // getUnits('_multiple_selections');
-        // getCoa();
     });
 
     $(document).on('change', '#business_units_id', function (e) {
-        alert('tets');
-        s;
         getCoa();
     });
 
@@ -257,23 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
         e.currentTarget.classList.toggle('selected');
     });
 
-    // $('input#is_unplan').on('ifChecked', function(event) {
-    //     alert('aaa')
-    // });
-
-    // $('.request-item').each(function (indexDiv, div) {
-    //     console.log($(div).find('.input#is_unplan'))
-    //     $(div).find('.input-icheck').each(function (index, el) {
-    //         $(el).on('ifChecked', function (event) {
-    //             getRequestCoa()
-    //             $(div).find('.unplan-form').show();
-    //         });
-    //         $(el).on('ifUnchecked', function (event) {
-    //             $(div).find('.unplan-form').hide();
-    //         });
-    //
-    //     });
-    // })
 
     $(document).on('change', '#invoice_type', function () {
         $(
@@ -288,7 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedInvoiceType === 'split_by_percent'
         ) {
             $('#split_business_units_checkbox').closest('.qlok-form').show();
-            // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').show();
         }
         if (selectedInvoiceType === 'all') {
             $('#split_business_units_checkbox').closest('.qlok-form').hide();
@@ -699,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                                 <tr>
                                                     <td> Unit </td>
                                                     <td> Budget COA name</td>
-    
+
                                                     <td> Budget COA Detail</td>
                                                     <td> Quantity </td>
                                                     <td> amount </td>

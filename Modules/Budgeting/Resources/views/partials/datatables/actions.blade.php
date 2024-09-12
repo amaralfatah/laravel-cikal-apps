@@ -24,19 +24,11 @@
         dropmenuPostion(e);
     })
 
-    //console.log(dropdownMenu);
     let dropdownMenu;
     let i = 0
     let newDropDown;
 
     function dropmenuPostion(e) {
-        console.log('dsa')
-        // hold onto the drop down menu
-        /* var dropdownMenu; */
-
-        // and when you show it, move it to the body
-
-
         // grab the menu
         dropdownMenu = $(e.target).parent().parent().find('.dropdown-menu');
         $(e.target).parent().parent().on('show.bs.dropdown', function() {
