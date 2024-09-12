@@ -43,10 +43,9 @@
                                             <label for="group" class="control-label">Group</label>
                                             <select name="group" id="group"
                                                 class="form-control select2 @error('group') is-invalid @enderror">
-                                                <option value="P & L" @if (old('group') == 'P & L') selected @endif>P &
-                                                    L</option>
                                                 <option value="NERACA" @if (old('group') == 'NERACA') selected @endif>
                                                     NERACA</option>
+                                                <option value="P & L" @if (old('group') == 'P & L') selected @endif>P & L</option>
                                             </select>
                                             @error('group')
                                                 <span class="invalid-feedback" role="alert">
@@ -87,7 +86,8 @@
                                                 {{ trans_choice('accounting::general.account_subtype', 1) }}
                                             </label>
                                             <select name="account_subtype_id" id="account-subtype"
-                                                class="form-control select2 @error('account_subtype_id') is-invalid @enderror" required>
+                                                class="form-control select2 @error('account_subtype_id') is-invalid @enderror"
+                                                required>
                                                 @if (!empty($selected_account_subtype))
                                                     <option value="{{ $selected_account_subtype->id }}" selected>
                                                         {{ $selected_account_subtype->name }}
@@ -108,7 +108,8 @@
                                                 {{ trans_choice('accounting::general.detail_type', 1) }}
                                             </label>
                                             <select name="detail_type_id" id="account-detail-type"
-                                                class="form-control select2 @error('detail_type_id') is-invalid @enderror" required>
+                                                class="form-control select2 @error('detail_type_id') is-invalid @enderror"
+                                                required>
                                                 @if (!empty($selected_account_detail_type))
                                                     <option value="{{ $selected_account_detail_type->id }}" selected>
                                                         {{ $selected_account_detail_type->name }}
@@ -150,8 +151,7 @@
                                             <label for="name" class="control-label">
                                                 {{ trans_choice('accounting::lang.name', 1) }}
                                             </label>
-                                            <input type="text" name="name" id="name"
-                                                value="{{ old('name') }}"
+                                            <input type="text" name="name" id="name" value="{{ old('name') }}"
                                                 class="form-control @error('name') is-invalid @enderror" required>
                                             @error('name')
                                                 <span class="invalid-feedback" role="alert">
@@ -162,7 +162,7 @@
                                     </div>
                                 </div>
 
-                                {{-- Gl Code & Manual Entries --}}
+                                {{-- Gl Code & Accounting Code --}}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
@@ -180,14 +180,55 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
+                                            <label for="accounting_code"
+                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                                            <input type="text" name="accounting_code" id="accounting_code"
+                                                value="{{ old('accounting_code') }}"
+                                                class="form-control @error('accounting_code') is-invalid @enderror"
+                                                required>
+                                            @error('accounting_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Entity Type & Manual Entry --}}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="entity-type" class="control-label">Entity Type</label>
+                                            <select name="entity_type" id="entity-type"
+                                                class="form-control select2 @error('entity_type') is-invalid @enderror">
+                                                <option value="">Entity Type</option>
+                                                <option value="{{ \App\Enums\COAEnum::PT }}"
+                                                    @if (old('entity_type') == \App\Enums\COAEnum::PT) selected @endif>
+                                                    {{ \App\Enums\COAEnum::PT }}</option>
+                                                <option value="{{ \App\Enums\COAEnum::YAYASAN }}"
+                                                    @if (old('entity_type') == \App\Enums\COAEnum::YAYASAN) selected @endif>
+                                                    {{ \App\Enums\COAEnum::YAYASAN }}</option>
+                                            </select>
+                                            @error('entity_type')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
                                             <label for="allow_manual" class="control-label">
                                                 {{ trans_choice('accounting::general.manual_entries_allowed', 1) }}
                                             </label>
                                             <select name="allow_manual" id="allow_manual"
                                                 class="form-control select2 @error('allow_manual') is-invalid @enderror">
-                                                <option value="0" @if(old('allow_manual', 1) == 0) selected @endif>{{ trans_choice('accounting::lang.no', 1) }}
+                                                <option value="0" @if (old('allow_manual', 1) == 0) selected @endif>
+                                                    {{ trans_choice('accounting::lang.no', 1) }}
                                                 </option>
-                                                <option value="1" @if(old('allow_manual', 1) == 1) selected @endif>{{ trans_choice('accounting::lang.yes', 1) }}
+                                                <option value="1" @if (old('allow_manual', 1) == 1) selected @endif>
+                                                    {{ trans_choice('accounting::lang.yes', 1) }}
                                                 </option>
                                             </select>
                                             @error('allow_manual')
@@ -207,7 +248,8 @@
                                                 {{ trans_choice('accounting::lang.currency', 1) }}
                                             </label>
                                             <select name="currency_id" id="currency-id"
-                                                class="form-control select2 @error('currency_id') is-invalid @enderror" required>
+                                                class="form-control select2 @error('currency_id') is-invalid @enderror"
+                                                required>
                                                 @php
                                                     $defaultId = '54';
                                                 @endphp
@@ -234,11 +276,12 @@
                                                 {{ trans_choice('accounting::lang.active', 1) }}
                                             </label>
                                             <select name="active" id="active"
-                                                class="form-control select2 @error('active') is-invalid @enderror" required>
-                                                <option value="0" @if(old('active', 1) == 0) selected @endif>
+                                                class="form-control select2 @error('active') is-invalid @enderror"
+                                                required>
+                                                <option value="0" @if (old('active', 1) == 0) selected @endif>
                                                     {{ trans_choice('accounting::lang.no', 1) }}
                                                 </option>
-                                                <option value="1" @if(old('active', 1) == 1) selected @endif>
+                                                <option value="1" @if (old('active', 1) == 1) selected @endif>
                                                     {{ trans_choice('accounting::lang.yes', 1) }}
                                                 </option>
                                             </select>
@@ -343,6 +386,12 @@
             width: 100% !important;
             max-width: 100%;
         }
+
+        .select2-container .select2-selection--single .select2-selection__clear {
+            padding: 0 1rem;
+            height: 100%;
+            font-size: 1.5rem;
+        }
     </style>
 @endsection
 
@@ -354,6 +403,7 @@
             if (accountType) {
                 $('#account-subtype').select2({
                     width: '100%',
+                    placeholder: "Account Sub Type",
                     ajax: {
                         url: "/accounting/chart_of_account/get-account-subtype-options",
                         dataType: 'json',
@@ -395,6 +445,7 @@
             if (accountSubtypeId) {
                 $('#account-detail-type').select2({
                     width: '100%',
+                    placeholder: "Account Detail Type",
                     ajax: {
                         url: "/accounting/chart_of_account/get-account-detail-type-options",
                         dataType: 'json',
@@ -436,6 +487,8 @@
             if (accountSubtypeId) {
                 $('#parent-account').select2({
                     width: '100%',
+                    placeholder: "Parent Account",
+                    allowClear: true,
                     ajax: {
                         url: "/accounting/chart_of_account/get-parent-account-options",
                         dataType: 'json',

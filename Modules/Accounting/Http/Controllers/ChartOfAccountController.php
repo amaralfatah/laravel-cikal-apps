@@ -13,6 +13,7 @@ use Illuminate\Routing\Redirector;
 use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Enums\COAEnum;
 use App\Transaction;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
@@ -252,6 +253,8 @@ class ChartOfAccountController extends Controller
             'name' => ['required'],
             'group' => ['required'],
             'gl_code' => ['required', 'unique:chart_of_accounts,gl_code'],
+            'accounting_code' => ['required', 'unique:chart_of_accounts,accounting_code'],
+            'entity_type' => ['nullable', 'in:' . implode(',', [COAEnum::PT, COAEnum::YAYASAN])],
             'currency_id' => ['required'],
             'has_opening_balance' => ['nullable'],
             'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
@@ -275,13 +278,14 @@ class ChartOfAccountController extends Controller
                 $chart_of_account->group = $request->group;
                 $chart_of_account->parent_id = $request->parent_id;
                 $chart_of_account->gl_code = $request->gl_code;
-                $chart_of_account->accounting_code = $request->gl_code;
+                $chart_of_account->accounting_code = $request->accounting_code;
                 $chart_of_account->account_type = $request->account_type;
                 $chart_of_account->allow_manual = $request->allow_manual;
                 $chart_of_account->active = $request->active;
                 $chart_of_account->notes = $request->notes;
                 $chart_of_account->business_id = session('business.id');
                 $chart_of_account->opening_balance = $request->opening_balance ?: 0;
+                $chart_of_account->entity_type = $request->entity_type;
                 $chart_of_account->currency_id = $request->currency_id;
                 $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
                 $chart_of_account->account_subtype_id = $request->account_subtype_id;

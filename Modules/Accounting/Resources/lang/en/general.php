@@ -6,6 +6,7 @@ return [
 	'purchase'                                => 'Purchase|Purchases',
 	'cost_of_sales'                           => 'Cost of Sale|Cost of Sales',
 	'gl_code'                                 => 'GL Code',
+	'accounting_code'                         => 'Accounting Code',
 	'manual_entries_allowed'                  => 'Manual Entries Allowed',
 	'asset'                                   => 'Asset|Assets',
 	'expense'                                 => 'Expense|Expenses',
