@@ -301,7 +301,7 @@
                                             <label for="notes"
                                                 class="control-label">{{ trans_choice('accounting::lang.note', 2) }}</label>
                                             <textarea type="text" name="notes" id="notes" class="form-control @error('notes') is-invalid @enderror"
-                                                style="margin-top: 0;">{{ old('notes') }}</textarea>
+                                                style="margin-top: 0; resize: vertical;">{{ old('notes') }}</textarea>
                                             @error('notes')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>

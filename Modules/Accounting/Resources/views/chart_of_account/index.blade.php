@@ -315,10 +315,6 @@
                 coa_table.ajax.reload();
             });
 
-            $(document).on('change', '#group', function() {
-                coa_table.ajax.reload();
-            });
-
             $(document).on('click', '.destroy', function() {
                 swal({
                     title: `Delete this chart of account`,
@@ -350,6 +346,10 @@
                         });
                     }
                 });
+            });
+
+            $("#accordion").on('change', '#group', function() {
+                coa_table.ajax.reload();
             });
 
             $('#data-table tbody').on('click', '.edit-btn ', function(e) {
