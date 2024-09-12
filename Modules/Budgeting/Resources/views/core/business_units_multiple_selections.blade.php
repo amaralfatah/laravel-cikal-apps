@@ -1,4 +1,4 @@
-<option value="">@lang("messages.please_select")</option>
+<option value="" disabled>@lang("messages.please_select")</option>
 @if(!empty($units))
 
         <div class="checkbox">
