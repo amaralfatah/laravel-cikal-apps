@@ -9,7 +9,6 @@
         @component('budgeting::components.box')
             @slot('body')
                 @include('budgeting::budget.modals.budget_settings_modal')
-                {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
                 @include('budgeting::budget.modals.add_list_budget_plan_modal_wizard')
             @endslot
         @endcomponent
@@ -168,14 +167,6 @@
                 $('#data-table').DataTable();
             });
 
-            // $(document).ready(function() {
-            //     $('#propose-budget').DataTable(){
-            // 		select: {
-            // 			style: 'os',
-            // 			blurable: true
-            // 			}
-            // 	};
-            // });
         </script>
     @endsection
 
@@ -273,9 +264,6 @@
             }
         </style>
     @endsection
-
-
-
 
 
     @section('css')

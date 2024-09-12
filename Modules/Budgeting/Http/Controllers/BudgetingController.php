@@ -311,28 +311,6 @@ class BudgetingController extends Controller
             "budget_details.*.gl_code" => 'nullable|string',
             "budget_details.*.id" => 'nullable|string',
         ];
-
-
-        //        $payload = $request->only([
-        //            // Identity
-        //            "report_range",
-        //            "chart_of_account_id",
-        //            "financial_year",
-        //            "business_units_id",
-        //            "business_sites_id",
-        //            "business_entities_id",
-        //            // Amount
-        //            'yearly',
-        //            "quarter_1", "quarter_2", "quarter_3", "quarter_4",
-        //            "semester_1", "semester_2",
-        //            "month_1", "month_2", "month_3",
-        //            "month_4", "month_5", "month_6",
-        //            "month_7", "month_8", "month_9",
-        //            "month_10", "month_11", "month_12",
-        //        ]);
-
-        //            $payload = $this->budgetService->validatePayloadBudget($payload);
-
         $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
 
         $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) {

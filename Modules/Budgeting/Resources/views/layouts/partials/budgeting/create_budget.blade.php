@@ -96,7 +96,6 @@
                     })();
                 @endphp
                 <div class="row col-md-12 form-add-budget">
-                    {{-- <input type="hidden" name="categoryId" id="categoryId" value="{{ $categoryId }}"> --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
@@ -136,11 +135,11 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}<span class="text-danger label-large"></span>
                                 {!! Form::select(
                                     'business_units_id',
                                     $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
-                                    null, //, collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null
+                                    null,
                                     [
                                         'class' => 'form-control select2',
                                         'required',
@@ -154,7 +153,7 @@
 
                 </div>
                 <div class="row col-md-12 form-add-budget">
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
@@ -170,7 +169,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
@@ -188,13 +187,12 @@
                 </div>
                 <hr>
 
-                <div class="row form-add-budget">
+                <div class="row col-md-12 form-add-budget">
                     <div class="col-md-6 no-padding">
                         <div class="col-md-6">
                             <div class="form-group">
                                 {!! Form::label('coa', __('Charts Of Accounts') . ':') !!}<span class="text-danger label-large">*</span>
                                 <div class="fa-w-14 fs-16">
-                                    {{-- {!! Form::select('coa', $coa, blank($coa ?? []) ? null : collect($coa)->keys()->first(), [ --}}
                                     {!! Form::select('coa', $coa, null, [
                                         'class' => 'form-control select2 select2-bigger-font select2-results__option',
                                         'style' => 'width: 100%; font-size: 16px; font-weight: bold',
@@ -215,32 +213,9 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- <div class="col-md-4">
-                            <div class="form-group">
-                                {!! Form::label('amount', __('Amount') . ':') !!}
-                                <div>
-                                    {!! Form::number('amount', '', [
-                                        'class' => 'form-control',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('Amount'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                {!! Form::label('quantity', __('Quantity') . ':') !!}
-                                <div>
-                                    {!! Form::number('quantity', '', [
-                                        'class' => 'form-control',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('Quantity'),
-                                    ]) !!}
-                                </div>
-                            </div> --}}
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="form-group">
                             {!! Form::label('note', __('Note') . ':') !!}
                             {!! Form::textarea('note', null, ['class' => 'form-control', 'rows' => 3]) !!}
@@ -266,7 +241,7 @@
                     </div>
 
 
-                    <div class="col-md-2">
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('amount', __('Amount') . ':') !!}
                             <span class="text-danger label-large">*</span>
@@ -302,98 +277,12 @@
                         </div>
                     </div> --}}
                 </div>
-                <div class="col-md-6 no-padding">
-                    {{-- <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="year">{{ trans_choice('budgeting::general.financial_year', 1) }}</label>
-                            <input type="text" class="form-control year-datepicker" name="financial_year" id="financial_year"
-                                value="{{ \Illuminate\Support\Carbon::now()->year }}">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
-                            <input type="text" class="form-control month-datepicker" name="financial_month" id="financial_month"
-                                value="{{ \Illuminate\Support\Carbon::now()->format('m') }}">
-                        </div>
-                    </div> --}}
-
-
-                    <div class="col-md-12">
-                        {{-- <div class="form-group">
-                            {!! Form::label('note', __('Note') . ':') !!}
-                            {!! Form::textarea('note', null, ['class' => 'form-control', 'rows' => 3]) !!}
-                        </div> --}}
-                    </div>
-                </div>
             </div>
 
-
-
-
-            {{-- style="{{ $showButton ? 'display:block;' : 'display:none' }}"> --}}
-            <div class="row form-add-budget" id="button-plan-config" {{-- style="{{ $showButton ? 'display:block;' : 'display:none' }}" --}}>
+            <div class="row form-add-budget" id="button-plan-config">
                 <div class="col-md-12">
                     <div class="form-group">
-                        {{-- button update status --}}
-                        {{-- @if ($isAdmin || $isCanApproveBudget)
-                                <div class="row" id="approve-selection"
-                                    style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
-                                    <button id="approve-budget" class="btn  btn-primary ladda-button width-100 "
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: green; border:none"
-                                        data-style="expand-right" data-toggle="tooltip" title="Update status  document">
-                                        <span class="ladda-label">@lang('Update Status')</span>
-                                    </button>
-                                </div>
-                            @else
-                                <div class="row" id="approve-selection"
-                                    style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}">
-                                    <button id="approve-budget" class="btn  btn-primary ladda-button width-100 "
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: palevioletred; border:none"
-                                        disabled data-style="expand-right">
-                                        <span class="ladda-label">@lang('Waiting for approval')</span>
-                                    </button>
-                                </div>
-                            @endif --}}
-
-
-
-                        {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
-                        {{-- @if ($isCanCreateBudget) --}}
-                        <div class="row" id="create-selection" {{-- style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}" --}}>
-                            {{-- <div class="col-md-offset-2 col-md-2">
-                                    <button id="clear-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
-                                        data-style="expand-right" data-toggle="tooltip" title="Clear datatable">
-                                        <span class="ladda-label">@lang('Clear')</span>
-                                    </button>
-                                </div>
-                                <div class=" col-md-2">
-                                    <button id="delete-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
-                                        data-style="expand-right" data-toggle="tooltip" title="Delete datatable">
-                                        <span class="ladda-label">@lang('Delete')</span>
-                                    </button>
-                                </div>
-                                <div class=" col-md-2    ">
-                                    <button id="submit-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold  create-budget-plan"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
-                                        data-style="expand-right" data-toggle="tooltip" title="Create entry datataable">
-                                        <span class="ladda-label">@lang('Create')</span>
-                                    </button>
-                                </div>
-                                <div class="col-md-2">
-                                    <button id="add-selection"
-                                        class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
-                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
-                                        data-style="expand-right" data-toggle="tooltip" title="Add entry datatable">
-                                        <span class="ladda-label">@lang('Add')</span>
-                                    </button>
-                                </div> --}}
-                        </div>
+                        <div class="row" id="create-selection"></div>
                         <div class="col-md-10"></div>
                         <div class="col-md-2">
                             <button id="new-selection" class="btn  btn-primary ladda-button width-100 text-bold create-budget-plan"
@@ -402,77 +291,12 @@
                                 <span class="ladda-label">@lang('Create')</span>
                             </button>
                         </div>
-
-                        {{--                                <div id="create-selection" --}}
-                        {{--                                     style="{{ $isBudgetApprove ? 'display:none;' : 'display:block' }}"> --}}
-                        {{--                                    <button --}}
-                        {{--                                            id="submit-selection" --}}
-                        {{--                                            class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
-                        {{--                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;" --}}
-                        {{--                                            data-style="expand-right"> --}}
-                        {{--                                        <span class="ladda-label">@lang( 'Update budget plan' )</span> --}}
-                        {{--                                    </button> --}}
-                        {{--                                </div> --}}
-                        {{-- @else --}}
-                        {{--                                    <div id="create-selection" style="{{ $isBudgetApprove ? 'display:block;' : 'display:none' }}"> --}}
-                        {{--                                        <button --}}
-                        {{--                                                id="submit-selection" --}}
-                        {{--                                                class="btn  btn-primary ladda-button width-100 create-budget-plan" --}}
-                        {{--                                                style="padding: 15px 20px;margin: 0px;margin-top: 20px; background-color: red" --}}
-                        {{--                                                data-style="expand-right" disabled > --}}
-                        {{--                                            <span class="ladda-label">@lang( 'Waiting for approve' )</span> --}}
-                        {{--                                        </button> --}}
-                        {{--                                    </div> --}}
-                        {{-- @endif --}}
-
-
                     </div>
                 </div>
             </div>
 
             <hr>
             <div class="row">
-                <div class="col-md-12">
-                    {{--                        <div class="budget-table-div" id="budget-table-data"> --}}
-                    {{--                            <table class="budget-table" id="budget-plan-table"> --}}
-                    {{--                                <thead class="thead-budget-table"> --}}
-                    {{--                                <tr id="table-budget-thead-tr-1"> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2" style="max-width:30px"> Select </td> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2"> COA code</td> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2"> COA name</td> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2"> Entities</td> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2"> Detail</td> --}}
-                    {{--                                    <td class="bg-cikal-blue" rowspan="2"> Amount</td> --}}
-                    {{--                                    <td class="bg-cikal-blue"> -</td> --}}
-                    {{--                                                                            <td class="each-year" colspan="2"> 2024 </td> --}}
-                    {{--                                </tr> --}}
-                    {{--                                <tr id="table-budget-thead-tr-2"> --}}
-                    {{--                                    <td class="bg-cikal-blue"> Total</td> --}}
-                    {{--                                                                            <td class="each-month"> QTY </td> --}}
-                    {{--                                                                            <td class="each-month"> JAN </td> --}}
-                    {{--                                </tr> --}}
-                    {{--                                </thead> --}}
-
-                    {{--                                <tbody id="table-budget-tbody"> --}}
-                    {{--                                <tr> --}}
-                    {{--                                                                            <td>aa</td> --}}
-                    {{--                                                                            <td>bb</td> --}}
-                    {{--                                                                            <td>cc</td> --}}
-                    {{--                                                                            <td>dd</td> --}}
-                    {{--                                                                            <td>ee</td> --}}
-                    {{--                                                                            <td>ff</td> --}}
-                    {{--                                                                            <td>gg</td> --}}
-                    {{--                                                                            <td>hh</td> --}}
-
-                    {{--                                </tr> --}}
-                    {{--                                </tbody> --}}
-                    {{--                                <tfoot> --}}
-
-                    {{--                                </tfoot> --}}
-                    {{--                            </table> --}}
-                    {{--                        </div> --}}
-
-                </div>
                 <div class="col-md-12">
                     <div class="budget-table-div  " id="budget-table-data">
                         <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer" id="budget-plan-table">
@@ -493,22 +317,9 @@
                                 <th class=""> Amount</th>
                                 <th class=""> Total</th>
                                 <th class=""> Action</th>
-                                {{--                                                                            <td class="each-year" colspan="2"> 2024 </td> --}}
-                                {{-- </tr> --}}
                             </thead>
 
                             <tbody id="table-budget-tbody">
-                                {{--                                <tr> --}}
-                                {{--                                                                            <td>aa</td> --}}
-                                {{--                                                                            <td>bb</td> --}}
-                                {{--                                                                            <td>cc</td> --}}
-                                {{--                                                                            <td>dd</td> --}}
-                                {{--                                                                            <td>ee</td> --}}
-                                {{--                                                                            <td>ff</td> --}}
-                                {{--                                                                            <td>gg</td> --}}
-                                {{--                                                                            <td>hh</td> --}}
-
-                                {{--                                </tr> --}}
                             </tbody>
                             <tfoot>
 
@@ -985,7 +796,7 @@
                 // if (cleanedValue.includes(',')) {
                 //     cleanedValue = cleanedValue.replace(/,/g, '.').replace(/(?<=\.\d+)\./g, ',');
                 // }
-                // return cleanedValue.replace(/\.(?=\d{3,})/g, '');            
+                // return cleanedValue.replace(/\.(?=\d{3,})/g, '');
                 // Remove any formatting to get a plain numeric value
                 // return value.replace(/[^0-9,.-]/g, '').replace(',', '').replace('.', '');
             };
@@ -1584,7 +1395,7 @@
                                 let data = getAllInput();
                                 // data.category_id = $('#categoryId').val();
                                 data.category_id = $('#category_id').val();
-                                
+
                                 if (data) {
                                     dataTable.push(data);
                                     addSelection();
