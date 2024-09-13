@@ -8,7 +8,6 @@
 @endsection
 
 @section('content')
-
     <!-- Content Header (Page header) -->
     @component('accounting::components.section_header')
         @slot('title')
@@ -18,116 +17,93 @@
             {{ 'Update sub chart of accounts' }}
         @endslot
     @endcomponent
+
+    <!-- Page Navigation -->
     @include('accounting::layouts.nav')
+    <!-- ! Page Navigation -->
 
-
-    <!-- Main content -->
-
-
-
-    <section class="content no-print">
-        @can('product.view')
+    <!-- Main Content -->
+    @can('product.view')
+        <section class="content no-print">
             <div class="row">
-
-                @component('accounting::components.box')
-                    @slot('body')
-                        <section>
-                            <div class="row col-md-12">
-
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                                            {{-- {!! Form::select('business_entities_id', $businessEntities, $businessIdentityDefault->id, [ --}}
-                                            {!! Form::select('business_entities_id', $businessEntities, null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('business.business_entities'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                                            {!! Form::select(
-                                                'business_sites_id',
-                                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
-                                                null,
-                                                [
+                <div class="col-md-12">
+                    <div class="card-box">
+                        <div class="card-box-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                                                {!! Form::select('business_entities_id', $businessEntities, null, [
                                                     'class' => 'form-control select2',
                                                     'required',
                                                     'style' => 'width: 100%;',
-                                                    'placeholder' => __('business.business_locations'),
-                                                ],
-                                            ) !!}
+                                                    'placeholder' => __('business.business_entities'),
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                                                {!! Form::select(
+                                                    'business_sites_id',
+                                                    $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
+                                                    null,
+                                                    [
+                                                        'class' => 'form-control select2',
+                                                        'required',
+                                                        'style' => 'width: 100%;',
+                                                        'placeholder' => __('business.business_locations'),
+                                                    ],
+                                                ) !!}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                                {!! Form::select(
+                                                    'business_units_id',
+                                                    $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
+                                                    null,
+                                                    [
+                                                        'class' => 'form-control select2',
+                                                        'required',
+                                                        'style' => 'width: 100%;',
+                                                        'placeholder' => __('business.business_units'),
+                                                    ],
+                                                ) !!}
+                                            </div>
                                         </div>
                                     </div>
-
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                            {!! Form::select(
-                                                'business_units_id',
-                                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
-                                                null,
-                                                [
-                                                    'class' => 'form-control select2',
-                                                    'required',
-                                                    'style' => 'width: 100%;',
-                                                    'placeholder' => __('business.business_units'),
-                                                ],
-                                            ) !!}
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label for="coa_id">{{ __('Charts Of Accounts') . ':' }}</label>
+                                                <select name="coa_id" id="coa_id" class="form-control select2">
+                                                    @if (!empty($coa))
+                                                        <option value="{{ $coa->id }}">{{ $coa->name }}
+                                                            ({{ $coa->gl_code }})</option>
+                                                    @endif
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <button id="create-sub-coa" class="btn  btn-primary ladda-button width-100 "
+                                                    style="padding: 15px 20px;margin: 0px;margin-top: 20px;  border:none"
+                                                    data-style="expand-right">
+                                                    <span class="ladda-label">@lang('Create sub coa')</span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
-                            <div class="row col-md-12">
-
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        {!! Form::label('coa_id', __('Charts Of Accounts') . ':') !!}
-                                        <div>
-                                            {!! Form::select('coa_id', $coas, $coa->id ?? null, [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width: 100%;',
-                                                'required',
-                                                'placeholder' => __('Charts Of Accounts'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{--                                <div class="col-md-4"> --}}
-                                {{--                                    <div class="form-group"> --}}
-                                {{--                                        {!! Form::label('is_active', __('Active') . ':') !!} --}}
-                                {{--                                        <div> --}}
-                                {{--                                            {!! Form::select('is_active', [1 => 'Yes', 0 => 'No'], 1 , ['class' => 'form-control select2', 'style' => 'width: 100%;','required', 'placeholder' => __('All')]); !!} --}}
-                                {{--                                        </div> --}}
-                                {{--                                    </div> --}}
-                                {{--                                </div> --}}
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <button id="create-sub-coa" class="btn  btn-primary ladda-button width-100 "
-                                            style="padding: 15px 20px;margin: 0px;margin-top: 20px;  border:none"
-                                            data-style="expand-right">
-                                            <span class="ladda-label">@lang('Create sub coa')</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <br>
-                            <br>
-
-                            <div class="row col-md-12 mt-56">
-                                <div class="table-responsive tbl-own">
+                        </div>
+                        <div class="card-box-body">
+                            <div class="row">
+                                <div class="col-md-12">
                                     <table id="data-table-sub-coa" class="table table-striped table-condensed table-hover">
                                         <thead>
                                             <tr>
@@ -141,22 +117,21 @@
                                                 <th style="font-size: 13px;">Detail</th>
                                             </tr>
                                         </thead>
-
                                     </table>
                                 </div>
                             </div>
-                        </section>
-                    @endslot
-                @endcomponent
-
+                        </div>
+                    </div>
+                </div>
             </div>
-        @endcan
-    </section>
+        </section>
+    @endcan
+    <!-- ! Main Content -->
 
-    <div class="modal fade create-sub-coa-modal " role="dialog" aria-labelledby="gridSystemModalLabel">
+    <!-- Create Sub COA Modal -->
+    <div class="modal fade create-sub-coa-modal" role="dialog" aria-labelledby="gridSystemModalLabel">
         <div class="modal-dialog modal-lg" role="document" style="width: 60%">
             <div class="modal-content">
-
                 {!! Form::open([
                     'url' => action([\Modules\Accounting\Http\Controllers\CoaSubController::class, 'store']),
                     'method' => 'POST',
@@ -290,28 +265,30 @@
             </div>
         </div><!-- /.modal-content -->
     </div>
+    <!-- ! Create Sub COA Modal -->
+
+    <!-- Edit Sub COA Modal -->
     <div class="modal fade edit-sub-coa-modal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
         aria-hidden="true" data-backdrop="static" data-keyboard="false"> </div>
+    <!-- ! Edit Sub COA Modal -->
+@endsection
 
-
-@stop
 @section('javascript')
     <script>
         $(document).ready(function() {
             let coa = @json($coa);
-
             let coaSubTable = $('#data-table-sub-coa').DataTable({
                 processing: true,
                 serverSide: true,
                 autoWidth: false,
-                "searching": false,
-                "ordering": false,
+                searching: false,
+                ordering: false,
                 fixedColumns: {
                     left: 1,
                     right: 1
                 },
                 scrollCollapse: true,
-                // scrollX: true,
+                scrollX: true,
                 ajax: {
                     // method: 'post',
                     method: 'get',
@@ -442,6 +419,7 @@
                     },
                 });
             });
+
             $(document).on('change', '#business_entities_id', function() {
                 getSites();
                 getUnits();
@@ -453,6 +431,7 @@
                 getUnits('_checkbox');
                 coaSubTable.ajax.reload();
             });
+
             $(document).on('change', '#business_units_id', function() {
                 coaSubTable.ajax.reload();
             });
@@ -497,22 +476,24 @@
 
                     }
                 });
-                const newUrl = `/accounting/sub-coa/show-all/${payload.id}`;
+                const newUrl = `/accounting/sub-coa/show-all/${payload.id || 0}`;
                 history.pushState(null, '', newUrl);
                 coaSubTable.ajax.reload();
             });
 
             $(document).on('change', '#entity_type', function() {
-                getCoa()
+                getCoa();
                 coaSubTable.ajax.reload();
             });
 
             $(document).on('change', '#is_active', function() {
                 coaSubTable.ajax.reload();
             });
+
             $(document).on('change', '#is_master', function() {
                 coaSubTable.ajax.reload();
             });
+
             $(document).on('click', '.table-button', function() {
                 let id = this.getAttribute('data-id')
                 let type = this.getAttribute('data-button-type')
@@ -577,6 +558,7 @@
 
             });
 
+            initChartOfAccountSelect2();
         });
 
         function getAllInput() {
@@ -683,6 +665,43 @@
                 }
             })
         }
+
+        function initChartOfAccountSelect2() {
+            $('select#coa_id').select2({
+                placeholder: "{{ __('Charts Of Accounts') }}",
+                allowClear: true,
+                width: '100%',
+                ajax: {
+                    url: "/accounting/sub-coa/get-chart-of-account-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            // entity_type: '', // @note: add if needed
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        results.unshift({
+                            id: '',
+                            text: "{{ __('Charts Of Accounts') }}"
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                },
+            });
+        }
     </script>
 @endsection
 
@@ -693,5 +712,4 @@
             width: 20px;
         }
     </style>
-
 @endsection

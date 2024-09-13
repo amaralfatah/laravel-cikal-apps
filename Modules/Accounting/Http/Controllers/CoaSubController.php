@@ -11,6 +11,7 @@ use DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB as FacadesDB;
 use Illuminate\Support\Facades\Validator;
 use Modules\Accounting\Entities\AccountingAccount;
 use Modules\Accounting\Entities\AccountingAccountsTransaction;
@@ -125,7 +126,6 @@ class CoaSubController extends Controller
 
 
         $coa = ChartOfAccount::where('id', $id)->first();
-        $coas = ChartOfAccount::forDropdown(business_id: $businessId, check_permission: true);
         $businessEntities = BusinessLocation::forDropdown($businessId) ?? [];
         $businessSites = BusinessEntities::forDropdown(business_id: $businessId, check_permission: true) ?? [];
         $businessUnits = BusinessUnits::forDropdown(business_id: $businessId, check_permission: true) ?? [];
@@ -140,7 +140,7 @@ class CoaSubController extends Controller
         $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
 
         return view('accounting::coa_subs.show-all')
-            ->with(compact('coa', 'coas', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
+            ->with(compact('coa', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
     }
 
     /**
@@ -436,5 +436,29 @@ class CoaSubController extends Controller
     public function getCoaSubs(Request $request)
     {
         return (new CoreServices)->getCoaSubs($request);
+    }
+
+    public function getChartOfAccountOptions(Request $request)
+    {
+        $businessId = $request->session()->get('user.business_id');
+
+        $chartOfAccounts = ChartOfAccount::select(['*', FacadesDB::raw('CONCAT(name, " (", gl_code, ")") AS label')])
+            ->where('business_id', $businessId)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere(FacadesDB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
+                });
+            })->when($request->filled('entity_type'), function ($query) use ($request) {
+                $query->where('entity_type', $request->entity_type);
+            })->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })
+            ->orderBy('account_type')
+            ->orderBy('name')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $chartOfAccounts]);
     }
 }
