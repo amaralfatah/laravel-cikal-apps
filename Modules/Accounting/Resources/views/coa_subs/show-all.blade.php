@@ -1,4 +1,5 @@
 @extends('accounting::layouts.app')
+
 @section('title')
     {{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::lang.account', 1) }}
 @endsection

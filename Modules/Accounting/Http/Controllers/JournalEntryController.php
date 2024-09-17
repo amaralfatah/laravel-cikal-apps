@@ -56,12 +56,12 @@ class JournalEntryController extends Controller
 			$query = $this->journalEntryService->journalEntryData(request());
 			return $this->journalDataTablesService->dataTableJournal($query);
 		}
-		$chart_of_accounts = ChartOfAccount::forDropdown($business_id, false);
+
 		$business_locations = BusinessLocation::forDropdown($business_id, false);
 		$businessSites = BusinessEntities::forDropdown($business_id, false);
 		$businessUnits = BusinessUnits::forDropdown($business_id, false);
 
-		return view('accounting::journal_entry.index', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_accounts'));
+		return view('accounting::journal_entry.index', compact('business_locations', 'businessSites', 'businessUnits'));
 	}
 
 	/**
@@ -251,4 +251,38 @@ class JournalEntryController extends Controller
 		(new FlashService())->onSave();
 		return redirect()->back()->with("transaction_number", $new_transaction_number);
 	}
+
+	/**
+     * Get paginated list of parent account options.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getChartOfAccountOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $chartOfAccounts = ChartOfAccount::forBusiness()
+			->select(['*', DB::raw('CONCAT(name, " (", gl_code, ")") AS label')])
+			->when($request->filled('is_active'), function ($query) use ($request) {
+				$query->where('is_active', $request->is_active);
+			})
+			->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere(DB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
+                });
+            })
+			->when($request->filled('entity_type'), function ($query) use ($request) {
+				$query->where('entity_type', $request->entity_type);
+			})
+			->orderBy('account_type')
+            ->orderBy('name')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $chartOfAccounts]);
+    }
 }

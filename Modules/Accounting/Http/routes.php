@@ -68,6 +68,7 @@ Route::group([
 	Route::prefix('journal-entry')->group(function () {
 		Route::get('/', 'JournalEntryController@index');
 		Route::get('get_journal_entries', 'JournalEntryController@get_journal_entries');
+		Route::get('get-chart-of-account-options', 'JournalEntryController@getChartOfAccountOptions');
 		Route::get('create', 'JournalEntryController@create');
 		Route::post('store', 'JournalEntryController@store');
 		Route::get('{id}/show', 'JournalEntryController@show');
