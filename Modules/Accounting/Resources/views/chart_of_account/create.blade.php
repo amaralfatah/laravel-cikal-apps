@@ -45,7 +45,8 @@
                                                 class="form-control select2 @error('group') is-invalid @enderror">
                                                 <option value="NERACA" @if (old('group') == 'NERACA') selected @endif>
                                                     NERACA</option>
-                                                <option value="P & L" @if (old('group') == 'P & L') selected @endif>P & L</option>
+                                                <option value="P & L" @if (old('group') == 'P & L') selected @endif>P &
+                                                    L</option>
                                             </select>
                                             @error('group')
                                                 <span class="invalid-feedback" role="alert">
@@ -429,13 +430,11 @@
                         }
                     }
                 });
-                $('#account-subtype').prop('disabled', false);
             } else {
                 $('#account-subtype').select2({
                     width: '100%'
                 });
                 $('#account-subtype').val(null).trigger('change');
-                $('#account-subtype').prop('disabled', true);
             }
         }
 
@@ -471,13 +470,11 @@
                         }
                     }
                 });
-                $('#account-detail-type').prop('disabled', false);
             } else {
                 $('#account-detail-type').select2({
                     width: '100%'
                 });
                 $('#account-detail-type').val(null).trigger('change');
-                $('#account-detail-type').prop('disabled', true);
             }
         }
 
@@ -514,13 +511,11 @@
                         }
                     }
                 });
-                $('#parent-account').prop('disabled', false);
             } else {
                 $('#parent-account').select2({
                     width: '100%'
                 });
                 $('#parent-account').val(null).trigger('change');
-                $('#parent-account').prop('disabled', true);
             }
         }
 
