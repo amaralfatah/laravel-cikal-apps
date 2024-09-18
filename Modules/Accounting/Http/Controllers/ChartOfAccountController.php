@@ -13,6 +13,7 @@ use Illuminate\Routing\Redirector;
 use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Enums\COAEnum;
 use App\Transaction;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
@@ -199,32 +200,44 @@ class ChartOfAccountController extends Controller
      */
     public function create()
     {
-        $business_id = request()->session()->get('user.business_id');
-        $payment_types = PaymentType::getTypesCollection();
+        $accountTypes = AccountType::getTypes();
         $currencies = Currency::orderBy('currency')->get();
-        $account_types = AccountType::getTypes();
-        $account_types_dropdown = AccountType::getTypes()->pluck('name', 'id');
-        $account_subtypes = AccountSubtype::forBusiness()->active()->get();
-        $account_detail_types = AccountDetailType::forBusiness()->active()->get();
-        $chart_of_accounts = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
-        $business_locations = BusinessLocation::forDropdown($business_id, false);
-        $businessSites = BusinessEntities::forDropdown($business_id, false);
-        $businessUnits = BusinessUnits::forDropdown($business_id, false);
+        $paymentTypes = PaymentType::getTypesCollection();
+
+        $selectedAccountSubtype = null;
+        if (old('account_subtype_id')) {
+            $selectedAccountSubtype = AccountSubtype::forBusiness()
+                ->active()
+                ->where('id', old('account_subtype_id'))
+                ->first();
+        }
+
+        $selectedAccountDetailType = null;
+        if (old('detail_type_id')) {
+            $selectedAccountDetailType = AccountDetailType::forBusiness()
+                ->active()
+                ->where('id', old('detail_type_id'))
+                ->first();
+        }
+
+        $selectedParentAccount = null;
+        if (old('parent_id')) {
+            $selectedParentAccount = ChartOfAccount::forBusiness()
+                ->where('active', 1)
+                ->where('id', old('parent_id'))
+                ->first();
+        }
 
         return view(
             'accounting::chart_of_account.create',
-            compact(
-                'business_locations',
-                'businessSites',
-                'businessUnits',
-                'payment_types',
-                'currencies',
-                'account_types',
-                'account_types_dropdown',
-                'account_subtypes',
-                'account_detail_types',
-                'chart_of_accounts'
-            )
+            [
+                'account_types' => $accountTypes,
+                'currencies' => $currencies,
+                'payment_types' => $paymentTypes,
+                'selected_account_subtype' => $selectedAccountSubtype,
+                'selected_account_detail_type' => $selectedAccountDetailType,
+                'selected_parent_account' => $selectedParentAccount
+            ],
         );
     }
 
@@ -237,41 +250,48 @@ class ChartOfAccountController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            // 'business_entities_id' => ['required'],
-            // 'business_sites_id' => ['required'],
-            // 'business_units_id' => ['required'],
             'name' => ['required'],
             'group' => ['required'],
             'gl_code' => ['required', 'unique:chart_of_accounts,gl_code'],
+            'accounting_code' => ['required', 'unique:chart_of_accounts,accounting_code'],
+            'entity_type' => ['nullable', 'in:' . implode(',', [COAEnum::PT, COAEnum::YAYASAN])],
             'currency_id' => ['required'],
-            'opening_balance' => ['sometimes', 'required', 'numeric'],
-            'payment_type_id' => ['sometimes', 'required'],
+            'has_opening_balance' => ['nullable'],
+            'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
+            'payment_type_id' => ['required_with:has_opening_balance'],
+            'account_type' => ['required'],
             'account_subtype_id' => ['required'],
             'detail_type_id' => ['required'],
+            'parent_id' => ['nullable'],
+            'allow_manual' => ['nullable'],
+            'notes' => ['nullable'],
+        ], [
+            'opening_balance.required_with' => 'The :attribute field is required.',
+            'payment_type_id.required_with' => 'The payment type field is required.',
         ]);
-        // return response()->json(['ddata' => $request->all()]);
-        try {
 
+        try {
             DB::transaction(function () use ($request) {
                 $chart_of_account = new ChartOfAccount();
-                $chart_of_account->business_entities_id = $request->business_entities_id;
-                $chart_of_account->business_sites_id = $request->business_sites_id;
-                $chart_of_account->business_units_id = $request->business_units_id;
                 $chart_of_account->name = $request->name;
                 $chart_of_account->group = $request->group;
                 $chart_of_account->parent_id = $request->parent_id;
                 $chart_of_account->gl_code = $request->gl_code;
-                $chart_of_account->accounting_code = $request->gl_code;
+                $chart_of_account->accounting_code = $request->accounting_code;
                 $chart_of_account->account_type = $request->account_type;
                 $chart_of_account->allow_manual = $request->allow_manual;
                 $chart_of_account->active = $request->active;
                 $chart_of_account->notes = $request->notes;
                 $chart_of_account->business_id = session('business.id');
                 $chart_of_account->opening_balance = $request->opening_balance ?: 0;
+                $chart_of_account->entity_type = $request->entity_type;
                 $chart_of_account->currency_id = $request->currency_id;
                 $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
                 $chart_of_account->account_subtype_id = $request->account_subtype_id;
                 $chart_of_account->detail_type_id = $request->detail_type_id;
+                // $chart_of_account->business_entities_id = $request->business_entities_id;
+                // $chart_of_account->business_sites_id = $request->business_sites_id;
+                // $chart_of_account->business_units_id = $request->business_units_id;
                 $chart_of_account->save();
 
                 if ($request->has('opening_balance')) {
@@ -283,11 +303,11 @@ class ChartOfAccountController extends Controller
                     ->log('Create Chart Of Account');
             });
         } catch (Exception $e) {
-            throw $e;
             return (new FlashService())->onException($e)->redirectBackWithInput();
         }
 
         (new FlashService())->onSave();
+
         return redirect('accounting/chart_of_account');
     }
 
@@ -361,21 +381,52 @@ class ChartOfAccountController extends Controller
     public function editCoa(int $id)
     {
         try {
-            // $coa = ChartOfAccount::forBusiness(session('business.id'))->where('active', 1)->findOrFail($id);
             $coa = ChartOfAccount::forBusiness(session('business.id'))->findOrFail($id);
-            $group = ['P & L' => 'P & L', 'NERACA' => 'NERACA'];
-            $payment_types = PaymentType::getTypesCollection()->pluck('name', 'id');
-            $currs = Currency::select(DB::raw('CONCAT(country," - ",currency) as name'), 'country', 'currency', 'id')
-                ->orderBy('currency')->get();
-            $currencies =  $currs->pluck('currency', 'id');
-            $account_types = AccountType::getTypes()->pluck('name', 'id');
-            $account_subtypes = AccountSubtype::forBusiness()->where('account_type', $coa['account_type'])->active()->pluck('name', 'id');
-            $account_detail_types = AccountDetailType::forBusiness()->where('account_subtype_id', $coa['account_subtype_id'])->active()->pluck('name', 'id');
 
-            $result = ['success' => true, 'view' => view('accounting::chart_of_account.edit_modal', compact('coa', 'group', 'account_types', 'payment_types', 'account_subtypes', 'account_detail_types', 'currencies'))->render()];
+            $accountTypes = AccountType::getTypes();
+            $paymentTypes = PaymentType::getTypesCollection();
+            $currencies = Currency::orderBy('currency')->get();
+
+            $selectedAccountSubtype = null;
+            if (old('account_subtype_id', $coa->account_subtype_id)) {
+                $selectedAccountSubtype = AccountSubtype::forBusiness()
+                    ->active()
+                    ->where('id', old('account_subtype_id', $coa->account_subtype_id))
+                    ->first();
+            }
+
+            $selectedAccountDetailType = null;
+            if (old('detail_type_id', $coa->detail_type_id)) {
+                $selectedAccountDetailType = AccountDetailType::forBusiness()
+                    ->active()
+                    ->where('id', old('detail_type_id', $coa->detail_type_id))
+                    ->first();
+            }
+
+            $selectedParentAccount = null;
+            if (old('parent_id', $coa->parent_id)) {
+                $selectedParentAccount = ChartOfAccount::forBusiness()
+                    ->where('active', 1)
+                    ->where('id', old('parent_id', $coa->parent_id))
+                    ->first();
+            }
+
+            $result = [
+                'success' => true,
+                'view' => view('accounting::chart_of_account.edit_modal', [
+                    'coa' => $coa,
+                    'account_types' => $accountTypes,
+                    'currencies' => $currencies,
+                    'payment_types' => $paymentTypes,
+                    'selected_account_subtype' => $selectedAccountSubtype,
+                    'selected_account_detail_type' => $selectedAccountDetailType,
+                    'selected_parent_account' => $selectedParentAccount
+                ])->render()
+            ];
         } catch (\Throwable $th) {
             $result = ['success' => false, 'msg' => $th->getMessage()];
         }
+
         return response()->json($result);
     }
 
@@ -388,30 +439,29 @@ class ChartOfAccountController extends Controller
     public function update(Request $request, int $id)
     {
         try {
-            // return response()->json(['data' => $request->all(), 'id' => $id]);
+            $chart_of_account = ChartOfAccount::findOrFail($id);
+
             $request->validate([
                 'name' => ['required'],
                 'group' => ['required'],
-                // 'gl_code' => ['required', Rule::unique('chart_of_accounts', 'gl_code')->ignore($id)],
-                // 'accounting_code' => ['required', Rule::unique('chart_of_accounts', 'accounting_code')->ignore($id)],
-                'gl_code' => ['required'],
-                'accounting_code' => ['required'],
+                'gl_code' => ['required', Rule::unique('chart_of_accounts', 'gl_code')->ignore($id)],
+                'accounting_code' => ['required', Rule::unique('chart_of_accounts', 'accounting_code')->ignore($id)],
+                // 'gl_code' => ['required'], // @todo: to be confirmed, should it be unique or not
+                // 'accounting_code' => ['required'], // @todo: to be confirmed, should it be unique or not
                 'currency_id' => ['required'],
-                'opening_balance' => ['sometimes', 'required', 'numeric'],
-                'payment_type_id' => ['sometimes', 'required'],
+                'has_opening_balance' => ['nullable'],
+                'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
+                'payment_type_id' => ['required_with:has_opening_balance'],
+                'account_type' => ['required'],
                 'account_subtype_id' => ['required'],
-                // 'detail_type_id' => ['required'],
-                'detail_type_id' => ['nullable'],
-                'entity_type' => ['nullable'],
-                // 'business_entities_id' => ['required'],
-                // 'business_sites_id' => ['required'],
-                // 'business_units_id' => ['required'],
-                'business_entities_id' => ['nullable'],
-                'business_sites_id' => ['nullable'],
-                'business_units_id' => ['nullable'],
+                'detail_type_id' => ['required'],
+                // 'detail_type_id' => ['nullable'], // @todo: to be confirmed, is it required or not
+                'parent_id' => ['nullable'],
+                'entity_type' => ['nullable', 'in:' . implode(',', [COAEnum::PT, COAEnum::YAYASAN])],
+                'allow_manual' => ['nullable'],
+                'notes' => ['nullable'],
             ]);
 
-            $chart_of_account = ChartOfAccount::findOrFail($id);
             $chart_of_account->name = $request->name;
             $chart_of_account->group = $request->group;
             $chart_of_account->parent_id = $request->parent_id;
@@ -421,26 +471,29 @@ class ChartOfAccountController extends Controller
             $chart_of_account->allow_manual = $request->allow_manual;
             $chart_of_account->active = $request->active;
             $chart_of_account->notes = $request->notes;
-            $chart_of_account->business_id = session('business.id');
-            $chart_of_account->business_entities_id = $request->business_entities_id;
-            $chart_of_account->business_sites_id = $request->business_sites_id;
-            $chart_of_account->business_units_id = $request->business_units_id;
-            $chart_of_account->opening_balance = $request->opening_balance ?: 0;
-            $chart_of_account->currency_id = $request->currency_id;
-            $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
             $chart_of_account->account_subtype_id = $request->account_subtype_id;
             $chart_of_account->detail_type_id = $request->detail_type_id;
             $chart_of_account->entity_type = $request->entity_type;
+            $chart_of_account->currency_id = $request->currency_id;
+            $chart_of_account->business_id = session('business.id');
+            // $chart_of_account->opening_balance = $request->opening_balance ?: 0;
+            // $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
+            // $chart_of_account->business_entities_id = $request->business_entities_id;
+            // $chart_of_account->business_sites_id = $request->business_sites_id;
+            // $chart_of_account->business_units_id = $request->business_units_id;
             $chart_of_account->save();
+
             activity()->on($chart_of_account)
                 ->withProperties(['id' => $chart_of_account->id])
                 ->log('Update Chart Of Account');
+
             (new FlashService())->onSave();
-            // return redirect('accounting/chart_of_account');
-            $result =  ['success' => true, 'msg' => 'update successfully'];
+
+            $result = ['success' => true, 'msg' => 'update successfully'];
         } catch (\Throwable $th) {
-            $result =  ['success' => false, 'msg' => $th->getMessage()];
+            $result = ['success' => false, 'msg' => $th->getMessage()];
         }
+
         return $result;
     }
 
@@ -449,6 +502,7 @@ class ChartOfAccountController extends Controller
         return view('accounting::chart_of_account.edit_modal');
         // return response()->json(['res' => $request->all()]);
     }
+
     /**
      * Remove the specified resource from storage.
      * @param int $id
@@ -491,7 +545,6 @@ class ChartOfAccountController extends Controller
         if (blank($payload['group'] ?? null) && blank($payload['search'] ?? null)) {
             //            $query = $query->orDoesntHave('coaHasLocations');
         }
-
 
         return datatables()->of($query)
             ->editColumn('user', function ($data) {
@@ -563,5 +616,81 @@ class ChartOfAccountController extends Controller
             })
             ->rawColumns(['id', 'coa_id', 'name', 'action', 'sites', 'subtype_account_name', 'account_detail_name', 'currency_code'])
             ->make(true);
+    }
+
+    /**
+     * Get paginated list of account sub type options.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAccountSubTypeOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $accountSubTypes = AccountSubtype::forBusiness()
+            ->active()
+            ->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $accountSubTypes]);
+    }
+
+    /**
+     * Get paginated list of account detail type options.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAccountDetailTypeOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $accountDetailTypes = AccountDetailType::forBusiness()
+            ->active()
+            ->when($request->filled('account_subtype_id'), function ($query) use ($request) {
+                $query->where('account_subtype_id', $request->account_subtype_id);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $accountDetailTypes]);
+    }
+
+    /**
+     * Get paginated list of parent account options.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getParentAccountOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'account_subtype_id' => 'required',
+        ]);
+
+        $parentAccounts = ChartOfAccount::forBusiness()
+            ->where('active', 1)
+            ->where('account_subtype_id', $request->account_subtype_id)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })
+            ->orderBy('gl_code')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $parentAccounts]);
     }
 }

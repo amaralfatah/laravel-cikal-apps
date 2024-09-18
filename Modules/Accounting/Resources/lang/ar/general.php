@@ -6,6 +6,7 @@ return [
 	'purchase'                                => 'شراء | مشتريات',
 	'cost_of_sales'                           => 'تكلفة البيع | تكلفة المبيعات',
 	'gl_code'                                 => 'كود',
+	'accounting_code'                         => 'كود المحاسبة',
 	'manual_entries_allowed'                  => 'يدوي',
 	'asset'                                   => 'الأصول',
 	'expense'                                 => 'المصروفات | النفقات',
