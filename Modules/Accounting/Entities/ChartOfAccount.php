@@ -58,6 +58,8 @@ class ChartOfAccount extends Model
      */
     protected $appends = [
         // 'name_with_subtype', 
+        'name_with_accounting_code',
+        'name_with_gl_code',
         'current_balance',
         'last_opening_balance',
         'last_reconcile_transaction_id'
@@ -337,6 +339,26 @@ class ChartOfAccount extends Model
     public function getNameWithSubtypeAttribute(): string
     {
         return $this->name . ' (' . $this->account_subtype->name . ')';
+    }
+
+    /**
+     * Get the name with accounting code attribute.
+     * 
+     * @return string
+     */
+    public function getNameWithAccountingCodeAttribute(): string
+    {
+        return $this->name . ' (' . ($this->accounting_code ?? '-') . ')';
+    }
+
+    /**
+     * Get the name with gl code attribute.
+     * 
+     * @return string
+     */
+    public function getNameWithGlCodeAttribute(): string
+    {
+        return $this->name . ' (' . ($this->gl_code ?? '-') . ')';
     }
 
     /**

@@ -99,6 +99,8 @@ return [
     'right'                                          => 'Right',
     'delete'                                         => 'Delete',
     'account'                                        => 'Account|Accounts',
+    'parent_account'                                 => 'Parent Account|Parent Accounts',
+    'sub_parent_account'                             => 'Sub Parent Account|Sub Parent Accounts',
     'chart_of_account'                               => 'Chart of account',
     'parent'                                         => 'Parent',
     'entry'                                          => 'Entry|Entries',

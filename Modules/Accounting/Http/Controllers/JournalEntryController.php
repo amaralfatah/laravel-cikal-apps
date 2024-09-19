@@ -51,9 +51,10 @@ class JournalEntryController extends Controller
 	 */
 	public function index(Request $request)
 	{
-		$business_id              = request()->session()->get('user.business_id');
+		$business_id = $request->session()->get('user.business_id');
+
 		if ($request->ajax()) {
-			$query = $this->journalEntryService->journalEntryData(request());
+			$query = $this->journalEntryService->journalEntryData($request);
 			return $this->journalDataTablesService->dataTableJournal($query);
 		}
 
@@ -253,36 +254,36 @@ class JournalEntryController extends Controller
 	}
 
 	/**
-     * Get paginated list of parent account options.
-     * 
-     * @param  \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getChartOfAccountOptions(Request $request)
-    {
-        if (!$request->ajax()) {
-            abort(404);
-        }
+	 * Get paginated list of parent account options.
+	 * 
+	 * @param  \Illuminate\Http\Request $request
+	 * @return \Illuminate\Http\JsonResponse
+	 */
+	public function getChartOfAccountOptions(Request $request)
+	{
+		if (!$request->ajax()) {
+			abort(404);
+		}
 
-        $chartOfAccounts = ChartOfAccount::forBusiness()
+		$chartOfAccounts = ChartOfAccount::forBusiness()
 			->select(['*', DB::raw('CONCAT(name, " (", gl_code, ")") AS label')])
 			->when($request->filled('is_active'), function ($query) use ($request) {
 				$query->where('is_active', $request->is_active);
 			})
 			->when($request->filled('search'), function ($query) use ($request) {
-                $query->where(function($query) use ($request) {
-                    $query->where('name', 'LIKE', '%' . $request->search . '%')
-                        ->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
-                        ->orWhere(DB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
-                });
-            })
+				$query->where(function ($query) use ($request) {
+					$query->where('name', 'LIKE', '%' . $request->search . '%')
+						->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
+						->orWhere(DB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
+				});
+			})
 			->when($request->filled('entity_type'), function ($query) use ($request) {
 				$query->where('entity_type', $request->entity_type);
 			})
 			->orderBy('account_type')
-            ->orderBy('name')
-            ->paginate($request->size ?? 10);
+			->orderBy('name')
+			->paginate($request->size ?? 10);
 
-        return response()->json(['data' => $chartOfAccounts]);
-    }
+		return response()->json(['data' => $chartOfAccounts]);
+	}
 }
