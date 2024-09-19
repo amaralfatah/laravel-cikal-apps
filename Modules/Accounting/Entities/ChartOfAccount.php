@@ -18,7 +18,7 @@ use Modules\Budgeting\Entities\BudgetRequests;
 class ChartOfAccount extends Model
 {
     use SoftDeletes;
-    
+
     /**
      * The table associated with the model.
      * 
@@ -50,7 +50,7 @@ class ChartOfAccount extends Model
         // 'payment_type_id',
         // 'opening_balance',
     ];
-    
+
     /**
      * The attributes that should be mutated to dates.
      * 
@@ -58,8 +58,8 @@ class ChartOfAccount extends Model
      */
     protected $appends = [
         // 'name_with_subtype', 
-        'current_balance', 
-        'last_opening_balance', 
+        'current_balance',
+        'last_opening_balance',
         'last_reconcile_transaction_id'
     ];
 
@@ -318,7 +318,7 @@ class ChartOfAccount extends Model
     {
         return $this->belongsTo(Currency::class)->withDefault();
     }
-    
+
     /**
      * Get the current balance attribute.
      * 
@@ -439,5 +439,43 @@ class ChartOfAccount extends Model
     public function coaHasLocations(): HasMany
     {
         return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');
+    }
+
+    /**
+     * Get the account type label attribute.
+     * 
+     * @return string|null
+     */
+    public function getAccountTypeLabelAttribute()
+    {
+        $accountType = $this->account_type;
+
+        if (empty($accountType)) {
+            return null;
+        }
+
+        $allAccountTypes = AccountType::getTypes();
+        $selectedAccountType = $allAccountTypes->where('id', $accountType)->first();
+
+        return $selectedAccountType ? $selectedAccountType->name : null;
+    }
+
+    /**
+     * Get the account type plural label attribute.
+     * 
+     * @return string|null
+     */
+    public function getAccountTypePluralLabelAttribute()
+    {
+        $accountType = $this->account_type;
+
+        if (empty($accountType)) {
+            return null;
+        }
+
+        $allAccountTypes = AccountType::getTypes();
+        $selectedAccountType = $allAccountTypes->where('id', $accountType)->first();
+
+        return $selectedAccountType ? $selectedAccountType->plural_name : null;
     }
 }

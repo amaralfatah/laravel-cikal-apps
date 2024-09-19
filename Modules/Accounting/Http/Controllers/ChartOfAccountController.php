@@ -194,17 +194,26 @@ class ChartOfAccountController extends Controller
     /**
      * Show the form for creating a new resource.
      * 
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
         $accountTypes = AccountType::getTypes();
         $currencies = Currency::orderBy('currency')->get();
         $paymentTypes = PaymentType::getTypesCollection();
 
+        $selectedAccountType = null;
+        if (!empty($request->get('account_type')) || old('account_type')) {
+            $selectedAccountType = old('account_type', $request->account_type);
+        }
+
         $selectedParentAccount = null;
         if (old('parent_id')) {
             $selectedParentAccount = ChartOfAccount::forBusiness()
+                ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
+                    $query->where('account_type', $selectedAccountType);
+                })
                 ->where('id', old('parent_id'))
                 ->first();
         }
@@ -212,6 +221,9 @@ class ChartOfAccountController extends Controller
         $selectedSubParentAccount = null;
         if (old('parent_id') && old('sub_parent_id')) {
             $selectedSubParentAccount = ChartOfAccount::forBusiness()
+                ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
+                    $query->where('account_type', $selectedAccountType);
+                })
                 ->where('parent_id', old('parent_id'))
                 ->where('id', old('sub_parent_id'))
                 ->first();
@@ -226,6 +238,7 @@ class ChartOfAccountController extends Controller
                 'account_types' => $accountTypes,
                 'currencies' => $currencies,
                 'payment_types' => $paymentTypes,
+                'selected_account_type' => $selectedAccountType,
                 'selected_parent_account' => $selectedParentAccount,
                 'selected_sub_parent_account' => $selectedSubParentAccount,
                 'business_entities' => $business_locations
@@ -319,7 +332,7 @@ class ChartOfAccountController extends Controller
                 $coa_has_location->entity_alias = $businessEntity->alias ?? null;
                 $coa_has_location->business_sites_id = $request->business_sites ?? null;
                 $coa_has_location->site_alias = $businessSite->alias ?? null;
-                $coa_has_location->business_units_id= $request->business_units ?? null;
+                $coa_has_location->business_units_id = $request->business_units ?? null;
                 $coa_has_location->unit_alias = $businessUnit->alias ?? null;
                 $coa_has_location->save();
 
@@ -624,7 +637,7 @@ class ChartOfAccountController extends Controller
                 return view('accounting::partials.datatables.coa.name', compact('row'))->render();
             })
             ->editColumn('account_type', function ($row) {
-                return view('accounting::partials.datatables.coa.accounts', compact('row'))->render();
+                return $row->account_type_label;
             })
             ->addColumn('parent_account', function ($row) {
                 return $row->parent ? $row->parent->name : null;
@@ -671,6 +684,7 @@ class ChartOfAccountController extends Controller
         ]);
 
         $chartOfAccounts = ChartOfAccount::forBusiness()
+            ->select(['chart_of_accounts.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
             ->where('active', 1)
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
@@ -679,11 +693,18 @@ class ChartOfAccountController extends Controller
                 $query->where('parent_id', $request->parent_id)
                     ->whereNull('sub_parent_id'); // Limit to only 3 level of hierarchy
             })
+            ->when(!$request->filled('parent_id'), function ($query) {
+                $query->whereNull('parent_id'); // Show only account that doesn't have any parent or subparent
+            })
             ->when($request->filled('exclude_id'), function ($query) use ($request) {
                 $query->where('id', '!=', $request->exclude_id);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%');
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+                });
             })
             ->orderBy('gl_code')
             ->paginate($request->size ?? 10);
