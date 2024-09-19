@@ -21,7 +21,6 @@ return new class extends Migration
       $table->dropColumn('account_subtype_id');
       $table->dropColumn('detail_type_id');
       $table->dropColumn('entity_type');
-      $table->dropColumn('account_type');
       $table->dropColumn('opening_balance');
       $table->dropColumn('reconcile_opening_balance');
 
@@ -44,7 +43,6 @@ return new class extends Migration
       $table->integer('account_subtype_id')->nullable();
       $table->integer('detail_type_id')->nullable();
       $table->string('entity_type')->nullable();
-      $table->string('account_type')->nullable();
       $table->decimal('opening_balance', 11, 2)->nullable();
       $table->integer('reconcile_opening_balance')->nullable();
 
