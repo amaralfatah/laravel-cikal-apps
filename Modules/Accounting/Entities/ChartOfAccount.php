@@ -4,7 +4,6 @@ namespace Modules\Accounting\Entities;
 
 use App\BusinessEntities;
 use App\BusinessUnits;
-use App\Enums\COAEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,57 +12,81 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Entities\BudgetRequests;
 
 class ChartOfAccount extends Model
 {
     use SoftDeletes;
+    
+    /**
+     * The table associated with the model.
+     * 
+     * @var string
+     */
     protected $table = "chart_of_accounts";
+
+    /**
+     * The attributes that are mass assignable.
+     * 
+     * @var array<int, string>
+     */
     protected $fillable = [
         'reconcile_opening_balance',
         'name',
-        'parent_id',
+        'business_id',
         'gl_code',
+        'accounting_code',
         'account_type',
+        'parent_id',
+        'group',
+        'sub_parent_id',
         'allow_manual',
         'active',
         'notes',
-        'business_id',
-        'opening_balance',
         'currency_id',
-        'payment_type_id',
-        'account_subtype_id',
-        'detail_type_id',
-        'business_entities_id',
-        'business_units_id',
-        'business_sites_id',
         'entity_type',
-        'group',
         'depreciation_period',
-        'accounting_code'
+        // 'payment_type_id',
+        // 'opening_balance',
     ];
-    protected $appends = ['name_with_subtype', 'current_balance', 'last_opening_balance', 'last_reconcile_transaction_id'];
+    
+    /**
+     * The attributes that should be mutated to dates.
+     * 
+     * @var array<int, string>
+     */
+    protected $appends = [
+        // 'name_with_subtype', 
+        'current_balance', 
+        'last_opening_balance', 
+        'last_reconcile_transaction_id'
+    ];
 
     /**
-     * Get all of the journal_entries for the ChartOfAccount
+     * Get all of the journal entries for the chart of account.
      *
-     * @return HasMany
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function journal_entries(): HasMany
     {
         return $this->hasMany(JournalEntry::class);
     }
 
+    /**
+     * Get all of the not reversed journal entries for the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function journal_entries_not_reversed()
     {
         return $this->journal_entries()->notReversed();
     }
 
     /**
-     * Get all of the budget for the ChartOfAccount
+     * Get the budget that owns the chart of account.
      *
-     * @return HasOne
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function budget(): HasOne
     {
@@ -72,15 +95,21 @@ class ChartOfAccount extends Model
             'yearly' => 0,
             'semester' => array_fill(0, 2, 0)
         ];
+
         for ($i = 1; $i <= 12; $i++) {
             $default_budget["month_$i"] = 0;
         }
+
         return $this->hasOne(Budget::class, 'chart_of_account_id', 'id')
             ->where('financial_year', request()->year)
             ->withDefault($default_budget);
     }
 
-
+    /**
+     * Get the budget plan that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
     public function budgetPlan(): HasOne
     {
         $default_budget = [
@@ -96,6 +125,16 @@ class ChartOfAccount extends Model
         return $this->hasOne(Budget::class, 'chart_of_account_id', 'id')->withDefault($default_budget);
     }
 
+    /**
+     * Scope a query to only include with budget plan.
+     * 
+     * @param  \Illuminate\Database\Eloquent\Builder  $builder
+     * @param  int  $year
+     * @param  string  $unit
+     * @param  string  $entity
+     * @param  string  $site
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
     public function scopeWithBudgetPlan(Builder $builder, int $year, string $unit, string $entity, string $site)
     {
         return $builder->with([
@@ -108,6 +147,16 @@ class ChartOfAccount extends Model
         ]);
     }
 
+    /**
+     * Scope a query to only include coa with budget.
+     * 
+     * @param  \Illuminate\Database\Eloquent\Builder  $builder
+     * @param  int  $year
+     * @param  string  $unit
+     * @param  string  $entity
+     * @param  string  $site
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
     public function scopeIsBudgetExist(Builder $builder, int $year, string $unit, string $entity, string $site)
     {
         return $builder->whereHas(
@@ -122,7 +171,11 @@ class ChartOfAccount extends Model
         );
     }
 
-
+    /**
+     * Get the budget semester that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
     public function budgetSemester(): HasOne
     {
         $default_budget = [
@@ -136,51 +189,98 @@ class ChartOfAccount extends Model
                 $default_budget["semester_$semester"]["month_$month"] = 0;
             }
         }
+
         return $this->hasOne(Budget::class)
             ->where('financial_year', request()->year)
             ->withDefault($default_budget);
     }
 
-    public function entities(): belongsTo
+    /**
+     * Get the entities that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function entities(): BelongsTo
     {
         return $this->belongsTo(\App\BusinessLocation::class, 'business_entities_id');
     }
 
-    public function sites(): belongsTo
+    /**
+     * Get the sites that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function sites(): BelongsTo
     {
         return $this->belongsTo(BusinessEntities::class, 'business_sites_id');
     }
 
-    public function units(): belongsTo
+    /**
+     * Get the units that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function units(): BelongsTo
     {
         return $this->belongsTo(BusinessUnits::class, 'business_units_id');
     }
 
+    /**
+     * Get the amount attribute.
+     * 
+     * @return int
+     */
     public function getAmountAttribute()
     {
         return optional($this->expensesBudget)->amount ?? 0;
     }
 
+    /**
+     * Get the years of amount attribute.
+     * 
+     * @return int
+     */
     public function getYearsAmountAttribute()
     {
         return optional($this->expensesBudgetYearly)->amount ?? 0;
     }
+
+    /**
+     * Get the payment type that owns the chart of account.
+     * 
+     * @return int
+     */
     public function getMonthAmountAttribute()
     {
         return optional($this->expensesBudgetMonthly)->amount ?? 0;
     }
 
+    /**
+     * Get the budget request that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
     public function expensesBudget(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id');
     }
 
+    /**
+     * Get the budget request that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
     public function expensesBudgetYearly(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id')
             ->whereYear('created_at', now()->year ? request()->year : request()->financial_year);
     }
 
+    /**
+     * Get the budget request that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
     public function expensesBudgetMonthly(): HasOne
     {
         return $this->hasOne(BudgetRequests::class, 'coa', 'id')
@@ -189,73 +289,71 @@ class ChartOfAccount extends Model
             });
     }
 
-
     /**
-     * Get the parent that owns the ChartOfAccount
+     * Get the parent that owns the chart of account.
      *
-     * @return BelongsTo
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(ChartOfAccount::class, 'parent_id')->withDefault([
-            'name' => trans('accounting::lang.none')
-        ]);
+        return $this->belongsTo(ChartOfAccount::class, 'parent_id');
     }
 
     /**
-     * Get the currency that owns the ChartOfAccount
+     * Get the sub parent that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function subParent(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'sub_parent_id');
+    }
+
+    /**
+     * Get the currency that owns the chart of account.
      *
-     * @return BelongsTo
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function currency(): BelongsTo
     {
         return $this->belongsTo(Currency::class)->withDefault();
     }
-
+    
     /**
-     * Get the account_subtype associated with the ChartOfAccount
-     *
-     * @return BelongsTo
+     * Get the current balance attribute.
+     * 
+     * @return int
      */
-    public function account_subtype(): BelongsTo
-    {
-        return $this->belongsTo(AccountSubtype::class)->withDefault();
-    }
-
-    public function accountSubtype(): BelongsTo
-    {
-        return $this->belongsTo(AccountSubtype::class, 'account_subtype_id');
-    }
-    public function accountDetailType(): BelongsTo
-    {
-        return $this->belongsTo(AccountDetailType::class, 'detail_type_id');
-    }
-
-    /**
-     * Get the account_detail_type associated with the ChartOfAccount
-     *
-     * @return BelongsTo
-     */
-    public function account_detail_type(): BelongsTo
-    {
-        return $this->belongsTo(AccountDetailType::class, 'detail_type_id')->withDefault();
-    }
-
     public function getCurrentBalanceAttribute()
     {
         return $this->journal_entries_not_reversed->sum('credit') - $this->journal_entries_not_reversed->sum('debit');
     }
 
+    /**
+     * Get the name with subtype attribute.
+     * 
+     * @return string
+     */
     public function getNameWithSubtypeAttribute(): string
     {
         return $this->name . ' (' . $this->account_subtype->name . ')';
     }
 
+    /**
+     * Get the last opening balance attribute.
+     * 
+     * @return int
+     */
     public function getLastOpeningBalanceAttribute()
     {
         return !empty($this->reconcile_opening_balance) ? $this->reconcile_opening_balance : $this->opening_balance;
     }
 
+    /**
+     * Get the last reconcile transaction id attribute.
+     * 
+     * @return int
+     */
     public function getLastReconcileTransactionIdAttribute()
     {
         $journal_entry = JournalEntry::reconcileEntry()
@@ -263,19 +361,40 @@ class ChartOfAccount extends Model
             ->notReversed()
             ->orderBy('id', 'DESC')
             ->first();
+
         return !empty($journal_entry) ? $journal_entry->id : null;
     }
 
+    /**
+     * Get all of the account types for the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
     public static function getAccountTypes(): Collection
     {
         return ChartOfAccount::select('account_type')->distinct('account_type')->get()->pluck('account_type');
     }
 
+    /**
+     * Scope a query to only include for business.
+     * 
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
     public function scopeForBusiness($query)
     {
         return $query->where('chart_of_accounts.business_id', session('business.id'));
     }
 
+    /**
+     * Get the chart of account for dropdown options.
+     * 
+     * @param  bool  $show_all
+     * @param  bool  $receipt_printer_type_attribute
+     * @param  bool  $append_id
+     * @param  bool  $check_permission
+     * @param  string|null  $entity_type
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
     public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true, $entity_type = null): Collection
     {
         $business_id = auth()->user()->business_id;
@@ -289,20 +408,34 @@ class ChartOfAccount extends Model
 
         $locations = $result->pluck('name', 'id');
 
-
         return $locations;
     }
 
+    /**
+     * Get the childrens that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function childrens(): HasMany
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 
+    /**
+     * Get the coa subs that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function coaSubs(): HasMany
     {
         return $this->hasMany(CoaSub::class, 'coa_id', 'id');
     }
 
+    /**
+     * Get the coa has locations that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function coaHasLocations(): HasMany
     {
         return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');

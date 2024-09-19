@@ -79,59 +79,11 @@
                                     </div>
                                 </div>
 
-                                {{-- Account Sub Type & Account Sub Type --}}
+                                {{-- Parent & Sub Parent --}}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="account-subtype" class="control-label">
-                                                {{ trans_choice('accounting::general.account_subtype', 1) }}
-                                            </label>
-                                            <select name="account_subtype_id" id="account-subtype"
-                                                class="form-control select2 @error('account_subtype_id') is-invalid @enderror"
-                                                required>
-                                                @if (!empty($selected_account_subtype))
-                                                    <option value="{{ $selected_account_subtype->id }}" selected>
-                                                        {{ $selected_account_subtype->name }}
-                                                    </option>
-                                                @endif
-                                            </select>
-                                            @error('account_subtype_id')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="account-detail-type" class="control-label">
-                                                {{ trans_choice('accounting::general.account', 1) }}
-                                                {{ trans_choice('accounting::general.detail_type', 1) }}
-                                            </label>
-                                            <select name="detail_type_id" id="account-detail-type"
-                                                class="form-control select2 @error('detail_type_id') is-invalid @enderror"
-                                                required>
-                                                @if (!empty($selected_account_detail_type))
-                                                    <option value="{{ $selected_account_detail_type->id }}" selected>
-                                                        {{ $selected_account_detail_type->name }}
-                                                    </option>
-                                                @endif
-                                            </select>
-                                            @error('detail_type_id')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Parent & Name --}}
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="parent-account"
-                                                class="control-label">{{ trans_choice('accounting::lang.parent', 1) }}</label>
+                                            <label for="parent-account" class="control-label">Parent Account</label>
                                             <select name="parent_id" id="parent-account"
                                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                                 @if (!empty($selected_parent_account))
@@ -148,6 +100,28 @@
                                         </div>
                                     </div>
                                     <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="sub-parent-account" class="control-label">Sub Parent Account</label>
+                                            <select name="sub_parent_id" id="sub-parent-account"
+                                                class="form-control select2 @error('parent_id') is-invalid @enderror">
+                                                @if (!empty($selected_sub_parent_account))
+                                                    <option value="{{ $selected_sub_parent_account->id }}" selected>
+                                                        {{ $selected_sub_parent_account->name }}
+                                                    </option>
+                                                @endif
+                                            </select>
+                                            @error('sub_parent_id')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Name --}}
+                                <div class="row">
+                                    <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="name" class="control-label">
                                                 {{ trans_choice('accounting::lang.name', 1) }}
@@ -207,21 +181,20 @@
                                 {{-- Business Unit & Manual Entry --}}
                                 <div class="row">
                                     <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="business_units"
-                                                    class="control-label">{{ trans_choice('accounting::general.business_units', 1) }}</label>
-                                                <select name="business_units" id="business-units"
-                                                    class="form-control select2 @error('business_units') is-invalid @enderror">
-                                                    <option value="">
-                                                    </option>
-
-                                                </select>
-                                                @error('business_units')
-                                                    <span class="invalid-feedback" role="alert">
-                                                        <strong>{{ $message }}</strong>
-                                                    </span>
-                                                @enderror
-                                            </div>
+                                        <div class="form-group">
+                                            <label for="business_units"
+                                                class="control-label">{{ trans_choice('accounting::general.business_units', 1) }}</label>
+                                            <select name="business_units" id="business-units"
+                                                class="form-control select2 @error('business_units') is-invalid @enderror">
+                                                <option value="">
+                                                </option>
+                                            </select>
+                                            @error('business_units')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
@@ -246,38 +219,38 @@
                                     </div>
                                 </div>
 
-                                        {{-- Gl Code & Accounting Code --}}
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="gl_code"
-                                                        class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
-                                                    <input type="text" name="gl_code" id="gl_code"
-                                                        value="{{ old('gl_code') }}"
-                                                        class="form-control @error('gl_code') is-invalid @enderror" required>
-                                                    @error('gl_code')
-                                                        <span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $message }}</strong>
-                                                        </span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="accounting_code"
-                                                        class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
-                                                    <input type="text" name="accounting_code" id="accounting_code"
-                                                        value="{{ old('accounting_code') }}"
-                                                        class="form-control @error('accounting_code') is-invalid @enderror"
-                                                        required>
-                                                    @error('accounting_code')
-                                                        <span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $message }}</strong>
-                                                        </span>
-                                                    @enderror
-                                                </div>
-                                            </div>
+                                {{-- Gl Code & Accounting Code --}}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="gl_code"
+                                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
+                                            <input type="text" name="gl_code" id="gl_code"
+                                                value="{{ old('gl_code') }}"
+                                                class="form-control @error('gl_code') is-invalid @enderror" required>
+                                            @error('gl_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
                                         </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="accounting_code"
+                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                                            <input type="text" name="accounting_code" id="accounting_code"
+                                                value="{{ old('accounting_code') }}"
+                                                class="form-control @error('accounting_code') is-invalid @enderror"
+                                                required>
+                                            @error('accounting_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
 
 
                                 {{-- Currency --}}
@@ -340,8 +313,8 @@
                                         <div class="form-group">
                                             <label for="notes"
                                                 class="control-label">{{ trans_choice('accounting::lang.note', 2) }}</label>
-                                            <textarea type="text" name="notes" id="notes" class="form-control @error('notes') is-invalid @enderror"
-                                                style="margin-top: 0; resize: vertical;">{{ old('notes') }}</textarea>
+                                            <textarea type="text" name="notes" rows="3" id="notes"
+                                                class="form-control @error('notes') is-invalid @enderror" style="margin-top: 0; resize: vertical;">{{ old('notes') }}</textarea>
                                             @error('notes')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
@@ -437,104 +410,23 @@
 
 @section('javascript')
     <script>
-        function initAccountSubtypeSelect2() {
+        function initParentAccountSelect2() {
             const accountType = $('#account-type').val();
-            // @note: the 'ID' here is a key. e.g. 'asset', 'expense', etc
 
             if (accountType) {
-                $('#account-subtype').select2({
-                    width: '100%',
-                    placeholder: "Account Sub Type",
-                    ajax: {
-                        url: "/accounting/chart_of_account/get-account-subtype-options",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
-                            return {
-                                search: params.term,
-                                page: params.page,
-                                account_type: accountType
-                            };
-                        },
-                        processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.name
-                                };
-                            });
-
-                            return {
-                                results: results
-                            };
-                        }
-                    }
-                });
-            } else {
-                $('#account-subtype').select2({
-                    width: '100%'
-                });
-                $('#account-subtype').val(null).trigger('change');
-            }
-        }
-
-        function initAccountDetailTypeSelect2() {
-            const accountSubtypeId = $('#account-subtype').val();
-
-            if (accountSubtypeId) {
-                $('#account-detail-type').select2({
-                    width: '100%',
-                    placeholder: "Account Detail Type",
-                    ajax: {
-                        url: "/accounting/chart_of_account/get-account-detail-type-options",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
-                            return {
-                                search: params.term,
-                                page: params.page,
-                                account_subtype_id: accountSubtypeId,
-                            };
-                        },
-                        processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.name
-                                };
-                            });
-
-                            return {
-                                results: results
-                            };
-                        }
-                    }
-                });
-            } else {
-                $('#account-detail-type').select2({
-                    width: '100%'
-                });
-                $('#account-detail-type').val(null).trigger('change');
-            }
-        }
-
-        function initParentAccountSelect2() {
-            const accountSubtypeId = $('#account-subtype').val();
-
-            if (accountSubtypeId) {
                 $('#parent-account').select2({
                     width: '100%',
                     placeholder: "Parent Account",
                     allowClear: true,
                     ajax: {
-                        url: "/accounting/chart_of_account/get-parent-account-options",
+                        url: "/accounting/chart_of_account/get-chart-of-account-options",
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
                             return {
                                 search: params.term,
                                 page: params.page,
-                                account_subtype_id: accountSubtypeId,
+                                account_type: accountType,
                             };
                         },
                         processResults: function(res) {
@@ -556,6 +448,50 @@
                     width: '100%'
                 });
                 $('#parent-account').val(null).trigger('change');
+            }
+        }
+
+        function initSubParentAccountSelect2() {
+            const accountType = $('#account-type').val();
+            const parentAccountId = $('#parent-account').val();
+
+            if (accountType && parentAccountId) {
+                $('#sub-parent-account').select2({
+                    width: '100%',
+                    placeholder: "Sub Parent Account",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/chart_of_account/get-chart-of-account-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                account_type: accountType,
+                                parent_id: parentAccountId,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.name
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+            } else {
+                $('#sub-parent-account').select2({
+                    width: '100%',
+                    placeholder: "Sub Parent Account",
+                });
+                $('#sub-parent-account').val(null).trigger('change');
             }
         }
 
@@ -638,16 +574,19 @@
             }
         }
 
-
         $(document).ready(function() {
-            initAccountSubtypeSelect2();
-            initAccountDetailTypeSelect2();
             initParentAccountSelect2();
+            initSubParentAccountSelect2();
             toggleHasOpeningBalance();
 
             $('#account-type').on('change', function() {
-                $('#account-subtype').val(null).trigger('change');
-                initAccountSubtypeSelect2();
+                $('#parent-account').val(null).trigger('change');
+                initParentAccountSelect2();
+            });
+
+            $('#parent-account').on('change', function(event) {
+                $('#sub-parent-account').val(null).trigger('change');
+                initSubParentAccountSelect2();
             });
 
             $('#business-entity').on('change', function() {

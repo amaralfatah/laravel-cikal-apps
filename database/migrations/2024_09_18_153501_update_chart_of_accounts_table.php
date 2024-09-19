@@ -43,7 +43,6 @@ return new class extends Migration
       $table->integer('account_subtype_id')->nullable();
       $table->integer('detail_type_id')->nullable();
       $table->string('entity_type')->nullable();
-      $table->string('account_type')->nullable();
       $table->decimal('opening_balance', 11, 2)->nullable();
       $table->integer('reconcile_opening_balance')->nullable();
 
