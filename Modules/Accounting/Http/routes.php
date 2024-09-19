@@ -28,6 +28,7 @@ Route::group([
 	Route::get('profit_and_loss', 'AccountingController@profit_and_loss');
 	Route::get('cash_flow', 'AccountingController@cash_flow');
 
+
 	//chart of accounts
 	Route::prefix('chart_of_account')->group(function () {
 		Route::get('/', 'ChartOfAccountController@index')->name('accounting.chart_of_account.index');

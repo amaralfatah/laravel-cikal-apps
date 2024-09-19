@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use AddBusinessIDBusinessEntitiesTables;
 use App\Services\CoreServices;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use App\BusinessLocation;
 use App\BusinessEntities;
+use App\BusinessLocationSite;
 use App\BusinessUnits;
 use App\Enums\COAEnum;
 use App\Transaction;
@@ -32,6 +34,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountDetailType;
 use Modules\Accounting\Entities\AccountSubtype;
 use Modules\Accounting\Entities\AccountType;
+use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
 use PDF;
@@ -72,6 +75,7 @@ class ChartOfAccountController extends Controller
         $account_types = AccountType::getTypes();
         $account_subtypes = AccountSubtype::forBusiness()->active()->get();
         $account_detail_types = AccountDetailType::forBusiness()->active()->get();
+
 
         return view('accounting::chart_of_account.index', compact(
             'business_locations',
@@ -205,6 +209,8 @@ class ChartOfAccountController extends Controller
         $paymentTypes = PaymentType::getTypesCollection();
 
         $selectedAccountSubtype = null;
+
+
         if (old('account_subtype_id')) {
             $selectedAccountSubtype = AccountSubtype::forBusiness()
                 ->active()
@@ -226,7 +232,11 @@ class ChartOfAccountController extends Controller
                 ->where('active', 1)
                 ->where('id', old('parent_id'))
                 ->first();
+
         }
+
+        $business_id = request()->session()->get('user.business_id');
+        $business_locations = BusinessLocation::forDropdown($business_id, false);
 
         return view(
             'accounting::chart_of_account.create',
@@ -236,7 +246,8 @@ class ChartOfAccountController extends Controller
                 'payment_types' => $paymentTypes,
                 'selected_account_subtype' => $selectedAccountSubtype,
                 'selected_account_detail_type' => $selectedAccountDetailType,
-                'selected_parent_account' => $selectedParentAccount
+                'selected_parent_account' => $selectedParentAccount,
+                'business_entities' => $business_locations
             ],
         );
     }
@@ -270,6 +281,8 @@ class ChartOfAccountController extends Controller
             'payment_type_id.required_with' => 'The payment type field is required.',
         ]);
 
+
+
         try {
             DB::transaction(function () use ($request) {
                 $chart_of_account = new ChartOfAccount();
@@ -283,16 +296,26 @@ class ChartOfAccountController extends Controller
                 $chart_of_account->active = $request->active;
                 $chart_of_account->notes = $request->notes;
                 $chart_of_account->business_id = session('business.id');
-                $chart_of_account->opening_balance = $request->opening_balance ?: 0;
-                $chart_of_account->entity_type = $request->entity_type;
+                // $chart_of_account->opening_balance = $request->opening_balance ?: 0;
                 $chart_of_account->currency_id = $request->currency_id;
-                $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
-                $chart_of_account->account_subtype_id = $request->account_subtype_id;
-                $chart_of_account->detail_type_id = $request->detail_type_id;
-                // $chart_of_account->business_entities_id = $request->business_entities_id;
-                // $chart_of_account->business_sites_id = $request->business_sites_id;
-                // $chart_of_account->business_units_id = $request->business_units_id;
+                // $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
                 $chart_of_account->save();
+
+                // Coa Has Location
+                $businessEntity = BusinessLocation::where('id', $request->business_entity)->first();
+                $businessSite = BusinessLocationSite::where('id', $request->business_sites)->first();
+                $businessUnit = BusinessUnits::where('id', $request->business_units)->first();
+
+                $coa_has_location = new CoaHasLocation();
+                $coa_has_location->coa_id = $chart_of_account->id;
+                $coa_has_location->business_entities_id = $request->business_entity;
+                $coa_has_location->entity_alias = $businessEntity->alias ?? null;
+                $coa_has_location->business_sites_id = $request->business_sites;
+                $coa_has_location->site_alias = $businessSite->alias ?? null;
+                $coa_has_location->business_units_id= $request->business_units;
+                $coa_has_location->unit_alias = $businessUnit->alias ?? null;
+                $coa_has_location->save();
+
 
                 if ($request->has('opening_balance')) {
                     $this->store_opening_balance_transaction($request, $chart_of_account->id);
@@ -620,7 +643,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Get paginated list of account sub type options.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -644,7 +667,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Get paginated list of account detail type options.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -668,7 +691,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Get paginated list of parent account options.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */

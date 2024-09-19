@@ -21,7 +21,6 @@ return new class extends Migration
       $table->dropColumn('account_subtype_id');
       $table->dropColumn('detail_type_id');
       $table->dropColumn('entity_type');
-      $table->dropColumn('account_type');
       $table->dropColumn('opening_balance');
       $table->dropColumn('reconcile_opening_balance');
 

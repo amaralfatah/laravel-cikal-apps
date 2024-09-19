@@ -1,5 +1,4 @@
 $(document).ready(function() {
-
     getTotalUnreadNotifications();
     $('body').on('click', 'label', function(e) {
         var field_id = $(this).attr('for');
@@ -1399,15 +1398,15 @@ $(document).ready(function() {
     expense_transactions_table = $('#expense_transactions_table').DataTable({
         processing: true,
         serverSide: true,
-        aaSorting: [[3, 'desc']],
+        aaSorting: [[1, 'desc']],
         ajax: {
             url: '/accounting/transactions/expenses',
             data: function(d) {
                 d.expense_for = $('select#expense_for').val();
                 d.contact_id = $('select#expense_contact_filter').val();
                 d.location_id = $('select#location_id').val();
-                d.business_sites_id = $('select#business_sites_id').val();
-                d.business_units_id = $('select#business_units_id').val();
+                 d.business_sites_id= $('select#business_sites_id').val();
+                d.business_units_id= $('select#business_units_id').val();
                 d.expense_category_id = $('select#expense_category_id').val();
                 d.payment_status = $('select#expense_payment_status').val();
                 d.start_date = $('input#expense_date_range')
@@ -1419,24 +1418,13 @@ $(document).ready(function() {
             },
         },
         columns: [
-            {
-                data: 'checked_coa',
-                name: 'checked_coa',
-                orderable: false,
-            },
-            {
-                data: 'coa_status',
-                name: 'coa_status',
-                orderable: false,
-                'searchable': false,
-            },
             { data: 'mapping', name: 'mapping', orderable: false, searchable: false },
             { data: 'chart_of_account', name: 'chart_of_account' },
             { data: 'transaction_date', name: 'transaction_date' },
             { data: 'ref_no', name: 'ref_no' },
             { data: 'recur_details', name: 'recur_details', orderable: false, searchable: false },
             { data: 'category', name: 'ec.name' },
-            { data: 'location_name', name: 'bl.name' },
+           { data: 'location_name', name: 'bl.name' },
             { data: 'sites_name', name: 'bs.name' },
             { data: 'units_name', name: 'bu.name' },
             { data: 'payment_status', name: 'payment_status', orderable: false },
