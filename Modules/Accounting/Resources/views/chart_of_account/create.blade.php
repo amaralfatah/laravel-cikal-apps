@@ -83,8 +83,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="parent-account"
-                                                class="control-label">Parent Account</label>
+                                            <label for="parent-account" class="control-label">Parent Account</label>
                                             <select name="parent_id" id="parent-account"
                                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                                 @if (!empty($selected_parent_account))
@@ -102,8 +101,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="sub-parent-account"
-                                                class="control-label">Sub Parent Account</label>
+                                            <label for="sub-parent-account" class="control-label">Sub Parent Account</label>
                                             <select name="sub_parent_id" id="sub-parent-account"
                                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                                 @if (!empty($selected_sub_parent_account))
@@ -139,17 +137,23 @@
                                     </div>
                                 </div>
 
-                                {{-- Accounting Code & Gl Code --}}
+                                {{-- Business  Entity & Business site --}}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="accounting_code"
-                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
-                                            <input type="text" name="accounting_code" id="accounting_code"
-                                                value="{{ old('accounting_code') }}"
-                                                class="form-control @error('accounting_code') is-invalid @enderror"
-                                                required>
-                                            @error('accounting_code')
+                                            <label for="business_entities"
+                                                class="control-label">{{ trans_choice('accounting::general.business_entities', 1) }}</label>
+                                            <select name="business_entity" id="business-entity"
+                                                class="form-control select2 @error('business_entity') is-invalid @enderror">
+                                                <option value="" selected disabled> Business Entity </option>
+                                                @foreach ($business_entities as $key => $business_entity)
+                                                    <option value="{{ $key }}"
+                                                        @if (old('business_entity') == $business_entity) selected @endif>
+                                                        {{ $business_entity }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('business_entity')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -158,12 +162,14 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="gl_code"
-                                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
-                                            <input type="text" name="gl_code" id="gl_code"
-                                                value="{{ old('gl_code') }}"
-                                                class="form-control @error('gl_code') is-invalid @enderror">
-                                            @error('gl_code')
+                                            <label for="business_sites"
+                                                class="control-label">{{ trans_choice('accounting::general.business_sites', 1) }}</label>
+                                            <select name="business_sites" id="business-sites"
+                                                class="form-control select2 @error('business_sites') is-invalid @enderror">
+                                                <option value="">
+                                                </option>
+                                            </select>
+                                            @error('business_units')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -172,26 +178,18 @@
                                     </div>
                                 </div>
 
-                                {{-- Manual Entry --}}
+                                {{-- Business Unit & Manual Entry --}}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="currency_id" class="control-label">
-                                                {{ trans_choice('accounting::lang.currency', 1) }}
-                                            </label>
-                                            <select name="currency_id" id="currency-id"
-                                                class="form-control select2 @error('currency_id') is-invalid @enderror"
-                                                required>
-                                                @php
-                                                    $defaultId = '54';
-                                                @endphp
-                                                @foreach ($currencies as $currency)
-                                                    <option value="{{ $currency->id }}"
-                                                        @if (old('currency_id', $defaultId) == $currency->id) selected @endif>
-                                                        {{ $currency->currency }}</option>
-                                                @endforeach
+                                            <label for="business_units"
+                                                class="control-label">{{ trans_choice('accounting::general.business_units', 1) }}</label>
+                                            <select name="business_units" id="business-units"
+                                                class="form-control select2 @error('business_units') is-invalid @enderror">
+                                                <option value="">
+                                                </option>
                                             </select>
-                                            @error('currency_id')
+                                            @error('business_units')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -213,6 +211,68 @@
                                                 </option>
                                             </select>
                                             @error('allow_manual')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Gl Code & Accounting Code --}}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="gl_code"
+                                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
+                                            <input type="text" name="gl_code" id="gl_code"
+                                                value="{{ old('gl_code') }}"
+                                                class="form-control @error('gl_code') is-invalid @enderror" required>
+                                            @error('gl_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="accounting_code"
+                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                                            <input type="text" name="accounting_code" id="accounting_code"
+                                                value="{{ old('accounting_code') }}"
+                                                class="form-control @error('accounting_code') is-invalid @enderror"
+                                                required>
+                                            @error('accounting_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                {{-- Currency --}}
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="currency_id" class="control-label">
+                                                {{ trans_choice('accounting::lang.currency', 1) }}
+                                            </label>
+                                            <select name="currency_id" id="currency-id"
+                                                class="form-control select2 @error('currency_id') is-invalid @enderror"
+                                                required>
+                                                @php
+                                                    $defaultId = '54';
+                                                @endphp
+                                                @foreach ($currencies as $currency)
+                                                    <option value="{{ $currency->id }}"
+                                                        @if (old('currency_id', $defaultId) == $currency->id) selected @endif>
+                                                        {{ $currency->currency }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('currency_id')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -253,8 +313,8 @@
                                         <div class="form-group">
                                             <label for="notes"
                                                 class="control-label">{{ trans_choice('accounting::lang.note', 2) }}</label>
-                                            <textarea type="text" name="notes" rows="3" id="notes" class="form-control @error('notes') is-invalid @enderror"
-                                                style="margin-top: 0; resize: vertical;">{{ old('notes') }}</textarea>
+                                            <textarea type="text" name="notes" rows="3" id="notes"
+                                                class="form-control @error('notes') is-invalid @enderror" style="margin-top: 0; resize: vertical;">{{ old('notes') }}</textarea>
                                             @error('notes')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
@@ -447,6 +507,73 @@
             }
         }
 
+        function getSiteByEntities() {
+            const businessEntity = $('#business-entity').val();
+            if (businessEntity) {
+                $('#business-sites').select2({
+                    width: '100%',
+                    placeholder: "Business Sites",
+                    ajax: {
+                        url: `/business-entities/site-by-entities/${businessEntity}`,
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = Object.entries(res).map(([key, value]) => {
+                                return {
+                                    id: key,
+                                    text: value
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+            }
+
+        }
+
+        function getUnitBySites() {
+            const businessSites = $('#business-sites').val();
+            if (businessSites) {
+                $('#business-units').select2({
+                    width: '100%',
+                    placeholder: "Business Units",
+                    ajax: {
+                        url: `/business-units/unit-by-site/${businessSites}`,
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = Object.entries(res).map(([key, value]) => {
+                                return {
+                                    id: key,
+                                    text: value
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+            }
+        }
+
         $(document).ready(function() {
             initParentAccountSelect2();
             initSubParentAccountSelect2();
@@ -460,6 +587,24 @@
             $('#parent-account').on('change', function(event) {
                 $('#sub-parent-account').val(null).trigger('change');
                 initSubParentAccountSelect2();
+            });
+
+            $('#business-entity').on('change', function() {
+                const businessSites = $('#business-sites').val(null);
+                const businessUnits = $('#business-units').val(null);
+                getSiteByEntities();
+            })
+
+            $('#business-sites').on('change', function() {
+                const businessUnits = $('#business-units').val(null);
+                getUnitBySites();
+            })
+
+            $('#account-subtype').on('change', function(event) {
+                $('#account-detail-type').val(null).trigger('change');
+                $('#parent-account').val(null).trigger('change');
+                initAccountDetailTypeSelect2();
+                initParentAccountSelect2();
             });
 
             $('#has-opening-balance').on('change', toggleHasOpeningBalance);

@@ -2,6 +2,8 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use AddBusinessIDBusinessEntitiesTables;
+use App\Services\CoreServices;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -11,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use App\BusinessLocation;
 use App\BusinessEntities;
+use App\BusinessLocationSite;
 use App\BusinessUnits;
 use App\Enums\COAEnum;
 use App\Transaction;
@@ -28,6 +31,7 @@ use Illuminate\Validation\Rule;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountType;
+use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
 use PDF;
@@ -66,6 +70,7 @@ class ChartOfAccountController extends Controller
         $businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
         $account_types = AccountType::getTypes();
+
 
         return view('accounting::chart_of_account.index', compact(
             'business_locations',
@@ -212,6 +217,9 @@ class ChartOfAccountController extends Controller
                 ->first();
         }
 
+        $business_id = request()->session()->get('user.business_id');
+        $business_locations = BusinessLocation::forDropdown($business_id, false);
+
         return view(
             'accounting::chart_of_account.create',
             [
@@ -219,7 +227,8 @@ class ChartOfAccountController extends Controller
                 'currencies' => $currencies,
                 'payment_types' => $paymentTypes,
                 'selected_parent_account' => $selectedParentAccount,
-                'selected_sub_parent_account' => $selectedSubParentAccount
+                'selected_sub_parent_account' => $selectedSubParentAccount,
+                'business_entities' => $business_locations
             ],
         );
     }
@@ -298,6 +307,21 @@ class ChartOfAccountController extends Controller
                 // if ($request->has('opening_balance')) {
                 //     $this->store_opening_balance_transaction($request, $chartOfAccount->id);
                 // }
+
+                // Coa Has Location
+                $businessEntity = BusinessLocation::where('id', $request->business_entity)->first();
+                $businessSite = BusinessLocationSite::where('id', $request->business_sites)->first();
+                $businessUnit = BusinessUnits::where('id', $request->business_units)->first();
+
+                $coa_has_location = new CoaHasLocation();
+                $coa_has_location->coa_id = $chartOfAccount->id;
+                $coa_has_location->business_entities_id = $request->business_entity ?? null;
+                $coa_has_location->entity_alias = $businessEntity->alias ?? null;
+                $coa_has_location->business_sites_id = $request->business_sites ?? null;
+                $coa_has_location->site_alias = $businessSite->alias ?? null;
+                $coa_has_location->business_units_id= $request->business_units ?? null;
+                $coa_has_location->unit_alias = $businessUnit->alias ?? null;
+                $coa_has_location->save();
 
                 activity()->on($chartOfAccount)
                     ->withProperties(['id' => $chartOfAccount->id])
