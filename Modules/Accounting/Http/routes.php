@@ -123,6 +123,10 @@ Route::group([
 
 	//Settings
 	Route::prefix('settings')->group(function () {
+		Route::prefix('parent_accounts')->group(function() {
+			Route::get('/', 'AccountingSettingsController@parentAccounts');
+			Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
+		});
 
 		Route::prefix('account_subtypes')->group(function () {
 			Route::get('/', 'AccountingSettingsController@account_subtypes');

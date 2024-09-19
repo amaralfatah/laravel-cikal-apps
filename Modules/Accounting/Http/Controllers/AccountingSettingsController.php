@@ -5,10 +5,11 @@ namespace Modules\Accounting\Http\Controllers;
 use Modules\Accounting\Services\FlashService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\View;
 use Modules\Accounting\Entities\AccountDetailType;
 use Modules\Accounting\Entities\AccountSubtype;
 use Modules\Accounting\Entities\AccountType;
-use View;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class AccountingSettingsController extends Controller
 {
@@ -173,5 +174,75 @@ class AccountingSettingsController extends Controller
 		(new FlashService())->onDelete();
 
 		return redirect()->back();
+	}
+
+	public function parentAccounts()
+	{
+		$accountTypes = AccountType::getTypes();
+
+		return view('accounting::settings.parent_accounts.index', [
+			'account_types' => $accountTypes
+		]);
+	}
+
+	public function getParentAccountsDataTable(Request $request)
+	{
+		$request->validate([
+			'account_type' => 'required',
+		]);
+
+		$query = ChartOfAccount::query()
+			->with(['currency'])
+			->forBusiness()
+			->where('account_type', $request->account_type)
+			->whereNull('parent_id')
+			->when($request->filled('group'), function ($query) use ($request) {
+				$query->where('group', $request->group);
+			})
+			->when($request->filled('input_search'), function ($query) use ($request) {
+				$query->where('name', 'LIKE', '%' . $request->input_search . '%')
+					->orWhere('gl_code', 'LIKE', '%' . $request->input_search . '%')
+					->orWhere('accounting_code', 'LIKE', '%' . $request->input_search . '%');
+			});
+
+		return datatables()->of($query)
+			->orderColumn('parent_account', function ($query, $order) {
+				$query->orderBy('parent_name', $order);
+			})
+			->orderColumn('sub_parent_account', function ($query, $order) {
+				$query->orderBy('sub_parent_name', $order);
+			})
+			->addColumn('action', function ($row) {
+				return view('accounting::partials.datatables.coa.action_parent', compact('row'))->render();
+			})
+			->editColumn('name', function ($row) {
+				return view('accounting::partials.datatables.coa.name', compact('row'))->render();
+			})
+			->editColumn('account_type', function ($row) {
+				return $row->account_type_label;
+			})
+			->addColumn('parent_account', function ($row) {
+				return $row->parent ? $row->parent->name : null;
+			})
+			->addColumn('sub_parent_account', function ($row) {
+				return $row->subParent ? $row->subParent->name : null;
+			})
+			->addColumn('opening_balance', function ($row) {
+				return format_currency($row->opening_balance);
+			})
+			->addColumn('current_balance', function ($row) {
+				return format_currency($row->current_balance);
+			})
+			->addColumn('currency_code', function ($row) {
+				return $row->currency->code;
+			})
+			->editColumn('active', function ($row) {
+				return view('accounting::partials.datatables.coa.active', compact('row'))->render();
+			})
+			->editColumn('allow_manual', function ($row) {
+				return view('accounting::partials.datatables.coa.manual', compact('row'))->render();
+			})
+			->rawColumns(['action', 'name', 'account_type', 'active', 'allow_manual', 'currency_code'])
+			->make(true);
 	}
 }
