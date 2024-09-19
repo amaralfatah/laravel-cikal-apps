@@ -276,13 +276,13 @@ class ChartOfAccountController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request) {
+            DB::transaction(function () use ($request, $parentAccount, $subParentAccount) {
                 $chartOfAccount = new ChartOfAccount();
                 $chartOfAccount->business_id = session('business.id');
                 $chartOfAccount->group = $request->group;
                 $chartOfAccount->account_type = $request->account_type;
-                $chartOfAccount->parent_id = $request->parent_id;
-                $chartOfAccount->sub_parent_id = $request->sub_parent_id;
+                $chartOfAccount->parent_id = $parentAccount ? $parentAccount->id : null;
+                $chartOfAccount->sub_parent_id = $subParentAccount ? $subParentAccount->id : null;
                 $chartOfAccount->name = $request->name;
                 $chartOfAccount->gl_code = $request->gl_code;
                 $chartOfAccount->accounting_code = $request->accounting_code;
@@ -381,6 +381,12 @@ class ChartOfAccountController extends Controller
         return view('accounting::chart_of_account.edit', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'chart_of_accounts'));
     }
 
+    /**
+     * Show the edit chart of account modal.
+     * 
+     * @param  int $id
+     * @return \Illuminate\Http\Response
+     */
     public function editCoa(int $id)
     {
         try {
@@ -398,6 +404,15 @@ class ChartOfAccountController extends Controller
                     ->first();
             }
 
+            $selectedSubParentAccount = null;
+            if (old('parent_id', $coa->parent_id) && old('sub_parent_id', $coa->sub_parent_id)) {
+                $selectedSubParentAccount = ChartOfAccount::forBusiness()
+                    ->where('active', 1)
+                    ->where('parent_id', old('parent_id', $coa->parent_id))
+                    ->where('id', old('sub_parent_id', $coa->sub_parent_id))
+                    ->first();
+            }
+
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [
@@ -405,7 +420,8 @@ class ChartOfAccountController extends Controller
                     'account_types' => $accountTypes,
                     'currencies' => $currencies,
                     'payment_types' => $paymentTypes,
-                    'selected_parent_account' => $selectedParentAccount
+                    'selected_parent_account' => $selectedParentAccount,
+                    'selected_sub_parent_account' => $selectedSubParentAccount
                 ])->render()
             ];
         } catch (\Throwable $th) {
@@ -417,59 +433,77 @@ class ChartOfAccountController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int $id
      * @return Application|Redirector|RedirectResponse
      */
     public function update(Request $request, int $id)
     {
         try {
-            $chart_of_account = ChartOfAccount::findOrFail($id);
+            $chartOfAccount = ChartOfAccount::findOrFail($id);
 
             $request->validate([
                 'name' => ['required'],
                 'group' => ['required'],
-                'gl_code' => ['required', Rule::unique('chart_of_accounts', 'gl_code')->ignore($id)],
-                'accounting_code' => ['required', Rule::unique('chart_of_accounts', 'accounting_code')->ignore($id)],
-                // 'gl_code' => ['required'], // @todo: to be confirmed, should it be unique or not
-                // 'accounting_code' => ['required'], // @todo: to be confirmed, should it be unique or not
-                'currency_id' => ['required'],
-                'has_opening_balance' => ['nullable'],
-                'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
-                'payment_type_id' => ['required_with:has_opening_balance'],
+                'accounting_code' => ['required'],
+                'gl_code' => ['nullable'],
                 'account_type' => ['required'],
-                'account_subtype_id' => ['required'],
-                'detail_type_id' => ['required'],
-                // 'detail_type_id' => ['nullable'], // @todo: to be confirmed, is it required or not
-                'parent_id' => ['nullable'],
-                'entity_type' => ['nullable', 'in:' . implode(',', [COAEnum::PT, COAEnum::YAYASAN])],
+                'parent_id' => ['required_with:sub_parent_id'],
+                'sub_parent_id' => ['nullable'],
+                'currency_id' => ['required'],
                 'allow_manual' => ['nullable'],
+                'active' => ['nullable'],
                 'notes' => ['nullable'],
+                // @note: TBC
+                // 'has_opening_balance' => ['nullable'],
+                // 'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
+                // 'payment_type_id' => ['required_with:has_opening_balance'],
+            ], [
+                'parent_id.required_with' => 'The parent account field is required.',
             ]);
 
-            $chart_of_account->name = $request->name;
-            $chart_of_account->group = $request->group;
-            $chart_of_account->parent_id = $request->parent_id;
-            $chart_of_account->gl_code = $request->gl_code;
-            $chart_of_account->accounting_code = $request->accounting_code;
-            $chart_of_account->account_type = $request->account_type;
-            $chart_of_account->allow_manual = $request->allow_manual;
-            $chart_of_account->active = $request->active;
-            $chart_of_account->notes = $request->notes;
-            $chart_of_account->account_subtype_id = $request->account_subtype_id;
-            $chart_of_account->detail_type_id = $request->detail_type_id;
-            $chart_of_account->entity_type = $request->entity_type;
-            $chart_of_account->currency_id = $request->currency_id;
-            $chart_of_account->business_id = session('business.id');
-            // $chart_of_account->opening_balance = $request->opening_balance ?: 0;
-            // $chart_of_account->payment_type_id = $request->payment_type_id ?: 1;
-            // $chart_of_account->business_entities_id = $request->business_entities_id;
-            // $chart_of_account->business_sites_id = $request->business_sites_id;
-            // $chart_of_account->business_units_id = $request->business_units_id;
-            $chart_of_account->save();
+            $parentAccount = null;
+            if ($request->filled('parent_id')) {
+                $parentAccount = ChartOfAccount::forBusiness()->find($request->parent_id);
+                if (empty($parentAccount)) {
+                    return (new FlashService())
+                        ->onWarning('Parent account not found.')
+                        ->redirectBackWithInput();
+                }
+            }
 
-            activity()->on($chart_of_account)
-                ->withProperties(['id' => $chart_of_account->id])
+            $subParentAccount = null;
+            if ($request->filled('parent_id') && $request->filled('sub_parent_id')) {
+                $subParentAccount = ChartOfAccount::forBusiness()
+                    ->where('parent_id', $request->parent_id)
+                    ->find($request->sub_parent_id);
+
+                if (empty($subParentAccount)) {
+                    return (new FlashService())
+                        ->onWarning('Sub parent account not found.')
+                        ->redirectBackWithInput();
+                }
+            }
+
+            $chartOfAccount->name = $request->name;
+            $chartOfAccount->group = $request->group;
+            $chartOfAccount->account_type = $request->account_type;
+            $chartOfAccount->parent_id = $parentAccount ? $parentAccount->id : null;
+            $chartOfAccount->sub_parent_id = $subParentAccount ? $subParentAccount->id : null;
+            $chartOfAccount->gl_code = $request->gl_code;
+            $chartOfAccount->accounting_code = $request->accounting_code;
+            $chartOfAccount->currency_id = $request->currency_id;
+            $chartOfAccount->allow_manual = $request->allow_manual;
+            $chartOfAccount->active = $request->active;
+            $chartOfAccount->notes = $request->notes;
+            $chartOfAccount->business_id = session('business.id');
+            // $chartOfAccount->opening_balance = $request->opening_balance ?: 0;
+            // $chartOfAccount->payment_type_id = $request->payment_type_id ?: 1;
+            $chartOfAccount->save();
+
+            activity()->on($chartOfAccount)
+                ->withProperties(['id' => $chartOfAccount->id])
                 ->log('Update Chart Of Account');
 
             (new FlashService())->onSave();
@@ -608,6 +642,7 @@ class ChartOfAccountController extends Controller
         $request->validate([
             'account_type' => 'required_without:parent_id',
             'parent_id' => 'required_without:account_type',
+            'exclude_id' => 'nullable',
             'size' => 'nullable|integer',
         ]);
 
@@ -619,6 +654,9 @@ class ChartOfAccountController extends Controller
             ->when($request->filled('parent_id'), function ($query) use ($request) {
                 $query->where('parent_id', $request->parent_id)
                     ->whereNull('sub_parent_id'); // Limit to only 3 level of hierarchy
+            })
+            ->when($request->filled('exclude_id'), function ($query) use ($request) {
+                $query->where('id', '!=', $request->exclude_id);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'LIKE', '%' . $request->search . '%');

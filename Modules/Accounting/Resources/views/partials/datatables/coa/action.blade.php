@@ -9,7 +9,7 @@
             <span>{{ trans_choice('accounting::lang.detail', 2) }}</span>
         </a>
         @can('accounting.chart_of_accounts.edit')
-            <a href="{{ url('accounting/chart_of_account/' . $row->id . '/edit') }}" class="dropdown-item">
+            <a class="dropdown-item edit-btn" data-id="{{ $row->id }}">
                 <i class="fas fa-edit"></i>
                 <span>{{ trans_choice('accounting::lang.edit', 1) }}</span>
             </a>
@@ -20,7 +20,8 @@
         @endcan
         <div class="dropdown-divider"></div>
         @can('accounting.chart_of_accounts.destroy')
-            <a data-href="{{ url('accounting/chart_of_account/destroy/' . $row->id) }}" class="dropdown-item confirm destroy">
+            <a data-href="{{ url('accounting/chart_of_account/destroy/' . $row->id) }}"
+                class="dropdown-item confirm destroy">
                 <i class="fas fa-trash"></i>
                 <span>{{ trans_choice('accounting::lang.delete', 1) }}</span>
             </a>
