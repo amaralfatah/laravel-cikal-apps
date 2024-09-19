@@ -57,7 +57,7 @@ class ChartOfAccount extends Model
      * @var array<int, string>
      */
     protected $appends = [
-        'name_with_subtype', 
+        // 'name_with_subtype', 
         'current_balance', 
         'last_opening_balance', 
         'last_reconcile_transaction_id'
@@ -296,9 +296,17 @@ class ChartOfAccount extends Model
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(ChartOfAccount::class, 'parent_id')->withDefault([
-            'name' => trans('accounting::lang.none')
-        ]);
+        return $this->belongsTo(ChartOfAccount::class, 'parent_id');
+    }
+
+    /**
+     * Get the sub parent that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function subParent(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'sub_parent_id');
     }
 
     /**

@@ -79,48 +79,20 @@
                             <table id="data-table" class="table table-striped table-condensed table-hover">
                                 <thead>
                                     <tr>
-                                        <th>{{ trans_choice('accounting::lang.action', 1) }}</th>
-                                        <th>{{ trans_choice('group', 1) }}</th>
-                                        <th style='width: 30% !important;'>
-                                            {{ trans_choice('accounting::lang.name', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::general.gl_code', 2) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('depreciation period', 2) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting code', 2) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::lang.account', 1) }}
-                                            {{ trans_choice('accounting::lang.type', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::general.account_subtype', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::lang.account', 1) }}
-                                            {{ trans_choice('accounting::general.detail_type', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::lang.active', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::general.manual_entries_allowed', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('accounting::lang.currency', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans_choice('account.opening_balance', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans('accounting::lang.current') }}
-                                            {{ trans_choice('accounting::lang.balance', 1) }}
-                                        </th>
                                         <th>Action</th>
+                                        <th>Group</th>
+                                        <th>Account Type</th>
+                                        <th>Name</th>
+                                        <th>GL Code</th>
+                                        <th>Accounting Code</th>
+                                        <th>Parent Account</th>
+                                        <th>Sub Parent Account</th>
+                                        <th>Active</th>
+                                        <th>Manual Entries Allowed</th>
+                                        <th>Currency</th>
+                                        <th>Depreciation Period</th>
+                                        <th>Opening Balance</th>
+                                        <th>Current Balance</th>
                                     </tr>
                                 </thead>
                             </table>
@@ -205,7 +177,7 @@
                 serverSide: true,
                 paging: true,
                 scrollX: true,
-                autoWidth: false,
+                order: [[5, 'asc']],
                 ajax: {
                     url: '/accounting/chart_of_account/search-coa',
                     method: 'GET',
@@ -225,6 +197,11 @@
                         name: 'group'
                     },
                     {
+                        data: 'account_type',
+                        name: 'account_type',
+                        defaultContent: '-'
+                    },
+                    {
                         data: 'name',
                         name: 'name'
                     },
@@ -234,43 +211,40 @@
                         defaultContent: '-'
                     },
                     {
-                        data: 'depreciation_period',
-                        name: 'depreciation_period',
-                        defaultContent: '-'
-                    },
-                    {
                         data: 'accounting_code',
                         name: 'accounting_code',
                         defaultContent: '-'
                     },
                     {
-                        data: 'account_type',
-                        name: 'account_type',
+                        data: 'parent_account',
+                        name: 'parent_account',
                         defaultContent: '-'
                     },
                     {
-                        data: 'subtype_account_name',
-                        name: 'subtype_account_name',
-                        defaultContent: '-'
-                    },
-                    {
-                        data: 'account_detail_name',
-                        name: 'account_detail_name',
+                        data: 'sub_parent_account',
+                        name: 'sub_parent_account',
                         defaultContent: '-'
                     },
                     {
                         data: 'active',
                         name: 'active',
-                        defaultContent: '-'
+                        defaultContent: '-',
+                        className: "text-center",
                     },
                     {
-                        data: 'manual',
-                        name: 'manual',
-                        defaultContent: '-'
+                        data: 'allow_manual',
+                        name: 'allow_manual',
+                        defaultContent: '-',
+                        className: "text-center",
                     },
                     {
                         data: 'currency_code',
                         name: 'currency_code',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'depreciation_period',
+                        name: 'depreciation_period',
                         defaultContent: '-'
                     },
                     {
@@ -283,19 +257,6 @@
                         name: 'current_balance',
                         defaultContent: '-'
                     },
-                    {
-                        "data": null,
-                        "orderable": false,
-                        "render": function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                @can('accounting.chart_of_accounts.edit')
-                                    return `<button class="btn btn-sm btn-primary edit-btn" style="width:90%" data-id="${rowData.coa_id}" >Edit</button>`;
-                                @endcan
-                                return '<span></span>'
-                            }
-                            return data;
-                        }
-                    }
                 ],
             });
 

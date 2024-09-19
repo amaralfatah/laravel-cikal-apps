@@ -1,6 +1,6 @@
 <div class="btn-group">
     <button href="#" class="btn btn-info dropdown-toggle btn-xs" data-toggle="dropdown" aria-expanded="false"><i
-            class="fas fa-pencil-alt"></i>
+            class="fas fa-navicon"></i>
         <span></span><span class="sr-only"></span>
     </button>
     <div class="dropdown-menu dropdown-menu-left">
@@ -20,7 +20,7 @@
         @endcan
         <div class="dropdown-divider"></div>
         @can('accounting.chart_of_accounts.destroy')
-            <a href="{{ url('accounting/chart_of_account/' . $row->id . '/destroy') }}" class="dropdown-item confirm">
+            <a data-href="{{ url('accounting/chart_of_account/destroy/' . $row->id) }}" class="dropdown-item confirm destroy">
                 <i class="fas fa-trash"></i>
                 <span>{{ trans_choice('accounting::lang.delete', 1) }}</span>
             </a>

@@ -34,9 +34,7 @@ Route::group([
 		Route::get('get_chart_of_accounts', 'ChartOfAccountController@get_chart_of_accounts');
 		Route::get('search-coa', 'ChartOfAccountController@searchCoa');
 		Route::get('create', 'ChartOfAccountController@create');
-		Route::get('get-account-subtype-options', 'ChartOfAccountController@getAccountSubTypeOptions');
-		Route::get('get-account-detail-type-options', 'ChartOfAccountController@getAccountDetailTypeOptions');
-		Route::get('get-parent-account-options', 'ChartOfAccountController@getParentAccountOptions');
+		Route::get('get-chart-of-account-options', 'ChartOfAccountController@getChartOfAccountOptions');
 		Route::post('store', 'ChartOfAccountController@store');
 		Route::get('{id}/show', 'ChartOfAccountController@show');
 		Route::get('/get-coa-by-id/{id}', 'ChartOfAccountController@getCoaById');
