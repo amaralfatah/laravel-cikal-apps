@@ -228,6 +228,29 @@
                     </div>
                 </div>
 
+                {{-- Departments --}}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="name" class="control-label">
+                                {{ trans_choice('accounting::general.departments', 1) }}
+                            </label>
+                            <select name="departments[]" id="departments"
+                                class="form-control select2 @error('business_entity') is-invalid @enderror" multiple>
+                                @if (!empty($selected_departments))
+                                    @foreach ($selected_departments as $selected_department)
+                                        <option value="{{ $selected_department->id }}" selected>
+                                            {{ $selected_department->name }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+
+                        </div>
+                    </div>
+                </div>
+
+
                 {{-- Active --}}
                 <div class="row">
                     <div class="col-md-3">
@@ -436,6 +459,33 @@
         }
     }
 
+    function initDepartments() {
+        $('#departments').select2({
+            width: '100%',
+            placeholder: "Departments",
+            multiple: true,
+            allowClear: true,
+            ajax: {
+                url: `/accounting/categories`,
+                dataType: 'json',
+                delay: 250,
+                processResults: function(res) {
+                    const results = (res.data || []).map(function(item) {
+                        return {
+                            id: item.id,
+                            text: item.name
+                        };
+                    });
+
+                    return {
+                        results: results
+                    };
+
+                }
+            }
+        });
+    }
+
     function toggleHasOpeningBalance() {
         const isChecked = $('#has-opening-balance').is(':checked');
 
@@ -467,6 +517,7 @@
             business_entity: $('#edit-form').find('#business-entity').val(),
             business_sites: $('#edit-form').find('#business-sites').val(),
             business_units: $('#edit-form').find('#business-units').val(),
+            departments: $('#edit-form').find('#departments').val(),
 
         };
 
@@ -497,6 +548,7 @@
         initParentAccountSelect2();
         initSubParentAccountSelect2();
         initBusinessEntity()
+        initDepartments();
         toggleHasOpeningBalance();
 
         $('#account-type').on('change', function() {
@@ -519,7 +571,6 @@
             const businessUnits = $('#business-units').val(null);
             initBusinessUnits();
         })
-
 
         $('#has-opening-balance').on('change', toggleHasOpeningBalance);
 
