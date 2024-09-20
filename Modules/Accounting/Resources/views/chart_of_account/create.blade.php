@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
 
-                                {{-- Name --}}
+                                {{-- Name  --}}
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group">
@@ -133,6 +133,30 @@
                                                     <strong>{{ $message }}</strong>
                                                 </span>
                                             @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Departments --}}
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="name" class="control-label">
+                                                {{ trans_choice('accounting::general.departments', 1) }}
+                                            </label>
+                                            <select name="departments[]" id="departments"
+                                                class="form-control select2 @error('business_entity') is-invalid @enderror"
+                                                multiple>
+                                                <option value="" disabled> Departments </option>
+                                                @foreach ($departments as $key => $department)
+                                                    <option value="{{ $key }}" multiple=""
+                                                        @if (old('departments') == $department) selected @endif>
+                                                        {{ $department }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
                                         </div>
                                     </div>
                                 </div>
@@ -251,7 +275,6 @@
                                         </div>
                                     </div>
                                 </div>
-
 
                                 {{-- Currency --}}
                                 <div class="row">
@@ -495,6 +518,7 @@
             }
         }
 
+
         function toggleHasOpeningBalance() {
             const isChecked = $('#has-opening-balance').is(':checked');
 
@@ -513,6 +537,7 @@
                 $('#business-sites').select2({
                     width: '100%',
                     placeholder: "Business Sites",
+                    allowClear: true,
                     ajax: {
                         url: `/business-entities/site-by-entities/${businessEntity}`,
                         dataType: 'json',
@@ -547,6 +572,7 @@
                 $('#business-units').select2({
                     width: '100%',
                     placeholder: "Business Units",
+                    allowClear: true,
                     ajax: {
                         url: `/business-units/unit-by-site/${businessSites}`,
                         dataType: 'json',
@@ -578,7 +604,6 @@
             initParentAccountSelect2();
             initSubParentAccountSelect2();
             toggleHasOpeningBalance();
-
             $('#account-type').on('change', function() {
                 $('#parent-account').val(null).trigger('change');
                 initParentAccountSelect2();
@@ -592,6 +617,7 @@
             $('#business-entity').on('change', function() {
                 const businessSites = $('#business-sites').val(null);
                 const businessUnits = $('#business-units').val(null);
+
                 getSiteByEntities();
             })
 

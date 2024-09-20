@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Entities\BudgetRequests;
 
@@ -439,5 +440,10 @@ class ChartOfAccount extends Model
     public function coaHasLocations(): HasMany
     {
         return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');
+    }
+
+    public function coaDepartments(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'chart_of_account_departments', 'chart_of_account_id', 'category_id');
     }
 }

@@ -31,6 +31,7 @@ use Illuminate\Validation\Rule;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountType;
+use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
@@ -201,7 +202,6 @@ class ChartOfAccountController extends Controller
         $accountTypes = AccountType::getTypes();
         $currencies = Currency::orderBy('currency')->get();
         $paymentTypes = PaymentType::getTypesCollection();
-
         $selectedParentAccount = null;
         if (old('parent_id')) {
             $selectedParentAccount = ChartOfAccount::forBusiness()
@@ -220,6 +220,9 @@ class ChartOfAccountController extends Controller
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, false);
 
+        $categories = Category::forDropdown($business_id, null);
+
+
         return view(
             'accounting::chart_of_account.create',
             [
@@ -228,7 +231,8 @@ class ChartOfAccountController extends Controller
                 'payment_types' => $paymentTypes,
                 'selected_parent_account' => $selectedParentAccount,
                 'selected_sub_parent_account' => $selectedSubParentAccount,
-                'business_entities' => $business_locations
+                'business_entities' => $business_locations,
+                'departments' => $categories
             ],
         );
     }
@@ -260,6 +264,7 @@ class ChartOfAccountController extends Controller
         ], [
             'parent_id.required_with' => 'The parent account field is required.',
         ]);
+
 
         $parentAccount = null;
         if ($request->filled('parent_id')) {
@@ -322,6 +327,12 @@ class ChartOfAccountController extends Controller
                 $coa_has_location->business_units_id = $request->business_units ?? null;
                 $coa_has_location->unit_alias = $businessUnit->alias ?? null;
                 $coa_has_location->save();
+
+                if (count($request->departments) > 0) {
+                    foreach ($request->departments as $department) {
+                        $chartOfAccount->coaDepartments()->attach($department);
+                    }
+                }
 
                 activity()->on($chartOfAccount)
                     ->withProperties(['id' => $chartOfAccount->id])
@@ -402,6 +413,7 @@ class ChartOfAccountController extends Controller
         $businessSites = BusinessEntities::forDropdown(session('business.id'), false);
         $businessUnits = BusinessUnits::forDropdown(session('business.id'), false);
 
+
         return view('accounting::chart_of_account.edit', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'chart_of_accounts',));
     }
 
@@ -451,6 +463,10 @@ class ChartOfAccountController extends Controller
                 $selectedBusinessUnit = BusinessUnits::where("id", $coa_location->business_units_id)->first();
             }
 
+            $selectedDepartments = null;
+            if (!empty($coa->coaDepartments) && $coa->coaDepartments->count() > 0) {
+                $selectedDepartments = $coa->coaDepartments()->get();
+            }
 
             $result = [
                 'success' => true,
@@ -465,6 +481,7 @@ class ChartOfAccountController extends Controller
                     'coa_location' => $coa_location ?? null,
                     'selected_business_site' =>  $selectedBusinessSite ?? null,
                     'selected_business_unit' =>  $selectedBusinessUnit ?? null,
+                    'selected_departments' => $selectedDepartments ?? null
                 ])->render()
             ];
         } catch (\Throwable $th) {
@@ -575,6 +592,14 @@ class ChartOfAccountController extends Controller
                 $coa_has_location->save();
             }
 
+            if (count($request->departments) > 0) {
+                $chartOfAccount->coaDepartments()->detach();
+                foreach ($request->departments as $department) {
+                    $chartOfAccount->coaDepartments()->attach($department);
+                }
+            }
+
+
             activity()->on($chartOfAccount)
                 ->withProperties(['id' => $chartOfAccount->id])
                 ->log('Update Chart Of Account');
@@ -610,7 +635,8 @@ class ChartOfAccountController extends Controller
         if (count($checked) == 0) {
             $chartOfAccount = ChartOfAccount::forBusiness(session('business.id'))->findOrFail($id);
             $chartOfAccount->delete();
-
+            $chartOfAccount->coaHasLocations()->delete();
+            $chartOfAccount->coaDepartments()->detach();
             activity()->on($chartOfAccount)
                 ->withProperties(['id' => $chartOfAccount->id])
                 ->log('Delete Chart Of Account');
@@ -738,5 +764,13 @@ class ChartOfAccountController extends Controller
             ->paginate($request->size ?? 10);
 
         return response()->json(['data' => $chartOfAccounts]);
+    }
+
+    public function getCategories(Request $request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $categories = Category::where('business_id', $business_id)->get();
+
+        return response()->json(['data' => $categories]);
     }
 }
