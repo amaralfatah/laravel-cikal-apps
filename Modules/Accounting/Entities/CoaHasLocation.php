@@ -16,7 +16,7 @@ class CoaHasLocation extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
-    protected $fillable = [];
+    protected $guarded = [];
 
     protected static function newFactory()
     {
@@ -37,4 +37,6 @@ class CoaHasLocation extends Model
     {
         return $this->belongsTo(BusinessUnits::class, 'business_units_id','id');
     }
+
+
 }
