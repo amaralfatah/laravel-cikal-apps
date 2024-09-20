@@ -66,26 +66,40 @@
                                 </div>
                                 <div class="col-md-6">
                                     <table class="table">
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::general.accounting_code', 1) }}</td>
+                                            <td>{{ $chart_of_account->accounting_code ?? '-' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::general.gl_code', 1) }}</td>
+                                            <td>{{ $chart_of_account->gl_code ?? '-' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::lang.group', 1) }}</td>
+                                            <td>
+                                                {{ $chart_of_account->group ?? '-' }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::lang.account_type', 1) }}</td>
+                                            <td>
+                                                {{ $chart_of_account->account_type_label ?? '-' }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::lang.parent_account', 1) }}</td>
+                                            <td>{{ $chart_of_account->parent ? $chart_of_account->parent->name : '-' }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ trans_choice('accounting::lang.sub_parent_account', 1) }}</td>
+                                            <td>{{ $chart_of_account->sub_parent ? $chart_of_account->sub_parent->name : '-' }}
+                                            </td>
+                                        </tr>
                                         {{-- <tr>
 											<td>{{ trans_choice('accounting::lang.currency', 1) }}</td>
 											<td>{{ $chart_of_account->currency->name }}</td>
 										</tr> --}}
-                                        <tr>
-                                            <td>{{ trans_choice('accounting::general.gl_code', 2) }}</td>
-                                            <td>{{ $chart_of_account->gl_code }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td>{{ trans_choice('accounting::lang.parent', 1) }}
-                                                {{ trans_choice('accounting::lang.account', 1) }}</td>
-                                            <td>{{ $chart_of_account->parent->name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td>{{ trans_choice('accounting::lang.account', 1) }}
-                                                {{ trans_choice('accounting::lang.type', 1) }}</td>
-                                            <td>
-                                                {{ $chart_of_account->account_type_label }}
-                                            </td>
-                                        </tr>
                                         <tr>
                                             <td>{{ trans_choice('accounting::general.manual_entries_allowed', 1) }}</td>
                                             <td>
@@ -108,7 +122,7 @@
                                         </tr>
                                         <tr>
                                             <td>{{ trans_choice('accounting::lang.note', 2) }} </td>
-                                            <td>{!! $chart_of_account->notes !!}</td>
+                                            <td>{!! $chart_of_account->notes ?? '-' !!}</td>
                                         </tr>
                                     </table>
                                 </div>
@@ -128,7 +142,7 @@
                             <table id="journal_entries_table" class="table table-bordered table-hover">
                                 <thead>
                                     <tr>
-                                        <th>{{ trans_choice('accounting::general.gl_code', 1) }}</th>
+                                        <th>{{ trans_choice('accounting::general.account_code', 1) }}</th>
                                         <th style="text-align:right">
                                             {{ trans_choice('accounting::general.debit', 1) }}</th>
                                         <th style="text-align:right">
@@ -150,7 +164,7 @@
                                             $total_credit = $total_credit + $key->credit;
                                         @endphp
                                         <tr>
-                                            <td>{{ $chart_of_account->gl_code }}</td>
+                                            <td>{{ $chart_of_account->accounting_code }}</td>
                                             <td style="text-align:right">
                                                 {{ format_currency($key->debit) }}
                                             </td>

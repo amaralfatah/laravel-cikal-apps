@@ -9,6 +9,7 @@ return [
     'business_entities'                       => 'Business Entities',
     'business_sites'                          => 'Business Sites',
     'business_units'                          => 'Business Units',
+	'account_code'                            => 'Account Code',
 	'accounting_code'                         => 'Accounting Code',
 	'manual_entries_allowed'                  => 'Manual Entries Allowed',
 	'asset'                                   => 'Asset|Assets',
