@@ -2,8 +2,6 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
-use AddBusinessIDBusinessEntitiesTables;
-use App\Services\CoreServices;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -15,26 +13,25 @@ use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessLocationSite;
 use App\BusinessUnits;
-use App\Enums\COAEnum;
 use App\Transaction;
+use App\User;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
 use Modules\Accounting\Entities\PaymentDetail;
 use App\Utils\Util;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountType;
 use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
-use PDF;
 use Modules\Accounting\Services\AccountingService;
 use Modules\Accounting\Services\Datatables\CoaDataTablesServices;
 
@@ -125,7 +122,7 @@ class ChartOfAccountController extends Controller
 
             case 'pdf':
                 $data = $this->get_account_chart_data($request);
-                $pdf = PDF::loadView(theme_view_file('accounting::chart_of_account.accounts_chart_pdf'), compact('data'));
+                $pdf = Pdf::loadView(theme_view_file('accounting::chart_of_account.accounts_chart_pdf'), compact('data'));
                 return $pdf->download($fileName . '.pdf');
                 break;
 
@@ -141,18 +138,24 @@ class ChartOfAccountController extends Controller
     public function get_chart_of_accounts()
     {
         $query = ChartOfAccount::forBusiness(session('business.id'))->where('active', 1)->orderBy('gl_code');
+        $user = User::where('id', Auth::id())->first();
+
         return datatables()->of($query)->editColumn('user', function ($data) {
             return $data->first_name . ' ' . $data->last_name;
-        })->editColumn('action', function ($data) {
+        })->editColumn('action', function ($data) use ($user) {
             $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
             $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '" class="">' . trans_choice('accounting::lang.detail', 2) . '</a></li>';
-            if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit')) {
+
+            if ($user->hasPermissionTo('accounting.chart_of_accounts.edit')) {
                 $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
             }
-            if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
+
+            if ($user->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
                 $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/destroy') . '" class="confirm">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
             }
+
             $action .= "</ul></li></div>";
+
             return $action;
         })->editColumn('id', function ($data) {
             return '<a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '">' . $data->id . '</a>';

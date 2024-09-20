@@ -76,10 +76,10 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-box-body" style="padding: 40px;">
+                    <div class="card-box-body">
                         <div class="row">
                             @foreach ($account_types as $account_type)
-                                <div class="col-12" style="margin-bottom: 24px;">
+                                <div class="col-md-12" style="margin-bottom: 24px;">
                                     <div id="{{ $account_type->id }}" class="card-box">
                                         <div class="card-box-header"
                                             style="display: flex; align-items: center; justify-content: space-between;">

@@ -129,6 +129,11 @@ Route::group([
 			Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
 		});
 
+		Route::prefix('sub_parent_accounts')->group(function() {
+			Route::get('/', 'AccountingSettingsController@subParentAccounts');
+			Route::get('/table', 'AccountingSettingsController@getSubParentAccountsDataTable');
+		});
+
 		Route::prefix('account_subtypes')->group(function () {
 			Route::get('/', 'AccountingSettingsController@account_subtypes');
 			Route::get('/search/{accountType}', 'AccountingSettingsController@accountSubtypeSearchDropdown');
