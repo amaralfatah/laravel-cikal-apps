@@ -193,7 +193,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     * 
+     *
      * @return \Illuminate\Http\Response
      */
     public function create()
@@ -235,7 +235,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      * @throws \Throwable
@@ -319,7 +319,7 @@ class ChartOfAccountController extends Controller
                 $coa_has_location->entity_alias = $businessEntity->alias ?? null;
                 $coa_has_location->business_sites_id = $request->business_sites ?? null;
                 $coa_has_location->site_alias = $businessSite->alias ?? null;
-                $coa_has_location->business_units_id= $request->business_units ?? null;
+                $coa_has_location->business_units_id = $request->business_units ?? null;
                 $coa_has_location->unit_alias = $businessUnit->alias ?? null;
                 $coa_has_location->save();
 
@@ -373,7 +373,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Show the specified resource.
-     * 
+     *
      * @param  int $id
      * @return \Illuminate\Http\Response
      */
@@ -402,12 +402,12 @@ class ChartOfAccountController extends Controller
         $businessSites = BusinessEntities::forDropdown(session('business.id'), false);
         $businessUnits = BusinessUnits::forDropdown(session('business.id'), false);
 
-        return view('accounting::chart_of_account.edit', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'chart_of_accounts'));
+        return view('accounting::chart_of_account.edit', compact('business_locations', 'businessSites', 'businessUnits', 'chart_of_account', 'payment_types', 'currencies', 'account_types', 'chart_of_accounts',));
     }
 
     /**
      * Show the edit chart of account modal.
-     * 
+     *
      * @param  int $id
      * @return \Illuminate\Http\Response
      */
@@ -419,6 +419,8 @@ class ChartOfAccountController extends Controller
             $accountTypes = AccountType::getTypes();
             $paymentTypes = PaymentType::getTypesCollection();
             $currencies = Currency::orderBy('currency')->get();
+            $business_id = request()->session()->get('user.business_id');
+            $business_entities = BusinessLocation::forDropdown($business_id, false);
 
             $selectedParentAccount = null;
             if (old('parent_id', $coa->parent_id)) {
@@ -437,6 +439,19 @@ class ChartOfAccountController extends Controller
                     ->first();
             }
 
+            $coa_location = CoaHasLocation::where("coa_id", $id)->first();
+
+            $selectedBusinessSite = null;
+            if (!empty($coa_location->business_sites_id)) {
+                $selectedBusinessSite = BusinessLocationSite::where("id", $coa_location->business_sites_id)->first();
+            }
+
+            $selectedBusinessUnit = null;
+            if (!empty($coa_location->business_units_id)) {
+                $selectedBusinessUnit = BusinessUnits::where("id", $coa_location->business_units_id)->first();
+            }
+
+
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [
@@ -445,7 +460,11 @@ class ChartOfAccountController extends Controller
                     'currencies' => $currencies,
                     'payment_types' => $paymentTypes,
                     'selected_parent_account' => $selectedParentAccount,
-                    'selected_sub_parent_account' => $selectedSubParentAccount
+                    'selected_sub_parent_account' => $selectedSubParentAccount,
+                    'business_entities' => $business_entities,
+                    'coa_location' => $coa_location ?? null,
+                    'selected_business_site' =>  $selectedBusinessSite ?? null,
+                    'selected_business_unit' =>  $selectedBusinessUnit ?? null,
                 ])->render()
             ];
         } catch (\Throwable $th) {
@@ -457,7 +476,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  int $id
      * @return Application|Redirector|RedirectResponse
@@ -479,6 +498,7 @@ class ChartOfAccountController extends Controller
                 'allow_manual' => ['nullable'],
                 'active' => ['nullable'],
                 'notes' => ['nullable'],
+
                 // @note: TBC
                 // 'has_opening_balance' => ['nullable'],
                 // 'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
@@ -526,6 +546,35 @@ class ChartOfAccountController extends Controller
             // $chartOfAccount->payment_type_id = $request->payment_type_id ?: 1;
             $chartOfAccount->save();
 
+
+            // Coa Has Location
+            $businessEntity = BusinessLocation::where('id', $request->business_entity)->first();
+            $businessSite = BusinessLocationSite::where('id', $request->business_sites)->first();
+            $businessUnit = BusinessUnits::where('id', $request->business_units)->first();
+
+            $coaHasLocation = CoaHasLocation::where('coa_id', $chartOfAccount->id)->first();
+            if ($coaHasLocation) {
+                $coaHasLocation->update([
+                    "coa_id" => $chartOfAccount->id,
+                    "business_entities_id" => $request->business_entity,
+                    "entity_alias" => $businessEntity->alias ?? $coaHasLocation->entity_alias,
+                    "business_sites_id" => $request->business_sites,
+                    "site_alias" => $businessSite->alias ?? $coaHasLocation->site_alias,
+                    "business_units_id" => $request->business_units,
+                    "unit_alias" => $businessUnit->alias ?? $coaHasLocation->unit_alias
+                ]);
+            } else {
+                $coa_has_location = new CoaHasLocation();
+                $coa_has_location->coa_id = $chartOfAccount->id;
+                $coa_has_location->business_entities_id = $request->business_entity ?? null;
+                $coa_has_location->entity_alias = $businessEntity->alias ?? null;
+                $coa_has_location->business_sites_id = $request->business_sites ?? null;
+                $coa_has_location->site_alias = $businessSite->alias ?? null;
+                $coa_has_location->business_units_id = $request->business_units ?? null;
+                $coa_has_location->unit_alias = $businessUnit->alias ?? null;
+                $coa_has_location->save();
+            }
+
             activity()->on($chartOfAccount)
                 ->withProperties(['id' => $chartOfAccount->id])
                 ->log('Update Chart Of Account');
@@ -548,7 +597,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     * 
+     *
      * @param int $id
      * @return RedirectResponse
      */
@@ -578,7 +627,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Search chart of accounts for data table.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -653,7 +702,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Get paginated list of chart of account options.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
