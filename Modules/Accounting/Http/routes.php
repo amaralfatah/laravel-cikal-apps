@@ -38,6 +38,7 @@ Route::group([
 		Route::get('get-chart-of-account-options', 'ChartOfAccountController@getChartOfAccountOptions');
 		Route::post('store', 'ChartOfAccountController@store');
 		Route::get('{id}/show', 'ChartOfAccountController@show');
+		Route::get('{id}/journal-entries-table', 'ChartOfAccountController@getCoaJournalEntriesDataTable');
 		Route::get('/get-coa-by-id/{id}', 'ChartOfAccountController@getCoaById');
 		Route::get('{id}/edit', 'ChartOfAccountController@edit');
 		Route::post('{id}/update', 'ChartOfAccountController@update');

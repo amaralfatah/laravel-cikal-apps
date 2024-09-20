@@ -1,4 +1,5 @@
 @extends('accounting::layouts.app')
+
 @section('title')
     {{ $chart_of_account->name }}
 @endsection
@@ -139,55 +140,29 @@
                             </h3>
                         </div>
                         <div class="card-box-body">
-                            <table id="journal_entries_table" class="table table-bordered table-hover">
+                            <table id="journal_entries_table" class="table table-bordered table-hover" style="width: 100%;">
                                 <thead>
                                     <tr>
                                         <th>{{ trans_choice('accounting::general.account_code', 1) }}</th>
-                                        <th style="text-align:right">
+                                        <th class="text-right">
                                             {{ trans_choice('accounting::general.debit', 1) }}</th>
-                                        <th style="text-align:right">
+                                        <th class="text-right">
                                             {{ trans_choice('accounting::general.credit', 1) }}</th>
-                                        <th style="text-align:right">
+                                        <th class="text-right">
                                             {{ trans_choice('accounting::general.balance', 1) }}</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @php
-                                        //group the results
-                                        $total_debit = 0;
-                                        $total_credit = 0;
-                                    @endphp
-                                    @foreach ($chart_of_account->journal_entries as $key)
-                                        @php
-                                            //group the results
-                                            $total_debit = $total_debit + $key->debit;
-                                            $total_credit = $total_credit + $key->credit;
-                                        @endphp
-                                        <tr>
-                                            <td>{{ $chart_of_account->accounting_code }}</td>
-                                            <td style="text-align:right">
-                                                {{ format_currency($key->debit) }}
-                                            </td>
-                                            <td style="text-align:right">
-                                                {{ format_currency($key->credit) }}
-                                            </td>
-                                            <td style="text-align:right">
-                                                {{ format_currency($total_credit - $total_debit) }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
                                 <tfoot>
                                     <tr>
                                         <td><b>{{ trans_choice('accounting::lang.total', 1) }}</b></td>
-                                        <td style="text-align:right">
-                                            <b>{{ format_currency($total_debit) }}</b>
+                                        <td class="text-right">
+                                            <b>{{ format_currency($total_journal_entries_debit) }}</b>
                                         </td>
-                                        <td style="text-align:right">
-                                            <b>{{ format_currency($total_credit) }}</b>
+                                        <td class="text-right">
+                                            <b>{{ format_currency($total_journal_entries_credit) }}</b>
                                         </td>
-                                        <td style="text-align:right">
-                                            <b>{{ format_currency($total_credit - $total_debit) }}</b>
+                                        <td class="text-right">
+                                            <b>{{ format_currency($total_journal_entries_credit - $total_journal_entries_debit) }}</b>
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -202,8 +177,51 @@
 
 @section('javascript')
     <script>
-        $('#journal_entries_table').DataTable({
-            'ordering': false,
+        function initJournalEntriesDataTable() {
+            const coaId = "{{ $chart_of_account->id }}";
+            const journalEntriesTable = $(`#journal_entries_table`).DataTable({
+                width: '100%',
+                processing: true,
+                serverSide: true,
+                paging: true,
+                autoWidth: false,
+                scrollX: true,
+                pageLength: 10,
+                order: [
+                    [1, 'asc']
+                ],
+                ajax: {
+                    url: ('/accounting/chart_of_account/:id/journal-entries-table').replace(':id', coaId),
+                    method: 'GET',
+                },
+                columns: [{
+                        data: 'accounting_code',
+                        name: 'accounting_code'
+                    },
+                    {
+                        data: 'debit',
+                        name: 'debit',
+                        defaultContent: '-',
+                        className: 'text-right',
+                    },
+                    {
+                        data: 'credit',
+                        name: 'credit',
+                        defaultContent: '-',
+                        className: 'text-right',
+                    },
+                    {
+                        data: 'balance',
+                        name: 'balance',
+                        className: 'text-right',
+                        defaultContent: '-'
+                    },
+                ],
+            });
+        }
+
+        $(function() {
+            initJournalEntriesDataTable();
         });
     </script>
 @endsection

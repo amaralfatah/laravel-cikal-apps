@@ -392,11 +392,41 @@ class ChartOfAccountController extends Controller
      */
     public function show(int $id)
     {
-        $chart_of_account = ChartOfAccount::with('journal_entries')
-            ->forBusiness(session('business.id'))
-            ->findOrFail($id);
+        $chartOfAccount = ChartOfAccount::forBusiness()->findOrFail($id);
+        $totalJournalEntriesDebit = JournalEntry::where('chart_of_account_id', $chartOfAccount->id)->sum('debit');
+        $totalJournalEntriesCredit = JournalEntry::where('chart_of_account_id', $chartOfAccount->id)->sum('credit');
 
-        return view('accounting::chart_of_account.show', compact('chart_of_account'));
+        return view('accounting::chart_of_account.show', [
+            'chart_of_account' => $chartOfAccount,
+            'total_journal_entries_debit' => $totalJournalEntriesDebit,
+            'total_journal_entries_credit' => $totalJournalEntriesCredit
+        ]);
+    }
+
+    public function getCoaJournalEntriesDataTable(int $id)
+    {
+        $chartOfAccount = ChartOfAccount::forBusiness()->findOrFail($id);
+
+        $query = JournalEntry::select([
+            'journal_entries.*',
+            'chart_of_accounts.accounting_code as accounting_code',
+            DB::raw('IFNULL(debit, 0) - IFNULL(credit, 0) as balance')
+        ])
+            ->leftJoin('chart_of_accounts', 'journal_entries.chart_of_account_id', '=', 'chart_of_accounts.id')
+            ->forBusiness()
+            ->where('chart_of_account_id', $chartOfAccount->id);
+
+        return datatables()->of($query)
+            ->filterColumn('accounting_code', function ($query, $keyword) {
+                $query->where('chart_of_accounts.accounting_code', 'like', '%' . $keyword . '%');
+            })
+            ->editColumn('debit', function ($row) {
+                return format_currency($row->debit);
+            })->editColumn('credit', function ($row) {
+                return format_currency($row->credit);
+            })->editColumn('balance', function ($row) {
+                return format_currency($row->balance);
+            })->make(true);
     }
 
     /**
