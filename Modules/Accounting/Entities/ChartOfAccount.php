@@ -21,14 +21,14 @@ class ChartOfAccount extends Model
 
     /**
      * The table associated with the model.
-     * 
+     *
      * @var string
      */
     protected $table = "chart_of_accounts";
 
     /**
      * The attributes that are mass assignable.
-     * 
+     *
      * @var array<int, string>
      */
     protected $fillable = [
@@ -53,7 +53,7 @@ class ChartOfAccount extends Model
 
     /**
      * The attributes that should be mutated to dates.
-     * 
+     *
      * @var array<int, string>
      */
     protected $appends = [
@@ -77,7 +77,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get all of the not reversed journal entries for the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function journal_entries_not_reversed()
@@ -109,7 +109,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the budget plan that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function budgetPlan(): HasOne
@@ -129,7 +129,7 @@ class ChartOfAccount extends Model
 
     /**
      * Scope a query to only include with budget plan.
-     * 
+     *
      * @param  \Illuminate\Database\Eloquent\Builder  $builder
      * @param  int  $year
      * @param  string  $unit
@@ -151,7 +151,7 @@ class ChartOfAccount extends Model
 
     /**
      * Scope a query to only include coa with budget.
-     * 
+     *
      * @param  \Illuminate\Database\Eloquent\Builder  $builder
      * @param  int  $year
      * @param  string  $unit
@@ -175,7 +175,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the budget semester that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function budgetSemester(): HasOne
@@ -199,7 +199,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the entities that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function entities(): BelongsTo
@@ -209,7 +209,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the sites that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function sites(): BelongsTo
@@ -219,7 +219,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the units that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function units(): BelongsTo
@@ -229,7 +229,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the amount attribute.
-     * 
+     *
      * @return int
      */
     public function getAmountAttribute()
@@ -239,7 +239,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the years of amount attribute.
-     * 
+     *
      * @return int
      */
     public function getYearsAmountAttribute()
@@ -249,7 +249,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the payment type that owns the chart of account.
-     * 
+     *
      * @return int
      */
     public function getMonthAmountAttribute()
@@ -259,7 +259,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the budget request that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function expensesBudget(): HasOne
@@ -269,7 +269,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the budget request that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function expensesBudgetYearly(): HasOne
@@ -280,7 +280,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the budget request that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function expensesBudgetMonthly(): HasOne
@@ -303,7 +303,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the sub parent that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function subParent(): BelongsTo
@@ -323,7 +323,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the current balance attribute.
-     * 
+     *
      * @return int
      */
     public function getCurrentBalanceAttribute()
@@ -333,7 +333,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the name with subtype attribute.
-     * 
+     *
      * @return string
      */
     public function getNameWithSubtypeAttribute(): string
@@ -363,7 +363,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the last opening balance attribute.
-     * 
+     *
      * @return int
      */
     public function getLastOpeningBalanceAttribute()
@@ -373,7 +373,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the last reconcile transaction id attribute.
-     * 
+     *
      * @return int
      */
     public function getLastReconcileTransactionIdAttribute()
@@ -389,7 +389,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get all of the account types for the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public static function getAccountTypes(): Collection
@@ -399,7 +399,7 @@ class ChartOfAccount extends Model
 
     /**
      * Scope a query to only include for business.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeForBusiness($query)
@@ -409,7 +409,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the chart of account for dropdown options.
-     * 
+     *
      * @param  bool  $show_all
      * @param  bool  $receipt_printer_type_attribute
      * @param  bool  $append_id
@@ -435,7 +435,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the childrens that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function childrens(): HasMany
@@ -445,7 +445,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the coa subs that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function coaSubs(): HasMany
@@ -455,7 +455,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the coa has locations that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function coaHasLocations(): HasMany
