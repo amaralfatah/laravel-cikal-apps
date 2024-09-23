@@ -689,12 +689,13 @@ class ReportController extends Controller
 
 	public function budget_overview(Request $request)
 	{
-		$location_id          = $request->bo_list_filter_location_id;
-		$business_sites_id    = $request->bo_list_filter_site_id;
-		$business_units_id    = $request->bo_list_filter_unit_id;
-		$entity_type          = $request->entity_type;
+		$location_id = $request->bo_list_filter_location_id;
+		$business_sites_id = $request->bo_list_filter_site_id;
+		$business_units_id = $request->bo_list_filter_unit_id;
+		$entity_type = $request->entity_type;
 		$financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
-		$account_types        = ChartOfAccount::forBusiness()
+
+		$account_types = ChartOfAccount::forBusiness()
 			->where('active', 1)
 			->distinct('account_type')
 			->when($location_id, function ($query) use ($location_id) {
@@ -706,36 +707,54 @@ class ReportController extends Controller
 			->when($business_units_id, function ($query) use ($business_units_id) {
 				$query->where('business_units_id', $business_units_id);
 			})
+			->whereNotNull('account_type')
 			->get(['account_type'])
 			->pluck('account_type');
-		$financial_year       = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
-		$months               = (new BudgetService($financial_year_start, $financial_year))->getMonths();
-		$calendar_year        = get_calendar_year();
+
+		$financial_year = empty(request()->year)
+			? BudgetService::getCurrentFinancialYear($financial_year_start)
+			: request()->year;
+
+		$months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
+		$calendar_year = get_calendar_year();
 		$param = [];
+
 		if (isset($location_id)) {
 			$param[] = "bo_list_filter_location_id=$location_id";
 		}
+
 		if (isset($business_sites_id)) {
 			$param[] = "bo_list_filter_site_id=$business_sites_id";
 		}
+
 		if (isset($business_units_id)) {
 			$param[] = "bo_list_filter_unit_id=$business_units_id";
 		}
 
-		$url                  = (object)[
+		$url = (object)[
 			'monthly'   => url("report/accounting/budget_overview?view=monthly&" . implode("&", $param) . "&year=$financial_year"),
 			'quarterly' => url("report/accounting/budget_overview?view=quarterly&" . implode("&", $param) . "&year=$financial_year"),
 		];
-		$filters              = [
+
+		$filters = [
 			'view' => $request->view,
 			'year' => $request->year,
 		];
 
 		$page_title = ucfirst($request->view) . ' ' . trans_choice('accounting::general.budget', 1) . ' - ' . $financial_year . ' ' . trans_choice('accounting::general.financial_year', 1);
-
 		$chart_of_accounts_by_type = collect([]);
+
 		foreach ($account_types as $account_type) {
-			$chart_of_account               = ChartOfAccount::with('budget')->where('active', 1)->where('account_type', $account_type)->where('chart_of_accounts.entity_type', $entity_type)
+			$chart_of_account = ChartOfAccount::with('budget')
+				->where('active', 1)
+				->where('account_type', $account_type)
+				->when($entity_type, function ($query) use ($entity_type) {
+					$query->whereHas('coaHasLocations', function ($query) use ($entity_type) {
+						$query->whereHas('businessLocation', function ($query) use ($entity_type) {
+							$query->where('entity_type', $entity_type);
+						});
+					});
+				})
 				->when($location_id, function ($query) use ($location_id) {
 					$query->where('business_entities_id', $location_id);
 				})
@@ -751,12 +770,27 @@ class ReportController extends Controller
 			$chart_of_accounts_by_type->put($account_type, $chart_of_account);
 		}
 
-		$chart_of_accounts               = ChartOfAccount::forBusiness()->with('budget')->where('active', 1)->get();
+		$chart_of_accounts = ChartOfAccount::forBusiness()->with('budget')->where('active', 1)->get();
 		$business_locations = BusinessLocation::forDropdown(session('business.id'), false);
 		$businessSites = BusinessEntities::forDropdown(session('business.id'), false);
 		$businessUnits = BusinessUnits::forDropdown(session('business.id'), false);
 		$chart_of_accounts->yearly_total = $chart_of_accounts->pluck('budget.yearly')->sum();
-		$compact_data                    = compact('chart_of_accounts_by_type', 'chart_of_accounts', 'months', 'calendar_year', 'financial_year_start', 'financial_year', 'url', 'account_types', 'filters', 'page_title', 'business_locations', 'businessSites', 'businessUnits');
+
+		$compact_data = compact(
+			'chart_of_accounts_by_type',
+			'chart_of_accounts',
+			'months',
+			'calendar_year',
+			'financial_year_start',
+			'financial_year',
+			'url',
+			'account_types',
+			'filters',
+			'page_title',
+			'business_locations',
+			'businessSites',
+			'businessUnits'
+		);
 
 		//check if we should download
 		if ($request->download) {
