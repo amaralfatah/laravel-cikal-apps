@@ -58,7 +58,9 @@ class ChartOfAccount extends Model
      * @var array<int, string>
      */
     protected $appends = [
-        // 'name_with_subtype',
+        // 'name_with_subtype', 
+        'name_with_accounting_code',
+        'name_with_gl_code',
         'current_balance',
         'last_opening_balance',
         'last_reconcile_transaction_id'
@@ -341,6 +343,26 @@ class ChartOfAccount extends Model
     }
 
     /**
+     * Get the name with accounting code attribute.
+     * 
+     * @return string
+     */
+    public function getNameWithAccountingCodeAttribute(): string
+    {
+        return $this->name . ' (' . ($this->accounting_code ?? '-') . ')';
+    }
+
+    /**
+     * Get the name with gl code attribute.
+     * 
+     * @return string
+     */
+    public function getNameWithGlCodeAttribute(): string
+    {
+        return $this->name . ' (' . ($this->gl_code ?? '-') . ')';
+    }
+
+    /**
      * Get the last opening balance attribute.
      *
      * @return int
@@ -440,6 +462,44 @@ class ChartOfAccount extends Model
     public function coaHasLocations(): HasMany
     {
         return $this->hasMany(CoaHasLocation::class, 'coa_id', 'id');
+    }
+
+    /**
+     * Get the account type label attribute.
+     * 
+     * @return string|null
+     */
+    public function getAccountTypeLabelAttribute()
+    {
+        $accountType = $this->account_type;
+
+        if (empty($accountType)) {
+            return null;
+        }
+
+        $allAccountTypes = AccountType::getTypes();
+        $selectedAccountType = $allAccountTypes->where('id', $accountType)->first();
+
+        return $selectedAccountType ? $selectedAccountType->name : null;
+    }
+
+    /**
+     * Get the account type plural label attribute.
+     * 
+     * @return string|null
+     */
+    public function getAccountTypePluralLabelAttribute()
+    {
+        $accountType = $this->account_type;
+
+        if (empty($accountType)) {
+            return null;
+        }
+
+        $allAccountTypes = AccountType::getTypes();
+        $selectedAccountType = $allAccountTypes->where('id', $accountType)->first();
+
+        return $selectedAccountType ? $selectedAccountType->plural_name : null;
     }
 
     public function coaDepartments(): BelongsToMany

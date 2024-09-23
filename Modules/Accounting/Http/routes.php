@@ -27,7 +27,9 @@ Route::group([
 	Route::get('balance_sheet', 'AccountingController@balance_sheet');
 	Route::get('profit_and_loss', 'AccountingController@profit_and_loss');
 	Route::get('cash_flow', 'AccountingController@cash_flow');
-
+	Route::get('business-entity-options', 'AccountingController@getBusinessEntityOptions');
+	Route::get('business-site-options', 'AccountingController@getBusinessSiteOptions');
+	Route::get('business-unit-options', 'AccountingController@getBusinessUnitOptions');
 
 	//chart of accounts
 	Route::prefix('chart_of_account')->group(function () {
@@ -38,6 +40,7 @@ Route::group([
 		Route::get('get-chart-of-account-options', 'ChartOfAccountController@getChartOfAccountOptions');
 		Route::post('store', 'ChartOfAccountController@store');
 		Route::get('{id}/show', 'ChartOfAccountController@show');
+		Route::get('{id}/journal-entries-table', 'ChartOfAccountController@getCoaJournalEntriesDataTable');
 		Route::get('/get-coa-by-id/{id}', 'ChartOfAccountController@getCoaById');
 		Route::get('{id}/edit', 'ChartOfAccountController@edit');
 		Route::post('{id}/update', 'ChartOfAccountController@update');
@@ -127,6 +130,15 @@ Route::group([
 
 	//Settings
 	Route::prefix('settings')->group(function () {
+		Route::prefix('parent_accounts')->group(function() {
+			Route::get('/', 'AccountingSettingsController@parentAccounts');
+			Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
+		});
+
+		Route::prefix('sub_parent_accounts')->group(function() {
+			Route::get('/', 'AccountingSettingsController@subParentAccounts');
+			Route::get('/table', 'AccountingSettingsController@getSubParentAccountsDataTable');
+		});
 
 		Route::prefix('account_subtypes')->group(function () {
 			Route::get('/', 'AccountingSettingsController@account_subtypes');

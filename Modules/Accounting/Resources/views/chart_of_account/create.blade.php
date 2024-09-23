@@ -65,7 +65,7 @@
                                                 class="form-control select2 @error('account_type') is-invalid @enderror">
                                                 @foreach ($account_types as $account_type)
                                                     <option value="{{ $account_type->id }}"
-                                                        @if (old('account_type') == $account_type->id) selected @endif>
+                                                        @if (!empty($selected_account_type) && $selected_account_type == $account_type->id) selected @endif>
                                                         {{ $account_type->name }}
                                                     </option>
                                                 @endforeach
@@ -89,6 +89,7 @@
                                                 @if (!empty($selected_parent_account))
                                                     <option value="{{ $selected_parent_account->id }}" selected>
                                                         {{ $selected_parent_account->name }}
+                                                        ({{ $selected_parent_account->accounting_code }})
                                                     </option>
                                                 @endif
                                             </select>
@@ -107,6 +108,7 @@
                                                 @if (!empty($selected_sub_parent_account))
                                                     <option value="{{ $selected_sub_parent_account->id }}" selected>
                                                         {{ $selected_sub_parent_account->name }}
+                                                        ({{ $selected_sub_parent_account->accounting_code }})
                                                     </option>
                                                 @endif
                                             </select>
@@ -137,26 +139,35 @@
                                     </div>
                                 </div>
 
-                                {{-- Departments --}}
-
+                                {{-- Gl Code & Accounting Code --}}
                                 <div class="row">
-                                    <div class="col-md-12">
+                                    <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="name" class="control-label">
-                                                {{ trans_choice('accounting::general.departments', 1) }}
-                                            </label>
-                                            <select name="departments[]" id="departments"
-                                                class="form-control select2 @error('business_entity') is-invalid @enderror"
-                                                multiple>
-                                                <option value="" disabled> Departments </option>
-                                                @foreach ($departments as $key => $department)
-                                                    <option value="{{ $key }}" multiple=""
-                                                        @if (old('departments') == $department) selected @endif>
-                                                        {{ $department }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-
+                                            <label for="gl_code"
+                                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
+                                            <input type="text" name="gl_code" id="gl_code"
+                                                value="{{ old('gl_code') }}"
+                                                class="form-control @error('gl_code') is-invalid @enderror" required>
+                                            @error('gl_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="accounting_code"
+                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                                            <input type="text" name="accounting_code" id="accounting_code"
+                                                value="{{ old('accounting_code') }}"
+                                                class="form-control @error('accounting_code') is-invalid @enderror"
+                                                required>
+                                            @error('accounting_code')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
                                         </div>
                                     </div>
                                 </div>
@@ -243,35 +254,25 @@
                                     </div>
                                 </div>
 
-                                {{-- Gl Code & Accounting Code --}}
+                                {{-- Departments --}}
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-12">
                                         <div class="form-group">
-                                            <label for="gl_code"
-                                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
-                                            <input type="text" name="gl_code" id="gl_code"
-                                                value="{{ old('gl_code') }}"
-                                                class="form-control @error('gl_code') is-invalid @enderror" required>
-                                            @error('gl_code')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="accounting_code"
-                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
-                                            <input type="text" name="accounting_code" id="accounting_code"
-                                                value="{{ old('accounting_code') }}"
-                                                class="form-control @error('accounting_code') is-invalid @enderror"
-                                                required>
-                                            @error('accounting_code')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
+                                            <label for="name" class="control-label">
+                                                {{ trans_choice('accounting::general.departments', 1) }}
+                                            </label>
+                                            <select name="departments[]" id="departments"
+                                                class="form-control select2 @error('business_entity') is-invalid @enderror"
+                                                multiple>
+                                                <option value="" disabled> Departments </option>
+                                                @foreach ($departments as $key => $department)
+                                                    <option value="{{ $key }}" multiple=""
+                                                        @if (old('departments') == $department) selected @endif>
+                                                        {{ $department }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
                                         </div>
                                     </div>
                                 </div>
@@ -428,6 +429,10 @@
             height: 100%;
             font-size: 1.5rem;
         }
+
+        .select2-container .select2-selection--multiple {
+            min-height: 42px;
+        }
     </style>
 @endsection
 
@@ -456,7 +461,7 @@
                             const results = (res.data.data || []).map(function(item) {
                                 return {
                                     id: item.id,
-                                    text: item.name
+                                    text: item.label
                                 };
                             });
 
@@ -499,7 +504,7 @@
                             const results = (res.data.data || []).map(function(item) {
                                 return {
                                     id: item.id,
-                                    text: item.name
+                                    text: item.label
                                 };
                             });
 
@@ -517,7 +522,6 @@
                 $('#sub-parent-account').val(null).trigger('change');
             }
         }
-
 
         function toggleHasOpeningBalance() {
             const isChecked = $('#has-opening-balance').is(':checked');
@@ -604,6 +608,7 @@
             initParentAccountSelect2();
             initSubParentAccountSelect2();
             toggleHasOpeningBalance();
+
             $('#account-type').on('change', function() {
                 $('#parent-account').val(null).trigger('change');
                 initParentAccountSelect2();
@@ -634,6 +639,11 @@
             });
 
             $('#has-opening-balance').on('change', toggleHasOpeningBalance);
+
+            $('#departments').select2({
+                width: '100%',
+                closeOnSelect: false,
+            })
         });
     </script>
 @endsection

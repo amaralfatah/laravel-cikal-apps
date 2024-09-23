@@ -2,10 +2,9 @@
 
 namespace Modules\Accounting\Services;
 
-use DB;
-use Illuminate\Database\Schema\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\JournalEntry;
 
 class JournalEntryService
@@ -15,8 +14,7 @@ class JournalEntryService
         //
     }
 
-    public function journalEntryData(Request $request): Collection
-    // public function journalEntryData(Request $request): Builder
+    public function journalEntryData(Request $request): Builder
     {
         $query = JournalEntry::query()
             ->leftJoin("business_locations", "business_locations.id", "journal_entries.location_id")
@@ -24,24 +22,24 @@ class JournalEntryService
             ->leftJoin("business_units", "business_units.id", "journal_entries.business_units_id")
             ->where('business_locations.business_id', session('business.id'))
             ->leftJoin("chart_of_accounts", "chart_of_accounts.id", "journal_entries.chart_of_account_id")
-            ->leftJoin("account_subtypes", "account_subtypes.id", "chart_of_accounts.account_subtype_id")
-            ->leftJoin("account_detail_types", "account_detail_types.id", "chart_of_accounts.detail_type_id")
+            ->leftJoin("chart_of_accounts as parent_account", "parent_account.id", "chart_of_accounts.parent_id")
+            ->leftJoin("chart_of_accounts as sub_parent_account", "sub_parent_account.id", "parent_account.parent_id")
             ->leftJoin("users", "users.id", "journal_entries.created_by_id")
             ->selectRaw("journal_entries.id,
-                                journal_entries.created_by_id,
-                                journal_entries.location_id,
-                                journal_entries.created_at as date,
-                                journal_entries.debit,
-                                journal_entries.credit,
-                                journal_entries.transaction_number,
-                                business_locations.name business_location,
-                                business_locations_sites.name entities_name,
-                                business_units.name units_name,
-                                chart_of_accounts.account_type,
-                                chart_of_accounts.name account_name,
-                                account_subtypes.name account_subtype,
-                                account_detail_types.name account_detail_type
-                                ")
+                journal_entries.created_by_id,
+                journal_entries.location_id,
+                journal_entries.created_at as date,
+                journal_entries.debit,
+                journal_entries.credit,
+                journal_entries.transaction_number,
+                business_locations.name business_location,
+                business_locations_sites.name entities_name,
+                business_units.name units_name,
+                chart_of_accounts.account_type,
+                chart_of_accounts.name account_name,
+                parent_account.name parent_account_name,
+                sub_parent_account.name sub_parent_account_name
+            ")
             ->addSelect(DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as created_by"))
             ->orderByDesc('journal_entries.created_at');
 
@@ -65,8 +63,7 @@ class JournalEntryService
             $query->whereBetween('journal_entries.created_at', [request()->start_date . ' 00:00:01', request()->end_date . ' 23:59:59']);
         }
 
-        return $query->get();
-        // return $query;
+        return $query;
     }
 
     function oldData()

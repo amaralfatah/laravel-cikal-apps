@@ -85,7 +85,7 @@
 
 
                         <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'settings') class="active" @endif>
-                            <a href="{{ url('accounting/settings/account_subtypes') }}">@lang('accounting::lang.settings')</a>
+                            <a href="{{ url('accounting/settings/parent_accounts') }}">@lang('accounting::lang.settings')</a>
                         </li>
 
                     </ul>

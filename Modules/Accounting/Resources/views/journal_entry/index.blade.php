@@ -28,7 +28,7 @@
                             </h3>
                         </div>
                         <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
-                            <div class="card-box-body" style="padding-top: 0;">
+                            <div class="card-box-body" style="padding-top: 0; padding-bottom: 0;">
                                 <div class="form-group @if (!count($_GET) > 0) d-none @endif">
                                     <a class="btn btn-sm btn-success" href="{{ Request::url() }}">
                                         <i></i>
@@ -76,7 +76,7 @@
                                     @endif
                                 </div>
                             </div>
-                            <div class="card-box-footer border-top">
+                            <div class="card-box-footer">
                                 <div style="display: flex; align-items: center; justify-content: end;">
                                     <button id="btn-journal-entry" type="button"
                                         class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
@@ -128,11 +128,10 @@
                                             {{ trans_choice('accounting::lang.account', 1) }}
                                         </th>
                                         <th>
-                                            {{ trans_choice('accounting::general.account_subtype', 1) }}
+                                            {{ trans_choice('accounting::lang.parent_account', 1) }}
                                         </th>
                                         <th>
-                                            {{ trans_choice('accounting::lang.account', 1) }}
-                                            {{ trans_choice('accounting::general.detail_type', 1) }}
+                                            {{ trans_choice('accounting::lang.sub_parent_account', 1) }}
                                         </th>
                                         <th style="text-align: right">
                                             {{ trans_choice('accounting::general.debit', 1) }}
@@ -224,17 +223,30 @@
             });
         }
 
+        function initDateRangePicker() {
+            $('#journal_entry_list_filter_date_range').daterangepicker(
+                dateRangeSettingsMonthly,
+                function(start, end) {
+                    $('#journal_entry_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' +
+                        end.format(moment_date_format));
+                }
+            );
+        }
+
         $(document).ready(function() {
             initChartOfAccountSelect2();
+            initDateRangePicker();
 
             const journal_table = $('#data-table').DataTable({
+                width: '100%',
                 processing: true,
                 serverSide: true,
                 pageLength: 10,
                 scrollX: true,
-                autoWidth: false,
+                autoWidth: true,
                 ajax: {
                     url: '/accounting/journal-entry',
+                    method: 'GET',
                     data: function(d) {
                         if ($('#journal_entry_list_filter_date_range').val()) {
                             let start = $('#journal_entry_list_filter_date_range').data(
@@ -291,12 +303,12 @@
                         name: 'account_name'
                     },
                     {
-                        data: 'account_subtype',
-                        name: 'account_subtype'
+                        data: 'parent_account_name',
+                        name: 'parent_account_name'
                     },
                     {
-                        data: 'account_detail_type',
-                        name: 'account_detail_type'
+                        data: 'sub_parent_account_name',
+                        name: 'sub_parent_account_name'
                     },
                     {
                         data: 'debit',
@@ -334,16 +346,6 @@
             $(document).on('click', '#btn-journal-entry', function() {
                 journal_table.ajax.reload();
             });
-
-            //Date range as a button
-            $('#journal_entry_list_filter_date_range').daterangepicker(
-                dateRangeSettingsMonthly,
-                function(start, end) {
-                    $('#journal_entry_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' +
-                        end.format(moment_date_format));
-                    // journal_table.ajax.reload();
-                }
-            );
 
             $('#journal_entry_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
                 $('#journal_entry_list_filter_date_range').val('');

@@ -160,7 +160,7 @@
 																<div class="form-group">
 																	<label for="debit"
 																	       class="control-label">{{ trans_choice('accounting::general.chart_of_account', 1) }}</label>
-																	<v-select label="name_with_subtype"
+																	<v-select label="name_with_accounting_code"
 																	          :options="chart_of_accounts"
 																	          :reduce="account => account.id"
 																	          v-model="journal_entry_data[index].debit">
@@ -186,7 +186,7 @@
 																<div class="form-group">
 																	<label for="credit"
 																	       class="control-label">{{ trans_choice('accounting::general.chart_of_account', 1) }}</label>
-																	<v-select label="name_with_subtype"
+																	<v-select label="name_with_accounting_code"
 																	          :options="chart_of_accounts"
 																	          :reduce="account => account.id"
 																	          v-model="journal_entry_data[index].credit">

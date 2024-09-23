@@ -2,8 +2,6 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
-use AddBusinessIDBusinessEntitiesTables;
-use App\Services\CoreServices;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -15,19 +13,19 @@ use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessLocationSite;
 use App\BusinessUnits;
-use App\Enums\COAEnum;
 use App\Transaction;
+use App\User;
 use Modules\Accounting\Entities\PaymentType;
 use Modules\Accounting\Entities\Currency;
 use Modules\Accounting\Services\FlashService;
 use Modules\Accounting\Entities\PaymentDetail;
 use App\Utils\Util;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountType;
@@ -35,7 +33,6 @@ use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
-use PDF;
 use Modules\Accounting\Services\AccountingService;
 use Modules\Accounting\Services\Datatables\CoaDataTablesServices;
 
@@ -126,7 +123,7 @@ class ChartOfAccountController extends Controller
 
             case 'pdf':
                 $data = $this->get_account_chart_data($request);
-                $pdf = PDF::loadView(theme_view_file('accounting::chart_of_account.accounts_chart_pdf'), compact('data'));
+                $pdf = Pdf::loadView(theme_view_file('accounting::chart_of_account.accounts_chart_pdf'), compact('data'));
                 return $pdf->download($fileName . '.pdf');
                 break;
 
@@ -142,18 +139,24 @@ class ChartOfAccountController extends Controller
     public function get_chart_of_accounts()
     {
         $query = ChartOfAccount::forBusiness(session('business.id'))->where('active', 1)->orderBy('gl_code');
+        $user = User::where('id', Auth::id())->first();
+
         return datatables()->of($query)->editColumn('user', function ($data) {
             return $data->first_name . ' ' . $data->last_name;
-        })->editColumn('action', function ($data) {
+        })->editColumn('action', function ($data) use ($user) {
             $action = '<div class="btn-group"><button type="button" class="btn btn-info btn-xs dropdown-toggle" data-toggle="dropdown" aria-expanded="true"><i class="fa fa-navicon"></i></button> <ul class="dropdown-menu dropdown-menu-right" role="menu">';
             $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '" class="">' . trans_choice('accounting::lang.detail', 2) . '</a></li>';
-            if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.edit')) {
+
+            if ($user->hasPermissionTo('accounting.chart_of_accounts.edit')) {
                 $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/edit') . '" class="">' . trans_choice('accounting::lang.edit', 2) . '</a></li>';
             }
-            if (Auth::user()->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
+
+            if ($user->hasPermissionTo('accounting.chart_of_accounts.destroy')) {
                 $action .= '<li><a href="' . url('accounting/chart_of_account/' . $data->id . '/destroy') . '" class="confirm">' . trans_choice('accounting::lang.delete', 2) . '</a></li>';
             }
+
             $action .= "</ul></li></div>";
+
             return $action;
         })->editColumn('id', function ($data) {
             return '<a href="' . url('accounting/chart_of_account/' . $data->id . '/show') . '">' . $data->id . '</a>';
@@ -194,17 +197,27 @@ class ChartOfAccountController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     *
+     * 
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
         $accountTypes = AccountType::getTypes();
         $currencies = Currency::orderBy('currency')->get();
         $paymentTypes = PaymentType::getTypesCollection();
+
+        $selectedAccountType = null;
+        if (!empty($request->get('account_type')) || old('account_type')) {
+            $selectedAccountType = old('account_type', $request->account_type);
+        }
+
         $selectedParentAccount = null;
         if (old('parent_id')) {
             $selectedParentAccount = ChartOfAccount::forBusiness()
+                ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
+                    $query->where('account_type', $selectedAccountType);
+                })
                 ->where('id', old('parent_id'))
                 ->first();
         }
@@ -212,6 +225,9 @@ class ChartOfAccountController extends Controller
         $selectedSubParentAccount = null;
         if (old('parent_id') && old('sub_parent_id')) {
             $selectedSubParentAccount = ChartOfAccount::forBusiness()
+                ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
+                    $query->where('account_type', $selectedAccountType);
+                })
                 ->where('parent_id', old('parent_id'))
                 ->where('id', old('sub_parent_id'))
                 ->first();
@@ -219,9 +235,7 @@ class ChartOfAccountController extends Controller
 
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, false);
-
         $categories = Category::forDropdown($business_id, null);
-
 
         return view(
             'accounting::chart_of_account.create',
@@ -229,6 +243,7 @@ class ChartOfAccountController extends Controller
                 'account_types' => $accountTypes,
                 'currencies' => $currencies,
                 'payment_types' => $paymentTypes,
+                'selected_account_type' => $selectedAccountType,
                 'selected_parent_account' => $selectedParentAccount,
                 'selected_sub_parent_account' => $selectedSubParentAccount,
                 'business_entities' => $business_locations,
@@ -390,11 +405,41 @@ class ChartOfAccountController extends Controller
      */
     public function show(int $id)
     {
-        $chart_of_account = ChartOfAccount::with('journal_entries')
-            ->forBusiness(session('business.id'))
-            ->findOrFail($id);
+        $chartOfAccount = ChartOfAccount::forBusiness()->findOrFail($id);
+        $totalJournalEntriesDebit = JournalEntry::where('chart_of_account_id', $chartOfAccount->id)->sum('debit');
+        $totalJournalEntriesCredit = JournalEntry::where('chart_of_account_id', $chartOfAccount->id)->sum('credit');
 
-        return view('accounting::chart_of_account.show', compact('chart_of_account'));
+        return view('accounting::chart_of_account.show', [
+            'chart_of_account' => $chartOfAccount,
+            'total_journal_entries_debit' => $totalJournalEntriesDebit,
+            'total_journal_entries_credit' => $totalJournalEntriesCredit
+        ]);
+    }
+
+    public function getCoaJournalEntriesDataTable(int $id)
+    {
+        $chartOfAccount = ChartOfAccount::forBusiness()->findOrFail($id);
+
+        $query = JournalEntry::select([
+            'journal_entries.*',
+            'chart_of_accounts.accounting_code as accounting_code',
+            DB::raw('IFNULL(debit, 0) - IFNULL(credit, 0) as balance')
+        ])
+            ->leftJoin('chart_of_accounts', 'journal_entries.chart_of_account_id', '=', 'chart_of_accounts.id')
+            ->forBusiness()
+            ->where('chart_of_account_id', $chartOfAccount->id);
+
+        return datatables()->of($query)
+            ->filterColumn('accounting_code', function ($query, $keyword) {
+                $query->where('chart_of_accounts.accounting_code', 'like', '%' . $keyword . '%');
+            })
+            ->editColumn('debit', function ($row) {
+                return format_currency($row->debit);
+            })->editColumn('credit', function ($row) {
+                return format_currency($row->credit);
+            })->editColumn('balance', function ($row) {
+                return format_currency($row->balance);
+            })->make(true);
     }
 
     /**
@@ -699,7 +744,7 @@ class ChartOfAccountController extends Controller
                 return view('accounting::partials.datatables.coa.name', compact('row'))->render();
             })
             ->editColumn('account_type', function ($row) {
-                return view('accounting::partials.datatables.coa.accounts', compact('row'))->render();
+                return $row->account_type_label;
             })
             ->addColumn('parent_account', function ($row) {
                 return $row->parent ? $row->parent->name : null;
@@ -746,6 +791,7 @@ class ChartOfAccountController extends Controller
         ]);
 
         $chartOfAccounts = ChartOfAccount::forBusiness()
+            ->select(['chart_of_accounts.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
             ->where('active', 1)
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
@@ -754,11 +800,18 @@ class ChartOfAccountController extends Controller
                 $query->where('parent_id', $request->parent_id)
                     ->whereNull('sub_parent_id'); // Limit to only 3 level of hierarchy
             })
+            ->when(!$request->filled('parent_id'), function ($query) {
+                $query->whereNull('parent_id'); // Show only account that doesn't have any parent or subparent
+            })
             ->when($request->filled('exclude_id'), function ($query) use ($request) {
                 $query->where('id', '!=', $request->exclude_id);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%');
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+                });
             })
             ->orderBy('gl_code')
             ->paginate($request->size ?? 10);

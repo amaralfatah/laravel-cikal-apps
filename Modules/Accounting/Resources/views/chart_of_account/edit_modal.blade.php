@@ -56,7 +56,7 @@
                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                 @if (!empty($selected_parent_account))
                                     <option value="{{ $selected_parent_account->id }}" selected>
-                                        {{ $selected_parent_account->name }}
+                                        {{ $selected_parent_account->name }} ({{ $selected_parent_account->accounting_code }})
                                     </option>
                                 @endif
                             </select>
@@ -69,7 +69,7 @@
                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                 @if (!empty($selected_sub_parent_account))
                                     <option value="{{ $selected_sub_parent_account->id }}" selected>
-                                        {{ $selected_sub_parent_account->name }}
+                                        {{ $selected_sub_parent_account->name }} ({{ $selected_sub_parent_account->accounting_code }})
                                     </option>
                                 @endif
                             </select>
@@ -318,7 +318,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 
@@ -363,7 +363,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 
