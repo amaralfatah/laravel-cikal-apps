@@ -180,7 +180,7 @@
 									$chart_of_parent_accounts = $data->where('days_passed', $days_passed);
 									$filtered_parent_accounts = $chart_of_parent_accounts
 										->whereNull('parent_account_id')
-										->pluck('parent_account_name', 'parent_account_id');
+										->pluck('chart_of_account_id', 'parent_account_name', 'parent_account_id');
 								@endphp
 
 								@foreach ($filtered_parent_accounts as $parent_account)
@@ -198,7 +198,7 @@
 									</tr>
 									@php
 										$row_counter++;
-										$chart_for_parent_accounts = $chart_of_parent_accounts->where('parent_id', $parent_account->id);
+										$chart_for_parent_accounts = $chart_of_parent_accounts->where('parent_account_id', $parent_account->chart_of_account_id);
 									@endphp
 
 									@foreach ($chart_for_parent_accounts as $chart_of_account)
