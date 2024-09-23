@@ -23,9 +23,11 @@
 			<td></td>
 		@endfor
 	</tr>
+	
 	@php
 		$treegrid_index++;
-		$chart_of_accounts_for_type = $chart_of_accounts_by_type->get($type);
+		$chart_of_accounts_for_type = $chart_of_accounts_by_type->get($type) ?? collect();
+		$chart_of_accounts_for_type_total_yearly = $chart_of_accounts_for_type->sum('budget.yearly');
 	@endphp
 
 	@foreach ($chart_of_accounts_for_type as $chart_of_account)
@@ -57,7 +59,7 @@
 			<td>{{ number_format($chart_of_accounts_for_type->pluck("budget.month_$i")->sum(), 2) }}</td>
 		@endfor
 		<td>
-			{{ number_format($chart_of_accounts_for_type->yearly_total, 2) }}
+			{{ number_format($chart_of_accounts_for_type_total_yearly, 2) }}
 		</td>
 	</tr>
 @endforeach

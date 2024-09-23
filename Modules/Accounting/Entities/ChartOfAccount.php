@@ -502,8 +502,23 @@ class ChartOfAccount extends Model
         return $selectedAccountType ? $selectedAccountType->plural_name : null;
     }
 
+    /**
+     * Get the departments that owns the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
     public function coaDepartments(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'chart_of_account_departments', 'chart_of_account_id', 'category_id');
+    }
+
+    /**
+     * Scope a query to only include active coa.
+     * 
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('chart_of_accounts.active', 1);
     }
 }
