@@ -87,7 +87,7 @@ class BudgetService
             $coaIds = collect($budgets)->pluck('coa_id')->toArray();
             $query = ChartOfAccount::query()
                 ->select(\Illuminate\Support\Facades\DB::raw(
-                    "IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, 
+                    "IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name,
                     id, business_id, business_entities_id, business_sites_id, business_units_id"
                 ))
                 ->whereIn('id', $coaIds);
@@ -1278,7 +1278,7 @@ class BudgetService
             //     'debit' => $request->amount,
             //     'manual_entry' => 0,
             //     'notes' => $request->desc,
-            // ])->save();            
+            // ])->save();
 
             // -- Payment detail
             $payDetail->fill([
@@ -1609,9 +1609,9 @@ class BudgetService
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
                 DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
-                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + 
-                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 + 
-                                  budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 + 
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 +
+                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 +
+                                  budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 +
                                   budgets.yearly) as sum_month'),
                 DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                 DB::raw('SUM(transactions.final_total) as actual_sum')
@@ -2233,9 +2233,9 @@ class BudgetService
                 'expense_categories.code as expense_code',
                 'expense_categories.name as expense_name',
                 DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
-                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 + 
-                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 + 
-                                  budgets.quarter_1 + budgets.quarter_2  + budgets.quarter_3 + budgets.quarter_4 + 
+                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 +
+                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 +
+                                  budgets.quarter_1 + budgets.quarter_2  + budgets.quarter_3 + budgets.quarter_4 +
                                   budgets.yearly) as sum_month'),
                 DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
                 DB::raw('SUM(transactions.final_total) as actual_sum')
@@ -2875,5 +2875,18 @@ class BudgetService
         $status = (new FTAService())->getFtaStatusByName('Completed');
         return BudgetRequests::where('budget_no', $transactions->ref_no)
             ->update(['status_fta_id' => $status->status_id]);
+    }
+
+    public function getChartOfAccounts(array $filter)
+    {
+        $coa = ChartOfAccount::query();
+        if (!empty($filter['business_entities_id'] || !empty($filter['business_sites_id']))) {
+            $coa->whereHas('coaHasLocations', function ($query) use ($filter) {
+                $query->where('business_entities_id', $filter['business_entities_id']);
+                $query->orWhere('business_sites_id', $filter['business_sites_id']);
+            });
+        };
+
+        return $coa->get();
     }
 }

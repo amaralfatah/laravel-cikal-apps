@@ -1499,20 +1499,19 @@
         }
 
         function getCoa(dataId = false) {
-            let unit = $('#business_units_id').val();
             var data = {
                 sites_id: $('#business_sites_id').val(),
-                units_id: unit ?? null,
-                entities_id: $('#business_entities_id').val(),
-                financial_month: $('#financial_month').val(),
-                financial_year: $('#financial_year').val(),
-                type: 'budget_request',
-                category_id: $('#category_id').val(),
+                units_id: $('#business_units_id').val(),
+                // entities_id: $('#business_entities_id').val(),
+                // financial_month: $('#financial_month').val(),
+                // financial_year: $('#financial_year').val(),
+                // type: 'budget_request',
+                // category_id: $('#category_id').val(),
             };
 
             $.ajax({
                 method: 'GET',
-                url: '/business-units/get-coa',
+                url: '/budget/coa-lists',
                 dataType: 'html',
                 data: data,
                 success: function(result) {
@@ -1735,6 +1734,7 @@
             });
 
             $(document).on('change', '#business_entities_id', function(e) {
+                getCoa()
                 getSites();
             });
 
