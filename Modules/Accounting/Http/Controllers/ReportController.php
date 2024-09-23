@@ -425,13 +425,14 @@ class ReportController extends Controller
 
 	public function accounts_receivable_ageing_summary(Request $request)
 	{
-		$start_date         = $request->start_date ?: $this->default_start_date;
-		$end_date           = $request->end_date ?: $this->default_end_date;
-		$location_id        = $request->aras_list_filter_location_id;
-		$business_sites_id  = $request->aras_list_filter_site_id;
-		$business_units_id  = $request->aras_list_filter_unit_id;
-		$entity_type        = $request->entity_type;
-		$data        = Transaction::where('transactions.type', 'sell')
+		$start_date = $request->start_date ?: $this->default_start_date;
+		$end_date = $request->end_date ?: $this->default_end_date;
+		$location_id = $request->aras_list_filter_location_id;
+		$business_sites_id = $request->aras_list_filter_site_id;
+		$business_units_id = $request->aras_list_filter_unit_id;
+		$entity_type = $request->entity_type;
+
+		$data = Transaction::where('transactions.type', 'sell')
 			->where('payment_status', '!=', 'paid')
 			->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
 			->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
@@ -489,17 +490,17 @@ class ReportController extends Controller
 
 	public function accounts_receivable_ageing_detail(Request $request)
 	{
-		$start_date         = $request->start_date ?: $this->default_start_date;
-		$end_date           = $request->end_date ?: $this->default_end_date;
-		$location_id        = $request->arad_list_filter_location_id;
-		$business_sites_id  = $request->arad_list_filter_site_id;
-		$business_units_id  = $request->arad_list_filter_unit_id;
-		$data        = Transaction::where('type', 'sell')
+		$start_date = $request->start_date ?: $this->default_start_date;
+		$end_date = $request->end_date ?: $this->default_end_date;
+		$location_id = $request->arad_list_filter_location_id;
+		$business_sites_id = $request->arad_list_filter_site_id;
+		$business_units_id = $request->arad_list_filter_unit_id;
+		$data = Transaction::where('type', 'sell')
 			->where('payment_status', '!=', 'paid')
 			->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
 			->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
-			->join('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
-			->join('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.detail_type_id')
+			->join('chart_of_accounts as parent_accounts', 'parent_accounts.id', '=', 'chart_of_accounts.parent_id')
+			->join('chart_of_accounts as sub_parent_accounts', 'sub_parent_accounts.id', '=', 'chart_of_accounts.sub_parent_id')
 			->when($start_date, function ($query) use ($start_date, $end_date) {
 				$query->whereBetween('transactions.transaction_date', [$start_date, $end_date]);
 			})
@@ -519,9 +520,9 @@ class ReportController extends Controller
 				'transactions.tax_amount',
 				'journal_entries.transaction_type',
 				'chart_of_accounts.name as chart_of_account',
-				'account_subtypes.id as account_subtype_id',
-				'account_subtypes.name as account_subtype',
-				'account_detail_types.name as account_detail_type',
+				'parent_accounts.id as parent_account_id',
+				'parent_accounts.name as parent_account_name',
+				'sub_parent_accounts.name as sub_parent_account_name',
 			)
 			->get();
 
@@ -532,9 +533,9 @@ class ReportController extends Controller
 		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
 		$currency_code       = currency_code();
 		$chart_of_accounts   = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
-		$account_subtype_ids = $data->pluck('account_subtype_id')->unique();
-		$account_subtypes    = AccountSubtype::forBusiness()->whereIn('id', $account_subtype_ids)->active()->get();
-		$compact_data        = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'chart_of_accounts', 'account_subtypes', 'days_passed_options', 'businessSites', 'businessUnits');
+		$parent_account_ids = $data->pluck('account_subtype_id')->unique();
+		$sub_parent_accounts = ChartOfAccount::forBusiness()->whereIn('id', $parent_account_ids)->active()->get();
+		$compact_data        = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'chart_of_accounts', 'sub_parent_accounts', 'days_passed_options', 'businessSites', 'businessUnits');
 
 		//check if we should download
 		if ($request->download) {
@@ -592,7 +593,6 @@ class ReportController extends Controller
 			->get();
 
 		$chart_of_accounts   = $data->pluck('chart_of_account_id', 'chart_of_account')->unique();
-		// $business_locations  = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown(session('business.id'), false);
 		$businessSites     = BusinessEntities::forDropdown(session('business.id'), false);
 		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
@@ -629,8 +629,8 @@ class ReportController extends Controller
 			->where('payment_status', '!=', 'paid')
 			->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
 			->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
-			->join('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
-			->join('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.detail_type_id')
+			->join('chart_of_accounts as parent_accounts', 'parent_accounts.id', '=', 'chart_of_accounts.parent_id')
+			->join('chart_of_accounts as sub_parent_accounts', 'sub_parent_accounts.id', '=', 'parent_accounts.parent_id')
 			->when($start_date, function ($query) use ($start_date, $end_date) {
 				$query->whereBetween('transactions.transaction_date', [$start_date, $end_date]);
 			})
@@ -651,22 +651,21 @@ class ReportController extends Controller
 				'transactions.tax_amount',
 				'journal_entries.transaction_type',
 				'chart_of_accounts.name as chart_of_account',
-				'account_subtypes.id as account_subtype_id',
-				'account_subtypes.name as account_subtype',
-				'account_detail_types.name as account_detail_type',
+				'parent_accounts.id as parent_account_id',
+				'parent_accounts.name as parent_account_name',
+				'sub_parent_accounts.name as sub_parent_account_name',
 			)
 			->get();
 
 		$days_passed_options = Transaction::getDaysPassedOptions();
-		// $business_locations  = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
 		$business_locations = BusinessLocation::forDropdown(session('business.id'), false);
 		$businessSites     = BusinessEntities::forDropdown(session('business.id'), false);
 		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
 		$currency_code       = currency_code();
 		$chart_of_accounts   = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
-		$account_subtype_ids = $data->pluck('account_subtype_id')->unique();
-		$account_subtypes    = AccountSubtype::forBusiness()->whereIn('id', $account_subtype_ids)->active()->get();
-		$compact_data        = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'chart_of_accounts', 'account_subtypes', 'days_passed_options', 'businessSites', 'businessUnits');
+		$parent_account_ids = $data->pluck('parent_account_id')->unique();
+		$parent_accounts    = ChartOfAccount::forBusiness()->whereIn('id', $parent_account_ids)->active()->get();
+		$compact_data        = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'chart_of_accounts', 'parent_accounts', 'days_passed_options', 'businessSites', 'businessUnits');
 
 		//check if we should download
 		if ($request->download) {
