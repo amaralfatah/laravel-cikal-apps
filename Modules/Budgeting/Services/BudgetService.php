@@ -18,6 +18,7 @@ use DB;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
@@ -2880,12 +2881,23 @@ class BudgetService
     public function getChartOfAccounts(array $filter)
     {
         $coa = ChartOfAccount::query();
-        if (!empty($filter['business_entities_id'] || !empty($filter['business_sites_id']))) {
+        
+        if (!empty($filter['business_entities_id']) || !empty($filter['business_sites_id'])) {
             $coa->whereHas('coaHasLocations', function ($query) use ($filter) {
-                $query->where('business_entities_id', $filter['business_entities_id']);
-                $query->orWhere('business_sites_id', $filter['business_sites_id']);
+                $query->when(!empty($filter['business_entities_id']), function ($q) use ($filter) {
+                    return $q->where('business_entities_id', $filter['business_entities_id']);
+                });
+                // ->when(!empty($filter['business_sites_id']), function ($q) use ($filter) {
+                //     return $q->where('business_sites_id', $filter['business_sites_id']);
+                // });
             });
-        };
+        }
+
+        if (!empty($filter['category_id'])) {
+            $coa->whereHas('coaDepartments', function ($query) use ($filter) {
+                $query->where('chart_of_account_departments.category_id', $filter['category_id']);
+            });
+        }
 
         return $coa->get();
     }
