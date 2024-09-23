@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Modules\Accounting\Entities\Currency;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Entities\BudgetRequests;
 
@@ -499,5 +500,10 @@ class ChartOfAccount extends Model
         $selectedAccountType = $allAccountTypes->where('id', $accountType)->first();
 
         return $selectedAccountType ? $selectedAccountType->plural_name : null;
+    }
+
+    public function coaDepartments(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'chart_of_account_departments', 'chart_of_account_id', 'category_id');
     }
 }

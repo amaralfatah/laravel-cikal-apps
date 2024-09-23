@@ -10,6 +10,7 @@ return [
     'business_sites'                          => 'Business Sites',
     'business_units'                          => 'Business Units',
 	'account_code'                            => 'Account Code',
+    'departments'                              => 'Departments',
 	'accounting_code'                         => 'Accounting Code',
 	'manual_entries_allowed'                  => 'Manual Entries Allowed',
 	'asset'                                   => 'Asset|Assets',

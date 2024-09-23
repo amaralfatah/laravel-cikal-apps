@@ -124,6 +124,10 @@ Route::group([
 		Route::post('undo', 'ReconcileController@undo_reconcile');
 	});
 
+    Route::prefix('categories')->group(function () {
+        Route::get('/', 'ChartOfAccountController@getCategories');
+    });
+
 	//Settings
 	Route::prefix('settings')->group(function () {
 		Route::prefix('parent_accounts')->group(function() {
