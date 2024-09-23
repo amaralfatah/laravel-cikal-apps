@@ -230,11 +230,10 @@
                     <div class="col-md-4 ">
                         <div class="form-group">
                             {!! Form::label('coa', __('Chart Of Account (CoA)') . ':') !!}<span class="text-danger label-large">*</span>
-                            {!! Form::select('coa', $chart_of_accounts, null, [
+                            {!! Form::select('coa', $coa, null, [
                                 'class' => 'form-control select2',
                                 'style' => 'width: 100%;',
                                 'required',
-                                'id' => 'coa',
                                 'placeholder' => __('Charts Of Accounts'),
                             ]) !!}
                         </div>
@@ -1500,13 +1499,13 @@
 
         function getCoa(dataId = false) {
             var data = {
-                sites_id: $('#business_sites_id').val(),
-                units_id: $('#business_units_id').val(),
-                // entities_id: $('#business_entities_id').val(),
+                business_entities_id: $('#business_entities_id').val(),
+                // business_sites_id: $('#business_sites_id').val(),
+                // business_units_id: $('#business_units_id').val(),
+                category_id: $('#category_id').val(),
                 // financial_month: $('#financial_month').val(),
                 // financial_year: $('#financial_year').val(),
                 // type: 'budget_request',
-                // category_id: $('#category_id').val(),
             };
 
             $.ajax({
@@ -1516,9 +1515,9 @@
                 data: data,
                 success: function(result) {
                     $('select#coa').html(result);
-                    // getCoaSubs();
-                },
-            });
+                    getCoaSubs()
+                }
+            })
         }
 
         function getRequestCoa(dataId = false) {
@@ -1717,6 +1716,45 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            function updateCoaList() {
+                const entities = $('#business_entities_id').val();
+                const sites = $('#business_sites_id').val();
+                const category = $('#category_id').val();
+
+                if (entities || sites || category) {
+                    const data = {
+                        business_entities_id: entities,
+                        business_sites_id: sites,
+                        category_id: category
+                    };
+
+
+                    $.ajax({
+                        method: 'GET',
+                        url: '/budget/coa-lists',
+                        dataType: 'json',
+                        data: data,
+                        success: function(result) {
+                            let options = result.map(coa =>
+                                `<option value="${coa.id}">${coa.name}</option>`).join('');
+
+                            $('select#coa').html(options);
+                            $('select#editCoaId').html(options);
+                            getCoaSubs();
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching COA:", error);
+                            // Tambahkan penanganan error di sini
+                        }
+                    });
+                } else {
+                    $('select#coa').html('<option value="">Select COA</option>');
+                    $('select#editCoaId').html('<option value="">Select COA</option>');
+                }
+            }
+
+            // Trigger update when any of the select fields changes
+            $('#business_entities_id, #business_sites_id, #category_id').change(updateCoaList);
             $('.input-icheck').iCheck({
                 checkboxClass: 'icheckbox_square-blue',
                 radioClass: 'iradio_square-blue'
@@ -1983,7 +2021,7 @@
                 const payload = {
                     category_id: $('#category_id').val()
                 }
-
+                getCoa()
                 $.ajax({
                     method: 'get',
                     url: '/budget/get-expense-by-category',

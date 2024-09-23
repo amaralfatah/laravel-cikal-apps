@@ -1896,16 +1896,14 @@
                   const entities = $('#business_entities_id').val();
                   const sites = $('#business_sites_id').val();
                   const category = $('#category_id').val();
-                  
+
                   if (entities || sites || category) {
                       const data = {
                           business_entities_id: entities,
                           business_sites_id: sites,
                           category_id: category
                       };
-                      
-                      console.log(data);
-                      
+
 
                       $.ajax({
                           method: 'GET',
@@ -1913,10 +1911,9 @@
                           dataType: 'json',
                           data: data,
                           success: function(result) {
-                            console.log(result);
-                            
+
                               let options = result.map(coa => `<option value="${coa.id}">${coa.name}</option>`).join('');
-                              
+
                               $('select#coa').html(options);
                               $('select#editCoaId').html(options);
                               getCoaSubs();
@@ -1944,6 +1941,7 @@
                     type: 'budget',
                 };
 
+
                 $.ajax({
                     method: 'GET',
                     // url: '/business-units/get-coa',
@@ -1952,7 +1950,6 @@
                     data: data,
                     success: function(result) {
                         $('select#coa').html(result);
-                        $('select#editCoaId').html(result);
                         getCoaSubs()
                     }
                 })
