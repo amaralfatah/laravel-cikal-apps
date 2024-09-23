@@ -27,7 +27,9 @@ Route::group([
 	Route::get('balance_sheet', 'AccountingController@balance_sheet');
 	Route::get('profit_and_loss', 'AccountingController@profit_and_loss');
 	Route::get('cash_flow', 'AccountingController@cash_flow');
-
+	Route::get('business-entity-options', 'AccountingController@getBusinessEntityOptions');
+	Route::get('business-site-options', 'AccountingController@getBusinessSiteOptions');
+	Route::get('business-unit-options', 'AccountingController@getBusinessUnitOptions');
 
 	//chart of accounts
 	Route::prefix('chart_of_account')->group(function () {

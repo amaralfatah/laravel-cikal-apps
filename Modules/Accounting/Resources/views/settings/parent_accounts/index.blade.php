@@ -105,7 +105,7 @@
                                                         <th>Action</th>
                                                         <th>Group</th>
                                                         <th>Account Type</th>
-                                                        <th>Name</th>
+                                                        <th style="min-width: 300px;">Name</th>
                                                         <th>Accounting Code</th>
                                                         <th>GL Code</th>
                                                         <th>Manual Entries Allowed</th>
@@ -145,7 +145,7 @@
                 scrollX: true,
                 pageLength: 10,
                 order: [
-                    [1, 'asc']
+                    [3, 'asc']
                 ],
                 ajax: {
                     url: '/accounting/settings/parent_accounts/table',

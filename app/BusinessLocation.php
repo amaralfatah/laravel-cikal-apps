@@ -2,10 +2,12 @@
 
 namespace App;
 
-use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class BusinessLocation extends Model
 {
@@ -95,6 +97,45 @@ class BusinessLocation extends Model
 		} else {
 			return $locations;
 		}
+	}
+
+	/**
+	 * Get list of business locations for dropdown options.
+	 * 
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  bool  $checkPermission
+	 * @param  bool  $paginate
+	 * @return \Illuminate\Database\Eloquent\Collection
+	 */
+	public static function forOptions(Request $request, bool $checkPermission = true, bool $paginate = true)
+	{
+		$user = User::findOrFail(Auth::id());
+		$businessId = session('business.id');
+
+		$query = BusinessLocation::select(['business_locations.*'])
+			->addSelect(DB::raw("IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS label"))
+			->where('business_id', $businessId)
+			->when($request->filled('search'), function ($query) use ($request) {
+				$query->where(function ($query) use ($request) {
+					$query->where('name', 'like', '%' . $request->search . '%')
+						->orWhere('location_id', 'like', '%' . $request->search . '%')
+						->orWhereRaw("CONCAT(name, ' (', location_id, ')') like ?", ['%' . $request->search . '%']);
+				});
+			});
+
+		if ($checkPermission) {
+			$permittedLocationIds = $user->permitted_locations();
+
+			if ($permittedLocationIds != 'all') {
+				$query->whereIn('id', $permittedLocationIds);
+			}
+		}
+
+		if (!$paginate) {
+			return $query->get();
+		}
+
+		return $query->paginate($request->size ?? 10);
 	}
 
 	public function price_group()

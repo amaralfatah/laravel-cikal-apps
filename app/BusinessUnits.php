@@ -3,11 +3,13 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
-use DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\Budget;
 use Modules\Budgeting\Entities\ShareBillRate;
 
@@ -265,6 +267,51 @@ class BusinessUnits extends Model
 		} else {
 			return $locations;
 		}
+	}
+
+	/**
+	 * Get list of business units for dropdown options.
+	 * 
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  bool  $checkPermission
+	 * @param  bool  $paginate
+	 * @return \Illuminate\Database\Eloquent\Collection
+	 */
+	public static function forOptions(Request $request, bool $checkPermission = true, bool $paginate = true)
+	{
+		$user = User::findOrFail(Auth::id());
+		$businessId = session('business.id');
+
+		$query = BusinessUnits::select(['business_units.*'])
+			->addSelect(DB::raw("CONCAT('location_units.', business_units.id) as full_id"))
+			->addSelect(DB::raw("IF(business_units.alias IS NULL OR business_units.alias='', business_units.name, CONCAT(business_units.name, ' (', business_units.alias, ')')) AS label"))
+			->leftJoin('business_locations_sites', 'business_locations_sites.id', '=', 'business_units.business_sites_id')
+			->where('business_units.business_id', $businessId)
+			->when($request->filled('business_location_id'), function ($query) use ($request) {
+				$query->where('business_locations_sites.business_sites_id', $request->business_location_id); // @note: business_sites_id is the entity id
+			})->when($request->filled('business_site_id'), function ($query) use ($request) {
+				$query->where('business_units.business_sites_id', $request->business_site_id);
+			})->when($request->filled('search'), function ($query) use ($request) {
+				$query->where(function ($query) use ($request) {
+					$query->where('business_units.name', 'like', '%' . $request->search . '%')
+						->orWhere('business_units.alias', 'like', '%' . $request->search . '%')
+						->orWhereRaw("CONCAT(business_units.name, ' (', business_units.alias, ')') like ?", ['%' . $request->search . '%']);
+				});
+			});
+
+		if ($checkPermission) {
+			$permittedUnitIds = $user->permitted_locations_units();
+
+			if ($permittedUnitIds != 'all') {
+				$query->whereIn('business_units.id', $permittedUnitIds);
+			}
+		}
+
+		if (!$paginate) {
+			return $query->get();
+		}
+
+		return $query->paginate($request->size ?? 10);
 	}
 
 	public function shareBillRates(): HasMany
