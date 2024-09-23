@@ -60,6 +60,9 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::put('requests/update/budget/data-verification/{id}', [BudgetingController::class, 'updateBudgetDataVerification']);
     Route::get('buget/{id}/edit', [BudgetingController::class, 'edit']);
 
+    // Coa
+    Route::get('coa-lists', [BudgetingController::class, 'getChartOfAccounts']);
+
     //Budget Dashboard
     Route::prefix('dashboard')->group(function () {
         Route::get('/', [BudgetingController::class, 'index']);

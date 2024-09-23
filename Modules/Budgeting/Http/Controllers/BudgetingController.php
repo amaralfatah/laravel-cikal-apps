@@ -1881,7 +1881,6 @@ class BudgetingController extends Controller
                     $data['wht_percentage'] = $amountTaxRateVendor;
                     $data['total_before_tax'] = $data['amount'];
                     $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
-
                 }
             }
             // return response()->json(['ddaata' => $transactions]);
@@ -2972,5 +2971,15 @@ class BudgetingController extends Controller
     {
         $data = $this->budgetService->viewData->showDetails($id);
         return view('budgeting::partials.pdf.budget_request', $data);
+    }
+
+    public function getChartOfAccounts(Request $request)
+    {
+        $filter = $request->validate([
+            "business_entities_id" => ["nullable"],
+            "business_sites_id" => ["nullable"],
+        ]);
+
+        return $this->budgetService->getChartOfAccounts($filter);
     }
 }
