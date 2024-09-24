@@ -573,107 +573,6 @@ class BudgetingController extends Controller
             $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
             $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
             return $viewData;
-
-            //            $coa = $this->budgetService->viewData->dropdown->coa($businessId);
-            //            $coaId = $request->coa_id ?? collect($coa)->keys()->first();
-            //            $coaName = $coa[$coaId] ?? null;
-            //            $payload = $request->only([
-            //                'modal',
-            //                'financial_year',
-            //                'chart_of_account_id',
-            //                'report_range',
-            //                'period',
-            //                'business_units_id',
-            //                'business_entities_id',
-            //                'business_sites_id',
-            //                'financial_year',
-            //                'chart_of_account_id',
-            //                'check_approval'
-            //            ]);
-            //
-            //            // Check Budget
-            //            if ($request->check_approval ?? false) {
-            //                $coaBudgetPlan = $this->budgetService->viewData->getBudgetPlan(
-            //                    coaId: $payload['chart_of_account_id'],
-            //                    year: $payload['financial_year'],
-            //                    unit: $payload['business_units_id'],
-            //                    entity: $payload['business_entities_id'],
-            //                    site: $payload['business_sites_id']
-            //                );
-            //
-            //                $budgetApprovalHistory = BudgetApprovalHistory::query()
-            //                    ->where('budget_approval_id', $coaBudgetPlan->budgetPlan->budgetApproval->id ?? null)
-            //                    ->orderBy('created_at', 'DESC')
-            //                    ->exists();
-            //                $output = [
-            //                    'success' => true,
-            //                    'data' =>
-            //                        [
-            //                            'is_need_approve' => $budgetApprovalHistory,
-            //                        ]
-            //                ];
-            //
-            //                return $output;
-            //            }
-            //
-            //            // Open Modal
-            //            if (($request->modal ?? false)) {
-            //                if ($request->type == 'edit') {
-            //                    Carbon::setLocale('id');
-            //                    $data = $request->only(['financial_year', 'chart_of_account_id', 'report_range', 'period']);
-            //                    $data['coa_name'] = $coaName;
-            //                    $data['title'] = 'Budget ' . $data['report_range'];
-            //                    if (($request->report_range ?? false) == 'monthly') {
-            //                        $data['input_label'] = Carbon::now()->setMonth(filter_var($data['period'], FILTER_SANITIZE_NUMBER_INT))->getTranslatedMonthName();
-            //                    }
-            //                    if (($request->report_range ?? false) == 'yearly') {
-            //                        $data['input_label'] = '';
-            //                    }
-            //                    if (($request->report_range ?? false) == 'semester') {
-            //                        $data['input_label'] = 'Semester ' . filter_var($data['period'], FILTER_SANITIZE_NUMBER_INT);
-            //                    }
-            //                    if (($request->report_range ?? false) == 'quarterly') {
-            //                        $data['input_label'] = 'Quarter ' . $data['period'];
-            //                    }
-            //                    return view(
-            //                        'budgeting::budget.modals.edit_budget_plan',
-            //                        $data
-            //                    );
-            //                }
-            //
-            //                if ($request->type == 'create') {
-            //                    return view(
-            //                        'budgeting::budget.modals.create_budget_plan',
-            //                        $payload
-            //                    );
-            //                }
-            //
-            //            }
-            //
-            //            // If not select one of selection box
-            //            if (
-            //                (blank($request->financial_year ?? null) && $request->has('financial_year')) ||
-            //                (blank($request->chart_of_account_id ?? null) && $request->has('chart_of_account_id')) ||
-            //                (blank($request->business_units_id ?? null) && $request->has('business_units_id')) ||
-            //                (blank($request->business_entities_id ?? null) && $request->has('business_entities_id')) ||
-            //                (blank($request->business_sites_id ?? null) && $request->has('business_sites_id'))
-            //
-            //            ) {
-            //                return datatables()->collection([])->toJson();
-            //            } else {
-            //                $reports = $this->budgetService->viewData->getReportBudgetPlan(
-            //                    coaId: $payload['chart_of_account_id'] ?? $coaId,
-            //                    year: $payload['financial_year'] ?? $financial_year,
-            //                    unit: $payload['business_units_id'],
-            //                    entity: $payload['business_entities_id'],
-            //                    site: $payload['business_sites_id'],
-            //                    reportRange: $payload['report_range']
-            //                );
-            //                return datatables()->collection($reports)->toJson();
-            //
-            //            }
-
-
         } else {
             $viewData = $this->budgetService->viewData->plan($businessId);
             $viewData['userId'] = auth()->user()->id;
@@ -683,15 +582,6 @@ class BudgetingController extends Controller
             $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
             $viewData['showButton'] = false;
         }
-        //        if (!blank($viewData['chart_of_accounts']->budgetPlan->budgetApproval ?? null)) {
-        //            $budgetApprovalHistory = BudgetApprovalHistory::query()
-        //                ->where('budget_approval_id', $viewData['chart_of_accounts']->budgetPlan->budgetApproval->id ?? null)
-        //                ->orderBy('created_at', 'DESC')
-        //                ->exists();
-        //        }
-        //        $viewData['isBudgetApprove'] = $budgetApprovalHistory ?? false;
-        //        $viewData['isBudgetApprove'] = $viewData['chart_of_accounts']->budgetPlan->budgetApproval ? (($chart_of_accounts->budgetPlan->budgetApproval->approval_by_budget_controller ?? false) != ApprovalStatusEnum::APPROVED) : false;
-        //        dd($viewData['chart_of_accounts']->budgetPlan->budgetApproval->toArray());
 
         return view(
             'budgeting::layouts.partials.budgeting.create_budget',
@@ -1596,7 +1486,7 @@ class BudgetingController extends Controller
         $isAjax = request()->ajax();
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
         $viewData = $this->budgetService->viewData->createBudget($businessId);
-        // return response()->json(['employee' => $viewData['employee'], 'expanseCategories' => $viewData['expanseCategories'], 'ownExpanseCategories' => $viewData['ownExpenseCategories']]);
+
         return view(
             'budgeting::layouts.partials.budgeting.create_budget_request',
             $viewData
@@ -1881,7 +1771,6 @@ class BudgetingController extends Controller
                     $data['wht_percentage'] = $amountTaxRateVendor;
                     $data['total_before_tax'] = $data['amount'];
                     $data['final_total'] = $data['amount'] - ($data['amount'] * $amountTaxRateVendor);
-
                 }
             }
             // return response()->json(['ddaata' => $transactions]);
@@ -2972,5 +2861,16 @@ class BudgetingController extends Controller
     {
         $data = $this->budgetService->viewData->showDetails($id);
         return view('budgeting::partials.pdf.budget_request', $data);
+    }
+
+    public function getChartOfAccounts(Request $request)
+    {
+        $filter = $request->validate([
+            "business_entities_id" => ["nullable"],
+            "business_sites_id" => ["nullable"],
+            "category_id" => ["nullable"]
+        ]);
+
+        return $this->budgetService->getChartOfAccounts($filter);
     }
 }
