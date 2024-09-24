@@ -18,7 +18,6 @@ use App\Utils\ModuleUtil;
 use App\Utils\NotificationUtil;
 use App\Utils\TransactionUtil;
 use App\Utils\Util;
-use DB;
 use Excel;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
@@ -36,6 +35,7 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Events\ContactCreatedOrModified;
 use App\Services\CoreServices;
 use App\TaxRate;
+use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use PhpOffice\PhpSpreadsheet\Style\ConditionalFormatting\Wizard\Blanks;
 
@@ -551,30 +551,41 @@ class ContactController extends Controller
 	/**
 	 * Show the form for creating a new resource.
 	 *
+	 * @param  \Illuminate\Http\Request  $request
 	 * @return Application|Factory|View
 	 */
-	public function create()
+	public function create(Request $request)
 	{
+		$user = User::findOrFail(auth()->user()->id);
+		$business_id = $request->session()->get('user.business_id');
 
-		if (!auth()->user()->can('supplier.create') && !auth()->user()->can('customer.create') && !auth()->user()->can('customer.view_own') && !auth()->user()->can('supplier.view_own')) {
-			abort(403, 'Unauthorized action.');
-		}
-
-		$business_id = request()->session()->get('user.business_id');
-
-		//Check if subscribed or not
+		// Check if the business has active subscriptions
 		if (!$this->moduleUtil->isSubscribed($business_id)) {
 			return $this->moduleUtil->expiredResponse();
 		}
 
+		if (
+			!$user->can('supplier.create')
+			&& !$user->can('customer.create')
+			&& !$user->can('customer.view_own')
+			&& !$user->can('supplier.view_own')
+		) {
+			abort(403, 'Unauthorized action.');
+		}
+
 		$types = [];
-		if (auth()->user()->can('supplier.create') || auth()->user()->can('supplier.view_own')) {
+		if ($user->can('supplier.create') || $user->can('supplier.view_own')) {
 			$types['supplier'] = __('report.supplier');
 		}
-		if (auth()->user()->can('customer.create') || auth()->user()->can('customer.view_own')) {
+
+		if ($user->can('customer.create') || $user->can('customer.view_own')) {
 			$types['customer'] = __('report.customer');
 		}
-		if (auth()->user()->can('supplier.create') && auth()->user()->can('customer.create') || auth()->user()->can('supplier.view_own') || auth()->user()->can('customer.view_own')) {
+
+		if (
+			($user->can('supplier.create') && $user->can('customer.create'))
+			|| ($user->can('supplier.view_own') && $user->can('customer.view_own'))
+		) {
 			$types['both'] = __('lang_v1.both_supplier_customer');
 		}
 
@@ -590,27 +601,36 @@ class ContactController extends Controller
 
 		$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
 		$defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
-        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
+		$defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
 		$businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
+		$businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
 
-		// $defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
 		//Added check because $users is of no use if enable_contact_assign if false
 		$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 		$taxRates = TaxRate::forDropdown($business_id);
-		$coa = (new CoreServices())->getChartOfAccount([
-			'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-			'business_sites_id' => (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
-			'business_units_id' => null
-		])
-			->whereNotNull('gl_code')
-			->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-			->orDoesntHave('coaHasLocations')
-			->whereNotNull('gl_code')
-			->pluck('name', 'id') ?? [];
+
+		$coa = CoreServices::getPermittedChartOfAccountsQuery($request)
+			->select()
+			->addSelect(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS label"))
+			->where(function ($query) {
+				$query->whereNotNull('gl_code')
+					->orWhereNotNull('accounting_code');
+			})->pluck('name', 'id') ?? [];
 
 		return view('contact.create')
-			->with(compact('types', 'customer_groups', 'businessEntities', 'businessSites', 'businessUnits', 'businessIdentityDefault', 'selected_type', 'module_form_parts', 'users', 'taxRates', 'coa'));
+			->with(compact(
+				'types',
+				'customer_groups',
+				'businessEntities',
+				'businessSites',
+				'businessUnits',
+				'businessIdentityDefault',
+				'selected_type',
+				'module_form_parts',
+				'users',
+				'taxRates',
+				'coa'
+			));
 	}
 
 	/**
@@ -642,12 +662,12 @@ class ContactController extends Controller
 				return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
 			}
 
-			if($props['type'] == 'supplier'){
-				if(blank($props['business_entities_id'])) {
+			if ($props['type'] == 'supplier') {
+				if (blank($props['business_entities_id'])) {
 					return response()->json(['success' => false, 'msg' => 'please select business entities']);
 				}
-	
-				if(blank($props['business_sites_id'])) {
+
+				if (blank($props['business_sites_id'])) {
 					return response()->json(['success' => false, 'msg' => 'please select business site']);
 				}
 			}
@@ -665,14 +685,48 @@ class ContactController extends Controller
 			}
 
 			$input = $request->only([
-				'business_entities_id', 'business_sites_id', 'business_units_id',
-				'type', 'supplier_business_name', 'coa_id',
-				'prefix', 'first_name', 'middle_name', 'last_name', 'tax_number', 'pay_term_number', 'pay_term_type',
-				'mobile', 'landline', 'alternate_number', 'city', 'state', 'country', 'address_line_1', 'address_line_2',
-				'customer_group_id', 'zip_code', 'contact_id',
-				'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'custom_field5', 'custom_field6',
-				'custom_field7', 'custom_field8', 'custom_field9', 'custom_field10',
-				'email', 'shipping_address', 'position', 'dob', 'shipping_custom_field_details', 'assigned_to_users', 'tax_rates_id', 'is_npwp'
+				'business_entities_id',
+				'business_sites_id',
+				'business_units_id',
+				'type',
+				'supplier_business_name',
+				'coa_id',
+				'prefix',
+				'first_name',
+				'middle_name',
+				'last_name',
+				'tax_number',
+				'pay_term_number',
+				'pay_term_type',
+				'mobile',
+				'landline',
+				'alternate_number',
+				'city',
+				'state',
+				'country',
+				'address_line_1',
+				'address_line_2',
+				'customer_group_id',
+				'zip_code',
+				'contact_id',
+				'custom_field1',
+				'custom_field2',
+				'custom_field3',
+				'custom_field4',
+				'custom_field5',
+				'custom_field6',
+				'custom_field7',
+				'custom_field8',
+				'custom_field9',
+				'custom_field10',
+				'email',
+				'shipping_address',
+				'position',
+				'dob',
+				'shipping_custom_field_details',
+				'assigned_to_users',
+				'tax_rates_id',
+				'is_npwp'
 			]);
 
 			$name_array = [];
@@ -805,44 +859,58 @@ class ContactController extends Controller
 	/**
 	 * Show the form for editing the specified resource.
 	 *
-	 * @param int $id
-	 * @return Response
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
 	 */
-	public function edit($id)
+	public function edit(Request $request, $id)
 	{
-		if (!auth()->user()->can('supplier.update') && !auth()->user()->can('customer.update') && !auth()->user()->can('customer.view_own') && !auth()->user()->can('supplier.view_own')) {
+		$user = User::findOrFail(auth()->user()->id);
+		$business_id = $request->session()->get('user.business_id');
+
+		// Check if the business has active subscriptions
+		if (!$this->moduleUtil->isSubscribed($business_id)) {
+			return $this->moduleUtil->expiredResponse();
+		}
+
+		if (
+			!$user->can('supplier.update')
+			&& !$user->can('customer.update')
+			&& !$user->can('customer.view_own')
+			&& !$user->can('supplier.view_own')
+		) {
 			abort(403, 'Unauthorized action.');
 		}
 
 		if (request()->ajax()) {
-			$business_id = request()->session()->get('user.business_id');
-			$contact     = Contact::where('business_id', $business_id)->find($id);
-
-			if (!$this->moduleUtil->isSubscribed($business_id)) {
-				return $this->moduleUtil->expiredResponse();
-			}
-
+			$contact = Contact::where('business_id', $business_id)->find($id);
 			$types = [];
-			if (auth()->user()->can('supplier.create')) {
+
+			if ($user->can('supplier.create')) {
 				$types['supplier'] = __('report.supplier');
 			}
-			if (auth()->user()->can('customer.create')) {
+
+			if ($user->can('customer.create')) {
 				$types['customer'] = __('report.customer');
 			}
-			if (auth()->user()->can('supplier.create') && auth()->user()->can('customer.create')) {
+
+			if ($user->can('supplier.create') && $user->can('customer.create')) {
 				$types['both'] = __('lang_v1.both_supplier_customer');
 			}
 
 			$customer_groups = CustomerGroup::forDropdown($business_id);
-
 			$ob_transaction  = Transaction::where('contact_id', $id)
 				->where('type', 'opening_balance')
 				->first();
-			$opening_balance = !empty($ob_transaction->final_total) ? $ob_transaction->final_total : 0;
 
-			//Deduct paid amount from opening balance.
+			$opening_balance = !empty($ob_transaction->final_total)
+				? $ob_transaction->final_total
+				: 0;
+
+			// Deduct paid amount from opening balance.
 			if (!empty($opening_balance)) {
 				$opening_balance_paid = $this->transactionUtil->getTotalAmountPaid($ob_transaction->id);
+
 				if (!empty($opening_balance_paid)) {
 					$opening_balance = $opening_balance - $opening_balance_paid;
 				}
@@ -850,7 +918,7 @@ class ContactController extends Controller
 				$opening_balance = $this->commonUtil->num_f($opening_balance);
 			}
 
-			//Added check because $users is of no use if enable_contact_assign if false
+			// Added check because $users is of no use if enable_contact_assign if false
 			$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 			$taxRates = TaxRate::forDropdown($business_id);
 
@@ -861,18 +929,16 @@ class ContactController extends Controller
 
 			$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
 			$businessSites = BusinessEntities::siteByEntities($contact->business_entities_id);
-            $businessUnits = BusinessUnits::unitBysites($contact->business_sites_id);
+			$businessUnits = BusinessUnits::unitBysites($contact->business_sites_id);
 
-			$coa = (new CoreServices())->getChartOfAccount([
-				'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
-				'business_sites_id' => (collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null),
-				'business_units_id' => null
-			])
-				->whereNotNull('gl_code')
-				->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
-				->orDoesntHave('coaHasLocations')
-				->whereNotNull('gl_code')
-				->pluck('name', 'id') ?? [];
+			$coa = CoreServices::getPermittedChartOfAccountsQuery($request)
+				->select()
+				->addSelect(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS label"))
+				->where(function ($query) {
+					$query->whereNotNull('gl_code')
+						->orWhereNotNull('accounting_code');
+				})->pluck('name', 'id') ?? [];
+
 			return view('contact.edit')
 				->with(compact('contact', 'types', 'customer_groups', 'businessEntities', 'businessSites', 'businessUnits', 'businessIdentityDefault', 'opening_balance', 'users', 'taxRates', 'coa'));
 		}
@@ -897,12 +963,12 @@ class ContactController extends Controller
 			return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
 		}
 
-		if($props['type'] == 'supplier'){
-			if(blank($props['business_entities_id'])) {
+		if ($props['type'] == 'supplier') {
+			if (blank($props['business_entities_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please select business entities']);
 			}
 
-			if(blank($props['business_sites_id'])) {
+			if (blank($props['business_sites_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please select business site']);
 			}
 		}
@@ -910,15 +976,54 @@ class ContactController extends Controller
 		if (request()->ajax()) {
 			try {
 				$input = $request->only([
-					'business_entities_id', 'business_sites_id', 'business_units_id',
-					'type', 'supplier_business_name', 'prefix', 'first_name', 'middle_name', 'last_name',
-					'tax_number', 'pay_term_number', 'pay_term_type', 'mobile', 'address_line_1', 'address_line_2', 'zip_code',
-					'dob', 'alternate_number', 'city', 'state', 'country', 'landline', 'customer_group_id', 'contact_id',
-					'custom_field1', 'custom_field2', 'custom_field3', 'custom_field4', 'custom_field5',
-					'custom_field6', 'custom_field7', 'custom_field8', 'custom_field9', 'custom_field10',
-					'email', 'shipping_address', 'position', 'shipping_custom_field_details',
-					'export_custom_field_1', 'export_custom_field_2', 'export_custom_field_3', 'export_custom_field_4', 'export_custom_field_5',
-					'export_custom_field_6', 'assigned_to_users', 'tax_rates_id', 'is_npwp', 'coa_id',
+					'business_entities_id',
+					'business_sites_id',
+					'business_units_id',
+					'type',
+					'supplier_business_name',
+					'prefix',
+					'first_name',
+					'middle_name',
+					'last_name',
+					'tax_number',
+					'pay_term_number',
+					'pay_term_type',
+					'mobile',
+					'address_line_1',
+					'address_line_2',
+					'zip_code',
+					'dob',
+					'alternate_number',
+					'city',
+					'state',
+					'country',
+					'landline',
+					'customer_group_id',
+					'contact_id',
+					'custom_field1',
+					'custom_field2',
+					'custom_field3',
+					'custom_field4',
+					'custom_field5',
+					'custom_field6',
+					'custom_field7',
+					'custom_field8',
+					'custom_field9',
+					'custom_field10',
+					'email',
+					'shipping_address',
+					'position',
+					'shipping_custom_field_details',
+					'export_custom_field_1',
+					'export_custom_field_2',
+					'export_custom_field_3',
+					'export_custom_field_4',
+					'export_custom_field_5',
+					'export_custom_field_6',
+					'assigned_to_users',
+					'tax_rates_id',
+					'is_npwp',
+					'coa_id',
 				]);
 
 				$name_array = [];
@@ -1807,11 +1912,11 @@ class ContactController extends Controller
 
 	public function checkMobile(Request $request)
 	{
-		$mobile_number = $request->input('mobile_number');		
+		$mobile_number = $request->input('mobile_number');
 		$contacts = [];
 
 		// Check for contacts only if the phone number is filled
-		if(!empty($mobile_number)){
+		if (!empty($mobile_number)) {
 			$business_id = $request->session()->get('user.business_id');
 
 			$query = Contact::where('business_id', $business_id)

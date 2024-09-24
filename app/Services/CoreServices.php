@@ -11,6 +11,7 @@ use App\User;
 use DB;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
@@ -89,7 +90,6 @@ class CoreServices
     //
     //    }
 
-
     public function getChartOfAccount($payload)
     {
         if (!blank($payload['business_entities_id'] ?? null)) {
@@ -154,6 +154,58 @@ class CoreServices
             })
             //            ->orDoesntHave('coaHasLocations') // coa for all site
             ->orderBy('gl_code');
+
+        return $query;
+    }
+
+    public static function getPermittedChartOfAccountsQuery(HttpRequest $request)
+    {
+        $user = User::findOrFail(auth()->user()->id);
+        $permittedEntities = $user->permitted_locations();
+        $permittedSites = $user->permitted_locations_entities();
+
+        $query = ChartOfAccount::query()
+            ->forBusiness()
+            ->with([
+                'coaHasLocations',
+                'coaHasLocations.businessEntity',
+                'coaHasLocations.businessLocation',
+                'coaHasLocations.businessUnit',
+                'parent',
+                'subParent',
+                'currency'
+            ])->when($request->filled('group'), function ($query) use ($request) {
+                $query->where('group', $request->group);
+            })->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })->when($request->filled('account_subtype'), function ($query) use ($request) {
+                $query->where('account_subtype', $request->account_subtype);
+            })->when($request->filled('input_search'), function ($query) use ($request) {
+                $query
+                    ->where('name', 'like', '%' . $request->input_search . '%')
+                    ->orWhere('gl_code', 'like', '%' . $request->input_search . '%')
+                    ->orWhere('accounting_code', 'like', '%' . $request->input_search . '%');
+            })->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_entities_id', $request->business_entities_id);
+                });
+            })->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_sites_id', $request->business_sites_id);
+                });
+            });
+
+        if ($permittedEntities != 'all' && is_array($permittedEntities) && count($permittedEntities)) {
+            $query = $query->whereHas('coaHasLocations', function ($query) use ($permittedEntities) {
+                $query->whereIn('business_entities_id', $permittedEntities);
+            });
+        }
+
+        if ($permittedSites != 'all' && is_array($permittedSites) && count($permittedSites)) {
+            $query = $query->whereHas('coaHasLocations', function ($query) use ($permittedSites) {
+                $query->whereIn('business_sites_id', $permittedSites);
+            });
+        }
 
         return $query;
     }
@@ -289,7 +341,7 @@ class CoreServices
                 ->where('is_active', 1)
                 ->first();
             $coaSubAll[] = $coaSub;
-            
+
             return [
                 'id' => $item->businessUnit['id'] ?? null,
                 'name' => $item->businessUnit['name'] ?? null,
