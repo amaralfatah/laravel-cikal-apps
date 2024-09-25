@@ -78,22 +78,10 @@
                         </div>
                     </div>
                 </div>
-                {{--  Has All Entities --}}
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="all-entities"
-                                style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-                                <input id="all-entities" name="all_entities" type="checkbox" style="margin: 0;"
-                                    @if (old('all_entities')) checked @endif>
-                                <span>{{ trans('accounting::general.all_entities') }}</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
+
                 {{-- Name & Business Entity --}}
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="form-group">
                             <label for="name" class="control-label">
                                 {{ trans_choice('accounting::lang.name', 1) }}
@@ -107,6 +95,55 @@
                             @enderror
                         </div>
                     </div>
+                </div>
+
+                {{-- Gl Code & Accounting Code --}}
+                <div class="row" style="margin-top: 5px">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="accounting-code"
+                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                            <input type="text" name="accounting_code" id="accounting-code"
+                                value="{{ old('accounting_code', $coa->accounting_code) }}"
+                                class="form-control @error('accounting_code') is-invalid @enderror" required>
+                            @error('accounting_code')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="gl-code"
+                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
+                            <input type="text" name="gl_code" id="gl-code"
+                                value="{{ old('gl_code', $coa->gl_code) }}"
+                                class="form-control @error('gl_code') is-invalid @enderror" required>
+                            @error('gl_code')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{--  Has All Entities --}}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="all-entities"
+                                style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input id="all-entities" name="all_entities" type="checkbox" style="margin: 0;"
+                                    @if (old('all_entities')) checked @endif>
+                                <span>{{ trans('accounting::general.all_entities') }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="business_entities"
@@ -123,10 +160,6 @@
                             </select>
                         </div>
                     </div>
-                </div>
-
-                {{-- Business Site & Dapartment --}}
-                <div class="row" style="margin-top: 5px">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="business_sites"
@@ -143,7 +176,11 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                </div>
+
+                {{-- Business Site & Dapartment --}}
+                <div class="row" style="margin-top: 5px">
+                    <div class="col-md-12">
                         <div class="form-group">
                             <label for="name" class="control-label">
                                 {{ trans_choice('accounting::general.departments', 1) }}
@@ -158,39 +195,6 @@
                                     @endforeach
                                 @endif
                             </select>
-
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Gl Code & Accounting Code --}}
-                <div class="row" style="margin-top: 5px">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="gl-code"
-                                class="control-label">{{ trans_choice('accounting::general.gl_code', 1) }}</label>
-                            <input type="text" name="gl_code" id="gl-code"
-                                value="{{ old('gl_code', $coa->gl_code) }}"
-                                class="form-control @error('gl_code') is-invalid @enderror" required>
-                            @error('gl_code')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="accounting-code"
-                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
-                            <input type="text" name="accounting_code" id="accounting-code"
-                                value="{{ old('accounting_code', $coa->accounting_code) }}"
-                                class="form-control @error('accounting_code') is-invalid @enderror" required>
-                            @error('accounting_code')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
                         </div>
                     </div>
                 </div>
@@ -285,6 +289,12 @@
 </div>
 
 <script text="text/javascript">
+    @if (!empty($selected_business_sites))
+        let businessSiteOptions = @json($selected_business_sites);
+    @else
+        let businessSiteOptions = [];
+    @endif
+
     function initParentAccountSelect2() {
         const coaId = $('#coa_id').val();
         const accountType = $('#account-type').val();
@@ -411,6 +421,18 @@
         initBusinessSites()
     }
 
+    function filterSelectedEntitySites() {
+        const businessEntityIds = $('#business-entity').val();
+        const businessSiteIds = $('#business-sites').val();
+        const filteredBusinessSiteIds = businessSiteOptions
+            .filter((item) => businessSiteIds.includes(item.id.toString()))
+            .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
+            .map((item) => item.id.toString());
+
+        $('#business-sites').val(filteredBusinessSiteIds).trigger('change');
+        $('#business-units').val(null).trigger('change');
+    }
+
     function initBusinessSites() {
         const businessEntity = $('#business-entity').val();
 
@@ -429,8 +451,10 @@
                     };
                 },
                 processResults: function(res) {
+                    const data = res.data || [];
+                    businessSiteOptions = data;
 
-                    const results = (res.data || []).map(function(item) {
+                    const results = data.map(function(item) {
                         return {
                             id: item.id,
                             text: item.name + ' ' + `(${item.business_entity?.alias})`
@@ -593,7 +617,6 @@
         initDepartments();
         toggleHasOpeningBalance();
 
-
         $('#account-type').on('change', function() {
             $('#parent-account').val(null).trigger('change');
             initParentAccountSelect2();
@@ -605,7 +628,7 @@
         });
 
         $('#business-entity').on('change', function() {
-            const businessUnits = $('#business-units').val(null);
+            filterSelectedEntitySites();
             initBusinessSites()
         })
 

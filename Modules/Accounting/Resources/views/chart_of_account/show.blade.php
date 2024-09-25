@@ -94,7 +94,7 @@
                                         </tr>
                                         <tr>
                                             <td>{{ trans_choice('accounting::lang.sub_parent_account', 1) }}</td>
-                                            <td>{{ $chart_of_account->sub_parent ? $chart_of_account->sub_parent->name : '-' }}
+                                            <td>{{ $chart_of_account->subParent ? $chart_of_account->subParent->name : '-' }}
                                             </td>
                                         </tr>
                                         {{-- <tr>

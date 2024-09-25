@@ -124,7 +124,7 @@
 
                                 {{-- Name & Gl Code  --}}
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="name" class="control-label">
                                                 {{ trans_choice('accounting::lang.name', 1) }}
@@ -132,6 +132,24 @@
                                             <input type="text" name="name" id="name" value="{{ old('name') }}"
                                                 class="form-control @error('name') is-invalid @enderror" required>
                                             @error('name')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="accounting_code"
+                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
+                                            <input type="text" name="accounting_code" id="accounting_code"
+                                                value="{{ old('accounting_code') }}"
+                                                class="form-control @error('accounting_code') is-invalid @enderror"
+                                                required>
+                                            @error('accounting_code')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -209,49 +227,8 @@
                                     </div>
                                 </div>
 
-                                {{-- Accounting Code & Manuel entry allowed --}}
-                                <div class="row" style="margin-top: 5px">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="accounting_code"
-                                                class="control-label">{{ trans_choice('accounting::general.accounting_code', 1) }}</label>
-                                            <input type="text" name="accounting_code" id="accounting_code"
-                                                value="{{ old('accounting_code') }}"
-                                                class="form-control @error('accounting_code') is-invalid @enderror"
-                                                required>
-                                            @error('accounting_code')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="allow_manual" class="control-label">
-                                                {{ trans_choice('accounting::general.manual_entries_allowed', 1) }}
-                                            </label>
-                                            <select name="allow_manual" id="allow_manual"
-                                                class="form-control select2 @error('allow_manual') is-invalid @enderror">
-                                                <option value="0" @if (old('allow_manual', 1) == 0) selected @endif>
-                                                    {{ trans_choice('accounting::lang.no', 1) }}
-                                                </option>
-                                                <option value="1" @if (old('allow_manual', 1) == 1) selected @endif>
-                                                    {{ trans_choice('accounting::lang.yes', 1) }}
-                                                </option>
-                                            </select>
-                                            @error('allow_manual')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Departments & Currency --}}
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="name" class="control-label">
                                                 {{ trans_choice('accounting::general.departments', 1) }}
@@ -270,7 +247,11 @@
 
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                </div>
+
+                                {{-- Currency & Manuel entry allowed --}}
+                                <div class="row" style="margin-top: 5px">
+                                    <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="currency_id" class="control-label">
                                                 {{ trans_choice('accounting::lang.currency', 1) }}
@@ -298,7 +279,28 @@
 
                                 {{-- Active --}}
                                 <div class="row">
-                                    <div class="col-md-12">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="allow_manual" class="control-label">
+                                                {{ trans_choice('accounting::general.manual_entries_allowed', 1) }}
+                                            </label>
+                                            <select name="allow_manual" id="allow_manual"
+                                                class="form-control select2 @error('allow_manual') is-invalid @enderror">
+                                                <option value="0" @if (old('allow_manual', 1) == 0) selected @endif>
+                                                    {{ trans_choice('accounting::lang.no', 1) }}
+                                                </option>
+                                                <option value="1" @if (old('allow_manual', 1) == 1) selected @endif>
+                                                    {{ trans_choice('accounting::lang.yes', 1) }}
+                                                </option>
+                                            </select>
+                                            @error('allow_manual')
+                                                <span class="invalid-feedback" role="alert">
+                                                    <strong>{{ $message }}</strong>
+                                                </span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="active" class="control-label">
                                                 {{ trans_choice('accounting::lang.active', 1) }}
@@ -429,6 +431,8 @@
 
 @section('javascript')
     <script>
+        let businessSiteOptions = [];
+
         function initParentAccountSelect2() {
             const accountType = $('#account-type').val();
 
@@ -530,17 +534,21 @@
             const isChecked = $('#all-entities').is(':checked');
             if (isChecked) {
                 $('#business-entity').select2({
-                    disabled: true
+                    disabled: true,
+                    closeOnSelect: false,
                 })
                 $('#business-sites').select2({
-                    disabled: true
+                    disabled: true,
+                    closeOnSelect: false,
                 })
             } else {
                 $('#business-entity').select2({
-                    disabled: false
+                    disabled: false,
+                    closeOnSelect: false,
                 })
                 $('#business-sites').select2({
-                    disabled: false
+                    disabled: false,
+                    closeOnSelect: false,
                 })
             }
         }
@@ -552,6 +560,7 @@
                     width: '100%',
                     placeholder: "Business Sites",
                     allowClear: true,
+                    closeOnSelect: false,
                     ajax: {
                         url: `/accounting/business-entities/site-by-entities`,
                         dataType: 'json',
@@ -562,7 +571,10 @@
                             };
                         },
                         processResults: function(res) {
-                            const results = (res.data || []).map(function(item) {
+                            const data = res.data || [];
+                            businessSiteOptions = data;
+
+                            const results = data.map(function(item) {
                                 return {
                                     id: item.id,
                                     text: item.name + ' ' + `(${item.business_entity.alias})`
@@ -576,7 +588,18 @@
                     }
                 });
             }
+        }
 
+        function filterSelectedEntitySites() {
+            const businessEntityIds = $('#business-entity').val();
+            const businessSiteIds = $('#business-sites').val();
+            const filteredBusinessSiteIds = businessSiteOptions
+                .filter((item) => businessSiteIds.includes(item.id.toString()))
+                .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
+                .map((item) => item.id.toString());
+
+            $('#business-sites').val(filteredBusinessSiteIds).trigger('change');
+            $('#business-units').val(null).trigger('change');
         }
 
         function getUnitBySites() {
@@ -629,9 +652,7 @@
             });
 
             $('#business-entity').on('change', function() {
-                const businessSites = $('#business-sites').val(null);
-                const businessUnits = $('#business-units').val(null);
-
+                filterSelectedEntitySites();
                 getSiteByEntities();
             })
 

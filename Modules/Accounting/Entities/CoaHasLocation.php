@@ -24,6 +24,11 @@ class CoaHasLocation extends Model
         return \Modules\Accounting\Database\factories\CoaHasLocationFactory::new();
     }
 
+    public function chartOfAccount(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'coa_id','id');
+    }
+
     public function businessEntity(): BelongsTo
     {
         return $this->belongsTo(BusinessEntities::class, 'business_sites_id', 'id');
