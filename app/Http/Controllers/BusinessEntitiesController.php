@@ -401,6 +401,7 @@ class BusinessEntitiesController extends Controller
 
 	public function getSiteByEntities($id)
 	{
+        dd("hehe");
 		return BusinessEntities::siteByEntities($id);
 	}
 

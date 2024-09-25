@@ -58,7 +58,7 @@ class ChartOfAccount extends Model
      * @var array<int, string>
      */
     protected $appends = [
-        // 'name_with_subtype', 
+        // 'name_with_subtype',
         'name_with_accounting_code',
         'name_with_gl_code',
         'current_balance',
@@ -344,7 +344,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the name with accounting code attribute.
-     * 
+     *
      * @return string
      */
     public function getNameWithAccountingCodeAttribute(): string
@@ -354,7 +354,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the name with gl code attribute.
-     * 
+     *
      * @return string
      */
     public function getNameWithGlCodeAttribute(): string
@@ -466,7 +466,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the account type label attribute.
-     * 
+     *
      * @return string|null
      */
     public function getAccountTypeLabelAttribute()
@@ -485,7 +485,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the account type plural label attribute.
-     * 
+     *
      * @return string|null
      */
     public function getAccountTypePluralLabelAttribute()
@@ -504,7 +504,7 @@ class ChartOfAccount extends Model
 
     /**
      * Get the departments that owns the chart of account.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
     public function coaDepartments(): BelongsToMany
@@ -514,11 +514,12 @@ class ChartOfAccount extends Model
 
     /**
      * Scope a query to only include active coa.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeActive($query)
     {
         return $query->where('chart_of_accounts.active', 1);
     }
+
 }

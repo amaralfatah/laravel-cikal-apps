@@ -56,7 +56,8 @@
                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                 @if (!empty($selected_parent_account))
                                     <option value="{{ $selected_parent_account->id }}" selected>
-                                        {{ $selected_parent_account->name }} ({{ $selected_parent_account->accounting_code }})
+                                        {{ $selected_parent_account->name }}
+                                        ({{ $selected_parent_account->accounting_code }})
                                     </option>
                                 @endif
                             </select>
@@ -69,14 +70,27 @@
                                 class="form-control select2 @error('parent_id') is-invalid @enderror">
                                 @if (!empty($selected_sub_parent_account))
                                     <option value="{{ $selected_sub_parent_account->id }}" selected>
-                                        {{ $selected_sub_parent_account->name }} ({{ $selected_sub_parent_account->accounting_code }})
+                                        {{ $selected_sub_parent_account->name }}
+                                        ({{ $selected_sub_parent_account->accounting_code }})
                                     </option>
                                 @endif
                             </select>
                         </div>
                     </div>
                 </div>
-
+                {{--  Has All Entities --}}
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="all-entities"
+                                style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input id="all-entities" name="all_entities" type="checkbox" style="margin: 0;"
+                                    @if (old('all_entities')) checked @endif>
+                                <span>{{ trans('accounting::general.all_entities') }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
                 {{-- Name & Business Entity --}}
                 <div class="row">
                     <div class="col-md-6">
@@ -97,59 +111,60 @@
                         <div class="form-group">
                             <label for="business_entities"
                                 class="control-label">{{ trans_choice('accounting::general.business_entities', 1) }}</label>
-
-                            <select name="business_entity" id="business-entity"
-                                class="form-control select2 @error('business_entity') is-invalid @enderror">
-                                <option value="" selected disabled> Business Entity </option>
-                                @foreach ($business_entities as $key => $business_entity)
-                                    <option value="{{ $key }}"
-                                        @if (old('business_entity', $coa_location->business_entities_id ?? null) == $key) selected @endif> {{ $business_entity }}
-                                    </option>
-                                @endforeach
+                            <select name="business_entity[]" id="business-entity"
+                                class="form-control select2 @error('business_entity') is-invalid @enderror" multiple>
+                                @if (!empty($selected_business_entities))
+                                    @foreach ($selected_business_entities as $selected_entity)
+                                        <option value="{{ $selected_entity->id }}" selected>
+                                            {{ $selected_entity->name }} - ({{ $selected_entity->alias }})
+                                        </option>
+                                    @endforeach
+                                @endif
                             </select>
                         </div>
                     </div>
                 </div>
 
-                {{-- Business Site & Business Unit --}}
-                <div class="row">
+                {{-- Business Site & Dapartment --}}
+                <div class="row" style="margin-top: 5px">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="business_sites"
                                 class="control-label">{{ trans_choice('accounting::general.business_sites', 1) }}</label>
-                            <select name="business_sites" id="business-sites"
-                                class="form-control select2 @error('business_sites') is-invalid @enderror">
-                                <option value="" selected disabled> Business Sites </option>
-                                @if (!empty($selected_business_site))
-                                    <option value="{{ $selected_business_site->id }}" selected>
-                                        {{ $selected_business_site->name }}
-                                    </option>
+                            <select name="business_sites[]" id="business-sites"
+                                class="form-control select2 @error('business_sites') is-invalid @enderror" multiple>
+                                @if (!empty($selected_business_sites))
+                                    @foreach ($selected_business_sites as $selected_site)
+                                        <option value="{{ $selected_site->id }}" selected>
+                                            {{ $selected_site->name }} - ({{ $selected_site->alias }})
+                                        </option>
+                                    @endforeach
                                 @endif
-
                             </select>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="business_units"
-                                class="control-label">{{ trans_choice('accounting::general.business_units', 1) }}</label>
-
-                            <select name="business_units" id="business-units"
-                                class="form-control select2 @error('business_units') is-invalid @enderror">
-                                <option value="" selected disabled> Business Units </option>
-                                @if (!empty($selected_business_unit))
-                                    <option value="{{ $selected_business_unit->id }}" selected>
-                                        {{ $selected_business_unit->name }}
-                                    </option>
+                            <label for="name" class="control-label">
+                                {{ trans_choice('accounting::general.departments', 1) }}
+                            </label>
+                            <select name="departments[]" id="departments"
+                                class="form-control select2 @error('business_entity') is-invalid @enderror" multiple>
+                                @if (!empty($selected_departments))
+                                    @foreach ($selected_departments as $selected_department)
+                                        <option value="{{ $selected_department->id }}" selected>
+                                            {{ $selected_department->name }}
+                                        </option>
+                                    @endforeach
                                 @endif
                             </select>
+
                         </div>
                     </div>
                 </div>
 
-
                 {{-- Gl Code & Accounting Code --}}
-                <div class="row">
+                <div class="row" style="margin-top: 5px">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="gl-code"
@@ -227,29 +242,6 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Departments --}}
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="name" class="control-label">
-                                {{ trans_choice('accounting::general.departments', 1) }}
-                            </label>
-                            <select name="departments[]" id="departments"
-                                class="form-control select2 @error('business_entity') is-invalid @enderror" multiple>
-                                @if (!empty($selected_departments))
-                                    @foreach ($selected_departments as $selected_department)
-                                        <option value="{{ $selected_department->id }}" selected>
-                                            {{ $selected_department->name }}
-                                        </option>
-                                    @endforeach
-                                @endif
-                            </select>
-
-                        </div>
-                    </div>
-                </div>
-
 
                 {{-- Active --}}
                 <div class="row">
@@ -383,55 +375,86 @@
     }
 
     function initBusinessEntity() {
+        const businessEntity = $('#business-entity').val();
+        const coaId = {{ $coa->id }};
+
         $('#business-entity').select2({
             width: '100%',
+            placeholder: "Business Entity",
+            multiple: true,
+            allowClear: true,
+            ajax: {
+                url: `/accounting/business-entities/all`,
+                dataType: 'json',
+                method: 'GET',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        coaId: coaId,
+                    };
+                },
+                processResults: function(res) {
+                    const results = (res.data || []).map(function(item) {
+                        return {
+                            id: item.id,
+                            text: item.name
+                        };
+                    });
+
+                    return {
+                        results: results
+                    };
+                }
+            }
         })
-        initBusinessSites();
+
+        initBusinessSites()
     }
 
     function initBusinessSites() {
         const businessEntity = $('#business-entity').val();
-        if (businessEntity) {
-            $('#business-sites').select2({
-                width: '100%',
-                placeholder: "Parent Account",
-                allowClear: true,
-                ajax: {
-                    url: `/business-entities/site-by-entities/${businessEntity}`,
-                    dataType: 'json',
-                    delay: 250,
-                    data: function(params) {
-                        return {
-                            search: params.term,
-                            page: params.page,
-                        };
-                    },
-                    processResults: function(res) {
-                        const results = Object.entries(res).map(([key, value]) => {
-                            return {
-                                id: key,
-                                text: value
-                            };
-                        });
 
+        $('#business-sites').select2({
+            width: '100%',
+            placeholder: "Business Sites",
+            multiple: true,
+            allowClear: true,
+            ajax: {
+                url: `/accounting/business-entities/site-by-entities`,
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        business_entities: businessEntity,
+                    };
+                },
+                processResults: function(res) {
+
+                    const results = (res.data || []).map(function(item) {
                         return {
-                            results: results
+                            id: item.id,
+                            text: item.name + ' ' + `(${item.business_entity?.alias})`
                         };
-                    }
+                    });
+
+                    return {
+                        results: results
+                    };
                 }
-            })
-        }
+            }
+        })
+
         initBusinessUnits();
     }
 
     function initBusinessUnits() {
         const businessSites = $('#business-sites').val();
-
         if (businessSites) {
             $('#business-units').select2({
                 width: '100%',
                 placeholder: "Business Units",
                 allowClear: true,
+                multiple: true,
                 ajax: {
                     url: `/business-units/unit-by-site/${businessSites}`,
                     dataType: 'json',
@@ -488,13 +511,31 @@
 
     function toggleHasOpeningBalance() {
         const isChecked = $('#has-opening-balance').is(':checked');
-
         if (isChecked) {
             $('#has-opening-balance-row').slideDown();
         } else {
             $('#has-opening-balance-row').slideUp();
             $('#opening-balance').val(null).trigger('change');
             $('#payment-type').val(null).trigger('change');
+        }
+    }
+
+    function toggleHasAllEntities() {
+        const isChecked = $('#all-entities').is(':checked');
+        if (isChecked) {
+            $('#business-entity').select2({
+                disabled: true
+            })
+            $('#business-sites').select2({
+                disabled: true
+            })
+        } else {
+            $('#business-entity').select2({
+                disabled: false
+            })
+            $('#business-sites').select2({
+                disabled: false
+            })
         }
     }
 
@@ -518,6 +559,7 @@
             business_sites: $('#edit-form').find('#business-sites').val(),
             business_units: $('#edit-form').find('#business-units').val(),
             departments: $('#edit-form').find('#departments').val(),
+            all_entities: $('#edit-form').find('#all-entities').is(':checked') ? 1 : 0,
 
         };
 
@@ -551,6 +593,7 @@
         initDepartments();
         toggleHasOpeningBalance();
 
+
         $('#account-type').on('change', function() {
             $('#parent-account').val(null).trigger('change');
             initParentAccountSelect2();
@@ -562,9 +605,8 @@
         });
 
         $('#business-entity').on('change', function() {
-            const businessSites = $('#business-sites').val(null);
             const businessUnits = $('#business-units').val(null);
-            initBusinessSites();
+            initBusinessSites()
         })
 
         $('#business-sites').on('change', function() {
@@ -573,6 +615,8 @@
         })
 
         $('#has-opening-balance').on('change', toggleHasOpeningBalance);
+
+        $('#all-entities').on('change', toggleHasAllEntities);
 
         $('#save-changes').click(function(e) {
             e.preventDefault();
