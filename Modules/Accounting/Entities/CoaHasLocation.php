@@ -4,6 +4,7 @@ namespace Modules\Accounting\Entities;
 
 use App\BusinessEntities;
 use App\BusinessLocation;
+use App\BusinessLocationSite;
 use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +37,11 @@ class CoaHasLocation extends Model
     public function businessLocation() : BelongsTo
     {
         return $this->belongsTo(BusinessLocation::class, 'business_entities_id','id');
+    }
+
+    public function businessLocationSite() : BelongsTo
+    {
+        return $this->belongsTo(BusinessLocationSite::class, 'business_sites_id','id');
     }
 
     public function businessUnit() : BelongsTo

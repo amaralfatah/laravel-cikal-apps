@@ -4,10 +4,13 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\CoaHasLocation;
 
 class BusinessLocationSite extends Model
 {
@@ -19,7 +22,7 @@ class BusinessLocationSite extends Model
 
     /**
      * Get list of business location sites for dropdown options.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  bool  $checkPermission
      * @param  bool  $paginate
@@ -59,5 +62,15 @@ class BusinessLocationSite extends Model
         }
 
         return $query->paginate($request->size ?? 10);
+    }
+
+    public function businessEntity(): BelongsTo
+    {
+        return $this->belongsTo(BusinessLocation::class, 'business_sites_id', 'id');
+    }
+
+    public function coaHasLocations(): HasMany
+    {
+        return $this->hasMany(CoaHasLocation::class, 'business_sites_id', 'id');
     }
 }

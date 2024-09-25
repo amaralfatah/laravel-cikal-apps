@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountType;
+use Modules\Accounting\Entities\BusinessLocation as EntitiesBusinessLocation;
 use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
@@ -197,7 +198,7 @@ class ChartOfAccountController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -233,6 +234,11 @@ class ChartOfAccountController extends Controller
                 ->first();
         }
 
+        $selectedAllEntities = false;
+        if (old('all_entities')) {
+            $selectedAllEntities = true;
+        }
+
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, false);
         $categories = Category::forDropdown($business_id, null);
@@ -247,7 +253,8 @@ class ChartOfAccountController extends Controller
                 'selected_parent_account' => $selectedParentAccount,
                 'selected_sub_parent_account' => $selectedSubParentAccount,
                 'business_entities' => $business_locations,
-                'departments' => $categories
+                'departments' => $categories,
+                'selected_all_entities' => $selectedAllEntities
             ],
         );
     }
@@ -279,7 +286,6 @@ class ChartOfAccountController extends Controller
         ], [
             'parent_id.required_with' => 'The parent account field is required.',
         ]);
-
 
         $parentAccount = null;
         if ($request->filled('parent_id')) {
@@ -319,31 +325,47 @@ class ChartOfAccountController extends Controller
                 $chartOfAccount->allow_manual = $request->allow_manual;
                 $chartOfAccount->active = $request->active;
                 $chartOfAccount->notes = $request->notes;
-                // $chartOfAccount->payment_type_id = $request->payment_type_id ?: 1; // @note: TBC
-                // $chartOfAccount->opening_balance = $request->opening_balance ?: 0; // @note: TBC
                 $chartOfAccount->save();
 
-                // @note: TBC
-                // if ($request->has('opening_balance')) {
-                //     $this->store_opening_balance_transaction($request, $chartOfAccount->id);
-                // }
-
                 // Coa Has Location
-                $businessEntity = BusinessLocation::where('id', $request->business_entity)->first();
-                $businessSite = BusinessLocationSite::where('id', $request->business_sites)->first();
-                $businessUnit = BusinessUnits::where('id', $request->business_units)->first();
+                if ($request->all_entities) {
+                    $allSites = BusinessLocationSite::where("business_id", session("business.id"))->get();
+                    foreach ($allSites as $site) {
+                        $dataCoaHasLocation = [
+                            'business_entity' => $site->business_sites_id,
+                            'business_entity_alias' => $site->businessEntity->alias,
+                            'business_sites' => $site->id,
+                            'business_sites_alias' => $site->alias,
+                        ];
+                        $this->storeCoaHasLocation($chartOfAccount, $dataCoaHasLocation);
+                    }
+                } else {
+                    $entities = collect($request->business_entity);
+                    $sites = collect($request->business_sites);
+                    $entities->each(function ($entityId) use ($chartOfAccount, $sites) {
+                        $businessEntity = BusinessLocation::findOrFail($entityId);
+                        $entitySites = $businessEntity->businessSites()->whereIn('id', $sites)->get();
+                        if ($entitySites->isNotEmpty()) {
+                            $entitySites->each(function ($site) use ($chartOfAccount, $businessEntity) {
+                                $this->storeCoaHasLocation($chartOfAccount, [
+                                    'business_entity' => $businessEntity->id,
+                                    'business_entity_alias' => $businessEntity->alias,
+                                    'business_sites' => $site->id,
+                                    'business_sites_alias' => $site->alias,
+                                ]);
+                            });
+                        } else {
+                            $this->storeCoaHasLocation($chartOfAccount, [
+                                'business_entity' => $businessEntity->id,
+                                'business_entity_alias' => $businessEntity->alias,
+                                'business_sites' => null,
+                                'business_sites_alias' => null,
+                            ]);
+                        }
+                    });
+                }
 
-                $coa_has_location = new CoaHasLocation();
-                $coa_has_location->coa_id = $chartOfAccount->id;
-                $coa_has_location->business_entities_id = $request->business_entity ?? null;
-                $coa_has_location->entity_alias = $businessEntity->alias ?? null;
-                $coa_has_location->business_sites_id = $request->business_sites ?? null;
-                $coa_has_location->site_alias = $businessSite->alias ?? null;
-                $coa_has_location->business_units_id = $request->business_units ?? null;
-                $coa_has_location->unit_alias = $businessUnit->alias ?? null;
-                $coa_has_location->save();
-
-                if (count($request->departments) > 0) {
+                if ($request->has('departments') && is_array($request->departments) && count($request->departments) > 0) {
                     foreach ($request->departments as $department) {
                         $chartOfAccount->coaDepartments()->attach($department);
                     }
@@ -360,6 +382,19 @@ class ChartOfAccountController extends Controller
         (new FlashService())->onSave();
 
         return redirect('accounting/chart_of_account');
+    }
+
+    private function storeCoaHasLocation(ChartOfAccount $chartOfAccount, array $data)
+    {
+        $coa_has_location = new CoaHasLocation();
+        $coa_has_location->coa_id = $chartOfAccount->id;
+        $coa_has_location->business_entities_id = $data["business_entity"] ?? null;
+        $coa_has_location->entity_alias = $data["business_entity_alias"] ?? null;
+        $coa_has_location->business_sites_id = $data["business_sites"] ?? null;
+        $coa_has_location->site_alias =  $data["business_sites_alias"] ?? null;
+        $coa_has_location->business_units_id = $data["business_units"] ?? null;
+        $coa_has_location->unit_alias = $data["business_units_alias"] ?? null;
+        $coa_has_location->save();
     }
 
     private function store_opening_balance_transaction(Request $request, $id)
@@ -513,6 +548,16 @@ class ChartOfAccountController extends Controller
                 $selectedDepartments = $coa->coaDepartments()->get();
             }
 
+            $selectedBusinessEntities = null;
+            if (count($coa->coaHasLocations()->get()) > 0) {
+                $selectedBusinessEntities = $coa->coaHasLocations()->with('businessLocation')->get()->pluck('businessLocation')->unique();
+            }
+
+            $selectedBusinessSites = null;
+            if (count($coa->coaHasLocations()->whereNotNull("business_sites_id")->get()) > 0) {
+                $selectedBusinessSites = $coa->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique();
+            }
+
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [
@@ -526,7 +571,9 @@ class ChartOfAccountController extends Controller
                     'coa_location' => $coa_location ?? null,
                     'selected_business_site' =>  $selectedBusinessSite ?? null,
                     'selected_business_unit' =>  $selectedBusinessUnit ?? null,
-                    'selected_departments' => $selectedDepartments ?? null
+                    'selected_departments' => $selectedDepartments ?? null,
+                    'selected_business_entities' => $selectedBusinessEntities ?? null,
+                    'selected_business_sites' => $selectedBusinessSites ?? null
                 ])->render()
             ];
         } catch (\Throwable $th) {
@@ -610,31 +657,51 @@ class ChartOfAccountController extends Controller
 
 
             // Coa Has Location
-            $businessEntity = BusinessLocation::where('id', $request->business_entity)->first();
-            $businessSite = BusinessLocationSite::where('id', $request->business_sites)->first();
-            $businessUnit = BusinessUnits::where('id', $request->business_units)->first();
 
-            $coaHasLocation = CoaHasLocation::where('coa_id', $chartOfAccount->id)->first();
-            if ($coaHasLocation) {
-                $coaHasLocation->update([
-                    "coa_id" => $chartOfAccount->id,
-                    "business_entities_id" => $request->business_entity,
-                    "entity_alias" => $businessEntity->alias ?? $coaHasLocation->entity_alias,
-                    "business_sites_id" => $request->business_sites,
-                    "site_alias" => $businessSite->alias ?? $coaHasLocation->site_alias,
-                    "business_units_id" => $request->business_units,
-                    "unit_alias" => $businessUnit->alias ?? $coaHasLocation->unit_alias
-                ]);
+            if (!$request->business_entity) {
+                $chartOfAccount->coaHasLocations()->forceDelete();
+            }
+
+            if (count($chartOfAccount->coaHasLocations()->get()) > 0) {
+                $chartOfAccount->coaHasLocations()->forceDelete();
+            }
+
+            // Coa Has Location
+            if ($request->all_entities) {
+                $allSites = BusinessLocationSite::where("business_id", session("business.id"))->get();
+                foreach ($allSites as $site) {
+                    $dataCoaHasLocation = [
+                        'business_entity' => $site->business_sites_id,
+                        'business_entity_alias' => $site->businessEntity->alias,
+                        'business_sites' => $site->id,
+                        'business_sites_alias' => $site->alias,
+                    ];
+                    $this->storeCoaHasLocation($chartOfAccount, $dataCoaHasLocation);
+                }
             } else {
-                $coa_has_location = new CoaHasLocation();
-                $coa_has_location->coa_id = $chartOfAccount->id;
-                $coa_has_location->business_entities_id = $request->business_entity ?? null;
-                $coa_has_location->entity_alias = $businessEntity->alias ?? null;
-                $coa_has_location->business_sites_id = $request->business_sites ?? null;
-                $coa_has_location->site_alias = $businessSite->alias ?? null;
-                $coa_has_location->business_units_id = $request->business_units ?? null;
-                $coa_has_location->unit_alias = $businessUnit->alias ?? null;
-                $coa_has_location->save();
+                $entities = collect($request->business_entity);
+                $sites = collect($request->business_sites);
+                $entities->each(function ($entityId) use ($chartOfAccount, $sites) {
+                    $businessEntity = BusinessLocation::findOrFail($entityId);
+                    $entitySites = $businessEntity->businessSites()->whereIn('id', $sites)->get();
+                    if ($entitySites->isNotEmpty()) {
+                        $entitySites->each(function ($site) use ($chartOfAccount, $businessEntity) {
+                            $this->storeCoaHasLocation($chartOfAccount, [
+                                'business_entity' => $businessEntity->id,
+                                'business_entity_alias' => $businessEntity->alias,
+                                'business_sites' => $site->id,
+                                'business_sites_alias' => $site->alias,
+                            ]);
+                        });
+                    } else {
+                        $this->storeCoaHasLocation($chartOfAccount, [
+                            'business_entity' => $businessEntity->id,
+                            'business_entity_alias' => $businessEntity->alias,
+                            'business_sites' => null,
+                            'business_sites_alias' => null,
+                        ]);
+                    }
+                });
             }
 
             if (count($request->departments) > 0) {
@@ -658,6 +725,7 @@ class ChartOfAccountController extends Controller
 
         return $result;
     }
+
 
     public function preDestroy(int $id)
     {
@@ -825,5 +893,22 @@ class ChartOfAccountController extends Controller
         $categories = Category::where('business_id', $business_id)->get();
 
         return response()->json(['data' => $categories]);
+    }
+
+    public function getBusinessEntities(Request $request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+
+        $businessEntities = BusinessLocation::where('business_id', $business_id)->get();
+
+        return response()->json(['data' => $businessEntities]);
+    }
+
+    public function getSiteByEntities(Request $request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $businessSites = BusinessLocationSite::where('business_id', $business_id)
+            ->whereIn('business_sites_id', $request->business_entities)->with('businessEntity')->get();
+        return response()->json(['data' => $businessSites]);
     }
 }
