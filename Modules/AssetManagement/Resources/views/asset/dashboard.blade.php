@@ -1,50 +1,44 @@
 @extends('layouts.app')
+
 @section('title', __('assetmanagement::lang.assets'))
+
 @section('content')
     @includeIf('assetmanagement::layouts.nav')
     <!-- Main content -->
     <section class="content no-print">
         <div class="row">
-            <div class="col-md-4">
-                <div class="info-box info-box-new-style bg-gray">
-                    {{--					<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span> --}}
-
+            <div class="{{ $is_admin ? 'col-md-4' : 'col-md-12' }}">
+                <div class="info-box bg-gray">
                     <div class="info-box-content">
-                        <span class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated_to_you')</span>
-                        <span class="info-box-number">{{ @num_format($total_assets_allocated) }}</span>
+                        <div class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated_to_you')</div>
+                        <div class="info-box-number">{{ @num_format($total_assets_allocated) }}</div>
                     </div>
                     <!-- /.info-box-content -->
                 </div>
             </div>
-        </div>
-
-
-
-
-        @if ($is_admin)
-            <div class="row" style="margin-top: -15%">
+            @if ($is_admin)
                 <div class="col-md-4">
-                    <div class="info-box info-box-new-style bg-gray">
-                        {{--						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span> --}}
-
+                    <div class="info-box bg-gray">
                         <div class="info-box-content">
-                            <span class="info-box-text">@lang('assetmanagement::lang.total_assets')</span>
-                            <span class="info-box-number">{{ @num_format($total_assets) }}</span>
+                            <div class="info-box-text">@lang('assetmanagement::lang.total_assets')</div>
+                            <div class="info-box-number">{{ @num_format($total_assets) }}</div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="info-box info-box-new-style bg-gray">
-                        {{--						<span class="info-box-icon bg-aqua"><i class="fas fa-boxes"></i></span> --}}
-
+                    <div class="info-box bg-gray">
                         <div class="info-box-content">
-                            <span class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated')</span>
-                            <span class="info-box-number">{{ @num_format($total_assets_allocated_for_all_users) }}</span>
+                            <div class="info-box-text">@lang('assetmanagement::lang.total_assets_allocated')</div>
+                            <div class="info-box-number">{{ @num_format($total_assets_allocated_for_all_users) }}</div>
                         </div>
                         <!-- /.info-box-content -->
                     </div>
                 </div>
+            @endif
+        </div>
 
+        <div class="row">
+            @if ($is_admin)
                 <div class="col-md-4">
                     <div class="box box-solid">
                         <div class="box-header">
@@ -65,7 +59,6 @@
                                             <td>{{ @num_format($asset->total_quantity) }}</td>
                                         </tr>
                                     @endforeach
-
                                     @if (count($assets_by_category) == 0)
                                         <tr>
                                             <td colspan="2" class="text-center">@lang('lang_v1.no_data')</td>
@@ -76,7 +69,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-md-4">
                     <div class="box box-solid">
                         <div class="box-header">
@@ -121,18 +113,8 @@
                         </div>
                     </div>
                 </div>
-
-
-
-
-        @endif
-
-        </div>
-        {{-- <div class="col-md-4 cat" style="margin-top: -27%; margin-left: 67%;"> --}}
-        {{-- <div class="col-md-4 cat" style="margin-top: -18%; margin-left: 67%; height:  100%;"> --}}
-        <div class="row">
-            <div class="col-md-4 cat" style="margin-top: -18%; margin-left: 67%; height:  100%;">
-                {{-- <div class="col-md-4 cat" style="position:  relative; margin-left: 67%; height:  100%;"> --}}
+            @endif
+            <div class="col-md-4 cat {{ $is_admin ? 'col-md-4' : 'col-md-12' }}">
                 <div class="box box-solid">
                     <div class="box-header" style="height: 8.5rem">
                         <h3 class="box-title">
@@ -166,53 +148,23 @@
                 </div>
             </div>
         </div>
-
-
-
     </section>
 @endsection
 
 @section('css')
-
     <style>
-        @media (max-width: 767px) {
-            .row {
-                margin-top: 0% !important;
-            }
-
-            .col-md-4.cat {
-                margin-top: 0% !important;
-                margin-left: 0% !important;
-            }
+        .info-box {
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 14px !important;
         }
 
+        .info-box .info-box-content {
+            margin: 0 !important;
+        }
 
         .info-box-text {
             color: var(--font-color-black);
-            margin-left: -12%;
-            margin-bottom: 3%;
         }
-
-
-        /* .cat {
-                                        position: relative;
-                                        top: -20%;
-                                        margin-left: 67%;
-                                        height: 100%;
-                                    } */
-
-        /* @-moz-document url-prefix() {
-                                    .col-md-4 {
-                                        margin-top: -20% !important;
-                                    }
-                                } */
-
-        /* @media not all and (min-resolution: 0.001dpcm) {
-                @supports (-webkit-appearance:none) {
-                    .cat {
-                        margin-top: -20% !important;
-                    }
-                }
-            } */
     </style>
 @endsection
