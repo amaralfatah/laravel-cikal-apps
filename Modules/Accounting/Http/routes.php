@@ -31,6 +31,7 @@ Route::group([
     Route::get('business-entity-options', 'AccountingController@getBusinessEntityOptions');
     Route::get('business-site-options', 'AccountingController@getBusinessSiteOptions');
     Route::get('business-unit-options', 'AccountingController@getBusinessUnitOptions');
+    Route::get('payment-account-options', 'AccountingController@getPaymentAccountOptions');
 
     //chart of accounts
     Route::prefix('chart_of_account')->group(function () {
@@ -131,6 +132,9 @@ Route::group([
 
     //Settings
     Route::prefix('settings')->group(function () {
+        Route::get('/', 'SettingsController@index');
+        Route::post('/save-settings', 'SettingsController@saveSettings');
+
         Route::prefix('parent_accounts')->group(function () {
             Route::get('/', 'AccountingSettingsController@parentAccounts');
             Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
