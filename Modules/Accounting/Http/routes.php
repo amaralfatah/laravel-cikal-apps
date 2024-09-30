@@ -135,32 +135,25 @@ Route::group([
         Route::get('/', 'SettingsController@index');
         Route::post('/save-settings', 'SettingsController@saveSettings');
 
-        Route::prefix('parent_accounts')->group(function () {
-            Route::get('/', 'AccountingSettingsController@parentAccounts');
-            Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
-        });
-
-        Route::prefix('sub_parent_accounts')->group(function () {
-            Route::get('/', 'AccountingSettingsController@subParentAccounts');
-            Route::get('/table', 'AccountingSettingsController@getSubParentAccountsDataTable');
-        });
-
         Route::prefix('account_subtypes')->group(function () {
-            Route::get('/', 'AccountingSettingsController@account_subtypes');
+            Route::get('/', 'AccountingSettingsController@accountSubtypes');
+            Route::get('/table', 'AccountingSettingsController@getAccountSubtypesDataTable');
+            Route::get('/get-account-subtype-options', 'AccountingSettingsController@getAccountSubtypeOptions');
             Route::get('/search/{accountType}', 'AccountingSettingsController@accountSubtypeSearchDropdown');
-            Route::post('store', 'AccountingSettingsController@store_account_subtypes');
-            Route::get('{id}/edit', 'AccountingSettingsController@edit_account_subtypes');
-            Route::post('{id}/update', 'AccountingSettingsController@update_account_subtypes');
-            Route::delete('{id}/destroy', 'AccountingSettingsController@destroy_account_subtype');
+            Route::post('store', 'AccountingSettingsController@storeAccountSubtypes');
+            Route::get('{id}/edit', 'AccountingSettingsController@editAccountSubtypes');
+            Route::post('{id}/update', 'AccountingSettingsController@updateAccountSubtypes');
+            Route::delete('{id}/destroy', 'AccountingSettingsController@destroyAccountSubtypes');
         });
 
         Route::prefix('detail_types')->group(function () {
-            Route::get('/', 'AccountingSettingsController@detail_types');
+            Route::get('/', 'AccountingSettingsController@detailTypes');
+            Route::get('/table', 'AccountingSettingsController@getAccountDetailTypesDataTable');
             Route::get('/search/{id}', 'AccountingSettingsController@searchDropdownDeetailTypes');
-            Route::post('store', 'AccountingSettingsController@store_detail_types');
-            Route::get('{id}/edit', 'AccountingSettingsController@edit_detail_types');
-            Route::post('{id}/update', 'AccountingSettingsController@update_detail_types');
-            Route::delete('{id}/destroy', 'AccountingSettingsController@destroy_detail_type');
+            Route::post('store', 'AccountingSettingsController@storeDetailTypes');
+            Route::get('{id}/edit', 'AccountingSettingsController@editDetailTypes');
+            Route::post('{id}/update', 'AccountingSettingsController@updateDetailTypes');
+            Route::delete('{id}/destroy', 'AccountingSettingsController@destroyDetailTypes');
         });
     });
 

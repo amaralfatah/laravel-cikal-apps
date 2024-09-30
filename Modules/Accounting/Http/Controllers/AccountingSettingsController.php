@@ -29,89 +29,60 @@ class AccountingSettingsController extends Controller
 			->render();
 	}
 
-	public function detail_types()
+	public function accountSubtypes()
 	{
-		$account_detail_types = AccountDetailType::forBusiness()->with('account_subtype')->get();
+		$accountTypes = AccountType::getTypes();
 
-		$account_subtypes = AccountSubtype::forBusiness()->active()->get();
-
-		return view('accounting::settings.detail_types.index', compact('account_detail_types', 'account_subtypes'));
+		return view('accounting::settings.account_subtypes.index', [
+			'account_types' => $accountTypes
+		]);
 	}
 
-	public function store_detail_types(Request $request)
+	public function getAccountSubtypesDataTable(Request $request)
 	{
-		$validated = $request->validate([
-			'account_subtype_id' => ['required'],
-			'name'               => ['required'],
-			'description'        => ['nullable'],
+		$request->validate([
+			'account_type' => 'required',
 		]);
 
-		$validated['active']      = $request->has('active');
-		$validated['business_id'] = session('business.id');
-		try {
-			//ensure $validated attributes are in fillable array
-			AccountDetailType::create($validated);
-		} catch (\Exception $e) {
-			return (new FlashService())->onException($e)->redirectBackWithInput();
-		}
+		$query = AccountSubtype::forBusiness()
+			->where('account_type', $request->account_type)
+			->when($request->filled('input_search'), function ($query) use ($request) {
+				$query->where('name', 'LIKE', '%' . $request->input_search . '%');
+			})->orderBy('name');
 
-		(new FlashService())->onSave();
-		return back();
+		return datatables()->of($query)
+			->addColumn('action', function ($row) {
+				return view('accounting::partials.datatables.account_subtypes.action', compact('row'))->render();
+			})
+			->editColumn('active', function ($row) {
+				return $row->active
+					? '<span class="label label-success btn-xs">' . trans_choice('accounting::lang.yes', 1) . '</span>'
+					: '<span class="label label-danger btn-xs">' . trans_choice('accounting::lang.no', 1) . '</span>';
+			})
+			->rawColumns(['action', 'active'])
+			->make(true);
 	}
 
-	public function edit_detail_types($id)
+	public function getAccountSubtypeOptions(Request $request)
 	{
-		$account_detail_type = AccountDetailType::forBusiness()->findOrfail($id);
-
-		$account_subtypes = AccountSubtype::forBusiness()->active()->get();
-
-		return view('accounting::settings.detail_types.edit', compact('account_detail_type', 'account_subtypes'));
-	}
-
-	public function update_detail_types(Request $request, $id)
-	{
-		$validated = $request->validate([
-			'account_subtype_id' => ['required'],
-			'name'               => ['required'],
-			'description'        => ['nullable'],
+		$request->validate([
+			'account_type' => 'nullable',
 		]);
 
-		$validated['active'] = $request->has('active');
+		$results = AccountSubtype::forBusiness()
+			->when($request->filled('account_type'), function ($query) use ($request) {
+				$query->where('account_type', $request->account_type);
+			})
+			->when($request->filled('input_search'), function ($query) use ($request) {
+				$query->where('name', 'LIKE', '%' . $request->input_search . '%');
+			})
+			->orderBy('name')
+			->paginate($request->size ?? 10);
 
-		try {
-			AccountDetailType::forBusiness()->findOrFail($id)->update($validated);
-		} catch (\Exception $e) {
-			return (new FlashService())->onException($e)->redirectBackWithInput();
-		}
-
-		(new FlashService())->onSave();
-
-		return redirect('accounting/settings/detail_types');
+		return response()->json(['data' => $results]);
 	}
 
-	public function destroy_detail_type($id)
-	{
-		try {
-			AccountDetailType::destroy($id);
-		} catch (\Exception $e) {
-			return (new FlashService())->onException($e);
-		}
-
-		(new FlashService())->onDelete();
-
-		return redirect()->back();
-	}
-
-	public function account_subtypes()
-	{
-		$account_subtypes = AccountSubtype::forBusiness()->orderBy('account_type')->get();
-
-		$account_types = AccountType::getTypes();
-
-		return view('accounting::settings.account_subtypes.index', compact('account_subtypes', 'account_types'));
-	}
-
-	public function store_account_subtypes(Request $request)
+	public function storeAccountSubtypes(Request $request)
 	{
 		$validated = $request->validate([
 			'account_type' => ['required'],
@@ -133,16 +104,24 @@ class AccountingSettingsController extends Controller
 		return back();
 	}
 
-	public function edit_account_subtypes($id)
+	public function editAccountSubtypes($id)
 	{
-		$account_subtype = AccountSubtype::forBusiness()->findOrfail($id);
+		$accountSubtype = AccountSubtype::forBusiness()->findOrfail($id);
+		$accountTypes = AccountType::getTypes();
 
-		$account_types = AccountType::getTypes();
+		$selectedAccountType = null;
+		if (old('account_type', $accountSubtype->account_type)) {
+			$selectedAccountType = old('account_type', $accountSubtype->account_type);
+		}
 
-		return view('accounting::settings.account_subtypes.edit', compact('account_subtype', 'account_types'));
+		return view('accounting::settings.account_subtypes.edit', [
+			'account_subtype' => $accountSubtype,
+			'account_types' => $accountTypes,
+			'selected_account_type' => $selectedAccountType
+		]);
 	}
 
-	public function update_account_subtypes(Request $request, $id)
+	public function updateAccountSubtypes(Request $request, $id)
 	{
 		$validated = $request->validate([
 			'account_type' => ['required'],
@@ -163,7 +142,7 @@ class AccountingSettingsController extends Controller
 		return redirect('accounting/settings/account_subtypes');
 	}
 
-	public function destroy_account_subtype($id)
+	public function destroyAccountSubtypes($id)
 	{
 		try {
 			AccountSubtype::destroy($id);
@@ -176,111 +155,123 @@ class AccountingSettingsController extends Controller
 		return redirect()->back();
 	}
 
-	public function parentAccounts()
+	public function detailTypes()
 	{
-		$accountTypes = AccountType::getTypes();
-
-		return view('accounting::settings.parent_accounts.index', [
-			'account_types' => $accountTypes
-		]);
+		return view('accounting::settings.detail_types.index');
 	}
 
-	public function getParentAccountsDataTable(Request $request)
+	public function getAccountDetailTypesDataTable(Request $request)
 	{
 		$request->validate([
-			'account_type' => 'required',
+			'account_type' => 'nullable',
+			'account_subtype_id' => 'nullable',
 		]);
 
-		$query = ChartOfAccount::query()
-			->with(['currency'])
-			->forBusiness()
-			->where('account_type', $request->account_type)
-			->whereNull('parent_id')
-			->when($request->filled('group'), function ($query) use ($request) {
-				$query->where('group', $request->group);
-			})
-			->when($request->filled('input_search'), function ($query) use ($request) {
-				$query->where('name', 'LIKE', '%' . $request->input_search . '%')
-					->orWhere('gl_code', 'LIKE', '%' . $request->input_search . '%')
-					->orWhere('accounting_code', 'LIKE', '%' . $request->input_search . '%');
-			});
-
-		return datatables()->of($query)
-			->addColumn('action', function ($row) {
-				return view('accounting::partials.datatables.coa.action_parent', compact('row'))->render();
-			})
-			->editColumn('account_type', function ($row) {
-				return $row->account_type_label;
-			})
-			->addColumn('opening_balance', function ($row) {
-				return format_currency($row->opening_balance);
-			})
-			->addColumn('current_balance', function ($row) {
-				return format_currency($row->current_balance);
-			})
-			->addColumn('currency_code', function ($row) {
-				return $row->currency->code;
-			})
-			->editColumn('active', function ($row) {
-				return view('accounting::partials.datatables.coa.active', compact('row'))->render();
-			})
-			->editColumn('allow_manual', function ($row) {
-				return view('accounting::partials.datatables.coa.manual', compact('row'))->render();
-			})
-			->rawColumns(['action', 'name', 'account_type', 'active', 'allow_manual', 'currency_code'])
-			->make(true);
-	}
-
-	public function subParentAccounts()
-	{
-		return view('accounting::settings.sub_parent_accounts.index');
-	}
-
-	public function getSubParentAccountsDataTable(Request $request)
-	{
-		$query = ChartOfAccount::query()
-			->with(['currency'])
-			->forBusiness()
-			->whereNotNull('parent_id')
-			->whereNull('sub_parent_id')
+		$query = AccountDetailType::forBusiness()
+			->select(['account_detail_types.*', 'account_subtypes.name as account_subtype_name'])
+			->leftJoin('account_subtypes', 'account_subtypes.id', '=', 'account_detail_types.account_subtype_id')
 			->when($request->filled('account_type'), function ($query) use ($request) {
-				$query->where('account_type', $request->account_type);
+				$query->whereHas('account_subtype', function ($query) use ($request) {
+					$query->where('account_type', $request->account_type);
+				});
 			})
-			->when($request->filled('group'), function ($query) use ($request) {
-				$query->where('group', $request->group);
+			->when($request->filled('account_subtype_id'), function ($query) use ($request) {
+				$query->where('account_detail_types.account_subtype_id', $request->account_subtype_id);
 			})
 			->when($request->filled('input_search'), function ($query) use ($request) {
-				$query->where('name', 'LIKE', '%' . $request->input_search . '%')
-					->orWhere('gl_code', 'LIKE', '%' . $request->input_search . '%')
-					->orWhere('accounting_code', 'LIKE', '%' . $request->input_search . '%');
-			});
+				$query->where(function ($query) use ($request) {
+					$query->where('account_detail_types.name', 'LIKE', '%' . $request->input_search . '%')
+						->orWhere('account_subtype_name', 'LIKE', '%' . $request->input_search . '%');
+				});
+			})->groupBy('account_detail_types.id');
 
 		return datatables()->of($query)
+			->orderColumn('account_subtype', function ($query, $order) {
+				$query->orderBy('account_subtype_name', $order);
+			})
+			->addColumn('account_subtype', function ($row) {
+				return $row->account_subtype ? $row->account_subtype->name : '-';
+			})
 			->addColumn('action', function ($row) {
-				return view('accounting::partials.datatables.coa.action_parent', compact('row'))->render();
-			})
-			->editColumn('account_type', function ($row) {
-				return $row->account_type_label;
-			})
-			->addColumn('parent_account', function ($row) {
-				return $row->parent ? $row->parent->name : null;
-			})
-			->addColumn('opening_balance', function ($row) {
-				return format_currency($row->opening_balance);
-			})
-			->addColumn('current_balance', function ($row) {
-				return format_currency($row->current_balance);
-			})
-			->addColumn('currency_code', function ($row) {
-				return $row->currency->code;
+				return view('accounting::partials.datatables.account_detail_types.action', compact('row'))->render();
 			})
 			->editColumn('active', function ($row) {
-				return view('accounting::partials.datatables.coa.active', compact('row'))->render();
+				return $row->active
+					? '<span class="label label-success btn-xs">' . trans_choice('accounting::lang.yes', 1) . '</span>'
+					: '<span class="label label-danger btn-xs">' . trans_choice('accounting::lang.no', 1) . '</span>';
 			})
-			->editColumn('allow_manual', function ($row) {
-				return view('accounting::partials.datatables.coa.manual', compact('row'))->render();
-			})
-			->rawColumns(['action', 'name', 'account_type', 'active', 'allow_manual', 'currency_code'])
+			->rawColumns(['action', 'active'])
 			->make(true);
+	}
+
+	public function storeDetailTypes(Request $request)
+	{
+		$validated = $request->validate([
+			'account_subtype_id' => ['required'],
+			'name'               => ['required'],
+			'description'        => ['nullable'],
+		]);
+
+		$validated['active']      = $request->has('active');
+		$validated['business_id'] = session('business.id');
+
+		try {
+			// ensure $validated attributes are in fillable array
+			AccountDetailType::create($validated);
+		} catch (\Exception $e) {
+			return (new FlashService())->onException($e)->redirectBackWithInput();
+		}
+
+		(new FlashService())->onSave();
+		return back();
+	}
+
+	public function editDetailTypes($id)
+	{
+		$accountDetailType = AccountDetailType::forBusiness()->findOrfail($id);
+
+		$selectedAccountSubtype = null;
+		if (old('account_subtype_id', $accountDetailType->account_subtype_id)) {
+			$selectedAccountSubtype = AccountSubtype::forBusiness()->find(old('account_subtype_id', $accountDetailType->account_subtype_id));
+		}
+
+		return view('accounting::settings.detail_types.edit', [
+			'account_detail_type' => $accountDetailType,
+			'selected_account_subtype' => $selectedAccountSubtype
+		]);
+	}
+
+	public function updateDetailTypes(Request $request, $id)
+	{
+		$validated = $request->validate([
+			'account_subtype_id' => ['required'],
+			'name'               => ['required'],
+			'description'        => ['nullable'],
+		]);
+
+		$validated['active'] = $request->has('active');
+
+		try {
+			AccountDetailType::forBusiness()->findOrFail($id)->update($validated);
+		} catch (\Exception $e) {
+			return (new FlashService())->onException($e)->redirectBackWithInput();
+		}
+
+		(new FlashService())->onSave();
+
+		return redirect('accounting/settings/detail_types');
+	}
+
+	public function destroyDetailTypes($id)
+	{
+		try {
+			AccountDetailType::destroy($id);
+		} catch (\Exception $e) {
+			return (new FlashService())->onException($e);
+		}
+
+		(new FlashService())->onDelete();
+
+		return redirect()->back();
 	}
 }
