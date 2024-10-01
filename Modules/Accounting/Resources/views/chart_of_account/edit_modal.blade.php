@@ -47,17 +47,16 @@
                     </div>
                 </div>
 
-                {{-- Parent & Sub Parent --}}
+                {{-- Subtype & Detail Type --}}
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="parent-account" class="control-label">Parent Account</label>
-                            <select name="parent_id" id="parent-account"
-                                class="form-control select2 @error('parent_id') is-invalid @enderror">
-                                @if (!empty($selected_parent_account))
-                                    <option value="{{ $selected_parent_account->id }}" selected>
-                                        {{ $selected_parent_account->name }}
-                                        ({{ $selected_parent_account->accounting_code }})
+                            <label for="account-subtype" class="control-label">Parent Account</label>
+                            <select name="account_subtype_id" id="account-subtype"
+                                class="form-control select2 @error('account_subtype_id') is-invalid @enderror">
+                                @if (!empty($selected_account_subtype))
+                                    <option value="{{ $selected_account_subtype->id }}" selected>
+                                        {{ $selected_account_subtype->name }}
                                     </option>
                                 @endif
                             </select>
@@ -65,13 +64,12 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="sub-parent-account" class="control-label">Sub Parent Account</label>
-                            <select name="sub_parent_id" id="sub-parent-account"
-                                class="form-control select2 @error('parent_id') is-invalid @enderror">
-                                @if (!empty($selected_sub_parent_account))
-                                    <option value="{{ $selected_sub_parent_account->id }}" selected>
-                                        {{ $selected_sub_parent_account->name }}
-                                        ({{ $selected_sub_parent_account->accounting_code }})
+                            <label for="account-detail-type" class="control-label">Sub Parent Account</label>
+                            <select name="account_detail_type_id" id="account-detail-type"
+                                class="form-control select2 @error('account_detail_type_id') is-invalid @enderror">
+                                @if (!empty($selected_account_detail_type))
+                                    <option value="{{ $selected_account_detail_type->id }}" selected>
+                                        {{ $selected_account_detail_type->name }}
                                     </option>
                                 @endif
                             </select>
@@ -295,17 +293,17 @@
         let businessSiteOptions = [];
     @endif
 
-    function initParentAccountSelect2() {
+    function initAccountSubtypeSelect2() {
         const coaId = $('#coa_id').val();
         const accountType = $('#account-type').val();
 
         if (accountType) {
-            $('#parent-account').select2({
+            $('#account-subtype').select2({
                 width: '100%',
                 placeholder: "Parent Account",
                 allowClear: true,
                 ajax: {
-                    url: "/accounting/chart_of_account/get-chart-of-account-options",
+                    url: "/accounting/chart_of_account/get-account-subtype-options",
                     dataType: 'json',
                     delay: 250,
                     data: function(params) {
@@ -313,14 +311,13 @@
                             search: params.term,
                             page: params.page,
                             account_type: accountType,
-                            exclude_id: coaId
                         };
                     },
                     processResults: function(res) {
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.label
+                                text: item.name
                             };
                         });
 
@@ -331,41 +328,40 @@
                 }
             });
         } else {
-            $('#parent-account').select2({
-                width: '100%'
+            $('#account-subtype').select2({
+                width: '100%',
+                placeholder: "Parent Account",
             });
-            $('#parent-account').val(null).trigger('change');
+            $('#account-subtype').val(null).trigger('change');
         }
     }
 
-    function initSubParentAccountSelect2() {
+    function initAccountDetailTypeSelect2() {
         const coaId = $('#coa_id').val();
         const accountType = $('#account-type').val();
-        const parentAccountId = $('#parent-account').val();
+        const accountSubtypeId = $('#account-subtype').val();
 
-        if (accountType && parentAccountId) {
-            $('#sub-parent-account').select2({
+        if (accountType && accountSubtypeId) {
+            $('#account-detail-type').select2({
                 width: '100%',
                 placeholder: "Sub Parent Account",
                 allowClear: true,
                 ajax: {
-                    url: "/accounting/chart_of_account/get-chart-of-account-options",
+                    url: "/accounting/chart_of_account/get-account-detail-type-options",
                     dataType: 'json',
                     delay: 250,
                     data: function(params) {
                         return {
                             search: params.term,
                             page: params.page,
-                            account_type: accountType,
-                            parent_id: parentAccountId,
-                            exclude_id: coaId
+                            account_subtype_id: accountSubtypeId,
                         };
                     },
                     processResults: function(res) {
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.label
+                                text: item.name
                             };
                         });
 
@@ -376,11 +372,11 @@
                 }
             });
         } else {
-            $('#sub-parent-account').select2({
+            $('#account-detail-type').select2({
                 width: '100%',
                 placeholder: "Sub Parent Account",
             });
-            $('#sub-parent-account').val(null).trigger('change');
+            $('#account-detail-type').val(null).trigger('change');
         }
     }
 
@@ -570,8 +566,8 @@
             coaId: coaId,
             group: $('#edit-form').find('#group').val(),
             account_type: $('#edit-form').find('#account-type').val(),
-            parent_id: $('#edit-form').find('#parent-account').val(),
-            sub_parent_id: $('#edit-form').find('#sub-parent-account').val(),
+            account_subtype_id: $('#edit-form').find('#account-subtype').val(),
+            account_detail_type_id: $('#edit-form').find('#account-detail-type').val(),
             name: $('#edit-form').find('#name').val(),
             gl_code: $('#edit-form').find('#gl-code').val(),
             accounting_code: $('#edit-form').find('#accounting-code').val(),
@@ -584,7 +580,6 @@
             business_units: $('#edit-form').find('#business-units').val(),
             departments: $('#edit-form').find('#departments').val(),
             all_entities: $('#edit-form').find('#all-entities').is(':checked') ? 1 : 0,
-
         };
 
         $.ajax({
@@ -611,20 +606,20 @@
     }
 
     $(document).ready(function() {
-        initParentAccountSelect2();
-        initSubParentAccountSelect2();
+        initAccountSubtypeSelect2();
+        initAccountDetailTypeSelect2();
         initBusinessEntity()
         initDepartments();
         toggleHasOpeningBalance();
 
         $('#account-type').on('change', function() {
-            $('#parent-account').val(null).trigger('change');
-            initParentAccountSelect2();
+            $('#account-subtype').val(null).trigger('change');
+            initAccountSubtypeSelect2();
         });
 
-        $('#parent-account').on('change', function(event) {
-            $('#sub-parent-account').val(null).trigger('change');
-            initSubParentAccountSelect2();
+        $('#account-subtype').on('change', function(event) {
+            $('#account-detail-type').val(null).trigger('change');
+            initAccountDetailTypeSelect2();
         });
 
         $('#business-entity').on('change', function() {

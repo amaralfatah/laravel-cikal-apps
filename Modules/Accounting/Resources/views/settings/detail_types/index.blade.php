@@ -1,144 +1,215 @@
-@extends('accounting::settings.layout')
-@section('tab-title')
-	{{ trans_choice('account.account', 1) }}
-	{{ trans_choice('accounting::general.detail_type', 2) }}
-@endsection
+@extends('accounting::layouts.app')
 
-@section('tab-content')
-	<!-- Main content -->
-	<section class="content no-print" id="vue-app">
-		<div class="row">
-
-			@component('accounting::components.box')
-				@slot('title')
-					{{ trans_choice('account.account', 1) }}
-					{{ trans_choice('accounting::general.detail_type', 2) }}
-				@endslot
-
-				@slot('header')
-					<div class="box-tools">
-						<a href="#" class="btn btn-primary" data-toggle="modal" data-target="#createAccountDetailModal">
-							<i class="fas fa-plus"></i> {{ trans_choice('accounting::lang.add', 1) }}
-						</a>
-					</div>
-				@endslot
-
-				@slot('body')
-					<!-- Main content -->
-					<section class="content">
-						<div class="card">
-
-							<div class="card-body p-0 table-responsive">
-								<table class="table table-striped table-condensed table-hover datatable">
-									<thead>
-									<tr>
-										<th>
-											{{ trans_choice('accounting::general.account_subtype', 1) }}
-										</th>
-										<th>
-											{{ trans_choice('accounting::lang.name', 1) }}
-										</th>
-										<th>
-											{{ trans_choice('accounting::lang.active', 1) }}
-										</th>
-										<th>
-											{{ trans_choice('accounting::lang.action', 1) }}
-										</th>
-									</tr>
-									</thead>
-									<tbody>
-									@if (!empty($account_detail_types))
-										@foreach ($account_detail_types as $key)
-											<tr>
-												<td>
-                                                        <span>
-                                                            {{ $key->account_subtype->name }}
-                                                        </span>
-												</td>
-												<td>
-													<span>{{ $key->name }}</span>
-												</td>
-												<td>
-													@if ($key->active)
-														<span class="label label-success">
-                                                                {{ trans('accounting::lang.yes') }}
-                                                            </span>
-													@else
-														<span class="label label-danger">
-                                                                {{ trans('accounting::lang.no') }}
-                                                            </span>
-													@endif
-												</td>
-												<td>
-													@if (!$key->is_default_type)
-														<div class="btn-group">
-															<button href="#" class="btn btn-info dropdown-toggle btn-xs"
-															        data-toggle="dropdown"
-															        aria-expanded="false"><i class="fas fa-pencil-alt"></i>
-																<span></span><span class="sr-only"></span>
-															</button>
-
-															<div class="dropdown-menu dropdown-menu-right">
-																<a href="{{ url('accounting/settings/detail_types/' . $key->id . '/edit') }}"
-																   class="dropdown-item">
-																	<i class="fas fa-edit" aria-hidden="true"></i>
-																	<span>{{ trans_choice('accounting::lang.edit', 1) }}</span>
-																</a>
-																<div class="dropdown-divider"></div>
-																<a href="#" class="dropdown-item confirm-delete"
-																   form_id="delete-account-detail-type-{{ $key->id }}-form"
-																   action="{{ url('accounting/settings/detail_types/' . $key->id . '/destroy') }}">
-																	<i class="fas fa-trash" aria-hidden="true"></i>
-																	<span>{{ trans_choice('accounting::lang.delete', 1) }}</span>
-																</a>
-																<form id="delete-account-detail-type-{{ $key->id }}-form"
-																      method="post">
-																	@csrf
-																	@method('delete')
-																</form>
-															</div>
-														</div>
-													@endif
-												</td>
-											</tr>
-										@endforeach
-									@endif
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</section>
-				@endslot
-			@endcomponent
-		</div>
-	</section>
-
-@endsection
-
-@section('tab-modal-content')
-	@include('accounting::settings.detail_types.create')
-@endsection
-
-@section('tab-javascript')
-	<script>
-        const app = new Vue({
-            el: '#createAccountDetailModal',
-            data: {
-                account_subtypes: {!! json_encode($account_subtypes) !!},
-                account_subtype_id: "{{ old('account_subtype_id') }}",
-                name: "{{ old('name') }}",
-                description: "{{ old('description') }}",
-                active: {{ old('active', 1) }},
-            },
-        });
-	</script>
+@section('title')
+    {{ trans_choice('accounting::lang.setting', 2) }}
 @endsection
 
 @section('css')
-<style>
-	div.dataTables_wrapper div.dataTables_filter input {
-    margin-left: -14.5em;
-}
-</style>
+    <style>
+        .settings-tab-container {
+            display: flex;
+            align-items: end;
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .settings-tab-item {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            min-height: 72px;
+            position: relative;
+        }
+
+        .settings-tab-item:hover::after,
+        .settings-tab-item.active::after {
+            content: '';
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            border-bottom: 3px solid var(--cikal-orange);
+        }
+
+        .settings-tab-title {
+            font-size: 16px;
+            font-weight: normal;
+            color: #555555;
+            cursor: pointer;
+        }
+
+        .settings-tab-item:hover .settings-tab-title,
+        .settings-tab-item.active .settings-tab-title {
+            font-weight: 500;
+            color: var(--cikal-orange);
+        }
+    </style>
 @endsection
 
+@section('content')
+    <!-- Content Header (Page header) -->
+    @component('accounting::components.section_header')
+        @slot('title')
+            {{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}
+        @endslot
+    @endcomponent
+    <!-- ! Content Header (Page header) -->
+
+    <!-- Page Navigation -->
+    @include('accounting::layouts.nav')
+    <!-- ! Page Navigation -->
+
+    <!-- Main content -->
+    <section class="content no-print">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card-box">
+                    <div class="card-box-header" style="padding-top: 8px; padding-bottom: 0;">
+                        <div class="settings-tab-container">
+                            <a href="/accounting/settings" class="settings-tab-item">
+                                <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
+                            </a>
+                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
+                                <label class="settings-tab-title">Parent Accounts</label>
+                            </a>
+                            <a href="/accounting/settings/detail_types" class="settings-tab-item active">
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-box-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card-box">
+                                    <div class="card-box-header">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <h3 class="card-box-title" style="margin: 0; color: #555555;">
+                                                Sub Parent Accounts
+                                            </h3>
+                                            <a href="#" class="btn btn-primary" data-toggle="modal"
+                                                data-target="#createAccountDetailModal" class="btn btn-primary">
+                                                <i class="fas fa-plus"></i>
+                                                {{ trans_choice('accounting::lang.add', 1) }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="card-box-body">
+                                        <table id="account-detail-type-data-table"
+                                            class="table table-striped table-condensed table-hover data-table"
+                                            style="width: 100%">
+                                            <thead>
+                                                <th>Parent Account</th>
+                                                <th style="min-width: 300px;">Name</th>
+                                                <th>Active</th>
+                                                <th style="width: 36px;">Action</th>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @include('accounting::settings.detail_types.create_modal')
+@endsection
+
+@section('javascript')
+    <script>
+        function initDataTable() {
+            const coa_table = $(`#account-detail-type-data-table`).DataTable({
+                width: '100%',
+                processing: true,
+                serverSide: true,
+                paging: true,
+                scrollX: true,
+                pageLength: 10,
+                order: [
+                    [0, 'asc']
+                ],
+                ajax: {
+                    url: '/accounting/settings/detail_types/table',
+                    method: 'GET',
+                },
+                columns: [{
+                        data: 'account_subtype',
+                        name: 'account_subtype'
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'active',
+                        name: 'active',
+                        className: 'text-center',
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        className: 'text-center',
+                    },
+                ],
+            });
+        }
+
+        $(function() {
+            initDataTable();
+
+            $('table.data-table').on('click', '.edit-btn', function(e) {
+                e.preventDefault();
+                const coaId = $(this).data('id');
+                $.ajax({
+                    url: `/accounting/chart_of_account/edit-coa/${coaId}`,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(result) {
+                        if (result.success) {
+                            $('.coa_edit_modal').html(result.view).modal('show');
+                        } else {
+                            swal({
+                                title: 'edited failed',
+                                text: result.msg,
+                                icon: 'warning',
+                                dangerMode: true,
+                            });
+                        }
+                    }
+                });
+            });
+
+            $('#createAccountDetailModal #account_subtype_id').select2({
+                width: '100%',
+                placeholder: "Parent Account",
+                ajax: {
+                    url: "/accounting/settings/account_subtypes/get-account-subtype-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.name
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        });
+    </script>
+@endsection

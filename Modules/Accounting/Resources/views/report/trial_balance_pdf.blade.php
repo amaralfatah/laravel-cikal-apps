@@ -71,8 +71,7 @@
 			$parent1_index = $parent2_index;
 		@endphp
 		<tr class="treegrid-{{ $parent2_index }}">
-			<td>
-				{{ ucfirst($account_type) }}</td>
+			<td>{{ ucfirst($account_type) }}</td>
 			<td></td>
 			<td></td>
 			<td></td>

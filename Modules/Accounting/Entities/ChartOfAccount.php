@@ -58,7 +58,7 @@ class ChartOfAccount extends Model
      * @var array<int, string>
      */
     protected $appends = [
-        // 'name_with_subtype',
+        'name_with_subtype',
         'name_with_accounting_code',
         'name_with_gl_code',
         'current_balance',
@@ -293,26 +293,6 @@ class ChartOfAccount extends Model
     }
 
     /**
-     * Get the parent that owns the chart of account.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(ChartOfAccount::class, 'parent_id');
-    }
-
-    /**
-     * Get the sub parent that owns the chart of account.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function subParent(): BelongsTo
-    {
-        return $this->belongsTo(ChartOfAccount::class, 'sub_parent_id');
-    }
-
-    /**
      * Get the currency that owns the chart of account.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -333,13 +313,55 @@ class ChartOfAccount extends Model
     }
 
     /**
+     * Get the account subtype of the chart of account.
+     * @note: created this snake case version of accountSubtype because of some modules that use it.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function account_subtype()
+    {
+        return $this->belongsTo(AccountSubType::class, 'account_subtype_id');
+    }
+
+    /**
+     * Get the account subtype of the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function accountSubtype()
+    {
+        return $this->belongsTo(AccountSubType::class, 'account_subtype_id');
+    }
+
+    /**
+     * Get the account detail type of the chart of account.
+     * @note: created this snake case version of accountDetailType because of some modules that use it.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function account_detail_type()
+    {
+        return $this->belongsTo(AccountDetailType::class, 'account_detail_type_id');
+    }
+
+    /**
+     * Get the account detail type of the chart of account.
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function accountDetailType()
+    {
+        return $this->belongsTo(AccountDetailType::class, 'account_detail_type_id');
+    }
+
+    /**
      * Get the name with subtype attribute.
      *
      * @return string
      */
     public function getNameWithSubtypeAttribute(): string
     {
-        return $this->name . ' (' . $this->account_subtype->name . ')';
+        return $this->name . ' (' . ($this->accountSubtype->name ?? '-') . ')';
     }
 
     /**
@@ -521,5 +543,4 @@ class ChartOfAccount extends Model
     {
         return $query->where('chart_of_accounts.active', 1);
     }
-
 }

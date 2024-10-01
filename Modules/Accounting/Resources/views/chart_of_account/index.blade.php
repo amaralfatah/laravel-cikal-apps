@@ -83,10 +83,10 @@
                                         <th>Group</th>
                                         <th>Account Type</th>
                                         <th>Name</th>
-                                        <th>GL Code</th>
-                                        <th>Accounting Code</th>
                                         <th>Parent Account</th>
                                         <th>Sub Parent Account</th>
+                                        <th>GL Code</th>
+                                        <th>Accounting Code</th>
                                         <th>Active</th>
                                         <th>Manual Entries Allowed</th>
                                         <th>Currency</th>
@@ -177,7 +177,9 @@
                 serverSide: true,
                 paging: true,
                 scrollX: true,
-                order: [[5, 'asc']],
+                order: [
+                    [2, 'asc']
+                ],
                 ajax: {
                     url: '/accounting/chart_of_account/search-coa',
                     method: 'GET',
@@ -206,6 +208,16 @@
                         name: 'name'
                     },
                     {
+                        data: 'account_subtype',
+                        name: 'account_subtype',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'account_detail_type',
+                        name: 'account_detail_type',
+                        defaultContent: '-'
+                    },
+                    {
                         data: 'gl_code',
                         name: 'gl_code',
                         defaultContent: '-'
@@ -213,16 +225,6 @@
                     {
                         data: 'accounting_code',
                         name: 'accounting_code',
-                        defaultContent: '-'
-                    },
-                    {
-                        data: 'parent_account',
-                        name: 'parent_account',
-                        defaultContent: '-'
-                    },
-                    {
-                        data: 'sub_parent_account',
-                        name: 'sub_parent_account',
                         defaultContent: '-'
                     },
                     {

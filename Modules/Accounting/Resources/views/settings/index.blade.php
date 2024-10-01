@@ -85,10 +85,10 @@
                             <a href="/accounting/settings" class="settings-tab-item active">
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
-                            <a href="/accounting/settings/parent_accounts" class="settings-tab-item">
+                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
                                 <label class="settings-tab-title">Parent Accounts</label>
                             </a>
-                            <a href="/accounting/settings/sub_parent_accounts" class="settings-tab-item">
+                            <a href="/accounting/settings/detail_types" class="settings-tab-item">
                                 <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
@@ -476,7 +476,9 @@
                                                                         {!! Form::select(
                                                                             'payment_account',
                                                                             !is_null($dynamic_variable_payment_account)
-                                                                                ? [$dynamic_variable_payment_account->id => "$dynamic_variable_payment_account->name ($dynamic_variable_payment_account->account_bank_codes)"]
+                                                                                ? [
+                                                                                    $dynamic_variable_payment_account->id => "$dynamic_variable_payment_account->name ($dynamic_variable_payment_account->account_bank_codes)",
+                                                                                ]
                                                                                 : [],
                                                                             $dynamic_variable_payment_account->id ?? null,
                                                                             [
@@ -493,7 +495,9 @@
                                                                         {!! Form::select(
                                                                             'deposit_to',
                                                                             !is_null($dynamic_variable_deposit_to)
-                                                                                ? [$dynamic_variable_deposit_to->id => "$dynamic_variable_deposit_to->name ($dynamic_variable_deposit_to->account_bank_codes)"]
+                                                                                ? [
+                                                                                    $dynamic_variable_deposit_to->id => "$dynamic_variable_deposit_to->name ($dynamic_variable_deposit_to->account_bank_codes)",
+                                                                                ]
                                                                                 : [],
                                                                             $dynamic_variable_deposit_to->id ?? null,
                                                                             [

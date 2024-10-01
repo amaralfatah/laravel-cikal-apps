@@ -32,8 +32,7 @@ class DashboardController extends Controller
 			abort(403);
 		}
 
-		$chart_of_accounts = ChartOfAccount::with('parent')
-			->forBusiness()
+		$chart_of_accounts = ChartOfAccount::forBusiness()
 			->with('currency')
 			->get();
 

@@ -88,13 +88,13 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>{{ trans_choice('accounting::lang.parent_account', 1) }}</td>
-                                            <td>{{ $chart_of_account->parent ? $chart_of_account->parent->name : '-' }}
+                                            <td>{{ trans_choice('accounting::lang.account_subtype', 1) }}</td>
+                                            <td>{{ $chart_of_account->accountSubtype ? $chart_of_account->accountSubtype->name : '-' }}
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>{{ trans_choice('accounting::lang.sub_parent_account', 1) }}</td>
-                                            <td>{{ $chart_of_account->subParent ? $chart_of_account->subParent->name : '-' }}
+                                            <td>{{ trans_choice('accounting::lang.account_detail_type', 1) }}</td>
+                                            <td>{{ $chart_of_account->accountDetailType ? $chart_of_account->accountDetailType->name : '-' }}
                                             </td>
                                         </tr>
                                         {{-- <tr>

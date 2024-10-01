@@ -360,7 +360,7 @@
                 currency_id: parseInt("{{ old('currency_id', $chart_of_account->currency_id) }}"),
                 account_subtype_id: parseInt(
                     "{{ old('account_subtype_id', $chart_of_account->account_subtype_id) }}"),
-                detail_type_id: parseInt("{{ old('detail_type_id', $chart_of_account->detail_type_id) }}"),
+                detail_type_id: parseInt("{{ old('detail_type_id', $chart_of_account->account_detail_type_id) }}"),
                 // receipt: parseInt("{{ old('receipt', $chart_of_account->receipt) }}"),
             },
 
