@@ -16,6 +16,8 @@ return new class extends Migration
         Schema::table('chart_of_accounts', function (Blueprint $table) {
             $table->foreignId('account_subtype_id')->nullable()->index('coa_asi')->after('account_type');
             $table->foreignId('account_detail_type_id')->nullable()->index('coa_adti')->after('account_subtype_id');
+            $table->dropColumn('parent_id');
+            $table->dropColumn('sub_parent_id');
         });
     }
 
@@ -29,6 +31,8 @@ return new class extends Migration
         Schema::table('chart_of_accounts', function (Blueprint $table) {
             $table->dropColumn('account_subtype_id');
             $table->dropColumn('account_detail_type_id');
+            $table->foreignId('parent_id')->nullable()->index('coa_pi')->after('account_type');
+            $table->foreignId('sub_parent_id')->nullable()->index('coa_sp')->after('parent_id');
         });
     }
 };
