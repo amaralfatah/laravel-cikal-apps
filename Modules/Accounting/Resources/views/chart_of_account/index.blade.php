@@ -82,9 +82,9 @@
                                         <th>Action</th>
                                         <th>Group</th>
                                         <th>Account Type</th>
-                                        <th>Account Subtype</th>
-                                        <th>Account Detail Type</th>
                                         <th>Name</th>
+                                        <th>Parent Account</th>
+                                        <th>Sub Parent Account</th>
                                         <th>GL Code</th>
                                         <th>Accounting Code</th>
                                         <th>Active</th>
@@ -178,7 +178,7 @@
                 paging: true,
                 scrollX: true,
                 order: [
-                    [5, 'asc']
+                    [2, 'asc']
                 ],
                 ajax: {
                     url: '/accounting/chart_of_account/search-coa',
@@ -204,6 +204,10 @@
                         defaultContent: '-'
                     },
                     {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
                         data: 'account_subtype',
                         name: 'account_subtype',
                         defaultContent: '-'
@@ -212,10 +216,6 @@
                         data: 'account_detail_type',
                         name: 'account_detail_type',
                         defaultContent: '-'
-                    },
-                    {
-                        data: 'name',
-                        name: 'name'
                     },
                     {
                         data: 'gl_code',

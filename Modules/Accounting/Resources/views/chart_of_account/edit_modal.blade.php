@@ -51,7 +51,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="account-subtype" class="control-label">Account Subtype</label>
+                            <label for="account-subtype" class="control-label">Parent Account</label>
                             <select name="account_subtype_id" id="account-subtype"
                                 class="form-control select2 @error('account_subtype_id') is-invalid @enderror">
                                 @if (!empty($selected_account_subtype))
@@ -64,7 +64,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="account-detail-type" class="control-label">Account Detail Type</label>
+                            <label for="account-detail-type" class="control-label">Sub Parent Account</label>
                             <select name="account_detail_type_id" id="account-detail-type"
                                 class="form-control select2 @error('account_detail_type_id') is-invalid @enderror">
                                 @if (!empty($selected_account_detail_type))
@@ -300,7 +300,7 @@
         if (accountType) {
             $('#account-subtype').select2({
                 width: '100%',
-                placeholder: "Account Subtype",
+                placeholder: "Parent Account",
                 allowClear: true,
                 ajax: {
                     url: "/accounting/chart_of_account/get-account-subtype-options",
@@ -329,7 +329,8 @@
             });
         } else {
             $('#account-subtype').select2({
-                width: '100%'
+                width: '100%',
+                placeholder: "Parent Account",
             });
             $('#account-subtype').val(null).trigger('change');
         }
@@ -343,7 +344,7 @@
         if (accountType && accountSubtypeId) {
             $('#account-detail-type').select2({
                 width: '100%',
-                placeholder: "Account Detail Type",
+                placeholder: "Sub Parent Account",
                 allowClear: true,
                 ajax: {
                     url: "/accounting/chart_of_account/get-account-detail-type-options",

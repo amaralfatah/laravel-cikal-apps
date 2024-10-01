@@ -4,8 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="createAccountSubtypeModalLabel">
-                    {{ trans('accounting::lang.create') }} {{ trans('account.account') }}
-                    {{ trans_choice('accounting::general.account_subtype', 1) }}
+                    {{ trans('accounting::lang.create') }} {{ trans_choice('accounting::lang.parent_account', 1) }}
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>

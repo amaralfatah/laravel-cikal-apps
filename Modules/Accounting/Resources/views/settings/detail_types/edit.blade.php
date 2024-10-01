@@ -72,10 +72,10 @@
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
                             <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
-                                <label class="settings-tab-title">Account Subtypes</label>
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
                             <a href="/accounting/settings/detail_types" class="settings-tab-item active">
-                                <label class="settings-tab-title">Detail Types</label>
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>
@@ -86,17 +86,16 @@
                             <div class="card-box">
                                 <div class="card-box-header">
                                     <h3 class="card-box-title" style="margin: 0; color: #000000;">
-                                        {{ trans_choice('account.account', 1) }}
-                                        {{ trans_choice('accounting::general.detail_type', 1) }}
+                                        {{ trans_choice('accounting::lang.sub_parent_account', 1) }}
                                         #{{ $account_detail_type->id }}
                                     </h3>
                                 </div>
-                                <div class="card-box-body">
+                                <div class="card-box-body" style="padding-top: 0;">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label for="account_subtype_id"
-                                                    class="control-label">{{ trans_choice('accounting::general.account_subtype', 1) }}</label>
+                                                    class="control-label">{{ trans_choice('accounting::lang.parent_account', 1) }}</label>
                                                 <select name="account_subtype_id" id="account_subtype_id"
                                                     class="form-control">
                                                     <!-- Select2 -->
@@ -174,7 +173,7 @@
         $(function() {
             $('#account_subtype_id').select2({
                 width: '100%',
-                placeholder: "Account Subtype",
+                placeholder: "Parent Account",
                 ajax: {
                     url: "/accounting/settings/account_subtypes/get-account-subtype-options",
                     dataType: 'json',

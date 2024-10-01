@@ -4,8 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="createAccountDetailModalLabel">
-                    {{ trans('accounting::lang.create') }} {{ trans('account.account') }}
-                    {{ trans_choice('accounting::general.detail_type', 1) }}
+                    {{ trans('accounting::lang.create') }} {{ trans_choice('accounting::lang.sub_parent_account', 1) }}
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -16,7 +15,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="account_subtype_id"
-                            class="control-label">{{ trans_choice('accounting::general.account_subtype', 1) }}</label>
+                            class="control-label">{{ trans_choice('accounting::lang.parent_account', 1) }}</label>
                         <select name="account_subtype_id" id="account_subtype_id">
                             <!-- Select2 -->
                         </select>

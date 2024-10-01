@@ -71,11 +71,11 @@
                             <a href="/accounting/settings" class="settings-tab-item">
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
-                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
-                                <label class="settings-tab-title">Parent Account</label>
+                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item active">
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
-                            <a href="/accounting/settings/detail_types" class="settings-tab-item active">
-                                <label class="settings-tab-title">Sub Parent Account</label>
+                            <a href="/accounting/settings/detail_types" class="settings-tab-item">
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>
@@ -86,11 +86,11 @@
                             <div class="card-box">
                                 <div class="card-box-header">
                                     <h3 class="card-box-title" style="margin: 0; color: #000000;">
-                                        {{ trans_choice('accounting::general.account_subtype', 1) }}
+                                        {{ trans_choice('accounting::lang.parent_account', 1) }}
                                         #{{ $account_subtype->id }}
                                     </h3>
                                 </div>
-                                <div class="card-box-body">
+                                <div class="card-box-body" style="padding-top: 0;">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
