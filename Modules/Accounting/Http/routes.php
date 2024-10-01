@@ -40,6 +40,8 @@ Route::group([
         Route::get('search-coa', 'ChartOfAccountController@searchCoa');
         Route::get('create', 'ChartOfAccountController@create');
         Route::get('get-chart-of-account-options', 'ChartOfAccountController@getChartOfAccountOptions');
+        Route::get('get-account-subtype-options', 'ChartOfAccountController@getAccountSubtypeOptions');
+        Route::get('get-account-detail-type-options', 'ChartOfAccountController@getAccountDetailTypeOptions');
         Route::post('store', 'ChartOfAccountController@store');
         Route::get('{id}/show', 'ChartOfAccountController@show');
         Route::get('{id}/journal-entries-table', 'ChartOfAccountController@getCoaJournalEntriesDataTable');

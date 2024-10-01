@@ -101,6 +101,8 @@ return [
     'account'                                        => 'Account|Accounts',
     'account_type'                                   => 'Account Type|Account Types',
     'parent_account'                                 => 'Parent Account|Parent Accounts',
+    'account_subtype'                                => 'Account Subtype|Account Subtypes',
+    'account_detail_type'                            => 'Account Detail Type|Account Detail Types',
     'sub_parent_account'                             => 'Sub Parent Account|Sub Parent Accounts',
     'chart_of_account'                               => 'Chart of account',
     'parent'                                         => 'Parent',

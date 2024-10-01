@@ -73,8 +73,8 @@ class AccountingSettingsController extends Controller
 			->when($request->filled('account_type'), function ($query) use ($request) {
 				$query->where('account_type', $request->account_type);
 			})
-			->when($request->filled('input_search'), function ($query) use ($request) {
-				$query->where('name', 'LIKE', '%' . $request->input_search . '%');
+			->when($request->filled('search'), function ($query) use ($request) {
+				$query->where('name', 'LIKE', '%' . $request->search . '%');
 			})
 			->orderBy('name')
 			->paginate($request->size ?? 10);
