@@ -86,10 +86,10 @@
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
                             <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
-                                <label class="settings-tab-title">Account Subtypes</label>
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
                             <a href="/accounting/settings/detail_types" class="settings-tab-item">
-                                <label class="settings-tab-title">Detail Types</label>
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>

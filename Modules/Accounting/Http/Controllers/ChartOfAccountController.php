@@ -897,13 +897,18 @@ class ChartOfAccountController extends Controller
             'account_type' => 'nullable',
         ]);
 
-        $results = AccountSubtype::forBusiness()
+        $results = AccountSubtype::select(['account_subtypes.*'])
+            ->addSelect(DB::raw('IF(accounting_code IS NULL, CONCAT(name, " (-)"), CONCAT(name, " (", accounting_code, ")")) as label'))
+            ->forBusiness()
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%');
+                $query->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                    ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
             })
+            ->orderBy('accounting_code')
             ->orderBy('name')
             ->paginate($request->size ?? 10);
 
@@ -920,13 +925,18 @@ class ChartOfAccountController extends Controller
             'account_subtype_id' => 'nullable',
         ]);
 
-        $results = AccountDetailType::forBusiness()
+        $results = AccountDetailType::select(['account_detail_types.*'])
+            ->addSelect(DB::raw('IF(accounting_code IS NULL, CONCAT(name, " (-)"), CONCAT(name, " (", accounting_code, ")")) as label'))
+            ->forBusiness()
             ->when($request->filled('account_subtype_id'), function ($query) use ($request) {
                 $query->where('account_subtype_id', $request->account_subtype_id);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where('name', 'LIKE', '%' . $request->search . '%');
+                $query->where('name', 'LIKE', '%' . $request->search . '%')
+                    ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                    ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
             })
+            ->orderBy('accounting_code')
             ->orderBy('name')
             ->paginate($request->size ?? 10);
 

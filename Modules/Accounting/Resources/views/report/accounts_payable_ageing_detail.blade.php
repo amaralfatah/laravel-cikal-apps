@@ -148,7 +148,10 @@
 							<thead>
 							<tr>
 								<th>{{ trans_choice('accounting::lang.account', 1) }}</th>
-								<th>{{ trans_choice('accounting::lang.sub_parent', 1) }}</th>
+								<th>
+									{{ trans_choice('accounting::lang.account', 1) }}
+									{{ trans_choice('accounting::general.detail_type', 1) }}
+								</th>
 								<th>{{ trans_choice('accounting::lang.date', 1) }}</th>
 								<th>{{ trans_choice('accounting::lang.transaction', 1) }} {{ trans_choice('accounting::lang.type', 1) }}</th>
 								<th>{{ trans_choice('accounting::general.reference', 1) }} {{ trans_choice('accounting::lang.no', 1) }}</th>
@@ -173,37 +176,33 @@
 									<td></td>
 									<td></td>
 								</tr>
-
 								@php
 									$row_counter++;
-									$chart_of_parent_accounts = $data->where('days_passed', $days_passed);
-									$filtered_parent_accounts = $chart_of_parent_accounts
-										->whereNull('parent_account_id')
-										->pluck('chart_of_account_id', 'parent_account_name', 'parent_account_id');
+									$chart_of_account_subtype = $data->where('days_passed', $days_passed);
+									$filtered_account_subtypes = $chart_of_account_subtype->pluck('account_subtype', 'account_subtype_id');
 								@endphp
 
-								@foreach ($filtered_parent_accounts as $parent_account)
+								@foreach ($filtered_account_subtypes as $account_subtype_id => $account_subtype_name)
 									@php
 										$parent2_index = $row_counter;
 									@endphp
 									<tr class="treegrid-{{ $row_counter }} treegrid-parent-{{ $parent1_index }}">
-										<td>{{ ucfirst($parent_account->parent_account_name) }}</td>
+										<td>{{ ucfirst($account_subtype_name) }}</td>
 										<td></td>
 										<td></td>
 										<td></td>
 										<td></td>
 										<td></td>
 									</tr>
-
 									@php
 										$row_counter++;
-										$chart_for_parent_accounts = $chart_of_parent_accounts->where('parent_account_id', $parent_account->chart_of_account_id);
+										$chart_of_account_subtype = $chart_of_account_subtype->where('account_subtype_id', $account_subtype_id);
 									@endphp
 
-									@foreach ($chart_for_parent_accounts as $chart_of_account)
+									@foreach ($chart_of_account_subtype as $chart_of_account)
 										<tr class="treegrid-{{ $row_counter }} treegrid-parent-{{ $parent2_index }}">
 											<td style="min-width: 200px">{{ $chart_of_account->chart_of_account }}</td>
-											<td>{{ $chart_of_account->sub_parent_account_name }}</td>
+											<td>{{ $chart_of_account->account_detail_type }}</td>
 											<td>{{ readable_date($chart_of_account->transaction_date) }}</td>
 											<td>{{ $chart_of_account->transaction_type }}</td>
 											<td>{{ $chart_of_account->ref_no }}</td>
@@ -221,9 +220,10 @@
 									<td></td>
 									<td></td>
 									<td></td>
-									<td style="text-align:right">{{ number_format($chart_of_parent_accounts->sum('amount_due'), 2) }}</td>
+									<td style="text-align:right">{{ number_format($chart_of_account_subtype->sum('amount_due'), 2) }}</td>
 								</tr>
 							@endforeach
+
 							<tr class="font-weight-bold bg-grand-total">
 								<td>{{ trans_choice('accounting::lang.total', 1) }}</td>
 								<td></td>
@@ -234,9 +234,11 @@
 							</tr>
 							</tbody>
 						@endcomponent
+
 					</section>
 				@endslot
 			@endcomponent
+
 		</div>
 	</section>
 @stop

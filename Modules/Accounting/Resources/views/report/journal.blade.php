@@ -173,10 +173,11 @@
 								{{ trans_choice('accounting::lang.type', 1) }}
 							</th>
 							<th>
-								{{ trans_choice('accounting::lang.parent_account', 1) }}
+								{{ trans_choice('accounting::general.account_subtype', 1) }}
 							</th>
 							<th>
-								{{ trans_choice('accounting::lang.sub_parent_account', 1) }}
+								{{ trans_choice('accounting::lang.account', 1) }}
+								{{ trans_choice('accounting::general.detail_type', 1) }}
 							</th>
 							<th>
 								{{ trans_choice('accounting::lang.account', 1) }}
@@ -237,8 +238,8 @@
 											<span>{{ trans_choice('accounting::general.income', 1) }}</span>
 										@endif
 									</td>
-									<td>{{ $key->parent_account_name }}</td>
-									<td>{{ $key->sub_parent_account_name }}</td>
+									<td>{{ $key->account_subtype }}</td>
+									<td>{{ $key->account_detail_type }}</td>
 									<td class="___class_+?44___">
 										<span>{{ $key->account_name }}</span>
 									</td>

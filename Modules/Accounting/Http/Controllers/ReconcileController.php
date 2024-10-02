@@ -24,7 +24,7 @@ class ReconcileController extends Controller
      */
     public function index()
     {
-        $chart_of_accounts = ChartOfAccount::with('parent')->forBusiness()->orderBy('gl_code')->get();
+        $chart_of_accounts = ChartOfAccount::forBusiness()->orderBy('gl_code')->get();
         $business_locations = BusinessLocation::forDropdown(session('business.id'), false);
         $businessSites = BusinessEntities::forDropdown(session('business.id'), false);
         $businessUnits = BusinessUnits::forDropdown(session('business.id'), false);

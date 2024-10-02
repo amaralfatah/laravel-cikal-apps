@@ -4,8 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="createAccountDetailModalLabel">
-                    {{ trans('accounting::lang.create') }} {{ trans('account.account') }}
-                    {{ trans_choice('accounting::general.detail_type', 1) }}
+                    {{ trans('accounting::lang.create') }} {{ trans_choice('accounting::lang.sub_parent_account', 1) }}
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -16,7 +15,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="account_subtype_id"
-                            class="control-label">{{ trans_choice('accounting::general.account_subtype', 1) }}</label>
+                            class="control-label">{{ trans_choice('accounting::lang.parent_account', 1) }}</label>
                         <select name="account_subtype_id" id="account_subtype_id">
                             <!-- Select2 -->
                         </select>
@@ -28,16 +27,20 @@
                     </div>
                     <div class="form-group">
                         <label for="name">{{ trans('accounting::lang.name') }}</label>
-                        <input class="form-control" type="text" name="name" id="name" v-model="name">
+                        <input class="form-control" type="text" name="name" id="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
+                        <input class="form-control" type="text" name="accounting_code" id="accounting_code">
                     </div>
                     <div class="form-group">
                         <label for="description">{{ trans('accounting::lang.description') }}</label>
-                        <textarea class="form-control" type="text" name="description" id="description" v-model="description"></textarea>
+                        <textarea class="form-control" type="text" name="description" id="description"></textarea>
                     </div>
                     <div class="form-group">
                         <div class="checkbox" style="margin: 0;">
                             <label style="display: flex; align-items: center; gap: 8px;">
-                                <input class="input-icheck" name="active" type="checkbox" v-model="active">
+                                <input class="input-icheck" name="active" type="checkbox">
                                 {{ trans('accounting::lang.active') }}
                             </label>
                         </div>

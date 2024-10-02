@@ -72,10 +72,10 @@
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
                             <a href="/accounting/settings/account_subtypes" class="settings-tab-item active">
-                                <label class="settings-tab-title">Account Subtypes</label>
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
                             <a href="/accounting/settings/detail_types" class="settings-tab-item">
-                                <label class="settings-tab-title">Detail Types</label>
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>
@@ -106,7 +106,8 @@
                                                     class="table table-striped table-condensed table-hover data-table"
                                                     style="width: 100%">
                                                     <thead>
-                                                        <th style="width: 65%;">Name</th>
+                                                        <th style="width: 35%;">Name</th>
+                                                        <th style="width: 30%;">Account Code</th>
                                                         <th>Active</th>
                                                         <th style="width: 36px;">Action</th>
                                                     </thead>
@@ -137,7 +138,8 @@
                 scrollX: true,
                 pageLength: 10,
                 order: [
-                    [1, 'asc']
+                    [1, 'asc'],
+                    [0, 'asc'],
                 ],
                 ajax: {
                     url: '/accounting/settings/account_subtypes/table',
@@ -149,7 +151,13 @@
                 },
                 columns: [{
                         data: 'name',
-                        name: 'name'
+                        name: 'name',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'accounting_code',
+                        name: 'accounting_code',
+                        defaultContent: '-'
                     },
                     {
                         data: 'active',
@@ -160,6 +168,7 @@
                         data: 'action',
                         name: 'action',
                         className: 'text-center',
+                        sortable: false
                     },
                 ],
             });

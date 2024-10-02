@@ -71,11 +71,11 @@
                             <a href="/accounting/settings" class="settings-tab-item">
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
-                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
-                                <label class="settings-tab-title">Account Subtypes</label>
+                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item active">
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
-                            <a href="/accounting/settings/detail_types" class="settings-tab-item active">
-                                <label class="settings-tab-title">Detail Types</label>
+                            <a href="/accounting/settings/detail_types" class="settings-tab-item">
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>
@@ -86,11 +86,11 @@
                             <div class="card-box">
                                 <div class="card-box-header">
                                     <h3 class="card-box-title" style="margin: 0; color: #000000;">
-                                        {{ trans_choice('accounting::general.account_subtype', 1) }}
+                                        {{ trans_choice('accounting::lang.parent_account', 1) }}
                                         #{{ $account_subtype->id }}
                                     </h3>
                                 </div>
-                                <div class="card-box-body">
+                                <div class="card-box-body" style="padding-top: 0;">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
@@ -118,6 +118,18 @@
                                                 <input class="form-control" type="text" name="name"
                                                     value="{{ old('name', $account_subtype->name) }}">
                                                 @error('name')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
+                                                <input class="form-control" type="text" name="accounting_code"
+                                                    value="{{ old('accounting_code', $account_subtype->accounting_code) }}">
+                                                @error('accounting_code')
                                                     <span class="invalid-feedback" role="alert">
                                                         <strong>{{ $message }}</strong>
                                                     </span>

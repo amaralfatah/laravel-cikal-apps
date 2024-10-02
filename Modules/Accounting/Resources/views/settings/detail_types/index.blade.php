@@ -72,10 +72,10 @@
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
                             <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
-                                <label class="settings-tab-title">Account Subtypes</label>
+                                <label class="settings-tab-title">Parent Accounts</label>
                             </a>
                             <a href="/accounting/settings/detail_types" class="settings-tab-item active">
-                                <label class="settings-tab-title">Detail Types</label>
+                                <label class="settings-tab-title">Sub Parent Accounts</label>
                             </a>
                         </div>
                     </div>
@@ -86,7 +86,7 @@
                                     <div class="card-box-header">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
                                             <h3 class="card-box-title" style="margin: 0; color: #555555;">
-                                                Account Detail Types
+                                                Sub Parent Accounts
                                             </h3>
                                             <a href="#" class="btn btn-primary" data-toggle="modal"
                                                 data-target="#createAccountDetailModal" class="btn btn-primary">
@@ -100,8 +100,9 @@
                                             class="table table-striped table-condensed table-hover data-table"
                                             style="width: 100%">
                                             <thead>
-                                                <th>Account Subtype</th>
-                                                <th style="min-width: 300px;">Name</th>
+                                                <th>Parent Account</th>
+                                                <th style="min-width: 250px;">Name</th>
+                                                <th style="min-width: 100px;">Account Code</th>
                                                 <th>Active</th>
                                                 <th style="width: 36px;">Action</th>
                                             </thead>
@@ -130,7 +131,8 @@
                 scrollX: true,
                 pageLength: 10,
                 order: [
-                    [0, 'asc']
+                    [2, 'asc'],
+                    [1, 'asc'],
                 ],
                 ajax: {
                     url: '/accounting/settings/detail_types/table',
@@ -142,7 +144,13 @@
                     },
                     {
                         data: 'name',
-                        name: 'name'
+                        name: 'name',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'accounting_code',
+                        name: 'accounting_code',
+                        defaultContent: '-'
                     },
                     {
                         data: 'active',
@@ -153,6 +161,7 @@
                         data: 'action',
                         name: 'action',
                         className: 'text-center',
+                        sortable: false
                     },
                 ],
             });
@@ -185,7 +194,7 @@
 
             $('#createAccountDetailModal #account_subtype_id').select2({
                 width: '100%',
-                placeholder: "Account Subtype",
+                placeholder: "Parent Account",
                 ajax: {
                     url: "/accounting/settings/account_subtypes/get-account-subtype-options",
                     dataType: 'json',
@@ -200,7 +209,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 

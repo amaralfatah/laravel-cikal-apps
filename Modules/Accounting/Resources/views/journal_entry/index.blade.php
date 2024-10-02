@@ -128,10 +128,10 @@
                                             {{ trans_choice('accounting::lang.account', 1) }}
                                         </th>
                                         <th>
-                                            {{ trans_choice('accounting::lang.parent_account', 1) }}
+                                            {{ trans_choice('accounting::lang.account_subtype', 1) }}
                                         </th>
                                         <th>
-                                            {{ trans_choice('accounting::lang.sub_parent_account', 1) }}
+                                            {{ trans_choice('accounting::lang.account_detail_type', 1) }}
                                         </th>
                                         <th style="text-align: right">
                                             {{ trans_choice('accounting::general.debit', 1) }}
@@ -303,12 +303,12 @@
                         name: 'account_name'
                     },
                     {
-                        data: 'parent_account_name',
-                        name: 'parent_account_name'
+                        data: 'account_subtype',
+                        name: 'account_subtype'
                     },
                     {
-                        data: 'sub_parent_account_name',
-                        name: 'sub_parent_account_name'
+                        data: 'account_detail_type',
+                        name: 'account_detail_type'
                     },
                     {
                         data: 'debit',

@@ -78,27 +78,26 @@
 		</tr>
 		@php
 			$row_counter++;
-			$filtered_parent_accounts = $parent_accounts->where('account_type', $account_type);
+			$filtered_account_subtypes = $account_subtypes->where('account_type', $account_type);
 			$chart_of_account_type = $data->where('account_type', $account_type);
 		@endphp
 
-		@foreach ($filtered_parent_accounts as $parent_account)
+		@foreach ($filtered_account_subtypes as $account_subtype)
 			@php
 				$parent2_index = $row_counter;
 			@endphp
 			<tr class="treegrid-{{ $row_counter }} treegrid-parent-{{ $parent1_index }}">
-				<td>
-					{{ ucfirst($parent_account->name) }}</td>
+				<td>{{ ucfirst($account_subtype->name) }}</td>
 				<td></td>
 				<td></td>
 				<td></td>
 			</tr>
 			@php
 				$row_counter++;
-				$chart_of_parent_accounts = $chart_of_account_type->where('parent_account_id', $parent_account->id);
+				$chart_of_account_subtype = $chart_of_account_type->where('account_subtype_id', $account_subtype->id);
 			@endphp
 
-			@foreach ($chart_of_parent_accounts as $chart_of_account)
+			@foreach ($chart_of_account_subtype as $chart_of_account)
 				<tr class="treegrid-{{ $row_counter }} treegrid-parent-{{ $parent2_index }}">
 					<td style="min-width: 200px">{{ $chart_of_account->name }}</td>
 					<td>{{ $chart_of_account->gl_code }}</td>

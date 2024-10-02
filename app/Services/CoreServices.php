@@ -171,8 +171,8 @@ class CoreServices
                 'coaHasLocations.businessEntity',
                 'coaHasLocations.businessLocation',
                 'coaHasLocations.businessUnit',
-                'parent',
-                'subParent',
+                'accountSubtype',
+                'accountDetailType',
                 'currency'
             ])->when($request->filled('group'), function ($query) use ($request) {
                 $query->where('group', $request->group);
