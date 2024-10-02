@@ -193,12 +193,13 @@
                                             <select name="business_entity[]" id="business-entity"
                                                 class="form-control select2 @error('business_entity') is-invalid @enderror"
                                                 @if (old('all_entities')) disabled @endif multiple>
-                                                @foreach ($business_entities as $key => $business_entity)
-                                                    <option value="{{ $key }}"
-                                                        @if (old('business_entity') == $business_entity) selected @endif>
-                                                        {{ $business_entity }}
-                                                    </option>
-                                                @endforeach
+                                                @if (!empty($business_entities))
+                                                    @foreach ($business_entities as $key => $entity)
+                                                        <option value="{{ $key }}">
+                                                            {{ $entity }}
+                                                        </option>
+                                                    @endforeach
+                                                @endif
                                             </select>
                                             @error('business_entity')
                                                 <span class="invalid-feedback" role="alert">
@@ -214,7 +215,13 @@
                                             <select name="business_sites[]" id="business-sites"
                                                 class="form-control select2 @error('business_sites') is-invalid @enderror"
                                                 @if (old('all_entities')) disabled @endif multiple>
-
+                                                @if (!empty($business_sites))
+                                                    @foreach ($business_sites as $site)
+                                                        <option value="{{ $site->id }}">
+                                                            {{ $site->name }} - {{ $site->alias }} - {{ $site->businessEntity->name  }}
+                                                        </option>
+                                                    @endforeach
+                                                @endif
                                             </select>
                                             @error('business_sites')
                                                 <span class="invalid-feedback" role="alert">
@@ -429,6 +436,7 @@
 
 @section('javascript')
     <script>
+        let businessEntityOptions = [];
         let businessSiteOptions = [];
 
         function initAccountSubtypeSelect2() {
@@ -529,29 +537,6 @@
             }
         }
 
-        function toggleHasAllEntities() {
-            const isChecked = $('#all-entities').is(':checked');
-            if (isChecked) {
-                $('#business-entity').select2({
-                    disabled: true,
-                    closeOnSelect: false,
-                })
-                $('#business-sites').select2({
-                    disabled: true,
-                    closeOnSelect: false,
-                })
-            } else {
-                $('#business-entity').select2({
-                    disabled: false,
-                    closeOnSelect: false,
-                })
-                $('#business-sites').select2({
-                    disabled: false,
-                    closeOnSelect: false,
-                })
-            }
-        }
-
         function getSiteByEntities() {
             const businessEntity = $('#business-entity').val();
             if (businessEntity) {
@@ -589,9 +574,18 @@
             }
         }
 
+        function filterSelectedAllEntitiesAndSites() {
+            $("#business-entity > option").prop("selected", "selected")
+            $("#business-sites > option").prop("selected", "selected")
+
+            $("#business-entity").trigger("change");
+            $("#business-sites").trigger("change");
+        }
+
         function filterSelectedEntitySites() {
             const businessEntityIds = $('#business-entity').val();
             const businessSiteIds = $('#business-sites').val();
+
             const filteredBusinessSiteIds = businessSiteOptions
                 .filter((item) => businessSiteIds.includes(item.id.toString()))
                 .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
@@ -651,7 +645,6 @@
             });
 
             $('#business-entity').on('change', function() {
-                filterSelectedEntitySites();
                 getSiteByEntities();
             })
 
@@ -661,7 +654,30 @@
             });
 
             $('#has-opening-balance').on('change', toggleHasOpeningBalance);
-            $('#all-entities').on('change', toggleHasAllEntities);
+            $('#all-entities').on('change', function() {
+                const isChecked = $('#all-entities').is(':checked');
+                const businessEntity = $('#business-entity').val();
+                const businessSite = $('#business-sites').val();
+                if (isChecked) {
+                    $('#business-entity').select2({
+                        disabled: true
+                    })
+                    $('#business-sites').select2({
+                        disabled: true
+                    })
+                    filterSelectedAllEntitiesAndSites();
+
+                } else {
+                    $('#business-entity').select2({
+                        disabled: false
+                    })
+                    $('#business-sites').select2({
+                        disabled: false
+                    })
+                    $('#business-entity').val(null).change();
+                    $('#business-sites').val(null).change();
+                }
+            });
 
             $('#departments').select2({
                 width: '100%',

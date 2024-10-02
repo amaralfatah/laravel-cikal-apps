@@ -161,6 +161,7 @@ Route::group([
 
   Route::get('business-entities/all', [ChartOfAccountController::class, "getBusinessEntities"]);
   Route::get('business-entities/site-by-entities', [ChartOfAccountController::class, "getSiteByEntities"]);
+  Route::get('business-sites/all', [ChartOfAccountController::class, "getAllSites"]);
 });
 
 //Media

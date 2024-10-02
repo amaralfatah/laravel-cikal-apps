@@ -242,6 +242,7 @@ class ChartOfAccountController extends Controller
 
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, false);
+        $business_sites = BusinessLocationSite::where("business_id", $business_id)->with("businessEntity")->get();
         $categories = Category::forDropdown($business_id, null);
 
         return view(
@@ -254,6 +255,7 @@ class ChartOfAccountController extends Controller
                 'selected_account_subtype' => $selectedAccountSubtype,
                 'selected_account_detail_type' => $selectedAccountDetailType,
                 'business_entities' => $business_locations,
+                'business_sites' => $business_sites,
                 'departments' => $categories,
                 'selected_all_entities' => $selectedAllEntities
             ],
@@ -557,6 +559,7 @@ class ChartOfAccountController extends Controller
                 $selectedBusinessSites = $coa->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique();
             }
 
+            $business_sites = BusinessLocationSite::where("business_id", $business_id)->with("businessEntity")->get();
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [
@@ -567,6 +570,7 @@ class ChartOfAccountController extends Controller
                     'selected_account_subtype' => $selectedAccountSubtype,
                     'selected_account_detail_type' => $selectedAccountDetailType,
                     'business_entities' => $business_entities,
+                    'business_sites' => $business_sites,
                     'coa_location' => $coa_location ?? null,
                     'selected_business_site' =>  $selectedBusinessSite ?? null,
                     'selected_business_unit' =>  $selectedBusinessUnit ?? null,
@@ -961,6 +965,13 @@ class ChartOfAccountController extends Controller
         $business_id = request()->session()->get('user.business_id');
         $businessSites = BusinessLocationSite::where('business_id', $business_id)
             ->whereIn('business_sites_id', $request->business_entities)->with('businessEntity')->get();
+        return response()->json(['data' => $businessSites]);
+    }
+
+    public function getAllSites(Request $request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $businessSites = BusinessLocationSite::where('business_id', $business_id)->get();
         return response()->json(['data' => $businessSites]);
     }
 }

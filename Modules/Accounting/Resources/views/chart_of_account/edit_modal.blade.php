@@ -148,13 +148,12 @@
                                 class="control-label">{{ trans_choice('accounting::general.business_entities', 1) }}</label>
                             <select name="business_entity[]" id="business-entity"
                                 class="form-control select2 @error('business_entity') is-invalid @enderror" multiple>
-                                @if (!empty($selected_business_entities))
-                                    @foreach ($selected_business_entities as $selected_entity)
-                                        <option value="{{ $selected_entity->id }}" selected>
-                                            {{ $selected_entity->name }} - ({{ $selected_entity->alias }})
-                                        </option>
-                                    @endforeach
-                                @endif
+                                @foreach ($business_entities as $key => $entity)
+                                    <option value="{{ $key }}"
+                                        {{ !empty($selected_business_entities) && in_array($key, $selected_business_entities->pluck('id')->toArray()) ? 'selected' : '' }}>
+                                        {{ $entity }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -164,13 +163,13 @@
                                 class="control-label">{{ trans_choice('accounting::general.business_sites', 1) }}</label>
                             <select name="business_sites[]" id="business-sites"
                                 class="form-control select2 @error('business_sites') is-invalid @enderror" multiple>
-                                @if (!empty($selected_business_sites))
-                                    @foreach ($selected_business_sites as $selected_site)
-                                        <option value="{{ $selected_site->id }}" selected>
-                                            {{ $selected_site->name }} - ({{ $selected_site->alias }})
-                                        </option>
-                                    @endforeach
-                                @endif
+                                @foreach ($business_sites as $key => $site)
+                                    <option value="{{ $site->id }}"
+                                        {{ !empty($selected_business_sites) && $selected_business_sites->contains('id', $site->id) ? 'selected' : '' }}>
+                                        {{ $site->name }} - {{ $site->alias }} -
+                                         {{ $site->businessEntity->name }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -287,12 +286,6 @@
 </div>
 
 <script text="text/javascript">
-    @if (!empty($selected_business_sites))
-        let businessSiteOptions = @json($selected_business_sites);
-    @else
-        let businessSiteOptions = [];
-    @endif
-
     function initAccountSubtypeSelect2() {
         const coaId = $('#coa_id').val();
         const accountType = $('#account-type').val();
@@ -389,35 +382,17 @@
             placeholder: "Business Entity",
             multiple: true,
             allowClear: true,
-            ajax: {
-                url: `/accounting/business-entities/all`,
-                dataType: 'json',
-                method: 'GET',
-                delay: 250,
-                data: function(params) {
-                    return {
-                        coaId: coaId,
-                    };
-                },
-                processResults: function(res) {
-                    const results = (res.data || []).map(function(item) {
-                        return {
-                            id: item.id,
-                            text: item.name
-                        };
-                    });
-
-                    return {
-                        results: results
-                    };
-                }
-            }
         })
 
-        initBusinessSites()
+
     }
 
     function filterSelectedEntitySites() {
+        @if (!empty($selected_business_sites))
+            let businessSiteOptions = @json($selected_business_sites);
+        @else
+            let businessSiteOptions = [];
+        @endif
         const businessEntityIds = $('#business-entity').val();
         const businessSiteIds = $('#business-sites').val();
         const filteredBusinessSiteIds = businessSiteOptions
@@ -437,69 +412,7 @@
             placeholder: "Business Sites",
             multiple: true,
             allowClear: true,
-            ajax: {
-                url: `/accounting/business-entities/site-by-entities`,
-                dataType: 'json',
-                delay: 250,
-                data: function(params) {
-                    return {
-                        business_entities: businessEntity,
-                    };
-                },
-                processResults: function(res) {
-                    const data = res.data || [];
-                    businessSiteOptions = data;
-
-                    const results = data.map(function(item) {
-                        return {
-                            id: item.id,
-                            text: item.name + ' ' + `(${item.business_entity?.alias})`
-                        };
-                    });
-
-                    return {
-                        results: results
-                    };
-                }
-            }
         })
-
-        initBusinessUnits();
-    }
-
-    function initBusinessUnits() {
-        const businessSites = $('#business-sites').val();
-        if (businessSites) {
-            $('#business-units').select2({
-                width: '100%',
-                placeholder: "Business Units",
-                allowClear: true,
-                multiple: true,
-                ajax: {
-                    url: `/business-units/unit-by-site/${businessSites}`,
-                    dataType: 'json',
-                    delay: 250,
-                    data: function(params) {
-                        return {
-                            search: params.term,
-                            page: params.page,
-                        };
-                    },
-                    processResults: function(res) {
-                        const results = Object.entries(res).map(([key, value]) => {
-                            return {
-                                id: key,
-                                text: value
-                            };
-                        });
-
-                        return {
-                            results: results
-                        };
-                    }
-                }
-            });
-        }
     }
 
     function initDepartments() {
@@ -540,22 +453,53 @@
         }
     }
 
+    function filterSelectedAllEntitiesAndSites() {
+        $("#business-entity > option").prop("selected", "selected")
+        $("#business-sites > option").prop("selected", "selected")
+
+        $("#business-entity").trigger("change");
+        $("#business-sites").trigger("change");
+    }
+
     function toggleHasAllEntities() {
         const isChecked = $('#all-entities').is(':checked');
+        @if (!empty($selected_business_entities))
+            let selectedBusinessEntities = @json($selected_business_entities->pluck('name', 'id'));
+        @else
+            let selectedBusinessEntities = [];
+        @endif
+
+        @if (!empty($selected_business_sites))
+            let businessSiteOptions = @json($selected_business_sites->pluck('name', 'id'));
+        @else
+            let businessSiteOptions = [];
+        @endif
+
         if (isChecked) {
+            initBusinessEntity()
+            initBusinessSites()
             $('#business-entity').select2({
-                disabled: true
-            })
+                disabled: true,
+            });
             $('#business-sites').select2({
-                disabled: true
-            })
+                disabled: true,
+            });
+            filterSelectedAllEntitiesAndSites()
         } else {
             $('#business-entity').select2({
-                disabled: false
-            })
+                disabled: false,
+                data: Object.entries(selectedBusinessEntities).map(([id, name]) => ({
+                    id,
+                    text: name
+                }))
+            }).val(Object.keys(selectedBusinessEntities)).trigger('change');
             $('#business-sites').select2({
-                disabled: false
-            })
+                disabled: false,
+                data: Object.entries(businessSiteOptions).map(([id, name]) => ({
+                    id,
+                    text: name
+                }))
+            }).val(Object.keys(businessSiteOptions)).trigger('change');
         }
     }
 
@@ -609,6 +553,7 @@
         initAccountSubtypeSelect2();
         initAccountDetailTypeSelect2();
         initBusinessEntity()
+        initBusinessSites()
         initDepartments();
         toggleHasOpeningBalance();
 
@@ -623,13 +568,7 @@
         });
 
         $('#business-entity').on('change', function() {
-            filterSelectedEntitySites();
-            initBusinessSites()
-        })
-
-        $('#business-sites').on('change', function() {
-            const businessUnits = $('#business-units').val(null);
-            initBusinessUnits();
+            filterSelectedEntitySites()
         })
 
         $('#has-opening-balance').on('change', toggleHasOpeningBalance);
