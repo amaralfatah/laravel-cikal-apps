@@ -1,102 +1,181 @@
-@extends('accounting::settings.layout')
-@section('tab-title')
-	{{ trans_choice('accounting::general.account_subtype', 2) }}
+@extends('accounting::layouts.app')
+
+@section('title')
+    {{ trans_choice('accounting::lang.setting', 2) }}
 @endsection
 
-@section('tab-content')
-	<!-- Main content -->
-	<section class="content no-print" id="vue-app">
-		<div class="row">
+@section('css')
+    <style>
+        .settings-tab-container {
+            display: flex;
+            align-items: end;
+            width: 100%;
+            overflow-x: auto;
+        }
 
-			@component('accounting::components.box')
-				@slot('title')
-					{{ trans_choice('accounting::general.account_subtype', 1) }}
-					#{{ $account_subtype->id }}
-				@endslot
+        .settings-tab-item {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            min-height: 72px;
+            position: relative;
+        }
 
-				@slot('body')
-					<!-- Main content -->
-					<section class="content" id="vue-app">
-						<div class="card">
+        .settings-tab-item:hover::after,
+        .settings-tab-item.active::after {
+            content: '';
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            border-bottom: 3px solid var(--cikal-orange);
+        }
 
-							<form action="{{ url('accounting/settings/account_subtypes/' . $account_subtype->id . '/update') }}"
-							      method="post">
-								<div class="card-body p-0">
-									@csrf
-									<div class="form-group">
-										<label for="account_type"
-										       class="control-label">{{ trans_choice('accounting::general.account', 1) }}
-											{{ trans_choice('accounting::lang.type', 1) }}</label>
-										<v-select label="name" :options="account_types" :reduce="account => account.id"
-										          v-model="account_subtype.id">
-											<template #search="{attributes, events}">
-												<input autocomplete="off"
-												       class="vs__search @error('account_type') is-invalid @enderror"
-												       v-bind="attributes" v-bind:required="!account_subtype.id"
-												       v-on="events" />
-											</template>
-										</v-select>
-										<input type="hidden" name="account_type" v-model="account_subtype.id">
-										@error('account_type')
-										<span class="invalid-feedback" role="alert">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-										@enderror
-									</div>
+        .settings-tab-title {
+            font-size: 16px;
+            font-weight: normal;
+            color: #555555;
+            cursor: pointer;
+        }
 
-									<div class="form-group">
-										<label for="name">{{ trans('accounting::lang.name') }}</label>
-										<input class="form-control" type="text" name="name" v-model="name">
-									</div>
-
-									<div class="form-group">
-										<label for="description">{{ trans('accounting::lang.description') }}</label>
-										<textarea class="form-control" type="text" name="description"
-										          v-model="description"></textarea>
-									</div>
-
-									<div class="form-group">
-										<div class="checkbox">
-											<label>
-												<input class="input-icheck" name="active" type="checkbox"
-												       v-model="active">
-												{{ trans('accounting::lang.active') }}
-											</label>
-										</div>
-									</div>
-
-								</div>
-
-								<div class="card-footer">
-									<button type="submit"
-									        class="btn btn-primary float-right">{{ trans_choice('accounting::lang.save', 1) }}</button>
-								</div>
-
-							</form>
-
-						</div>
-					</section>
-				@endslot
-			@endcomponent
-		</div>
-	</section>
-
+        .settings-tab-item:hover .settings-tab-title,
+        .settings-tab-item.active .settings-tab-title {
+            font-weight: 500;
+            color: var(--cikal-orange);
+        }
+    </style>
 @endsection
 
-@section('tab-javascript')
-	<script>
-        const app = new Vue({
-            el: '#vue-app',
-            data: {
-                account_types: {!! json_encode($account_types) !!},
-                account_subtype: {
-                    id: "{{ old('account_type', $account_subtype->account_type) }}",
-                    name: "{{ old('account_type', $account_subtype->account_type) }}",
-                },
-                name: "{{ old('name', $account_subtype->name) }}",
-                description: "{{ old('description', $account_subtype->description) }}",
-                active: {{ old('active', $account_subtype->active) ? 1 : 0 }},
-            },
+@section('content')
+    <!-- Content Header (Page header) -->
+    @component('accounting::components.section_header')
+        @slot('title')
+            {{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}
+        @endslot
+    @endcomponent
+    <!-- ! Content Header (Page header) -->
+
+    <!-- Page Navigation -->
+    @include('accounting::layouts.nav')
+    <!-- ! Page Navigation -->
+
+    <!-- Main content -->
+    <section class="content no-print">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card-box">
+                    <div class="card-box-header" style="padding-top: 8px; padding-bottom: 0;">
+                        <div class="settings-tab-container">
+                            <a href="/accounting/settings" class="settings-tab-item">
+                                <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
+                            </a>
+                            <a href="/accounting/settings/account_subtypes" class="settings-tab-item">
+                                <label class="settings-tab-title">Account Subtypes</label>
+                            </a>
+                            <a href="/accounting/settings/detail_types" class="settings-tab-item active">
+                                <label class="settings-tab-title">Detail Types</label>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-box-body">
+                        <form action="{{ url('accounting/settings/account_subtypes/' . $account_subtype->id . '/update') }}"
+                            method="post">
+                            @csrf
+                            <div class="card-box">
+                                <div class="card-box-header">
+                                    <h3 class="card-box-title" style="margin: 0; color: #000000;">
+                                        {{ trans_choice('accounting::general.account_subtype', 1) }}
+                                        #{{ $account_subtype->id }}
+                                    </h3>
+                                </div>
+                                <div class="card-box-body">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label for="account_type"
+                                                    class="control-label">{{ trans_choice('accounting::general.account', 1) }}
+                                                    {{ trans_choice('accounting::lang.type', 1) }}</label>
+                                                <select name="account_type" id="account_type" class="form-control">
+                                                    @foreach ($account_types as $account_type)
+                                                        <option value="{{ $account_type->id }}"
+                                                            {{ $selected_account_type == $account_type->id ? 'selected' : '' }}>
+                                                            {{ $account_type->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('account_type')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label for="name">{{ trans('accounting::lang.name') }}</label>
+                                                <input class="form-control" type="text" name="name"
+                                                    value="{{ old('name', $account_subtype->name) }}">
+                                                @error('name')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label
+                                                    for="description">{{ trans('accounting::lang.description') }}</label>
+                                                <textarea class="form-control" type="text" name="description">{{ old('description', $account_subtype->description) }}</textarea>
+                                                @error('description')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <div class="checkbox" style="margin: 0;">
+                                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                                        <input class="input-icheck" name="active" type="checkbox"
+                                                            {{ old('active', $account_subtype->active) ? 'checked' : '' }}>
+                                                        {{ trans('accounting::lang.active') }}
+                                                    </label>
+                                                </div>
+                                                @error('active')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-box-footer">
+                                    <div style="display: flex; align-items: center; justify-content: end;">
+                                        <button type="submit"
+                                            class="btn btn-primary">{{ trans_choice('accounting::lang.save', 1) }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection
+
+@section('javascript')
+    <script>
+        $(function() {
+            $('#createAccountSubtypeModal #account_type').select2({
+                width: '100%',
+                placeholder: 'Account Type',
+            });
         });
-	</script>
+    </script>
 @endsection

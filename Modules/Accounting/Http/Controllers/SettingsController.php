@@ -25,7 +25,7 @@ class SettingsController extends Controller
      *
      * @return void
      */
-    public function __construct(AccountingUtil $accountingUtil, ModuleUtil $moduleUtil)
+    public function __construct(AccountingUtil $accountingUtil, protected ModuleUtil $moduleUtil)
     {
         $this->moduleUtil = $moduleUtil;
         $this->accountingUtil = $accountingUtil;
@@ -46,11 +46,10 @@ class SettingsController extends Controller
         }
 
         $account_sub_types = AccountingAccountType::where('account_type', 'sub_type')
-                                    ->where(function ($q) use ($business_id) {
-                                        $q->whereNull('business_id')
-                                        ->orWhere('business_id', $business_id);
-                                    })
-                                    ->get();
+            ->where(function ($q) use ($business_id) {
+                $q->whereNull('business_id')
+                    ->orWhere('business_id', $business_id);
+            })->get();
 
         $account_types = AccountingAccountType::accounting_primary_type();
 
@@ -58,7 +57,7 @@ class SettingsController extends Controller
 
         $business_locations = BusinessLocation::where('business_id', $business_id)->get();
 
-         $expence_categories = ExpenseCategory::where('business_id', $business_id)->get();
+        $expence_categories = ExpenseCategory::where('business_id', $business_id)->get();
 
         return view('accounting::settings.index')->with(compact('account_sub_types', 'account_types', 'accounting_settings', 'business_locations', 'expence_categories'));
     }
@@ -115,8 +114,10 @@ class SettingsController extends Controller
     {
         $business_id = request()->session()->get('user.business_id');
 
-        if (! (auth()->user()->can('superadmin') || ($this->moduleUtil->hasThePermissionInSubscription($business_id,
-        'accounting_module')))) {
+        if (! (auth()->user()->can('superadmin') || ($this->moduleUtil->hasThePermissionInSubscription(
+            $business_id,
+            'accounting_module'
+        )))) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -124,22 +125,24 @@ class SettingsController extends Controller
             $accounting_settings = $request->only(['journal_entry_prefix', 'transfer_prefix', 'accounting_default_map']);
 
             Business::where('id', $business_id)
-                        ->update(['accounting_settings' => json_encode($accounting_settings)]);
-            
+                ->update(['accounting_settings' => json_encode($accounting_settings)]);
+
             //Update accounting_default_map for each locations
             $accounting_default_map = $request->get('accounting_default_map');
-            foreach($accounting_default_map as $location_id => $details){
+            foreach ($accounting_default_map as $location_id => $details) {
                 BusinessLocation::where('id', $location_id)
                     ->update(['accounting_default_map' => json_encode($details)]);
             }
 
-            $output = ['success' => true,
+            $output = [
+                'success' => true,
                 'msg' => __('lang_v1.updated_success'),
             ];
         } catch (\Exception $e) {
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-            $output = ['success' => false,
+            $output = [
+                'success' => false,
                 'msg' => __('messages.something_went_wrong'),
             ];
         }

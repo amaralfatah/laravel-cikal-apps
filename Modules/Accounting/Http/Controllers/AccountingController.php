@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Http\Controllers;
 
+use App\Account;
 use App\BusinessEntities;
 use App\BusinessLocationSite;
 use App\BusinessUnits;
@@ -443,6 +444,12 @@ class AccountingController extends Controller
 	public function getBusinessUnitOptions(Request $request)
 	{
 		$results = BusinessUnits::forOptions($request, true, true);
+		return response()->json(['data' => $results]);
+	}
+
+	public function getPaymentAccountOptions(Request $request)
+	{
+		$results = Account::forOptions($request, true, true);
 		return response()->json(['data' => $results]);
 	}
 }

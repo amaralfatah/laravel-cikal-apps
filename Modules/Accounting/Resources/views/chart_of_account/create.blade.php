@@ -79,21 +79,20 @@
                                     </div>
                                 </div>
 
-                                {{-- Parent & Sub Parent --}}
+                                {{-- Account Subtype & Account Detail Type --}}
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="parent-account" class="control-label">Parent Account</label>
-                                            <select name="parent_id" id="parent-account"
-                                                class="form-control select2 @error('parent_id') is-invalid @enderror">
-                                                @if (!empty($selected_parent_account))
-                                                    <option value="{{ $selected_parent_account->id }}" selected>
-                                                        {{ $selected_parent_account->name }}
-                                                        ({{ $selected_parent_account->accounting_code }})
+                                            <label for="account-subtype" class="control-label">Account Subtype</label>
+                                            <select name="account_subtype_id" id="account-subtype"
+                                                class="form-control select2 @error('account_subtype_id') is-invalid @enderror">
+                                                @if (!empty($selected_account_subtype))
+                                                    <option value="{{ $selected_account_subtype->id }}" selected>
+                                                        {{ $selected_account_subtype->name }}
                                                     </option>
                                                 @endif
                                             </select>
-                                            @error('parent_id')
+                                            @error('account_subtype_id')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -102,17 +101,17 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="sub-parent-account" class="control-label">Sub Parent Account</label>
-                                            <select name="sub_parent_id" id="sub-parent-account"
-                                                class="form-control select2 @error('parent_id') is-invalid @enderror">
-                                                @if (!empty($selected_sub_parent_account))
-                                                    <option value="{{ $selected_sub_parent_account->id }}" selected>
-                                                        {{ $selected_sub_parent_account->name }}
-                                                        ({{ $selected_sub_parent_account->accounting_code }})
+                                            <label for="account-detail-type" class="control-label">Account Detail
+                                                Type</label>
+                                            <select name="account_detail_type_id" id="account-detail-type"
+                                                class="form-control select2 @error('account_detail_type_id') is-invalid @enderror">
+                                                @if (!empty($selected_account_detail_type))
+                                                    <option value="{{ $selected_account_detail_type->id }}" selected>
+                                                        {{ $selected_account_detail_type->name }}
                                                     </option>
                                                 @endif
                                             </select>
-                                            @error('sub_parent_id')
+                                            @error('account_detail_type_id')
                                                 <span class="invalid-feedback" role="alert">
                                                     <strong>{{ $message }}</strong>
                                                 </span>
@@ -195,12 +194,13 @@
                                             <select name="business_entity[]" id="business-entity"
                                                 class="form-control select2 @error('business_entity') is-invalid @enderror"
                                                 @if (old('all_entities')) disabled @endif multiple>
-                                                @foreach ($business_entities as $key => $business_entity)
-                                                    <option value="{{ $key }}"
-                                                        @if (old('business_entity') == $business_entity) selected @endif>
-                                                        {{ $business_entity }}
-                                                    </option>
-                                                @endforeach
+                                                @if (!empty($business_entities))
+                                                    @foreach ($business_entities as $key => $entity)
+                                                        <option value="{{ $key }}">
+                                                            {{ $entity }}
+                                                        </option>
+                                                    @endforeach
+                                                @endif
                                             </select>
                                             @error('business_entity')
                                                 <span class="invalid-feedback" role="alert">
@@ -216,7 +216,13 @@
                                             <select name="business_sites[]" id="business-sites"
                                                 class="form-control select2 @error('business_sites') is-invalid @enderror"
                                                 @if (old('all_entities')) disabled @endif multiple>
-
+                                                @if (!empty($business_sites))
+                                                    @foreach ($business_sites as $site)
+                                                        <option value="{{ $site->id }}">
+                                                            {{ $site->name }} - {{ $site->alias }} - {{ $site->businessEntity->name  }}
+                                                        </option>
+                                                    @endforeach
+                                                @endif
                                             </select>
                                             @error('business_sites')
                                                 <span class="invalid-feedback" role="alert">
@@ -431,18 +437,19 @@
 
 @section('javascript')
     <script>
+        let businessEntityOptions = [];
         let businessSiteOptions = [];
 
-        function initParentAccountSelect2() {
+        function initAccountSubtypeSelect2() {
             const accountType = $('#account-type').val();
 
             if (accountType) {
-                $('#parent-account').select2({
+                $('#account-subtype').select2({
                     width: '100%',
-                    placeholder: "Parent Account",
+                    placeholder: "Account Subtype",
                     allowClear: true,
                     ajax: {
-                        url: "/accounting/chart_of_account/get-chart-of-account-options",
+                        url: "/accounting/chart_of_account/get-account-subtype-options",
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -456,7 +463,7 @@
                             const results = (res.data.data || []).map(function(item) {
                                 return {
                                     id: item.id,
-                                    text: item.label
+                                    text: item.name
                                 };
                             });
 
@@ -467,24 +474,24 @@
                     }
                 });
             } else {
-                $('#parent-account').select2({
+                $('#account-subtype').select2({
                     width: '100%'
                 });
-                $('#parent-account').val(null).trigger('change');
+                $('#account-subtype').val(null).trigger('change');
             }
         }
 
-        function initSubParentAccountSelect2() {
+        function initAccountDetailTypeSelect2() {
             const accountType = $('#account-type').val();
-            const parentAccountId = $('#parent-account').val();
+            const accountSubtypeId = $('#account-subtype').val();
 
-            if (accountType && parentAccountId) {
-                $('#sub-parent-account').select2({
+            if (accountType && accountSubtypeId) {
+                $('#account-detail-type').select2({
                     width: '100%',
-                    placeholder: "Sub Parent Account",
+                    placeholder: "Account Detail Type",
                     allowClear: true,
                     ajax: {
-                        url: "/accounting/chart_of_account/get-chart-of-account-options",
+                        url: "/accounting/chart_of_account/get-account-detail-type-options",
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -492,14 +499,14 @@
                                 search: params.term,
                                 page: params.page,
                                 account_type: accountType,
-                                parent_id: parentAccountId,
+                                account_subtype_id: accountSubtypeId,
                             };
                         },
                         processResults: function(res) {
                             const results = (res.data.data || []).map(function(item) {
                                 return {
                                     id: item.id,
-                                    text: item.label
+                                    text: item.name
                                 };
                             });
 
@@ -510,11 +517,11 @@
                     }
                 });
             } else {
-                $('#sub-parent-account').select2({
+                $('#account-detail-type').select2({
                     width: '100%',
-                    placeholder: "Sub Parent Account",
+                    placeholder: "Account Detail Type",
                 });
-                $('#sub-parent-account').val(null).trigger('change');
+                $('#account-detail-type').val(null).trigger('change');
             }
         }
 
@@ -527,29 +534,6 @@
                 $('#has-opening-balance-row').slideUp();
                 $('#opening-balance').val(null).trigger('change');
                 $('#payment-type').val(null).trigger('change');
-            }
-        }
-
-        function toggleHasAllEntities() {
-            const isChecked = $('#all-entities').is(':checked');
-            if (isChecked) {
-                $('#business-entity').select2({
-                    disabled: true,
-                    closeOnSelect: false,
-                })
-                $('#business-sites').select2({
-                    disabled: true,
-                    closeOnSelect: false,
-                })
-            } else {
-                $('#business-entity').select2({
-                    disabled: false,
-                    closeOnSelect: false,
-                })
-                $('#business-sites').select2({
-                    disabled: false,
-                    closeOnSelect: false,
-                })
             }
         }
 
@@ -590,9 +574,18 @@
             }
         }
 
+        function filterSelectedAllEntitiesAndSites() {
+            $("#business-entity > option").prop("selected", "selected")
+            $("#business-sites > option").prop("selected", "selected")
+
+            $("#business-entity").trigger("change");
+            $("#business-sites").trigger("change");
+        }
+
         function filterSelectedEntitySites() {
             const businessEntityIds = $('#business-entity').val();
             const businessSiteIds = $('#business-sites').val();
+
             const filteredBusinessSiteIds = businessSiteOptions
                 .filter((item) => businessSiteIds.includes(item.id.toString()))
                 .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
@@ -637,39 +630,54 @@
         }
 
         $(document).ready(function() {
-            initParentAccountSelect2();
-            initSubParentAccountSelect2();
+            initAccountSubtypeSelect2();
+            initAccountDetailTypeSelect2();
             toggleHasOpeningBalance();
 
             $('#account-type').on('change', function() {
-                $('#parent-account').val(null).trigger('change');
-                initParentAccountSelect2();
+                $('#account-subtype').val(null).trigger('change');
+                initAccountSubtypeSelect2();
             });
 
-            $('#parent-account').on('change', function(event) {
-                $('#sub-parent-account').val(null).trigger('change');
-                initSubParentAccountSelect2();
+            $('#account-subtype').on('change', function(event) {
+                $('#account-detail-type').val(null).trigger('change');
+                initAccountDetailTypeSelect2();
             });
 
             $('#business-entity').on('change', function() {
-                filterSelectedEntitySites();
                 getSiteByEntities();
             })
 
             $('#business-sites').on('change', function() {
                 const businessUnits = $('#business-units').val(null);
                 getUnitBySites();
-            })
-
-            $('#account-subtype').on('change', function(event) {
-                $('#account-detail-type').val(null).trigger('change');
-                $('#parent-account').val(null).trigger('change');
-                initAccountDetailTypeSelect2();
-                initParentAccountSelect2();
             });
 
             $('#has-opening-balance').on('change', toggleHasOpeningBalance);
-            $('#all-entities').on('change', toggleHasAllEntities);
+            $('#all-entities').on('change', function() {
+                const isChecked = $('#all-entities').is(':checked');
+                const businessEntity = $('#business-entity').val();
+                const businessSite = $('#business-sites').val();
+                if (isChecked) {
+                    $('#business-entity').select2({
+                        disabled: true
+                    })
+                    $('#business-sites').select2({
+                        disabled: true
+                    })
+                    filterSelectedAllEntitiesAndSites();
+
+                } else {
+                    $('#business-entity').select2({
+                        disabled: false
+                    })
+                    $('#business-sites').select2({
+                        disabled: false
+                    })
+                    $('#business-entity').val(null).change();
+                    $('#business-sites').val(null).change();
+                }
+            });
 
             $('#departments').select2({
                 width: '100%',
