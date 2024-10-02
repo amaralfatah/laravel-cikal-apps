@@ -105,6 +105,8 @@ return [
     'account_detail_type'                            => 'Account Detail Type|Account Detail Types',
     'sub_parent_account'                             => 'Sub Parent Account|Sub Parent Accounts',
     'chart_of_account'                               => 'Chart of account',
+    'accounting_code'                                => 'Accounting Code',
+    'account_code'                                   => 'Account Code',
     'parent'                                         => 'Parent',
     'entry'                                          => 'Entry|Entries',
     'amount'                                         => 'Amount',

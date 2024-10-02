@@ -101,7 +101,8 @@
                                             style="width: 100%">
                                             <thead>
                                                 <th>Parent Account</th>
-                                                <th style="min-width: 300px;">Name</th>
+                                                <th style="min-width: 250px;">Name</th>
+                                                <th style="min-width: 100px;">Account Code</th>
                                                 <th>Active</th>
                                                 <th style="width: 36px;">Action</th>
                                             </thead>
@@ -130,7 +131,8 @@
                 scrollX: true,
                 pageLength: 10,
                 order: [
-                    [0, 'asc']
+                    [2, 'asc'],
+                    [1, 'asc'],
                 ],
                 ajax: {
                     url: '/accounting/settings/detail_types/table',
@@ -142,7 +144,13 @@
                     },
                     {
                         data: 'name',
-                        name: 'name'
+                        name: 'name',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'accounting_code',
+                        name: 'accounting_code',
+                        defaultContent: '-'
                     },
                     {
                         data: 'active',
@@ -153,6 +161,7 @@
                         data: 'action',
                         name: 'action',
                         className: 'text-center',
+                        sortable: false
                     },
                 ],
             });
@@ -200,7 +209,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 

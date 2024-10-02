@@ -38,6 +38,15 @@
                         @enderror
                     </div>
                     <div class="form-group">
+                        <label for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
+                        <input class="form-control" type="text" name="accounting_code" id="accounting_code">
+                        @error('accounting_code')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+                    <div class="form-group">
                         <label for="description">{{ trans('accounting::lang.description') }}</label>
                         <textarea class="form-control" type="text" name="description" id="description"></textarea>
                         @error('description')

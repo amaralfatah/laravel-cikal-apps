@@ -10,8 +10,13 @@ class AccountDetailType extends Model
 		'business_id',
 		'account_subtype_id',
 		'name',
+		'accounting_code',
 		'description',
 		'active'
+	];
+
+	protected $appends = [
+		'name_with_accounting_code',
 	];
 
 	/**
@@ -39,5 +44,10 @@ class AccountDetailType extends Model
 	public function getIsDefaultTypeAttribute()
 	{
 		return $this->business_id == 0;
+	}
+
+	public function getNameWithAccountingCodeAttribute()
+	{
+		return $this->name . ' (' . ($this->accounting_code ?? '-') . ')';
 	}
 }

@@ -125,6 +125,18 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group">
+                                                <label for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
+                                                <input class="form-control" type="text" name="accounting_code"
+                                                    value="{{ old('accounting_code', $account_detail_type->accounting_code) }}">
+                                                @error('accounting_code')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
                                                 <label
                                                     for="description">{{ trans('accounting::lang.description') }}</label>
                                                 <textarea class="form-control" type="text" name="description">{{ old('description', $account_detail_type->description) }}</textarea>
@@ -188,7 +200,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 

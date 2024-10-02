@@ -317,7 +317,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 
@@ -361,7 +361,7 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.name
+                                text: item.label
                             };
                         });
 

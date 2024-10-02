@@ -5,6 +5,7 @@ namespace Modules\Accounting\Http\Controllers;
 use Modules\Accounting\Services\FlashService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Modules\Accounting\Entities\AccountDetailType;
 use Modules\Accounting\Entities\AccountSubtype;
@@ -47,8 +48,9 @@ class AccountingSettingsController extends Controller
 		$query = AccountSubtype::forBusiness()
 			->where('account_type', $request->account_type)
 			->when($request->filled('input_search'), function ($query) use ($request) {
-				$query->where('name', 'LIKE', '%' . $request->input_search . '%');
-			})->orderBy('name');
+				$query->where('name', 'LIKE', '%' . $request->input_search . '%')
+					->orWhere('accounting_code', 'LIKE', '%' . $request->input_search . '%');
+			});
 
 		return datatables()->of($query)
 			->addColumn('action', function ($row) {
@@ -69,13 +71,20 @@ class AccountingSettingsController extends Controller
 			'account_type' => 'nullable',
 		]);
 
-		$results = AccountSubtype::forBusiness()
+		$results = AccountSubtype::select(['account_subtypes.*'])
+			->addSelect(DB::raw('IF(accounting_code IS NULL, CONCAT(name, " (-)"), CONCAT(name, " (", accounting_code, ")")) as label'))
+			->forBusiness()
 			->when($request->filled('account_type'), function ($query) use ($request) {
 				$query->where('account_type', $request->account_type);
 			})
 			->when($request->filled('search'), function ($query) use ($request) {
-				$query->where('name', 'LIKE', '%' . $request->search . '%');
+				$query->where(function ($query) use ($request) {
+					$query->where('name', 'LIKE', '%' . $request->search . '%')
+						->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+						->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+				});
 			})
+			->orderBy('accounting_code')
 			->orderBy('name')
 			->paginate($request->size ?? 10);
 
@@ -86,15 +95,15 @@ class AccountingSettingsController extends Controller
 	{
 		$validated = $request->validate([
 			'account_type' => ['required'],
-			'name'         => ['required'],
-			'description'  => ['nullable'],
+			'name' => ['required'],
+			'accounting_code' => ['nullable'],
+			'description' => ['nullable'],
 		]);
 
-		$validated['active']      = $request->has('active');
+		$validated['active'] = $request->has('active');
 		$validated['business_id'] = session('business.id');
 
 		try {
-			//ensure $validated attributes are in fillable array
 			AccountSubtype::create($validated);
 		} catch (\Exception $e) {
 			return (new FlashService())->onException($e)->redirectBackWithInput();
@@ -125,8 +134,9 @@ class AccountingSettingsController extends Controller
 	{
 		$validated = $request->validate([
 			'account_type' => ['required'],
-			'name'         => ['required'],
-			'description'  => ['nullable'],
+			'name' => ['required'],
+			'accounting_code' => ['nullable'],
+			'description' => ['nullable'],
 		]);
 
 		$validated['active'] = $request->has('active');
@@ -181,7 +191,8 @@ class AccountingSettingsController extends Controller
 			->when($request->filled('input_search'), function ($query) use ($request) {
 				$query->where(function ($query) use ($request) {
 					$query->where('account_detail_types.name', 'LIKE', '%' . $request->input_search . '%')
-						->orWhere('account_subtype_name', 'LIKE', '%' . $request->input_search . '%');
+						->orWhere('account_subtype_name', 'LIKE', '%' . $request->input_search . '%')
+						->orWhere('account_detail_types.accounting_code', 'LIKE', '%' . $request->input_search . '%');
 				});
 			})->groupBy('account_detail_types.id');
 
@@ -208,8 +219,9 @@ class AccountingSettingsController extends Controller
 	{
 		$validated = $request->validate([
 			'account_subtype_id' => ['required'],
-			'name'               => ['required'],
-			'description'        => ['nullable'],
+			'name' => ['required'],
+			'accounting_code' => ['nullable'],
+			'description' => ['nullable'],
 		]);
 
 		$validated['active']      = $request->has('active');
@@ -245,8 +257,9 @@ class AccountingSettingsController extends Controller
 	{
 		$validated = $request->validate([
 			'account_subtype_id' => ['required'],
-			'name'               => ['required'],
-			'description'        => ['nullable'],
+			'name' => ['required'],
+			'accounting_code' => ['nullable'],
+			'description' => ['nullable'],
 		]);
 
 		$validated['active'] = $request->has('active');
