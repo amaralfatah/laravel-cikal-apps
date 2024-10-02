@@ -68,6 +68,9 @@
                 <div class="card-box">
                     <div class="card-box-header" style="padding-top: 8px; padding-bottom: 0;">
                         <div class="settings-tab-container">
+                            <a href="/accounting/settings" class="settings-tab-item">
+                                <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
+                            </a>
                             <a href="/accounting/settings/parent_accounts" class="settings-tab-item active">
                                 <label class="settings-tab-title">Parent Accounts</label>
                             </a>

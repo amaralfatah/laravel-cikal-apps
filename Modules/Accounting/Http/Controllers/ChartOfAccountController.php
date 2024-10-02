@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Accounting\Entities\AccountDetailType;
+use Modules\Accounting\Entities\AccountSubtype;
 use Modules\Accounting\Entities\AccountType;
 use Modules\Accounting\Entities\BusinessLocation as EntitiesBusinessLocation;
 use Modules\Accounting\Entities\Category;
@@ -213,24 +215,23 @@ class ChartOfAccountController extends Controller
             $selectedAccountType = old('account_type', $request->account_type);
         }
 
-        $selectedParentAccount = null;
-        if (old('parent_id')) {
-            $selectedParentAccount = ChartOfAccount::forBusiness()
+        $selectedAccountSubtype = null;
+        if (old('account_subtype_id')) {
+            $selectedAccountSubtype = AccountSubtype::forBusiness()
                 ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
                     $query->where('account_type', $selectedAccountType);
                 })
-                ->where('id', old('parent_id'))
+                ->where('id', old('account_subtype_id'))
                 ->first();
         }
 
-        $selectedSubParentAccount = null;
-        if (old('parent_id') && old('sub_parent_id')) {
-            $selectedSubParentAccount = ChartOfAccount::forBusiness()
-                ->when($selectedAccountType, function ($query) use ($selectedAccountType) {
-                    $query->where('account_type', $selectedAccountType);
+        $selectedAccountDetailType = null;
+        if (old('account_subtype_id') && old('account_detail_type_id')) {
+            $selectedAccountDetailType = AccountDetailType::forBusiness()
+                ->when($selectedAccountSubtype, function ($query) use ($selectedAccountSubtype) {
+                    $query->where('account_subtype_id', $selectedAccountSubtype);
                 })
-                ->where('parent_id', old('parent_id'))
-                ->where('id', old('sub_parent_id'))
+                ->where('id', old('account_detail_type_id'))
                 ->first();
         }
 
@@ -241,6 +242,7 @@ class ChartOfAccountController extends Controller
 
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, false);
+        $business_sites = BusinessLocationSite::where("business_id", $business_id)->with("businessEntity")->get();
         $categories = Category::forDropdown($business_id, null);
 
         return view(
@@ -250,9 +252,10 @@ class ChartOfAccountController extends Controller
                 'currencies' => $currencies,
                 'payment_types' => $paymentTypes,
                 'selected_account_type' => $selectedAccountType,
-                'selected_parent_account' => $selectedParentAccount,
-                'selected_sub_parent_account' => $selectedSubParentAccount,
+                'selected_account_subtype' => $selectedAccountSubtype,
+                'selected_account_detail_type' => $selectedAccountDetailType,
                 'business_entities' => $business_locations,
+                'business_sites' => $business_sites,
                 'departments' => $categories,
                 'selected_all_entities' => $selectedAllEntities
             ],
@@ -271,8 +274,8 @@ class ChartOfAccountController extends Controller
         $request->validate([
             'group' => ['required'],
             'account_type' => ['required'],
-            'parent_id' => ['nullable', 'required_with:sub_parent_id'],
-            'sub_parent_id' => ['nullable'],
+            'account_subtype_id' => ['nullable', 'required_with:account_detail_type_id'],
+            'account_detail_type_id' => ['nullable'],
             'name' => ['required'],
             'accounting_code' => ['required'],
             'gl_code' => ['nullable'],
@@ -284,40 +287,40 @@ class ChartOfAccountController extends Controller
             // 'payment_type_id' => ['required_with:has_opening_balance'],
             // 'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
         ], [
-            'parent_id.required_with' => 'The parent account field is required.',
+            'account_subtype_id.required_with' => 'The account subtype field is required.',
         ]);
 
-        $parentAccount = null;
-        if ($request->filled('parent_id')) {
-            $parentAccount = ChartOfAccount::forBusiness()->find($request->parent_id);
-            if (empty($parentAccount)) {
+        $accountSubtype = null;
+        if ($request->filled('account_subtype_id')) {
+            $accountSubtype = AccountSubtype::forBusiness()->find($request->account_subtype_id);
+            if (empty($accountSubtype)) {
                 return (new FlashService())
-                    ->onWarning('Parent account not found.')
+                    ->onWarning('Account subtype not found.')
                     ->redirectBackWithInput();
             }
         }
 
-        $subParentAccount = null;
-        if ($request->filled('parent_id') && $request->filled('sub_parent_id')) {
-            $subParentAccount = ChartOfAccount::forBusiness()
-                ->where('parent_id', $request->parent_id)
-                ->find($request->sub_parent_id);
+        $accountDetailType = null;
+        if ($request->filled('account_subtype_id') && $request->filled('account_detail_type_id')) {
+            $accountDetailType = AccountDetailType::forBusiness()
+                ->where('account_subtype_id', $request->account_subtype_id)
+                ->find($request->account_detail_type_id);
 
-            if (empty($subParentAccount)) {
+            if (empty($accountDetailType)) {
                 return (new FlashService())
-                    ->onWarning('Sub parent account not found.')
+                    ->onWarning('Account detail type not found.')
                     ->redirectBackWithInput();
             }
         }
 
         try {
-            DB::transaction(function () use ($request, $parentAccount, $subParentAccount) {
+            DB::transaction(function () use ($request, $accountSubtype, $accountDetailType) {
                 $chartOfAccount = new ChartOfAccount();
                 $chartOfAccount->business_id = session('business.id');
                 $chartOfAccount->group = $request->group;
                 $chartOfAccount->account_type = $request->account_type;
-                $chartOfAccount->parent_id = $parentAccount ? $parentAccount->id : null;
-                $chartOfAccount->sub_parent_id = $subParentAccount ? $subParentAccount->id : null;
+                $chartOfAccount->account_subtype_id = $accountSubtype ? $accountSubtype->id : null;
+                $chartOfAccount->account_detail_type_id = $accountDetailType ? $accountDetailType->id : null;
                 $chartOfAccount->name = $request->name;
                 $chartOfAccount->gl_code = $request->gl_code;
                 $chartOfAccount->accounting_code = $request->accounting_code;
@@ -514,20 +517,18 @@ class ChartOfAccountController extends Controller
             $business_id = request()->session()->get('user.business_id');
             $business_entities = BusinessLocation::forDropdown($business_id, false);
 
-            $selectedParentAccount = null;
-            if (old('parent_id', $coa->parent_id)) {
-                $selectedParentAccount = ChartOfAccount::forBusiness()
-                    ->where('active', 1)
-                    ->where('id', old('parent_id', $coa->parent_id))
+            $selectedAccountSubtype = null;
+            if (old('account_subtype_id', $coa->account_subtype_id)) {
+                $selectedAccountSubtype = AccountSubType::forBusiness()
+                    ->where('id', old('account_subtype_id', $coa->account_subtype_id))
                     ->first();
             }
 
-            $selectedSubParentAccount = null;
-            if (old('parent_id', $coa->parent_id) && old('sub_parent_id', $coa->sub_parent_id)) {
-                $selectedSubParentAccount = ChartOfAccount::forBusiness()
-                    ->where('active', 1)
-                    ->where('parent_id', old('parent_id', $coa->parent_id))
-                    ->where('id', old('sub_parent_id', $coa->sub_parent_id))
+            $selectedAccountDetailType = null;
+            if (old('account_subtype_id', $coa->account_subtype_id) &&  old('account_detail_type_id', $coa->account_detail_type_id)) {
+                $selectedAccountDetailType = AccountDetailType::forBusiness()
+                    ->where('account_subtype_id', old('account_subtype_id', $coa->account_subtype_id))
+                    ->where('id', old('account_detail_type_id', $coa->account_detail_type_id))
                     ->first();
             }
 
@@ -558,6 +559,7 @@ class ChartOfAccountController extends Controller
                 $selectedBusinessSites = $coa->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique();
             }
 
+            $business_sites = BusinessLocationSite::where("business_id", $business_id)->with("businessEntity")->get();
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [
@@ -565,9 +567,10 @@ class ChartOfAccountController extends Controller
                     'account_types' => $accountTypes,
                     'currencies' => $currencies,
                     'payment_types' => $paymentTypes,
-                    'selected_parent_account' => $selectedParentAccount,
-                    'selected_sub_parent_account' => $selectedSubParentAccount,
+                    'selected_account_subtype' => $selectedAccountSubtype,
+                    'selected_account_detail_type' => $selectedAccountDetailType,
                     'business_entities' => $business_entities,
+                    'business_sites' => $business_sites,
                     'coa_location' => $coa_location ?? null,
                     'selected_business_site' =>  $selectedBusinessSite ?? null,
                     'selected_business_unit' =>  $selectedBusinessUnit ?? null,
@@ -601,8 +604,8 @@ class ChartOfAccountController extends Controller
                 'accounting_code' => ['required'],
                 'gl_code' => ['nullable'],
                 'account_type' => ['required'],
-                'parent_id' => ['required_with:sub_parent_id'],
-                'sub_parent_id' => ['nullable'],
+                'account_subtype_id' => ['required_with:account_detail_type_id'],
+                'account_detail_type_id' => ['nullable'],
                 'currency_id' => ['required'],
                 'allow_manual' => ['nullable'],
                 'active' => ['nullable'],
@@ -613,28 +616,28 @@ class ChartOfAccountController extends Controller
                 // 'opening_balance' => ['required_with:has_opening_balance', 'nullable', 'numeric'],
                 // 'payment_type_id' => ['required_with:has_opening_balance'],
             ], [
-                'parent_id.required_with' => 'The parent account field is required.',
+                'account_subtype_id.required_with' => 'The account subtype field is required.',
             ]);
 
-            $parentAccount = null;
-            if ($request->filled('parent_id')) {
-                $parentAccount = ChartOfAccount::forBusiness()->find($request->parent_id);
-                if (empty($parentAccount)) {
+            $accountSubtype = null;
+            if ($request->filled('account_subtype_id')) {
+                $accountSubtype = AccountSubtype::forBusiness()->find($request->account_subtype_id);
+                if (empty($accountSubtype)) {
                     return (new FlashService())
-                        ->onWarning('Parent account not found.')
+                        ->onWarning('Account subtype not found.')
                         ->redirectBackWithInput();
                 }
             }
 
-            $subParentAccount = null;
-            if ($request->filled('parent_id') && $request->filled('sub_parent_id')) {
-                $subParentAccount = ChartOfAccount::forBusiness()
-                    ->where('parent_id', $request->parent_id)
-                    ->find($request->sub_parent_id);
+            $accountDetailType = null;
+            if ($request->filled('account_subtype_id') && $request->filled('account_detail_type_id')) {
+                $accountDetailType = AccountDetailType::forBusiness()
+                    ->where('account_subtype_id', $request->account_subtype_id)
+                    ->find($request->account_detail_type_id);
 
-                if (empty($subParentAccount)) {
+                if (empty($accountDetailType)) {
                     return (new FlashService())
-                        ->onWarning('Sub parent account not found.')
+                        ->onWarning('Account detail type not found.')
                         ->redirectBackWithInput();
                 }
             }
@@ -642,8 +645,8 @@ class ChartOfAccountController extends Controller
             $chartOfAccount->name = $request->name;
             $chartOfAccount->group = $request->group;
             $chartOfAccount->account_type = $request->account_type;
-            $chartOfAccount->parent_id = $parentAccount ? $parentAccount->id : null;
-            $chartOfAccount->sub_parent_id = $subParentAccount ? $subParentAccount->id : null;
+            $chartOfAccount->account_subtype_id = $accountSubtype ? $accountSubtype->id : null;
+            $chartOfAccount->account_detail_type_id = $accountDetailType ? $accountDetailType->id : null;
             $chartOfAccount->gl_code = $request->gl_code;
             $chartOfAccount->accounting_code = $request->accounting_code;
             $chartOfAccount->currency_id = $request->currency_id;
@@ -654,9 +657,6 @@ class ChartOfAccountController extends Controller
             // $chartOfAccount->opening_balance = $request->opening_balance ?: 0;
             // $chartOfAccount->payment_type_id = $request->payment_type_id ?: 1;
             $chartOfAccount->save();
-
-
-            // Coa Has Location
 
             if (!$request->business_entity) {
                 $chartOfAccount->coaHasLocations()->forceDelete();
@@ -773,16 +773,16 @@ class ChartOfAccountController extends Controller
     public function searchCoa(Request $request)
     {
         $query = ChartOfAccount::query()
-            ->select(['chart_of_accounts.*', 'parent.name as parent_name', 'sub_parent.name as sub_parent_name'])
-            ->leftJoin('chart_of_accounts as parent', 'parent.id', '=', 'chart_of_accounts.parent_id')
-            ->leftJoin('chart_of_accounts as sub_parent', 'sub_parent.id', '=', 'parent.parent_id')
+            ->select(['chart_of_accounts.*', 'account_subtypes.name as account_subtype_name', 'account_detail_types.name as account_detail_type_name'])
+            ->leftJoin('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
+            ->leftJoin('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
             ->with([
                 'coaHasLocations',
                 'coaHasLocations.businessEntity',
                 'coaHasLocations.businessLocation',
                 'coaHasLocations.businessUnit',
-                'parent',
-                'subParent',
+                'accountSubtype',
+                'accountDetailType',
                 'currency'
             ])
             ->forBusiness()
@@ -799,11 +799,11 @@ class ChartOfAccountController extends Controller
             });
 
         return datatables()->of($query)
-            ->orderColumn('parent_account', function ($query, $order) {
-                $query->orderBy('parent_name', $order);
+            ->orderColumn('account_subtype', function ($query, $order) {
+                $query->orderBy('account_subtype_name', $order);
             })
-            ->orderColumn('sub_parent_account', function ($query, $order) {
-                $query->orderBy('sub_parent_name', $order);
+            ->orderColumn('account_detail_type', function ($query, $order) {
+                $query->orderBy('account_detail_type_name', $order);
             })
             ->addColumn('action', function ($row) {
                 return view('accounting::partials.datatables.coa.action', compact('row'))->render();
@@ -814,11 +814,11 @@ class ChartOfAccountController extends Controller
             ->editColumn('account_type', function ($row) {
                 return $row->account_type_label;
             })
-            ->addColumn('parent_account', function ($row) {
-                return $row->parent ? $row->parent->name : null;
+            ->addColumn('account_subtype', function ($row) {
+                return $row->accountSubtype ? $row->accountSubtype->name : null;
             })
-            ->addColumn('sub_parent_account', function ($row) {
-                return $row->subParent ? $row->subParent->name : null;
+            ->addColumn('account_detail_type', function ($row) {
+                return $row->accountDetailType ? $row->accountDetailType->name : null;
             })
             ->addColumn('opening_balance', function ($row) {
                 return format_currency($row->opening_balance);
@@ -887,6 +887,52 @@ class ChartOfAccountController extends Controller
         return response()->json(['data' => $chartOfAccounts]);
     }
 
+    public function getAccountSubtypeOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'account_type' => 'nullable',
+        ]);
+
+        $results = AccountSubtype::forBusiness()
+            ->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })
+            ->orderBy('name')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $results]);
+    }
+
+    public function getAccountDetailTypeOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'account_subtype_id' => 'nullable',
+        ]);
+
+        $results = AccountDetailType::forBusiness()
+            ->when($request->filled('account_subtype_id'), function ($query) use ($request) {
+                $query->where('account_subtype_id', $request->account_subtype_id);
+            })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $query->where('name', 'LIKE', '%' . $request->search . '%');
+            })
+            ->orderBy('name')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $results]);
+    }
+
     public function getCategories(Request $request)
     {
         $business_id = request()->session()->get('user.business_id');
@@ -909,6 +955,13 @@ class ChartOfAccountController extends Controller
         $business_id = request()->session()->get('user.business_id');
         $businessSites = BusinessLocationSite::where('business_id', $business_id)
             ->whereIn('business_sites_id', $request->business_entities)->with('businessEntity')->get();
+        return response()->json(['data' => $businessSites]);
+    }
+
+    public function getAllSites(Request $request)
+    {
+        $business_id = request()->session()->get('user.business_id');
+        $businessSites = BusinessLocationSite::where('business_id', $business_id)->get();
         return response()->json(['data' => $businessSites]);
     }
 }

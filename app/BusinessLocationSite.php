@@ -64,6 +64,16 @@ class BusinessLocationSite extends Model
         return $query->paginate($request->size ?? 10);
     }
 
+    public static function forDropdown($business_id,)
+    {
+        $query = BusinessLocationSite::where('business_id', $business_id);
+        $result = $query->orderBy('name', 'asc')->get();
+
+        $sites = $result->pluck('name', 'id');
+
+        return $sites;
+    }
+
     public function businessEntity(): BelongsTo
     {
         return $this->belongsTo(BusinessLocation::class, 'business_sites_id', 'id');

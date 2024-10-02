@@ -31,6 +31,7 @@ Route::group([
     Route::get('business-entity-options', 'AccountingController@getBusinessEntityOptions');
     Route::get('business-site-options', 'AccountingController@getBusinessSiteOptions');
     Route::get('business-unit-options', 'AccountingController@getBusinessUnitOptions');
+    Route::get('payment-account-options', 'AccountingController@getPaymentAccountOptions');
 
     //chart of accounts
     Route::prefix('chart_of_account')->group(function () {
@@ -39,6 +40,8 @@ Route::group([
         Route::get('search-coa', 'ChartOfAccountController@searchCoa');
         Route::get('create', 'ChartOfAccountController@create');
         Route::get('get-chart-of-account-options', 'ChartOfAccountController@getChartOfAccountOptions');
+        Route::get('get-account-subtype-options', 'ChartOfAccountController@getAccountSubtypeOptions');
+        Route::get('get-account-detail-type-options', 'ChartOfAccountController@getAccountDetailTypeOptions');
         Route::post('store', 'ChartOfAccountController@store');
         Route::get('{id}/show', 'ChartOfAccountController@show');
         Route::get('{id}/journal-entries-table', 'ChartOfAccountController@getCoaJournalEntriesDataTable');
@@ -131,37 +134,34 @@ Route::group([
 
     //Settings
     Route::prefix('settings')->group(function () {
-        Route::prefix('parent_accounts')->group(function () {
-            Route::get('/', 'AccountingSettingsController@parentAccounts');
-            Route::get('/table', 'AccountingSettingsController@getParentAccountsDataTable');
-        });
-
-        Route::prefix('sub_parent_accounts')->group(function () {
-            Route::get('/', 'AccountingSettingsController@subParentAccounts');
-            Route::get('/table', 'AccountingSettingsController@getSubParentAccountsDataTable');
-        });
+        Route::get('/', 'SettingsController@index');
+        Route::post('/save-settings', 'SettingsController@saveSettings');
 
         Route::prefix('account_subtypes')->group(function () {
-            Route::get('/', 'AccountingSettingsController@account_subtypes');
+            Route::get('/', 'AccountingSettingsController@accountSubtypes');
+            Route::get('/table', 'AccountingSettingsController@getAccountSubtypesDataTable');
+            Route::get('/get-account-subtype-options', 'AccountingSettingsController@getAccountSubtypeOptions');
             Route::get('/search/{accountType}', 'AccountingSettingsController@accountSubtypeSearchDropdown');
-            Route::post('store', 'AccountingSettingsController@store_account_subtypes');
-            Route::get('{id}/edit', 'AccountingSettingsController@edit_account_subtypes');
-            Route::post('{id}/update', 'AccountingSettingsController@update_account_subtypes');
-            Route::delete('{id}/destroy', 'AccountingSettingsController@destroy_account_subtype');
+            Route::post('store', 'AccountingSettingsController@storeAccountSubtypes');
+            Route::get('{id}/edit', 'AccountingSettingsController@editAccountSubtypes');
+            Route::post('{id}/update', 'AccountingSettingsController@updateAccountSubtypes');
+            Route::delete('{id}/destroy', 'AccountingSettingsController@destroyAccountSubtypes');
         });
 
         Route::prefix('detail_types')->group(function () {
-            Route::get('/', 'AccountingSettingsController@detail_types');
+            Route::get('/', 'AccountingSettingsController@detailTypes');
+            Route::get('/table', 'AccountingSettingsController@getAccountDetailTypesDataTable');
             Route::get('/search/{id}', 'AccountingSettingsController@searchDropdownDeetailTypes');
-            Route::post('store', 'AccountingSettingsController@store_detail_types');
-            Route::get('{id}/edit', 'AccountingSettingsController@edit_detail_types');
-            Route::post('{id}/update', 'AccountingSettingsController@update_detail_types');
-            Route::delete('{id}/destroy', 'AccountingSettingsController@destroy_detail_type');
+            Route::post('store', 'AccountingSettingsController@storeDetailTypes');
+            Route::get('{id}/edit', 'AccountingSettingsController@editDetailTypes');
+            Route::post('{id}/update', 'AccountingSettingsController@updateDetailTypes');
+            Route::delete('{id}/destroy', 'AccountingSettingsController@destroyDetailTypes');
         });
     });
 
     Route::get('business-entities/all', [ChartOfAccountController::class, "getBusinessEntities"]);
     Route::get('business-entities/site-by-entities', [ChartOfAccountController::class, "getSiteByEntities"]);
+    Route::get('business-sites/all', [ChartOfAccountController::class, "getAllSites"]);
 });
 
 //Media
