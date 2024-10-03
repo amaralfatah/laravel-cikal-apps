@@ -143,17 +143,17 @@ class SeedChartOfAccounts extends Command
                 ->first();
 
             if (empty($accountSubtype)) {
-                $this->parent('Parent account (account subtype) not found: ' . $row['parent_account']);
+                throw new Exception('Parent account (account subtype) not found: ' . $row['parent_account']);
             }
 
-            if (!empty($row['sub_parent_account'])) {
+            if (!empty($accountSubtype) && !empty($row['sub_parent_account'])) {
                 $accountDetailType = AccountDetailType::where('name', trim($row['sub_parent_account']))
                     ->where('account_subtype_id', $accountSubtype->id)
                     ->where('business_id', $this->businessId)
                     ->first();
 
                 if (empty($accountDetailType)) {
-                    $this->warn('Sub parent account (account detail type) not found: ' . $row['sub_parent_account']);
+                    throw new Exception('Sub parent account (account detail type) not found: ' . $row['sub_parent_account']);
                 }
             }
         }

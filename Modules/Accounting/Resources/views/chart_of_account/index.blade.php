@@ -177,6 +177,23 @@
                 serverSide: true,
                 paging: true,
                 scrollX: true,
+                buttons: [{
+                    text: 'CSV',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/chart_of_account/export?type=csv', '_blank');
+                    }
+                }, {
+                    text: 'Excel',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/chart_of_account/export?type=excel', '_blank');
+                    }
+                }, {
+                    text: 'Excel 2007',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/chart_of_account/export?type=excel_2007',
+                            '_blank');
+                    }
+                }, ],
                 order: [
                     [2, 'asc']
                 ],
