@@ -13,7 +13,9 @@ use Modules\Accounting\Entities\AccountDetailType;
 use Modules\Accounting\Entities\AccountSubtype;
 use Modules\Accounting\Entities\AccountType;
 use Modules\Accounting\Entities\ChartOfAccount;
+use Modules\Accounting\Entities\ChartOfAccountDepartment;
 use Modules\Accounting\Entities\CoaHasLocation;
+use Modules\Accounting\Entities\CoaSub;
 use Spatie\SimpleExcel\SimpleExcelReader;
 
 class SeedChartOfAccounts extends Command
@@ -63,11 +65,21 @@ class SeedChartOfAccounts extends Command
             DB::beginTransaction();
 
             if ($clearData) {
+                // Delete COA location assignments
                 CoaHasLocation::whereHas('chartOfAccount', function ($query) {
                     $query->where('business_id', $this->businessId);
                 })->delete();
 
+                // Delete COA department assignments
+                ChartOfAccountDepartment::whereHas('chartOfAccount', function ($query) {
+                    $query->where('business_id', $this->businessId);
+                })->delete();
+
+                // Delete COA list
                 ChartOfAccount::where('business_id', $this->businessId)->delete();
+
+                // Delete COA sub list
+                CoaSub::where('business_id', $this->businessId)->delete();
             }
 
             SimpleExcelReader::create($filePath)
@@ -77,6 +89,9 @@ class SeedChartOfAccounts extends Command
                 ->each(function (array $row) {
                     // Store chart of accounts
                     $chartOfAccount = $this->_storeChartOfAccount($row);
+
+                    // Store sub chart of accounts
+                    $this->_storeSubChartOfAccount($chartOfAccount, $row);
 
                     // Store chart of account locations
                     $this->_storeChartOfAccountLocations($chartOfAccount, $row);
@@ -173,6 +188,28 @@ class SeedChartOfAccounts extends Command
         }
 
         return $chartOfAccount;
+    }
+
+    /**
+     * Store sub chart of account.
+     * 
+     * @param  \Modules\Accounting\Entities\ChartOfAccount  $chartOfAccount
+     * @param  array  $row
+     * @return void
+     */
+    private function _storeSubChartOfAccount($chartOfAccount, $row)
+    {
+        if (!empty($row['sub_account_name'])) {
+            $isActive = (strtolower($row['active']) == 'yes') || $row['active'] == '1' || $row['active'] == 1 ? 1 : 0;
+
+            CoaSub::create([
+                'business_id' => $this->businessId,
+                'coa_id' => $chartOfAccount->id,
+                'name' => trim($row['sub_account_name']),
+                'is_master' => 1,
+                'is_active' => $isActive,
+            ]);
+        }
     }
 
     /**
