@@ -19,6 +19,30 @@ class BusinessLocation extends Model
      * @var array
      */
     protected $guarded = ['id'];
+    // protected $fillable = [
+    //     'business_id',
+    //     'alias',
+    //     'location_id',
+    //     'name',
+    //     'landmark',
+    //     'entity_type',
+    //     'district',
+    //     'sub_district',
+    //     'state',
+    //     'city',
+    //     'zip_code',
+    //     'invoice_schema_id',
+    //     'sale_invoice_schema_id',
+    //     'invoice_layout_id',
+    //     'sale_invoice_layout_id',
+    //     'selling_price_group_id',
+    //     'print_receipt_on_invoice',
+    //     'receipt_printer_type',
+    //     'mobile',
+    //     'alternate_number',
+    //     'is_active',
+    //     'default_payment_accounts',
+    // ];
 
     /**
      * The attributes that should be cast to native types.
