@@ -36,6 +36,7 @@ use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Exports\AccountingTableExport;
+use Modules\Accounting\Exports\ChartOfAccountsExport;
 use Modules\Accounting\Services\AccountingService;
 use Modules\Accounting\Services\Datatables\CoaDataTablesServices;
 
@@ -113,15 +114,15 @@ class ChartOfAccountController extends Controller
 
         switch ($request->type) {
             case 'csv':
-                return Excel::download(new AccountingTableExport, $fileName . '.csv');
+                return Excel::download(new ChartOfAccountsExport, $fileName . '.csv');
                 break;
 
             case 'excel':
-                return Excel::download(new AccountingTableExport, $fileName . '.xlsx');
+                return Excel::download(new ChartOfAccountsExport, $fileName . '.xlsx');
                 break;
 
             case 'excel_2007':
-                return Excel::download(new AccountingTableExport, $fileName . '.xls');
+                return Excel::download(new ChartOfAccountsExport, $fileName . '.xls');
                 break;
 
             case 'pdf':
