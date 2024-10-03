@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands\Core;
+namespace App\Console\Commands\Accounting;
 
 use App\BusinessLocationSite;
 use App\BusinessSchoolType;
@@ -18,7 +18,7 @@ class SeedBusinessUnits extends Command
      *
      * @var string
      */
-    protected $signature = 'core:seed-business-units {--clear} {--business_id=}';
+    protected $signature = 'accounting:seed-business-units {--clear} {--business_id=}';
 
     /**
      * The console command description.
