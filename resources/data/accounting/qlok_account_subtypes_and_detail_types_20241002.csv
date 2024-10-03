@@ -1,0 +1,101 @@
+ACCOUNT TYPE,PARENT ACCOUNT,SUB PARENT ACCOUNT,ACCOUNTING CODE,ACTIVE
+Assets,Cash and Cash Equivalents,,11-10-00-00,Yes
+Assets,Cash and Cash Equivalents,Cash on Hand,11-11-00-00,Yes
+Assets,Cash and Cash Equivalents,Bank,11-12-00-00,Yes
+Assets,Cash and Cash Equivalents,Time Deposits,11-13-00-00,Yes
+Assets,Trade Receivable,,11-20-00-00,Yes
+Assets,Trade Receivable,Trade Receivable - Related Party,11-22-00-00,Yes
+Assets,Prepaid Expenses,,11-30-00-00,Yes
+Assets,Prepaid Expenses,Current Prepaid Expenses,11-31-00-00,Yes
+Assets,Prepaid Expenses,Current Prepaid Taxes,11-32-00-00,Yes
+Assets,Advances,,11-40-00-00,Yes
+Assets,Advances,Advances - Marketing,11-42-00-00,Yes
+Assets,Advances,Advances - GA,11-44-00-00,Yes
+Assets,Advances,Advances - IT,11-45-00-00,Yes
+Assets,Other Receivables,,11-90-00-00,Yes
+Assets,Non-Current Prepaid Expenses,,12-10-00-00,Yes
+Assets,Due from Related Party,,12-20-00-00,Yes
+Assets,Due from Related Party,Due from Related Party,12-21-00-00,Yes
+Assets,Due from Related Party,Due from Related Party - SHL,12-22-00-00,Yes
+Assets,Investments,,12-30-00-00,Yes
+Assets,Investments,Investments - KSO-BDG,12-31-00-00,Yes
+Assets,Investments,Investments - JO PT Cikal Amri,12-32-00-00,Yes
+Assets,Investments,Investments - JO PT Cikal Edukasi Surabaya,12-33-00-00,Yes
+Assets,Investments,Investments - JO PT Semesta Integrasi Digital,12-34-00-00,Yes
+Assets,Fixed Assets,,12-40-00-00,Yes
+Assets,Fixed Assets,Fixed Assets - Acquisition,12-41-00-00,Yes
+Assets,Fixed Assets,Fixed Assets - Accumulated Depreciation,12-42-00-00,Yes
+Assets,Fixed Assets,Construction in Progress,12-43-00-00,Yes
+Assets,Intangible Assets,,12-50-00-00,Yes
+Assets,Intangible Assets,Intangible Assets - Acquisition,12-51-00-00,Yes
+Assets,Intangible Assets,Intangible Assets - Accumulated Amortization,12-52-00-00,Yes
+Assets,Other Non - Current Assets,,12-90-00-00,Yes
+Liabilities,Trade Payables,,21-10-00-00,Yes
+Liabilities,Trade Payables,Trade Payables - Third party,21-11-00-00,Yes
+Liabilities,Trade Payables,Trade Payables - Related Party,21-12-00-00,Yes
+Liabilities,Trade Payables,Trade Payables - Retention,21-13-00-00,Yes
+Liabilities,Leasing - Short-Term,,21-20-00-00,Yes
+Liabilities,Taxes Payable,,21-30-00-00,Yes
+Liabilities,Accrued Expenses,,21-40-00-00,Yes
+Liabilities,Accrued Expenses,Accrued Expenses - Operations,21-41-00-00,Yes
+Liabilities,Accrued Expenses,Salary Payable,21-42-00-00,Yes
+Liabilities,Accrued Expenses,Health Insurance Payable,21-43-00-00,Yes
+Liabilities,Accrued Expenses,BPJS Payable,21-44-00-00,Yes
+Liabilities,Unearned Revenue ,,21-50-00-00,Yes
+Liabilities,Unearned Revenue ,Unearned Revenue - Tuition,21-51-00-00,Yes
+Liabilities,Unearned Revenue ,Unearned Revenue - Enrollment,21-52-00-00,Yes
+Liabilities,Unearned Revenue ,Unearned Revenue - Rent,21-53-00-00,Yes
+Liabilities,Advanced Receipt,,21-60-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,,21-70-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,Current Maturities of Long-Term Bank Loan - Tranche A,21-71-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,Current Maturities of Long-Term Bank Loan - Tranche B,21-72-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,Current Maturities of Long-Term Bank Loan - Tranche C,21-73-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,Current Maturities of Long-Term Bank Loan - Tranche D,21-74-00-00,Yes
+Liabilities,Current Maturities of Long-Term Bank Loan,Current Maturities of Long-Term Bank Loan - Tranche E,21-75-00-00,Yes
+Liabilities,Other Payables,,21-90-00-00,Yes
+Liabilities,Long-Term Bank Loan,,22-10-00-00,Yes
+Liabilities,Long-Term Bank Loan,Long-Term Bank Loan - Tranche A,22-11-00-00,Yes
+Liabilities,Long-Term Bank Loan,Long-Term Bank Loan - Tranche B,22-12-00-00,Yes
+Liabilities,Long-Term Bank Loan,Long-Term Bank Loan - Tranche C,22-13-00-00,Yes
+Liabilities,Long-Term Bank Loan,Long-Term Bank Loan - Tranche D,22-14-00-00,Yes
+Liabilities,Long-Term Bank Loan,Long-Term Bank Loan - Tranche E,22-15-00-00,Yes
+Liabilities,Due to Related Party,,22-20-00-00,Yes
+Liabilities,Due to Related Party,Due to Related Party,22-21-00-00,Yes
+Liabilities,Due to Related Party,Due to Related Party - SHL,22-22-00-00,Yes
+Liabilities,Leasing - Long-Term,,22-30-00-00,Yes
+Liabilities,Post Employment Benefit Obligation,,22-40-00-00,Yes
+Equity,Initial Shared Capital,,31-10-00-00,Yes
+Equity,Share Paid-in Capital,,31-11-00-00,Yes
+Equity,Additional Paid-in Capital,,31-12-00-00,Yes
+Retained Earnings,Retained Earnings,,41-10-00-00,Yes
+Revenue,Enrollment Fee,,50-10-00-00,Yes
+Revenue,Tuition Fee,,50-20-00-00,Yes
+Revenue,Tuition Fee,Tuition Pre - Reception,50-22-00-00,Yes
+Revenue,Tuition Fee,Tuition - Reception,50-23-00-00,Yes
+Revenue,Tuition Fee,Tuition Primary,50-24-00-00,Yes
+Revenue,Tuition Fee,Tuition Middle School,50-25-00-00,Yes
+Revenue,Tuition Fee,Tuition High School,50-26-00-00,Yes
+Revenue,Tuition Fee,Tuition PIC,50-27-00-00,Yes
+Revenue,Annual Fee,,50-30-00-00,Yes
+Revenue,Annual Fee,Annual Fee Pre - Reception,50-31-00-00,Yes
+Revenue,Annual Fee,Annual Fee Reception,50-32-00-00,Yes
+Revenue,Annual Fee,Annual Fee Primary,50-33-00-00,Yes
+Revenue,Annual Fee,Annual Fee Middle School,50-34-00-00,Yes
+Revenue,Annual Fee,Annual Fee High School,50-35-00-00,Yes
+Revenue,Revenue - Discount,,50-40-00-00,Yes
+Revenue,Revenue - PT,,50-50-00-00,Yes
+Revenue,Other Academic Revenue,,50-60-00-00,Yes
+Revenue,Other Revenue,,50-70-00-00,Yes
+Cost of Revenue,Cost of Revenue,,60-10-00-00,Yes
+Operating Expenses,Marketing Expenses,,70-10-00-00,Yes
+Operating Expenses,General & Administration Expenses,,70-20-00-00,Yes
+Non Operating Expenses,Profit / (Loss) from Subsidiaries,,80-10-00-00,Yes
+Non Operating Expenses,Tax Expenses,,80-20-00-00,Yes
+Non Operating Expenses,Finance Charges,,80-30-00-00,Yes
+Non Operating Expenses,Corporate Income Tax,,80-40-00-00,Yes
+Non Operating Expenses,Other Non Operating Expenses,,80-90-00-00,Yes
+Non Operating Income,Other Revenue - Interest income,,90-10-00-00,Yes
+Non Operating Income,Other Revenue - Merchant Fee,,90-20-00-00,Yes
+Non Operating Income,Other Revenue - Donation,,90-30-00-00,Yes
+Non Operating Income,Other Revenue - Gain/Loss Forex nett,,90-40-00-00,Yes
+Non Operating Income,Other Revenue - Others,,90-90-00-00,Yes
