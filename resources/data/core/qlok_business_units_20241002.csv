@@ -1,0 +1,53 @@
+ENTITY ID,SITE ID,UNIT NAME,UNIT ID,SHARE RATE,ACTIVE
+KSO-BDG,SC-BDG,TK Cikal Bandung,TK,20.00%,Yes
+KSO-BDG,SC-BDG,SD Cikal Bandung,SD,50.00%,Yes
+KSO-BDG,SC-BDG,PIC Bandung,PIC,30.00%,Yes
+KSO-BDG,RMC-BDG,RMC Bandung,RMC,100.00%,Yes
+YCK,RMC-LB,RMC Jakarta - Lebak Bulus,RMC,100.00%,Yes
+YCK,RMC-SER,RMC Jakarta - Serpong,RMC,100.00%,Yes
+YCK,RMC-SBY,RMC Surabaya,RMC,100.00%,Yes
+YCK,SC-SETU,SD Cikal Amri Setu,SD,31.30%,Yes
+YCK,SC-SETU,SMP Cikal Amri Setu,SMP,21.90%,Yes
+YCK,SC-SETU,SMA Cikal Amri Setu,SMA,28.10%,Yes
+YCK,SC-SETU,PIC Jakarta - Amri Setu,PIC,18.80%,Yes
+YCK,SC-LB,TK Cikal Lebak Bulus,TK,8.60%,Yes
+YCK,SC-LB,SD Cikal Lebak Bulus,SD,28.60%,Yes
+YCK,SC-LB,SMP Cikal Lebak Bulus,SMP,20.00%,Yes
+YCK,SC-LB,SMA Cikal Lebak Bulus,SMA,25.70%,Yes
+YCK,SC-LB,PIC Jakarta - Lebak Bulus,PIC,17.10%,Yes
+YCK,SC-SER,TK Cikal Serpong,TK,8.60%,Yes
+YCK,SC-SER,SD Cikal Serpong,SD,28.60%,Yes
+YCK,SC-SER,SMP Cikal Serpong,SMP,20.00%,Yes
+YCK,SC-SER,SMA Cikal Serpong,SMA,25.70%,Yes
+YCK,SC-SER,PIC Jakarta - Serpong,PIC,17.10%,Yes
+YCK,SC-SBY,TK Cikal Surabaya,TK,8.60%,Yes
+YCK,SC-SBY,SD Cikal Surabaya,SD,28.60%,Yes
+YCK,SC-SBY,SMP Cikal Surabaya,SMP,20.00%,Yes
+YCK,SC-SBY,SMA Cikal Surabaya,SMA,25.70%,Yes
+YCK,SC-SBY,PIC Surabaya,PIC,17.10%,Yes
+KSO-BDG,SC-BDG,TK Cikal Bandung,TK,20.00%,Yes
+KSO-BDG,SC-BDG,SD Cikal Bandung,SD,50.00%,Yes
+KSO-BDG,SC-BDG,PIC Bandung,PIC,30.00%,Yes
+KSO-BDG,RMC-BDG,RMC Bandung,RMC,100.00%,Yes
+PT-SC,RMC-LB,RMC Jakarta - Lebak Bulus,RMC,100.00%,Yes
+PT-SC,RMC-SER,RMC Jakarta - Serpong,RMC,100.00%,Yes
+PT-CES,RMC-SBY,RMC Surabaya,RMC,100.00%,Yes
+PT-CA,SC-SETU,SD Cikal Amri Setu,SD,31.30%,Yes
+PT-CA,SC-SETU,SMP Cikal Amri Setu,SMP,21.90%,Yes
+PT-CA,SC-SETU,SMA Cikal Amri Setu,SMA,28.10%,Yes
+PT-CA,SC-SETU,PIC Jakarta - Amri Setu,PIC,18.80%,Yes
+PT-SC,SC-LB,TK Cikal Lebak Bulus,TK,8.60%,Yes
+PT-SC,SC-LB,SD Cikal Lebak Bulus,SD,28.60%,Yes
+PT-SC,SC-LB,SMP Cikal Lebak Bulus,SMP,20.00%,Yes
+PT-SC,SC-LB,SMA Cikal Lebak Bulus,SMA,25.70%,Yes
+PT-SC,SC-LB,PIC Jakarta - Lebak Bulus,PIC,17.10%,Yes
+PT-SC,SC-SER,TK Cikal Serpong,TK,8.60%,Yes
+PT-SC,SC-SER,SD Cikal Serpong,SD,28.60%,Yes
+PT-SC,SC-SER,SMP Cikal Serpong,SMP,20.00%,Yes
+PT-SC,SC-SER,SMA Cikal Serpong,SMA,25.70%,Yes
+PT-SC,SC-SER,PIC Jakarta - Serpong,PIC,17.10%,Yes
+PT-CES,SC-SBY,TK Cikal Surabaya,TK,8.60%,Yes
+PT-CES,SC-SBY,SD Cikal Surabaya,SD,28.60%,Yes
+PT-CES,SC-SBY,SMP Cikal Surabaya,SMP,20.00%,Yes
+PT-CES,SC-SBY,SMA Cikal Surabaya,SMA,25.70%,Yes
+PT-CES,SC-SBY,PIC Surabaya,PIC,17.10%,Yes
