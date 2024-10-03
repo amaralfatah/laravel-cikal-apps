@@ -1,0 +1,25 @@
+LOCATION_ID,NAME,ALIAS,IS ACTIVE
+KSO-BDG,Head Office Sekolah Cikal,HO-SC,1
+PT-CA,Head Office Sekolah Cikal,HO-SC,1
+PT-CES,Head Office Sekolah Cikal,HO-SC,1
+PT-SC,Head Office Sekolah Cikal,HO-SC,1
+PT-RMC,Head Office Sekolah Cikal,HO-SC,1
+KSO-BDG,Rumah Main Cikal Bandung,RMC-BDG,1
+PT-CES,Rumah Main Cikal Surabaya,RMC-SBY,1
+PT-SC,Rumah Main Cikal Lebak Bulus,RMC-LB,1
+PT-SC,Rumah Main Cikal Serpong,RMC-SER,1
+KSO-BDG,Sekolah Cikal Bandung,SC-BDG,1
+PT-CA,Sekolah Cikal Amri Setu,SC-SETU,1
+PT-CES,Sekolah Cikal Surabaya,SC-SBY,1
+PT-SC,Sekolah Cikal Lebak Bulus,SC-LB,1
+PT-SC,Sekolah Cikal Serpong,SC-SER,1
+YCK,Head Office Sekolah Cikal,HO-SC,1
+YCK,Rumah Main Cikal Bandung,RMC-BDG,1
+YCK,Rumah Main Cikal Lebak Bulus,RMC-LB,1
+YCK,Rumah Main Cikal Serpong,RMC-SER,1
+YCK,Rumah Main Cikal Surabaya,RMC-SBY,1
+YCK,Sekolah Cikal Amri Setu,SC-SETU,1
+YCK,Sekolah Cikal Bandung,SC-BDG,1
+YCK,Sekolah Cikal Lebak Bulus,SC-LB,1
+YCK,Sekolah Cikal Serpong,SC-SER,1
+YCK,Sekolah Cikal Surabaya,SC-SBY,1
