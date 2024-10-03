@@ -321,7 +321,7 @@ class ChartOfAccount extends Model
      */
     public function account_subtype()
     {
-        return $this->belongsTo(AccountSubType::class, 'account_subtype_id');
+        return $this->belongsTo(AccountSubtype::class, 'account_subtype_id');
     }
 
     /**
@@ -331,7 +331,7 @@ class ChartOfAccount extends Model
      */
     public function accountSubtype()
     {
-        return $this->belongsTo(AccountSubType::class, 'account_subtype_id');
+        return $this->belongsTo(AccountSubtype::class, 'account_subtype_id');
     }
 
     /**

@@ -519,7 +519,7 @@ class ChartOfAccountController extends Controller
 
             $selectedAccountSubtype = null;
             if (old('account_subtype_id', $coa->account_subtype_id)) {
-                $selectedAccountSubtype = AccountSubType::forBusiness()
+                $selectedAccountSubtype = AccountSubtype::forBusiness()
                     ->where('id', old('account_subtype_id', $coa->account_subtype_id))
                     ->first();
             }
