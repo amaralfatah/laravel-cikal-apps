@@ -7,9 +7,14 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
 use Modules\Accounting\Entities\ChartOfAccount;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize
+class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
 {
     /**
      * Get query source for export.
@@ -40,24 +45,28 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
     public function headings(): array
     {
         return [
-            'GROUP',
-            'ACCOUNT TYPE',
-            'PARENT ACCOUNT',
-            'SUB PARENT ACCOUNT',
-            'ACCOUNT NAME (COA)',
-            'SUB ACCOUNT NAME (SUB COA)',
-            'ACCOUNTING CODE',
-            'GL CODE',
-            'DEPARTMENTS/FUNCTION',
-            'CURRENCY',
-            'DEPRECIATION PERIOD',
-            'ALLOW MANUAL ENTRY',
-            'ACTIVE',
-            'NOTES',
-            'ENTITIES',
-            'SITES',
-            'TOTAL ENTITIES',
-            'TOTAL SITES',
+            ['CHART OF ACCOUNTS'],
+            [],
+            [
+                'GROUP',
+                'ACCOUNT TYPE',
+                'PARENT ACCOUNT',
+                'SUB PARENT ACCOUNT',
+                'ACCOUNT NAME (COA)',
+                'SUB ACCOUNT NAME (SUB COA)',
+                'ACCOUNTING CODE',
+                'GL CODE',
+                'DEPARTMENTS/FUNCTION',
+                'CURRENCY',
+                'DEPRECIATION PERIOD',
+                'ALLOW MANUAL ENTRY',
+                'ACTIVE',
+                'NOTES',
+                'ENTITIES',
+                'SITES',
+                'TOTAL ENTITIES',
+                'TOTAL SITES'
+            ]
         ];
     }
 
@@ -111,5 +120,55 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
             $totalEntities,
             $totalSites,
         ];
+    }
+
+    /**
+     * Apply styling to the export.
+     * 
+     * @param  \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet  $sheet
+     * @return array
+     */
+    public function styles(Worksheet $sheet): array
+    {
+        // Merge the title columns
+        $sheet->mergeCells('A1:R1');
+        $sheet->mergeCells('A2:R2');
+
+        // Get the total number of rows
+        $rowCount = $sheet->getHighestRow(); // Get the last row number
+        $columnCount = $sheet->getHighestColumn(); // Get the last column letter (e.g., C)
+
+        // Apply border only on the outside of the data (A2:R$lastRow)
+        $sheet->getStyle('A3:' . $columnCount . $rowCount)->applyFromArray([
+            'borders' => [
+                'outline' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['argb' => '000000'],
+                ],
+            ],
+        ]);
+
+        // Apply table header style
+        $sheet->getStyle('A3:R3')->applyFromArray([
+            'font' => ['bold' => true],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'F7B26A'],
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['argb' => '000000'],
+                ],
+            ],
+        ]);
+
+        // Apply title style
+        $sheet->getStyle('A1:R1')->applyFromArray([
+            'font' => ['bold' => true],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
+
+        return [];
     }
 }
