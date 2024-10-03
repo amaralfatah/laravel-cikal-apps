@@ -32,14 +32,14 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Account types of chart of accounts.
-     * 
+     *
      * @var \Illuminate\Support\Collection
      */
     private $accountTypes = [];
 
     /**
      * Business id of the chart of accounts.
-     * 
+     *
      * @var int|null
      */
     private $businessId = null;
@@ -92,7 +92,7 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Store chart of account.
-     * 
+     *
      * @param  array  $row
      * @return \Modules\Accounting\Entities\ChartOfAccount
      */
@@ -175,7 +175,7 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Store chart of account locations.
-     * 
+     *
      * @param  \Modules\Accounting\Entities\ChartOfAccount  $chartOfAccount
      * @param  array  $row
      * @return \Modules\Accounting\Entities\ChartOfAccount
@@ -268,7 +268,7 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Store chart of account departments.
-     * 
+     *
      * @param  \Modules\Accounting\Entities\ChartOfAccount  $chartOfAccount
      * @param  array  $row
      * @return \Modules\Accounting\Entities\ChartOfAccount
