@@ -98,6 +98,7 @@ class SeedBusinessUnits extends Command
                         'unit_school_type' => $businessSchoolType->id,
                         'name' => $row['unit_name'],
                         'share_rate' => $convertedShareRate,
+                        'is_active' => 1,
                     ]);
 
                     $this->info('Created new business unit: ' . $row['entity_id'] . ' - ' . $row['site_id'] . ' - ' . $row['unit_name']);
