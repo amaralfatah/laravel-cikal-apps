@@ -92,9 +92,10 @@ class SeedBusinessUnits extends Command
                     $convertedShareRate = $percentageShareRate / 100;
 
                     // Create business units
-                    BusinessUnits::create([
+                    BusinessUnits::updateOrCreate([
                         'business_id' => $this->businessId,
                         'business_sites_id' => $businessSite->id,
+                    ], [
                         'unit_school_type' => $businessSchoolType->id,
                         'name' => $row['unit_name'],
                         'share_rate' => $convertedShareRate,
