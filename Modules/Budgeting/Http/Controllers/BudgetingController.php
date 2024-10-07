@@ -2871,6 +2871,9 @@ class BudgetingController extends Controller
             "category_id" => ["nullable"]
         ]);
 
+
         return $this->budgetService->getChartOfAccounts($filter);
     }
+
+    // public ≥function getCoaDetail()
 }
