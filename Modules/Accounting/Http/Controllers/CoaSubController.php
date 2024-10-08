@@ -4,7 +4,6 @@ namespace Modules\Accounting\Http\Controllers;
 
 use App\BusinessEntities;
 use App\BusinessUnits;
-use App\Enums\COAEnum;
 use App\Services\CoreServices;
 use App\Utils\ModuleUtil;
 use DB;
@@ -13,15 +12,11 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB as FacadesDB;
 use Illuminate\Support\Facades\Validator;
-use Modules\Accounting\Entities\AccountingAccount;
-use Modules\Accounting\Entities\AccountingAccountsTransaction;
 use Modules\Accounting\Entities\AccountingAccountType;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Utils\AccountingUtil;
-use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Str;
 use Modules\Budgeting\Entities\BudgetDetail;
 
 class CoaSubController extends Controller
@@ -57,65 +52,59 @@ class CoaSubController extends Controller
 
         if ($isAjax) {
             $coaSubs = CoaSub::query()
-                ->leftjoin('business_locations as bl', 'coa_subs.business_entities_id', 'bl.id')
-                ->leftjoin('business_locations_sites as bls', 'coa_subs.business_sites_id', 'bls.id')
-                ->leftjoin('business_units as bu', 'coa_subs.business_units_id', 'bu.id')
-                ->where('coa_subs.coa_id', $payload['coa_id'])
+                ->select(['coa_subs.*'])
+                ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'coa_subs.coa_id')
                 ->where('coa_subs.business_id', $business_id)
-                ->orderBy('bl.name', 'asc')
-                ->orderBy('bls.name', 'asc')
-                ->orderBy('bu.unit_school_type', 'asc')
-                ->when(!blank($payload['entity_type'] ?? null), function ($query) use ($payload) {
-                    $query->whereHas('coa', function ($query) use ($payload) {
-                        $query->where('entity_type', $payload['entity_type']);
+                ->with(['coa', 'coaHasLocations', 'coaHasLocations.businessLocation', 'coaHasLocations.businessLocationSite', 'coaSubDepartments'])
+                ->when(!empty($payload['coa_id']), function ($query) use ($payload) {
+                    $query->where('coa_subs.coa_id', $payload['coa_id']);
+                })->when(!empty($payload['business_entities_id']), function ($query) use ($payload) {
+                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
+                        $query->where('business_entities_id', $payload['business_entities_id']);
                     });
-                })
-                ->when(!blank($payload['business_entities_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.business_entities_id', $payload['business_entities_id']);
-                })
-                ->when(!blank($payload['business_sites_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.business_sites_id', $payload['business_sites_id'])
-                        ->where('bls.is_active', '1');
-                })
-                ->when(!blank($payload['business_units_id'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.business_units_id', $payload['business_units_id'])
-                        ->where('bu.is_active', '1');
-                })
-                ->when(!blank($payload['is_master'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.is_master', $payload['is_master']);
-                })
-                ->when(!blank($payload['is_active'] ?? null), function ($query) use ($payload) {
-                    $query->where('coa_subs.is_active', $payload['is_active']);
-                })
-                ->with(['coa', 'businessLocation' => function ($query) {
-                    $query->withDefault(['name' => null]);
-                }, 'businessSite' => function ($query) {
-                    $query->withDefault(['name' => null]);
-                }, 'businessUnit' => function ($query) {
-                    $query->withDefault(['name' => null]);
-                }])
-                ->select([
-                    'coa_subs.*'
-                ]);
+                })->when(!empty($payload['business_sites_id']), function ($query) use ($payload) {
+                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
+                        $query->where('business_sites_id', $payload['business_sites_id']);
+                    });
+                })->when(!empty($payload['business_units_id']), function ($query) use ($payload) {
+                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
+                        $query->where('business_units_id', $payload['business_units_id']);
+                    });
+                })->when(!empty($payload['entity_type']), function ($query) use ($payload) {
+                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
+                        $query->whereHas('businessLocation', function ($query) use ($payload) {
+                            $query->where('entity_type', $payload['entity_type']);
+                        });
+                    });
+                });
 
             return datatables()->eloquent($coaSubs)
-                ->editColumn('business_location.name', function ($row) {
-                    return $row->businessLocation->name;
+                ->orderColumn('chart_of_account', function ($query, $order) {
+                    $query->orderBy('chart_of_accounts.name', $order);
                 })
-                ->editColumn('business_site.name', function ($row) {
-                    return $row->businessSite->name;
+                ->addColumn('chart_of_account', function ($row) {
+                    return view('accounting::partials.datatables.coa_sub.coa_name', compact('row'))->render();
                 })
-                ->editColumn('business_unit.name', function ($row) {
-                    return $row->businessUnit->name;
+                ->addColumn('business_locations', function ($row) {
+                    return $row->coaHasLocations->pluck('entity_alias')->unique()->implode(', ');
+                })
+                ->addColumn('business_sites', function ($row) {
+                    return $row->coaHasLocations->pluck('site_alias')->unique()->implode(', ');
+                })
+                ->addColumn('business_units', function ($row) {
+                    return $row->coaHasLocations->pluck('unit_alias')->unique()->implode(', ');
+                })
+                ->addColumn('departments', function ($row) {
+                    return $row->coaSubDepartments->pluck('name')->implode(', ');
                 })
                 ->editColumn('is_active', function ($row) {
-                    return $row->is_active == 1  ? 'Yes' : 'No';
+                    return view('accounting::partials.datatables.coa_sub.active', compact('row'))->render();
                 })
                 ->editColumn('action', function ($row) {
-                    return view('accounting::partials.datatables.coa_sub.action', compact('row'))
-                        ->render();
-                })->rawColumns(['action'])->make(true);
+                    return view('accounting::partials.datatables.coa_sub.action', compact('row'))->render();
+                })->rawColumns(['action', 'is_active', 'chart_of_account'])->make(true);
         }
+
         return null;
     }
 
@@ -445,7 +434,7 @@ class CoaSubController extends Controller
         $chartOfAccounts = ChartOfAccount::select(['*', FacadesDB::raw('CONCAT(name, " (", gl_code, ")") AS label')])
             ->where('business_id', $businessId)
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where(function($query) use ($request) {
+                $query->where(function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->search . '%')
                         ->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
                         ->orWhere(FacadesDB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
