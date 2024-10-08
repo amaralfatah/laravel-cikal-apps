@@ -73,7 +73,6 @@ class ChartOfAccountController extends Controller
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
         $account_types = AccountType::getTypes();
 
-
         return view('accounting::chart_of_account.index', compact(
             'business_locations',
             'businessSites',
@@ -778,13 +777,16 @@ class ChartOfAccountController extends Controller
             ->leftJoin('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
             ->leftJoin('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
             ->with([
-                'coaHasLocations',
+                'coaHasLocations' => function ($query) {
+                    $query->whereNull('coa_has_locations.coa_sub_id');
+                },
                 'coaHasLocations.businessEntity',
                 'coaHasLocations.businessLocation',
                 'coaHasLocations.businessUnit',
                 'accountSubtype',
                 'accountDetailType',
-                'currency'
+                'currency',
+                'coaDepartments'
             ])
             ->forBusiness()
             ->when($request->filled('group'), function ($query) use ($request) {
@@ -805,6 +807,18 @@ class ChartOfAccountController extends Controller
             })
             ->orderColumn('account_detail_type', function ($query, $order) {
                 $query->orderBy('account_detail_type_name', $order);
+            })
+            ->addColumn('business_locations', function ($row) {
+                return view('accounting::partials.datatables.coa.business_locations', compact('row'))->render();
+            })
+            ->addColumn('business_sites', function ($row) {
+                return view('accounting::partials.datatables.coa.business_sites', compact('row'))->render();
+            })
+            ->addColumn('departments', function ($row) {
+                return view('accounting::partials.datatables.coa.departments', compact('row'))->render();
+            })
+            ->addColumn('business_units', function ($row) {
+                return $row->coaHasLocations->pluck('unit_alias')->unique()->implode(', ');
             })
             ->addColumn('action', function ($row) {
                 return view('accounting::partials.datatables.coa.action', compact('row'))->render();
@@ -836,7 +850,7 @@ class ChartOfAccountController extends Controller
             ->editColumn('allow_manual', function ($row) {
                 return view('accounting::partials.datatables.coa.manual', compact('row'))->render();
             })
-            ->rawColumns(['action', 'name', 'account_type', 'active', 'allow_manual', 'currency_code'])
+            ->rawColumns(['action', 'name', 'active', 'allow_manual', 'business_locations', 'business_sites', 'departments'])
             ->make(true);
     }
 

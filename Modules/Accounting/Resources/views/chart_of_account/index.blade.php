@@ -32,18 +32,36 @@
                     <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                         <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
-                                        {!! Form::mylabel('group', __('Group') . ':') !!}
-                                        {!! Form::select(
-                                            'group',
-                                            [
-                                                \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
-                                                \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA,
-                                            ],
-                                            null,
-                                            ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('Group')],
-                                        ) !!}
+                                        <label for="group">{{ trans_choice('accounting::lang.group', 1) }}:</label>
+                                        <select name="group" id="group" class="form-control select2"
+                                            style="width: 100%;">
+                                            <option value="">
+                                                {{ trans_choice('accounting::lang.group', 1) }}
+                                            </option>
+                                            <option value="{{ \App\Enums\COAEnum::GROUP_PL }}">
+                                                {{ \App\Enums\COAEnum::GROUP_PL }}
+                                            </option>
+                                            <option value="{{ \App\Enums\COAEnum::GROUP_NERACA }}">
+                                                {{ \App\Enums\COAEnum::GROUP_NERACA }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label
+                                            for="account_type">{{ trans_choice('accounting::lang.account_type', 1) }}:</label>
+                                        <select name="account_type" id="account_type" class="form-control select2"
+                                            style="width: 100%;">
+                                            <option value="">
+                                                {{ trans_choice('accounting::lang.account_type', 1) }}
+                                            </option>
+                                            @foreach ($account_types as $account_type)
+                                                <option value="{{ $account_type->id }}">{{ $account_type->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                 </div>
                                 @if (!empty($sources))
@@ -93,6 +111,9 @@
                                         <th>Depreciation Period</th>
                                         <th>Opening Balance</th>
                                         <th>Current Balance</th>
+                                        <th>Entities</th>
+                                        <th>Sites</th>
+                                        <th>Departments</th>
                                     </tr>
                                 </thead>
                             </table>
@@ -276,6 +297,24 @@
                         name: 'current_balance',
                         defaultContent: '-'
                     },
+                    {
+                        data: 'business_locations',
+                        name: 'business_locations',
+                        searchable: false,
+                        orderable: false
+                    },
+                    {
+                        data: 'business_sites',
+                        name: 'business_sites',
+                        searchable: false,
+                        orderable: false
+                    },
+                    {
+                        data: 'departments',
+                        name: 'departments',
+                        searchable: false,
+                        orderable: false
+                    },
                 ],
             });
 
@@ -329,6 +368,10 @@
             });
 
             $("#accordion").on('change', '#group', function() {
+                coa_table.ajax.reload();
+            });
+
+            $("#accordion").on('change', '#account_type', function() {
                 coa_table.ajax.reload();
             });
 

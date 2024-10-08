@@ -1,22 +1,12 @@
 <?php
 
-namespace App\Console\Commands\Accounting;
+namespace App\Console\Commands\Core;
 
-use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessLocationSite;
-use App\Category;
-use App\Currency;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Modules\Accounting\Entities\AccountDetailType;
-use Modules\Accounting\Entities\AccountSubtype;
-use Modules\Accounting\Entities\AccountType;
-use Modules\Accounting\Entities\ChartOfAccount;
-use Modules\Accounting\Entities\ChartOfAccountDepartment;
-use Modules\Accounting\Entities\CoaHasLocation;
-use Modules\Accounting\Entities\CoaSub;
 use Spatie\SimpleExcel\SimpleExcelReader;
 
 class SeedBusinessSites extends Command
@@ -26,7 +16,7 @@ class SeedBusinessSites extends Command
      *
      * @var string
      */
-    protected $signature = 'accounting:seed-business-sites {--clear} {--business_id=}';
+    protected $signature = 'core:seed-business-sites {--clear} {--business_id=}';
 
     /**
      * The console command description.

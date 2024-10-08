@@ -55,7 +55,7 @@ class SeedChartOfAccounts extends Command
      */
     public function handle()
     {
-        $filePath = base_path('resources/data/accounting/qlok_chart_of_accounts_20241002.csv');
+        $filePath = base_path('resources/data/accounting/qlok_chart_of_accounts_20241007.csv');
         $clearData = $this->option('clear');
 
         $this->accountTypes = AccountType::getTypes();
@@ -87,17 +87,25 @@ class SeedChartOfAccounts extends Command
                 ->headersToSnakeCase()
                 ->getRows()
                 ->each(function (array $row) {
-                    // Store chart of accounts
-                    $chartOfAccount = $this->_storeChartOfAccount($row);
+                    if (empty($row['sub_account_name'])) {
+                        // Store chart of accounts
+                        $chartOfAccount = $this->_storeChartOfAccount($row);
 
-                    // Store sub chart of accounts
-                    $this->_storeSubChartOfAccount($chartOfAccount, $row);
+                        // Store chart of account locations
+                        $this->_storeChartOfAccountLocations($chartOfAccount, $row);
 
-                    // Store chart of account locations
-                    $this->_storeChartOfAccountLocations($chartOfAccount, $row);
+                        // Store chart of account departments
+                        $this->_storeChartOfAccountDepartments($chartOfAccount, $row);
+                    } else {
+                        //  Store sub chart of accounts
+                        $subChartOfAccount = $this->_storeSubChartOfAccount($row);
 
-                    // Store chart of account departments
-                    $this->_storeChartOfAccountDepartments($chartOfAccount, $row);
+                        // Store sub chart of account locations
+                        $this->_storeSubChartOfAccountLocations($subChartOfAccount, $row);
+
+                        // Store sub chart of account departments
+                        $this->_storeSubChartOfAccountDepartments($subChartOfAccount, $row);
+                    }
                 });
 
             DB::commit();
@@ -193,23 +201,43 @@ class SeedChartOfAccounts extends Command
     /**
      * Store sub chart of account.
      * 
-     * @param  \Modules\Accounting\Entities\ChartOfAccount  $chartOfAccount
      * @param  array  $row
-     * @return void
+     * @return \Modules\Accounting\Entities\CoaSub
      */
-    private function _storeSubChartOfAccount($chartOfAccount, $row)
+    private function _storeSubChartOfAccount($row)
     {
-        if (!empty($row['sub_account_name'])) {
-            $isActive = (strtolower($row['active']) == 'yes') || $row['active'] == '1' || $row['active'] == 1 ? 1 : 0;
+        $chartOfAccount = ChartOfAccount::where('business_id', $this->businessId)
+            ->where('name', trim($row['account_name']))
+            ->first();
 
-            CoaSub::create([
-                'business_id' => $this->businessId,
-                'coa_id' => $chartOfAccount->id,
-                'name' => trim($row['sub_account_name']),
-                'is_master' => 1,
-                'is_active' => $isActive,
-            ]);
+        if (empty($chartOfAccount)) {
+            throw new Exception('Chart of account not found: ' . $row['account_name']);
         }
+
+        $isActive = (strtolower($row['active']) == 'yes') || $row['active'] == '1' || $row['active'] == 1 ? 1 : 0;
+        $payload = [
+            'business_id' => $this->businessId,
+            'coa_id' => $chartOfAccount->id,
+            'name' => trim($row['sub_account_name']),
+            'gl_code' => trim($row['gl_code']),
+            'accounting_code' => trim($row['accounting_code']),
+            'is_master' => 1,
+            'is_active' => $isActive,
+        ];
+
+        $subChartOfAccount = CoaSub::where('business_id', $this->businessId)
+            ->where('name', trim($row['sub_account_name']))
+            ->first();
+
+        if (!empty($subChartOfAccount)) {
+            $this->info('Sub chart of account already exists: ' . trim($row['sub_account_name']));
+        } else {
+            $this->warn('Creating new sub chart of account: ' . trim($row['sub_account_name']));
+            $subChartOfAccount = CoaSub::create($payload);
+            $this->info('Created new sub chart of account: ' . trim($row['sub_account_name']));
+        }
+
+        return $subChartOfAccount;
     }
 
     /**
@@ -229,8 +257,6 @@ class SeedChartOfAccounts extends Command
                 return trim($entitySiteId);
             })->toArray();
 
-        $usedEntityIds = [];
-
         // Create coa has locations for entities that have sites
         foreach ($entitySiteIds as $enitySiteId) {
             $entityId = explode('_', $enitySiteId)[0] ?? null;
@@ -240,8 +266,6 @@ class SeedChartOfAccounts extends Command
                 continue;
             }
 
-            $usedEntityIds[$entityId] = $entityId;
-
             $entity = BusinessLocation::where('business_id', $chartOfAccount->business_id)
                 ->where('alias', trim($entityId))
                 ->first();
@@ -250,7 +274,7 @@ class SeedChartOfAccounts extends Command
                 throw new Exception('Entity not found: ' . trim($entityId));
             }
 
-            // @note: BusinessEntities model is using business_locations_sites table, a bit of inconsistency :)
+            // @note: BusinessEntities model is using business_locations_sites table
             $site = BusinessEntities::where('business_id', $chartOfAccount->business_id)
                 ->where('business_sites_id', $entity->id)
                 ->where('alias', trim($siteId))
@@ -269,6 +293,63 @@ class SeedChartOfAccounts extends Command
         }
 
         return $chartOfAccount;
+    }
+
+    /**
+     * Store chart of account locations.
+     *
+     * @param  \Modules\Accounting\Entities\CoaSub  $subChartOfAccount
+     * @param  array  $row
+     * @return \Modules\Accounting\Entities\ChartOfAccount
+     */
+    private function _storeSubChartOfAccountLocations($subChartOfAccount, $row)
+    {
+        // @format: 'ENTITY-ID_SITES-ID'
+        $entitySiteIds = collect(explode(',', trim($row['sites'])))
+            ->filter(function ($entitySiteId) {
+                return !empty($entitySiteId);
+            })->map(function ($entitySiteId) {
+                return trim($entitySiteId);
+            })->toArray();
+
+        // Create coa has locations for entities that have sites
+        foreach ($entitySiteIds as $enitySiteId) {
+            $entityId = explode('_', $enitySiteId)[0] ?? null;
+            $siteId = explode('_', $enitySiteId)[1] ?? null;
+
+            if (empty($entityId) || empty($siteId)) {
+                continue;
+            }
+
+            $entity = BusinessLocation::where('business_id', $subChartOfAccount->business_id)
+                ->where('alias', trim($entityId))
+                ->first();
+
+            if (empty($entity)) {
+                throw new Exception('Entity not found: ' . trim($entityId));
+            }
+
+            // @note: BusinessEntities model is using business_locations_sites table
+            $site = BusinessEntities::where('business_id', $subChartOfAccount->business_id)
+                ->where('business_sites_id', $entity->id)
+                ->where('alias', trim($siteId))
+                ->first();
+
+            if (empty($site)) {
+                throw new Exception('Site not found: ' .  trim($entityId) . '_' . trim($siteId));
+            }
+
+            $subChartOfAccount->coaHasLocations()->updateOrCreate([
+                'business_entities_id' => $entity->id,
+                'entity_alias' => $entity->alias,
+                'business_sites_id' => $site->id,
+                'site_alias' => $site->alias,
+                'coa_id' => $subChartOfAccount->coa_id,
+                'coa_sub_id' => $subChartOfAccount->id,
+            ]);
+        }
+
+        return $subChartOfAccount;
     }
 
     /**
@@ -293,7 +374,13 @@ class SeedChartOfAccounts extends Command
             }
 
             if (strtolower($departmentName) == 'all function') {
-                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)->pluck('id')->toArray();
+                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)
+                    ->where('category_type', 'hrm_department')
+                    ->whereNotNull('short_code')
+                    ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
                 $chartOfAccount->coaDepartments()->attach($departmentIds);
             } else {
                 $department = Category::where('business_id', $chartOfAccount->business_id)
@@ -305,6 +392,52 @@ class SeedChartOfAccounts extends Command
                 }
 
                 $chartOfAccount->coaDepartments()->attach($department->id);
+            }
+        }
+    }
+
+    /**
+     * Store chart of account departments.
+     *
+     * @param  \Modules\Accounting\Entities\CoaSub  $subChartOfAccount
+     * @param  array  $row
+     * @return \Modules\Accounting\Entities\CoaSub
+     */
+    private function _storeSubChartOfAccountDepartments($subChartOfAccount, $row)
+    {
+        $departmentNames = collect(explode(',', trim($row['departments'])))
+            ->filter(function ($departmentName) {
+                return !empty($departmentName);
+            })->map(function ($departmentName) {
+                return trim($departmentName);
+            })->toArray();
+
+        foreach ($departmentNames as $departmentName) {
+            if (empty($departmentName)) {
+                continue;
+            }
+
+            if (strtolower($departmentName) == 'all function') {
+                $departmentIds = Category::where('business_id', $subChartOfAccount->business_id)
+                    ->where('category_type', 'hrm_department')
+                    ->whereNotNull('short_code')
+                    ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
+                $subChartOfAccount->coaSubDepartments()->attach($departmentIds);
+            } else {
+                $department = Category::where('business_id', $subChartOfAccount->business_id)
+                    ->where('name', trim($departmentName))
+                    ->first();
+
+                if (empty($department)) {
+                    throw new Exception('Department not found: ' . trim($departmentName));
+                }
+
+                $subChartOfAccount->coaSubDepartments()->attach($department->id, [
+                    'coa_id' => $subChartOfAccount->coa_id,
+                ]);
             }
         }
     }

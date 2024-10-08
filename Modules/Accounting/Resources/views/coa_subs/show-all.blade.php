@@ -109,13 +109,14 @@
                                         <thead>
                                             <tr>
                                                 <th style="font-size: 13px;">Action</th>
-                                                <th style="font-size: 13px;">Code</th>
-                                                <th style="font-size: 13px;">Coa name</th>
-                                                <th style="font-size: 13px;">Entitas</th>
-                                                <th style="font-size: 13px;">Sites</th>
-                                                <th style="font-size: 13px;">Units</th>
+                                                <th style="font-size: 13px;">COA Name</th>
+                                                <th style="font-size: 13px;">Sub COA Name</th>
+                                                <th style="font-size: 13px;">Accounting Code</th>
+                                                <th style="font-size: 13px;">GL Code</th>
                                                 <th style="font-size: 13px;">Active</th>
-                                                <th style="font-size: 13px;">Detail</th>
+                                                <th style="font-size: 13px;">Entities</th>
+                                                <th style="font-size: 13px;">Sites</th>
+                                                <th style="font-size: 13px;">Departments</th>
                                             </tr>
                                         </thead>
                                     </table>
@@ -281,17 +282,13 @@
             let coaSubTable = $('#data-table-sub-coa').DataTable({
                 processing: true,
                 serverSide: true,
-                autoWidth: false,
-                searching: false,
-                ordering: false,
+                autoWidth: true,
+                order: [3, 'asc'],
                 fixedColumns: {
-                    left: 1,
-                    right: 1
+                    left: 1
                 },
-                scrollCollapse: true,
                 scrollX: true,
                 ajax: {
-                    // method: 'post',
                     method: 'get',
                     dataType: 'json',
                     data: function(d) {
@@ -302,46 +299,49 @@
                 columns: [{
                         data: 'action',
                         name: 'action',
-                        'class': 'mw-20'
+                        searchable: false,
+                        orderable: false
                     },
                     {
-                        data: 'coa.gl_code',
-                        name: 'coa.gl_code'
-                    },
-                    {
-                        data: 'coa.name',
-                        name: 'coa.name'
-                    },
-                    // {
-                    //     data: 'coa.entity_type',
-                    //     name: 'coa.entity_type'
-                    // },
-                    {
-                        data: 'business_location.name',
-                        name: 'business_location.name'
-                    },
-                    {
-                        data: 'business_site.name',
-                        name: 'business_site.name'
-                    },
-                    {
-                        data: 'business_unit.name',
-                        name: 'business_unit.name'
-                    },
-                    {
-                        data: 'is_active',
-                        name: 'is_active',
+                        data: 'chart_of_account',
+                        name: 'chart_of_account'
                     },
                     {
                         data: 'name',
                         name: 'name'
-                    }
+                    },
+                    {
+                        data: 'accounting_code',
+                        name: 'accounting_code'
+                    },
+                    {
+                        data: 'gl_code',
+                        name: 'gl_code'
+                    },
+                    {
+                        data: 'is_active',
+                        name: 'is_active',
+                        className: 'text-center'
+                    },
+                    {
+                        data: 'business_locations',
+                        name: 'business_locations',
+                        searchable: false,
+                        orderable: false
+                    },
+                    {
+                        data: 'business_sites',
+                        name: 'business_sites',
+                        searchable: false,
+                        orderable: false
+                    },
+                    {
+                        data: 'departments',
+                        name: 'departments',
+                        searchable: false,
+                        orderable: false
+                    },
                 ],
-                columnDefs: [{
-                    'targets': 'no-sort',
-                    'orderable': false,
-                    'searchable': false,
-                }]
             });
 
             $(document).on('click', '#create-sub-coa', function() {
