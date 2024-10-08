@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('coa_sub_departments', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('coa_id')->index();
-            $table->bigInteger('coa_sub_id')->nullable()->index();
+            $table->uuid('coa_sub_id')->nullable()->index();
             $table->bigInteger('category_id')->nullable()->index();
         });
     }
