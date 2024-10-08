@@ -12,73 +12,85 @@
 
 @section('sub-tab-content')
     <!-- Main content -->
-    <section class="content no-print">
-
-        @component('components.widget', ['class' => 'box-primary', 'title' => ''])
+    <div class="card-box">
+        <div class="card-box-body" style="margin-bottom: 0px">
             @if (auth()->user()->can('direct_sell.view') ||
-    auth()->user()->can('view_own_sell_only') ||
-    auth()->user()->can('view_commission_agent_sell'))
+                    auth()->user()->can('view_own_sell_only') ||
+                    auth()->user()->can('view_commission_agent_sell'))
                 @php
                     $custom_labels = json_decode(session('business.custom_labels'), true);
                 @endphp
-                <div class="table-responsive" id="sales">
+                <div id="sales">
                     <table class="table table-bordered table-striped" id="sell_table">
                         <thead>
-                        <tr>
-                            <th><input type="checkbox" id="select-all-row" data-table-id="sell_table" ty></th>
-                            <th>Status</th>
-                            <th>@lang('accounting::general.mapping')</th>
-                            <th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
-                            <th>@lang('messages.date')</th>
-                            <th>@lang('sale.invoice_no')</th>
-                            <th>@lang('sale.customer_name')</th>
-                            <th>@lang('business.business_entities')</th>
-                            <th>@lang('business.business_locations')</th>
-                            <th>@lang('business.business_units')</th>
-                            <th>@lang('sale.payment_status')</th>
-                            <th>@lang('lang_v1.payment_method')</th>
-                            <th>@lang('sale.total_amount')</th>
-                            <th>@lang('sale.total_paid')</th>
-                            <th>@lang('lang_v1.sell_due')</th>
-                            <th>@lang('lang_v1.sell_return_due')</th>
-                            <th>@lang('lang_v1.total_items')</th>
-                            <th>@lang('lang_v1.types_of_service')</th>
-                            <th>{{ $custom_labels['types_of_service']['custom_field_1'] ?? __('lang_v1.service_custom_field_1') }}</th>
-                            <th>@lang('lang_v1.added_by')</th>
-                            <th>@lang('sale.sell_note')</th>
-                            <th>@lang('sale.staff_note')</th>
-                            <th>@lang('restaurant.table')</th>
-                            <th>@lang('restaurant.service_staff')</th>
-                        </tr>
+                            <tr>
+                                <th><input type="checkbox" id="select-all-row" data-table-id="sell_table" ty></th>
+                                <th>Status</th>
+                                <th>@lang('accounting::general.mapping')</th>
+                                <th>{{ trans_choice('accounting::general.chart_of_account', 1) }}</th>
+                                <th>@lang('messages.date')</th>
+                                <th>@lang('sale.invoice_no')</th>
+                                <th>@lang('sale.customer_name')</th>
+                                <th>@lang('business.business_entities')</th>
+                                <th>@lang('business.business_locations')</th>
+                                <th>@lang('business.business_units')</th>
+                                <th>@lang('sale.payment_status')</th>
+                                <th>@lang('lang_v1.payment_method')</th>
+                                <th>@lang('sale.total_amount')</th>
+                                <th>@lang('sale.total_paid')</th>
+                                <th>@lang('lang_v1.sell_due')</th>
+                                <th>@lang('lang_v1.sell_return_due')</th>
+                                <th>@lang('lang_v1.total_items')</th>
+                                <th>@lang('lang_v1.types_of_service')</th>
+                                <th>{{ $custom_labels['types_of_service']['custom_field_1'] ?? __('lang_v1.service_custom_field_1') }}
+                                </th>
+                                <th>@lang('lang_v1.added_by')</th>
+                                <th>@lang('sale.sell_note')</th>
+                                <th>@lang('sale.staff_note')</th>
+                                <th>@lang('restaurant.table')</th>
+                                <th>@lang('restaurant.service_staff')</th>
+                            </tr>
                         </thead>
                         <tbody></tbody>
                         <tfoot>
-                        <tr>
-                            <td>
-                                <div style="display: flex; width: 100%;">
-                                    @can('accounting.checked_coa')
-                                        {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa']), 'method' => 'post', 'id' => 'mass_update_form' ]) !!}
-                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
-                                        {!! Form::submit(__('Check'), array('class' => 'btn btn-xs btn-danger', 'id' => 'checked-selected')) !!}
-                                        {!! Form::close() !!}
-                                    @endcan
+                            <tr>
+                                <td>
+                                    <div style="display: flex; width: 100%;">
+                                        @can('accounting.checked_coa')
+                                            {!! Form::open([
+                                                'url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedCoa']),
+                                                'method' => 'post',
+                                                'id' => 'mass_update_form',
+                                            ]) !!}
+                                            {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']) !!}
+                                            {!! Form::submit(__('Check'), ['class' => 'btn btn-xs btn-danger', 'id' => 'checked-selected']) !!}
+                                            {!! Form::close() !!}
+                                        @endcan
 
-                                    @can('accounting.approved_coa')
-                                            {!! Form::open(['url' => action([\Modules\Accounting\Http\Controllers\AccountingTransactionController::class, 'massCheckedApproved']), 'method' => 'post', 'id' => 'mass_approved_form' ]) !!}
-                                        {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}
-                                        {!! Form::submit(__('Approve'), array('class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected')) !!}
-                                        {!! Form::close() !!}
-                                    @endcan
-                                </div>
-                            </td>
-                        </tr>
+                                        @can('accounting.approved_coa')
+                                            {!! Form::open([
+                                                'url' => action([
+                                                    \Modules\Accounting\Http\Controllers\AccountingTransactionController::class,
+                                                    'massCheckedApproved',
+                                                ]),
+                                                'method' => 'post',
+                                                'id' => 'mass_approved_form',
+                                            ]) !!}
+                                            {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']) !!}
+                                            {!! Form::submit(__('Approve'), ['class' => 'btn btn-xs btn-primary', 'id' => 'approve-selected']) !!}
+                                            {!! Form::close() !!}
+                                        @endcan
+                                    </div>
+                                </td>
+                            </tr>
                         </tfoot>
                     </table>
                 </div>
             @endif
-        @endcomponent
-    </section>
+        </div>
+    </div>
     <!-- /.content -->
+
     <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
 
@@ -89,7 +101,9 @@
 @section('sub-tab-javascript')
     {{-- For the mapping_modal --}}
     <script src="{{ Module::asset('accounting:js/accounting_transactions.js') }}"></script>
+
     {{-- For Datatable --}}
     @include('accounting::transactions.js.payment_js')
+
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
 @endsection

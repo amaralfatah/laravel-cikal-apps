@@ -17,6 +17,7 @@
         sell_table = $('#sell_table').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
             aaSorting: [
                 [3, 'desc'],
             ],

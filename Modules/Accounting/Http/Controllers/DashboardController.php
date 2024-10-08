@@ -46,7 +46,8 @@ class DashboardController extends Controller
 		$balance_summary_chart = (object)[
 			'labels' => json_encode(
 				$account_types->map(function ($account_type) {
-					return trans_choice('accounting::general.' . $account_type, 1);
+					$selectedAccountType = AccountType::getTypes()->firstWhere('id', $account_type);
+					return $selectedAccountType ? $selectedAccountType->name : trans_choice('accounting::general.' . $account_type, 1);
 				}),
 			),
 			'values' => $account_types->map(function ($account_type) use ($chart_of_accounts) {

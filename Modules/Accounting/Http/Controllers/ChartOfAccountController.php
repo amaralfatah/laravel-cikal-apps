@@ -72,13 +72,16 @@ class ChartOfAccountController extends Controller
         $businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
         $account_types = AccountType::getTypes();
-
+        $departments = Category::where('business_id', $business_id)
+            ->where('category_type', 'hrm_department')
+            ->get();
 
         return view('accounting::chart_of_account.index', compact(
             'business_locations',
             'businessSites',
             'businessUnits',
             'account_types',
+            'departments'
         ));
     }
 
@@ -778,13 +781,16 @@ class ChartOfAccountController extends Controller
             ->leftJoin('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
             ->leftJoin('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
             ->with([
-                'coaHasLocations',
+                'coaHasLocations' => function ($query) {
+                    $query->whereNull('coa_has_locations.coa_sub_id');
+                },
                 'coaHasLocations.businessEntity',
                 'coaHasLocations.businessLocation',
                 'coaHasLocations.businessUnit',
                 'accountSubtype',
                 'accountDetailType',
-                'currency'
+                'currency',
+                'coaDepartments'
             ])
             ->forBusiness()
             ->when($request->filled('group'), function ($query) use ($request) {
@@ -793,10 +799,30 @@ class ChartOfAccountController extends Controller
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('chart_of_accounts.account_type', $request->account_type);
             })
+            ->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('coa_has_locations.business_entities_id', $request->business_entities_id)
+                        ->whereNull('coa_has_locations.coa_sub_id');
+                });
+            })
+            ->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('coa_has_locations.business_sites_id', $request->business_sites_id);
+                });
+            })
+            ->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->whereHas('coaDepartments', function ($query) use ($request) {
+                    $query->where('chart_of_account_departments.category_id', $request->department_id);
+                });
+            })
             ->when($request->filled('input_search'), function ($query) use ($request) {
-                $query->where('chart_of_accounts.name', 'LIKE', '%' . $request->input_search . '%')
-                    ->orWhere('chart_of_accounts.gl_code', 'LIKE', '%' . $request->input_search . '%')
-                    ->orWhere('chart_of_accounts.accounting_code', 'LIKE', '%' . $request->input_search . '%');
+                $query->where(function ($query) use ($request) {
+                    $query->where('chart_of_accounts.name', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('chart_of_accounts.gl_code', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('chart_of_accounts.accounting_code', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('account_subtypes.name', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('account_detail_types.name', 'LIKE', '%' . $request->input_search . '%');
+                });
             });
 
         return datatables()->of($query)
@@ -805,6 +831,18 @@ class ChartOfAccountController extends Controller
             })
             ->orderColumn('account_detail_type', function ($query, $order) {
                 $query->orderBy('account_detail_type_name', $order);
+            })
+            ->addColumn('business_locations', function ($row) {
+                return view('accounting::partials.datatables.coa.business_locations', compact('row'))->render();
+            })
+            ->addColumn('business_sites', function ($row) {
+                return view('accounting::partials.datatables.coa.business_sites', compact('row'))->render();
+            })
+            ->addColumn('departments', function ($row) {
+                return view('accounting::partials.datatables.coa.departments', compact('row'))->render();
+            })
+            ->addColumn('business_units', function ($row) {
+                return $row->coaHasLocations->pluck('unit_alias')->unique()->implode(', ');
             })
             ->addColumn('action', function ($row) {
                 return view('accounting::partials.datatables.coa.action', compact('row'))->render();
@@ -836,7 +874,7 @@ class ChartOfAccountController extends Controller
             ->editColumn('allow_manual', function ($row) {
                 return view('accounting::partials.datatables.coa.manual', compact('row'))->render();
             })
-            ->rawColumns(['action', 'name', 'account_type', 'active', 'allow_manual', 'currency_code'])
+            ->rawColumns(['action', 'name', 'active', 'allow_manual', 'business_locations', 'business_sites', 'departments'])
             ->make(true);
     }
 

@@ -179,11 +179,13 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($account_types as $account_type)
+                                        @php
+                                            $selectedAccountType = \Modules\Accounting\Entities\AccountType::getTypes()->firstWhere('id', $account_type);
+                                        @endphp
                                         <tr>
                                             <td>
-                                                <span>{{ trans_choice('accounting::general.' . $account_type, 1) }}</span>
+                                                <span>{{ $selectedAccountType ? $selectedAccountType->name : trans_choice('accounting::general.' . $account_type, 1) }}</span>
                                             </td>
-
                                             <td>
                                                 <span>{{ currency_code() }}
                                                     {{ $chart_of_accounts->where('account_type', $account_type)->sum('current_balance') }}

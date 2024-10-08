@@ -628,7 +628,7 @@ class SellUtil
 		$is_tables_enabled        = $this->transactionUtil->isModuleEnabled ( 'tables' );
 		$is_service_staff_enabled = $this->transactionUtil->isModuleEnabled ( 'service_staff' );
 
-		$payment_types     = $this->transactionUtil->payment_types ( $business_id );
+		$payment_types     = $this->transactionUtil->payment_types ($request->location_id, false, $business_id);
 		$with              = [];
 		$shipping_statuses = $this->transactionUtil->shipping_statuses ();
 

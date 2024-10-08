@@ -200,7 +200,7 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Store sub chart of account.
-     * 
+     *
      * @param  array  $row
      * @return \Modules\Accounting\Entities\CoaSub
      */
@@ -374,7 +374,13 @@ class SeedChartOfAccounts extends Command
             }
 
             if (strtolower($departmentName) == 'all function') {
-                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)->pluck('id')->toArray();
+                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)
+                    ->where('category_type', 'hrm_department')
+                    ->whereNotNull('short_code')
+                    ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
                 $chartOfAccount->coaDepartments()->attach($departmentIds);
             } else {
                 $department = Category::where('business_id', $chartOfAccount->business_id)
@@ -415,13 +421,16 @@ class SeedChartOfAccounts extends Command
             }
 
             if (strtolower($departmentName) == 'all function') {
-                $departmentIds = Category::where('business_id', $subChartOfAccount->business_id)->pluck('id')->toArray();
-                $subChartOfAccount->coaSubDepartments()->attach($departmentIds);
-            } else {
-                $department = Category::where('business_id', $subChartOfAccount->business_id)
+                $departmentIds = Category::where('business_id', $subChartOfAccount->business_id)
                     ->where('category_type', 'hrm_department')
                     ->whereNotNull('short_code')
                     ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
+                $subChartOfAccount->coaSubDepartments()->attach($departmentIds);
+            } else {
+                $department = Category::where('business_id', $subChartOfAccount->business_id)
                     ->where('name', trim($departmentName))
                     ->first();
 

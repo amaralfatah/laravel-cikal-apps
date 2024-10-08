@@ -95,4 +95,8 @@ return [
     'other_incomes'                                 => 'Other Income',
     'other_expense'                                 => 'Other Expense',
     'cost_of_revenue'                                 => 'Cost of Revenue',
+    'operating_expense'                       => 'Operating Expense',
+    'non_operating_expense'                   => 'Non Operating Expense',
+    'non_operating_income'                    => 'Non Operating Income',
+    'retained_earning'                        => 'Retained Earning',
 ];
