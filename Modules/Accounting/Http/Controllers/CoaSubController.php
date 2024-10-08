@@ -140,7 +140,8 @@ class CoaSubController extends Controller
         $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->Active()->pluck('name', 'id');
         $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->Active()->pluck('name', 'id');
         $addBusinessEntities = collect(BusinessLocation::forDropdown($businessId, false))->toArray();
-        $addBusinessSites = BusinessEntities::siteByEntities($defaultEntity);
+        $addBusinessSites = collect(BusinessEntities::forDropdown($businessId, false))->toArray();
+
         $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
         $categories = Category::forDropdown($businessId, 'hrm_department');
 
@@ -218,7 +219,7 @@ class CoaSubController extends Controller
         );
 
         $rules = [
-            'business_entities_id' => 'required',
+            'business_entities_id' => 'nullable',
             'business_sites_id' => 'nullable',
             'business_units_id' => 'string|nullable',
             'coa_id' => 'string|required',
@@ -251,7 +252,7 @@ class CoaSubController extends Controller
             $SubChartOfAccount->save();
 
             // Coa Has Location
-            if ($request->all_entities) {
+            if ($payload['all_entities']) {
                 $allSites = BusinessLocationSite::where("business_id", session("business.id"))->get();
                 foreach ($allSites as $site) {
                     $dataCoaHasLocation = [
@@ -260,17 +261,17 @@ class CoaSubController extends Controller
                         'business_sites' => $site->id,
                         'business_sites_alias' => $site->alias,
                     ];
-                    $this->storeCoaHasLocation($chartOfAccount, $dataCoaHasLocation);
+                    $this->storeCoaHasLocation($coa, $SubChartOfAccount, $dataCoaHasLocation);
                 }
             } else {
-                $entities = collect($request->business_entity);
-                $sites = collect($request->business_sites);
-                $entities->each(function ($entityId) use ($chartOfAccount, $sites) {
+                $entities = collect($payload['business_entities_id']);
+                $sites = collect($payload['business_sites_id']);
+                $entities->each(function ($entityId) use ($coa, $SubChartOfAccount, $sites) {
                     $businessEntity = BusinessLocation::findOrFail($entityId);
                     $entitySites = $businessEntity->businessSites()->whereIn('id', $sites)->get();
                     if ($entitySites->isNotEmpty()) {
-                        $entitySites->each(function ($site) use ($chartOfAccount, $businessEntity) {
-                            $this->storeCoaHasLocation($chartOfAccount, [
+                        $entitySites->each(function ($site) use ($coa, $SubChartOfAccount, $businessEntity) {
+                            $this->storeCoaHasLocation($coa, $SubChartOfAccount, [
                                 'business_entity' => $businessEntity->id,
                                 'business_entity_alias' => $businessEntity->alias,
                                 'business_sites' => $site->id,
@@ -278,7 +279,7 @@ class CoaSubController extends Controller
                             ]);
                         });
                     } else {
-                        $this->storeCoaHasLocation($chartOfAccount, [
+                        $this->storeCoaHasLocation($coa, $SubChartOfAccount, [
                             'business_entity' => $businessEntity->id,
                             'business_entity_alias' => $businessEntity->alias,
                             'business_sites' => null,
@@ -286,6 +287,12 @@ class CoaSubController extends Controller
                         ]);
                     }
                 });
+            }
+
+            if ($request->has('categories_id') && is_array($request->categories_id) && count($request->categories_id) > 0) {
+                foreach ($request->categories_id as $department) {
+                    $SubChartOfAccount->coaSubDepartments()->attach($department);
+                }
             }
 
             $output = [

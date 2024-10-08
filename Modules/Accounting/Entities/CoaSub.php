@@ -64,4 +64,6 @@ class CoaSub extends Model
     {
         return $this->belongsToMany(Category::class, 'coa_sub_departments', 'coa_sub_id', 'category_id');
     }
+
+
 }

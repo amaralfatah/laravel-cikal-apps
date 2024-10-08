@@ -168,7 +168,6 @@
                                     {!! Form::label('add_business_entities_id', __('business.business_entities') . ':') !!}
                                     {!! Form::select('add_business_entities_id', $addBusinessEntities, null, [
                                         'class' => 'form-control select2',
-                                        'required',
                                         'multiple',
                                         'style' => 'width: 100%;',
                                         'id' => 'add_business_entities_id',
@@ -181,9 +180,8 @@
                             <div class="form-group">
                                 <label for="add_business_sites_id" class="control-label">Business Sites</label>
                                 {!! Form::label('add_business_sites_id', __('business.business_entities') . ':') !!}
-                                {!! Form::select('add_business_sites_id[]', $addBusinessSites, null, [
+                                {!! Form::select('add_business_sites_id', $addBusinessSites, null, [
                                     'class' => 'form-control select2',
-                                    'required',
                                     'multiple',
                                     'style' => 'width: 100%;',
                                     'id' => 'add_business_sites_id',
@@ -430,21 +428,12 @@
                 getCoa()
             });
 
-            $(document).on('change', '#business_entities_id', function() {
-                getSites();
-                coaSubTable.ajax.reload();
-            });
-
-            $(document).on('change', '#business_sites_id', function() {
-                coaSubTable.ajax.reload();
-            });
 
             $(document).on('change', '#business_units_id', function() {
                 coaSubTable.ajax.reload();
             });
 
             $(document).on('change', '#add_business_entities_id', function() {
-                $("#add_business_sites_id").empty();
                 getSites();
             });
 
@@ -566,6 +555,31 @@
 
             });
 
+            $(document).on('change', '#all-entities', function() {
+                const isChecked = $('#all-entities').is(':checked');
+                const businessEntity = $('#add_business_entities_id').val();
+                const businessSite = $('#add_business_sites_id').val();
+                if (isChecked) {
+                    $('#add_business_entities_id').select2({
+                        disabled: true
+                    })
+                    $('#add_business_sites_id').select2({
+                        disabled: true
+                    })
+                    filterSelectedAllEntitiesAndSites();
+
+                } else {
+                    $('#add_business_entities_id').select2({
+                        disabled: false
+                    })
+                    $('#add_business_sites_id').select2({
+                        disabled: false
+                    })
+                    $('#add_business_entities_id').val(null).change();
+                    $('#add_business_sites_id').val(null).change();
+                }
+            });
+
         });
 
 
@@ -584,6 +598,14 @@
                 is_master: $('#sub-coa-create-form').find('#is_master').val(),
             }
             return payload;
+        }
+
+        function filterSelectedAllEntitiesAndSites() {
+            $("#add_business_entities_id > option").prop("selected", "selected")
+            $("#add_business_sites_id > option").prop("selected", "selected")
+
+            $("#add_business_entities_id").trigger("change");
+            $("#add_business_sites_id").trigger("change");
         }
 
 
@@ -606,7 +628,8 @@
             };
             const businessEntity = $('#add_business_entities_id').val();
 
-            if (businessEntity) {
+
+            if (businessEntity.length > 0) {
                 $('#add_business_sites_id').select2({
                     width: '100%',
                     placeholder: "Business Sites",
