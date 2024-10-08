@@ -3,7 +3,9 @@
 namespace Modules\Accounting\Http\Controllers;
 
 use App\BusinessEntities;
+use App\BusinessLocationSite;
 use App\BusinessUnits;
+use App\Category;
 use App\Enums\COAEnum;
 use App\Services\CoreServices;
 use App\Utils\ModuleUtil;
@@ -22,6 +24,7 @@ use Modules\Accounting\Entities\CoaSub;
 use Modules\Accounting\Utils\AccountingUtil;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
+use Modules\Accounting\Entities\CoaHasLocation;
 use Modules\Budgeting\Entities\BudgetDetail;
 
 class CoaSubController extends Controller
@@ -126,6 +129,7 @@ class CoaSubController extends Controller
 
 
         $coa = ChartOfAccount::where('id', $id)->first();
+        $chartOfAccounts = ChartOfAccount::where('business_id', $businessId)->get();
         $businessEntities = BusinessLocation::forDropdown($businessId) ?? [];
         $businessSites = BusinessEntities::forDropdown(business_id: $businessId, check_permission: true) ?? [];
         $businessUnits = BusinessUnits::forDropdown(business_id: $businessId, check_permission: true) ?? [];
@@ -138,9 +142,10 @@ class CoaSubController extends Controller
         $addBusinessEntities = collect(BusinessLocation::forDropdown($businessId, false))->toArray();
         $addBusinessSites = BusinessEntities::siteByEntities($defaultEntity);
         $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
+        $categories = Category::forDropdown($businessId, 'hrm_department');
 
         return view('accounting::coa_subs.show-all')
-            ->with(compact('coa', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
+            ->with(compact('coa', 'chartOfAccounts', 'categories', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
     }
 
     /**
@@ -197,57 +202,92 @@ class CoaSubController extends Controller
         }
 
         $payload = $request->only(
-            'add_business_entities_id',
-            'add_business_sites_id',
-            'add_business_units_id',
+            'business_entities_id',
+            'business_sites_id',
+            // 'add_business_units_id',
             'coa_id',
             'entity_type',
             'description',
             'is_master',
             // 'is_active',
-            'name'
+            'name',
+            'gl_code',
+            'accounting_code',
+            'categories_id',
+            'all_entities'
         );
+
         $rules = [
-            'add_business_entities_id' => 'string|required',
-            'add_business_sites_id' => 'string|nullable',
-            'add_business_units_id' => 'string|nullable',
+            'business_entities_id' => 'required',
+            'business_sites_id' => 'nullable',
+            'business_units_id' => 'string|nullable',
             'coa_id' => 'string|required',
             'is_master' => 'string|nullable',
             // 'is_active' => 'string|nullable',
             'description' => 'string|nullable',
-            'name' => 'string|required'
+            'name' => 'string|required',
+            'gl_code' => 'string|required',
+            'accounting_code' => 'string|nullable',
+            'categories_id' => 'nullable',
+            'all_entities' => 'boolean'
         ];
-
-
         try {
             DB::beginTransaction();
             $payload = \Validator::make($payload, $rules)->validate();
             $payload['business_id'] = $business_id;
-            $data = [
-                'business_id' => $payload['business_id'],
-                'business_entities_id' => $payload['add_business_entities_id'],
-                'business_sites_id' => $payload['add_business_sites_id'],
-                'business_units_id' => $payload['add_business_units_id'],
-                'coa_id' => $payload['coa_id'],
-                'is_master' => $payload['is_master'],
-                'description' => $payload['description'],
-                'name' => $payload['name'],
-            ];
             $coa = ChartOfAccount::find($payload['coa_id']);
             if (blank($coa)) {
                 throw new \Exception('COA not found');
             }
-            $check = CoaSub::query()
-                ->where('business_entities_id', $data['business_entities_id'])
-                ->where('business_sites_id', $data['business_sites_id'])
-                ->where('business_units_id', $data['business_units_id'])
-                ->where('coa_id', $data['coa_id'])
-                ->first();
-            if (!empty($check)) {
-                throw new \Exception('Sub chart of account already exist');
+
+            $SubChartOfAccount = new CoaSub();
+            $SubChartOfAccount->business_id = session('business.id');
+            $SubChartOfAccount->coa_id = $payload['coa_id'];
+            $SubChartOfAccount->name = $payload['name'];
+            $SubChartOfAccount->description = $payload['description'];
+            $SubChartOfAccount->is_master = $payload['is_master'];
+            $SubChartOfAccount->gl_code = $payload['gl_code'];
+            $SubChartOfAccount->accounting_code = $payload['accounting_code'];
+            $SubChartOfAccount->save();
+
+            // Coa Has Location
+            if ($request->all_entities) {
+                $allSites = BusinessLocationSite::where("business_id", session("business.id"))->get();
+                foreach ($allSites as $site) {
+                    $dataCoaHasLocation = [
+                        'business_entity' => $site->business_sites_id,
+                        'business_entity_alias' => $site->businessEntity->alias,
+                        'business_sites' => $site->id,
+                        'business_sites_alias' => $site->alias,
+                    ];
+                    $this->storeCoaHasLocation($chartOfAccount, $dataCoaHasLocation);
+                }
+            } else {
+                $entities = collect($request->business_entity);
+                $sites = collect($request->business_sites);
+                $entities->each(function ($entityId) use ($chartOfAccount, $sites) {
+                    $businessEntity = BusinessLocation::findOrFail($entityId);
+                    $entitySites = $businessEntity->businessSites()->whereIn('id', $sites)->get();
+                    if ($entitySites->isNotEmpty()) {
+                        $entitySites->each(function ($site) use ($chartOfAccount, $businessEntity) {
+                            $this->storeCoaHasLocation($chartOfAccount, [
+                                'business_entity' => $businessEntity->id,
+                                'business_entity_alias' => $businessEntity->alias,
+                                'business_sites' => $site->id,
+                                'business_sites_alias' => $site->alias,
+                            ]);
+                        });
+                    } else {
+                        $this->storeCoaHasLocation($chartOfAccount, [
+                            'business_entity' => $businessEntity->id,
+                            'business_entity_alias' => $businessEntity->alias,
+                            'business_sites' => null,
+                            'business_sites_alias' => null,
+                        ]);
+                    }
+                });
             }
 
-            CoaSub::create($data);
             $output = [
                 'success' => true,
                 'msg' => 'Success'
@@ -264,6 +304,20 @@ class CoaSubController extends Controller
         }
 
         return $output;
+    }
+
+    private function storeCoaHasLocation(ChartOfAccount $chartOfAccount, CoaSub $coaSub, array $data)
+    {
+        $coa_has_location = new CoaHasLocation();
+        $coa_has_location->coa_id = $chartOfAccount->id;
+        $coa_has_location->coa_sub_id = $coaSub->id;
+        $coa_has_location->business_entities_id = $data["business_entity"] ?? null;
+        $coa_has_location->entity_alias = $data["business_entity_alias"] ?? null;
+        $coa_has_location->business_sites_id = $data["business_sites"] ?? null;
+        $coa_has_location->site_alias =  $data["business_sites_alias"] ?? null;
+        $coa_has_location->business_units_id = $data["business_units"] ?? null;
+        $coa_has_location->unit_alias = $data["business_units_alias"] ?? null;
+        $coa_has_location->save();
     }
 
     /**
@@ -445,7 +499,7 @@ class CoaSubController extends Controller
         $chartOfAccounts = ChartOfAccount::select(['*', FacadesDB::raw('CONCAT(name, " (", gl_code, ")") AS label')])
             ->where('business_id', $businessId)
             ->when($request->filled('search'), function ($query) use ($request) {
-                $query->where(function($query) use ($request) {
+                $query->where(function ($query) use ($request) {
                     $query->where('name', 'LIKE', '%' . $request->search . '%')
                         ->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
                         ->orWhere(FacadesDB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');

@@ -13,6 +13,7 @@ use Modules\Accounting\Entities\AccountingAccountType;
 use Modules\Accounting\Utils\AccountingUtil;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class CoaController extends Controller
 {
@@ -63,7 +64,7 @@ class CoaController extends Controller
                                     'child_accounts.detail_type', 'detail_type', 'account_sub_type',
                                     'child_accounts.account_sub_type', ])
                                 ->select([DB::raw("(SELECT $balance_formula
-                                    FROM accounting_accounts_transactions AS AAT 
+                                    FROM accounting_accounts_transactions AS AAT
                                     JOIN accounting_accounts AS AA ON AAT.accounting_account_id = AA.id
                                     WHERE AAT.accounting_account_id = accounting_accounts.id) AS balance"),
                                     'accounting_accounts.*', ]);
@@ -1507,4 +1508,5 @@ class CoaController extends Controller
         return view('accounting::chart_of_accounts.ledger')
             ->with(compact('account', 'current_bal'));
     }
+
 }

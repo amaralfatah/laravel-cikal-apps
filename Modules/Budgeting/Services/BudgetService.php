@@ -2881,15 +2881,13 @@ class BudgetService
     public function getChartOfAccounts(array $filter)
     {
         $coa = ChartOfAccount::query();
-        
+
         if (!empty($filter['business_entities_id']) || !empty($filter['business_sites_id'])) {
             $coa->whereHas('coaHasLocations', function ($query) use ($filter) {
                 $query->when(!empty($filter['business_entities_id']), function ($q) use ($filter) {
+                    $q->where('coa_sub_id', 0);
                     return $q->where('business_entities_id', $filter['business_entities_id']);
                 });
-                // ->when(!empty($filter['business_sites_id']), function ($q) use ($filter) {
-                //     return $q->where('business_sites_id', $filter['business_sites_id']);
-                // });
             });
         }
 

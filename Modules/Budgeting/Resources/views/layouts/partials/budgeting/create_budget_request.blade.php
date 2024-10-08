@@ -304,7 +304,6 @@
                             {!! Form::label('split_units', __('Split by units') . ':') !!}
                             <div>
                                 {!! Form::select('split_units', [], null, [
-                                    'disabled',
                                     'class' => 'form-control select2',
                                     'multiple',
                                     'required',
@@ -1295,10 +1294,12 @@
                 form_type: formType,
             };
 
+
             let url = '/business-units/get-units';
             if (formType == '_checkbox') {
                 url = '/business-units/get-split-units';
             }
+
 
             $.ajax({
                 method: 'GET',
@@ -1363,7 +1364,6 @@
                             });
 
                         }
-
 
                         setTimeout(function() {
                             $('.split-units').each(function(indexDiv, div) {
@@ -1465,6 +1465,7 @@
                                 });
                         }, 500);
                     } else if (formType == '_multiple_selections') {
+                        console.log(result);
                         $('select#split_units').html(result);
                     } else {
                         $('select#business_units_id').html(result);
@@ -1665,7 +1666,6 @@
                 $('#business_units_id').prop('disabled', true);
                 $('#business_units_id').val('');
                 $('#business_units_id').val('').trigger('change');
-                getUnits('_checkbox');
                 getUnits('_multiple_selections');
             }
         }
@@ -1681,6 +1681,7 @@
                     business_sites_id: sites,
                     category_id: category
                 };
+
 
                 $('#coa').select2({
                     width: '100%',
@@ -1716,6 +1717,7 @@
             $('#business_entities_id, #business_sites_id, #category_id').on("change", function() {
                 $('#coa').val(null).change();
             }).change(updateCoaList);
+
             $('.input-icheck').iCheck({
                 checkboxClass: 'icheckbox_square-blue',
                 radioClass: 'iradio_square-blue'
@@ -1737,6 +1739,7 @@
             });
 
             $(document).on('change', '#invoice_type', function() {
+
                 if (this.value === '1') {
                     $('#location_unit').removeClass('hidden');
                 } else {
