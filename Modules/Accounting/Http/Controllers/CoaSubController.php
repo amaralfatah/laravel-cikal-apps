@@ -86,23 +86,23 @@ class CoaSubController extends Controller
                     return view('accounting::partials.datatables.coa_sub.coa_name', compact('row'))->render();
                 })
                 ->addColumn('business_locations', function ($row) {
-                    return $row->coaHasLocations->pluck('entity_alias')->unique()->implode(', ');
+                    return view('accounting::partials.datatables.coa_sub.business_locations', compact('row'))->render();
                 })
                 ->addColumn('business_sites', function ($row) {
-                    return $row->coaHasLocations->pluck('site_alias')->unique()->implode(', ');
+                    return view('accounting::partials.datatables.coa_sub.business_sites', compact('row'))->render();
                 })
                 ->addColumn('business_units', function ($row) {
                     return $row->coaHasLocations->pluck('unit_alias')->unique()->implode(', ');
                 })
                 ->addColumn('departments', function ($row) {
-                    return $row->coaSubDepartments->pluck('name')->implode(', ');
+                    return view('accounting::partials.datatables.coa_sub.departments', compact('row'))->render();
                 })
                 ->editColumn('is_active', function ($row) {
                     return view('accounting::partials.datatables.coa_sub.active', compact('row'))->render();
                 })
                 ->editColumn('action', function ($row) {
                     return view('accounting::partials.datatables.coa_sub.action', compact('row'))->render();
-                })->rawColumns(['action', 'is_active', 'chart_of_account'])->make(true);
+                })->rawColumns(['action', 'is_active', 'chart_of_account', 'business_locations', 'business_sites', 'business_units', 'departments'])->make(true);
         }
 
         return null;

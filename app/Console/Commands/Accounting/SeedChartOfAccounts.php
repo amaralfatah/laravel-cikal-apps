@@ -374,13 +374,16 @@ class SeedChartOfAccounts extends Command
             }
 
             if (strtolower($departmentName) == 'all function') {
-                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)->pluck('id')->toArray();
-                $chartOfAccount->coaDepartments()->attach($departmentIds);
-            } else {
-                $department = Category::where('business_id', $chartOfAccount->business_id)
+                $departmentIds = Category::where('business_id', $chartOfAccount->business_id)
                     ->where('category_type', 'hrm_department')
                     ->whereNotNull('short_code')
                     ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
+                $chartOfAccount->coaDepartments()->attach($departmentIds);
+            } else {
+                $department = Category::where('business_id', $chartOfAccount->business_id)
                     ->where('name', trim($departmentName))
                     ->first();
 
@@ -415,13 +418,16 @@ class SeedChartOfAccounts extends Command
             }
 
             if (strtolower($departmentName) == 'all function') {
-                $departmentIds = Category::where('business_id', $subChartOfAccount->business_id)->pluck('id')->toArray();
-                $subChartOfAccount->coaSubDepartments()->attach($departmentIds);
-            } else {
-                $department = Category::where('business_id', $subChartOfAccount->business_id)
+                $departmentIds = Category::where('business_id', $subChartOfAccount->business_id)
                     ->where('category_type', 'hrm_department')
                     ->whereNotNull('short_code')
                     ->where('short_code', '!=', '')
+                    ->pluck('id')
+                    ->toArray();
+
+                $subChartOfAccount->coaSubDepartments()->attach($departmentIds);
+            } else {
+                $department = Category::where('business_id', $subChartOfAccount->business_id)
                     ->where('name', trim($departmentName))
                     ->first();
 

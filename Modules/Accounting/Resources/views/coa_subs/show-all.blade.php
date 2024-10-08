@@ -113,10 +113,10 @@
                                                 <th style="font-size: 13px;">Sub COA Name</th>
                                                 <th style="font-size: 13px;">Accounting Code</th>
                                                 <th style="font-size: 13px;">GL Code</th>
+                                                <th style="font-size: 13px;">Active</th>
                                                 <th style="font-size: 13px;">Entities</th>
                                                 <th style="font-size: 13px;">Sites</th>
                                                 <th style="font-size: 13px;">Departments</th>
-                                                <th style="font-size: 13px;">Active</th>
                                             </tr>
                                         </thead>
                                     </table>
@@ -319,6 +319,11 @@
                         name: 'gl_code'
                     },
                     {
+                        data: 'is_active',
+                        name: 'is_active',
+                        className: 'text-center'
+                    },
+                    {
                         data: 'business_locations',
                         name: 'business_locations',
                         searchable: false,
@@ -335,11 +340,6 @@
                         name: 'departments',
                         searchable: false,
                         orderable: false
-                    },
-                    {
-                        data: 'is_active',
-                        name: 'is_active',
-                        className: 'text-center'
                     },
                 ],
             });
