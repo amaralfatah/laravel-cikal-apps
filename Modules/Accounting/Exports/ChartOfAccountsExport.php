@@ -30,7 +30,11 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
                 'accountSubtype',
                 'accountDetailType',
                 'coaSubs',
-                'coaHasLocations',
+                'coaSubs.coaHasLocations',
+                'coaSubs.coaSubDepartments',
+                'coaHasLocations' => function ($query) {
+                    $query->whereNull('coa_sub_id');
+                },
                 'coaHasLocations.businessLocation',
                 'coaHasLocations.businessLocationSite'
             ])
@@ -77,9 +81,9 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
      */
     public function map($row): array
     {
-        $coaSubNames = $row->coaSubs->pluck('name')->toArray();
-        $coaSubNames = implode(', ', $coaSubNames);
+        $results = [];
 
+        // Map for chart of accounts
         $coaDepartmentNames = $row->coaDepartments->pluck('name')->toArray();
         $coaDepartmentNames = implode(', ', $coaDepartmentNames);
 
@@ -100,13 +104,13 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
         $entityNames = implode(', ', $entityNames);
         $siteNames = implode(', ', $siteNames);
 
-        return [
+        $results[] = [
             strtoupper($row->group),
             $row->account_type_label,
             ($row->accountSubtype ? $row->accountSubtype->name : ''),
             ($row->accountDetailType ? $row->accountDetailType->name : ''),
             $row->name,
-            $coaSubNames,
+            '', // @note: empty for chart of accounts
             $row->accounting_code,
             $row->gl_code,
             $coaDepartmentNames,
@@ -120,6 +124,52 @@ class ChartOfAccountsExport implements FromQuery, WithHeadings, WithMapping, Sho
             $totalEntities,
             $totalSites,
         ];
+
+        foreach ($row->coaSubs as $subChartOfAccount) {
+            // Map for sub chart of accounts
+            $coaSubDepartmentNames = $subChartOfAccount->coaSubDepartments->pluck('name')->toArray();
+            $coaSubDepartmentNames = implode(', ', $coaSubDepartmentNames);
+
+            $entityNames = $subChartOfAccount->coaHasLocations->map(function ($coaHasLocation) {
+                return $coaHasLocation->businessLocation
+                    ? $coaHasLocation->businessLocation->location_id
+                    : null;
+            })->unique()->toArray();
+
+            $siteNames = $subChartOfAccount->coaHasLocations->map(function ($coaHasLocation) {
+                return $coaHasLocation->businessLocationSite && $coaHasLocation->businessLocation
+                    ? ("(" . $coaHasLocation->businessLocation->location_id . ") " . $coaHasLocation->businessLocationSite->alias . " - " . $coaHasLocation->businessLocationSite->name)
+                    : null;
+            })->unique()->toArray();
+
+            $totalEntities = count($entityNames);
+            $totalSites = count($siteNames);
+            $entityNames = implode(', ', $entityNames);
+            $siteNames = implode(', ', $siteNames);
+
+            $results[] = [
+                strtoupper($row->group),
+                $row->account_type_label,
+                ($row->accountSubtype ? $row->accountSubtype->name : ''),
+                ($row->accountDetailType ? $row->accountDetailType->name : ''),
+                $row->name,
+                $subChartOfAccount->name,
+                $subChartOfAccount->accounting_code,
+                $subChartOfAccount->gl_code,
+                $coaSubDepartmentNames,
+                ($row->currency ? $row->currency->code : ''),
+                $row->depreciation_period,
+                $row->allow_manual ? 'Yes' : 'No',
+                $subChartOfAccount->is_active ? 'Yes' : 'No',
+                $row->notes,
+                $entityNames,
+                $siteNames,
+                $totalEntities,
+                $totalSites,
+            ];
+        }
+
+        return $results;
     }
 
     /**
