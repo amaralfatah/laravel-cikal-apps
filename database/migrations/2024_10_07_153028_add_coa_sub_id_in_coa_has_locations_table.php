@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('coa_has_locations', function (Blueprint $table) {
-            $table->bigInteger('coa_sub_id')->nullable()->index();
+            $table->uuid('coa_sub_id')->nullable()->after('coa_id')->index();
         });
     }
 

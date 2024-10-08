@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands\Accounting;
+namespace App\Console\Commands\Core;
 
 use Exception;
 use Illuminate\Console\Command;
@@ -15,7 +15,7 @@ class SeedBusinessLocation extends Command
      *
      * @var string
      */
-    protected $signature = 'accounting:seed-business-location {--clear} {--business_id=}';
+    protected $signature = 'core:seed-business-location {--clear} {--business_id=}';
 
     /**
      * The console command description.
