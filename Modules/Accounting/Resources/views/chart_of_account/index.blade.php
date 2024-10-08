@@ -77,6 +77,44 @@
                                     </div>
                                 @endif
                             </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="business_entities_id">
+                                            {{ trans_choice('accounting::general.business_entities', 1) }}:
+                                        </label>
+                                        <select name="business_entities_id" id="business_entities_id"
+                                            class="form-control select2" style="width: 100%;">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="business_sites_id">
+                                            {{ trans_choice('accounting::general.business_sites', 1) }}:
+                                        </label>
+                                        <select name="business_sites_id" id="business_sites_id" class="form-control select2"
+                                            style="width: 100%;">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="department_id">
+                                            {{ trans_choice('Departments', 1) }}:
+                                        </label>
+                                        <select name="department_id" id="department_id" class="form-control select2"
+                                            style="width: 100%;">
+                                            <option value="">
+                                                {{ trans_choice('Departments', 1) }}
+                                            </option>
+                                            @foreach ($departments as $department)
+                                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -145,43 +183,6 @@
 
 @section('javascript')
     <script>
-        function getSites() {
-            var data = {
-                entities_id: $("#coa_list_filter_location_id").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-entities/get-entities',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#coa_list_filter_site_id').html(result);
-                }
-            });
-
-            coa_table.ajax.reload();
-        }
-
-        function getUnits(formType = null) {
-            var data = {
-                sites_id: $("#coa_list_filter_site_id").val(),
-                entities_id: $("#coa_list_filter_location_id").val(),
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-units',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#coa_list_filter_unit_id').html(result);
-                }
-            });
-
-            coa_table.ajax.reload();
-        }
-
         function getAllInput() {
             var values = {};
 
@@ -192,7 +193,83 @@
             return values;
         }
 
+        function initFilterEntitySelect2() {
+            $('#business_entities_id').select2({
+                width: '100%',
+                placeholder: "{{ trans_choice('accounting::general.business_entities', 1) }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#business_entities_id').val();
+
+            if (entityId) {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "{{ trans_choice('accounting::general.business_sites', 1) }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+            } else {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "Business Sites",
+                });
+                $('#business_sites_id').val(null).trigger('change');
+            }
+        }
+
         $(document).ready(function() {
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+
             const coa_table = $('#data-table').DataTable({
                 processing: true,
                 serverSide: true,
@@ -322,14 +399,6 @@
                 coa_table.ajax.reload();
             });
 
-            $(document).on('change', '#business_entities_id', function() {
-                getSites();
-            });
-
-            $(document).on('change', '#business_sites_id', function() {
-                getUnits();
-            });
-
             $(document).on('change', '#coa_list_filter_unit_id,#business_units_id', function() {
                 coa_table.ajax.reload();
             });
@@ -375,6 +444,10 @@
                 coa_table.ajax.reload();
             });
 
+            $("#accordion").on('change', '#department_id', function() {
+                coa_table.ajax.reload();
+            });
+
             $('#data-table tbody').on('click', '.edit-btn ', function(e) {
                 e.preventDefault();
                 const coaId = $(this).data('id');
@@ -399,6 +472,16 @@
 
             $('#data-table tbody').on('click', '#delete-btn ', function(e) {
                 alert('delete');
+            });
+
+            $('#business_entities_id').on('change', function() {
+                $('#business_sites_id').val(null).trigger('change');
+                $('#business_sites_id').empty();
+                initFilterSiteSelect2();
+            });
+
+            $('#business_sites_id').on('change', function() {
+                coa_table.ajax.reload();
             });
         });
     </script>

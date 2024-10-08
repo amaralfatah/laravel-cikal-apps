@@ -72,12 +72,16 @@ class ChartOfAccountController extends Controller
         $businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
         $account_types = AccountType::getTypes();
+        $departments = Category::where('business_id', $business_id)
+            ->where('category_type', 'hrm_department')
+            ->get();
 
         return view('accounting::chart_of_account.index', compact(
             'business_locations',
             'businessSites',
             'businessUnits',
             'account_types',
+            'departments'
         ));
     }
 
@@ -795,10 +799,30 @@ class ChartOfAccountController extends Controller
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('chart_of_accounts.account_type', $request->account_type);
             })
+            ->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('coa_has_locations.business_entities_id', $request->business_entities_id)
+                        ->whereNull('coa_has_locations.coa_sub_id');
+                });
+            })
+            ->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('coa_has_locations.business_sites_id', $request->business_sites_id);
+                });
+            })
+            ->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->whereHas('coaDepartments', function ($query) use ($request) {
+                    $query->where('chart_of_account_departments.category_id', $request->department_id);
+                });
+            })
             ->when($request->filled('input_search'), function ($query) use ($request) {
-                $query->where('chart_of_accounts.name', 'LIKE', '%' . $request->input_search . '%')
-                    ->orWhere('chart_of_accounts.gl_code', 'LIKE', '%' . $request->input_search . '%')
-                    ->orWhere('chart_of_accounts.accounting_code', 'LIKE', '%' . $request->input_search . '%');
+                $query->where(function ($query) use ($request) {
+                    $query->where('chart_of_accounts.name', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('chart_of_accounts.gl_code', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('chart_of_accounts.accounting_code', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('account_subtypes.name', 'LIKE', '%' . $request->input_search . '%')
+                        ->orWhere('account_detail_types.name', 'LIKE', '%' . $request->input_search . '%');
+                });
             });
 
         return datatables()->of($query)
