@@ -255,7 +255,7 @@
     function initDepartments() {
         $('#edit_categories_id').select2({
             width: '100%',
-            placeholder: "Select Depaprtments",
+            placeholder: "Select Departments",
             multiple: true,
             allowClear: true,
             ajax: {
