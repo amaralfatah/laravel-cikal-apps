@@ -81,8 +81,6 @@
                     </div>
                 </div>
 
-                <hr>
-
                 <div class="row form-add-budget">
                     <div class="col-md-3">
                         <div class="form-group">

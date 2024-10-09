@@ -1,3 +1,12 @@
+<!--
+    
+    # Notes:
+    This view file is no longer used and replaced with 'create_new_budget_plan.blade.php' file.
+    Kept it just for reference.
+
+-->
+
+
 @extends('layouts.app')
 
 @section('title', __('e-Budgeting'))
@@ -333,8 +342,7 @@
                 <div class="col">
                     {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
                     <button class="btn btn-primary" id="saveAll">Save Selected</button>
-                    <button class="btn btn-danger" style="background-color: var(--cikal-red); border: none;"
-                        id="deleteAll">Delete
+                    <button class="btn btn-danger" style="background-color: var(--cikal-red); border: none;" id="deleteAll">Delete
                         Selected</button>
                 </div>
             </div>
@@ -466,9 +474,9 @@
         }
 
         /* .select2-bigger-font .select2-results__option {
-                                                        font-size: 20px;
-                                                        font-weight: bold;
-                                                    } */
+                                                            font-size: 20px;
+                                                            font-weight: bold;
+                                                        } */
     </style>
 @endsection
 
@@ -1892,45 +1900,47 @@
             // });
 
             $(document).ready(function() {
-              function updateCoaList() {
-                  const entities = $('#business_entities_id').val();
-                  const sites = $('#business_sites_id').val();
-                  const category = $('#category_id').val();
+                function updateCoaList() {
+                    const entities = $('#business_entities_id').val();
+                    const sites = $('#business_sites_id').val();
+                    const category = $('#category_id').val();
 
-                  if (entities || sites || category) {
-                      const data = {
-                          business_entities_id: entities,
-                          business_sites_id: sites,
-                          category_id: category
-                      };
+                    if (entities || sites || category) {
+                        const data = {
+                            business_entities_id: entities,
+                            business_sites_id: sites,
+                            category_id: category
+                        };
 
 
-                      $.ajax({
-                          method: 'GET',
-                          url: '/budget/coa-lists',
-                          dataType: 'json',
-                          data: data,
-                          success: function(result) {
+                        $.ajax({
+                            method: 'GET',
+                            url: '/budget/coa-lists',
+                            dataType: 'json',
+                            data: data,
+                            success: function(result) {
 
-                              let options = result.map(coa => `<option value="${coa.id}">${coa.name}</option>`).join('');
+                                let options = result.map(coa =>
+                                    `<option value="${coa.id}">${coa.name}</option>`).join(
+                                    '');
 
-                              $('select#coa').html(options);
-                              $('select#editCoaId').html(options);
-                              getCoaSubs();
-                          },
-                          error: function(xhr, status, error) {
-                              console.error("Error fetching COA:", error);
-                              // Tambahkan penanganan error di sini
-                          }
-                      });
-                  } else {
-                      $('select#coa').html('<option value="">Select COA</option>');
-                      $('select#editCoaId').html('<option value="">Select COA</option>');
-                  }
-              }
+                                $('select#coa').html(options);
+                                $('select#editCoaId').html(options);
+                                getCoaSubs();
+                            },
+                            error: function(xhr, status, error) {
+                                console.error("Error fetching COA:", error);
+                                // Tambahkan penanganan error di sini
+                            }
+                        });
+                    } else {
+                        $('select#coa').html('<option value="">Select COA</option>');
+                        $('select#editCoaId').html('<option value="">Select COA</option>');
+                    }
+                }
 
-              // Trigger update when any of the select fields changes
-              $('#business_entities_id, #business_sites_id, #category_id').change(updateCoaList);
+                // Trigger update when any of the select fields changes
+                $('#business_entities_id, #business_sites_id, #category_id').change(updateCoaList);
             });
 
             function getCoa() {
