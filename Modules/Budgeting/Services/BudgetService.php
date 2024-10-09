@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\Budget;
+use Modules\Accounting\Entities\Category;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
@@ -2882,14 +2883,23 @@ class BudgetService
     {
         $coa = ChartOfAccount::query();
 
-        if (!empty($filter['business_entities_id']) || !empty($filter['business_sites_id'])) {
+        if (!empty($filter['business_entities_id'])) {
             $coa->whereHas('coaHasLocations', function ($query) use ($filter) {
-                $query->when(!empty($filter['business_entities_id']), function ($q) use ($filter) {
-                    return $q->whereIn('business_entities_id', $filter['business_entities_id']);
-                });
-                $query->when(!empty($filter['business_sites_id']), function ($q) use ($filter) {
-                    return $q->whereIn('business_sites_id', $filter['business_sites_id']);
-                });
+                if (is_array($filter['business_entities_id'])) {
+                    return $query->whereIn('business_entities_id', $filter['business_entities_id']);
+                } else {
+                    return $query->where('business_entities_id', $filter['business_entities_id']);
+                }
+            });
+        }
+
+        if (!empty($filter['business_sites_id'])) {
+            $coa->whereHas('coaHasLocations', function ($query) use ($filter) {
+                if (is_array($filter['business_entities_id'])) {
+                    return $query->whereIn('business_sites_id', $filter['business_sites_id']);
+                } else {
+                    return $query->where('business_sites_id', $filter['business_sites_id']);
+                }
             });
         }
 

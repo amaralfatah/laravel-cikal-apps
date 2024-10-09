@@ -49,7 +49,6 @@
                                                 {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
                                                 {!! Form::select('business_entities_id', $businessEntities, null, [
                                                     'class' => 'form-control select2',
-                                                    'required',
                                                     'style' => 'width: 100%;',
                                                     'placeholder' => __('business.business_entities'),
                                                 ]) !!}
@@ -58,46 +57,35 @@
                                         <div class="col-md-4">
                                             <div class="form-group">
                                                 {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
-                                                {!! Form::select(
-                                                    'business_sites_id',
-                                                    $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
-                                                    null,
-                                                    [
-                                                        'class' => 'form-control select2',
-                                                        'required',
-                                                        'style' => 'width: 100%;',
-                                                        'placeholder' => __('business.business_locations'),
-                                                    ],
-                                                ) !!}
+                                                {!! Form::select('business_sites_id', [], null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'placeholder' => __('business.business_locations'),
+                                                ]) !!}
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                                                {!! Form::select(
-                                                    'business_units_id',
-                                                    $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
-                                                    null,
-                                                    [
-                                                        'class' => 'form-control select2',
-                                                        'required',
-                                                        'style' => 'width: 100%;',
-                                                        'placeholder' => __('business.business_units'),
-                                                    ],
-                                                ) !!}
+                                                {!! Form::label('category_id', __('Departments') . ':') !!}
+                                                {!! Form::select('category_id', [], null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'placeholder' => __('Select departments'),
+                                                    'id' => 'category_id',
+                                                ]) !!}
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
-                                                <label for="coa_id">{{ __('Charts Of Accounts') . ':' }}</label>
-                                                <select name="coa_id" id="coa_id" class="form-control select2">
-                                                    @if (!empty($coa))
-                                                        <option value="{{ $coa->id }}">{{ $coa->name }}
-                                                            ({{ $coa->gl_code }})</option>
-                                                    @endif
-                                                </select>
+                                                {!! Form::label('coa_id', __('Chart Of Accounts') . ':') !!}
+                                                {!! Form::select('coa_id', [], null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'placeholder' => __('Chart Of Accounts'),
+                                                    'id' => 'coa_id',
+                                                ]) !!}
                                             </div>
                                         </div>
 
@@ -287,6 +275,7 @@
 
 @section('javascript')
     <script>
+        let businessSiteOptions = [];
         $(document).ready(function() {
             let coa = @json($coa);
             let coaSubTable = $('#data-table-sub-coa').DataTable({
@@ -300,8 +289,14 @@
                 ajax: {
                     method: 'get',
                     dataType: 'json',
-                    data: function(d) {
-                        return Object.assign({}, d, getAllInput());
+                    data: function(params) {
+                        return {
+                            search: params.search.value,
+                            business_entities_id: $('#business_entities_id').val(),
+                            business_sites_id: $('#business_sites_id').val(),
+                            category_id: $('#category_id').val(),
+                            coa_id: $('#coa_id').val(),
+                        }
                     },
                     url: '/accounting/sub-coa/table-coa-sub',
                 },
@@ -352,8 +347,16 @@
                     },
                 ],
             });
-
             getSites()
+            initDepartments()
+            initCoa()
+
+            $(document).on('change', '#business_entities_id, #business_sites_id, #category_id, #coa_id',
+                function() {
+                    initSites()
+                    initCoa()
+                    coaSubTable.ajax.reload()
+                });
 
             $(document).on('click', '#create-sub-coa', function() {
                 $('.create-sub-coa-modal').modal('show')
@@ -411,48 +414,9 @@
 
             $(document).on('change', '#add_business_entities_id', function() {
                 getSites();
+                filterSelectedEntitySites()
             });
 
-            $(document).on('change', '#add_business_sites_id', function() {
-                getUnitsAdd();
-            });
-
-            $(document).on('change', '#coa_id', function() {
-                const payload = {
-                    id: $('#coa_id').val(),
-                };
-
-                $.ajax({
-                    url: `/accounting/chart_of_account/get-coa-by-id/${payload.id}`,
-                    method: 'get',
-                    dataType: 'json',
-                    success: function(result) {
-                        const option = document.createElement('option');
-                        option.value = result.id;
-                        option.textContent = result.name
-                        // const selectElement = document.getElementById('add_coa_id');
-                        const selectElement = document.querySelector(
-                            'select[name="add_coa_id"]');
-                        selectElement.appendChild(option);
-                        selectElement.value = result.id;
-                        $('#add_coa_id').trigger('change');
-                        // $(selectElement).select2().trigger('change');
-
-                        const opt = document.createElement('option');
-                        opt.value = result.entity_type;
-                        opt.textContent = result.entity_type;
-                        const selectEntity = document.querySelector(
-                            'select[name="add_entity_type"]');
-                        selectEntity.appendChild(opt);
-                        selectEntity.value = result.entity_type;
-                        $('#add_entity_type').trigger('change');
-
-                    }
-                });
-                const newUrl = `/accounting/sub-coa/show-all/${payload.id || 0}`;
-                history.pushState(null, '', newUrl);
-                coaSubTable.ajax.reload();
-            });
 
             $(document).on('change', '#entity_type', function() {
                 getCoa();
@@ -575,12 +539,125 @@
             return payload;
         }
 
+        function initSites() {
+            const businessEntity = $('#business_entities_id').val();
+
+            if (businessEntity) {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "Business Sites",
+                    allowClear: true,
+                    closeOnSelect: true,
+                    ajax: {
+                        url: `/accounting/business-entities/site-by-entities`,
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                business_entities: [businessEntity]
+                            };
+                        },
+                        processResults: function(res) {
+                            const data = res.data || [];
+
+                            const results = data.map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.name + ' ' +
+                                        `(${item.business_entity.alias})`
+                                };
+                            });
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+            }
+        }
+
+        function initDepartments() {
+            $('#category_id').select2({
+                width: '100%',
+                placeholder: "Select Departments",
+                allowClear: true,
+                closeOnSelect: true,
+                ajax: {
+                    url: `/accounting/categories`,
+                    dataType: 'json',
+                    delay: 250,
+                    processResults: function(res, params) {
+                        const filteredResults = res.data.filter(
+                            item => item.name.toLowerCase().includes(params.term?.toLowerCase() || '') &&
+                            item.name.toLowerCase() !== 'all function');
+
+                        return {
+                            results: filteredResults.map(item => ({
+                                id: item.id,
+                                text: item.name
+                            }))
+                        };
+
+                    }
+                }
+            });
+        }
+
+        function initCoa() {
+            const entities = $('#business_entities_id').val() ?? null;
+            const sites = $('#business_sites_id').val() ?? null;
+            const category = $('#category_id').val() ?? null;
+            let data;
+
+            if (entities || sites || category) {
+                data = {
+                    business_entities_id: entities,
+                    business_sites_id: sites,
+                    category_id: category
+                };
+            }
+            $('#coa_id').select2({
+                width: '100%',
+                placeholder: "Chart of Accounts",
+                allowClear: true,
+                ajax: {
+                    url: "/budget/coa-lists",
+                    dataType: 'json',
+                    delay: 250,
+                    data: data,
+                    processResults: function(res, params) {
+                        const filteredResults = res.filter(item => item.name.toLowerCase().includes(params
+                            .term?.toLowerCase() || ''));
+                        return {
+                            results: filteredResults.map(item => ({
+                                id: item.id,
+                                text: item.name
+                            }))
+                        };
+                    }
+                },
+            });
+
+        }
+
         function filterSelectedAllEntitiesAndSites() {
             $("#add_business_entities_id > option").prop("selected", "selected")
-            $("#add_business_sites_id > option").prop("selected", "selected")
-
             $("#add_business_entities_id").trigger("change");
+            getSites();
+            filterSelectedEntitySites()
+            $("#add_business_sites_id > option").prop("selected", "selected")
             $("#add_business_sites_id").trigger("change");
+        }
+
+        function filterSelectedEntitySites() {
+            const businessEntityIds = $('#add_business_entities_id').val();
+            const businessSiteIds = $('#add_business_sites_id').val();
+            const filteredBusinessSiteIds = businessSiteOptions
+                .filter((item) => businessEntityIds.includes(item.business_entity.id.toString()))
+                .filter((item) => businessSiteIds.includes(item.id.toString()))
+                .map((item) => item.id.toString());
+
+            $('#add_business_sites_id').val(filteredBusinessSiteIds).trigger('change');
         }
 
         function getAllInput() {
@@ -597,12 +674,8 @@
         }
 
         function getSites() {
-            var data = {
-                entities_id: $("#add_business_entities_id").val()
-            };
+
             const businessEntity = $('#add_business_entities_id').val();
-
-
             if (businessEntity.length > 0) {
                 $('#add_business_sites_id').select2({
                     width: '100%',
@@ -678,7 +751,7 @@
                     delay: 250,
                     data: data,
                     processResults: function(res, params) {
-                        const filteredResults = res.data.filter(item => item.name.toLowerCase().includes(params
+                        const filteredResults = res.filter(item => item.name.toLowerCase().includes(params
                             .term?.toLowerCase() || ''));
                         return {
                             results: filteredResults.map(item => ({

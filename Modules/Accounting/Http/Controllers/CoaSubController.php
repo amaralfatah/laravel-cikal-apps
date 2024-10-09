@@ -47,42 +47,44 @@ class CoaSubController extends Controller
         $payload = $request->only(
             'business_entities_id',
             'business_sites_id',
-            'business_units_id',
+            'category_id',
             'coa_id',
             'entity_type',
             'is_master',
             'description',
             'is_active',
-            'name'
+            'name',
+            'search'
         );
 
         if ($isAjax) {
-            $coaSubs = CoaSub::query()
-                ->select(['coa_subs.*'])
-                ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'coa_subs.coa_id')
-                ->where('coa_subs.business_id', $business_id)
-                ->with(['coa', 'coaHasLocations', 'coaHasLocations.businessLocation', 'coaHasLocations.businessLocationSite', 'coaSubDepartments'])
-                ->when(!empty($payload['coa_id']), function ($query) use ($payload) {
-                    $query->where('coa_subs.coa_id', $payload['coa_id']);
-                })->when(!empty($payload['business_entities_id']), function ($query) use ($payload) {
-                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
-                        $query->where('business_entities_id', $payload['business_entities_id']);
-                    });
-                })->when(!empty($payload['business_sites_id']), function ($query) use ($payload) {
-                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
-                        $query->where('business_sites_id', $payload['business_sites_id']);
-                    });
-                })->when(!empty($payload['business_units_id']), function ($query) use ($payload) {
-                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
-                        $query->where('business_units_id', $payload['business_units_id']);
-                    });
-                })->when(!empty($payload['entity_type']), function ($query) use ($payload) {
-                    $query->whereHas('coaHasLocations', function ($query) use ($payload) {
-                        $query->whereHas('businessLocation', function ($query) use ($payload) {
-                            $query->where('entity_type', $payload['entity_type']);
-                        });
-                    });
+            $coaSubs = CoaSub::query();
+
+            if (!empty($payload['business_entities_id'])) {
+                $coaSubs->whereHas('coaHasLocations', function ($query) use ($payload) {
+                    $query->where('business_entities_id', $payload['business_entities_id']);
                 });
+            }
+
+            if (!empty($payload['business_sites_id'])) {
+                $coaSubs->whereHas('coaHasLocations', function ($query) use ($payload) {
+                    $query->where('business_sites_id', $payload['business_sites_id']);
+                });
+            }
+
+            if (!empty($payload['category_id'])) {
+                $coaSubs->whereHas('coaSubDepartments', function ($query) use ($payload) {
+                    $query->where('category_id', $payload['category_id']);
+                });
+            }
+
+            if (!empty($payload['coa_id'])) {
+                $coaSubs->where('coa_id', $payload['coa_id']);
+            }
+
+            if (!empty($payload['search'])) {
+                $coaSubs->where('name', 'like', '%' . $payload['search'] . '%');
+            }
 
             return datatables()->eloquent($coaSubs)
                 ->orderColumn('chart_of_account', function ($query, $order) {
@@ -124,21 +126,18 @@ class CoaSubController extends Controller
         $chartOfAccounts = ChartOfAccount::where('business_id', $businessId)->get();
         $businessEntities = BusinessLocation::forDropdown($businessId) ?? [];
         $businessSites = BusinessEntities::forDropdown(business_id: $businessId, check_permission: true) ?? [];
-        $businessUnits = BusinessUnits::forDropdown(business_id: $businessId, check_permission: true) ?? [];
-        $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
+        // $businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
 
-        $defaultEntity = $businessIdentityDefault?->id;
-        $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
-        $businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->Active()->pluck('name', 'id');
-        $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->Active()->pluck('name', 'id');
+        // $defaultEntity = $businessIdentityDefault?->id;
+        // $defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
         $addBusinessEntities = collect(BusinessLocation::forDropdown($businessId, false))->toArray();
         $addBusinessSites = collect(BusinessEntities::forDropdown($businessId, false))->toArray();
 
-        $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
+        // $addBusinessUnits = BusinessUnits::unitBysites($defaultSite);
         $categories = Category::forDropdown($businessId, 'hrm_department');
 
         return view('accounting::coa_subs.show-all')
-            ->with(compact('coa', 'chartOfAccounts', 'categories', 'businessIdentityDefault', 'businessEntities', 'businessSites', 'businessUnits', 'addBusinessEntities', 'addBusinessSites', 'addBusinessUnits'));
+            ->with(compact('coa', 'chartOfAccounts', 'categories', 'businessEntities', 'businessSites', 'addBusinessEntities', 'addBusinessSites'));
     }
 
     /**
@@ -243,7 +242,6 @@ class CoaSubController extends Controller
             $SubChartOfAccount->accounting_code = $payload['accounting_code'];
             $SubChartOfAccount->save();
 
-
             // Coa Has Location
             if ($payload['all_entities']) {
                 $allSites = BusinessLocationSite::where("business_id", session("business.id"))->get();
@@ -282,18 +280,12 @@ class CoaSubController extends Controller
                 });
             }
 
-            if ($request->has('categories_id') && is_array($request->categories_id) && count($request->categories_id) > 0) {
-                foreach ($request->categories_id as $department) {
+            if (count($payload['categories_id']) > 0) {
+                foreach ($payload['categories_id'] as $department) {
                     $SubChartOfAccount->coaSubDepartments()->attach($department);
                 }
             }
 
-            if (count($payload->categories_id) > 0) {
-                $SubChartOfAccount->coaSubDepartments()->detach();
-                foreach ($request->departments as $department) {
-                    $SubChartOfAccount->coaSubDepartments()->attach($department);
-                }
-            }
 
             $output = [
                 'success' => true,
@@ -533,8 +525,11 @@ class CoaSubController extends Controller
 
         try {
             DB::beginTransaction();
-            if (!blank(CoaSub::where('id', $id)->first())) {
+            $coaSub = CoaSub::findOrFail($id);
+            if ($coaSub) {
                 $coaTrx = BudgetDetail::query()->where('coa_sub_id', $id)->first();
+                $coaSub->coaHasLocations()->delete();
+                $coaSub->coaSubDepartments()->detach();
                 if (empty($coaTrx)) {
                     CoaSub::where('id', $id)->delete();
                     $output = [
