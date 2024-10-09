@@ -164,12 +164,11 @@
                             <select name="business_sites[]" id="business-sites"
                                 class="form-control select2 @error('business_sites') is-invalid @enderror" multiple>
                                 @foreach ($business_sites as $key => $site)
-                                    <option value="{{ $site->id }}"
-                                        {{ !empty($selected_business_sites) && $selected_business_sites->contains('id', $site->id) ? 'selected' : '' }}>
-                                        {{ $site->name }} - {{ $site->alias }} -
-                                         {{ $site->businessEntity->name }}
-                                    </option>
-                                @endforeach
+                                <option value="{{ $site->id }}"
+                                    {{ !empty($selected_business_sites) && $selected_business_sites->contains('id', $site->id) ? 'selected' : '' }}>
+                                    {{ $site->name }} - {{ $site->businessEntity->alias }}
+                                </option>
+                            @endforeach
                             </select>
                         </div>
                     </div>
@@ -374,8 +373,7 @@
     }
 
     function initBusinessEntity() {
-        const businessEntity = $('#business-entity').val();
-        const coaId = {{ $coa->id }};
+        const businessEntity = $('#business-entity').val()
 
         $('#business-entity').select2({
             width: '100%',
@@ -384,24 +382,26 @@
             allowClear: true,
         })
 
-
     }
 
     function filterSelectedEntitySites() {
-        @if (!empty($selected_business_sites))
-            let businessSiteOptions = @json($selected_business_sites);
+        @if (!empty($business_sites))
+            let businessSiteOptions = @json($business_sites);
         @else
             let businessSiteOptions = [];
         @endif
+
         const businessEntityIds = $('#business-entity').val();
         const businessSiteIds = $('#business-sites').val();
+
         const filteredBusinessSiteIds = businessSiteOptions
             .filter((item) => businessSiteIds.includes(item.id.toString()))
             .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
             .map((item) => item.id.toString());
 
+
         $('#business-sites').val(filteredBusinessSiteIds).trigger('change');
-        $('#business-units').val(null).trigger('change');
+        // $('#business-units').val(null).trigger('change');
     }
 
     function initBusinessSites() {
@@ -412,29 +412,47 @@
             placeholder: "Business Sites",
             multiple: true,
             allowClear: true,
+            ajax: {
+                url: `/accounting/business-entities/site-by-entities`,
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        business_entities: businessEntity
+                    }
+                },
+                processResults: function(res, params) {
+                    const filteredResults = res.data.filter(item => item.name.toLowerCase().includes(params
+                        .term?.toLowerCase() || ''));
+                    return {
+                        results: filteredResults.map(item => ({
+                            id: item.id,
+                            text: item.name + " - " + item.business_entity.alias
+                        }))
+                    };
+                }
+            }
         })
     }
 
     function initDepartments() {
         $('#departments').select2({
             width: '100%',
-            placeholder: "Departments",
+            placeholder: "Select Departments",
             multiple: true,
             allowClear: true,
             ajax: {
                 url: `/accounting/categories`,
                 dataType: 'json',
                 delay: 250,
-                processResults: function(res) {
-                    const results = (res.data || []).map(function(item) {
-                        return {
+                processResults: function(res, params) {
+                    const filteredResults = res.data.filter(item => item.name.toLowerCase().includes(params
+                        .term?.toLowerCase() || ''));
+                    return {
+                        results: filteredResults.map(item => ({
                             id: item.id,
                             text: item.name
-                        };
-                    });
-
-                    return {
-                        results: results
+                        }))
                     };
 
                 }
@@ -455,10 +473,12 @@
 
     function filterSelectedAllEntitiesAndSites() {
         $("#business-entity > option").prop("selected", "selected")
-        $("#business-sites > option").prop("selected", "selected")
-
         $("#business-entity").trigger("change");
+
+        let allSites = @json($business_sites->pluck('id'));
+        $("#business-sites > option").prop("selected", "selected")
         $("#business-sites").trigger("change");
+        $("#business_sites").val(allSites).trigger("change");
     }
 
     function toggleHasAllEntities() {
@@ -568,6 +588,7 @@
         });
 
         $('#business-entity').on('change', function() {
+            initBusinessSites()
             filterSelectedEntitySites()
         })
 

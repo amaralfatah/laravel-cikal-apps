@@ -372,7 +372,6 @@ class CoaSubController extends Controller
                 $selectedBusinessSites = $coaSub->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique();
             }
 
-
             return view('accounting::coa_subs.edit')->with(compact('coaSub', 'chartOfAccounts', 'categories', 'businessEntities', 'businessSites', 'businessUnits', 'selectedDepartments', 'selectedBusinessEntities', 'selectedBusinessSites'));
         }
     }

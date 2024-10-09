@@ -167,8 +167,7 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="add_business_sites_id" class="control-label">Business Sites</label>
-                                {!! Form::label('add_business_sites_id', __('business.business_entities') . ':') !!}
+                                {!! Form::label('add_business_sites_id', __('Business Sites') . ':') !!}
                                 {!! Form::select('add_business_sites_id', $addBusinessSites, null, [
                                     'class' => 'form-control select2',
                                     'multiple',
@@ -674,7 +673,6 @@
         }
 
         function getSites() {
-
             const businessEntity = $('#add_business_entities_id').val();
             if (businessEntity.length > 0) {
                 $('#add_business_sites_id').select2({
