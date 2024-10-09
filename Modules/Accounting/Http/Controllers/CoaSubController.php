@@ -594,4 +594,65 @@ class CoaSubController extends Controller
 
         return response()->json(['data' => $chartOfAccounts]);
     }
+
+    /**
+     * Get paginated list of sub chart of account options.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getSubChartOfAccountOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'chart_of_account_id' => 'nullable',
+            'business_entities_id' => 'nullable',
+            'business_entities_id' => 'nullable',
+            'business_sites_id' => 'nullable',
+            'business_units_id' => 'nullable',
+            'department_id' => 'nullable',
+            'exclude_id' => 'nullable',
+            'size' => 'nullable|integer',
+        ]);
+
+        $chartOfAccounts = CoaSub::forBusiness()
+            ->select(['coa_subs.*', FacadesDB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
+            ->where('is_active', 1)
+            ->when($request->filled('chart_of_account_id'), function ($query) use ($request) {
+                $query->where('coa_id', $request->chart_of_account_id);
+            })->when($request->filled('exclude_id'), function ($query) use ($request) {
+                $query->where('id', '!=', $request->exclude_id);
+            })->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_entities_id', $request->business_entities_id);
+                });
+            })->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_sites_id', $request->business_sites_id);
+                });
+            })->when($request->filled('business_units_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_units_id', $request->business_units_id);
+                });
+            })->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->whereHas('coaSubDepartments', function ($query) use ($request) {
+                    $query->where('category_id', $request->department_id);
+                });
+            })->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+                });
+            })->when($request->filled('include_id'), function ($query) use ($request) {
+                $query->orWhere('id', $request->include_id);
+            })
+            ->orderBy('accounting_code')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $chartOfAccounts]);
+    }
 }

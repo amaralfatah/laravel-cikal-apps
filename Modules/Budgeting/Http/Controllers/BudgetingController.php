@@ -521,11 +521,12 @@ class BudgetingController extends Controller
         return ['success' => true, 'view' => view('budgeting::budget.modals.plan_edit_modal', $viewData)->render()];
     }
 
-    public function plan(Request $request)
+    /* public function plan(Request $request)
     {
         $businessId = auth()->user()->business_id;
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
+
         $isAjax = request()->ajax();
         $isAdmin = auth()->user()->hasRole('Admin#' . $businessId) ? true : false;
         $isCanApproveBudget = auth()->user()->hasAnyPermission('budgeting.approval_budget_plan');
@@ -584,7 +585,64 @@ class BudgetingController extends Controller
         }
 
         return view(
-            'budgeting::layouts.partials.budgeting.create_budget',
+            'budgeting::layouts.partials.budgeting.create_new_budget_plan',
+            $viewData
+        );
+    } */
+
+    public function plan(Request $request)
+    {
+        $user = User::findOrFail(auth()->user()->id);
+        $businessId = $user->business_id;
+        $isAdmin = $user->hasRole('Admin#' . $businessId) ? true : false;
+        $isCanApproveBudget = $user->hasAnyPermission('budgeting.approval_budget_plan');
+        $isCanCreateBudget = $user->hasAnyPermission('budgeting.create_budget_plan');
+
+        if ($request->ajax()) {
+            $viewData = [];
+            $isBudgetApprove = Budget::query()
+                ->where('financial_year', $request->financial_year)
+                ->where('business_entities_id', $request->business_entities_id)
+                ->where('business_sites_id', $request->business_sites_id)
+                ->where('business_units_id', $request->business_units_id)
+                ->whereHas('budgetDetails.budgetApprovalHistory')
+                ->orderBy('financial_year')
+                ->exists();
+
+            $budgetPlans = Budget::query()
+                ->where('business_entities_id', $request->business_entities_id)
+                ->where('business_sites_id', $request->business_sites_id)
+                ->where('business_units_id', $request->business_units_id)
+                ->with([
+                    'budgetDetails',
+                    'budgetDetails.chartOfAccount:id,name,gl_code',
+                    'budgetDetails.chartOfAccountSub:id,name',
+                    'budgetDetails.businessLocation:id,name',
+                    'budgetDetails.businessSite:id,name',
+                    'budgetDetails.businessUnit:id,name',
+                    'budgetDetails.budgetApprovalHistory'
+                ])
+                ->orderBy('financial_year')
+                ->get();
+
+            $viewData['isBudgetApprove'] = $isBudgetApprove;
+            $viewData['budgetPlans'] = $budgetPlans;
+            $viewData['showButton'] = !blank($request->business_entities_id ?? null) && !blank($request->business_sites_id ?? null) && !blank($request->business_units_id ?? null);
+            $viewData['isAdmin'] = $isAdmin;
+            $viewData['isCanApproveBudget'] = $isCanApproveBudget || $isAdmin;
+            $viewData['isCanCreateBudget'] = $isCanCreateBudget || $isAdmin;
+
+            return $viewData;
+        }
+
+        $viewData = $this->budgetService->viewData->plan($businessId);
+        $viewData['categories'] = $this->dropdown->categories($businessId);
+        $viewData['expanseCategories'] = $this->dropdown->expanseCategories($businessId);
+        $viewData['calendar_year'] = get_calendar_year();
+        $viewData['userId'] = auth()->user()->id;
+
+        return view(
+            'budgeting::layouts.partials.budgeting.create_new_budget_plan',
             $viewData
         );
     }
@@ -763,18 +821,18 @@ class BudgetingController extends Controller
     public function insertOne(Request $request)
     {
         $rule = [
-            "business_entities_id" => "required|string",
-            "business_sites_id" => "required|string",
-            "business_units_id" => "nullable|string",
+            "business_entities_id" => "required",
+            "business_sites_id" => "required",
+            "business_units_id" => "nullable",
             "expense_id" => "required|integer",
             "category_id" => "required|integer",
-            "coa" => "required|string",
-            "coa_sub" => "nullable|string", // this to  be revised because coa could be doesnt have sub coa 20240601
+            "coa" => "required",
+            "coa_sub" => "nullable", // this to  be revised because coa could be doesnt have sub coa 20240601
             "amount" => "required|numeric",
             "quantity" => "required|numeric",
-            "financial_year" => "required|string",
-            "financial_month" => "required|string",
-            "note" => 'nullable|string',
+            "financial_year" => "required",
+            "financial_month" => "required",
+            "note" => 'nullable',
         ];
         $payloadRequest = $request->validate($rule);
         // for alternaative validator
@@ -992,41 +1050,44 @@ class BudgetingController extends Controller
     {
         $rules = [
             "budget_details" => 'required|array',
-            "budget_details.*.business_entities_id" => "required|string",
-            "budget_details.*.business_sites_id" => "required|string",
-            "budget_details.*.business_units_id" => "nullable|string",
-            "budget_details.*.coa" => "required|string",
-            "budget_details.*.expense_id" => "required|string",
-            "budget_details.*.category_id" => "required|string",
-            // "budget_details.*.coa_sub" => "required|string",
-            "budget_details.*.coa_sub" => "nullable|string",
+            "budget_details.*.business_entities_id" => "required",
+            "budget_details.*.business_sites_id" => "required",
+            "budget_details.*.business_units_id" => "nullable",
+            "budget_details.*.coa" => "required",
+            "budget_details.*.expense_id" => "required",
+            "budget_details.*.category_id" => "required",
+
+            "budget_details.*.coa_sub" => "nullable",
             "budget_details.*.amount" => "required|numeric",
             "budget_details.*.quantity" => "required|numeric",
-            "budget_details.*.financial_year" => "required|string",
-            "budget_details.*.financial_month" => "required|string",
-            "budget_details.*.note" => 'nullable|string',
+            "budget_details.*.financial_year" => "required",
+            "budget_details.*.financial_month" => "required",
+            "budget_details.*.note" => 'nullable',
 
-            "budget_details.*.coa_name" => 'nullable|string',
-            "budget_details.*.coa_sub_name" => 'nullable|string',
-            "budget_details.*.site_name" => 'nullable|string',
-            "budget_details.*.unit_name" => 'nullable|string',
-            "budget_details.*.gl_code" => 'nullable|string',
-            "budget_details.*.id" => 'nullable|string',
+            "budget_details.*.coa_name" => 'nullable',
+            "budget_details.*.coa_sub_name" => 'nullable',
+            "budget_details.*.site_name" => 'nullable',
+            "budget_details.*.unit_name" => 'nullable',
+            "budget_details.*.gl_code" => 'nullable',
+            "budget_details.*.id" => 'nullable',
         ];
 
         $payloadRequest = \Validator::make($request->only('budget_details'), $rules)->validate();
         $userId = auth()->user()->id;
         // $categoryId = auth()->user()->essentials_department_id;
+
+        // @note: TBC, why the category ID is following the first record
         $categoryId = $payloadRequest['budget_details'][0]['category_id'];
 
-        $payloadGroups = collect($payloadRequest['budget_details'])->map(function ($data) use ($userId, $categoryId) {
-            $data['chart_of_account_id'] = $data['coa'];
-            $data['coa_sub_id'] = $data['coa_sub'] ?? null;
-            $data['created_by'] = $userId;
-            $data['category_id'] = $categoryId;
-            $data['business_id'] = auth()->user()->business_id;
-            return $data;
-        })
+        $payloadGroups = collect($payloadRequest['budget_details'])
+            ->map(function ($data) use ($userId) {
+                $data['chart_of_account_id'] = $data['coa'];
+                $data['coa_sub_id'] = $data['coa_sub'] ?? null;
+                $data['created_by'] = $userId;
+                $data['category_id'] = $data['category_id'];
+                $data['business_id'] = auth()->user()->business_id;
+                return $data;
+            })
             ->groupBy(
                 [
                     "business_entities_id",

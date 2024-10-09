@@ -236,6 +236,16 @@ class BudgetDataTableService
         }
 
         return datatables()->eloquent($query)
+            ->orderColumn('expense', function ($query, $order) {
+                $query->orderBy('ec.name', $order);
+            })
+            ->filterColumn('expense', function ($query, $keyword) {
+                $query->where(function ($query) use ($keyword) {
+                    $query->where('ec.name', 'like', "%{$keyword}%")
+                        ->orWhere('ec.code', 'like', "%{$keyword}%")
+                        ->orWhereRaw('CONCAT(IFNULL(ec.code,""), " - ", IFNULL(ec.name,"")) like ?', ["%{$keyword}%"]);
+                });
+            })
             ->editColumn('status_controller', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
                     if ($row->status_controller == ApprovalStatusEnum::REJECTED) {
