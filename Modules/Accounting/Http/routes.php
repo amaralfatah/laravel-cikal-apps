@@ -59,8 +59,6 @@ Route::group([
     Route::group(['prefix' => 'sub-coa', 'as' => '.sub-coa.'], function () {
         Route::get('show-all/{id}', [CoaSubController::class, 'showAllSubCOA'])->name('sub-coa.show-all');
         Route::put('/update/{id}', [CoaSubController::class, 'update'])->name('sub-coa.update');
-        //        Route::get('/show/{id}', [CoaSubController::class, 'show'])->name('sub-coa.index');
-        //        Route::get('/create', [CoaSubController::class, 'create'])->name('sub-coa.create');
         Route::delete('/delete/{id}', [CoaSubController::class, 'destroy'])->name('sub-coa.delete');
         Route::get('/coa-sub', [CoaSubController::class, 'getCoaSubs'])->name('sub-coa.selection');
         Route::get('/coa-sub-fresh', [CoaSubController::class, 'getCoaSubFresh']);

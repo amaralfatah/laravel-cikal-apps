@@ -280,8 +280,8 @@
     <!-- ! Create Sub COA Modal -->
 
     <!-- Edit Sub COA Modal -->
-    <div class="modal fade edit-sub-coa-modal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
-        aria-hidden="true" data-backdrop="static" data-keyboard="false"> </div>
+    <div class="modal fade edit-sub-coa-modal" id="edit-sub-coa-modal" role="dialog" aria-labelledby="editModalLabel">
+    </div>
     <!-- ! Edit Sub COA Modal -->
 @endsection
 
@@ -296,9 +296,6 @@
                 searching: true,
                 ordering: false,
                 order: [3, 'asc'],
-                fixedColumns: {
-                    left: 1
-                },
                 scrollX: true,
                 ajax: {
                     method: 'get',
@@ -399,30 +396,7 @@
             });
 
             $(document).on('submit', '#sub-coa-edit-form', function(e) {
-                e.preventDefault()
-                var data = $(this).serialize();
-                $.ajax({
-                    method: 'PUT',
-                    url: $(this).attr('action'),
-                    dataType: 'json',
-                    data: data,
-                    beforeSend: function(xhr) {
-                        __disable_submit_button($(this).find('button[type="submit"]'));
-                    },
-                    success: function(result) {
-                        if (result.success == true) {
-                            toastr.success(result.msg);
-                            $('.edit-sub-coa-modal').modal('hide')
 
-                            coaSubTable.ajax.reload();
-                            $('.edit-sub-coa-modal').html('')
-                        } else {
-                            toastr.error(result.msg);
-                        }
-                        $('#sub-coa-edit-button').attr('disabled', false);
-
-                    },
-                });
             });
 
             $(document).on('change', '#add_business_entities_id, #add_business_sites_id, #categories_id', function(
@@ -584,7 +558,6 @@
 
         });
 
-
         function getPayload() {
             const payload = {
                 all_entities: $('#sub-coa-create-form').find('#all-entities').is(':checked') ? 1 : 0,
@@ -609,7 +582,6 @@
             $("#add_business_entities_id").trigger("change");
             $("#add_business_sites_id").trigger("change");
         }
-
 
         function getAllInput() {
             var values = {};
@@ -705,16 +677,14 @@
                     dataType: 'json',
                     delay: 250,
                     data: data,
-                    processResults: function(res) {
-                        const results = (res || []).map(function(item) {
-                            return {
+                    processResults: function(res, params) {
+                        const filteredResults = res.data.filter(item => item.name.toLowerCase().includes(params
+                            .term?.toLowerCase() || ''));
+                        return {
+                            results: filteredResults.map(item => ({
                                 id: item.id,
                                 text: item.name
-                            };
-                        });
-
-                        return {
-                            results: results
+                            }))
                         };
                     }
                 },
