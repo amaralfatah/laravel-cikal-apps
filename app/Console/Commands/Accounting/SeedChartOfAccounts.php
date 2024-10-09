@@ -200,7 +200,7 @@ class SeedChartOfAccounts extends Command
 
     /**
      * Store sub chart of account.
-     * 
+     *
      * @param  array  $row
      * @return \Modules\Accounting\Entities\CoaSub
      */
@@ -384,6 +384,9 @@ class SeedChartOfAccounts extends Command
                 $chartOfAccount->coaDepartments()->attach($departmentIds);
             } else {
                 $department = Category::where('business_id', $chartOfAccount->business_id)
+                    ->where('category_type', 'hrm_department')
+                    ->whereNotNull('short_code')
+                    ->where('short_code', '!=', '')
                     ->where('name', trim($departmentName))
                     ->first();
 
