@@ -20,6 +20,16 @@ class CoaSub extends Model
 
     protected $guarded = [];
 
+    /**
+     * Scope a query to only include for the user's business.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeForBusiness($query)
+    {
+        return $query->where('coa_subs.business_id', session('business.id'));
+    }
+
     public function coa(): BelongsTo
     {
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
