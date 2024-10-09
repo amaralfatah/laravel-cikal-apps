@@ -2868,12 +2868,10 @@ class BudgetingController extends Controller
         $filter = $request->validate([
             "business_entities_id" => ["nullable"],
             "business_sites_id" => ["nullable"],
-            "category_id" => ["nullable"]
+            "category_id" => ["nullable"],
         ]);
 
-
-        return $this->budgetService->getChartOfAccounts($filter);
+         $coa = $this->budgetService->getChartOfAccounts($filter);
+         return $coa;
     }
-
-    // public ≥function getCoaDetail()
 }

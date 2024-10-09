@@ -1396,9 +1396,11 @@ $(document).ready(function() {
 
     //Expense table
     expense_transactions_table = $('#expense_transactions_table').DataTable({
+        width: "100%",
         processing: true,
         serverSide: true,
         aaSorting: [[1, 'desc']],
+        scrollX: true,
         ajax: {
             url: '/accounting/transactions/expenses',
             data: function(d) {
