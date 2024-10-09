@@ -560,10 +560,11 @@ class ChartOfAccountController extends Controller
 
             $selectedBusinessSites = null;
             if (count($coa->coaHasLocations()->whereNotNull("business_sites_id")->get()) > 0) {
-                $selectedBusinessSites = $coa->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique();
+                $selectedBusinessSites = $coa->coaHasLocations()->with('businessLocationSite')->get()->pluck('businessLocationSite')->filter()->unique()->values();
             }
 
             $business_sites = BusinessLocationSite::where("business_id", $business_id)->with("businessEntity")->get();
+
             $result = [
                 'success' => true,
                 'view' => view('accounting::chart_of_account.edit_modal', [

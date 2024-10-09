@@ -101,7 +101,8 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="account-detail-type" class="control-label">Sub Parent Account</label>
+                                            <label for="account-detail-type" class="control-label">Sub Parent
+                                                Account</label>
                                             <select name="account_detail_type_id" id="account-detail-type"
                                                 class="form-control select2 @error('account_detail_type_id') is-invalid @enderror">
                                                 @if (!empty($selected_account_detail_type))
@@ -118,7 +119,6 @@
                                         </div>
                                     </div>
                                 </div>
-
 
                                 {{-- Name & Gl Code  --}}
                                 <div class="row">
@@ -218,7 +218,7 @@
                                                 @if (!empty($business_sites))
                                                     @foreach ($business_sites as $site)
                                                         <option value="{{ $site->id }}">
-                                                            {{ $site->name }} - {{ $site->alias }} - {{ $site->businessEntity->name  }}
+                                                            {{ $site->name }} - {{ $site->businessEntity->name }}
                                                         </option>
                                                     @endforeach
                                                 @endif
@@ -554,19 +554,17 @@
                                 business_entities: businessEntity
                             };
                         },
-                        processResults: function(res) {
+                        processResults: function(res, params) {
                             const data = res.data || [];
                             businessSiteOptions = data;
 
-                            const results = data.map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.name + ' ' + `(${item.business_entity.alias})`
-                                };
-                            });
-
+                            const filteredResults = data.filter(item => item.name.toLowerCase().includes(params
+                                .term?.toLowerCase() || ''));
                             return {
-                                results: results
+                                results: filteredResults.map(item => ({
+                                    id: item.id,
+                                text: item.name + ' ' + `(${item.business_entity.alias})`
+                                }))
                             };
                         }
                     }
@@ -576,9 +574,10 @@
 
         function filterSelectedAllEntitiesAndSites() {
             $("#business-entity > option").prop("selected", "selected")
-            $("#business-sites > option").prop("selected", "selected")
-
             $("#business-entity").trigger("change");
+            getSiteByEntities();
+            filterSelectedEntitySites()
+            $("#business-sites > option").prop("selected", "selected")
             $("#business-sites").trigger("change");
         }
 
@@ -587,12 +586,11 @@
             const businessSiteIds = $('#business-sites').val();
 
             const filteredBusinessSiteIds = businessSiteOptions
+                .filter((item) => businessEntityIds.includes(item.business_entity.id.toString()))
                 .filter((item) => businessSiteIds.includes(item.id.toString()))
-                .filter((item) => businessEntityIds.includes(item.business_sites_id.toString()))
                 .map((item) => item.id.toString());
 
             $('#business-sites').val(filteredBusinessSiteIds).trigger('change');
-            $('#business-units').val(null).trigger('change');
         }
 
         function getUnitBySites() {
@@ -646,6 +644,7 @@
 
             $('#business-entity').on('change', function() {
                 getSiteByEntities();
+                filterSelectedEntitySites()
             })
 
             $('#business-sites').on('change', function() {

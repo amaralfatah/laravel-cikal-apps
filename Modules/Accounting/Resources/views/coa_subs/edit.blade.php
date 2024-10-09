@@ -47,6 +47,7 @@
                     <div class="form-group">
                         <div>
                             {!! Form::label('edit_business_sites_id', __('business.business_locations') . ':') !!}
+
                             <select name="edit_business_sites_id[]" id="edit_business_sites_id"
                                 class="form-control select2 @error('edit_business_sites_id') is-invalid @enderror"
                                 multiple>
@@ -313,14 +314,12 @@
 
     function initBusinessEntities() {
         const businessEntity = $('#edit_business_entities_id').val();
-
         $('#edit_business_entities_id').select2({
             width: '100%',
             placeholder: "Business Entity",
             multiple: true,
             allowClear: true,
         })
-
 
     }
 
@@ -377,8 +376,8 @@
     }
 
     function filterSelectedEntitySites() {
-        @if (!empty($selectedBusinessSites))
-            let businessSiteOptions = @json($selectedBusinessSites);
+        @if (!empty($businessSites))
+            let businessSiteOptions = @json($businessSites);
         @else
             let businessSiteOptions = [];
         @endif
