@@ -655,4 +655,40 @@ class CoaSubController extends Controller
 
         return response()->json(['data' => $chartOfAccounts]);
     }
+
+    /**
+     * Get default sub account of a chart of account.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCoaDefaultSubOption(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'chart_of_account_id' => 'required',
+        ]);
+
+        $chartOfAccount = ChartOfAccount::forBusiness()
+            ->where('id', $request->chart_of_account_id)
+            ->first();
+
+        if (empty($chartOfAccount)) {
+            return response()->json([
+                'data' => null,
+                'msg' => 'Chart of account not found'
+            ], 404);
+        }
+
+        $defaultCoaSub = CoaSub::forBusiness()
+            ->select(['coa_subs.*', FacadesDB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
+            ->where('coa_id', $request->chart_of_account_id)
+            ->where('is_active', 1)
+            ->first();
+
+        return response()->json(['data' => $defaultCoaSub], 200);
+    }
 }

@@ -2,7 +2,6 @@
 {{-- <div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
         <div class="modal-content">
-
             <div class="modal-header">
                 <h5 class="modal-title" id="budgetOwnerLabel">
                     {{ __('Create Budget Owner - Requests') }}
@@ -46,7 +45,6 @@
                                         ]) !!}
                                     </div>
                                 </div>
-
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
@@ -59,10 +57,8 @@
                                         ]) !!}
                                     </div>
                                 </div>
-
                             </div>
                         </div>
-
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
@@ -77,7 +73,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <div class="form-group">
@@ -91,7 +86,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-md-4">
                                 <div class="form-group">
                                     {!! Form::mylabel('add_budget_type', __('Budget Type') . ':') !!}
@@ -107,11 +101,9 @@
                                             ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
                                         ) !!}
                                     </div>
-
                                 </div>
                             </div>
                         </div>
-
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
@@ -129,7 +121,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-md-4">
                                 <div class="form-group">
                                     {!! Form::mylabel('add_coa', __('Charts Of Accounts') . ':') !!}
@@ -143,7 +134,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-md-4">
                                 <div class="form-group">
                                     {!! Form::mylabel('add_coa_sub', __('Sub coa') . ':') !!}
@@ -156,9 +146,7 @@
                                     </div>
                                 </div>
                             </div>
-
                         </div>
-
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
@@ -177,11 +165,9 @@
                                 <div class="form-group">
                                     {!! Form::mylabel('add_quantity', __('Quantity') . ':') !!}
                                     {!! Form::text('add_quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
-
                                 </div>
                             </div>
                             <div class="col-md-4">
-
                                 <div class="form-group">
                                     {!! Form::mylabel('add_invoice_type', __('Invoice Type') . ':') !!}
                                     <div>
@@ -196,12 +182,10 @@
                                         ) !!}
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-12">
-
                                 <div class="form-group">
                                     <div class="qlok-form" id="split_business_units_checkbox">
                                         @foreach ($businessUnits as $key => $businessUnit)
@@ -213,9 +197,7 @@
                                         @endforeach
                                     </div>
                                 </div>
-
                             </div>
-
                             <div class="col-md-12">
                                 <div class="form-group">
                                     {!! Form::mylabel('add_desc', __('Description') . ':') !!}
@@ -227,7 +209,6 @@
                                         ]) !!}
                                     </div>
                                 </div>
-
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"
                                         data-dismiss="modal">Cancel</button>
@@ -237,7 +218,6 @@
                         </div>
                     </div>
                     {!! Form::close() !!}
-
                     <div class="row col-md-12" style="margin-top: 30px">
                         {!! Form::open([
                             'url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']),
@@ -255,14 +235,11 @@
                                         <th> Amount</th>
                                         <th>Qty</th>
                                         <th> Total</th>
-
                                     </tr>
                                 </thead>
-
                                 <tbody id="budget-request-list">
                                 </tbody>
                             </table>
-
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary">Create</button>
@@ -320,19 +297,16 @@
                         ]) !!}
                     </div>
                 </div>
-
             </div>
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
                         <div>
-                            {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
                             {!! Form::label('category_id', __('Department') . ':') !!}
                             {!! Form::select('category_id', $categories, null, [
                                 'class' => 'form-control select2',
                                 'required',
                                 'style' => 'width: 100%;',
-                                // 'placeholder' => __('category.category_name'),
                                 'placeholder' => __('Department name'),
                             ]) !!}
                         </div>
@@ -355,10 +329,9 @@
         </div>
     </div>
 
-    {{-- <div class="modal fade plan_edit_modal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
-        data-backdrop="static" data-keyboard="false"></div> --}}
     <div class="modal fade plan_edit_modal" role="dialog" aria-labelledby="gridSystemModalLabel" data-backdrop="static"
-        data-keyboard="false"></div>
+        data-keyboard="false">
+    </div>
 
     <div class="modal fade" id="plan_edit_id" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
     </div>
@@ -404,12 +377,184 @@
     </div>
 </div>
 
-
 <div class="row mt-3">
     <div class="col">
-        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
         <button class="btn btn-primary" id="approved_all">Approve Selected</button>
         <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
+    </div>
+</div>
+
+{{-- Modal for editing a row --}}
+<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title" id="editModalLabel">
+                    {{ __('Edit Budget Plan') }}
+                </h5>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" name="textHidden" id="textHidden" value="{{ $businessUnits2 }}">
+                    <input type="hidden" name="statusEdit" id="statusEdit" value="0">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="editEntities">
+                                    {{ trans_choice('business.business_entities', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="editEntities" id="editEntities" class="form-control select2"
+                                    style="width: 100%;">
+                                    <!-- Select2 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="editSites">
+                                    {{ trans_choice('business.business_locations', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="editSites" id="editSites" class="form-control select2"
+                                    style="width: 100%;">
+                                    <!-- Select2 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="editUnits">
+                                    {{ trans_choice('business.business_units', 1) }}:
+                                </label>
+                                <select name="editUnits" id="editUnits" class="form-control select2"
+                                    style="width: 100%;">
+                                    <!-- Select2 -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="edit_category_id">
+                                    {{ trans_choice('Department', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="edit_category_id" id="edit_category_id" class="form-control select2"
+                                    style="width: 100%;" @if (!in_array(auth()->user()->roles[0]->id, [1, 4, 6])) disabled @endif>
+                                    <option value="">{{ trans_choice('Department', 1) }}</option>
+                                    @foreach ($categories as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label for="edit_expense_id">
+                                        {{ trans_choice('expense.expense_category', 1) }}:
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <select name="edit_expense_id" id="edit_expense_id" class="form-control select2"
+                                        style="width: 100%;">
+                                        <option value="">
+                                            {{ trans_choice('expense.expense_category', 1) }}
+                                        </option>
+                                        @foreach ($expanseCategories as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editCoaId">
+                                    {{ trans_choice('Chart of Account', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select name="editCoaId" id="editCoaId" class="form-control select2"
+                                    style="width: 100%;">
+                                    <!-- Select2 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editSubCoaId">
+                                    {{ trans_choice('Sub COA', 1) }}:
+                                </label>
+                                <select name="editSubCoaId" id="editSubCoaId" class="form-control select2"
+                                    style="width: 100%;">
+                                    <!-- Select2 -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editFinancialYear">
+                                    {{ trans_choice('Financial Year', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control yearpicker" name="editFinancialYear"
+                                    id="editFinancialYear" autocomplete="off" value="{{ null }}">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="month">
+                                    {{ trans_choice('Financial Month', 1) }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control month-datepicker" name="editFinancialMonth"
+                                    id="editFinancialMonth">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editAmount">
+                                    {{ trans_choice('Amount', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" class="form-control" id="editAmount" name="amount">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label for="editQty">
+                                    {{ trans_choice('Qty', 1) }}:
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" class="form-control" id="editQty" name="qty">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                {!! Form::label('note', __('Note') . ':') !!}
+                                {!! Form::textarea('note', null, ['class' => 'form-control', 'rows' => 3]) !!}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveChanges">{{ __('Save changes') }}</button>
+                <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -422,12 +567,249 @@
     </style>
 @endsection
 
-
-
-
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
+        function initEditBusinessEntitySelect2(rowData = null, setDefault = false) {
+            $('#editEntities').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_entities') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+
+            if (rowData && setDefault) {
+                const newOption = new Option(rowData.entities_name, rowData.entities_id, true, true);
+                $('#editEntities').append(newOption).trigger('change');
+            }
+        }
+
+        function initEditBusinessSiteSelect2(rowData = null, setDefault = false) {
+            const entityId = $('#editEntities').val();
+
+            if (entityId) {
+                $('#editSites').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                if (rowData && setDefault) {
+                    const newOption = new Option(rowData.site_name, rowData.sites_id, true, true);
+                    $('#editSites').append(newOption).trigger('change');
+                }
+            } else {
+                $('#editSites').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                });
+                $('#editSites').val(null).trigger('change');
+            }
+        }
+
+        function initEditBusinessUnitSelect2(rowData = null, setDefault = false) {
+            const entityId = $('#editEntities').val();
+            const siteId = $('#editSites').val();
+
+            if (entityId && editSites) {
+                $('#editUnits').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-unit-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId,
+                                business_site_id: siteId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                if (rowData && setDefault && rowData.units_id) {
+                    const newOption = new Option(rowData.unit_name, rowData.units_id, true, true);
+                    $('#editUnits').append(newOption).trigger('change');
+                }
+            } else {
+                $('#editUnits').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                });
+                $('#editUnits').val(null).trigger('change');
+            }
+        }
+
+        function initEditChartOfAccountSelect2(rowData, setDefault = false) {
+            const businessEntityId = rowData.business_entities_id;
+            const businessSiteId = rowData.business_sites_id;
+            const departmentId = rowData.category_id;
+            const currentCoaId = rowData.coa_id;
+
+            if (businessEntityId && businessSiteId) {
+                $('#editCoaId').select2({
+                    placeholder: "{{ __('Charts Of Accounts') }}",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: "/accounting/chart_of_account/get-chart-of-account-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_entities_id: businessEntityId,
+                                business_sites_id: businessSiteId,
+                                department_id: departmentId,
+                                include_id: setDefault ? currentCoaId : null,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        },
+                    },
+                });
+
+                if (setDefault) {
+                    const newOption = new Option(rowData.coa_name, rowData.coa_id, true, true);
+                    $('#editCoaId').append(newOption).trigger('change');
+                }
+            } else {
+                $('#editCoaId').select2({
+                    width: '100%',
+                    placeholder: "{{ __('Charts Of Accounts') }}",
+                });
+                $('#editCoaId').val(null).trigger('change');
+            }
+        }
+
+        function initEditSubChartOfAccountSelect2(rowData, setDefault = false) {
+            const businessEntityId = rowData.business_entities_id;
+            const businessSiteId = rowData.business_sites_id;
+            const departmentId = rowData.category_id;
+            const coaId = $('#editCoaId').val();
+            const currentSubCoaId = rowData.coa_sub_id;
+
+            if (businessEntityId && businessSiteId && coaId) {
+                $('#editSubCoaId').select2({
+                    placeholder: "{{ __('Sub COA') }}",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: "/accounting/sub-coa/get-sub-chart-of-account-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                chart_of_account_id: coaId,
+                                business_entities_id: businessEntityId,
+                                business_sites_id: businessSiteId,
+                                department_id: departmentId,
+                                include_id: setDefault ? currentSubCoaId : null,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    },
+                });
+
+                if (setDefault) {
+                    const newOption = new Option(rowData.coa_sub_name, rowData.coa_sub_id, true, true);
+                    $('#editSubCoaId').append(newOption).trigger('change');
+                }
+            } else {
+                $('#editSubCoaId').select2({
+                    width: '100%',
+                    placeholder: "{{ __('Sub COA') }}",
+                });
+                $('#editSubCoaId').val(null).trigger('change');
+            }
+        }
+
         $(document).ready(function() {
             let budgetRequestDetails = [];
             let groupData = [];
@@ -435,6 +817,11 @@
             let coa = @json($coa);
             let formCreateData = null;
             let tableData = [];
+            let tableDataToEdit = null;
+
+            initEditBusinessEntitySelect2();
+            initEditBusinessSiteSelect2();
+            initEditBusinessUnitSelect2();
 
             @if (auth()->user()->can('budgeting.change_status'))
                 $(document).on('click', '.edit_budget_status', function() {
@@ -541,7 +928,6 @@
                         0]); // 'document' should match the name attribute of your file input
                 }
 
-
                 $.ajax({
                     method: 'POST',
                     url: $(this).attr('action'),
@@ -565,7 +951,6 @@
                             window.dispatchEvent(evt);
                             //event can be listened as
                             //window.addEventListener("brandAdded", function(evt) {}
-
                         } else {
                             toastr.error(result.msg);
                         }
@@ -606,7 +991,7 @@
             function fetchData() {
                 budget_table.ajax.reload();
             }
-            // console.log("Document is ready!");
+
             $(document).on('change', '#business_entities_id', function() {
                 getSites(true);
                 getUnits(null, true);
@@ -625,12 +1010,6 @@
                 } else {
                     $('.footerListBudgetPlan').hide();
                 }
-            });
-
-            $(document).on('change', '#invoice_type', function() {
-                // getUnits();
-                // getUnits('_checkbox');
-                // getCoa();
             });
 
             $(document).on('change', '#business_units_id', function() {
@@ -663,28 +1042,64 @@
                 }
             });
 
-            $('#editCoaId').change(function() {
-                if ($('#statusEdit').val() == '1') {
-                    getCoaSubs();
-                }
-
-            });
-
             $('#editEntities').change(function() {
                 if ($('#statusEdit').val() == '1') {
-                    getSites();
-                    getCoa();
-                }
+                    // Reset & refresh site options
+                    $('#editSites').val(null).trigger('change');
+                    $('#editSites').empty();
+                    initEditBusinessSiteSelect2();
 
+                    // Reset & refresh chart of accounts options
+                    $('#editCoaId').val(null).trigger('change');
+                    $('#editCoaId').empty();
+                    initEditChartOfAccountSelect2(tableDataToEdit);
+                }
             });
 
             $('#editSites').change(function() {
                 if ($('#statusEdit').val() == '1') {
-                    getUnits();
+                    // Reset & refresh unit options
+                    $('#editUnits').val(null).trigger('change');
+                    $('#editUnits').empty();
+                    initEditBusinessUnitSelect2();
+
+                    // Reset & refresh chart of accounts options
+                    $('#editCoaId').val(null).trigger('change');
+                    $('#editCoaId').empty();
+                    initEditChartOfAccountSelect2(tableDataToEdit);
                 }
             });
 
+            $('#edit_category_id').change(function() {
+                if ($('#statusEdit').val() == '1') {
+                    // Reset & refresh chart of accounts options
+                    $('#editCoaId').val(null).trigger('change');
+                    $('#editCoaId').empty();
+                    initEditChartOfAccountSelect2(tableDataToEdit);
 
+                    // Reset & refresh expense category options
+                    $.ajax({
+                        method: 'get',
+                        url: '/budget/get-expense-by-category',
+                        dataType: 'html',
+                        data: {
+                            category_id: $('#edit_category_id').val(),
+                        },
+                        success: function(result) {
+                            $('#edit_expense_id').html(result);
+                        }
+                    });
+                }
+            });
+
+            $('#editCoaId').change(function() {
+                if ($('#statusEdit').val() == '1') {
+                    // getCoaSubs();
+                    $('#editSubCoaId').val(null).trigger('change');
+                    $('#editSubCoaId').empty();
+                    initEditSubChartOfAccountSelect2(tableDataToEdit);
+                }
+            });
 
             function getCoaSubs() {
                 // var data = {
@@ -741,7 +1156,6 @@
                             $('select#business_sites_id').html(result);
                         } else {
                             $('select#editSites').html(result);
-
                             const payloadJSON = document.getElementById('textHidden').value;
                             const payload = JSON.parse(payloadJSON);
                             $('#editSites').val(payload.sites_id);
@@ -749,7 +1163,6 @@
                             selectedSites.text(payload.site_name);
                             $('#editSites').trigger('change');
                         }
-
                     }
                 });
             }
@@ -806,12 +1219,6 @@
             }
 
             function getCoa() {
-                // var data = {
-                //     'sites_id': $("#business_sites_id").val(),
-                //     'units_id': $("#business_units_id").val(),
-                //     'entities_id': $("#business_entities_id").val(),
-                //     'type': 'budget_request'
-                // };
                 var data = {
                     'sites_id': $("#editSites").val(),
                     'units_id': $("#editUnits").val(),
@@ -875,7 +1282,6 @@
                     }
                 });
             }
-
 
             const budget_table = $('#data-table-budget-plan').DataTable({
                 processing: true,
@@ -1028,6 +1434,7 @@
                     //         typeof i === 'number' ?
                     //         i : 0;
                     // };
+
                     var intVal = function(i) {
                         if (typeof i === 'string') {
                             var wrapper = document.createElement('div');
@@ -1055,13 +1462,7 @@
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
                         }, 0);
-                    // console.log('Page Total: ', pageTotal);
-                    // console.log('Total: ', total);
-                    // Update footer
-                    // $(api.column(16).footer()).html(
-                    //     'Rp ' + pageTotal
-                    //     .toLocaleString() //+ ' (Rp ' + total.toLocaleString() +' total)'
-                    // );
+
                     $(api.column(16).footer()).html(
                         //'Rp ' + pageTotal.toLocaleString() + 
                         ' Rp ' + total.toLocaleString()
@@ -1098,40 +1499,14 @@
             });
 
             function populateEditModal(data) {
-                $('#editEntities').val(data.entities_id);
-                var selectedEntities = $('#editEntities').find('option:selected');
-                selectedEntities.text(data.entities_name);
-                $('#editEntities').trigger('change');
+                // Save currently selected data
+                tableDataToEdit = data;
 
-                // the vaalue of elemeents comment below got from function when entities change
-                $('#editSites').val(data.sites_id);
-                var selectedSites = $('#editSites').find('option:selected');
-                selectedSites.text(data.site_name);
-                $('#editSites').trigger('change');
-
-                $('#editUnits').val(data.units_id);
-                var selectedUnits = $('#editUnits').find('option:selected');
-                selectedUnits.text(data.unit_name);
-                $('#editUnits').trigger('change');
-
-                $('#editCoaId').val(data.coa_id);
-                var selectedCoa = $('#editCoaId').find('option:selected');
-                selectedCoa.text(data.coa_name);
-                $('#editCoaId').trigger('change');
-
-                // $('#editSubCoaId').val(data.coa_sub_id);
-                // var selectedSubCoa = $('#editSubCoaId').find('option:selected');
-                // selectedSubCoa.text(data.coa_sub_name);
-                // $('#editSubCoaId').trigger('change');
-
-                const optionSubCoa = document.createElement('option');
-                optionSubCoa.value = data.coa_sub_id;
-                optionSubCoa.textContent = data.coa_sub_name;
-                const selectElementSubCoa = document.querySelector(
-                    'select[name="editSubCoaId"]');
-                selectElementSubCoa.appendChild(optionSubCoa);
-                selectElementSubCoa.value = data.coa_sub_id;
-                $('#editSubCoaId').trigger('change');
+                initEditBusinessEntitySelect2(tableDataToEdit, true);
+                initEditBusinessSiteSelect2(tableDataToEdit, true);
+                initEditBusinessUnitSelect2(tableDataToEdit, true);
+                initEditChartOfAccountSelect2(tableDataToEdit, true);
+                initEditSubChartOfAccountSelect2(tableDataToEdit, true);
 
                 $('#edit_category_id').val(data.category_id);
                 var selectedCategory = $('#edit_category_id').find('option:selected');
@@ -1141,13 +1516,12 @@
                 const optionExpense = document.createElement('option');
                 optionExpense.value = data.expense_id;
                 optionExpense.textContent = data.expense;
-                const selectElementExpense = document.querySelector(
-                    'select[name="edit_expense_id"]');
+
+                const selectElementExpense = document.querySelector('select[name="edit_expense_id"]');
                 selectElementExpense.appendChild(optionExpense);
                 selectElementExpense.value = data.expense_id;
                 $('#edit_expense_id').trigger('change');
 
-                // $('#populatedRow').val(JSON.stringify(data));
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = data.amount;
                 const spanElement = tempDiv.querySelector('span.amount');
@@ -1158,10 +1532,10 @@
                 $('#editQty').val(data.quantity);
                 $('#editAmount').val(amountOrigin);
                 $('#note').val(data.note);
+
                 // Populate other fields as needed
                 $('#statusEdit').val('1');
             }
-
 
             $('#data-table-budget-plan tbody').on('click', '#edit-btn ', function(e) {
                 e.preventDefault();
@@ -1215,51 +1589,24 @@
             $('#saveChanges').click(function() {
                 swal({
                     title: `save changes`,
-                    text: 'are you sure ?',
+                    text: 'are you sure?',
                     icon: 'warning',
                     buttons: true,
                     dangerMode: true,
                 }).then((result) => {
                     if (result) {
                         $('#statusEdit').val('0');
-                        let updatedData = $('#editForm').serializeArray().reduce(function(obj,
-                            item) {
-                            obj[item.name] = item.value;
-                            return obj;
-                        }, {});
+
+                        let updatedData = $('#editForm')
+                            .serializeArray()
+                            .reduce(function(obj, item) {
+                                obj[item.name] = item.value;
+                                return obj;
+                            }, {});
 
                         // Update the row data in DataTable
                         let rowIndex = budget_table.row('.selected').index();
                         let rowData = budget_table.row(rowIndex).data();
-
-                        // rowData['quantity'] = parseInt($('#editQty').val());
-                        // rowData['amount'] = parseFloat($('#editAmount').val());
-                        // rowData['coa_id'] = updatedData['editCoaId'];
-                        // rowData['coa_name'] = $('#editCoaId option:selected').text();
-                        // rowData['coa_name'] = $('#editSuCoaId option:selected').text();
-                        // rowData['financial_year'] = $('#editFinancialYear').val();
-                        // rowData['financial_month'] = $('#editFinancialMonth').val();
-                        // rowData['note'] = note;
-                        // rowData['coa_sub_id'] = updatedData['editSubCoaId'];
-                        // rowData['entities_name'] = $('#editEntities option:selected').text();
-                        // rowData['site_name'] = $('#editSites option:selected').text();
-                        // rowData['unit_name'] = $('#editUnts option:selected').text();
-                        // rowData['coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;;
-                        // rowData['request_coa_sub_name'] = $('#editSubCoaId').select2('data')[0].text;
-
-                        // let formattedAmount = new Intl.NumberFormat('id-ID', {
-                        //     minimumFractionDigits: 0,
-                        //     maximumFractionDigits: 0
-                        // }).format(finalAmount);
-
-                        // $('#amount').val(formattedAmount);
-                        // $('#populatedRow').val(JSON.stringify(rowData));
-
-                        // Object.keys(updatedData).forEach(key => {
-                        //     if (updatedData[key] !== "") {
-                        //         rowData[key] = updatedData[key];
-                        //     }
-                        // });
 
                         $.ajax({
                             method: 'put',
@@ -1282,8 +1629,13 @@
                                 expense_id: updatedData.edit_expense_id,
                             }),
                             success: function(result) {
-                                budget_table.ajax.reload();
-                                $('#editModal').modal('hide');
+                                if (result.success == true) {
+                                    budget_table.ajax.reload();
+                                    toastr.success(result.msg);
+                                    $('#editModal').modal('hide');
+                                } else {
+                                    toastr.error(result.msg);
+                                }
                             },
                             error: function(e) {
                                 console.error(e.responseText);
@@ -1576,7 +1928,6 @@
             });
 
             $('#editCoaId').select2();
-
         });
 
         let checkAll = [];
@@ -1596,6 +1947,7 @@
 
                 if (data.status === '1') {
                     $checkbox.prop('checked', isChecked);
+
                     if (isChecked) {
                         if (!checkAll.length) {
                             checkAll.push(data.id);
@@ -1606,11 +1958,11 @@
                             budgetDetails.push(data);
                         }
                     };
+
                     if (!isChecked) {
                         checkAll = checkAll.filter((id) => id !== data.id);
                         budgetDetails = budgetDetails.filter((item) => item.id !== data.id);
                     }
-
                 }
             });
         });
@@ -1649,9 +2001,7 @@
 
             // $('#select-all-checkbox').prop('checked',
             //     totalCheckboxes === $('.row-checkbox:checked').length);
-
         });
-
 
         $(document).on('change', '#show_all_entities', function() {
             var entitiesDropdown = $('#business_entities_id');
@@ -1685,9 +2035,7 @@
                     // $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id').closest('.qlok-form').hide();
                 }
             });
-
         });
-
 
         function urlEncodedStringToJson(urlEncodedString) {
             // Decoding URL-encoded string
@@ -1712,24 +2060,6 @@
 
             return jsonData;
         }
-
-        $('#edit_category_id').change(function() {
-            if ($('#statusEdit').val() == '1') {
-                const payload = {
-                    category_id: $('#edit_category_id').val()
-                }
-
-                $.ajax({
-                    method: 'get',
-                    url: '/budget/get-expense-by-category',
-                    dataType: 'html',
-                    data: payload,
-                    success: function(result) {
-                        $('#edit_expense_id').html(result);
-                    }
-                });
-            }
-        });
 
         var currentYear = new Date().getFullYear();
         var currentMonth = new Date().getMonth();
@@ -1758,176 +2088,3 @@
         });
     </script>
 @endsection
-
-{{-- Modal for editing a row --}}
-{{-- <div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
-    data-backdrop="static" data-keyboard="false"> --}}
-<div class="modal fade" id="editModal" role="dialog" aria-labelledby="editModalLabel">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                        aria-hidden="true">&times;</span></button>
-                <h5 class="modal-title" id="editModalLabel">{{ __('Edit Budget Plan') }}</h5>
-            </div>
-            <div class="modal-body">
-                <form id="editForm">
-                    <input type="hidden" name="textHidden" id="textHidden" value="{{ $businessUnits2 }}">
-                    <input type="hidden" name="statusEdit" id="statusEdit" value="0">
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('editEntities', __('Entities') . ':') !!}
-                                    {!! Form::select('editEntities', $businessEntities, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('-'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('editSites', __('Sites') . ':') !!}
-                                    {!! Form::select('editSites', $businessSites2, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('-'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('editUnits', __('Units') . ':') !!}
-                                    {!! Form::select('editUnits', $businessUnits2, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('-'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('editCoaId', __('COA') . ':') !!}
-                                    {!! Form::select('editCoaId', $coa, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('-'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('editSubCoaId', __('Sub COA') . ':') !!}
-                                    {!! Form::select('editSubCoaId', $coaSubs, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('-'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('edit_category_id', __('Department') . ':') !!}<span class="text-danger label-large">*</span>
-                                    {!! Form::select('edit_category_id', $categories, null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        'id' => 'edit_category_id',
-                                        in_array(auth()->user()->roles[0]->id, [1, 4, 6]) ? 'enabled' : 'disabled',
-                                        'placeholder' => __('Department'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <div class="form-group">
-                                    {!! Form::label('edit_expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
-                                    {!! Form::select('edit_expense_id', $expanseCategories, null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        'id' => 'edit_expense_id',
-                                        'placeholder' => __('expense.expense_category'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                {!! Form::label('editFinancialYear', __('Financial Year') . ':') !!}
-                                <input type="text" class="form-control yearpicker" name="editFinancialYear"
-                                    id="editFinancialYear" autocomplete="off" value="{{ null }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="month">{{ trans_choice('Financial Month', 1) }}</label>
-                                <input type="text" class="form-control month-datepicker" name="editFinancialMonth"
-                                    id="editFinancialMonth" value="{{ null }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="editAmount">{{ __('Amount') }}</label>
-                                <input type="text" class="form-control" id="editAmount" name="amount"
-                                    value="{{ null }}">
-                            </div>
-                        </div>
-
-                        <div class="col-sm-6">
-                            <div class="form-group">
-                                <label for="editQty">{{ __('Qty') }}</label>
-                                <input type="number" class="form-control" id="editQty" name="qty"
-                                    value="{{ null }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                {!! Form::label('note', __('Note') . ':') !!}
-                                {!! Form::textarea('note', null, ['class' => 'form-control', 'rows' => 3]) !!}
-                            </div>
-                        </div>
-                    </div>
-
-
-
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="saveChanges">{{ __('Save changes') }}</button>
-                <button type="button" class="btn btn-secondary" id="closeModal">{{ __('Close') }}</button>
-            </div>
-        </div>
-    </div>
-</div>
-{{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button> --}}

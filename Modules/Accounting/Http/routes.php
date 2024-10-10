@@ -67,6 +67,7 @@ Route::group([
         Route::put('/edit/{id}', [CoaSubController::class, 'edit'])->name('sub-coa.edit');
         Route::get('/get-chart-of-account-options', [CoaSubController::class, 'getChartOfAccountOptions'])->name('sub-coa.chart-of-account-options');
         Route::get('/get-sub-chart-of-account-options', [CoaSubController::class, 'getSubChartOfAccountOptions'])->name('sub-coa.sub-chart-of-account-options');
+        Route::get('/get-coa-default-sub-option', [CoaSubController::class, 'getCoaDefaultSubOption'])->name('sub-coa.get-coa-default-sub-option');
     });
 
     //journal entries

@@ -96,6 +96,7 @@
                         <div class="form-group">
                             <label for="coa_sub">
                                 {{ __('Sub COA') }}:
+                                <span class="text-danger coa-sub-required-mark" style="display: none;">*</span>
                             </label>
                             <select name="coa_sub" id="coa_sub" class="form-control select2" style="width: 100%;">
                                 <!-- Select2 -->
@@ -379,6 +380,9 @@
         let checkAll = [];
         let itemBudgetPlan = [];
 
+        let isCoaHasSub = false;
+        let isEditedCoaHasSub = false;
+
         function formatNumber(number) {
             return new Intl.NumberFormat("id-ID", {
                 style: "currency",
@@ -487,7 +491,7 @@
             const entityId = $('#business_entities_id').val();
             const siteId = $('#business_sites_id').val();
 
-            if (entityId && business_sites_id) {
+            if (entityId && siteId) {
                 $('#business_units_id').select2({
                     width: '100%',
                     placeholder: "{{ __('business.business_units') }}",
@@ -622,6 +626,35 @@
             }
         }
 
+        function getDefaultSubCoaOption() {
+            const coaId = $('#coa').val();
+
+            if (coaId) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/accounting/sub-coa/get-coa-default-sub-option',
+                    dataType: 'json',
+                    data: {
+                        chart_of_account_id: coaId,
+                    },
+                }).then(function(res) {
+                    const coaSub = res.data;
+                    if (coaSub) {
+                        const option = new Option(coaSub.label, coaSub.id, true, true);
+                        $('#coa_sub').append(option).trigger('change');
+
+                        // Mark the coa as has sub
+                        isCoaHasSub = true;
+                        $('.coa-sub-required-mark').show();
+                    } else {
+                        // Mark the coa as has no sub
+                        isCoaHasSub = false;
+                        $('.coa-sub-required-mark').hide();
+                    }
+                });
+            }
+        }
+
         function initEditChartOfAccountSelect2(rowData, setDefault = false) {
             const businessEntityId = rowData.business_entities_id;
             const businessSiteId = rowData.business_sites_id;
@@ -727,6 +760,33 @@
                     placeholder: "{{ __('Sub COA') }}",
                 });
                 $('#editSubCoaId').val(null).trigger('change');
+            }
+        }
+
+        function getDefaultEditSubCoaOption() {
+            const coaId = $('#editCoaId').val();
+
+            if (coaId) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/accounting/sub-coa/get-coa-default-sub-option',
+                    dataType: 'json',
+                    data: {
+                        chart_of_account_id: coaId,
+                    },
+                }).then(function(res) {
+                    const coaSub = res.data;
+                    if (coaSub) {
+                        const option = new Option(coaSub.label, coaSub.id, true, true);
+                        $('#coa_sub').append(option).trigger('change');
+
+                        // Mark the coa as has sub
+                        isEditedCoaHasSub = true;
+                    } else {
+                        // Mark the coa as has no sub
+                        isEditedCoaHasSub = false;
+                    }
+                });
             }
         }
 
@@ -1291,8 +1351,6 @@
                                 expense_id: item.expense_id,
                             }
 
-                            console.log(newItem, item);
-
                             dataTable.push(newItem);
                         });
 
@@ -1438,6 +1496,7 @@
                 $('#coa_sub').val(null).trigger('change');
                 $('#coa_sub').empty();
                 initSubChartOfAccountSelect2();
+                getDefaultSubCoaOption();
             });
 
             $('#editCoaId').on('change', function() {
@@ -1445,6 +1504,7 @@
                 $('#editSubCoaId').val(null).trigger('change');
                 $('#editSubCoaId').empty();
                 initEditSubChartOfAccountSelect2(dataTableRowToEdit);
+                getDefaultEditSubCoaOption();
             });
 
             $('#category_id').change(function() {
@@ -1595,8 +1655,8 @@
                             business_entities_id: data.business_entities_id,
                             business_sites_id: data.business_sites_id,
                             business_units_id: data.business_units_id,
-                            coa: data.coa,
-                            coa_sub: data.coa_sub,
+                            chart_of_account_id: data.coa,
+                            coa_sub_id: data.coa_sub,
                             financial_month: data.financial_month,
                             financial_year: data.financial_year,
                             note: data.note,
@@ -1612,22 +1672,27 @@
                             contentType: 'application/json',
                             data: JSON.stringify(payload),
                             success: function(result) {
-                                const newDataTable = dataTable.filter((item) => {
-                                    return !(item.coa === data.coa && item
-                                        .category_id === data.category_id &&
-                                        item.expense_id === data
-                                        .expense_id && item
-                                        .business_units_id === data
-                                        .business_units_id &&
-                                        item
-                                        .financial_year === data
-                                        .financial_year && item
-                                        .financial_month === data
-                                        .financial_month);
-                                });
-                                dataTable = newDataTable;
-                                addSelection();
-                                toastr.success('save succeeded');
+                                if (result.success) {
+                                    const newDataTable = dataTable.filter((item) => {
+                                        return !(item.coa === data.coa &&
+                                            item.category_id ===
+                                            data.category_id &&
+                                            item.expense_id ===
+                                            data.expense_id &&
+                                            item.business_units_id === 
+                                            data.business_units_id &&
+                                            item.financial_year ===
+                                            data.financial_year &&
+                                            item.financial_month ===
+                                            data.financial_month
+                                        );
+                                    });
+                                    dataTable = newDataTable;
+                                    addSelection();
+                                    toastr.success('save succeeded');
+                                } else {
+                                    toastr.error(result.msg);
+                                }
                             },
                             error: function(e) {
                                 console.error(e.responseText);
@@ -1645,7 +1710,6 @@
                 // Get and save currently selected data
                 dataTableRowToEdit = table.row($(this).closest('tr')).data();
                 $('#textHidden').val(JSON.stringify(dataTableRowToEdit));
-                console.log(dataTableRowToEdit);
 
                 initEditChartOfAccountSelect2(dataTableRowToEdit, dataTableRowToEdit.coa);
                 initEditSubChartOfAccountSelect2(dataTableRowToEdit, dataTableRowToEdit.coa_sub);
@@ -1734,6 +1798,16 @@
                     glCode = matches[2].trim();
                 }
 
+                if (isEditedCoaHasSub && !updatedData.editSubCoaId) {
+                    swal({
+                        title: 'Please select sub COA',
+                        text: '',
+                        icon: 'info',
+                        dangerMode: true,
+                    });
+                    return false;
+                }
+
                 const coaAlreadyExists = dataTableClone.find((item) => {
                     return (
                         item.coa === updatedData['editCoaId'] &&
@@ -1744,7 +1818,7 @@
 
                 if (coaAlreadyExists) {
                     swal({
-                        title: `cannot change to this coa, ${coaName} coa already exist`,
+                        title: `Cannot change to this coa, ${coaName} coa already exist`,
                         text: '',
                         icon: 'warning',
                         dangerMode: true,
@@ -1957,7 +2031,17 @@
                         .length || !$('#coa ').val().length || !cleanValue($('#amount').val()).length || !$(
                             '#quantity ').val().length) {
                         swal({
-                            title: 'please fill entities, sites, units, expense, coa, amount, qty completed',
+                            title: 'Please fill entities, sites, units, expense, coa, amount, qty completed',
+                            text: '',
+                            icon: 'info',
+                            dangerMode: true,
+                        });
+                        return false;
+                    }
+
+                    if (isCoaHasSub && !$('#coa_sub').val()) {
+                        swal({
+                            title: 'Please select sub COA',
                             text: '',
                             icon: 'info',
                             dangerMode: true,
@@ -2002,7 +2086,6 @@
                             }
                         },
                     });
-
                 } else if (id == 'clear-selection') {
                     dataTable = [];
                     reloadTable()
