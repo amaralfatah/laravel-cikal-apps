@@ -146,6 +146,12 @@ class BusinessLocation extends Model
                         ->orWhere('location_id', 'like', '%' . $request->search . '%')
                         ->orWhereRaw("CONCAT(name, ' (', location_id, ')') like ?", ['%' . $request->search . '%']);
                 });
+            })
+            ->when($request->filled('exclude_id'), function ($query) use ($request) {
+                $query->where('id', '!=', $request->exclude_id);
+            })
+            ->when($request->filled('include_id'), function ($query) use ($request) {
+                $query->orWhere('id', $request->include_id);
             });
 
         if ($checkPermission) {

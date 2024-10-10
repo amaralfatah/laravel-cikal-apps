@@ -487,7 +487,7 @@
             const entityId = $('#business_entities_id').val();
             const siteId = $('#business_sites_id').val();
 
-            if (entityId && business_sites_id) {
+            if (entityId && siteId) {
                 $('#business_units_id').select2({
                     width: '100%',
                     placeholder: "{{ __('business.business_units') }}",
@@ -1645,7 +1645,6 @@
                 // Get and save currently selected data
                 dataTableRowToEdit = table.row($(this).closest('tr')).data();
                 $('#textHidden').val(JSON.stringify(dataTableRowToEdit));
-                console.log(dataTableRowToEdit);
 
                 initEditChartOfAccountSelect2(dataTableRowToEdit, dataTableRowToEdit.coa);
                 initEditSubChartOfAccountSelect2(dataTableRowToEdit, dataTableRowToEdit.coa_sub);
