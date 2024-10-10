@@ -781,36 +781,23 @@ class BudgetingController extends Controller
     public function getBudgetPlanDetailAlreadyInsert(Request $request)
     {
         $props = $request->all();
-        $params = [
-            ['business_entities_id', '=', $props['business_entities_id']],
-            ['business_sites_id', '=', $props['business_sites_id']],
-            ['business_units_id', '=', $props['business_units_id']],
-            ['chart_of_account_id', '=', $props['chart_of_account_id']],
-            ['coa_sub_id', '=', $props['coa_sub_id']],
-            ['category_id', '=', $props['category_id']],
-            ['expense_id', '=', $props['expense_id']],
-            ['financial_year', '=', $props['financial_year']],
-            ['financial_month', '=', $props['financial_month']],
-        ];
 
         $isExist = Budget::query()
-            ->leftjoin('budget_details as bd', 'budgets.id', '=', 'bd.budget_id')
-            // ->where($params)
-            ->where('budgets.category_id', $props['category_id'])
-            ->where('budgets.expense_id', $props['expense_id'])
-            ->where('bd.business_entities_id', $props['business_entities_id'])
-            ->where('bd.business_sites_id', $props['business_sites_id'])
-            // ->where('bd.business_units_id', $props['business_units_id'])
-            ->when($props['business_units_id'], function ($q) use ($props) {
-                $q->where('bd.business_units_id', $props['business_units_id']);
-            })
-            ->where('bd.chart_of_account_id', $props['chart_of_account_id'])
-            ->where('bd.financial_year', $props['financial_year'])
-            ->where('bd.financial_month', $props['financial_month'])
-            ->when($props['coa_sub_id'], function ($q) use ($props) {
-                $q->where('bd.coa_sub_id', $props['coa_sub_id']);
-            })
-            ->exists();
+            ->where('category_id', $props['category_id'])
+            ->where('expense_id', $props['expense_id'])
+            ->whereHas('budgetDetails', function ($query) use ($props) {
+                $query->where('business_entities_id', $props['business_entities_id'])
+                    ->where('business_sites_id', $props['business_sites_id'])
+                    ->when(!empty($props['business_units_id']), function ($query) use ($props) {
+                        $query->where('business_units_id', $props['business_units_id']);
+                    })
+                    ->where('financial_year', $props['financial_year'])
+                    ->where('financial_month', $props['financial_month'])
+                    ->where('chart_of_account_id', $props['chart_of_account_id'])
+                    ->when(!empty($props['coa_sub_id']), function ($query) use ($props) {
+                        $query->where('coa_sub_id', $props['coa_sub_id']);
+                    });
+            })->exists();
 
         return response()->json([
             'status' => 'success',
@@ -827,15 +814,17 @@ class BudgetingController extends Controller
             "business_units_id" => "nullable",
             "expense_id" => "required|integer",
             "category_id" => "required|integer",
-            "coa" => "required",
-            "coa_sub" => "nullable", // this to  be revised because coa could be doesnt have sub coa 20240601
+            "chart_of_account_id" => "required",
+            "coa_sub_id" => "nullable",
             "amount" => "required|numeric",
             "quantity" => "required|numeric",
             "financial_year" => "required",
             "financial_month" => "required",
             "note" => 'nullable',
         ];
+
         $payloadRequest = $request->validate($rule);
+
         // for alternaative validator
         // $validator = \Validator::make($props, $rule)->validate();
         // if ($validator->fails()) {
@@ -844,6 +833,32 @@ class BudgetingController extends Controller
         // $validatedData = $validator->validated();
         // $props = $request->all();
 
+        // Check if Chart of Account exists
+        $chartOfAccount = ChartOfAccount::forBusiness()
+            ->where('id', $request->chart_of_account_id)
+            ->first();
+
+        if (!$chartOfAccount) {
+            return [
+                'success' => false,
+                'errors' => [],
+                'msg' => __('Chart Of Account not found'),
+            ];
+        }
+
+        $coaHasSub = CoaSub::forBusiness()
+            ->where('coa_id', $request->chart_of_account_id)
+            ->exists();
+
+        // If the COA has sub COA, then it must be selected
+        if ($coaHasSub && empty($request->coa_sub_id)) {
+            return [
+                'success' => false,
+                'errors' => [],
+                'msg' => __('Sub COA must be selected'),
+            ];
+        }
+
         DB::beginTransaction();
         try {
             $budgetDetails = [];
@@ -851,13 +866,14 @@ class BudgetingController extends Controller
             $userId = auth()->user()->id;
             // $categoryId = auth()->user()->essentials_department_id;
             $categoryId = $payloadRequest['category_id'];
+            $expenseId = $payloadRequest['expense_id'];
 
             $payload[] = $payloadRequest;
             $payload[0]['created_by'] = $userId;
             $payload[0]['category_id'] = $categoryId;
             $payload[0]['business_id'] = auth()->user()->business_id;
-            $payload[0]['chart_of_account_id'] = $payload[0]['coa'];
-            $payload[0]['coa_sub_id'] = isset($payload[0]['coa_sub']) ? $payload[0]['coa_sub'] :  null;
+            // $payload[0]['chart_of_account_id'] = $payload[0]['coa'];
+            // $payload[0]['coa_sub_id'] = isset($payload[0]['coa_sub']) ? $payload[0]['coa_sub'] :  null;
 
             $payloadBudgetHeader = [
                 "business_id",
@@ -932,6 +948,7 @@ class BudgetingController extends Controller
             $budgetPlan = Budget::query()
                 // ->where('created_by', $userId)
                 ->where('category_id', $categoryId)
+                ->where('expense_id', $expenseId)
                 ->where('business_entities_id', $request->business_entities_id)
                 ->where('business_sites_id', $request->business_sites_id)
                 // ->where('business_units_id', $request->business_units_id)
@@ -939,7 +956,7 @@ class BudgetingController extends Controller
                     $query->where('business_units_id', $request->business_units_id);
                 })
                 ->where('financial_year', $request->financial_year)
-                ->where('chart_of_account_id', $request->coa)
+                ->where('chart_of_account_id', $request->chart_of_account_id)
                 ->first();
 
             if (!blank($budgetPlan)) {
@@ -963,6 +980,7 @@ class BudgetingController extends Controller
                 $budgetPlan->yearly = $totalSetahun;
                 $budgetPlan->created_by = $userId;
                 $budgetPlan->category_id = $categoryId;
+                $budgetPlan->expense_id = $expenseId;
                 $budgetPlan->save();
                 $payload[0]['yearly'] = $totalSetahun;
 
@@ -1022,7 +1040,7 @@ class BudgetingController extends Controller
             DB::commit();
 
             /** perform check rejected to update is_re_submit */
-            $coaAll[] = $payload[0]['coa'];
+            $coaAll[] = $payload[0]['chart_of_account_id'];
             $params = [
                 'coaAll' => $coaAll,
                 'created_by' => $userId,
@@ -1332,6 +1350,32 @@ class BudgetingController extends Controller
                 'success' => false,
                 'errors' => $validator->errors(),
                 'msg' => $validator->messages()->first(),
+            ];
+        }
+
+        // Check if Chart of Account exists
+        $chartOfAccount = ChartOfAccount::forBusiness()
+            ->where('id', $request->chart_of_account_id)
+            ->first();
+
+        if (!$chartOfAccount) {
+            return [
+                'success' => false,
+                'errors' => [],
+                'msg' => __('Chart Of Account not found'),
+            ];
+        }
+
+        $coaHasSub = CoaSub::forBusiness()
+            ->where('coa_id', $request->chart_of_account_id)
+            ->exists();
+
+        // If the COA has sub COA, then it must be selected
+        if ($coaHasSub && empty($request->coa_sub_id)) {
+            return [
+                'success' => false,
+                'errors' => [],
+                'msg' => __('Sub COA must be selected'),
             ];
         }
 
