@@ -629,18 +629,6 @@
             });
 
             function fetchData() {
-                // const payload = {
-                //     entities: $('#business_entities_id').val()
-                // }
-                // $.ajax({
-                //     url: '/budget/requests',
-                //     method: 'get',
-                //     dataType: 'json',
-                //     data: payload,
-                //     success: function(result) {
-                //         budget_table.ajax.reload();
-                //     }
-                // });
                 budget_table.ajax.reload();
             }
 
@@ -1101,7 +1089,7 @@
                     buttons: true,
                     dangerMode: true,
                 }).then((result) => {
-                    if (reesult) {
+                    if (result) {
                         @if (auth()->user()->can('budgeting.approval_as_creator'))
                             $.ajax({
                                 method: 'post',
