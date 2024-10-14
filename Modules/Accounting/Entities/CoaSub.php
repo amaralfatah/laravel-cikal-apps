@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Entities;
 
+use App\BudgetApprovalHistory;
 use App\BusinessUnits;
 use App\BusinessEntities;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,11 @@ class CoaSub extends Model
     public function coa(): BelongsTo
     {
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
+    }
+
+    public function budgetApprovalHistories(): HasMany
+    {
+        return $this->hasMany(BudgetApprovalHistory::class, 'coa_sub_id', 'id');
     }
 
     public function businessLocation(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Entities;
 
+use App\BudgetApprovalHistory;
 use App\BusinessEntities;
 use App\BusinessUnits;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,6 +108,11 @@ class ChartOfAccount extends Model
         return $this->hasOne(Budget::class, 'chart_of_account_id', 'id')
             ->where('financial_year', request()->year)
             ->withDefault($default_budget);
+    }
+
+    public function budgetApprovalHistories(): HasMany
+    {
+        return $this->hasMany(BudgetApprovalHistory::class, 'coa_id', 'id');
     }
 
     /**

@@ -186,8 +186,9 @@
     @endif
 </div>
 
-<script src="{{ asset('js/app.js?v=' . $asset_v) }}"></script>
+{{-- <script src="{{ asset('js/app.js?v=' . $asset_v) }}"></script> --}}
 {{-- <script src="{{ asset('css/app.css?v=' . $asset_v) }}"></script> --}}
+
 <script type="text/javascript">
     $(document).ready(function() {
         $('#units-container').on('input change', '.form-amount', function() {
