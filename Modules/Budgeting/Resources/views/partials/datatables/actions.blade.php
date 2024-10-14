@@ -21,55 +21,55 @@
 
 <script>
     $('.table-fix-button').click(function(e) {
-        dropmenuPostion(e);
+        // dropmenuPostion(e);
     })
 
-    let dropdownMenu;
-    let i = 0
-    let newDropDown;
+    // let dropdownMenu;
+    // let i = 0
+    // let newDropDown;
 
-    function dropmenuPostion(e) {
-        // grab the menu
-        dropdownMenu = $(e.target).parent().parent().find('.dropdown-menu');
-        $(e.target).parent().parent().on('show.bs.dropdown', function() {
-            console.log('hidden')
-            $('body').append(dropdownMenu.addClass('dropdown-clone').detach());
-        });
+    // function dropmenuPostion(e) {
+    //     // grab the menu
+    //     dropdownMenu = $(e.target).parent().parent().find('.dropdown-menu');
+    //     $(e.target).parent().parent().on('show.bs.dropdown', function() {
+    //         console.log('hidden')
+    //         $('body').append(dropdownMenu.addClass('dropdown-clone').detach());
+    //     });
 
-        $(e.target).parent().parent().on({
-            "hidden.bs.dropdown": function() {
-                $(e.target).append(dropdownMenu.removeClass('dropdown-clone').detach());
-                dropdownMenu.hide();
-                $('.dropdown-clone').remove();
-            }
-        });
+    //     $(e.target).parent().parent().on({
+    //         "hidden.bs.dropdown": function() {
+    //             $(e.target).append(dropdownMenu.removeClass('dropdown-clone').detach());
+    //             dropdownMenu.hide();
+    //             $('.dropdown-clone').remove();
+    //         }
+    //     });
 
-        // // detach it and append it to the body
-        $('body').append(dropdownMenu.addClass('dropdown-clone').detach());
+    //     // // detach it and append it to the body
+    //     $('body').append(dropdownMenu.addClass('dropdown-clone').detach());
 
-        // grab the new offset position
-        var eOffset = $(e.target).offset();
+    //     // grab the new offset position
+    //     var eOffset = $(e.target).offset();
 
-        // make sure to place it where it would normally go (this could be improved)
-        dropdownMenu.css({
-            'display': 'block',
-            'top': eOffset.top + $(e.target).outerHeight(),
-            'left': eOffset.left - 0
-        });
+    //     // make sure to place it where it would normally go (this could be improved)
+    //     dropdownMenu.css({
+    //         'display': 'block',
+    //         'top': eOffset.top + $(e.target).outerHeight(),
+    //         'left': eOffset.left - 0
+    //     });
 
 
-        // and when you hide it, reattach the drop down, and hide it normally
+    //     // and when you hide it, reattach the drop down, and hide it normally
 
-        // $(window).on('hide.bs.dropdown', function(e) {
-        //
-        //     if(dropdownMenu.length > 0){
-        //         console.log('sda', dropdownMenu)
-        //         $(e.target).append(dropdownMenu.removeClass('dropdown-clone').detach());
-        //         dropdownMenu.hide();
-        //         $('.dropdown-clone').remove();
-        //         console.log($(e.target))
-        //     }
-        //
-        // });
-    }
+    //     // $(window).on('hide.bs.dropdown', function(e) {
+    //     //
+    //     //     if(dropdownMenu.length > 0){
+    //     //         console.log('sda', dropdownMenu)
+    //     //         $(e.target).append(dropdownMenu.removeClass('dropdown-clone').detach());
+    //     //         dropdownMenu.hide();
+    //     //         $('.dropdown-clone').remove();
+    //     //         console.log($(e.target))
+    //     //     }
+    //     //
+    //     // });
+    // }
 </script>
