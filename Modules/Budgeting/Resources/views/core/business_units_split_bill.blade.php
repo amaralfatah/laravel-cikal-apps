@@ -1,0 +1,280 @@
+<div id="split-bill-header" class="card-box-header">
+    <div class="row">
+        <div class="col-md-12">
+            <div id="title_split_bill" class="d-flex align-items-center">
+                <div class="row col-md-12 sub-title" style="margin: 0 !important; border-bottom: none !important;">
+                    <h3 class="form-title">Item Details</h3>
+                    <div class="row split-units" style="margin-top: 10px" id="total_amount_split">
+                        <span id="total_amount_span">Total Split Bill</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<hr style="margin: 0;">
+<div class="card-box-body">
+    @if (!empty($unitsPerSite))
+        <div id="units-container">
+            @foreach ($unitsPerSite ?? [] as $unit)
+                <div class="row col-md-12 margin-bottom-20 split-units" data-id="{{ $unit['id'] }}" hidden>
+                    <div class="row col-md-12 no-padding">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('business_units_id_check', __('Request for unit') . ':') !!}
+                                    {!! Form::select('business_units_id_check', [], null, [
+                                        'class' => 'form-control select2 ',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => $unit['name'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <input type="hidden" class="count_business_units" data-id="{{ $unit['id'] }}"
+                                name="count_business_units" id="count_business_units"
+                                value="{{ count($unitsPerSite) }}">
+                            <input type="hidden" class="business_unit_id" data-id="{{ $unit['id'] }}"
+                                name="business_units_id" id="business_units_id_{{ $unit['id'] }}"
+                                value="{{ $unit['id'] }}">
+                            <input type="hidden" class="share_rate_orig" data-id="{{ $unit['id'] }}"
+                                data-share_rate="{{ $unit['share_rate_orig'] }}"
+                                name="share_rate_orig_{{ $unit['id'] }}" id="share_rate_orig"
+                                value="{{ $unit['share_rate_orig'] }}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('coa', __('COA Budget Plan') . ':') !!}
+                                    {!! Form::select('coa', $coaAllSite ?? [], count($coaAll) >= 1 ? $coaAll[0]['id'] : $unit['coa_id'], [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('Charts Of Accounts'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('coa_sub_check', __('Sub Chart of Account (Sub CoA)') . ':') !!}
+                                <div>
+                                    {!! Form::select(
+                                        'coa_sub_check',
+                                        $coaSubAllSite,
+                                        count($coaSubAllSite) == 1 ? $coaSubAll[0]['id'] : $unit['coa_sub_id'],
+                                        [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                            'data-id' => $unit['id'],
+                                            'disabled',
+                                            'placeholder' => __('Sub chart of account'),
+                                        ],
+                                    ) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="unplan-form2 row col-md-12" hidden>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
+                                <div>
+                                    {{-- {!! Form::select('request_coa', $coa, null, [ --}}
+                                    {!! Form::select('request_coa', $coaAllSite, null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'required',
+                                        'placeholder' => __('Charts Of Accounts'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
+                                <div>
+                                    {!! Form::select('request_coa_sub', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        'data-id' => $unit['id'],
+                                        'placeholder' => __('Sub chart of account'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row col-md-12 no-padding">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {!! Form::label('desc', __('Budget Description') . ':') !!}
+                                <div style="height: 100px">
+                                    {!! Form::textarea('budget-desc', '', [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%; height:100px; resize: vertical;',
+                                        'placeholder' => __('Description'),
+                                        'data-unit-id' => $unit['id'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" style="display: flex; align-items: start; gap: 16px;">
+                            <div class="form-group share_amount">
+                                {!! Form::label('amount', __('Amount') . ':') !!}
+                                {!! Form::text('amount', '', [
+                                    'class' => 'form-control form-amount',
+                                    'style' => 'width: 100%; ',
+                                    'required',
+                                    'placeholder' => __('Amount'),
+                                    'data-unit-id' => $unit['id'],
+                                ]) !!}
+                            </div>
+                            <div class="share_rate_dynamic_form share_rate_dynamic" hidden>
+                                <div class="form-group">
+                                    {!! Form::label('share_rate', __('Actual rate') . ':') !!}
+                                    {!! Form::text('share_rate', $unit['share_rate'], [
+                                        'class' => 'form-control form-share_rate_dynamic',
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('Actual rate'),
+                                        'data-unit-id' => $unit['id'],
+                                        'data-share_rate' => $unit['share_rate_orig'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="share_rate_form share_rate_el" hidden>
+                                <div class="form-group">
+                                    {!! Form::label('share_rate', __('Share rate') . ':') !!}
+                                    {!! Form::text('share_rate', $unit['share_rate'], [
+                                        'class' => 'form-control form-share_rate',
+                                        'required',
+                                        'disabled',
+                                        'placeholder' => __('share_rate'),
+                                        'data-unit-id' => $unit['id'],
+                                        'data-share_rate' => $unit['share_rate_orig'],
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                {!! Form::label('quantity_check', __('Quantity') . ':') !!}
+                                {!! Form::text('quantity_check', null, [
+                                    'class' => 'form-control form-quantity',
+                                    'required',
+                                    'disabled',
+                                    'placeholder' => __('Quantity'),
+                                    'data-unit-id' => $unit['id'],
+                                ]) !!}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('#units-container').on('input change', '.form-amount', function() {
+            const unitId = $(this).data('unit-id');
+            const newValue = $(this).val();
+            const amountHeader = cleanValue($('.form-amount-header').val());
+
+            $('#units-container .split-units').each(function() {
+                const unitDiv = $(this);
+                const unitId = unitDiv.data('id');
+
+                if (!unitDiv.is(':visible')) {
+                    return;
+                }
+
+                const countBusinessUnits = parseInt(unitDiv.find(
+                    `.count_business_units[data-id="${unitId}"]`).val()) || 0;
+
+                const shareRateInput = unitDiv.find(`.share_rate_orig[data-id="${unitId}"]`);
+
+                const shareRate = parseFloat(shareRateInput.val()) || 0;
+
+                const shareRateEl = unitDiv.find(`.form-share_rate[data-unit-id="${unitId}"]`);
+
+                const amountInputEl = unitDiv.find(`.form-amount[data-unit-id="${unitId}"]`);
+            });
+        });
+
+        $('#units-container').on('input', '.form-amount', function() {
+            // On input, display the plain numeric value            
+            const cleanedValue = cleanValue($(this).val());
+            $(this).val(cleanedValue);
+        });
+
+        $('#units-container').on('focus', '.form-amount', function() {
+            // On focus, remove currency formatting to allow plain numeric input
+            const cleanedValue = cleanValue($(this).val());
+            $(this).val(cleanedValue);
+        });
+
+        $('#units-container').on('blur', '.form-amount', function() {
+            const unitId = $(this).data('unit-id');
+            let allAmountDetil = 0;
+
+            $('#units-container .split-units').each(function() {
+                const unitDiv = $(this),
+                    unitId = unitDiv.data('id');
+
+                if (!unitDiv.is(':visible')) {
+                    return;
+                }
+
+                const countBusinessUnits = parseInt(
+                    unitDiv.find(
+                        '.count_business_units[data-id="' + unitId +
+                        '"]').val()) || 0;
+                const shareRateInput = unitDiv.find(
+                        '.share_rate_orig[data-id="' + unitId + '"]'),
+                    shareRate = parseFloat(shareRateInput.val()) || 0;
+
+                const shareRateEl = unitDiv.find(
+                        '.form-share_rate[data-unit-id="' + unitId +
+                        '"]'),
+                    amountInputEl = unitDiv.find(
+                        '.form-amount[data-unit-id="' + unitId + '"]');
+
+                const newAmountDetil = parseFloat(cleanValue(amountInputEl.val()));
+                allAmountDetil += newAmountDetil;
+            });
+
+            const amountHeader = parseFloat(cleanValue($('.form-amount-header').val()));
+            $('#total_amount_split').text(formatCurrency(allAmountDetil));
+
+            if (allAmountDetil !== amountHeader) {
+                $('#total_amount_split').css('color', 'red');
+            } else {
+                $('#total_amount_split').css('color', 'green');
+            }
+
+            // On blur, format as currency
+            const cleanedValue = parseFloat(cleanValue($(this).val())) || 0;
+            const formattedValue = formatCurrency(cleanedValue);
+            $(this).val(formattedValue);
+        });
+
+        function formatCurrency(value) {
+            const number = parseFloat(value);
+            if (isNaN(number)) return '';
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+            }).format(number);
+        }
+
+        const cleanValue = (formattedValue) => {
+            const cleanedString = formattedValue.replace(/[Rp.\s]/g, '');
+            return cleanedString;
+        };
+    });
+</script>

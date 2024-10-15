@@ -11,6 +11,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="card-box">
+                    <!-- Request Header Title --->
                     <div class="card-box-header">
                         <div class="row">
                             <div class="col-md-12">
@@ -18,7 +19,11 @@
                             </div>
                         </div>
                     </div>
+                    <!-- ! Request Header Title --->
+
                     <hr style="margin: 0;">
+
+                    <!-- Request Header Form --->
                     <div class="card-box-body">
                         <div class="row budgeting_header_form">
                             <div class="col-lg-4 col-md-6">
@@ -158,7 +163,11 @@
                             </div>
                         </div>
                     </div>
+                    <!-- ! Request Header Form --->
+
                     <hr style="margin: 0;">
+
+                    <!-- Request Items Title --->
                     <div class="card-box-header">
                         <div class="row">
                             <div class="col-md-12">
@@ -166,7 +175,11 @@
                             </div>
                         </div>
                     </div>
+                    <!-- ! Request Items Title --->
+
                     <hr style="margin: 0;">
+
+                    <!-- Request Item Form -->
                     <div class="card-box-body">
                         <div class="request-item">
                             <div class="row">
@@ -293,7 +306,7 @@
                                 </div>
                                 <div class="col-md-6" id="business-units-col">
                                     <div class="form-group">
-                                        {!! Form::label('business_units_id', __('Request for unit') . ':') !!}
+                                        {!! Form::label('business_units_id', __('Request for Unit') . ':') !!}
                                         <div>
                                             {!! Form::select('business_units_id', [], null, [
                                                 'class' => 'form-control select2',
@@ -306,7 +319,7 @@
                                 </div>
                                 <div class="col-md-6" id="split-business-units-col" hidden>
                                     <div class="form-group">
-                                        {!! Form::label('split_units', __('Split by units') . ':') !!}
+                                        {!! Form::label('split_units', __('Split by Units') . ':') !!}
                                         {!! Form::select('split_units', [], null, [
                                             'class' => 'form-control select2',
                                             'multiple',
@@ -330,21 +343,24 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- Split Bill --}}
-                        <div class="row">
-                            <div class="row col-md-12 margin-top-20">
-                                <div class="qlok-form" id="split_business_units_checkbox" hidden>
-                                    <div class="qlok-form" class="split_business_units_split_bill">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {{-- Actions --}}
-                        <div class="row" id="create-selection" style="">
+                    </div>
+                    <!-- ! Request Item Form -->
+
+                    <hr style="margin: 0;">
+
+                    <!-- Split Bill Container --->
+                    <div class="qlok-form" id="split_business_units_checkbox" hidden>
+                        <!-- Split bill content goes here --->
+                    </div>
+                    <!-- ! Split Bill Container --->
+
+                    <!-- Action Buttons --->
+                    <div class="card-box-body">
+                        <div class="row" id="create-selection" style="margin-top: 30px;">
                             <div class="col-md-offset-2 col-md-2">
                                 <button id="clear-selection"
                                     class="btn btn-primary ladda-button width-100 text-bold  create-budget-request"
-                                    style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
+                                    style="padding: 15px 20px;margin: 0px; background-color: darkgrey; border: none;letter-spacing: 2px"
                                     data-style="expand-right">
                                     <span class="ladda-label">@lang('Clear')</span>
                                 </button>
@@ -352,30 +368,32 @@
                             <div class="col-md-2">
                                 <button id="delete-selection"
                                     class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
-                                    style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
+                                    style="padding: 15px 20px;margin: 0px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
                                     data-style="expand-right">
                                     <span class="ladda-label">@lang('Delete')</span>
                                 </button>
                             </div>
                             <div class="col-md-2">
                                 <button id="submit-selection"
-                                    class="btn  btn-primary ladda-button width-100 text-bold  create-budget-request"
-                                    style="padding: 15px 20px;margin: 0px;margin-top: 30px;letter-spacing: 2px;"
-                                    data-style="expand-right">
+                                    class="btn  btn-primary ladda-button width-100 text-bold create-budget-request"
+                                    style="padding: 15px 20px;margin: 0px;letter-spacing: 2px;" data-style="expand-right">
                                     <span class="ladda-label">@lang('Create')</span>
                                 </button>
                             </div>
                             <div class="col-md-2">
                                 <button id="add-selection"
-                                    class="btn  btn-primary ladda-button width-100 text-bold create-budget-request"
-                                    style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                                    class="btn btn-primary ladda-button width-100 text-bold create-budget-request"
+                                    style="padding: 15px 20px;margin: 0px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
                                     data-style="expand-right">
                                     <span class="ladda-label">@lang('Add')</span>
                                 </button>
                             </div>
                         </div>
+                    </div>
+                    <!-- ! Action Buttons --->
 
-                        {{-- List of budget request --}}
+                    <!-- Request List --->
+                    <div class="card-box-body" style="padding-top: 0px;">
                         <div class="row">
                             <div class="row col-md-12" style="margin-top:60px">
                                 <div class="col-md-12">
@@ -384,13 +402,13 @@
                                         <thead>
                                             <tr>
                                                 <th>Acc Code</th>
-                                                <th> Chart of account name</th>
-                                                <th> Description</th>
-                                                <th> Acc Code</th>
-                                                <th> Budget COA name</th>
-                                                <th> Budget COA Detail</th>
-                                                <th> Request COA for</th>
-                                                <th> Request COA Detail for</th>
+                                                <th>Chart of account name</th>
+                                                <th>Description</th>
+                                                <th>Acc Code</th>
+                                                <th>Budget COA name</th>
+                                                <th>Budget COA Detail</th>
+                                                <th>Request COA for</th>
+                                                <th>Request COA Detail for</th>
                                                 <th>Year</th>
                                                 <th>Month</th>
                                                 <th>Category</th>
@@ -400,7 +418,7 @@
                                                 <th>Note</th>
                                                 <th>Qty</th>
                                                 <th>Amount</th>
-                                                <th> Total</th>
+                                                <th>Total</th>
                                             </tr>
                                         </thead>
                                         <tbody id="budget-request-list">
@@ -410,6 +428,7 @@
                             </div>
                         </div>
                     </div>
+                    <!-- ! Request List --->
                 </div>
             </div>
         </div>
@@ -585,22 +604,23 @@
             order: [],
             stripeClasses: [],
             drawCallback: function(settings) {
-                var api = this.api();
-                var rows = api
+                let api = this.api();
+                let rows = api
                     .rows({
-                        page: 'current',
+                        page: 'current'
                     })
                     .nodes();
-                var last = null;
-                var tbodyData = this.api().data();
+
+                let last = null;
+                let tbodyData = this.api().data();
+
                 api.columns(groupColumn, {
                     page: 'current',
                 }).every(function(groupIndex) {
                     this.data().each(function(group, i) {
                         if (last !== group) {
                             if (groupIndex == groupColumn[groupColumn.length - 1]) {
-                                let total = tbodyData.reduce(function(s,
-                                    a) {
+                                let total = tbodyData.reduce(function(s, a) {
                                     if (a.unit_name == group) {
                                         return s + a.quantity *
                                             cleanValue(a.amount);
@@ -613,12 +633,12 @@
                                     .eq(i)
                                     .before(
                                         '<tr class="group bg-cikal-blue">' +
-                                        '<td colspan="13">' +
+                                        '<td colspan="14">' +
                                         (group ?? tbodyData[i][
                                             'site_name'
                                         ]) +
                                         '</td>' +
-                                        '<td colspan="">' +
+                                        '<td>' +
                                         formatNumber(total) +
                                         '</td>' +
                                         '</tr>'
@@ -789,7 +809,7 @@
                     width: '100%',
                     placeholder: "{{ __('business.business_units') }}",
                 });
-                $('#split_units').val(null).trigger('change');
+                $('#split_units').val(null);
             }
         }
 
@@ -962,50 +982,52 @@
                 let splitData = data['split_units'] ?? [];
                 if (splitData.length) {
                     let tableSplit = `
-                                                    <table class="split-table">
-                                                        <thead>
-                                                            <tr>
-                                                                <td> Unit </td>
-                                                                <td> Budget COA name</td>
-                                                                <td> Budget COA Detail</td>
-                                                                <td> Quantity </td>
-                                                                <td> amount </td>
-                                                                <td> Description </td>
-                                                                <td> Note </td>
-                                                                <td> total </td>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>`;
+                        <table class="split-table">
+                            <thead>
+                                <tr>
+                                    <td> Unit </td>
+                                    <td> Budget COA name</td>
+                                    <td> Budget COA Detail</td>
+                                    <td> Quantity </td>
+                                    <td> amount </td>
+                                    <td> Description </td>
+                                    <td> Note </td>
+                                    <td> Total </td>
+                                </tr>
+                            </thead>
+                            <tbody>`;
 
                     let splitData = data['split_units'] ?? [];
                     splitData.forEach(function(d) {
+                        console.log(d);
                         tableSplit = tableSplit + '<tr>';
 
-                        tableSplit = tableSplit + '<td>' + d.unit_name ?? '-' +
+                        tableSplit = tableSplit + '<td>' + (d.unit_name ?? '-') +
                             '</td>';
-                        tableSplit = tableSplit + '<td>' + d.coa_name ?? '-' +
+
+                        tableSplit = tableSplit + '<td>' + (d.coa_name ?? '-') +
                             '</td>';
-                        tableSplit = tableSplit + '<td>' + d.coa_sub_name ?? '-' +
+
+                        tableSplit = tableSplit + '<td>' + (d.coa_sub_name ?? '-') +
                             '</td>';
-                        tableSplit = tableSplit + '<td>' + d.quantity ?? '-' +
+
+                        tableSplit = tableSplit + '<td>' + (d.quantity ?? '-') +
                             '</td>';
-                        tableSplit = tableSplit + '<td>' + d.amount ?? '-' +
+
+                        tableSplit = tableSplit + '<td>' + (d.amount ?? '-') +
                             '</td>';
-                        tableSplit = tableSplit + '<td>' + d.desc ?? '-' + '</td>';
-                        tableSplit = tableSplit + '<td>' + d.note ?? '-' + '</td>';
-                        tableSplit = tableSplit + '<td>' + formatCurrency(d.quantity *
-                                cleanValue(d.amount).toString()) ??
-                            '-' +
-                            '</td>';
+
+                        tableSplit = tableSplit + '<td>' + (d.desc ?? '-') + '</td>';
+                        tableSplit = tableSplit + '<td>' + (d.note ?? '-') + '</td>';
+                        tableSplit = tableSplit + '<td>' + (formatCurrency(
+                            d.quantity * cleanValue(d.amount).toString()
+                        ) ?? '-') + '</td>';
 
                         tableSplit = tableSplit + '</tr>';
                     });
 
-                    tableSplit =
-                        tableSplit +
-                        `
-                                                        </tbody>
-                                                     </table>`;
+                    tableSplit = tableSplit + `</tbody></table>`;
+
                     this.child('<dl>  ' + tableSplit + '</dl>').show();
                 }
             });
@@ -1269,32 +1291,34 @@
                 let val = $(sel).val() * 1;
                 let text = $(sel).text();
                 let coa_name = $('#coa[data-id="' + val + '"] option:selected').text();
-                // let coa_sub = $('#coa_sub[data-id="' + val + '"] option:selected').text();
                 let coa_sub = $('#coa_sub_check[data-id="' + val + '"] option:selected').text();
                 let gl_code = '-';
+
                 const match = coa_name.match(/\(([^)]+)\)/);
                 coa_name = coa_name.replace(/\([^)]+\)/g, '').trim();
 
                 if (match) {
                     gl_code = match[1].trim();
                 }
+
                 multipleSelect.push($(sel).val() * 1);
                 $('.split-units[data-id="' + val + '"] .form-control').each(function() {
                     let value = this.value;
+
                     if (this.name == 'business_sites_id') {
                         value = checkEmptyString(value, null);
                         values['site_name'] = value ? values['site_name'] : null;
                     } else if (this.name == 'business_units_from_id') {
-                        value =
-                            // $('#invoice_type').val() === 'all' ? checkEmptyString(value, null) :null;
-                            $('#invoice_type').val() === '1' ? checkEmptyString(value, null) :
+                        value = $('#invoice_type').val() === '1' ?
+                            checkEmptyString(value, null) :
                             null;
-                        values['unit_from_name'] = value ? values[
-                            'unit_from_name'] : null;
+
+                        values['unit_from_name'] = value ?
+                            values['unit_from_name'] :
+                            null;
+                    } else if (this.name === 'amount') {
+                        value = Number(cleanValue(value));
                     }
-                    // else if (this.name === 'amount') {
-                    //     value = cleanValue(value);
-                    // }
 
                     values[this.name] = value;
                 });
@@ -1463,7 +1487,7 @@
                     $('#amount:not([data-id])').val(amountFormated);
                     $('#quantity:not([data-id])').val(result.quantity);
                     $('#desc:not([data-id])').val(result.note);
-                    getUnits('_checkbox', null, result.amount);
+                    getSplitUnitList(null, result.amount);
                 },
             });
         }
@@ -1571,91 +1595,135 @@
             });
         }
 
-        function getUnits(formType = null, unitId = null, amount = null) {
-            let data = {
-                coaId: $('#coa').val() ?? null,
-                financial_month: $('#financial_month').val(),
-                financial_year: $('#financial_year').val(),
-                sites_id: $('#business_sites_id').val(),
-                units_id: unitId ?? $('#business_units_id').val(),
-                entities_id: $('#business_entities_id').val(),
-                form_type: formType,
-            };
+        function getSplitUnitList(unitId = null, amount = null) {
+            let url = '/business-units/get-split-units';
 
-            let url = '/business-units/get-units';
-            if (formType == '_checkbox') {
-                url = '/business-units/get-split-units';
-            }
+            const coaId = $('#coa').val();
+            const financialMonth = $('#financial_month').val();
+            const financialYear = $('#financial_year').val();
+            const entitiesId = $('#business_entities_id').val();
+            const sitesId = $('#business_sites_id').val();
+            const unitsId = unitId ?? $('#business_units_id').val();
+            const splitUnits = $('#split_units').val();
 
-            $.ajax({
-                method: 'GET',
-                url: url,
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    if (formType == '_checkbox') {
+            if (!!entitiesId && !!sitesId && !!financialYear && !!coaId && splitUnits.length) {
+                $('#split_business_units_checkbox').show();
+                $.ajax({
+                    method: 'GET',
+                    url: url,
+                    dataType: 'html',
+                    data: {
+                        entities_id: entitiesId,
+                        sites_id: sitesId,
+                        units_id: unitsId,
+                        financial_year: financialYear,
+                        financial_month: financialMonth, // Optional
+                        coa_id: coaId,
+                        form_type: '_checkbox',
+                    },
+                    success: function(result) {
                         $('#split_business_units_checkbox').html(result);
 
-                        if ($('#invoice_type').val() !== '1') {
-                            if ($('#invoice_type').val() === '3') {
-                                $('.split-units #share_rate_el').show();
-                                $('.split-units #share_rate_dynamic').show();
-                            } else {
-                                $('.split-units #share_rate_el').hide();
-                                $('.split-units #share_rate_dynamic').hide();
-                            }
+                        const selectedUnitIds = $('#split_units').val();
+                        const amountHeader = cleanValue($('.form-amount-header').val());
 
-                            $('#units-container .split-units').each(function() {
-                                const unitDiv = $(this);
-                                const unitId = unitDiv.data('id');
+                        let unitShare = [];
+                        let allAmount = 0;
 
-                                const countBusinessUnits = parseInt(
-                                    unitDiv.find(
-                                        '.count_business_units[data-id="' + unitId +
-                                        '"]').val()) || 0;
+                        $('#units-container .split-units').each(function() {
+                            const unitDiv = $(this);
+                            const unitId = unitDiv.data('id');
+                            const isUnitSelected = selectedUnitIds.some((selectedUnitId) => {
+                                return Number(selectedUnitId) === Number(unitId);
+                            });
 
-                                const shareRateInput = unitDiv.find(
-                                        '.share_rate_orig[data-id="' + unitId + '"]'),
-                                    shareRate = parseFloat(shareRateInput.val()) || 0;
-
-                                const shareRateEl = unitDiv.find(
-                                    '.form-share_rate[data-unit-id="' + unitId +
-                                    '"]');
-
-                                const amountInputEl = unitDiv.find(
-                                    '.form-amount[data-unit-id="' + unitId + '"]');
+                            if (isUnitSelected) {
+                                $(this).show();
 
                                 const qtyInputEl = unitDiv.find(
-                                    '.form-quantity[data-unit-id="' + unitId + '"]'
-                                );
+                                    `.form-quantity[data-unit-id="${unitId}"]`);
+                                qtyInputEl.val($('#quantity').val());
 
-                                qtyInputEl.val('1');
+                                const descInputEl = unitDiv.find('textarea[name="budget-desc"]');
+                                descInputEl.val($('#desc').val());
 
-                                // if ($('#invoice_type').val() == 'split_by_percent') {
-                                if ($('#invoice_type').val() == '3') {
-                                    if (shareRateEl.length && amountInputEl.length) {
-                                        const amountCalculated = formatCurrency(
-                                            shareRate *
-                                            amount).toString();
-                                        amountInputEl.val(amountCalculated);
-                                    }
-                                } else {
-                                    if (amountInputEl.length) {
-                                        const eachAmount = formatCurrency(Math.round(amount /
-                                            countBusinessUnits));
-                                        amountInputEl.val(eachAmount);
-                                    }
+                                // If the invoice type is split by amount, then divide the amount by the number of units
+                                if ($('#invoice_type').val() == '2') {
+                                    const eachAmount = Math.round(amountHeader / selectedUnitIds
+                                        .length);
+                                    const formattedAmount = formatCurrency(eachAmount.toString());
+                                    const amountInputEl = unitDiv.find(
+                                        `.form-amount[data-unit-id="${unitId}"]`);
+
+                                    // Set the divided amount
+                                    amountInputEl.val(formattedAmount);
+
+                                    // Add the total amount
+                                    allAmount += eachAmount;
+
+                                    unitDiv.find('.share_rate_el').hide();
+                                    unitDiv.find('.share_rate_dynamic').hide();
+                                } else if ($('#invoice_type').val() == '3') {
+                                    // If the invoice type is split by percent, store the unit share rate to calculate
+                                    const shareRateInputEl = unitDiv.find(
+                                        `.form-share_rate[data-unit-id="${unitId}"]`);
+
+                                    const shareRateInputDynamic = unitDiv.find(
+                                        `.form-share_rate_dynamic[data-unit-id="${unitId}"]`
+                                    );
+
+                                    unitShare.push({
+                                        unit: unitId,
+                                        percent: parseFloat(shareRateInputEl.val())
+                                    });
+
+                                    console.log(unitDiv.find('.share_rate_el'));
+                                    unitDiv.find('.share_rate_el').show();
+                                    unitDiv.find('.share_rate_dynamic').show();
                                 }
+                            } else {
+                                $(this).hide();
+                            }
+                        });
+
+                        if (
+                            $('#invoice_type').val() == '3' &&
+                            unitShare.length == selectedUnitIds.length
+                        ) {
+                            const unitShareCalculate = calculateShareRatePercentage(
+                                unitShare,
+                                parseFloat(amountHeader)
+                            );
+
+                            unitShareCalculate.forEach((item) => {
+                                $(`.form-amount[data-unit-id="${item.unit}"]`)
+                                    .val(formatCurrency(item.percent.toString()));
+
+                                allAmount += item.percent;
+
+                                $(`.form-share_rate_dynamic[data-unit-id="${item.unit}"]`)
+                                    .val(item.normalizedPercentage);
                             });
+                        }
+
+                        $('#total_amount_split').text(formatCurrency(allAmount));
+                        if (allAmount !== parseInt(amountHeader)) {
+                            $('#total_amount_split').css('color', 'red');
+                        } else {
+                            $('#total_amount_split').css('color', 'black');
+                        }
+
+                        if (selectedUnitIds.length) {
+                            $('#split-bill-header').show();
+                        } else {
+                            $('#split-bill-header').hide();
                         }
 
                         setTimeout(function() {
                             $('.split-units').each(function(indexDiv, div) {
                                 $(div).find('.is_unplan')
-                                    // .find('#is_unplan')
                                     .each(function(index, el) {
                                         $(el).on('change', function(event) {
-                                            console.log('is unplan');
                                             getSplitRequestCoa($(this).data('id'));
                                             $(div).find('.unplan-form').toggle();
                                         });
@@ -1673,12 +1741,10 @@
                             });
 
                             $('.request-item').each(function(indexDiv, div) {
-                                $(div)
-                                    .find('.input-icheck')
+                                $(div).find('.input-icheck')
                                     .each(function(index, el) {
                                         $(el).on('ifChecked',
                                             function(event) {
-                                                console.log('input checked');
                                                 getRequestCoa();
                                                 $(div).find('.unplan-form').show();
                                             });
@@ -1696,45 +1762,30 @@
                                     });
                             });
 
-                            $(document).on('change', '#invoice_type',
-                                function() {
-                                    var selectedInvoiceType = $(this).val();
-                                    setTimeout(function() {
-                                        $('.form-amount').each(
-                                            function(i,
-                                                sel) {
-                                                // if (selectedInvoiceType =='split_by_percent') {
-                                                if (selectedInvoiceType ==
-                                                    '3') {
-                                                    $(sel).prop(
-                                                        'disabled',
-                                                        true
-                                                    );
-                                                } else {
-                                                    $(sel).prop(
-                                                        'disabled',
-                                                        false
-                                                    );
-                                                }
-                                            });
+                            $('#invoice_type').on('change', function() {
+                                const selectedInvoiceType = $(this).val();
+                                setTimeout(function() {
+                                    $('.form-amount').each(function(i, sel) {
+                                        if (selectedInvoiceType == '3') {
+                                            $(sel).prop('disabled', true);
+                                        } else {
+                                            $(sel).prop('disabled', false);
+                                        }
+                                    });
 
-                                        $('#share_rate').each(function(i, sel) {
-                                            // selectedInvoiceType =='split_by_percent' ?$(sel).show() : $(sel).hide();
-                                            selectedInvoiceType == '3' ?
-                                                $(sel).show() : $(sel)
-                                                .hide();
-                                        });
-                                    }, 500);
-                                });
+                                    $('#share_rate').each(function(i, sel) {
+                                        selectedInvoiceType == '3' ?
+                                            $(sel).show() :
+                                            $(sel).hide();
+                                    });
+                                }, 500);
+                            });
                         }, 500);
-                    } else if (formType == '_multiple_selections') {
-                        $('select#split_units').html(result);
-                    } else {
-                        $('select#business_units_id').html(result);
-                        $('select#business_units_from_id').html(result);
-                    }
-                },
-            });
+                    },
+                });
+            } else {
+                $('#split_business_units_checkbox').hide();
+            }
         }
 
         function getExpenseByCategory() {
@@ -1839,7 +1890,7 @@
         }
 
         function appendTd(tbody, row, value) {
-            var cell = document.createElement('td');
+            const cell = document.createElement('td');
             cell.textContent = value;
             row.appendChild(cell);
             tbody.appendChild(row);
@@ -1882,21 +1933,9 @@
                 } else {
                     result[key].push(item);
                 }
-                // if (existingItemIndex >= 0) {
-                //     if (result[key][i] ?? false) {
-                //         result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
-                //     }
-                //     console.log('asllll', result, key, i)
-                // }
+
                 return result;
             }, []);
-
-            // if (updateKey) {
-            //     groupedData[updateKey].map(function (d) {
-            //         d['amount'] = dataTable[dataTable.length - 1].amount ?? 0
-            //         return d
-            //     })
-            // }
 
             return groupedData;
         }
@@ -1925,7 +1964,7 @@
             return jsonData;
         }
 
-        function toggleBusinessUnitsInput() {
+        function toggleSplitOrSingleUnitSelect2() {
             const invoiceType = $('#invoice_type').val();
 
             if (invoiceType == '1' || invoiceType == '') {
@@ -1954,6 +1993,8 @@
         }
 
         $(function() {
+            let currentSplitUnitsValue = $('#split_units').val();
+
             initBusinessEntitySelect2();
             initBusinessSiteSelect2();
 
@@ -2000,15 +2041,14 @@
                 $('#coa').empty();
                 initChartOfAccountSelect2();
 
-                const invoiceType = $('#invoice_type').val();
-                if (invoiceType == '1' || invoiceType == '') {
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    $('#split_units').val(null).trigger('change');
+                    $('#split_units').empty();
+                    initSplitBusinessUnitSelect2();
+                } else {
                     $('#business_units_id').val(null).trigger('change');
                     $('#business_units_id').empty();
                     initSingleBusinessUnitSelect2();
-                } else {
-                    $('#split_units').val('').trigger('change');
-                    $('#split_units').empty();
-                    initSplitBusinessUnitSelect2();
                 }
             });
 
@@ -2024,16 +2064,6 @@
                 initChartOfAccountSelect2();
                 getExpenseByCategory();
             });
-
-            $('#financial_year').on('change', function() {
-                $('#coa').val(null).trigger('change');
-                $('#coa').empty();
-                initChartOfAccountSelect2();
-            })
-
-            // $(document).on('change', '#business_entities_id', function(e) {
-            //     getSites();
-            // });
 
             $('.input-icheck').iCheck({
                 checkboxClass: 'icheckbox_square-blue',
@@ -2054,32 +2084,18 @@
             $('#invoice_type').on('change', function() {
                 const selectedInvoiceType = $(this).val();
 
-                $('#split_business_entities_id, #split_business_sites_id, #split_business_units_id, #split_business_units_checkbox')
-                    .closest('.qlok-form')
-                    .hide();
+                // Toggle the units input type 
+                toggleSplitOrSingleUnitSelect2();
 
-                if (selectedInvoiceType === '1') {
-                    $('#location_unit').removeClass('hidden');
-                } else {
-                    $('#location_unit').addClass('hidden');
-                }
-
-                if (selectedInvoiceType == '3') {
-                    $('.form-amount').hide();
-                } else {
-                    $('.form-amount').show();
-                }
-
-                if (selectedInvoiceType === '2' || selectedInvoiceType === '3') {
+                // Toggle split or single unit list
+                if (selectedInvoiceType == '2' || selectedInvoiceType == '3') {
                     $('#split_business_units_checkbox').closest('.qlok-form').show();
+                    getSplitUnitList();
+                } else {
+                    $('#split_business_units_checkbox').closest('.qlok-form').hide();
+                    $('#split_business_units_checkbox').html('');
                 }
-
-                toggleBusinessUnitsInput();
             });
-
-            // $('#business_sites_id').on('change', function() {
-            //     getUnits('_checkbox');
-            // });
 
             $('#coa').on('change', function() {
                 const payload = {
@@ -2091,13 +2107,30 @@
                     financial_year: $('#financial_year').val(),
                 };
 
+                // Reset & refresh sub chart of accounts options
                 $('#coa_sub').val(null).trigger('change');
                 $('#coa_sub').empty();
                 initSubChartOfAccountSelect2();
                 getDefaultSubCoaOption();
 
-                getUnits('_checkbox');
+                // Set the expense category from the selected coa
                 getExpenseBudget(payload);
+
+                // Reset & refresh split business units options
+                toggleSplitOrSingleUnitSelect2();
+
+                // If the invoice type is split by amount or split by percentage, then refresh the split unit list
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    getSplitUnitList();
+                }
+            });
+
+            $('#coa_sub').on('change', function() {
+                // If the invoice type is split by amount or split by percentage
+                // Refresh the split unit list to update the sub coa
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    getSplitUnitList();
+                }
             });
 
             $('#request_coa').on('change', function() {
@@ -2105,9 +2138,8 @@
             });
 
             $('#split_units').on('change', function() {
-                let multipleSelect = [];
-
                 const amountHeader = cleanValue($('.form-amount-header').val());
+
                 if (!amountHeader) {
                     swal({
                         title: `Budget Request`,
@@ -2115,115 +2147,55 @@
                         icon: 'warning',
                         dangerMode: true,
                     });
+
+                    // Revert to previous value
+                    $(this).val(currentSplitUnitsValue).trigger('change.select2');
+
                     return;
                 }
 
-                $('select#split_units option:selected').each(function(i, sel) {
-                    multipleSelect.push($(sel).val() * 1);
-                });
+                getSplitUnitList();
 
-                $('#title_split_bill .split-units').each(function(i, sel) {
-                    $(sel).show();
-                });
-
-                $('#units-container .split-units').each(function(i, sel) {
-                    let unitId = $(sel).data('id');
-
-                    if (multipleSelect.indexOf(unitId) !== -1) {
-                        if (multipleSelect.includes(unitId)) {
-                            $(sel).show();
-
-                            let unitShare = [],
-                                allAmount = 0;
-
-                            $('#units-container .split-units').each(function() {
-                                const unitDiv = $(this);
-                                const unitId = unitDiv.data('id');
-
-                                if (!unitDiv.is(':visible')) return;
-
-                                const amountInputEl = unitDiv.find(
-                                    '.form-amount[data-unit-id="' + unitId + '"]');
-
-                                const shareRateInputEl = unitDiv.find(
-                                    '.form-share_rate[data-unit-id="' + unitId + '"]');
-
-                                const shareRateInputDynamic = unitDiv.find(
-                                    '.form-share_rate_dynamic[data-unit-id="' + unitId +
-                                    '"]');
-
-                                const qtyInputEl = unitDiv.find(
-                                    '.form-quantity[data-unit-id="' + unitId + '"]');
-                                qtyInputEl.val($('#quantity').val());
-
-                                var descValue = $('#desc').val();
-                                $('.split-units textarea[name="budget-desc"]').val(
-                                    descValue);
-
-                                // if ($('#invoice_type').val() === 'split_by_amount') {
-                                if ($('#invoice_type').val() === '2') {
-                                    const eachAmount = Math.round(amountHeader /
-                                            multipleSelect.length),
-                                        formattedAmount = formatCurrency(eachAmount
-                                            .toString());
-                                    allAmount += eachAmount;
-                                    amountInputEl.val(formattedAmount);
-                                }
-
-                                // if ($('#invoice_type').val() === 'split_by_percent' &&
-                                if ($('#invoice_type').val() === '3' &&
-                                    multipleSelect.includes(unitId)) {
-                                    unitShare.push({
-                                        unit: unitId,
-                                        percent: parseFloat(shareRateInputEl.val())
-                                    })
-                                }
-                            });
-
-                            // if ($('#invoice_type').val() === 'split_by_percent' && unitShare.length ===multipleSelect.length) {
-                            if ($('#invoice_type').val() === '3' && unitShare.length ===
-                                multipleSelect.length) {
-                                const unitShareCalculate = calculateShareRatePercentage(
-                                    unitShare, parseFloat(amountHeader));
-
-                                unitShareCalculate.forEach((item) => {
-                                    // $('.form-amount[data-unit-id="' + item.unit + '"]').val(
-                                    //     formatCurrency(Math.ceil(item.percent)
-                                    //         .toString()));
-                                    $('.form-amount[data-unit-id="' + item.unit + '"]').val(
-                                        formatCurrency(item.percent.toString()));
-
-                                    allAmount += item.percent;
-                                    $('.form-share_rate_dynamic[data-unit-id="' + item
-                                        .unit + '"]').val(item.normalizedPercentage);
-                                });
-                            }
-
-                            $('#total_amount_split').text(formatCurrency(allAmount));
-                            if (allAmount !== parseInt(amountHeader)) {
-                                $('#total_amount_split').css('color', 'red');
-                            } else {
-                                $('#total_amount_split').css('color', 'black');
-                            }
-                        }
-                    } else {
-                        if (multipleSelect.length > 0 && unitId == 'title') {
-                            $(sel).show();
-                        } else {
-                            $(sel).hide();
-                        }
-                    }
-                });
+                // Save updated value
+                currentSplitUnitsValue = $(this).val();
             });
 
             $('#financial_month').on('change', function() {
-                getUnits();
-                getUnits('_checkbox');
+                $('#coa').val(null).trigger('change');
+                $('#coa').empty();
+                initChartOfAccountSelect2();
             });
 
             $('#financial_year').on('change', function() {
-                getUnits();
-                getUnits('_checkbox');
+                $('#coa').val(null).trigger('change');
+                $('#coa').empty();
+                initChartOfAccountSelect2();
+            });
+
+            $('#amount').on('change', function() {
+                // If the invoice type is split by amount or split by percentage, then update the amount of each unit
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    // Refresh the entire list to update the calculation
+                    getSplitUnitList();
+                }
+            });
+
+            $('#quantity').on('change', function() {
+                // If the invoice type is split by amount or split by percentage, then update the quantity of each unit
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    // Refresh the entire list to update the calculation
+                    getSplitUnitList();
+                }
+            });
+
+            $('#desc').on('change', function() {
+                // If the invoice type is split by amount or split by percentage, then update the description of each unit
+                if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
+                    // Since it's a simple textarea, we don't need to update the entire list
+                    $('#units-container .split-units').each(function() {
+                        $(this).find('textarea[name="budget-desc"]').val($('#desc').val());
+                    });
+                }
             });
 
             $('#show_all_entities').on('change', function() {
@@ -2513,7 +2485,7 @@
                 }
             });
 
-            toggleBusinessUnitsInput();
+            toggleSplitOrSingleUnitSelect2();
         });
     </script>
 @endsection

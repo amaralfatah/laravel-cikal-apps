@@ -15,6 +15,7 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\View as FacadesView;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\CoaSub;
@@ -379,6 +380,123 @@ class CoreServices
 
         return View::make('budgeting::core.business_units' . $formType)
             ->with(compact('units', 'unitWithBudget',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))
+            ->render();
+    }
+
+    public function getSplitBillUnits(HttpRequest $request)
+    {
+        $request->validate([
+            'entities_id' => 'required',
+            'sites_id' => 'required',
+            'units_id' => 'nullable',
+            'financial_year' => 'required',
+            'financial_month' => 'nullable',
+            'form_type' => 'nullable',
+            'coa_id' => 'nullable',
+        ]);
+
+        $business_id = request()->session()->get('user.business_id');
+
+        $budgetDetails = BudgetDetail::query()
+            ->with(['businessUnit', 'chartOfAccount'])
+            ->select(
+                'budget_details.business_entities_id',
+                'budget_details.business_sites_id',
+                'budget_details.business_units_id',
+                'budget_details.financial_year',
+                'budget_details.financial_month',
+                'budget_details.chart_of_account_id',
+                'budget_details.coa_sub_id'
+            )
+            ->leftjoin('business_units as bu', 'budget_details.business_units_id', 'bu.id')
+            ->where('budget_details.business_entities_id', $request->entities_id)
+            ->where('budget_details.business_sites_id', $request->sites_id)
+            ->when($request->filled('units_id'), function ($query) use ($request) {
+                $query->where('budget_details.business_units_id', $request->units_id);
+            })
+            ->where('budget_details.financial_year', $request->financial_year)
+            ->when($request->filled('financial_month'), function ($query) use ($request) {
+                $query->where('budget_details.financial_month', $request->financial_month);
+            })
+            ->where('budget_details.status_id', ApprovalStatusEnum::APPROVED)
+            ->when($request->filled('coa_id'), function ($query) use ($request) {
+                $query->where('budget_details.chart_of_account_id', $request->coa_id);
+            })
+            ->orderBy('bu.unit_school_type', 'asc')
+            ->distinct()
+            ->get();
+
+        $coaAll = [];
+        $coaSubAll = [];
+
+        $unitFromBudgets = collect($budgetDetails)->map(function ($item) use (&$coaAll, &$coaSubAll) {
+            $coa = json_decode($item->chartOfAccount, true);
+
+            $coaArray = [
+                'id' => $coa['id'],
+                'name' => $coa['name']
+            ];
+
+            $coaAll[] = $coaArray;
+            $coaBudget =  collect([$coaArray])->pluck('name', 'id')->toArray();
+            $coaSub = CoaSub::select(['id', 'name'])
+                ->where('coa_id', $coaArray['id'])
+                ->where('is_active', 1)
+                ->first();
+
+            $coaSubAll[] = $coaSub;
+
+            return [
+                'id' => $item->businessUnit['id'] ?? null,
+                'name' => $item->businessUnit['name'] ?? null,
+                'share_rate' => optional($item->businessUnit)->share_rate,
+                'coa_id' => $coaArray['id'] ?? null,
+                'coa_sub_id' => $coaSub['id'] ?? null,
+                'budgets' =>  $coaBudget,
+            ];
+        })->toArray();
+
+        $unitsPerSite = BusinessUnits::where('business_sites_id', $request->sites_id)
+            ->select(['id', 'name', 'share_rate'])
+            ->orderBy('unit_school_type', 'asc')
+            ->active()
+            ->get();
+
+        $unitsPerSite = count($unitFromBudgets) > 0 ? collect($unitsPerSite)->map(function ($unit)  use ($unitFromBudgets) {
+            $newItem = null;
+
+            collect($unitFromBudgets)->each(function ($unitFromBudget) use ($unit, &$newItem) {
+                if ($unitFromBudget['id'] == $unit['id']) {
+                    $newItem = [
+                        'id' => $unit['id'],
+                        'name' => $unit['name'],
+                        'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%',
+                        'share_rate_orig' => optional($unit)->share_rate,
+                        'coa_id' => $unitFromBudget['coa_id'],
+                        'coa_sub_id' => $unitFromBudget['coa_sub_id']
+                    ];
+                }
+
+                if (blank($newItem)) {
+                    $newItem = [
+                        'id' => $unit['id'],
+                        'name' => $unit['name'],
+                        'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%',
+                        'share_rate_orig' => optional($unit)->share_rate,
+                        'coa_id' => null,
+                        'coa_sub_id' => null
+                    ];
+                }
+            });
+
+            return $newItem;
+        })->toArray() : [];
+
+        $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
+        $coaSubAllSite = collect($coaSubAll)->pluck('name', 'id')->toArray();
+
+        return FacadesView::make('budgeting::core.business_units_split_bill')
+            ->with(compact('budgetDetails',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))
             ->render();
     }
 
