@@ -393,6 +393,7 @@ class CoreServices
             'financial_month' => 'nullable',
             'form_type' => 'nullable',
             'coa_id' => 'nullable',
+            'coa_sub_id' => 'nullable',
         ]);
 
         $business_id = request()->session()->get('user.business_id');
@@ -422,6 +423,9 @@ class CoreServices
             ->when($request->filled('coa_id'), function ($query) use ($request) {
                 $query->where('budget_details.chart_of_account_id', $request->coa_id);
             })
+            ->when($request->filled('coa_sub_id'), function ($query) use ($request) {
+                $query->where('budget_details.coa_sub_id', $request->coa_sub_id);
+            })
             ->orderBy('bu.unit_school_type', 'asc')
             ->distinct()
             ->get();
@@ -429,7 +433,7 @@ class CoreServices
         $coaAll = [];
         $coaSubAll = [];
 
-        $unitFromBudgets = collect($budgetDetails)->map(function ($item) use (&$coaAll, &$coaSubAll) {
+        $unitFromBudgets = collect($budgetDetails)->map(function ($item) use (&$coaAll, &$coaSubAll, $request) {
             $coa = json_decode($item->chartOfAccount, true);
 
             $coaArray = [
@@ -439,12 +443,19 @@ class CoreServices
 
             $coaAll[] = $coaArray;
             $coaBudget =  collect([$coaArray])->pluck('name', 'id')->toArray();
-            $coaSub = CoaSub::select(['id', 'name'])
-                ->where('coa_id', $coaArray['id'])
-                ->where('is_active', 1)
-                ->first();
+            $coaSub = null;
 
-            $coaSubAll[] = $coaSub;
+            if ($request->filled('coa_sub_id')) {
+                $coaSub = CoaSub::select(['id', 'name'])
+                    ->where('coa_id', $coaArray['id'])
+                    ->where('is_active', 1)
+                    ->where('id', $request->coa_sub_id)
+                    ->first();
+            }
+
+            if ($coaSub) {
+                $coaSubAll[] = $coaSub;
+            }
 
             return [
                 'id' => $item->businessUnit['id'] ?? null,
@@ -476,24 +487,35 @@ class CoreServices
                         'coa_sub_id' => $unitFromBudget['coa_sub_id']
                     ];
                 }
-
-                if (blank($newItem)) {
-                    $newItem = [
-                        'id' => $unit['id'],
-                        'name' => $unit['name'],
-                        'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%',
-                        'share_rate_orig' => optional($unit)->share_rate,
-                        'coa_id' => null,
-                        'coa_sub_id' => null
-                    ];
-                }
             });
+
+            if (blank($newItem)) {
+                $newItem = [
+                    'id' => $unit['id'],
+                    'name' => $unit['name'],
+                    'share_rate' => (number_format(optional($unit)->share_rate * 100, 2)) . '%',
+                    'share_rate_orig' => optional($unit)->share_rate,
+                    'coa_id' => null,
+                    'coa_sub_id' => null
+                ];
+            }
 
             return $newItem;
         })->toArray() : [];
 
-        $coaAllSite = collect($coaAll)->pluck('name', 'id')->toArray();
-        $coaSubAllSite = collect($coaSubAll)->pluck('name', 'id')->toArray();
+        $coaAllSite = collect($coaAll)
+            ->filter(function ($item) {
+                return !empty($item);
+            })
+            ->pluck('name', 'id')
+            ->toArray();
+
+        $coaSubAllSite = collect($coaSubAll)
+            ->filter(function ($item) {
+                return !empty($item);
+            })
+            ->pluck('name', 'id')
+            ->toArray();
 
         return FacadesView::make('budgeting::core.business_units_split_bill')
             ->with(compact('budgetDetails',  'coaAllSite', 'coaSubAllSite', 'unitsPerSite', 'coaAll', 'coaSubAll'))

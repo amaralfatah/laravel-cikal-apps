@@ -1599,6 +1599,7 @@
             let url = '/business-units/get-split-units';
 
             const coaId = $('#coa').val();
+            const coaSubId = $('#coa_sub').val();
             const financialMonth = $('#financial_month').val();
             const financialYear = $('#financial_year').val();
             const entitiesId = $('#business_entities_id').val();
@@ -1619,6 +1620,7 @@
                         financial_year: financialYear,
                         financial_month: financialMonth, // Optional
                         coa_id: coaId,
+                        coa_sub_id: coaSubId, // Optional
                         form_type: '_checkbox',
                     },
                     success: function(result) {
