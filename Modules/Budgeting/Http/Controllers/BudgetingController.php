@@ -3053,7 +3053,8 @@ class BudgetingController extends Controller
             'department_id' => 'required',
             'exclude_id' => 'nullable',
             'size' => 'nullable|integer',
-            'financial_year' => 'required',
+            'type' => 'nullable',
+            'financial_year' => 'required_if:type,budget_request',
         ]);
 
         $chartOfAccounts = ChartOfAccount::forBusiness()
@@ -3107,7 +3108,9 @@ class BudgetingController extends Controller
                             $query->where('business_units_id', $request->business_units_id);
                         })
                         ->where('category_id', $request->department_id)
-                        ->where('year', $request->financial_year)
+                        ->when($request->filled('financial_year'), function ($query) use ($request) {
+                            $query->where('year', $request->financial_year);
+                        })
                         ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
                 });
             })
@@ -3135,9 +3138,10 @@ class BudgetingController extends Controller
             'business_sites_id' => 'required',
             'business_units_id' => 'nullable',
             'department_id' => 'required',
-            'financial_year' => 'required',
             'exclude_id' => 'nullable',
             'size' => 'nullable|integer',
+            'type' => 'nullable',
+            'financial_year' => 'required_if:type,budget_request',
         ]);
 
         $chartOfAccounts = CoaSub::forBusiness()
@@ -3173,18 +3177,20 @@ class BudgetingController extends Controller
                 $query->orWhere('id', $request->include_id);
             })->when($request->type === 'budget_request', function ($query) use ($request) {
                 // $query->whereHas('coa', function ($query) use ($request) {
-                    $query->whereHas('budgetApprovalHistories', function ($query) use ($request) {
-                        $query->withTrashed()
-                            ->where('coa_id', $request->chart_of_account_id)
-                            ->where('business_entities_id', $request->business_entities_id)
-                            ->where('business_sites_id', $request->business_sites_id)
-                            ->when($request->business_units_id, function ($query) use ($request) {
-                                $query->where('business_units_id', $request->business_units_id);
-                            })
-                            ->where('category_id', $request->department_id)
-                            ->where('year', $request->financial_year)
-                            ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
-                    });
+                $query->whereHas('budgetApprovalHistories', function ($query) use ($request) {
+                    $query->withTrashed()
+                        ->where('coa_id', $request->chart_of_account_id)
+                        ->where('business_entities_id', $request->business_entities_id)
+                        ->where('business_sites_id', $request->business_sites_id)
+                        ->when($request->business_units_id, function ($query) use ($request) {
+                            $query->where('business_units_id', $request->business_units_id);
+                        })
+                        ->where('category_id', $request->department_id)
+                        ->when($request->filled('financial_year'), function ($query) use ($request) {
+                            $query->where('year', $request->financial_year);
+                        })
+                        ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
+                });
                 // });
             })
             ->orderBy('accounting_code')
@@ -3240,7 +3246,9 @@ class BudgetingController extends Controller
                                 $query->where('business_units_id', $request->business_units_id);
                             })
                             ->where('category_id', $request->department_id)
-                            ->where('year', $request->financial_year)
+                            ->when($request->filled('financial_year'), function ($query) use ($request) {
+                                $query->where('year', $request->financial_year);
+                            })
                             ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
                     });
                 });

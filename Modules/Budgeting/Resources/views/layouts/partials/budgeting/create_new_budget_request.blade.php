@@ -242,7 +242,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('coa', __('Chart Of Account (CoA)') . ':') !!}<span class="text-danger label-large">*</span>
+                                        {!! Form::label('coa', __('Chart Of Account (COA)') . ':') !!}<span class="text-danger label-large">*</span>
                                         {!! Form::select('coa', [], null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
@@ -253,7 +253,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        {!! Form::label('coa_sub', __('Sub Chart of Account (Sub CoA)') . ':') !!}
+                                        {!! Form::label('coa_sub', __('Sub Chart of Account (Sub COA)') . ':') !!}
                                         <span class="text-danger label-large"></span>
                                         {!! Form::select('coa_sub', [], null, [
                                             'class' => 'form-control select2',
@@ -266,15 +266,8 @@
                             <div class="row unplan-form" hidden>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        {{-- {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                                        {!! Form::select('business_units_id', $coa, null, [
-                                            'class' => 'form-control select2',
-                                            'id' => 'business_units_id',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Charts Of Accounts'),
-                                        ]) !!} --}}
-                                        {!! Form::label('request_coa', __('Unplan COA') . ':') !!}
-                                        {!! Form::select('request_coa', $coa, null, [
+                                        {!! Form::label('request_coa', __('Unplan Chart of Account (COA)') . ':') !!}
+                                        {!! Form::select('request_coa', [], null, [
                                             'class' => 'form-control select2',
                                             'id' => 'request_coa',
                                             'style' => 'width: 100%;',
@@ -284,8 +277,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        {!! Form::label('request_coa_sub', __('Unplan COA detail') . ':') !!}
-                                        {!! Form::select('request_coa_sub', $coaSubs, null, [
+                                        {!! Form::label('request_coa_sub', __('Unplan Sub Chart of Account (Sub COA)') . ':') !!}
+                                        {!! Form::select('request_coa_sub', [], null, [
                                             'class' => 'form-control select2',
                                             'style' => 'width: 100%;',
                                             'placeholder' => __('Sub chart of account'),
@@ -913,6 +906,100 @@
             }
         }
 
+        function initUnplanChartOfAccountSelect2() {
+            const businessEntityId = $("#business_entities_id").val();
+            const businessSiteId = $("#business_sites_id").val();
+            const departmentId = $('#category_id').val();
+
+            if (businessEntityId && businessSiteId && departmentId) {
+                $('select#request_coa').select2({
+                    placeholder: "{{ __('Charts Of Accounts') }}",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: "/budget/get-chart-of-account-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_entities_id: businessEntityId,
+                                business_sites_id: businessSiteId,
+                                department_id: departmentId,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    },
+                });
+            } else {
+                $('select#request_coa').select2({
+                    width: '100%',
+                    placeholder: "{{ __('Charts Of Accounts') }}",
+                });
+                $('select#request_coa').val(null).trigger('change');
+            }
+        }
+
+        function initUnplanSubChartOfAccountSelect2() {
+            const businessEntityId = $("#business_entities_id").val();
+            const businessSiteId = $("#business_sites_id").val();
+            const departmentId = $('#category_id').val();
+            const coaId = $('#request_coa').val();
+
+            if (businessEntityId && businessSiteId && coaId && departmentId) {
+                $('select#request_coa_sub').select2({
+                    placeholder: "{{ __('Sub COA') }}",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: "/budget/get-sub-chart-of-account-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                chart_of_account_id: coaId,
+                                business_entities_id: businessEntityId,
+                                business_sites_id: businessSiteId,
+                                department_id: departmentId,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    },
+                });
+            } else {
+                $('select#request_coa_sub').select2({
+                    width: '100%',
+                    placeholder: "{{ __('Sub COA') }}",
+                });
+                $('select#request_coa_sub').val(null).trigger('change');
+            }
+        }
+
         function getDefaultSubCoaOption() {
             const businessEntityId = $("#business_entities_id").val();
             const businessSiteId = $("#business_sites_id").val();
@@ -938,14 +1025,33 @@
                     if (coaSub) {
                         const option = new Option(coaSub.label, coaSub.id, true, true);
                         $('#coa_sub').append(option).trigger('change');
+                    }
+                });
+            }
+        }
 
-                        // Mark the coa as has sub
-                        isCoaHasSub = true;
-                        $('.coa-sub-required-mark').show();
-                    } else {
-                        // Mark the coa as has no sub
-                        isCoaHasSub = false;
-                        $('.coa-sub-required-mark').hide();
+        function getDefaultUnplanSubCoaOption() {
+            const businessEntityId = $("#business_entities_id").val();
+            const businessSiteId = $("#business_sites_id").val();
+            const departmentId = $('#category_id').val();
+            const coaId = $('#request_coa').val();
+
+            if (coaId) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/budget/get-coa-default-sub-option',
+                    dataType: 'json',
+                    data: {
+                        chart_of_account_id: coaId,
+                        business_entities_id: businessEntityId,
+                        business_sites_id: businessSiteId,
+                        department_id: departmentId,
+                    },
+                }).then(function(res) {
+                    const coaSub = res.data;
+                    if (coaSub) {
+                        const option = new Option(coaSub.label, coaSub.id, true, true);
+                        $('#request_coa_sub').append(option).trigger('change');
                     }
                 });
             }
@@ -1107,7 +1213,7 @@
 
             let year = $('#financial_year').val();
             let month = $('#financial_month').val();
-            let coa_name = $('.request-item #coa  option:selected').text();
+            let coa_name = $('.request-item #coa option:selected').text();
             let site_name = $('.budgeting_header_form #business_sites_id  option:selected').text();
 
             let unit_name = $('.request-item #business_units_id  option:selected').text();
@@ -1175,8 +1281,8 @@
                 } else if (this.name == 'coa') {
                     value = $('#coa').val();
                     value = checkEmptyString(value, null);
-                    coa_name = coa_name.match(/[a-zA-Z\s]+\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0];
-                    const gl_code = coa_name.match(/\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0].slice(1, -1);
+                    coa_name = coa_name ? coa_name.match(/[a-zA-Z\s]+\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0] : null;
+                    const gl_code = coa_name ? coa_name.match(/\(\d{2}-\d{2}-\d{2}-\d{2}\)/)[0].slice(1, -1) : null;
                     values['coa_name'] = coa_name;
                     values['gl_code'] = gl_code;
                     values['request_coa'] = null;
@@ -1478,9 +1584,7 @@
             $.ajax({
                 method: 'GET',
                 url: '/budget/amount-and-qty',
-                // dataType: 'html',
                 dataType: 'json',
-                // contentType: 'application/json',
                 data: payload,
                 success: function(result) {
                     const amountFormated = formatCurrency(Math.ceil(result.amount));
@@ -1488,35 +1592,6 @@
                     $('#quantity:not([data-id])').val(result.quantity);
                     $('#desc:not([data-id])').val(result.note);
                     getSplitUnitList(null, result.amount);
-                },
-            });
-        }
-
-        function getRequestCoaSubs() {
-            var data = {
-                business_sites_id: $('#business_sites_id').val(),
-                business_units_id: $('#business_units_id').val(),
-                business_entities_id: $('#business_entities_id').val(),
-                coa_id: $('#request_coa').val(),
-                type: 'budget',
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/accounting/sub-coa/coa-sub',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#request_coa_sub').html(result);
-
-                    var options = $('select#request_coa_sub:not([data-id])').find('option');
-                    if (options.length === 1 || options.length > 2) $(
-                        'select#request_coa_sub:not([data-id])').val(options.eq(0)
-                        .val()).trigger('change');
-                    if (options.length === 2) $('select#request_coa_sub:not([data-id])').val(
-                        options
-                        .eq(1)
-                        .val()).trigger('change');
                 },
             });
         }
@@ -1579,7 +1654,7 @@
             });
         }
 
-        function getSites() {
+        /* function getSites() {
             var data = {
                 entities_id: $('#business_entities_id').val(),
             };
@@ -1593,7 +1668,7 @@
                     $('select#business_sites_id').html(result);
                 },
             });
-        }
+        } */
 
         function getSplitUnitList(unitId = null, amount = null) {
             let url = '/business-units/get-split-units';
@@ -1742,28 +1817,6 @@
                                     });
                             });
 
-                            $('.request-item').each(function(indexDiv, div) {
-                                $(div).find('.input-icheck')
-                                    .each(function(index, el) {
-                                        $(el).on('ifChecked',
-                                            function(event) {
-                                                getRequestCoa();
-                                                $(div).find('.unplan-form').show();
-                                            });
-
-                                        $(el).on('ifUnchecked',
-                                            function(event) {
-                                                $(div).find('.unplan-form').hide();
-                                                $(div).find(
-                                                    '.unplan-form select#request_coa'
-                                                ).html('');
-                                                $(div).find(
-                                                    '.unplan-form select#request_coa_sub'
-                                                ).html('');
-                                            });
-                                    });
-                            });
-
                             $('#invoice_type').on('change', function() {
                                 const selectedInvoiceType = $(this).val();
                                 setTimeout(function() {
@@ -1803,27 +1856,6 @@
                 success: function(result) {
                     $('#expense_id').html(result);
                 }
-            });
-        }
-
-        function getRequestCoa(dataId = false) {
-            let unit = $('#business_units_id').val();
-            var data = {
-                sites_id: $('#business_sites_id').val(),
-                units_id: unit,
-                entities_id: $('#business_entities_id').val(),
-                type: 'budget',
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-coa',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#request_coa').html(result);
-                    $('select#request_coa_sub').html('');
-                },
             });
         }
 
@@ -2043,6 +2075,10 @@
                 $('#coa').empty();
                 initChartOfAccountSelect2();
 
+                $('#request_coa').val(null).trigger('change');
+                $('#request_coa').empty();
+                initUnplanChartOfAccountSelect2();
+
                 if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
                     $('#split_units').val(null).trigger('change');
                     $('#split_units').empty();
@@ -2058,12 +2094,11 @@
                 $('#coa').val(null).trigger('change');
                 $('#coa').empty();
                 initChartOfAccountSelect2();
-            });
 
-            $('#category_id').on('change', function() {
-                $('#coa').val(null).trigger('change');
-                $('#coa').empty();
-                initChartOfAccountSelect2();
+                $('#request_coa').val(null).trigger('change');
+                $('#request_coa').empty();
+                initUnplanChartOfAccountSelect2();
+
                 getExpenseByCategory();
             });
 
@@ -2127,16 +2162,20 @@
                 }
             });
 
+            $('#request_coa').on('change', function() {
+                // Reset & refresh sub chart of accounts options for unplan request
+                $('#request_coa_sub').val(null).trigger('change');
+                $('#request_coa_sub').empty();
+                initUnplanSubChartOfAccountSelect2();
+                getDefaultUnplanSubCoaOption();
+            });
+
             $('#coa_sub').on('change', function() {
                 // If the invoice type is split by amount or split by percentage
                 // Refresh the split unit list to update the sub coa
                 if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
                     getSplitUnitList();
                 }
-            });
-
-            $('#request_coa').on('change', function() {
-                getRequestCoaSubs($(this).data('id'));
             });
 
             $('#split_units').on('change', function() {
@@ -2172,6 +2211,17 @@
                 $('#coa').val(null).trigger('change');
                 $('#coa').empty();
                 initChartOfAccountSelect2();
+            });
+
+            $('#is_unplan').on('ifChecked', function(event) {
+                $('.unplan-form').show();
+            });
+
+            $('#is_unplan').on('ifUnchecked', function(event) {
+                $('.unplan-form').hide();
+
+                $('#request_coa').val(null).trigger('change');
+                $('#request_coa').empty();
             });
 
             $('#amount').on('change', function() {
@@ -2253,7 +2303,7 @@
                         data.business_entities_id && data.business_sites_id &&
                         data.category_id && data.coa && data.expense_id &&
                         data.payment_type && data.payment_type2 && data.vendor_id &&
-                        data.employee_id && data.quantity;
+                        data.employee_id && data.quantity && data.invoice_type;
 
                     if (!allInputFilled) {
                         if (!data.business_entities_id) {
@@ -2332,6 +2382,17 @@
                             return false;
                         }
 
+                        if (!amountValue) {
+                            swal({
+                                title: `Budget Request`,
+                                text: 'please fill the amount column',
+                                icon: 'warning',
+                                dangerMode: true,
+                            });
+
+                            return false;
+                        }
+
                         if (!data.expense_id) {
                             swal({
                                 title: `Budget Request`,
@@ -2346,12 +2407,23 @@
                         if (!data.coa) {
                             swal({
                                 title: `Budget Request`,
-                                text: 'please fill coa column',
+                                text: 'please select the chart of account',
                                 icon: 'warning',
                                 dangerMode: true,
                             });
 
                             return false;
+                        }
+
+                        if (!data.invoice_type) {
+                            swal({
+                                title: `Budget request`,
+                                text: 'please select the payment scheme',
+                                icon: 'warning',
+                                dangerMode: true,
+                            });
+
+                            return;
                         }
                     }
 
