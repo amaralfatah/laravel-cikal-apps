@@ -62,6 +62,9 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
 
     // Coa
     Route::get('coa-lists', [BudgetingController::class, 'getChartOfAccounts']);
+    Route::get('/get-chart-of-account-options', [BudgetingController::class, 'getChartOfAccountOptions']);
+    Route::get('/get-sub-chart-of-account-options', [BudgetingController::class, 'getSubChartOfAccountOptions']);
+    Route::get('/get-coa-default-sub-option', [BudgetingController::class, 'getCoaDefaultSubOption']);
 
     //Budget Dashboard
     Route::prefix('dashboard')->group(function () {

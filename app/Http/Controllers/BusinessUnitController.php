@@ -503,8 +503,7 @@ class BusinessUnitController extends Controller
 
     public function getSplitUnits(Request $request)
     {
-        return $this->coreServices->getSplitBusinessUnits($request);
-        // return response()->json(['data' => $this->coreServices->getSplitBusinessUnits($request)]);
+        return $this->coreServices->getSplitBillUnits($request);
     }
 
     public function getUnitBySite($id)

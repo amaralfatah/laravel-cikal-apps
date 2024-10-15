@@ -1625,7 +1625,7 @@ class BudgetingController extends Controller
         return $output;
     }
 
-    public function createBudgetRequest(Request $request)
+    /* public function createBudgetRequest(Request $request)
     {
         $businessId = auth()->user()->business_id;
         $isAjax = request()->ajax();
@@ -1634,6 +1634,17 @@ class BudgetingController extends Controller
 
         return view(
             'budgeting::layouts.partials.budgeting.create_budget_request',
+            $viewData
+        );
+    } */
+
+    public function createBudgetRequest()
+    {
+        $businessId = auth()->user()->business_id;
+        $viewData = $this->budgetService->viewData->createBudget($businessId);
+
+        return view(
+            'budgeting::layouts.partials.budgeting.create_new_budget_request',
             $viewData
         );
     }
@@ -3018,5 +3029,224 @@ class BudgetingController extends Controller
 
         $coa = $this->budgetService->getChartOfAccounts($filter);
         return $coa;
+    }
+
+    /**
+     * Get paginated list of chart of account options.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getChartOfAccountOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'account_type' => 'nullable',
+            'account_detail_type_id' => 'nullable',
+            'account_subtype_id' => 'nullable',
+            'business_entities_id' => 'required',
+            'business_sites_id' => 'required',
+            'business_units_id' => 'nullable',
+            'department_id' => 'required',
+            'exclude_id' => 'nullable',
+            'size' => 'nullable|integer',
+            'financial_year' => 'required',
+        ]);
+
+        $chartOfAccounts = ChartOfAccount::forBusiness()
+            ->select(['chart_of_accounts.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
+            ->where('active', 1)
+            ->when($request->filled('account_type'), function ($query) use ($request) {
+                $query->where('account_type', $request->account_type);
+            })->when($request->filled('account_subtype_id'), function ($query) use ($request) {
+                $query->where('account_subtype_id', $request->account_subtype_id);
+            })->when($request->filled('account_detail_type_id'), function ($query) use ($request) {
+                $query->where('account_detail_type_id', $request->account_detail_type_id);
+            })->when($request->filled('exclude_id'), function ($query) use ($request) {
+                $query->where('id', '!=', $request->exclude_id);
+            })->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_entities_id', $request->business_entities_id);
+                });
+            })->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_sites_id', $request->business_sites_id);
+                });
+            })->when($request->filled('business_units_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_units_id', $request->business_units_id);
+                });
+            })->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->where(function ($query) use ($request) {
+                    $query->whereHas('coaDepartments', function ($query) use ($request) {
+                        $query->where('category_id', $request->department_id);
+                    })->orWhereHas('coaSubs', function ($query) use ($request) {
+                        $query->whereHas('coaSubDepartments', function ($query) use ($request) {
+                            $query->where('category_id', $request->department_id);
+                        });
+                    });
+                });
+            })->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+                });
+            })->when($request->filled('include_id'), function ($query) use ($request) {
+                $query->orWhere('id', $request->include_id);
+            })
+            ->when($request->type === 'budget_request', function ($query) use ($request) {
+                $query->whereHas('budgetApprovalHistories', function ($query) use ($request) {
+                    $query->withTrashed()
+                        ->where('business_entities_id', $request->business_entities_id)
+                        ->where('business_sites_id', $request->business_sites_id)
+                        ->when($request->business_units_id, function ($query) use ($request) {
+                            $query->where('business_units_id', $request->business_units_id);
+                        })
+                        ->where('category_id', $request->department_id)
+                        ->where('year', $request->financial_year)
+                        ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
+                });
+            })
+            ->orderBy('accounting_code')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $chartOfAccounts]);
+    }
+
+    /**
+     * Get paginated list of sub chart of account options.
+     *
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getSubChartOfAccountOptions(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'chart_of_account_id' => 'required',
+            'business_entities_id' => 'required',
+            'business_sites_id' => 'required',
+            'business_units_id' => 'nullable',
+            'department_id' => 'required',
+            'financial_year' => 'required',
+            'exclude_id' => 'nullable',
+            'size' => 'nullable|integer',
+        ]);
+
+        $chartOfAccounts = CoaSub::forBusiness()
+            ->select(['coa_subs.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
+            ->where('is_active', 1)
+            ->when($request->filled('chart_of_account_id'), function ($query) use ($request) {
+                $query->where('coa_id', $request->chart_of_account_id);
+            })->when($request->filled('exclude_id'), function ($query) use ($request) {
+                $query->where('id', '!=', $request->exclude_id);
+            })->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_entities_id', $request->business_entities_id);
+                });
+            })->when($request->filled('business_sites_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_sites_id', $request->business_sites_id);
+                });
+            })->when($request->filled('business_units_id'), function ($query) use ($request) {
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->where('business_units_id', $request->business_units_id);
+                });
+            })->when($request->filled('department_id'), function ($query) use ($request) {
+                $query->whereHas('coaSubDepartments', function ($query) use ($request) {
+                    $query->where('category_id', $request->department_id);
+                });
+            })->when($request->filled('search'), function ($query) use ($request) {
+                $query->where(function ($query) use ($request) {
+                    $query->where('name', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('accounting_code', 'LIKE', '%' . $request->search . '%')
+                        ->orWhereRaw('CONCAT(name, " (", accounting_code, ")") LIKE ?', ['%' . $request->search . '%']);
+                });
+            })->when($request->filled('include_id'), function ($query) use ($request) {
+                $query->orWhere('id', $request->include_id);
+            })->when($request->type === 'budget_request', function ($query) use ($request) {
+                // $query->whereHas('coa', function ($query) use ($request) {
+                    $query->whereHas('budgetApprovalHistories', function ($query) use ($request) {
+                        $query->withTrashed()
+                            ->where('coa_id', $request->chart_of_account_id)
+                            ->where('business_entities_id', $request->business_entities_id)
+                            ->where('business_sites_id', $request->business_sites_id)
+                            ->when($request->business_units_id, function ($query) use ($request) {
+                                $query->where('business_units_id', $request->business_units_id);
+                            })
+                            ->where('category_id', $request->department_id)
+                            ->where('year', $request->financial_year)
+                            ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
+                    });
+                // });
+            })
+            ->orderBy('accounting_code')
+            ->paginate($request->size ?? 10);
+
+        return response()->json(['data' => $chartOfAccounts]);
+    }
+
+    /**
+     * Get default sub account of a chart of account.
+     * 
+     * @param  \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCoaDefaultSubOption(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'chart_of_account_id' => 'required',
+            'business_entities_id' => 'nullable',
+            'business_sites_id' => 'nullable',
+            'business_units_id' => 'nullable',
+            'department_id' => 'nullable',
+            'financial_year' => 'nullable',
+        ]);
+
+        $chartOfAccount = ChartOfAccount::forBusiness()
+            ->where('id', $request->chart_of_account_id)
+            ->first();
+
+        if (empty($chartOfAccount)) {
+            return response()->json([
+                'data' => null,
+                'msg' => 'Chart of account not found'
+            ], 404);
+        }
+
+        $defaultCoaSub = CoaSub::forBusiness()
+            ->select(['coa_subs.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
+            ->where('coa_id', $request->chart_of_account_id)
+            ->where('is_active', 1)
+            ->when($request->type === 'budget_request', function ($query) use ($request) {
+                $query->whereHas('coa', function ($query) use ($request) {
+                    $query->whereHas('budgetApprovalHistories', function ($query) use ($request) {
+                        $query->withTrashed()
+                            ->where('coa_id', $request->chart_of_account_id)
+                            ->where('business_entities_id', $request->business_entities_id)
+                            ->where('business_sites_id', $request->business_sites_id)
+                            ->when($request->business_units_id, function ($query) use ($request) {
+                                $query->where('business_units_id', $request->business_units_id);
+                            })
+                            ->where('category_id', $request->department_id)
+                            ->where('year', $request->financial_year)
+                            ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED);
+                    });
+                });
+            })
+            ->first();
+
+        return response()->json(['data' => $defaultCoaSub], 200);
     }
 }
