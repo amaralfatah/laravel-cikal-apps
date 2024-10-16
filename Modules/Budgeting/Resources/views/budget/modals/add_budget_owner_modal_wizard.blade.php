@@ -1,8 +1,7 @@
 <!-- Add Budget Owner Modal -->
-<div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
+<div class="modal fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
         <div class="modal-content">
-
             <div class="modal-header">
                 <h5 class="modal-title" id="budgetOwnerLabel">
                     {{ __('Create Budget Owner - Requests') }}
@@ -276,144 +275,161 @@
     </div>
 </div>
 
-<section class="content">
+<section class="content no-print">
     <div class="row">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
-                        {!! Form::select('business_entities_id', $businessEntities, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('Business Entities'),
-                        ]) !!}
+        <div class="col-md-12" style="margin-bottom: 24px;">
+            <div class="card-box">
+                <div id="accordion" class="card-box">
+                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                        href="#collapseFilter">
+                        <h3 class="card-box-title" style="margin: 0;">
+                            {{ __('report.filters') }}
+                        </h3>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
-                        {!! Form::select('business_sites_id', $businessSites2, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('Business Sites'),
-                        ]) !!}
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('business_units_id', __('Business Units') . ':') !!}
-                        {!! Form::select('business_units_id', $businessUnits2, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('Business Units'),
-                        ]) !!}
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
-                        {!! Form::select('coa', $coa, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('Chart of accounts'),
-                        ]) !!}
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
-                        {!! Form::text('budget_range_dashboard', null, [
-                            'placeholder' => __('lang_v1.select_a_date_range'),
-                            'class' => 'form-control',
-                            'readonly',
-                        ]) !!}
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <div>
-                            {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
-                            {!! Form::label('category_id', __('Department') . ':') !!}
-                            {!! Form::select('category_id', $categories, null, [
-                                'class' => 'form-control select2',
-                                'required',
-                                'style' => 'width: 100%;',
-                                // 'placeholder' => __('category.category_name'),
-                                'placeholder' => __('Department name'),
-                            ]) !!}
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <div>
-                            {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
-                            {!! Form::select('expense_id', $expense, null, [
-                                'class' => 'form-control select2',
-                                'required',
-                                'style' => 'width: 100%;',
-                                'placeholder' => __('lang_v1.expense'),
-                            ]) !!}
+                    <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                        <div class="card-box-body" style="padding-top: 0;">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
+                                        {!! Form::select('business_entities_id', $businessEntities, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Business Entities'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
+                                        {!! Form::select('business_sites_id', $businessSites2, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Business Sites'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('business_units_id', __('Business Units') . ':') !!}
+                                        {!! Form::select('business_units_id', $businessUnits2, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Business Units'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
+                                        {!! Form::select('coa', $coa, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Chart of accounts'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
+                                        {!! Form::text('budget_range_dashboard', null, [
+                                            'placeholder' => __('lang_v1.select_a_date_range'),
+                                            'class' => 'form-control',
+                                            'readonly',
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div>
+                                            {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                                            {!! Form::label('category_id', __('Department') . ':') !!}
+                                            {!! Form::select('category_id', $categories, null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                // 'placeholder' => __('category.category_name'),
+                                                'placeholder' => __('Department name'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+                                            {!! Form::select('expense_id', $expense, null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('lang_v1.expense'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
-
-<section class="content">
-    <div class="row">
-        <div class="container-fluid">
-            <div class="table-responsive tbl-own">
-                <table id="data-table-recent" class="table table-bordered table-striped">
-                    <thead>
-                        <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
-                                data-table-id="data-table-recent"></th>
-                        <th style="font-size: 13px;">Budget No</th>
-                        <th style="font-size: 13px;">Date</th>
-                        <th style="font-size: 13px;">Chart of Account</th>
-                        <th style="font-size: 13px;">Expense</th>
-                        <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
-                        <th style="font-size: 13px;">{{ __('creator approval') }}</th>
-                        <th style="font-size: 13px;">{{ __('owner approval') }}</th>
-                        <th style="font-size: 13px;">{{ __('controller approval') }}</th>
-                        <th style="font-size: 13px;">{{ __('Payment status') }}</th>
-                        <th style="font-size: 13px;">Business Entities</th>
-                        <th style="font-size: 13px;">Business Sites</th>
-                        <th style="font-size: 13px;">Business Units</th>
-                        <th style="font-size: 13px;">priority</th>
-                        <th style="font-size: 13px;">Budget Type</th>
-                        <th style="font-size: 13px;">Department</th>
-                        <th style="font-size: 13px;">Added By</th>
-                        <th style="font-size: 13px;">Description</th>
-                        <th style="font-size: 13px;">Invoice Type</th>
-                        <th style="font-size: 13px;">Amount</th>
-                    </thead>
-                    <tfoot class="footerListBudgetPlan" hidden>
-                        <tr>
-                            <th colspan="17"></th>
-                            <th colspan="2"></th>
-                            {{-- <th></th> --}}
-                        </tr>
-                    </tfoot>
-                </table>
+        <div class="col-md-12">
+            <div class="card-box">
+                <div class="card-box-header">
+                    <div style="display: flex; align-items: center; justify-content: end;">
+                        @if (auth()->user()->can('budgeting.create'))
+                            <a href="{{ url('budget/create-budget-request') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> {{ trans_choice('budgeting::lang.add', 1) }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+                <div class="card-box-body">
+                    <div class="tbl-own">
+                        <table id="data-table-recent" class="table table-bordered table-striped">
+                            <thead>
+                                <th><input type="checkbox" id="select-all-checkbox" class="select-all-checkbox"
+                                        data-table-id="data-table-recent"></th>
+                                <th style="font-size: 13px;">Budget No</th>
+                                <th style="font-size: 13px;">Date</th>
+                                <th style="font-size: 13px;">Chart of Account</th>
+                                <th style="font-size: 13px;">Expense</th>
+                                <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
+                                <th style="font-size: 13px;">{{ __('creator approval') }}</th>
+                                <th style="font-size: 13px;">{{ __('owner approval') }}</th>
+                                <th style="font-size: 13px;">{{ __('controller approval') }}</th>
+                                <th style="font-size: 13px;">{{ __('Payment status') }}</th>
+                                <th style="font-size: 13px;">Business Entities</th>
+                                <th style="font-size: 13px;">Business Sites</th>
+                                <th style="font-size: 13px;">Business Units</th>
+                                <th style="font-size: 13px;">priority</th>
+                                <th style="font-size: 13px;">Budget Type</th>
+                                <th style="font-size: 13px;">Department</th>
+                                <th style="font-size: 13px;">Added By</th>
+                                <th style="font-size: 13px;">Description</th>
+                                <th style="font-size: 13px;">Invoice Type</th>
+                                <th style="font-size: 13px;">Amount</th>
+                            </thead>
+                            <tfoot class="footerListBudgetPlan" hidden>
+                                <tr>
+                                    <th colspan="17"></th>
+                                    <th colspan="2"></th>
+                                    {{-- <th></th> --}}
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-box-footer" style="padding-top: 0;">
+                    <button class="btn btn-primary" id="approved_all">Approve Selected</button>
+                    <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
+                </div>
             </div>
         </div>
     </div>
 </section>
-
-
-<div class="row mt-3">
-    <div class="col">
-        {{-- <button class="btn btn-success" data-toggle="modal" data-target="#create_budget_modal">Create</button> --}}
-        <button class="btn btn-primary" id="approved_all">Approve Selected</button>
-        <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
-    </div>
-</div>
 
 @section('css')
     <style>

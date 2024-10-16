@@ -1,61 +1,84 @@
 @extends('layouts.app')
 
 @section('title', __('e-Budgeting'))
+
 @section('content')
     @include('budgeting::layouts.nav')
 
-    <section class="content" style="min-height:110px">
-        @component('components.filters', ['title' => __('report.filters')])
-            @include('fta.partials.filters')
-            @if (!empty($sources))
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
-                        {!! Form::select('tax_list_filter_source', $sources, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('lang_v1.all'),
-                        ]) !!}
-                    </div>
-                </div>
-            @endif
-            <div class="col-sm-12" style='padding-top: 5% !important;'>
-                <div class="row">
-                    <div class="table-responsive">
-                        <table id="advance" class="table table-striped table-condensed table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Action</th>
-                                    <th>@lang('budgeting::general.budget_no')</th>
-                                    <th>@lang('budgeting::general.budget_type')</th>
-                                    <th>@lang('budgeting::core.status')</th>
-                                    <th>invoice type</th>
-                                    <th>@lang('business.business_units')</th>
-                                    <th>@lang('essentials::lang.employee')</th>
-                                    <th>@lang('lang_v1.email_address')</th>
-                                    <th>@lang('lang_v1.description')</th>
-                                    <th>Note Incomplete</th>
-                                    <th>Note Needs Correction</th>
-                                    <th>@lang('lang_v1.documents')</th>
-                                    <th>@lang('lang_v1.date')</th>
-                                    <th>Payment Method</th>
-                                    <th>Actual</th>
-                                    <th>Amount</th>
-                                </tr>
-                            </thead>
-                        </table>
+    <section class="content no-print">
+        <div class="row">
+            <div class="col-md-12" style="margin-bottom: 24px">
+                <div class="card-box">
+                    <div id="accordion" class="card-box">
+                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                            href="#collapseFilter">
+                            <h3 class="card-box-title" style="margin: 0;">
+                                {{ __('report.filters') }}
+                            </h3>
+                        </div>
+                        <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                            <div class="card-box-body" style="padding-top: 0;">
+                                <div class="row">
+                                    @include('fta.partials.filters')
+                                    @if (!empty($sources))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                                {!! Form::select('tax_list_filter_source', $sources, null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'placeholder' => __('lang_v1.all'),
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        @endcomponent
+            <div class="col-md-12">
+                <div class="card-box">
+                    <div class="card-box-body">
+                        <div style="margin-top: 24px;">
+                            <table id="advance" class="table table-striped table-condensed table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>@lang('budgeting::general.budget_no')</th>
+                                        <th>@lang('budgeting::general.budget_type')</th>
+                                        <th>@lang('budgeting::core.status')</th>
+                                        <th>invoice type</th>
+                                        <th>@lang('business.business_units')</th>
+                                        <th>@lang('essentials::lang.employee')</th>
+                                        <th>@lang('lang_v1.email_address')</th>
+                                        <th>@lang('lang_v1.description')</th>
+                                        <th>Note Incomplete</th>
+                                        <th>Note Needs Correction</th>
+                                        <th>@lang('lang_v1.documents')</th>
+                                        <th>@lang('lang_v1.date')</th>
+                                        <th>Payment Method</th>
+                                        <th>Actual</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     {{-- <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true"
         data-backdrop="static" data-keyboard="false"></div> --}}
-    <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-    <div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-    <div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 
+    <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
+    <div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
+    <div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 @stop
 
 @section('javascript')
@@ -123,9 +146,12 @@
             });
 
             const advance_table = $('#advance').DataTable({
+                width: '100%',
                 processing: true,
                 serverSide: true,
                 pageLength: 10,
+                scrollX: true,
+                autoWidth: true,
                 ajax: {
                     url: '/budget/dataVerification',
                     data: function(d) {

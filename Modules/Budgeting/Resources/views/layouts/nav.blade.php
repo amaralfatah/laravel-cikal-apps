@@ -17,6 +17,14 @@
         <!-- Collect the nav links, forms, and other content for toggling -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
             <ul class="nav navbar-nav">
+                @if (auth()->user()->can('budgeting.view_dashboard'))
+                    <li @if (request()->segment(1) == 'budget' && (empty(request()->segment(2)) || request()->segment(2) == 'dashboard')) class="active" @endif><a
+                            href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@index') }}">{{ __('Dashboard') }}</a>
+                    </li>
+                @endif
+            </ul>
+
+            <ul class="nav navbar-nav">
                 @if (auth()->user()->can('budgeting.create'))
                     <li @if (request()->segment(1) == 'budget' && request()->segment(2) == 'requests') class="active" @endif><a
                             href="{{ action('\Modules\Budgeting\Http\Controllers\BudgetingController@owner') }}">{{ __('List Budget Requests') }}</a>

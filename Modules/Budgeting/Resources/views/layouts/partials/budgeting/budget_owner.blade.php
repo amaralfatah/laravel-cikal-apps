@@ -1,26 +1,29 @@
 @extends('layouts.app')
 
 @section('title', __('e-Budgeting'))
+
 @section('content')
     @include('budgeting::layouts.nav')
+
     {{ ucfirst(Request::get('view')) }}
 
     <div class="row">
-        @component('budgeting::components.box')
-            @slot('body')
-                @include('budgeting::budget.modals.budget_settings_modal')
-                {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
-                @include('budgeting::budget.modals.add_budget_owner_modal_wizard')
-            @endslot
-        @endcomponent
+        @include('budgeting::budget.modals.budget_settings_modal')
+        @include('budgeting::budget.modals.add_budget_owner_modal_wizard')
+        {{-- @include('budgeting::budget.modals.add_budget_owner_modal') --}}
 
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
         <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
         <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
+
         <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
+
         <div class="modal fade" id="edit_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
         <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     @stop
 
