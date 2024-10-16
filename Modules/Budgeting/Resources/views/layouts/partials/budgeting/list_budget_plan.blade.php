@@ -6,21 +6,22 @@
     {{ ucfirst(Request::get('view')) }}
 
     <div class="row">
-        @component('budgeting::components.box')
-            @slot('body')
-                @include('budgeting::budget.modals.budget_settings_modal')
-                @include('budgeting::budget.modals.add_list_budget_plan_modal_wizard')
-            @endslot
-        @endcomponent
+        @include('budgeting::budget.modals.budget_settings_modal')
+        @include('budgeting::budget.modals.add_list_budget_plan_modal_wizard')
 
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
         <div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
         <div class="modal fade view_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
+
         <div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
+
         <div class="modal fade" id="edit_budget_plan" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
         </div>
+
         <div class="modal fade" id="create_budget_plan" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     @stop
 
@@ -166,7 +167,6 @@
             document.addEventListener('DOMContentLoaded', () => {
                 $('#data-table').DataTable();
             });
-
         </script>
     @endsection
 
