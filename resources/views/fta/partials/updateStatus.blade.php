@@ -29,7 +29,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     {!! Form::label('status', __('sale.status') . ':*') !!}
-                    {!! Form::select('status', $status, $query->ftaStatuses->status_id, [
+                    {!! Form::select('status', $status, $query->ftaStatuses ? $query->ftaStatuses->status_id : null, [
                         'class' => 'form-control select2',
                         'style' => 'width:100%',
                         'id' => 'status',
