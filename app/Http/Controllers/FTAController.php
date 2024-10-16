@@ -8,6 +8,7 @@ use App\BusinessUnits;
 use Exception;
 use Illuminate\Http\Request;
 use App\Services\Services\FTAService;
+use Illuminate\Support\Facades\Validator;
 use Modules\Budgeting\Services\BudgetService;
 
 class FTAController extends Controller
@@ -87,6 +88,19 @@ class FTAController extends Controller
 
         if (request()->ajax()) {
             try {
+                $validator = Validator::make(
+                    $request->all(),
+                    ['status' => 'required'],
+                    ['status.required' => 'Please select status']
+                );
+
+                if ($validator->fails()) {
+                    return [
+                        'success' => false,
+                        'msg'     => $validator->errors()->first('status')
+                    ];
+                }
+
                 // -- update status FTA
                 $this->ftaService->changeStatusFta($id, $props['note'] ?? $props['note_fta']);
                 $setDate = $this->ftaService->getDataFta()->find($id);
