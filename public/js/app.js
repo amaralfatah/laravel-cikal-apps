@@ -522,10 +522,10 @@ $(document).ready(function () {
     if (contact_table_type == 'supplier') {
         var columns = [
             { data: 'action', searchable: false, orderable: false },
+            { data: 'contact_id', name: 'contact_id' },
             { data: 'entities_name', name: 'entities_name' },
             { data: 'sites_name', name: 'sites_name' },
             { data: 'units_name', name: 'units_name' },
-            { data: 'contact_id', name: 'contact_id' },
             { data: 'supplier_business_name', name: 'supplier_business_name' },
             { data: 'name', name: 'name' },
             { data: 'email', name: 'email' },
@@ -657,7 +657,9 @@ $(document).ready(function () {
                 }
             },
         },
-        aaSorting: [[1, 'desc']],
+        order: [
+            [1, 'desc']
+        ],
         columns: columns,
         fnDrawCallback: function (oSettings) {
             __currency_convert_recursively($('#contact_table'));
