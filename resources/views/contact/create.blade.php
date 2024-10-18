@@ -95,7 +95,7 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('is_npwp', __('with NPWP') . ':*') !!}
+                            {!! Form::label('is_npwp', __('With NPWP') . ':*') !!}
                             {!! Form::select('is_npwp', ['1' => 'Yes', '0' => 'No'], null, [
                                 'class' => 'form-control select2',
                                 'required',
@@ -113,14 +113,13 @@
                             </p>
                         </div>
                     </div>
-                    <div class="col-md-4 customer_fields">
+                    <div class="col-md-6 customer_fields">
                         <div class="form-group">
                             {!! Form::label('customer_group_id', __('lang_v1.customer_group') . ':') !!}
                             {!! Form::select('customer_group_id', $customer_groups, '', ['class' => 'form-control']) !!}
                         </div>
                     </div>
-                    <div class="clearfix customer_fields"></div>
-                    <div class="col-md-4 business" style="display: none;">
+                    <div class="col-md-6 business" style="display: none;">
                         <div class="form-group">
                             {!! Form::label('supplier_business_name', __('business.business_name') . ':') !!}
                             {!! Form::text('supplier_business_name', null, [
@@ -256,7 +255,7 @@
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <button type="button" class="btn btn-primary center-block more_btn"
+                        <button type="button" class="btn btn-primary center-block more_btn" style="margin: 0; margin-top: 10px;"
                             data-target="#more_div">@lang('lang_v1.more_info') <i class="fa fa-chevron-down"></i></button>
                     </div>
                     <div id="more_div" class="hide">
