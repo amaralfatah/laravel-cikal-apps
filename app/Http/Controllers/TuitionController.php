@@ -32,57 +32,58 @@ class TuitionController extends Controller
     protected TransactionUtil $transactionUtil;
 
     public function __construct(TransactionUtil $transactionUtil)
-	{
+    {
         $this->transactionUtil = $transactionUtil;
     }
 
     public function index()
     {
-       /* if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
+        /* if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
             abort(403, 'Unauthorized action.');
         }*/
 
-        $business_id              = request ()->session ()->get ( 'user.business_id' );
+        $business_id              = request()->session()->get('user.business_id');
         $countPaymentDue = BudgetRequests::query()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
+                    ->where('approval_by_budget_owner', 3)
+                    ->where('approval_by_budget_controller', 3);
             })
             ->whereDoesntHave('transactions', function (Builder $query) {
                 $query->where('payment_status', 'partial')
-                ->orWhere('payment_status', 'paid');
+                    ->orWhere('payment_status', 'paid');
             })
             ->where('deleted_at', null)
             ->count();
+
 
         $totalBudgetRequest = BudgetRequests::query()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
+                    ->where('approval_by_budget_owner', 3)
+                    ->where('approval_by_budget_controller', 3);
             })
             ->where('deleted_at', null)
             ->count();
-            
+
         $countPaymentPaid = BudgetRequests::query()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
+                    ->where('approval_by_budget_owner', 3)
+                    ->where('approval_by_budget_controller', 3);
             })
             ->whereDoesntHave('transactions', function (Builder $query) {
                 $query->where('payment_status', 'partial')
-                ->orWhere('payment_status', 'due');
+                    ->orWhere('payment_status', 'due');
             })
             ->where('deleted_at', null)
             ->count();
 
         $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
-        $getPaymentMethod = (new Util())->payment_types($business_id);
+        $getPaymentMethod = (new Util())->payment_types(null, null, $business_id);
 
-        $business_locations = BusinessLocation::forDropdown ( $business_id, false );
-		$businessSites = BusinessEntities::forDropdown($business_id, false);
+        $business_locations = BusinessLocation::forDropdown($business_id, false);
+        $businessSites = BusinessEntities::forDropdown($business_id, false);
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
 
         if (\request()->ajax()) {
@@ -92,48 +93,48 @@ class TuitionController extends Controller
 
             // -- datatable
             return \datatables()->eloquent($sell)
-                ->addColumn('student_id',function ($row){
+                ->addColumn('student_id', function ($row) {
                     return $row->contact_id;
                 })
-                ->addColumn('student_name',function ($row){
+                ->addColumn('student_name', function ($row) {
                     return $row->name;
                 })
                 ->toJson()
             ;
         }
 
-        return view('tuition.index', compact( 'getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
+        return view('tuition.index', compact('getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }
 
     public function modalSetTreasury(int $id)
     {
 
 
-        return view ( 'treasury.create', compact('id'));
-	}
+        return view('treasury.create', compact('id'));
+    }
 
     public function create(Request $request, int $id)
     {
-        $request->validate ( [
-			'due_date_at' => [ 'required' ],
-		] );
+        $request->validate([
+            'due_date_at' => ['required'],
+        ]);
 
         if (date('Y-m-d', strtotime($request->due_date_at)) < date('Y-m-d')) {
             $output = [
                 'success' => false,
                 'msg'     => 'Due Date Cannot Less Than Today',
             ];
-    
+
             return response()->json($output);
         }
 
-        $query = DB::table ( "transactions" )
-		           ->join ( "budget_requests", "budget_requests.budget_no", "transactions.ref_no" )
-                   ->where("budget_requests.id", $id );
+        $query = DB::table("transactions")
+            ->join("budget_requests", "budget_requests.budget_no", "transactions.ref_no")
+            ->where("budget_requests.id", $id);
 
         $treasury = $query->first();
         if ($treasury) {
-            $query->update(['transactions.due_date_at'=> $request->due_date_at, 'transactions.create_due_date_at'=> Carbon::now()]);
+            $query->update(['transactions.due_date_at' => $request->due_date_at, 'transactions.create_due_date_at' => Carbon::now()]);
         }
 
         $output = [
@@ -142,7 +143,7 @@ class TuitionController extends Controller
         ];
 
         return response()->json($output);
-	}
+    }
 
     public function listBudgetRequest()
     {
@@ -180,15 +181,15 @@ class TuitionController extends Controller
             }
 
             if (isset(request()->start_date)) {
-                $query->whereBetween('budget_requests.created_at', [request()->start_date.' 00:00:01', request()->end_date.' 23:59:59']);
+                $query->whereBetween('budget_requests.created_at', [request()->start_date . ' 00:00:01', request()->end_date . ' 23:59:59']);
             }
 
             $query->where('budget_approvals.approval_by_budget_creator', 3)->where('budget_approvals.approval_by_budget_owner', 3)->where('budget_approvals.approval_by_budget_controller', 3);
 
-            return datatables()->eloquent ($query)
+            return datatables()->eloquent($query)
                 ->addColumn('action', function ($row) {
-                    return '<button type="button" class="btn btn-block btn-primary btn-modal" 
-                    data-href="' . action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id]).'" 
+                    return '<button type="button" class="btn btn-block btn-primary btn-modal"
+                    data-href="' . action([\App\Http\Controllers\TreasuryController::class, 'modalSetTreasury'], ['id' => $row->id]) . '"
                     data-container=".treasury_add_modal">
                     <i class="fa fa-plus"></i> Set Treasury </button>';
                 })
@@ -198,49 +199,48 @@ class TuitionController extends Controller
                             </a>
                         ';
                 })
-                ->setRowClass (function ($row) {
+                ->setRowClass(function ($row) {
                     return is_null($row->aging) ? 'bg-danger' : '';
                 })
                 ->editColumn('status', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
-                    if($row->tax_rate_id ?? false){
-                        if(collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
+                    if ($row->tax_rate_id ?? false) {
+                        if (collect($status)->contains(PaymentStatusEnum::PARTIAL)) {
                             $name = PaymentStatusEnum::PARTIAL;
-                        } else if(collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
+                        } else if (collect($status)->contains(PaymentStatusEnum::DOE) && collect($status)->contains(PaymentStatusEnum::PAID)) {
                             $name = PaymentStatusEnum::PARTIAL;
-                        }else if(collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        } else if (collect($status)->contains(PaymentStatusEnum::DOE)) {
                             $name = PaymentStatusEnum::DOE;
-                        } else{
+                        } else {
                             $name = PaymentStatusEnum::PAID;
                         }
-                    } else{
+                    } else {
                         $name = PaymentStatusEnum::WAITING;
                     }
 
-                  return (string) view ( 'sell.partials.payment_status', [ 'payment_status' => $name, 'id' => $row->id, 'type' => 'budget' , 'className' => 'edit_budget_status cursor-pointer'] );
+                    return (string) view('sell.partials.payment_status', ['payment_status' => $name, 'id' => $row->id, 'type' => 'budget', 'className' => 'edit_budget_status cursor-pointer']);
                 })
                 ->editColumn('due_date', function ($row) {
-                    
-                    if($row->due_date != null) {
+
+                    if ($row->due_date != null) {
                         $format = Carbon::parse($row->due_date)->format('Y-m-d');
 
                         return '<span title="' . $row->id . '">' . $format . '<span>';
-                    }else{
+                    } else {
                         return '';
                     }
-                    
                 })
                 ->editColumn('aging', function ($row) {
                     $status = collect($row->transactions)->pluck('payment_status')->unique();
-                    if(collect($status)->contains(PaymentStatusEnum::DOE)) {
-                        if($row->aging != null) {
+                    if (collect($status)->contains(PaymentStatusEnum::DOE)) {
+                        if ($row->aging != null) {
                             $to = \Carbon::parse($row->due_date);
                             $from = \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i:s', \Illuminate\Support\Carbon::now());
 
                             $diff_in_days = $to->diffInDays($from);
-			                if(\Illuminate\Support\Carbon::now() > collect($row->transactions)->pluck('due_date_at')[0]) {
+                            if (\Illuminate\Support\Carbon::now() > collect($row->transactions)->pluck('due_date_at')[0]) {
                                 return '<span class="badge" style="color:white;font-weight:bold;background-color:red"> 0 Day</span>';
-                            }else{
+                            } else {
                                 if (($diff_in_days + 1) > 1) {
                                     $day = $diff_in_days + 1 . ' Days';
                                 } else {
@@ -248,10 +248,10 @@ class TuitionController extends Controller
                                 }
                                 return '<span class="badge" title="' . $row->id . '">' . $day . '<span>';
                             }
-                        }else{
-                           return '';
+                        } else {
+                            return '';
                         }
-                    }else{
+                    } else {
                         return '-';
                     }
                 })
@@ -296,7 +296,7 @@ class TuitionController extends Controller
                 })
                 ->editColumn('report_documents', function ($row) {
 
-                    if(blank($row->attachments??[])){
+                    if (blank($row->attachments ?? [])) {
                         return '<a data-href="'
                             . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
                             . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
@@ -307,10 +307,9 @@ class TuitionController extends Controller
                                 </span>
                             </a>
                         ';
-                    } else{
+                    } else {
                         return '<span title="' . "" . '">' . 'Uploaded' . '<span>';
                     }
-
                 })
                 ->editColumn(
                     'amount',
@@ -320,19 +319,18 @@ class TuitionController extends Controller
                     'date',
                     '{{@format_datetime($date)}}'
                 )->editColumn('tax_rate_name', function ($row) {
-//                    if (auth()->user()->can('budgeting.approval_as_controller')) {
-//                        return '<a data-href="' . action([BudgetingController::class, 'changeTaxRate'], ['id' => $row->id ?? 0]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
-//                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . $row->tax_rate_name . '" >
-//                                    ' . ($row->tax_rate_code ?? "Seting Tax") . '
-//                                </span>
-//                            </a>
-//                        ';
-//                    }
+                    //                    if (auth()->user()->can('budgeting.approval_as_controller')) {
+                    //                        return '<a data-href="' . action([BudgetingController::class, 'changeTaxRate'], ['id' => $row->id ?? 0]) . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="' . $row->status . '" data-status-name="' . $row->status . '">
+                    //                                <span class="label" style="background-color:' . $row->approval_color_controller . ';"  title="' . $row->tax_rate_name . '" >
+                    //                                    ' . ($row->tax_rate_code ?? "Seting Tax") . '
+                    //                                </span>
+                    //                            </a>
+                    //                        ';
+                    //                    }
                     return '<span title="' . $row->tax_rate_name . '">' . $row->tax_rate_code . '<span>';
                 })
                 ->rawColumns(['action', 'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'due_date', 'aging', 'approval_creator', 'approval_owner', 'approval_controller', 'report_documents'])
-                ->make ( true );
+                ->make(true);
         }
-
     }
 }
