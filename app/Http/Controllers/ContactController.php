@@ -291,15 +291,24 @@ class ContactController extends Controller
 			->removeColumn('purchase_paid')
 			->removeColumn('total_purchase_return')
 			->removeColumn('purchase_return_paid')
+			->filterColumn('entities_name', function ($query, $keyword) {
+				$query->where('bl.name', 'like', "%{$keyword}%");
+			})
+			->filterColumn('sites_name', function ($query, $keyword) {
+				$query->where('bls.name', 'like', "%{$keyword}%");
+			})
+			->filterColumn('units_name', function ($query, $keyword) {
+				$query->where('bu.name', 'like', "%{$keyword}%");
+			})
 			->filterColumn('address', function ($query, $keyword) {
 				$query->where(function ($q) use ($keyword) {
-					$q->where('address_line_1', 'like', "%{$keyword}%")
-						->orWhere('address_line_2', 'like', "%{$keyword}%")
-						->orWhere('city', 'like', "%{$keyword}%")
-						->orWhere('state', 'like', "%{$keyword}%")
-						->orWhere('country', 'like', "%{$keyword}%")
-						->orWhere('zip_code', 'like', "%{$keyword}%")
-						->orWhereRaw("CONCAT(COALESCE(address_line_1, ''), ', ', COALESCE(address_line_2, ''), ', ', COALESCE(city, ''), ', ', COALESCE(state, ''), ', ', COALESCE(country, '') ) like ?", ["%{$keyword}%"]);
+					$q->where('contacts.address_line_1', 'like', "%{$keyword}%")
+						->orWhere('contacts.address_line_2', 'like', "%{$keyword}%")
+						->orWhere('contacts.city', 'like', "%{$keyword}%")
+						->orWhere('contacts.state', 'like', "%{$keyword}%")
+						->orWhere('contacts.country', 'like', "%{$keyword}%")
+						->orWhere('contacts.zip_code', 'like', "%{$keyword}%")
+						->orWhereRaw("CONCAT(COALESCE(contacts.address_line_1, ''), ', ', COALESCE(contacts.address_line_2, ''), ', ', COALESCE(contacts.city, ''), ', ', COALESCE(contacts.state, ''), ', ', COALESCE(contacts.country, '') ) like ?", ["%{$keyword}%"]);
 				});
 			})
 			->rawColumns(['action', 'opening_balance', 'pay_term', 'due', 'return_due', 'name', 'balance', 'is_npwp', 'master_coa_name'])
@@ -530,13 +539,13 @@ class ContactController extends Controller
 			->removeColumn('sell_return_paid')
 			->filterColumn('address', function ($query, $keyword) {
 				$query->where(function ($q) use ($keyword) {
-					$q->where('address_line_1', 'like', "%{$keyword}%")
-						->orWhere('address_line_2', 'like', "%{$keyword}%")
-						->orWhere('city', 'like', "%{$keyword}%")
-						->orWhere('state', 'like', "%{$keyword}%")
-						->orWhere('country', 'like', "%{$keyword}%")
-						->orWhere('zip_code', 'like', "%{$keyword}%")
-						->orWhereRaw("CONCAT(COALESCE(address_line_1, ''), ', ', COALESCE(address_line_2, ''), ', ', COALESCE(city, ''), ', ', COALESCE(state, ''), ', ', COALESCE(country, '') ) like ?", ["%{$keyword}%"]);
+					$q->where('contacts.address_line_1', 'like', "%{$keyword}%")
+						->orWhere('contacts.address_line_2', 'like', "%{$keyword}%")
+						->orWhere('contacts.city', 'like', "%{$keyword}%")
+						->orWhere('contacts.state', 'like', "%{$keyword}%")
+						->orWhere('contacts.country', 'like', "%{$keyword}%")
+						->orWhere('contacts.zip_code', 'like', "%{$keyword}%")
+						->orWhereRaw("CONCAT(COALESCE(contacts.address_line_1, ''), ', ', COALESCE(contacts.address_line_2, ''), ', ', COALESCE(contacts.city, ''), ', ', COALESCE(contacts.state, ''), ', ', COALESCE(contacts.country, '') ) like ?", ["%{$keyword}%"]);
 				});
 			});
 		$reward_enabled = (request()->session()->get('business.enable_rp') == 1) ? true : false;
