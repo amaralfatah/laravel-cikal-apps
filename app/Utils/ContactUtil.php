@@ -102,8 +102,17 @@ class ContactUtil extends Util
 			$ref_count = $this->setAndGetReferenceCount('contacts', $input['business_id']);
 
 			if (empty($input['contact_id'])) {
-				//Generate reference number
-				$input['contact_id'] = $this->generateReferenceNumber('contacts', $ref_count, $input['business_id']);
+				$contactId = null;
+
+				if ($input['type'] == 'supplier' || $input['type'] == 'both') {
+					// Generate reference number for supplier
+					$contactId = $this->generateSupplierReferenceNumber($ref_count, $input['business_id']);
+				} else {
+					// Generate reference number for customer
+					$contactId = $this->generateCustomerReferenceNumber($ref_count, $input['business_id']);
+				}
+
+				$input['contact_id'] = $contactId;
 			}
 
 			$opening_balance = isset($input['opening_balance']) ? $input['opening_balance'] : 0;
@@ -261,7 +270,8 @@ class ContactUtil extends Util
 				DB::raw("SUM(IF(t.type = 'purchase', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as purchase_paid"),
 				DB::raw("SUM(IF(t.type = 'purchase_return', final_total, 0)) as total_purchase_return"),
 				DB::raw("SUM(IF(t.type = 'purchase_return', (SELECT SUM(amount) FROM transaction_payments WHERE transaction_payments.transaction_id=t.id), 0)) as purchase_return_paid"),
-				'tax_rates.tax_object_desc as tax_desc',  'coa.name as master_coa_name'
+				'tax_rates.tax_object_desc as tax_desc',
+				'coa.name as master_coa_name'
 			]);
 		}
 
