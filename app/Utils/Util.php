@@ -15,6 +15,7 @@ use App\TransactionSellLine;
 use App\Unit;
 use App\User;
 use App\VariationLocationDetails;
+use Carbon\Carbon;
 use Config;
 use DB;
 use GuzzleHttp\Client;
@@ -377,6 +378,49 @@ class Util
         } else {
             $ref_number = $prefix . $ref_digits;
         }
+
+        return $ref_number;
+    }
+
+    /**
+     * Generate supplier number following this format "CO-{4 digits prefix}-{2 digits of year}"
+     * 
+     * @param int $ref_count
+     * @param int $business_id
+     * @param string $default_prefix
+     * @return string
+     */
+    public function generateSupplierReferenceNumber($ref_count, $business_id, $default_prefix = null)
+    {
+        $prefix = 'CO';
+
+        if (!empty($default_prefix)) {
+            $prefix = $default_prefix;
+        } else {
+            $business = Business::find($business_id);
+            $prefixes = $business->ref_no_prefixes;
+            $prefix   = !empty($prefixes['contacts']) ? $prefixes['contacts'] : 'CO';
+        }
+
+        $ref_digits = str_pad($ref_count, 4, 0, STR_PAD_LEFT); // 4 digits for supplier number
+        $ref_year   = Carbon::now()->format('y'); // 2 digits for year
+        $ref_number = $prefix . '-' . $ref_digits . '-' . $ref_year; // example: CO-0001-20
+
+        return $ref_number;
+    }
+
+    /**
+     * Generate customer number following this format.
+     * 
+     * @param int $ref_count
+     * @param int $business_id
+     * @param string $default_prefix
+     * @return string
+     */
+    public function generateCustomerReferenceNumber($ref_count, $business_id, $default_prefix = null)
+    {
+        // @note: to be confirmed, is it the the same as new supplier format or the old format
+        $ref_number = $this->generateReferenceNumber('contacts', $ref_count, $business_id, $default_prefix);
 
         return $ref_number;
     }
