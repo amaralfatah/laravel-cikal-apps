@@ -1,4 +1,3 @@
-
 $(document).ready(function () {
     $('.sidebar-toggle').click(function () {
         // $('.col-md-3.col-sm-6.col-md-offset-6.mb-10').css('margin-bottom','-3.5%');
@@ -219,87 +218,6 @@ $(document).ready(function () {
 
     //Start: CRUD for tax Rate
 
-    $(document).ready(function(){
-        //Tax Rates table
-        var tax_rates_table = $('#tax_rates_table').DataTable({
-            processing: true,
-            serverSide: true,
-            pageLength: 25,
-            // ajax: '/tax-rates/setting',
-            ajax: {
-                url: '/tax-rates/setting',
-                data: function(d){
-                    // d.tax_desc = $('#tax_object_desc').val();
-                    d.tax_code = $('#tax_object_code').val();
-                    d.wht_art = $('#wht_art_name').val();
-                    d.coa_id = $('#coa_id').val();
-                },
-            },
-            columns: [
-                {
-                    data: 'tax_object_desc',
-                },
-                {
-                    data: 'tax_object_code',
-                },
-                {
-                    data: 'amount',
-                    render: function (data, type, row) {
-                        // Convert decimal to percentage
-                        var percentage = (parseFloat(data) * 100) + '%';
-                        return percentage;
-                    }                    
-                },
-                {
-                    data: 'amount_non_npwp',            render: function (data, type, row) {
-                        // Convert decimal to percentage
-                        var percentage = (parseFloat(data) * 100) + '%';
-                        return percentage;
-                    }
-
-                },
-                {
-                    data: 'name',
-                },
-                {
-                    data: 'coa_name',
-                },
-                {
-                    data: 'coa_code',
-                },
-                {
-                    data: 'action',
-                    orderable: false,
-                    searchable: false,
-                },
-            ],
-            columnDefs: [
-                {
-                    targets: 2,
-                    orderable: false,
-                    searchable: false,
-                },
-            ],
-        });
-    
-        $(document).on('change', '#tax_object_desc', function() {
-            fetchDataTaxRate();
-        });
-        $(document).on('change', '#tax_object_code', function() {
-            fetchDataTaxRate();
-        });
-        $(document).on('change', '#wht_art_name', function() {
-            fetchDataTaxRate();
-        });
-        $(document).on('change', '#coa_id', function() {
-            fetchDataTaxRate();
-        });
-        function fetchDataTaxRate() {
-            tax_rates_table.ajax.reload();
-        }
-    });
-
-
     $(document).on('click', '.nav_bar_item', function (e) {
         $.ajax({
             method: 'GET',
@@ -373,37 +291,6 @@ $(document).ready(function () {
                     },
                 });
             });
-        });
-    });
-
-    $(document).on('click', 'button.delete_tax_rate_button', function () {
-        swal({
-            title: LANG.sure,
-            text: LANG.confirm_delete_tax_rate,
-            icon: 'warning',
-            buttons: true,
-            dangerMode: true,
-        }).then((willDelete) => {
-            if (willDelete) {
-                var href = $(this).data('href');
-                var data = $(this).serialize();
-
-                $.ajax({
-                    method: 'DELETE',
-                    url: href,
-                    dataType: 'json',
-                    data: data,
-                    success: function (result) {
-                        if (result.success == true) {
-                            toastr.success(result.msg);
-                            tax_rates_table.ajax.reload();
-                            tax_groups_table.ajax.reload();
-                        } else {
-                            toastr.error(result.msg);
-                        }
-                    },
-                });
-            }
         });
     });
 
@@ -657,9 +544,7 @@ $(document).ready(function () {
                 }
             },
         },
-        order: [
-            [1, 'desc']
-        ],
+        order: [[1, 'desc']],
         columns: columns,
         fnDrawCallback: function (oSettings) {
             __currency_convert_recursively($('#contact_table'));
@@ -854,10 +739,10 @@ $(document).ready(function () {
                 },
             });
 
-            $('#contact_add_form').trigger('contactFormvalidationAdded');
+        $('#contact_add_form').trigger('contactFormvalidationAdded');
 
-            // Trigger change to take effect
-            $('select#contact_type_select').trigger('change');
+        // Trigger change to take effect
+        $('select#contact_type_select').trigger('change');
     });
 
     $(document).on('click', '.edit_contact_button', function (e) {

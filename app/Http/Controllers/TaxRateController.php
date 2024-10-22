@@ -123,8 +123,8 @@ class TaxRateController extends Controller
             $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'coa_id']);
             $input['business_id'] = $request->session()->get('user.business_id');
             $input['created_by'] = $request->session()->get('user.id');
-            $input['amount'] = $this->taxUtil->num_uf($input['amount']);
-            $input['amount_non_npwp'] = $this->taxUtil->num_uf($input['amount_non_npwp']);
+            $input['amount'] = $this->taxUtil->num_uf($input['amount']) / 100;
+            $input['amount_non_npwp'] = $this->taxUtil->num_uf($input['amount_non_npwp']) / 100;
             $input['for_tax_group'] = !empty($request->for_tax_group) ? 1 : 0;
 
             $tax_rate = TaxRate::create($input);
@@ -141,8 +141,7 @@ class TaxRateController extends Controller
                 'msg' => __('messages.something_went_wrong'),
             ];
         }
-
-        return $output;
+        return back();
     }
 
     /**
@@ -187,7 +186,6 @@ class TaxRateController extends Controller
 
             // $coa = ChartOfAccount::forDropdown($business_id);
             $coa = ChartOfAccount::query()->where('name', 'LIKE', '%pph%')->pluck('name', 'id');
-
             return view('tax_rate.edit')
                 ->with(compact('tax_rate', 'coa'));
         }
@@ -214,8 +212,8 @@ class TaxRateController extends Controller
                 $tax_rate = TaxRate::where('business_id', $business_id)->findOrFail($id);
                 $tax_rate->tax_object_desc = $input['tax_object_desc'];
                 $tax_rate->tax_object_code = $input['tax_object_code'];
-                $tax_rate->amount = $this->taxUtil->num_uf($input['amount']);
-                $tax_rate->amount_non_npwp = $this->taxUtil->num_uf($input['amount_non_npwp']);
+                $tax_rate->amount = $this->taxUtil->num_uf($input['amount']) / 100;
+                $tax_rate->amount_non_npwp = $this->taxUtil->num_uf($input['amount_non_npwp']) / 100;
                 $tax_rate->name = $input['name'];
                 $tax_rate->for_tax_group = !empty($request->for_tax_group) ? 1 : 0;
                 $tax_rate->coa_id = $input['coa_id'];
@@ -233,6 +231,8 @@ class TaxRateController extends Controller
                     'success' => true,
                     'msg' => __('tax_rate.updated_success'),
                 ];
+
+                redirect()->back();
             } catch (Exception $e) {
                 \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
@@ -306,9 +306,9 @@ class TaxRateController extends Controller
         }
 
         $business_id = request()->session()->get('user.business_id');
+
         $props = $request->all();
         if (request()->ajax()) {
-
             $tax_rates = TaxRate::where('tax_rates.business_id', $business_id)
                 ->select([
                     'tax_rates.tax_object_desc',
@@ -335,30 +335,8 @@ class TaxRateController extends Controller
                 $q->where('coa.id', '=', $props['coa_id']);
             });
 
-            // $searchValue = null;
-            // if ($request->has('search') && !empty($request->search['value'])) {
-            //     $searchValue = $request->search['value'];
-            //     $tax_rates->where(function ($query) use ($searchValue) {
-            //         $query->where('tax_rates.tax_object_desc', 'LIKE', "%{$searchValue}%")
-            //             ->orWhere('tax_rates.tax_object_code', 'LIKE', "%{$searchValue}%")
-            //             ->orWhere('tax_rates.name', 'LIKE', "%{$searchValue}%")
-            //             ->orWhere('coa.name', 'LIKE', "%{$searchValue}%");
-            //     });
-            // }
 
-            // return Datatables::of($tax_rates)
             return datatables()->eloquent($tax_rates)
-                // ->addColumn(
-                //     'action',
-                //     ' @can("tax_rate.update")
-                //     <button data-href="{{action(\'App\Http\Controllers\TaxRateController@edit\', [$id])}}" class="btn btn-xs btn-primary edit_tax_rate_button"><i class="glyphicon glyphicon-edit"></i></button>
-                //         &nbsp;
-                //     @endcan
-                //     @can("tax_rate.delete")
-                //         <button data-href="{{action(\'App\Http\Controllers\TaxRateController@destroy\', [$id])}}" class="btn btn-xs btn-danger delete_tax_rate_button"><i class="glyphicon glyphicon-trash"></i></button>
-                //     @endcan
-                //     '
-                // )
                 ->addColumn('action', function ($tax_rate) {
                     $editButton = '';
                     $deleteButton = '';
@@ -373,20 +351,6 @@ class TaxRateController extends Controller
 
                     return $editButton . ' ' . $deleteButton;
                 })
-                // ->editColumn(
-                //     'name',
-                //     '
-                //     @if($for_tax_group == 1) 
-                //     {{$name}} 
-                //         <small>
-                //             (
-                //             @lang("lang_v1.for_tax_group_only")
-                //             )
-                //         </small> 
-                //         @else {{$name}} 
-                //     @endif
-                //     '
-                // )
                 ->editColumn('name', function ($tax_rate) {
                     if ($tax_rate->for_tax_group == 1) {
                         return $tax_rate->name . ' <small>(' . __('lang_v1.for_tax_group_only') . ')</small>';
@@ -394,18 +358,11 @@ class TaxRateController extends Controller
                         return $tax_rate->name;
                     }
                 })
-                // ->editColumn('amount', '
-                // {{@num_format($amount)}}
-                // ') 
-                // ->removeColumn('for_tax_group')
-                // ->removeColumn('id')
-                // ->removeColumn('coa_id')
-                // ->rawColumns([0, 6])
                 ->rawColumns(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name,', 'coa_name', 'coa_code', 'action'])
                 ->make(true);
         }
 
-        $coa = ChartOfAccount::forDropdown($business_id);
+        $coa = ChartOfAccount::query()->where('name', 'LIKE', '%pph%')->pluck('name', 'id');
         return view('tax_rate.setting')
             ->with(compact('coa'));
     }
@@ -413,7 +370,6 @@ class TaxRateController extends Controller
     public function budgetRequestTable(Request $request)
     {
         if (request()->ajax()) {
-
             $query = (new BudgetService())
                 ->getDetailBudgetRequest()
                 ->with([

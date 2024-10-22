@@ -152,6 +152,7 @@
                 $('#tax_list_filter_date_range').val('');
                 budget_table.ajax.reload();
             });
+
             budget_table = $('#table-tax-budget').DataTable({
                 processing: true,
                 serverSide: true,
