@@ -16,43 +16,46 @@
     <section class="content">
 
         @component('components.widget', ['class' => 'box-primary', 'title' => __('tax_rate.all_your_tax_rates')])
-        <div class="row">
-            <div class="container-fluid">
-                <div class="row">
-                    {{-- <div class="col-md-3">
-                        <div class="form-group">
-                            {!! Form::label('tax_object_desc', __( 'tax_rate.tax_object_description' ) . ':*') !!}
-                              {!! Form::text('tax_object_desc', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_description' )]); !!}
-                          </div>
-                    </div> --}}
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            {!! Form::label('tax_object_code', __( 'tax_rate.tax_object_code' ) . ':*') !!} 
-                              {!! Form::text('tax_object_code', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.tax_object_code' )]); !!}
-                          </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            {!! Form::label('wht_art_name', __( 'tax_rate.wht_art' ) . ':*') !!}
-                              {!! Form::text('wht_art_name', null, ['class' => 'form-control', 'required', 'placeholder' => __( 'tax_rate.wht_art' )]); !!}
-                          </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('coa_id', __('Chart Of Account') . ':') !!} 
-                                {!! Form::select('coa_id', $coa,null, [
-                                    'class' => 'form-control select2',
+            <div class="row">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                {!! Form::label('tax_object_code', __('tax_rate.tax_object_code') . ':*') !!}
+                                {!! Form::text('tax_object_code', null, [
+                                    'class' => 'form-control',
                                     'required',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('Chart Of Account'),
+                                    'placeholder' => __('tax_rate.tax_object_code'),
+                                    'id' => 'tax_object_code',
                                 ]) !!}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                {!! Form::label('wht_art_name', __('tax_rate.wht_art') . ':*') !!}
+                                {!! Form::text('wht_art_name', null, [
+                                    'class' => 'form-control',
+                                    'required',
+                                    'placeholder' => __('tax_rate.wht_art'),
+                                ]) !!}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div>
+                                    {!! Form::label('coa_id', __('Chart Of Account') . ':') !!}
+                                    {!! Form::select('coa_id', $coa, null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Chart Of Account'),
+                                    ]) !!}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
             @can('tax_rate.create')
                 @slot('tool')
@@ -139,74 +142,118 @@
 
 @endsection
 
-<script type="text/javascript">
-    // $(document).ready(function(){
+@section('javascript')
+    <script>
+        $(document).ready(function() {
+            //Tax Rates table
+            var tax_rates_table = $('#tax_rates_table').DataTable({
+                processing: true,
+                serverSide: true,
+                pageLength: 25,
+                // ajax: '/tax-rates/setting',
+                ajax: {
+                    url: '/tax-rates/setting',
+                    data: function(d) {
+                        // d.tax_desc = $('#tax_object_desc').val();
+                        d.tax_code = $('#tax_object_code').val();
+                        d.wht_art = $('#wht_art_name').val();
+                        d.coa_id = $('#coa_id').val();
+                    },
+                },
+                columns: [{
+                        data: 'tax_object_desc',
+                    },
+                    {
+                        data: 'tax_object_code',
+                    },
+                    {
+                        data: 'amount',
+                        render: function(data, type, row) {
+                            // Convert decimal to percentage
+                            var percentage = parseFloat(data) * 100 + '%';
+                            return percentage;
+                        },
+                    },
+                    {
+                        data: 'amount_non_npwp',
+                        render: function(data, type, row) {
+                            // Convert decimal to percentage
+                            var percentage = parseFloat(data) * 100 + '%';
+                            return percentage;
+                        },
+                    },
+                    {
+                        data: 'name',
+                    },
+                    {
+                        data: 'coa_name',
+                        searchable: false,
+                    },
+                    {
+                        data: 'coa_code',
+                        searchable: false,
+                    },
+                    {
+                        data: 'action',
+                        orderable: false,
+                        searchable: false,
+                    },
+                ],
+                columnDefs: [{
+                    targets: 2,
+                    orderable: false,
+                    searchable: false,
+                }, ],
+            });
 
-    //     var tax_rates_table = $('#tax_rates_table').DataTable({
-    //         processing: true,
-    //         serverSide: true,
-    //         pageLength: 25,
-    //         // ajax: '/tax-rates/setting',
-    //         ajax: {
-    //             url: '/tax-rates/setting',
-    //             data: function(d){
-    //                 // d.tax_desc = $('#tax_object_desc').val();
-    //                 d.tax_code = $('#tax_object_code').val();
-    //                 d.wht_art = $('#wht_art_name').val();
-    //                 d.coa_id = $('#coa_id').val();
-    //             },
-    //         },
-    //         columns: [
-    //             {
-    //                 data: 'tax_object_desc',
-    //             },
-    //             {
-    //                 data: 'tax_object_code',
-    //             },
-    //             {
-    //                 data: 'amount',
-    //             },
-    //             {
-    //                 data: 'amount_non_npwp',
-    //             },
-    //             {
-    //                 data: 'name',
-    //             },
-    //             {
-    //                 data: 'coa_name',
-    //             },
-    //             {
-    //                 data: 'coa_code',
-    //             },
-    //             {
-    //                 data: 'action',
-    //                 orderable: false,
-    //                 searchable: false,
-    //             },
-    //         ],
-    //         columnDefs: [
-    //             {
-    //                 targets: 2,
-    //                 orderable: false,
-    //                 searchable: false,
-    //             },
-    //         ],
-    //     });
-    
-    //     $(document).on('change', '#tax_object_desc', function() {
-    //         fetchDataTaxRate();
-    //     });
-    //     $(document).on('change', '#tax_object_code', function() {
-    //         fetchDataTaxRate();
-    //     });
-    //     $(document).on('change', '#wht_art_name', function() {
-    //         fetchDataTaxRate();
-    //     });
-    //     $(document).on('change', '#coa_id', function() {
-    //         fetchDataTaxRate();
-    //     });
-    //     function fetchDataTaxRate() {
-    //         tax_rates_table.ajax.reload();
-    //     }        
-    // });
-</script>
+
+            $(document).on('change', '#tax_object_desc', function() {
+                fetchDataTaxRate();
+            });
+            $(document).on('change', '#tax_object_code', function() {
+                fetchDataTaxRate();
+            });
+            $(document).on('change', '#wht_art_name', function() {
+                fetchDataTaxRate();
+            });
+            $(document).on('change', '#coa_id', function() {
+                fetchDataTaxRate();
+            });
+
+            function fetchDataTaxRate() {
+                tax_rates_table.ajax.reload();
+            }
+
+            $(document).on('click', 'button.delete_tax_rate_button', function() {
+                swal({
+                    title: LANG.sure,
+                    text: LANG.confirm_delete_tax_rate,
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        var href = $(this).data('href');
+                        var data = $(this).serialize();
+
+                        $.ajax({
+                            method: 'DELETE',
+                            url: href,
+                            dataType: 'json',
+                            data: data,
+                            success: function(result) {
+                                if (result.success == true) {
+                                    toastr.success(result.msg);
+                                    tax_rates_table.ajax.reload();
+                                    tax_groups_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                            },
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+@endsection
