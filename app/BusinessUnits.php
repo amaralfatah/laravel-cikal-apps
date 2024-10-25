@@ -317,7 +317,7 @@ class BusinessUnits extends Model
 			return $query->get();
 		}
 
-		return $query->paginate($request->size ?? 10);
+		return $query->paginate($request->size ?? 99999999);
 	}
 
 	public function shareBillRates(): HasMany
