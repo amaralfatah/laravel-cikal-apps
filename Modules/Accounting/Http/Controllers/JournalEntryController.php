@@ -282,7 +282,7 @@ class JournalEntryController extends Controller
 			})
 			->orderBy('account_type')
 			->orderBy('name')
-			->paginate($request->size ?? 10);
+			->paginate($request->size ?? 99999999);
 
 		return response()->json(['data' => $chartOfAccounts]);
 	}

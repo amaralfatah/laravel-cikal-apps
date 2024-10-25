@@ -261,7 +261,7 @@
                         <div class="col-md-4">
                             <div class="form-group">
                                 {!! Form::label('coa_id', __('tax_rate.coa') . ':') !!}
-                                {!! Form::select('coa_id', $coa ?? [], null, [
+                                {!! Form::select('coa_id', [], null, [
                                     'class' => 'form-control select2',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('tax_rate.coa'),
@@ -727,6 +727,43 @@
         }
     }
 
+    function initChartOfAccountSelect2() {
+        const businessEntityId = $("#business_entities_id").val();
+        const businessSiteId = $("#business_sites_id").val();
+
+        $('select#coa_id').select2({
+            dropdownParent: $("#create-contact-modal"),
+            placeholder: "{{ __('Charts Of Accounts') }}",
+            allowClear: true,
+            width: '100%',
+            ajax: {
+                url: "/accounting/chart_of_account/get-chart-of-account-options",
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        search: params.term,
+                        page: params.page,
+                        business_entities_id: businessEntityId,
+                        business_sites_id: businessSiteId,
+                    };
+                },
+                processResults: function(res) {
+                    const results = (res.data.data || []).map(function(item) {
+                        return {
+                            id: item.id,
+                            text: item.label
+                        };
+                    });
+
+                    return {
+                        results: results
+                    };
+                }
+            },
+        });
+    }
+
     $(function() {
         $('#type').select2();
         $('#contact_type_select').select2();
@@ -742,6 +779,7 @@
             initBusinessEntitySelect2();
             initBusinessSiteSelect2();
             initBusinessUnitSelect2();
+            initChartOfAccountSelect2();
 
             let $businessEntitiesSelect = $('#create-contact-modal #business_entities_id');
             $businessEntitiesSelect.on('change', function(e) {
@@ -755,6 +793,10 @@
                 $('#create-contact-modal #business_units_id').val(null).trigger('change');
                 $('#create-contact-modal #business_units_id').empty();
                 initBusinessUnitSelect2();
+
+                $('#coa_id').val(null).trigger('change');
+                $('#coa_id').empty();
+                initChartOfAccountSelect2();
             });
         }, 500);
     });

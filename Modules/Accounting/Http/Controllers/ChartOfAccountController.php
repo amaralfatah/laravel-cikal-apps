@@ -946,7 +946,7 @@ class ChartOfAccountController extends Controller
                 $query->orWhere('id', $request->include_id);
             })
             ->orderBy('accounting_code')
-            ->paginate($request->size ?? 10);
+            ->paginate($request->size ?? 99999999);
 
         return response()->json(['data' => $chartOfAccounts]);
     }
@@ -974,7 +974,7 @@ class ChartOfAccountController extends Controller
             })
             ->orderBy('accounting_code')
             ->orderBy('name')
-            ->paginate($request->size ?? 10);
+            ->paginate($request->size ?? 99999999);
 
         return response()->json(['data' => $results]);
     }
@@ -1002,7 +1002,7 @@ class ChartOfAccountController extends Controller
             })
             ->orderBy('accounting_code')
             ->orderBy('name')
-            ->paginate($request->size ?? 10);
+            ->paginate($request->size ?? 99999999);
 
         return response()->json(['data' => $results]);
     }

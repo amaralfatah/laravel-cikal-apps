@@ -36,6 +36,7 @@ use App\Events\ContactCreatedOrModified;
 use App\Services\CoreServices;
 use App\TaxRate;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use PhpOffice\PhpSpreadsheet\Style\ConditionalFormatting\Wizard\Blanks;
 
@@ -612,14 +613,6 @@ class ContactController extends Controller
 		$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 		$taxRates = TaxRate::forDropdown($business_id);
 
-		$coa = CoreServices::getPermittedChartOfAccountsQuery($request)
-			->select()
-			->addSelect(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS label"))
-			->where(function ($query) {
-				$query->whereNotNull('gl_code')
-					->orWhereNotNull('accounting_code');
-			})->pluck('name', 'id') ?? [];
-
 		return view('contact.create')
 			->with(compact(
 				'types',
@@ -628,7 +621,6 @@ class ContactController extends Controller
 				'module_form_parts',
 				'users',
 				'taxRates',
-				'coa'
 			));
 	}
 
@@ -674,7 +666,7 @@ class ContactController extends Controller
 			}
 
 			if (empty($props['coa_id'])) {
-				return response()->json(['success' => false, 'msg' => 'please input coa code']);
+				return response()->json(['success' => false, 'msg' => 'please select the chart of account']);
 			}
 
 			if (empty($props['custom_field1']) || empty($props['custom_field2']) || empty($props['custom_field3']) || empty($props['custom_field4'])) {
@@ -919,17 +911,10 @@ class ContactController extends Controller
 			$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 			$taxRates = TaxRate::forDropdown($business_id);
 
-			$coa = CoreServices::getPermittedChartOfAccountsQuery($request)
-				->select()
-				->addSelect(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS label"))
-				->where(function ($query) {
-					$query->whereNotNull('gl_code')
-						->orWhereNotNull('accounting_code');
-				})->pluck('name', 'id') ?? [];
-
 			$selectedBusinessEntity = BusinessLocation::where('id', $contact->business_entities_id)->first();
 			$selectedBusinessSite = BusinessEntities::where('id', $contact->business_sites_id)->first();
 			$selectedBusinessUnit = BusinessUnits::where('id', $contact->business_units_id)->first();
+			$selectedChartOfAccount = ChartOfAccount::where('id', $contact->coa_id)->first();
 
 			return view('contact.edit')
 				->with(compact(
@@ -939,10 +924,10 @@ class ContactController extends Controller
 					'opening_balance',
 					'users',
 					'taxRates',
-					'coa',
 					'selectedBusinessEntity',
 					'selectedBusinessSite',
-					'selectedBusinessUnit'
+					'selectedBusinessUnit',
+					'selectedChartOfAccount'
 				));
 		}
 	}
@@ -972,6 +957,10 @@ class ContactController extends Controller
 			if (!empty($props['business_entities_id']) && empty($props['business_sites_id'])) {
 				return response()->json(['success' => false, 'msg' => 'business site is required when business entities is selected']);
 			}
+		}
+
+		if (empty($props['coa_id'])) {
+			return response()->json(['success' => false, 'msg' => 'please select the chart of account']);
 		}
 
 		if (request()->ajax()) {
