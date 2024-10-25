@@ -608,12 +608,6 @@ class ContactController extends Controller
 		$businessSites = BusinessEntities::where('business_id', $businessId)->pluck('name', 'id');
 		$businessUnits = BusinessUnits::where('is_active', '1')->where('business_id', '1')->pluck('name', 'id');
 
-		$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
-		$defaultEntity = $businessIdentityDefault ? $businessIdentityDefault->id : null;
-		$defaultSite = collect($businessIdentityDefault->businessEntities ?? [])->first()->id ?? null;
-		$businessUnits = BusinessUnits::where('business_sites_id', $defaultSite)->pluck('name', 'id');
-		$businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
-
 		//Added check because $users is of no use if enable_contact_assign if false
 		$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 		$taxRates = TaxRate::forDropdown($business_id);
@@ -630,10 +624,6 @@ class ContactController extends Controller
 			->with(compact(
 				'types',
 				'customer_groups',
-				'businessEntities',
-				'businessSites',
-				'businessUnits',
-				'businessIdentityDefault',
 				'selected_type',
 				'module_form_parts',
 				'users',
@@ -667,29 +657,27 @@ class ContactController extends Controller
 
 			$props = $request->all();
 
-			if (blank($props['type'])) {
+			if (empty($props['type'])) {
 				return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
 			}
 
+			// Entities, sites, and units selection are only available for suppliers
 			if ($props['type'] == 'supplier') {
-				if (blank($props['business_entities_id'])) {
-					return response()->json(['success' => false, 'msg' => 'please select business entities']);
-				}
-
-				if (blank($props['business_sites_id'])) {
-					return response()->json(['success' => false, 'msg' => 'please select business site']);
+				// Business entities and sites are optional, but when the entity is selected, the site is required
+				if (!empty($props['business_entities_id']) && empty($props['business_sites_id'])) {
+					return response()->json(['success' => false, 'msg' => 'business site is required when business entities is selected']);
 				}
 			}
 
-			if (blank($props['tax_rates_id'])) {
+			if (empty($props['tax_rates_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please input tax rates']);
 			}
 
-			if (blank($props['coa_id'])) {
+			if (empty($props['coa_id'])) {
 				return response()->json(['success' => false, 'msg' => 'please input coa code']);
 			}
 
-			if (blank($props['custom_field1']) || blank($props['custom_field2']) || blank($props['custom_field3']) || blank($props['custom_field4'])) {
+			if (empty($props['custom_field1']) || empty($props['custom_field2']) || empty($props['custom_field3']) || empty($props['custom_field4'])) {
 				return response()->json(['success' => false, 'msg' => 'please input bank field collections']);
 			}
 
@@ -931,15 +919,6 @@ class ContactController extends Controller
 			$users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
 			$taxRates = TaxRate::forDropdown($business_id);
 
-			$businessId = auth()->user()->business_id;
-			$businessEntities = BusinessLocation::where('business_id', $businessId)->pluck('name', 'id');
-			$businessSites = BusinessEntities::where('business_id', $businessId)->pluck('name', 'id');
-			$businessUnits = BusinessUnits::where('is_active', '1')->where('business_id', '1')->pluck('name', 'id');
-
-			$businessIdentityDefault = (new CoreServices())->getIdentityDefault(session('business.id'), $businessEntities, $businessSites, $businessUnits);
-			$businessSites = BusinessEntities::siteByEntities($contact->business_entities_id);
-			$businessUnits = BusinessUnits::unitBysites($contact->business_sites_id);
-
 			$coa = CoreServices::getPermittedChartOfAccountsQuery($request)
 				->select()
 				->addSelect(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS label"))
@@ -948,8 +927,23 @@ class ContactController extends Controller
 						->orWhereNotNull('accounting_code');
 				})->pluck('name', 'id') ?? [];
 
+			$selectedBusinessEntity = BusinessLocation::where('id', $contact->business_entities_id)->first();
+			$selectedBusinessSite = BusinessEntities::where('id', $contact->business_sites_id)->first();
+			$selectedBusinessUnit = BusinessUnits::where('id', $contact->business_units_id)->first();
+
 			return view('contact.edit')
-				->with(compact('contact', 'types', 'customer_groups', 'businessEntities', 'businessSites', 'businessUnits', 'businessIdentityDefault', 'opening_balance', 'users', 'taxRates', 'coa'));
+				->with(compact(
+					'contact',
+					'types',
+					'customer_groups',
+					'opening_balance',
+					'users',
+					'taxRates',
+					'coa',
+					'selectedBusinessEntity',
+					'selectedBusinessSite',
+					'selectedBusinessUnit'
+				));
 		}
 	}
 
@@ -968,17 +962,15 @@ class ContactController extends Controller
 
 		$props = $request->all();
 
-		if (blank($props['type'])) {
+		if (empty($props['type'])) {
 			return response()->json(['success' => false, 'msg' => 'please select type of vendor']);
 		}
 
+		// Entities, sites, and units selection are only available for suppliers
 		if ($props['type'] == 'supplier') {
-			if (blank($props['business_entities_id'])) {
-				return response()->json(['success' => false, 'msg' => 'please select business entities']);
-			}
-
-			if (blank($props['business_sites_id'])) {
-				return response()->json(['success' => false, 'msg' => 'please select business site']);
+			// Business entities and sites are optional, but when the entity is selected, the site is required
+			if (!empty($props['business_entities_id']) && empty($props['business_sites_id'])) {
+				return response()->json(['success' => false, 'msg' => 'business site is required when business entities is selected']);
 			}
 		}
 
@@ -1075,6 +1067,15 @@ class ContactController extends Controller
 				if ($input['type'] != 'supplier' && $input['type'] != 'both') {
 					$input['business_entities_id'] = null;
 					$input['business_sites_id'] = null;
+					$input['business_units_id'] = null;
+				}
+
+				if (empty($input['business_entities_id'])) {
+					$input['business_sites_id'] = null;
+					$input['business_units_id'] = null;
+				}
+
+				if (empty($input['business_sites_id'])) {
 					$input['business_units_id'] = null;
 				}
 

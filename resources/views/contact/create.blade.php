@@ -17,7 +17,7 @@
     }
 @endphp
 
-<div class="modal-dialog modal-lg" role="document">
+<div id="create-contact-modal" class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
         <form action="{{ $url }}" method="POST" id="{{ $form_id }}">
             <div class="modal-header">
@@ -30,10 +30,9 @@
                 <div class="row">
                     <div class="col-md-4 supplier_fields">
                         <div class="form-group">
-                            {!! Form::label('business_entities_id', __('business.business_entities') . ':*') !!}
-                            {!! Form::select('business_entities_id', $businessEntities, null, [
-                                'class' => 'form-control select2 business_entities_select',
-                                'required',
+                            {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                            {!! Form::select('business_entities_id', [], null, [
+                                'class' => 'form-control business_entities_select',
                                 'style' => 'width: 100%;',
                                 'placeholder' => __('business.business_entities'),
                             ]) !!}
@@ -41,33 +40,22 @@
                     </div>
                     <div class="col-md-4 supplier_fields">
                         <div class="form-group">
-                            {!! Form::label('business_sites_id', __('business.business_locations') . ':*') !!}
-                            {!! Form::select(
-                                'business_sites_id',
-                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
-                                null,
-                                [
-                                    'class' => 'form-control select2 business_sites_select',
-                                    'required',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('business.business_locations'),
-                                ],
-                            ) !!}
+                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                            {!! Form::select('business_sites_id', [], null, [
+                                'class' => 'form-control business_sites_select',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('business.business_locations'),
+                            ]) !!}
                         </div>
                     </div>
                     <div class="col-md-4 supplier_fields">
                         <div class="form-group">
                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
-                            {!! Form::select(
-                                'business_units_id',
-                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
-                                null,
-                                [
-                                    'class' => 'form-control select2',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('business.business_units'),
-                                ],
-                            ) !!}
+                            {!! Form::select('business_units_id', [], null, [
+                                'class' => 'form-control',
+                                'style' => 'width: 100%;',
+                                'placeholder' => __('business.business_units'),
+                            ]) !!}
                         </div>
                     </div>
                     <div class="clearfix"></div>
@@ -255,8 +243,9 @@
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <button type="button" class="btn btn-primary center-block more_btn" style="margin: 0; margin-top: 10px;"
-                            data-target="#more_div">@lang('lang_v1.more_info') <i class="fa fa-chevron-down"></i></button>
+                        <button type="button" class="btn btn-primary center-block more_btn"
+                            style="margin: 0; margin-top: 10px;" data-target="#more_div">@lang('lang_v1.more_info') <i
+                                class="fa fa-chevron-down"></i></button>
                     </div>
                     <div id="more_div" class="hide">
                         {!! Form::hidden('position', null, ['id' => 'position']) !!}
@@ -621,39 +610,124 @@
 </div><!-- /.modal-dialog -->
 
 <script type="text/javascript">
-    function getSites() {
-        const data = {
-            entities_id: $('#business_entities_id').val(),
-        };
+    function initBusinessEntitySelect2() {
+        $('#create-contact-modal #business_entities_id').select2({
+            width: '100%',
+            placeholder: "{{ __('business.business_entities') }}",
+            allowClear: true,
+            ajax: {
+                url: "/accounting/business-entity-options",
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        search: params.term,
+                        page: params.page,
+                    };
+                },
+                processResults: function(res) {
+                    const results = (res.data.data || []).map(function(item) {
+                        return {
+                            id: item.id,
+                            text: item.label
+                        };
+                    });
 
-        $.ajax({
-            method: 'GET',
-            url: '/business-entities/get-entities',
-            dataType: 'html',
-            data: data,
-            success: function(result) {
-                $('select#business_sites_id').html(result);
-            },
-        });
-    }
-
-    function getUnits() {
-        let data = {
-            sites_id: $("#business_sites_id").val()
-        };
-
-        $.ajax({
-            method: 'GET',
-            url: '/business-units/get-units',
-            dataType: 'html',
-            data: data,
-            success: function(result) {
-                $('select#business_units_id').html(result);
+                    return {
+                        results: results
+                    };
+                }
             }
         });
     }
 
-    $(document).ready(function() {
+    function initBusinessSiteSelect2() {
+        const entityId = $('#create-contact-modal #business_entities_id').val();
+
+        if (entityId) {
+            $('#create-contact-modal #business_sites_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_locations') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        } else {
+            $('#create-contact-modal #business_sites_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_locations') }}",
+            });
+            $('#create-contact-modal #business_sites_id').val(null).trigger('change');
+        }
+    }
+
+    function initBusinessUnitSelect2() {
+        const entityId = $('#create-contact-modal #business_entities_id').val();
+        const siteId = $('#create-contact-modal #business_sites_id').val();
+
+        if (entityId && siteId) {
+            $('#create-contact-modal #business_units_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_units') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        } else {
+            $('#create-contact-modal #business_units_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_units') }}",
+            });
+            $('#create-contact-modal #business_units_id').val(null).trigger('change');
+        }
+    }
+
+    $(function() {
         $('#type').select2();
         $('#contact_type_select').select2();
         $('#is_npwp').select2();
@@ -663,18 +737,25 @@
             e.preventDefault();
         });
 
-        let $businessEntitiesSelect = $('#business_entities_id');
-        $businessEntitiesSelect.on('select2:select', function(e) {
-            getSites();
-        });
+        // Add timeout because it's being overridden by select2
+        setTimeout(() => {
+            initBusinessEntitySelect2();
+            initBusinessSiteSelect2();
+            initBusinessUnitSelect2();
 
-        let $businessSitesSelect = $('#business_sites_id');
-        $businessSitesSelect.on('select2:select', function(e) {
-            getUnits();
-        });
+            let $businessEntitiesSelect = $('#create-contact-modal #business_entities_id');
+            $businessEntitiesSelect.on('change', function(e) {
+                $('#create-contact-modal #business_sites_id').val(null).trigger('change');
+                $('#create-contact-modal #business_sites_id').empty();
+                initBusinessSiteSelect2();
+            });
+
+            let $businessSitesSelect = $('#create-contact-modal #business_sites_id');
+            $businessSitesSelect.on('change', function(e) {
+                $('#create-contact-modal #business_units_id').val(null).trigger('change');
+                $('#create-contact-modal #business_units_id').empty();
+                initBusinessUnitSelect2();
+            });
+        }, 500);
     });
-
-    // $(document).on('shown.bs.modal', '.contact_modal', function(e) {
-    //     $('#type').select2();
-    // });
 </script>
