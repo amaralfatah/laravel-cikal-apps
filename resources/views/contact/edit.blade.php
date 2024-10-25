@@ -1,6 +1,5 @@
-<div class="modal-dialog modal-lg" role="document">
+<div id="edit-contact-modal" class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-
         @php
             if (isset($update_action)) {
                 $url = $update_action;
@@ -30,27 +29,30 @@
                 <div class="col-md-4 supplier_fields">
                     <div class="form-group">
                         <div>
-                            {!! Form::label('business_entities_id', __('business.business_entities') . ':*') !!}
-                            {!! Form::select('business_entities_id', $businessEntities, $contact->business_entities_id ?? null, [
-                                'class' => 'form-control select2 business_entities_select',
-                                'required',
-                                'style' => 'width: 100%;',
-                                'placeholder' => __('business.business_entities'),
-                            ]) !!}
+                            {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                            {!! Form::select(
+                                'business_entities_id',
+                                !empty($selectedBusinessEntity) ? [$selectedBusinessEntity->id => $selectedBusinessEntity->name] : [],
+                                !empty($selectedBusinessEntity) ? $selectedBusinessEntity->id : null,
+                                [
+                                    'class' => 'form-control select2 business_entities_select',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('business.business_entities'),
+                                ],
+                            ) !!}
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4 supplier_fields">
                     <div class="form-group">
                         <div>
-                            {!! Form::label('business_sites_id', __('business.business_locations') . ':*') !!}
+                            {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                             {!! Form::select(
                                 'business_sites_id',
-                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_sites ?? $businessSites : $businessSites,
-                                $contact->business_sites_id ?? null,
+                                !empty($selectedBusinessSite) ? [$selectedBusinessSite->id => $selectedBusinessSite->name] : [],
+                                !empty($selectedBusinessSite) ? $selectedBusinessSite->id : null,
                                 [
                                     'class' => 'form-control select2 business_sites_select',
-                                    'required',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('business.business_locations'),
                                 ],
@@ -64,8 +66,8 @@
                             {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                             {!! Form::select(
                                 'business_units_id',
-                                $businessIdentityDefault ? $businessIdentityDefault->default_dropdown_units ?? $businessUnits : $businessUnits,
-                                $contact->business_units_id ?? null,
+                                !empty($selectedBusinessUnit) ? [$selectedBusinessUnit->id => $selectedBusinessUnit->name] : [],
+                                !empty($selectedBusinessUnit) ? $selectedBusinessUnit->id : null,
                                 [
                                     'class' => 'form-control select2 business_units_select',
                                     'style' => 'width: 100%;',
@@ -751,39 +753,124 @@
 </div><!-- /.modal-dialog -->
 
 <script type="text/javascript">
-    function getSites() {
-        const data = {
-            entities_id: $('#business_entities_id').val(),
-        };
+    function initBusinessEntitySelect2() {
+        $('#edit-contact-modal #business_entities_id').select2({
+            width: '100%',
+            placeholder: "{{ __('business.business_entities') }}",
+            allowClear: true,
+            ajax: {
+                url: "/accounting/business-entity-options",
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        search: params.term,
+                        page: params.page,
+                    };
+                },
+                processResults: function(res) {
+                    const results = (res.data.data || []).map(function(item) {
+                        return {
+                            id: item.id,
+                            text: item.label
+                        };
+                    });
 
-        $.ajax({
-            method: 'GET',
-            url: '/business-entities/get-entities',
-            dataType: 'html',
-            data: data,
-            success: function(result) {
-                $('select#business_sites_id').html(result);
-            },
-        });
-    }
-
-    function getUnits() {
-        let data = {
-            sites_id: $("#business_sites_id").val()
-        };
-
-        $.ajax({
-            method: 'GET',
-            url: '/business-units/get-units',
-            dataType: 'html',
-            data: data,
-            success: function(result) {
-                $('select#business_units_id').html(result);
+                    return {
+                        results: results
+                    };
+                }
             }
         });
     }
 
-    $(document).ready(function() {
+    function initBusinessSiteSelect2() {
+        const entityId = $('#edit-contact-modal #business_entities_id').val();
+
+        if (entityId) {
+            $('#edit-contact-modal #business_sites_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_locations') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        } else {
+            $('#edit-contact-modal #business_sites_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_locations') }}",
+            });
+            $('#edit-contact-modal #business_sites_id').val(null).trigger('change');
+        }
+    }
+
+    function initBusinessUnitSelect2() {
+        const entityId = $('#edit-contact-modal #business_entities_id').val();
+        const siteId = $('#edit-contact-modal #business_sites_id').val();
+
+        if (entityId && siteId) {
+            $('#edit-contact-modal #business_units_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_units') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        } else {
+            $('#edit-contact-modal #business_units_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_units') }}",
+            });
+            $('#edit-contact-modal #business_units_id').val(null).trigger('change');
+        }
+    }
+
+    $(function() {
         $('#type').select2();
         $('#contact_type_select').select2();
         $('#is_npwp').select2();
@@ -793,14 +880,25 @@
             e.preventDefault();
         });
 
-        let $businessEntitiesSelect = $('#business_entities_id');
-        $businessEntitiesSelect.on('select2:select', function(e) {
-            getSites();
-        });
+        // Add timeout because it's being overridden by select2
+        setTimeout(() => {
+            initBusinessEntitySelect2();
+            initBusinessSiteSelect2();
+            initBusinessUnitSelect2();
 
-        let $businessSitesSelect = $('#business_sites_id');
-        $businessSitesSelect.on('select2:select', function(e) {
-            getUnits();
-        });
+            let $businessEntitiesSelect = $('#edit-contact-modal #business_entities_id');
+            $businessEntitiesSelect.on('change', function(e) {
+                $('#edit-contact-modal #business_sites_id').val(null).trigger('change');
+                $('#edit-contact-modal #business_sites_id').empty();
+                initBusinessSiteSelect2();
+            });
+
+            let $businessSitesSelect = $('#edit-contact-modal #business_sites_id');
+            $businessSitesSelect.on('change', function(e) {
+                $('#edit-contact-modal #business_units_id').val(null).trigger('change');
+                $('#edit-contact-modal #business_units_id').empty();
+                initBusinessUnitSelect2();
+            });
+        }, 500);
     });
 </script>
