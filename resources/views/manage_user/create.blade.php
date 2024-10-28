@@ -126,36 +126,9 @@
                                 <h4>@lang('role.access_entities') @show_tooltip(__('tooltip.access_locations_permission'))</h4>
                             </div>
                             <div class="col-md-9 permitted-locations">
-                                {{-- <div class="col-md-12">
-                                    <div class="checkbox">
-                                        <label>
-                                            {!! Form::checkbox('access_all_locations', 'access_all_locations', true, ['class' => 'input-icheck']) !!} {{ __('role.all_locations') }}
-                                        </label>
-                                        @show_tooltip(__('tooltip.all_location_permission'))
-                                    </div>
-                                </div> --}}
-                                {{--          @foreach ($locations as $location)
-                                          <div class="col-md-12">
-                                            <div class="checkbox">
-                                              <label>
-                                                {!! Form::checkbox('location_permissions[]', 'location.' . $location->id, false,
-                                                [ 'class' => 'input-icheck']); !!} {{ $location->name }} @if (!empty($location->location_id))({{ $location->location_id}}) @endif
-                                              </label>
-                                            </div>
-                                          </div>
-                                          @endforeach --}}
-                                {{--            @php --}}
-                                {{--                $modifiedOptionsLocation = []; --}}
-                                {{--                foreach ($locations as $value => $label) { --}}
-                                {{--                    $modifiedOptionsLocation['location.'.$value] = $label; --}}
-                                {{--                } --}}
-                                {{--            @endphp --}}
-                                {{--             {!! Form::select('location_permissions[]', $modifiedOptionsLocation , --}}
-                                {{--                null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', --}}
-                                {{--                'id' => 'location_permissions[]','placeholder' => __('role.all_locations')]); !!} --}}
                                 <div class="form-group">
                                     {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                    {!! Form::select('business_entities_id', $businessEntities, null, [
+                                    {!! Form::select('business_entities_id', [], null, [
                                         'class' => 'form-control select2',
                                         'style' => 'width: 100%;',
                                         'placeholder' => __('business.business_entities'),
@@ -170,31 +143,6 @@
                                 </h4>
                             </div>
                             <div class="col-md-9 permitted-locations">
-                                {{-- <div class="col-md-12">
-                                    <div class="checkbox">
-                                        <label>{!! Form::checkbox('access_all_locations_entities', 'access_all_locations', true, ['class' => 'input-icheck']) !!} {{ __('role.all_locations') }}</label>
-                                        @show_tooltip(__('tooltip.all_location_permission'))
-                                    </div>
-                                </div> --}}
-                                {{-- @foreach ($locationsEntities as $sites)
-                                 <div class="col-md-12">
-                                   <div class="checkbox">
-                                     <label>
-                                       {!! Form::checkbox('location_entities_permissions[]', 'location_entities.' . $sites->id, false,
-                                       [ 'class' => 'input-icheck']); !!} {{ $sites->name }} @if (!empty($sites->id))({{ $sites->alias}}) @endif
-                                     </label>
-                                   </div>
-                                 </div>
-                                 @endforeach --}}
-                                {{--            @php --}}
-                                {{--                $modifiedOptionsEntities = []; --}}
-                                {{--                foreach ($locationsEntities as $value => $label) { --}}
-                                {{--                    $modifiedOptionsEntities['location_entities.'.$value] = $label; --}}
-                                {{--                } --}}
-                                {{--            @endphp --}}
-                                {{--             {!! Form::select('location_entities_permissions[]', $modifiedOptionsEntities , --}}
-                                {{--                null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', --}}
-                                {{--                'id' => 'location_entities_permissions[]','placeholder' => __('role.all_locations')]); !!} --}}
                                 <div class="form-group">
                                     {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select('business_sites_id', [], null, [
@@ -212,36 +160,6 @@
                                 </h4>
                             </div>
                             <div class="col-md-9 permitted-locations">
-                                {{-- <div class="col-md-12">
-                                    <div class="checkbox">
-                                        <label>
-                                          {!! Form::checkbox('access_all_locations_units', 'access_all_locations', true,
-                                        ['class' => 'input-icheck']); !!} {{ __( 'role.all_locations' ) }}
-                                        </label>
-                                        @show_tooltip(__('tooltip.all_location_permission'))
-                                    </div>
-                                </div> --}}
-                                {{-- @foreach ($locationsUnits as $units)
-                                <div class="col-md-12">
-                                  <div class="checkbox">
-                                    <label>
-                                      {!! Form::checkbox('location_units_permissions[]', 'location_units.' . $units->id, false,
-                                      [ 'class' => 'input-icheck']); !!} {{ $units->name }} @if (!empty($units->id))({{ $units->alias}})
-                                        @endif
-        
-                                    </label>
-                                  </div>
-                                </div>
-                                @endforeach --}}
-                                {{--            @php --}}
-                                {{--                $modifiedOptions = []; --}}
-                                {{--                foreach ($locationsUnits as $value => $label) { --}}
-                                {{--                    $modifiedOptions['location_units.'.$value] = $label; --}}
-                                {{--                } --}}
-                                {{--            @endphp --}}
-                                {{--             {!! Form::select('location_units_permissions[]', $modifiedOptions , --}}
-                                {{--                null, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', 'multiple', --}}
-                                {{--                'id' => 'location_units_permissions[]', 'placeholder' => __('role.all_locations')]); !!} --}}
                                 <div class="form-group">
                                     <div>
                                         {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
@@ -393,11 +311,145 @@
 @endsection
 @section('javascript')
     <script type="text/javascript">
+        function initBusinessEntitySelect2() {
+            $('#business_entities_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_entities') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initBusinessSiteSelect2() {
+            const entityId = $('#business_entities_id').val();
+
+            if (entityId) {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            results.unshift({
+                                id: `all_sites_in_entity:${entityId}`,
+                                text: "All Sites and Units"
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                $('#business_sites_id').removeAttr('disabled');
+            } else {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                });
+                $('#business_sites_id').val(null).trigger('change');
+                $('#business_sites_id').attr('disabled', 'disabled');
+            }
+        }
+
+        function initBusinessUnitSelect2() {
+            const entityId = $('#business_entities_id').val();
+            const siteId = $('#business_sites_id').val();
+
+            if (entityId && siteId && !siteId.includes('all_sites_in_entity')) {
+                $('#business_units_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-unit-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId,
+                                business_site_id: siteId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            results.unshift({
+                                id: `all_units_in_site:${siteId}`,
+                                text: "All Units"
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                $('#business_units_id').removeAttr('disabled');
+            } else {
+                $('#business_units_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                });
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').attr('disabled', 'disabled');
+            }
+        }
+
         let dataTable = [];
         let groupedData = [];
         let selections = [];
         let userPermittedLocations = @json($userPermittedLocations ?? []);
         dataTable = userPermittedLocations;
+
         let table = $('#user-locations').DataTable({
             data: dataTable,
             'searching': false,
@@ -442,61 +494,20 @@
             ],
         });
 
-        $(document).on('click', '.create-permission-location', function(e) {
-            const id = this.id
-            e.preventDefault();
-            if (id == 'add-selection') {
-                let data = getAllInput();
-                if (data) {
-                    dataTable.push(data);
-                    groupedData = getGroupData(dataTable, ['business_entities_id', 'business_sites_id'])
-                    dataTable = [];
-                    Object.keys(groupedData).forEach(function(data) {
-                        groupedData[data].forEach(function(d) {
-                            dataTable.push(d)
-                        })
-                    })
-                    reloadTable();
-                }
+        function getSelectedLocationPermissions() {
+            let site_name = ($('#business_sites_id  option:selected').text());
+            let unit_name = ($('#business_units_id  option:selected').text());
+            let entity_name = ($('#business_entities_id  option:selected').text());
 
-            } else if (id == 'clear-selection') {
-                dataTable = [];
-                groupedData = [];
-                selections = [];
-                reloadTable()
-                // clearTableHtml()
-            } else if (id == 'delete-selection') {
-
-                dataTable = removeDataTableBySelections()
-                reloadTable()
-
-            }
-        });
-        $(document).on('change', '#business_entities_id', function() {
-            getSites();
-        });
-
-
-        $(document).on('change', '#business_sites_id', function() {
-            getUnits();
-        });
-
-        table.on('click', 'tbody tr', function(e) {
-            e.currentTarget.classList.toggle('selected');
-        });
-
-        function getAllInput() {
-            let site_name = ($('#business_sites_id  option:selected').text())
-            let unit_name = ($('#business_units_id  option:selected').text())
-            let entity_name = ($('#business_entities_id  option:selected').text())
-
-            var values = {
+            let values = {
                 'site_name': checkEmptyString(site_name, null),
                 'unit_name': checkEmptyString(unit_name, null),
                 'entity_name': checkEmptyString(entity_name, null),
             };
+
             $('.permitted-locations .form-control').each(function() {
                 let value = this.value;
+
                 if (this.name == 'business_sites_id') {
                     value = checkEmptyString(value, null)
                     values['site_name'] = value ? values['site_name'] : null;
@@ -509,11 +520,36 @@
                 }
 
                 values[this.name] = value;
-            })
+            });
 
-            if ((!values['business_sites_id']) || (!values['business_units_id']) || (!values['business_entities_id'])) {
-                toastr.error('Wrong data format please check again');
-                return false
+            let isAllSite = $('#business_sites_id').val() && $('#business_sites_id').val().includes('all_sites_in_entity');
+            let isAllUnit = $('#business_units_id').val() && $('#business_units_id').val().includes('all_units_in_site');
+
+            if (!values['business_entities_id']) {
+                toastr.error('Please select the business entities');
+                return false;
+            }
+
+            if (!values['business_sites_id']) {
+                toastr.error('Please select the business sites');
+                return false;
+            }
+
+            if (!isAllSite && !values['business_units_id']) {
+                toastr.error('Please select the business units');
+                return false;
+            }
+
+            if (isAllSite) {
+                values['site_name'] = 'All Sites';
+                values['unit_name'] = 'All Units';
+
+                // Set all units as default
+                values['business_units_id'] = 'all_units_in_entity:' + values['business_entities_id'];
+            }
+
+            if (isAllUnit) {
+                values['unit_name'] = 'All Units';
             }
 
             return values;
@@ -627,7 +663,7 @@
 
         function removeDataTableBySelections() {
             let selectionRows = table.rows('.selected').data().toArray();
-            // let data = getAllInput();
+            // let data = getSelectedLocationPermissions();
             if (selectionRows.length > 0) {
                 let filtered = [];
                 dataTable.forEach(function(d) {
@@ -658,12 +694,68 @@
             return indexed_array;
         }
 
-
         __page_leave_confirmation('#user_add_form');
-        $(document).ready(function() {
+
+        $(function() {
+            initBusinessEntitySelect2();
+            initBusinessSiteSelect2();
+            initBusinessUnitSelect2();
+
+            $(document).on('click', '.create-permission-location', function(e) {
+                const id = this.id;
+                e.preventDefault();
+
+                if (id == 'add-selection') {
+                    let data = getSelectedLocationPermissions();
+
+                    if (data) {
+                        dataTable.push(data);
+                        groupedData = getGroupData(
+                            dataTable,
+                            ['business_entities_id', 'business_sites_id']
+                        );
+                        dataTable = [];
+
+                        Object.keys(groupedData).forEach(function(data) {
+                            groupedData[data].forEach(function(d) {
+                                dataTable.push(d);
+                            });
+                        });
+
+                        reloadTable();
+                    }
+                } else if (id == 'clear-selection') {
+                    dataTable = [];
+                    groupedData = [];
+                    selections = [];
+                    reloadTable();
+                    // clearTableHtml();
+                } else if (id == 'delete-selection') {
+                    dataTable = removeDataTableBySelections();
+                    reloadTable();
+                }
+            });
+
+            $(document).on('change', '#business_entities_id', function() {
+                $('#business_sites_id').val(null).trigger('change');
+                $('#business_sites_id').empty();
+                initBusinessSiteSelect2();
+            });
+
+            $(document).on('change', '#business_sites_id', function() {
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').empty();
+                initBusinessUnitSelect2();
+            });
+
+            table.on('click', 'tbody tr', function(e) {
+                e.currentTarget.classList.toggle('selected');
+            });
+
             $('#selected_contacts').on('ifChecked', function(event) {
                 $('div.selected_contacts_div').removeClass('hide');
             });
+
             $('#selected_contacts').on('ifUnchecked', function(event) {
                 $('div.selected_contacts_div').addClass('hide');
             });
@@ -671,6 +763,7 @@
             $('#allow_login').on('ifChecked', function(event) {
                 $('div.user_auth_fields').removeClass('hide');
             });
+
             $('#allow_login').on('ifUnchecked', function(event) {
                 $('div.user_auth_fields').addClass('hide');
             });
@@ -788,6 +881,7 @@
                 });
             },
         });
+
         $('#username').change(function() {
             if ($('#show_username').length > 0) {
                 if ($(this).val().trim() != '') {

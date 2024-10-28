@@ -185,6 +185,7 @@ class ManageUserController extends Controller
 			$output = [
 				'success' => 0,
 				'msg'     => config('app.debug') ? $e->getMessage() : __('messages.something_went_wrong'),
+				'trace' => config('app.debug') ? $e->getTrace() : [],
 			];
 		}
 

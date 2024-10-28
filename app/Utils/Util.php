@@ -1875,6 +1875,7 @@ class Util
         //Include location permissions
         if (empty($permissions) && !empty($location_permissions)) {
             $permissions = [];
+
             foreach ($location_permissions as $location_permission) {
                 $permissions[] = $location_permission;
             }
@@ -1920,13 +1921,18 @@ class Util
             }
         }
 
-
         if (!empty($revoked_permissions)) {
             $user->revokePermissionTo($revoked_permissions);
         }
 
         if (!empty($permissions)) {
-            $user->givePermissionTo($permissions);
+            foreach ($permissions as $permission) {
+                // Create permission if not exists
+                $userPermission = Permission::firstOrCreate(['name' => $permission]);
+
+                // Assign permission
+                $user->givePermissionTo($userPermission);
+            }
         } else {
             //if no location permission given revoke previous permissions
             if (!empty($permitted_locations) && is_array($permitted_locations)) {
@@ -1941,7 +1947,13 @@ class Util
 
         // --entities
         if (!empty($permissions_entities)) {
-            $user->givePermissionTo($permissions_entities);
+            foreach ($permissions_entities as $permission) {
+                // Create permission if not exists
+                $userPermission = Permission::firstOrCreate(['name' => $permission]);
+
+                // Assign permission
+                $user->givePermissionTo($userPermission);
+            }
         } else {
             //if no location permission given revoke previous permissions
             if (!empty($permitted_locations_entities) && is_array($permitted_locations_entities)) {
@@ -1956,7 +1968,13 @@ class Util
 
         // --units
         if (!empty($permissions_units)) {
-            $user->givePermissionTo($permissions_units);
+            foreach ($permissions_units as $permission) {
+                // Create permission if not exists
+                $userPermission = Permission::firstOrCreate(['name' => $permission]);
+
+                // Assign permission
+                $user->givePermissionTo($userPermission);
+            }
         } else {
             //if no location permission given revoke previous permissions
             if (!empty($permitted_locations_units) && is_array($permitted_locations_units)) {

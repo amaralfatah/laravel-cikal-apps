@@ -152,9 +152,28 @@ class User extends Authenticatable
 			$permitted_locations = [];
 			$all_locations       = BusinessEntities::where('business_id', $business_id)->get();
 			$permissions         = $user->permissions->pluck('name')->all();
+
+			// Check if the user is assigned to a location entity (site)
 			foreach ($all_locations as $location) {
 				if (in_array('location_entities.' . $location->id, $permissions)) {
 					$permitted_locations[] = $location->id;
+				}
+			}
+
+			// Check if the user is assigned to all location entities (sites) and its units
+			foreach ($permissions as $permission) {
+				if (str_contains($permission, 'all_sites_in_entity')) {
+					$splitEntityId = explode(':', $permission);
+					$entityId = !empty($splitEntityId[1]) ? $splitEntityId[1] : null;
+
+					if (!empty($entityId)) {
+						foreach ($all_locations as $location) {
+							// @note: business_sites_id here is for business_location_id (entity) realtion to business_locations table
+							if ($location->business_sites_id == $entityId) {
+								$permitted_locations[] = $location->id;
+							}
+						}
+					}
 				}
 			}
 
@@ -179,11 +198,42 @@ class User extends Authenticatable
 			}
 
 			$permitted_locations = [];
-			$all_locations       = BusinessUnits::where('business_id', $business_id)->get();
+			$all_locations       = BusinessUnits::with('businessSite')->where('business_id', $business_id)->get();
 			$permissions         = $user->permissions->pluck('name')->all();
+
 			foreach ($all_locations as $location) {
 				if (in_array('location_units.' . $location->id, $permissions)) {
 					$permitted_locations[] = $location->id;
+				}
+			}
+
+			// Check if the user is assigned to all units (sites) in entities or sites
+			foreach ($permissions as $permission) {
+				if (str_contains($permission, 'all_units_in_site')) {
+					$splitSiteId = explode(':', $permission);
+					$siteId = !empty($splitSiteId[1]) ? $splitSiteId[1] : null;
+
+					if (!empty($siteId)) {
+						foreach ($all_locations as $location) {
+							if ($location->business_sites_id == $siteId) {
+								$permitted_locations[] = $location->id;
+							}
+						}
+					}
+				}
+
+				if (str_contains($permission, 'all_units_in_entity')) {
+					$splitEntityId = explode(':', $permission);
+					$entityId = !empty($splitEntityId[1]) ? $splitEntityId[1] : null;
+
+					if (!empty($entityId)) {
+						foreach ($all_locations as $location) {
+							// @note: business_sites_id here is for business_location_id (entity) realtion to business_locations table
+							if ($location->businessSite && $location->businessSite->business_sites_id == $entityId) {
+								$permitted_locations[] = $location->id;
+							}
+						}
+					}
 				}
 			}
 
