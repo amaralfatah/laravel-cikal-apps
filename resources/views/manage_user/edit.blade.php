@@ -183,7 +183,7 @@
                                     <div class="form-group">
                                         <div>
                                             {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                            {!! Form::select('business_entities_id', $businessEntities, null, [
+                                            {!! Form::select('business_entities_id', [], null, [
                                                 'class' => 'form-control select2',
                                                 'style' => 'width: 100%;',
                                                 'placeholder' => __('business.business_entities'),
@@ -426,7 +426,144 @@
 
 @section('javascript')
     <script type="text/javascript">
+        function initBusinessEntitySelect2() {
+            $('#business_entities_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_entities') }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initBusinessSiteSelect2() {
+            const entityId = $('#business_entities_id').val();
+
+            if (entityId) {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            results.unshift({
+                                id: `all_sites_in_entity:${entityId}`,
+                                text: "All Sites and Units"
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                $('#business_sites_id').removeAttr('disabled');
+            } else {
+                $('#business_sites_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_locations') }}",
+                });
+                $('#business_sites_id').val(null).trigger('change');
+                $('#business_sites_id').attr('disabled', 'disabled');
+            }
+        }
+
+        function initBusinessUnitSelect2() {
+            const entityId = $('#business_entities_id').val();
+            const siteId = $('#business_sites_id').val();
+
+            if (entityId && siteId && !siteId.includes('all_sites_in_entity')) {
+                $('#business_units_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-unit-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                business_location_id: entityId,
+                                business_site_id: siteId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            results.unshift({
+                                id: `all_units_in_site:${siteId}`,
+                                text: "All Units"
+                            });
+
+                            return {
+                                results: results
+                            };
+                        }
+                    }
+                });
+
+                $('#business_units_id').removeAttr('disabled');
+            } else {
+                $('#business_units_id').select2({
+                    width: '100%',
+                    placeholder: "{{ __('business.business_units') }}",
+                });
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').attr('disabled', 'disabled');
+            }
+        }
+
         $(document).ready(function() {
+            initBusinessEntitySelect2();
+            initBusinessSiteSelect2();
+            initBusinessUnitSelect2();
+
             let dataTable = [];
             let groupedData = [];
             let selections = [];
@@ -458,7 +595,7 @@
                 data: dataTable,
                 'searching': false,
                 // 'paging': false,
-                "pageLength": 5,
+                "pageLength": 15,
                 "lengthMenu": [5, 10, 25, 50, 75, 100],
                 'info': false,
                 'createdRow': function(row, data, dataIndex) {
@@ -503,7 +640,7 @@
                 e.preventDefault();
                 console.log(id);
                 if (id == 'add-selection') {
-                    let data = getAllInput();
+                    let data = getSelectedLocationPermissions();
                     console.log(data);
                     if (data) {
                         dataTable.push(data);
@@ -532,35 +669,37 @@
 
                 }
             });
-            $(document).on('change', '#business_entities_id', function() {
-                getSites();
-            });
 
+            $(document).on('change', '#business_entities_id', function() {
+                $('#business_sites_id').val(null).trigger('change');
+                $('#business_sites_id').empty();
+                initBusinessSiteSelect2();
+            });
 
             $(document).on('change', '#business_sites_id', function() {
-                console.log('asda')
-                getUnits();
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').empty();
+                initBusinessUnitSelect2();
             });
 
-            $(document).on('change', '#business_units_id', function(e) {
-                console.log('asda')
-            });
             table.on('click', 'tbody tr', function(e) {
                 e.currentTarget.classList.toggle('selected');
             });
 
-            function getAllInput() {
-                let site_name = ($('#business_sites_id  option:selected').text())
-                let unit_name = ($('#business_units_id  option:selected').text())
-                let entity_name = ($('#business_entities_id  option:selected').text())
+            function getSelectedLocationPermissions() {
+                let site_name = ($('#business_sites_id  option:selected').text());
+                let unit_name = ($('#business_units_id  option:selected').text());
+                let entity_name = ($('#business_entities_id  option:selected').text());
 
-                var values = {
+                let values = {
                     'site_name': checkEmptyString(site_name, null),
                     'unit_name': checkEmptyString(unit_name, null),
                     'entity_name': checkEmptyString(entity_name, null),
                 };
+
                 $('.permitted-locations .form-control').each(function() {
                     let value = this.value;
+
                     if (this.name == 'business_sites_id') {
                         value = checkEmptyString(value, null)
                         values['site_name'] = value ? values['site_name'] : null;
@@ -573,12 +712,38 @@
                     }
 
                     values[this.name] = value;
-                })
+                });
 
-                if ((!values['business_sites_id']) || (!values['business_units_id']) || (!values[
-                        'business_entities_id'])) {
-                    toastr.error('Wrong data format please check again');
-                    return false
+                let isAllSite = $('#business_sites_id').val() && $('#business_sites_id').val().includes(
+                    'all_sites_in_entity');
+                let isAllUnit = $('#business_units_id').val() && $('#business_units_id').val().includes(
+                    'all_units_in_site');
+
+                if (!values['business_entities_id']) {
+                    toastr.error('Please select the business entities');
+                    return false;
+                }
+
+                if (!values['business_sites_id']) {
+                    toastr.error('Please select the business sites');
+                    return false;
+                }
+
+                if (!isAllSite && !values['business_units_id']) {
+                    toastr.error('Please select the business units');
+                    return false;
+                }
+
+                if (isAllSite) {
+                    values['site_name'] = 'All Sites';
+                    values['unit_name'] = 'All Units';
+
+                    // Set all units as default
+                    values['business_units_id'] = 'all_units_in_entity:' + values['business_entities_id'];
+                }
+
+                if (isAllUnit) {
+                    values['unit_name'] = 'All Units';
                 }
 
                 return values;
@@ -693,7 +858,7 @@
 
             function removeDataTableBySelections() {
                 let selectionRows = table.rows('.selected').data().toArray();
-                // let data = getAllInput();
+                // let data = getSelectedLocationPermissions();
                 if (selectionRows.length > 0) {
                     let filtered = [];
                     dataTable.forEach(function(d) {
