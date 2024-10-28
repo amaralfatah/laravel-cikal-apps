@@ -565,20 +565,6 @@
                 });
             @endif
 
-            @if (auth()->user()->can('budgeting.approval_as_controller'))
-                $(document).on('click', '.edit_budget_status_controller', function() {
-                    var url = $(this).data('href');
-                    $.ajax({
-                        method: 'GET',
-                        url: url,
-                        dataType: 'html',
-                        success: function(result) {
-                            $('#status_modal').html(result).modal('show');
-                        }
-                    });
-                });
-            @endif
-
             $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
                 var form = $(this);
