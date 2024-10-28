@@ -178,7 +178,7 @@ class BudgetDataTableService
                 if (blank($row->attachments ?? [])) {
                     return '<a data-href="'
                         . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
-                        . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                        . '" class="upload_document cursor-pointer" data-orig-value="'
                         . $row->status . '" data-status-name="' . $row->status . '">
                                 <span id="waiting_upload" class="label" style="background-color:'
                         . $row->approval_color_controller . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em"  title="' . "" . '" >
@@ -191,7 +191,7 @@ class BudgetDataTableService
                     if (optional($row->ftaStatuses)->name == 'Incomplete') {
                         return '<a data-href="'
                             . action([BudgetingController::class, 'uploadAttachments'], ['id' => $row->id ?? 0])
-                            . '" class="edit_budget_status_controller cursor-pointer" data-orig-value="'
+                            . '" class="upload_document cursor-pointer" data-orig-value="'
                             . $row->status . '" data-status-name="' . $row->status . '">
                                 <span class="label" style="background-color:' . $row->approval_color_controller . ';font-size: 0.8em; padding: 0.75em 0.75em; width: 75%; display: inline-block; text-align: center; border-radius: 1.5em"  title="' . "" . '" >Incomplete</span>
                             </a>
