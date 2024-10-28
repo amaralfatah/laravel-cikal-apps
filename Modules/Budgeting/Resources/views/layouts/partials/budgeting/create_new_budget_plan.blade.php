@@ -47,7 +47,7 @@
                 </div>
 
                 <div class="row form-add-budget">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label for="category_id">
                                 {{ __('Department') }}: <span class="text-danger">*</span>
@@ -62,7 +62,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    {{-- <div class="col-md-6">
                         <div class="form-group">
                             <div class="form-group">
                                 <label for="expense_id">
@@ -78,11 +78,8 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="row form-add-budget">
-                    <div class="col-md-3">
+                    </div> --}}
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label for="coa">
                                 {{ __('Charts Of Accounts') }}: <span class="text-danger">*</span>
@@ -92,7 +89,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label for="coa_sub">
                                 {{ __('Sub COA') }}:
@@ -101,14 +98,6 @@
                             <select name="coa_sub" id="coa_sub" class="form-control select2" style="width: 100%;">
                                 <!-- Select2 -->
                             </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="note">
-                                {{ __('Note') }}:
-                            </label>
-                            <textarea name="note" id="note" rows="3" class="form-control" style="margin-top: 0;"></textarea>
                         </div>
                     </div>
                 </div>
@@ -146,6 +135,17 @@
                                 {{ __('Quantity') }}: <span class="text-danger">*</span>
                             </label>
                             <input type="number" class="form-control" name="quantity" id="quantity">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row form-add-budget">
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label for="note">
+                                {{ __('Note') }}:
+                            </label>
+                            <textarea name="note" id="note" rows="3" class="form-control" style="margin-top: 0; resize: vertical;"></textarea>
                         </div>
                     </div>
                 </div>
@@ -1348,7 +1348,7 @@
                                 note: item.note,
                                 is_approve: 0,
                                 category_id: item.category_id,
-                                expense_id: item.expense_id,
+                                // expense_id: item.expense_id,
                             }
 
                             dataTable.push(newItem);
@@ -1514,7 +1514,7 @@
                 initChartOfAccountSelect2();
 
                 // Reset & refresh expense category options
-                $.ajax({
+                /* $.ajax({
                     method: 'get',
                     url: '/budget/get-expense-by-category',
                     dataType: 'html',
@@ -1524,7 +1524,7 @@
                     success: function(result) {
                         $('#expense_id').html(result);
                     }
-                });
+                }); */
             });
 
             $(document).on('click', '#select-all-checkbox', function(e) {
@@ -1543,7 +1543,7 @@
                             checkAll.push({
                                 coa: data.coa,
                                 category_id: data.category_id,
-                                expense_id: data.expense_id,
+                                // expense_id: data.expense_id,
                                 business_units_id: data.business_units_id,
                                 year: data.financial_year,
                                 month: data.financial_month
@@ -1554,7 +1554,7 @@
                         const dataExists = checkAll.find((item) => {
                             return item.coa === data.coa &&
                                 item.category_id === data.category_id &&
-                                item.expense_id === data.expense_id &&
+                                // item.expense_id === data.expense_id &&
                                 item.business_units_id === data.business_units_id &&
                                 item.year === data.financial_year &&
                                 item.month === data.financial_month
@@ -1564,7 +1564,7 @@
                             checkAll.push({
                                 coa: data.coa,
                                 category_id: data.category_id,
-                                expense_id: data.expense_id,
+                                // expense_id: data.expense_id,
                                 business_units_id: data.business_units_id,
                                 year: data.financial_year,
                                 month: data.financial_month
@@ -1577,7 +1577,7 @@
                         checkAll = checkAll.filter((item) => {
                             return item.coa !== data.coa &&
                                 item.category_id !== data.category_id &&
-                                item.expense_id !== data.expense_id &&
+                                // item.expense_id !== data.expense_id &&
                                 item.business_units_id !== data.business_units_id &&
                                 item.year !== data.financial_year &&
                                 item.month !== data.financial_month;
@@ -1586,7 +1586,7 @@
                         itemBudgetPlan = itemBudgetPlan.filter((item) => {
                             return item.coa !== data.coa &&
                                 item.category_id !== data.category_id &&
-                                item.expense_id !== data.expense_id &&
+                                // item.expense_id !== data.expense_id &&
                                 item.business_units_id !== data.business_units_id &&
                                 item.financial_year !== data.financial_year &&
                                 item.financial_month !== data.financial_month;
@@ -1608,31 +1608,41 @@
                         checkAll.push({
                             coa: data.coa,
                             category_id: data.category_id,
-                            expense_id: data.expense_id,
+                            // expense_id: data.expense_id,
                             business_units_id: data.business_units_id,
                             year: data.financial_year,
                             month: data.financial_month
                         });
                         itemBudgetPlan.push(data);
                     }
-                    if (!checkAll.find((item) => item.coa === data.coa && item.category_id === data
-                            .category_id && item.expense_id === data.expense_id && item
-                            .business_units_id === data.business_units_id && item.year === data
-                            .financial_year && item.month === data.financial_month)) {
+
+                    if (!checkAll.find((item) => item.coa === data.coa &&
+                            item.category_id === data.category_id &&
+                            // item.expense_id === data.expense_id &&
+                            item.business_units_id === data.business_units_id &&
+                            item.year === data.financial_year &&
+                            item.month === data.financial_month
+                        )) {
                         checkAll.push(data.coa);
                         itemBudgetPlan.push(data);
                     }
                 };
                 if (!isChecked) {
-                    checkAll = checkAll.filter((item) => item.coa !== data.coa && item.category_id !== data
-                        .category_id && item.expense_id !== data.expense_id && item
-                        .business_units_id !== data.business_units_id && item.year !== data
-                        .financial_year && iteem.month !== data.financial_month);
-                    itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa && item
-                        .category_id !== data.category_id && item.expense_id !== data.expense_id && item
-                        .business_units_id !== data.business_units_id && item
-                        .financial_year !== data.financial_year && item.financial_month !== data
-                        .financial_month);
+                    checkAll = checkAll.filter((item) => item.coa !== data.coa &&
+                        item.category_id !== data.category_id &&
+                        // item.expense_id !== data.expense_id &&
+                        item.business_units_id !== data.business_units_id &&
+                        item.year !== data.financial_year &&
+                        item.month !== data.financial_month
+                    );
+
+                    itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa &&
+                        item.category_id !== data.category_id &&
+                        // item.expense_id !== data.expense_id &&
+                        item.business_units_id !== data.business_units_id &&
+                        item.financial_year !== data.financial_year &&
+                        item.financial_month !== data.financial_month
+                    );
                 }
             });
 
@@ -1662,7 +1672,7 @@
                             note: data.note,
                             is_approve: 0,
                             category_id: data.category_id,
-                            expense_id: parseInt(data.expense_id),
+                            // expense_id: parseInt(data.expense_id),
                         };
 
                         $.ajax({
@@ -1677,9 +1687,8 @@
                                         return !(item.coa === data.coa &&
                                             item.category_id ===
                                             data.category_id &&
-                                            item.expense_id ===
-                                            data.expense_id &&
-                                            item.business_units_id === 
+                                            // item.expense_id === data.expense_id &&
+                                            item.business_units_id ===
                                             data.business_units_id &&
                                             item.financial_year ===
                                             data.financial_year &&
@@ -1732,7 +1741,7 @@
                 dataTableClone = dataTable.filter((item) => {
                     return !(
                         item.coa === dataTableRowToEdit.coa &&
-                        item.expense_id === dataTableRowToEdit.expense_id &&
+                        // item.expense_id === dataTableRowToEdit.expense_id &&
                         item.category_id === dataTableRowToEdit.category_id &&
                         item.business_units_id === dataTableRowToEdit.business_units_id &&
                         item.financial_year === dataTableRowToEdit.financial_year &&
@@ -1869,7 +1878,7 @@
                             return !(
                                 item.coa === data.coa &&
                                 item.category_id === data.category_id &&
-                                item.expense_id === data.expense_id &&
+                                // item.expense_id === data.expense_id &&
                                 item.business_units_id === data.business_units_id &&
                                 item.financial_year === data.financial_year &&
                                 item.financial_month === data.financial_month
@@ -1921,8 +1930,7 @@
                                             other.coa == item.coa &&
                                             other.category_id ==
                                             item.category_id &&
-                                            other.expense_id ==
-                                            item.expense_id &&
+                                            // other.expense_id == item.expense_id &&
                                             other.financial_year ==
                                             item.financial_year &&
                                             other.financial_month ==
@@ -1968,7 +1976,7 @@
                                 return (
                                     other.coa == item.coa &&
                                     other.category_id == item.category_id &&
-                                    other.expense_id == item.expense_id &&
+                                    // other.expense_id == item.expense_id &&
                                     other.financial_year == item.financial_year &&
                                     other.financial_month == item.financial_month
                                 );
@@ -2026,10 +2034,12 @@
                     let year = $('#financial_year').val();
                     let month = $('#financial_month').val();
 
-                    if (!$('#business_entities_id ').val().length || !$('#expense_id').val().length || !$(
-                            '#business_sites_id ').val()
-                        .length || !$('#coa ').val().length || !cleanValue($('#amount').val()).length || !$(
-                            '#quantity ').val().length) {
+                    if (!$('#business_entities_id ').val().length ||
+                        // !$('#expense_id').val().length ||
+                        !$('#business_sites_id ').val().length ||
+                        !$('#coa ').val().length || !cleanValue($('#amount').val()).length ||
+                        !$('#quantity').val().length
+                    ) {
                         swal({
                             title: 'Please fill entities, sites, units, expense, coa, amount, qty completed',
                             text: '',
@@ -2062,7 +2072,7 @@
                             coa_sub_id: $('#coa_sub').val(),
                             // category_id: $('#categoryId').val(),
                             category_id: $('#category_id').val(),
-                            expense_id: $('#expense_id').val(),
+                            // expense_id: $('#expense_id').val(),
                             financial_year: year,
                             financial_month: month,
                         },

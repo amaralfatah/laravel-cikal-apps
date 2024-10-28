@@ -173,9 +173,13 @@ class BudgetService
                 ->where('business_sites_id', $budgetDetailHistory['business_sites_id'])
                 ->where('business_units_id', $budgetDetailHistory['business_units_id'])
                 ->where('coa_id', $budgetDetailHistory['chart_of_account_id'])
-                ->where('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                ->when(!empty($budgetDetailHistory['coa_sub_id']), function ($query) use ($budgetDetailHistory) {
+                    $query->where('coa_sub_id', $budgetDetailHistory['coa_sub_id']);
+                })
                 ->where('category_id', $budgetDetailHistory['category_id'])
-                ->where('expense_id', $budgetDetailHistory['expense_id'])
+                ->when(!empty($budgetDetailHistory['expense_id']), function ($query) use ($budgetDetailHistory) {
+                    $query->where('expense_id', $budgetDetailHistory['expense_id']);
+                })
                 ->where('year', $budgetDetailHistory['financial_year'])
                 ->where('month', $budgetDetailHistory['financial_month'])
                 ->where('approval_by_budget_controller', ApprovalStatusEnum::APPROVED)
@@ -193,10 +197,10 @@ class BudgetService
                     ->put('budget_detail_id', $budgetDetailHistory['id'])
                     ->put('year', $budgetDetailHistory['financial_year'])
                     ->put('month', $budgetDetailHistory['financial_month'])
-                    ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'])
+                    ->put('coa_sub_id', $budgetDetailHistory['coa_sub_id'] ?? null)
                     ->put('coa_id', $budgetDetailHistory['chart_of_account_id'])
                     ->put('category_id', $budgetDetailHistory['category_id'])
-                    ->put('expense_id', $budgetDetailHistory['expense_id'])
+                    ->put('expense_id', $budgetDetailHistory['expense_id'] ?? null)
                     ->put('business_entities_id', $budgetDetailHistory['business_entities_id'])
                     ->put('business_units_id', $budgetDetailHistory['business_units_id'])
                     ->put('business_sites_id', $budgetDetailHistory['business_sites_id'])
