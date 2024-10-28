@@ -284,43 +284,49 @@ class ManageUserController extends Controller
 				$entityId = !empty($splitEntityId[1]) ? $splitEntityId[1] : null;
 				$entity = BusinessLocation::find($entityId);
 
-				$userPermittedLocations[] = [
-					'business_entities_id' => $entity->id,
-					'business_sites_id' => 'all_sites_in_entity:' . $entity->id,
-					'business_units_id' => 'all_units_in_entity:' . $entity->id,
-					'entity_name' => $entity->name ?? null,
-					'site_name' => 'All Sites',
-					'unit_name' => 'All Units',
-					'is_from_db' => true
-				];
+				if($entity) {
+					$userPermittedLocations[] = [
+						'business_entities_id' => $entity->id,
+						'business_sites_id' => 'all_sites_in_entity:' . $entity->id,
+						'business_units_id' => 'all_units_in_entity:' . $entity->id,
+						'entity_name' => $entity->name ?? null,
+						'site_name' => 'All Sites',
+						'unit_name' => 'All Units',
+						'is_from_db' => true
+					];
+				}
 			} else if (str_contains($permission->name, 'all_units_in_site')) {
 				$splitSiteId = explode(':', $permission->name);
 				$siteid = !empty($splitSiteId[1]) ? $splitSiteId[1] : null;
 				$site = BusinessEntities::with('businessLocation')->find($siteid);
 
-				$userPermittedLocations[] = [
-					'business_entities_id' => $site->business_sites_id,
-					'business_sites_id' => $site->id,
-					'business_units_id' => 'all_units_in_site:' . $site->id,
-					'entity_name' => $site->businessLocation->name ?? null,
-					'site_name' => $site->name ?? null,
-					'unit_name' => 'All Units',
-					'is_from_db' => true
-				];
+				if($site) {
+					$userPermittedLocations[] = [
+						'business_entities_id' => $site->business_sites_id,
+						'business_sites_id' => $site->id,
+						'business_units_id' => 'all_units_in_site:' . $site->id,
+						'entity_name' => $site->businessLocation->name ?? null,
+						'site_name' => $site->name ?? null,
+						'unit_name' => 'All Units',
+						'is_from_db' => true
+					];
+				}
 			} else {
 				$splitUnitId = explode('.', $permission->name);
 				$unitId = !empty($splitUnitId[1]) ? $splitUnitId[1] : null;
 				$unit = BusinessUnits::with(['businessSite', 'businessSite.businessLocation'])->find($unitId);
 
-				$userPermittedLocations[] = [
-					'business_entities_id' => $unit->businessSite->businessLocation->id ?? null,
-					'business_sites_id' => $unit->businessSite->id ?? null,
-					'business_units_id' => $unit->id,
-					'entity_name' => $unit->businessSite->businessLocation->name ?? null,
-					'site_name' => $unit->businessSite->name ?? null,
-					'unit_name' => $unit->name ?? null,
-					'is_from_db' => true
-				];
+				if($unit) {
+					$userPermittedLocations[] = [
+						'business_entities_id' => $unit->businessSite->businessLocation->id ?? null,
+						'business_sites_id' => $unit->businessSite->id ?? null,
+						'business_units_id' => $unit->id,
+						'entity_name' => $unit->businessSite->businessLocation->name ?? null,
+						'site_name' => $unit->businessSite->name ?? null,
+						'unit_name' => $unit->name ?? null,
+						'is_from_db' => true
+					];
+				}
 			}
 		}
 
