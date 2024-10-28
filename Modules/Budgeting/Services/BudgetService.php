@@ -1034,7 +1034,8 @@ class BudgetService
 
         $transaction = Transaction::where('ref_no', $budgetRequest['budget_no'])->first();
         $taxRate =  $data['isPPN'] == 'true' ? json_decode(TaxRate::where('id', 1)->first()) : null;
-        $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
+        $transaction['total_before_tax'] = $data['taxBasis'];
+        // $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
 
         if ($budgetRequest->budget_type == '2') {
             $isNpwpVendor = 1;
@@ -1072,8 +1073,8 @@ class BudgetService
         $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $budgetRequest['amount'] = $data['finalAmount'];
 
-        // $transaction['total_before_tax'] = $data['taxBasis'];
-        $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
+        $transaction['total_before_tax'] = $data['taxBasis'];
+        // $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
         $transaction['tax_amount'] = $data['isPPN'] == 'true' ? $taxAmountByVendor : 0;
         // $transaction['wht_tax_amount'] =  $data['taxWht'];
         $transaction['wht_tax_amount'] =  $wht;
