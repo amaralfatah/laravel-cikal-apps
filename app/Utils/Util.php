@@ -21,6 +21,7 @@ use DB;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class Util
@@ -1775,21 +1776,30 @@ class Util
 
         $all_locations = BusinessLocation::where('business_id', $business_id)->get();
         foreach ($all_locations as $location) {
-            if ($role->hasPermissionTo('location.' . $location->id)) {
+            $permissionName = 'location.' . $location->id;
+            $permissionExists = Permission::where('name', $permissionName)->exists();
+
+            if ($permissionExists && $role->hasPermissionTo('location.' . $location->id)) {
                 $role->revokePermissionTo('location.' . $location->id);
             }
         }
 
         $businessSites = BusinessEntities::where('business_id', $business_id)->get();
         foreach ($businessSites as $location) {
-            if ($role->hasPermissionTo('location_entities.' . $location->id)) {
+            $permissionName = 'location_entities.' . $location->id;
+            $permissionExists = Permission::where('name', $permissionName)->exists();
+
+            if ($permissionExists && $role->hasPermissionTo('location_entities.' . $location->id)) {
                 $role->revokePermissionTo('location_entities.' . $location->id);
             }
         }
 
         $businessUnits = BusinessUnits::where('business_id', $location)->get();
         foreach ($businessUnits as $location) {
-            if ($role->hasPermissionTo('location_units.' . $location->id)) {
+            $permissionName = 'location_units.' . $location->id;
+            $permissionExists = Permission::where('name', $permissionName)->exists();
+
+            if ($permissionExists && $role->hasPermissionTo('location_units.' . $location->id)) {
                 $role->revokePermissionTo('location_units.' . $location->id);
             }
         }
