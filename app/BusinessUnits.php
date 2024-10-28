@@ -335,6 +335,11 @@ class BusinessUnits extends Model
 		return $this->belongsTo(BusinessEntities::class, 'business_sites_id', 'id');
 	}
 
+	public function businessSite(): BelongsTo
+	{
+		return $this->belongsTo(BusinessEntities::class, 'business_sites_id', 'id');
+	}
+
 	public function budget(): HasOne
 	{
 		return $this->HasOne(Budget::class, 'business_units_id', 'id');

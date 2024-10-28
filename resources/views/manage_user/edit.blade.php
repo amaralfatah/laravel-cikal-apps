@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('title', __('user.edit_user'))
-@section('content')
 
+@section('content')
     <!-- Content Header (Page header) -->
     <section class="content-header">
         <h1>@lang('user.edit_user')</h1>
@@ -17,365 +17,378 @@
             'id' => 'user_edit_form',
         ]) !!}
 
+        <input type="hidden" name="activeHidden" id="activeHidden" value="{{ $is_checked_checkbox }}">
+        <input type="hidden" name="allowLoginHidden" id="allowLoginHidden" value="{{ $user->allow_login }}">
+
         <div class="row">
-            <div class="col-md-12">
-                <input type="hidden" name="activeHidden" id="activeHidden" value="{{ $is_checked_checkbox }}">
-                <input type="hidden" name="allowLoginHidden" id="allowLoginHidden" value="{{ $user->allow_login }}">
-                @component('components.widget', ['class' => 'box-primary'])
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            {!! Form::label('first_name', __('business.first_name') . ':*') !!}
-                            {!! Form::text('first_name', $user->first_name, [
-                                'class' => 'form-control',
-                                'required',
-                                'placeholder' => __('business.first_name'),
-                            ]) !!}
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            {!! Form::label('last_name', __('business.last_name') . ':') !!}
-                            {!! Form::text('last_name', $user->last_name, [
-                                'class' => 'form-control',
-                                'placeholder' => __('business.last_name'),
-                            ]) !!}
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('email', __('business.email') . ':*') !!}
-                            {!! Form::text('email', $user->email, [
-                                'class' => 'form-control',
-                                'required',
-                                'placeholder' => __('business.email'),
-                            ]) !!}
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div class="checkbox">
-                                <br>
-                                <label>
-                                    {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, [
-                                        'class' => 'input-icheck status',
-                                        // 'class' => 'form-check-input status',
-                                        'id' => 'is_active',
-                                    ]) !!} {{ __('lang_v1.status_for_user') }}
-                                </label>
-                                @show_tooltip(__('lang_v1.tooltip_enable_user_active'))
-                            </div>
-                        </div>
-                    </div>
-                @endcomponent
-            </div>
-            <div class="col-md-12">
-                @component('components.widget', ['title' => __('lang_v1.roles_and_permissions')])
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div class="checkbox">
-                                <label>
-                                    {!! Form::checkbox('allow_login', 1, !empty($user->allow_login), [
-                                        'class' => 'input-icheck',
-                                        // 'class' => 'form-check-input',
-                                        'id' => 'allow_login',
-                                    ]) !!} {{ __('lang_v1.allow_login') }}
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                    <div class="user_auth_fields @if (empty($user->allow_login)) hide @endif">
-                        {{-- @if (empty($user->allow_login)) --}}
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                {!! Form::label('username', __('business.username') . ':') !!}
-                                @if (!empty($username_ext))
-                                    <div class="input-group">
-                                        {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
-                                        {!! Form::text('username', $username_ext, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
-                                        <span class="input-group-addon">{{ $username_ext }}</span>
-                                    </div>
-                                    <p class="help-block" id="show_username"></p>
-                                @else
-                                    {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
-                                    {!! Form::text('username', $user->username, [
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div class="card-box">
+                    <div class="card-box-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('first_name', __('business.first_name') . ':*') !!}
+                                    {!! Form::text('first_name', $user->first_name, [
                                         'class' => 'form-control',
-                                        'placeholder' => __('business.username'),
+                                        'required',
+                                        'placeholder' => __('business.first_name'),
                                     ]) !!}
-                                @endif
-                                <p class="help-block">@lang('lang_v1.username_help')</p>
+                                </div>
                             </div>
-                        </div>
-                        {{-- @endif --}}
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                {!! Form::label('password', __('business.password') . ':') !!}
-                                {!! Form::password('password', [
-                                    'class' => 'form-control',
-                                    'placeholder' => __('business.password'),
-                                    'required' => empty($user->allow_login) ? true : false,
-                                ]) !!}
-                                <p class="help-block">@lang('user.leave_password_blank')</p>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                {!! Form::label('confirm_password', __('business.confirm_password') . ':') !!}
-                                {!! Form::password('confirm_password', [
-                                    'class' => 'form-control',
-                                    'placeholder' => __('business.confirm_password'),
-                                    'required' => empty($user->allow_login) ? true : false,
-                                ]) !!}
-
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                {!! Form::label('role', __('user.role') . ':*') !!}
-                                @show_tooltip(__('lang_v1.admin_role_location_permission_help'))
-                                {!! Form::select('role', $roles, !empty($user->roles->first()->id) ? $user->roles->first()->id : null, [
-                                    'class' => 'form-control select2',
-                                    'style' => 'width: 100%;',
-                                ]) !!}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="margin-bottom-20 mt-15 col-md-12 ">
-                        <div class="col-md-3">
-                            <h4>@lang('role.access_entities')
-                                @show_tooltip(__('tooltip.access_locations_permission'))</h4>
-                        </div>
-                        <div class="col-md-9 no-padding permitted-locations">
-                            {{--                            @php --}}
-                            {{--                                $modifiedOptionsLocation = []; --}}
-                            {{--                                 if ($locations instanceof \Illuminate\Support\Collection) { --}}
-                            {{--                                     if ($locations->isNotEmpty()) { --}}
-                            {{--                                         $modifiedOptionsLocation = array_combine( --}}
-                            {{--                                             array_map(fn($value) => 'location.' . $value, $locations->keys()->all()), --}}
-                            {{--                                             $locations->all() --}}
-                            {{--                                         ); --}}
-                            {{--                                     } --}}
-                            {{--                                 } --}}
-                            {{--                                 $modifiedOptionsPermittedLocation = []; --}}
-                            {{--                                 if (is_array($permitted_locations) && !empty($permitted_locations)) { --}}
-                            {{--                                     $modifiedOptionsPermittedLocation = array_combine( --}}
-                            {{--                                         array_keys($permitted_locations), --}}
-                            {{--                                         array_map(fn($label) => 'location.' . $label, $permitted_locations) --}}
-                            {{--                                     ); --}}
-                            {{--                                 } --}}
-                            {{--                                 $modifiedOptionsLocationArray = $modifiedOptionsLocation; --}}
-                            {{--                                 $modifiedOptionsPermittedLocationArray = $modifiedOptionsPermittedLocation; --}}
-                            {{--                            @endphp --}}
-
-                            {{--                            {!! Form::select('location_permissions[]', (array)$modifiedOptionsLocationArray , --}}
-                            {{--                            $modifiedOptionsPermittedLocationArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
-                            {{--                            'id' => 'location_permissions[]']); !!} --}}
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
-                                    {!! Form::select('business_entities_id', $businessEntities, null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('business.business_entities'),
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('last_name', __('business.last_name') . ':') !!}
+                                    {!! Form::text('last_name', $user->last_name, [
+                                        'class' => 'form-control',
+                                        'placeholder' => __('business.last_name'),
                                     ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('email', __('business.email') . ':*') !!}
+                                    {!! Form::text('email', $user->email, [
+                                        'class' => 'form-control',
+                                        'required',
+                                        'placeholder' => __('business.email'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="checkbox" style="margin: 0; padding: 0;">
+                                        <label style="margin: 0; padding: 0;">
+                                            {!! Form::checkbox('is_active', $user->status, $is_checked_checkbox, [
+                                                'class' => 'input-icheck status',
+                                                // 'class' => 'form-check-input status',
+                                                'id' => 'is_active',
+                                            ]) !!} {{ __('lang_v1.status_for_user') }}
+                                        </label>
+                                        @show_tooltip(__('lang_v1.tooltip_enable_user_active'))
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="margin-bottom-20 col-md-12">
-                        <div class="col-md-3">
-                            <h4>@lang('role.access_locations_sites')
-                                @show_tooltip(__('tooltip.access_locations_permission'))</h4>
-                        </div>
-                        <div class="col-md-9 no-padding permitted-locations">
-
-                            {{--                            @php --}}
-                            {{--                                $modifiedOptionsEntities = []; --}}
-                            {{--                                 if ($locationsEntities instanceof \Illuminate\Support\Collection) { --}}
-                            {{--                                     if ($locationsEntities->isNotEmpty()) { --}}
-                            {{--                                         $modifiedOptionsEntities = array_combine( --}}
-                            {{--                                             array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()), --}}
-                            {{--                                             $locationsEntities->all() --}}
-                            {{--                                         ); --}}
-                            {{--                                     } --}}
-                            {{--                                 } --}}
-                            {{--                                 $modifiedOptionsPermittedEntities = []; --}}
-                            {{--                                 if (is_array($permitted_locations_entities) && !empty($permitted_locations_entities)) { --}}
-                            {{--                                     $modifiedOptionsPermittedEntities = array_combine( --}}
-                            {{--                                         array_keys($permitted_locations_entities), --}}
-                            {{--                                         array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities) --}}
-                            {{--                                     ); --}}
-                            {{--                                 } --}}
-                            {{--                                 $modifiedOptionsEntitiesArray = $modifiedOptionsEntities; --}}
-                            {{--                                 $modifiedOptionsPermittedEntitiesArray = $modifiedOptionsPermittedEntities; --}}
-                            {{--                            @endphp --}}
-                            {{--                            {!! Form::select('location_entities_permissions[]', (array)$modifiedOptionsEntitiesArray , --}}
-                            {{--                            $modifiedOptionsPermittedEntitiesArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
-                            {{--                            'id' => 'location_entities_permissions[]']); !!} --}}
-
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-                                    {!! Form::select('business_sites_id', [], null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('business.business_locations'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="margin-bottom-20  col-md-12">
-                        <div class="col-md-3">
-                            <h4>@lang('role.access_locations_units')
-                                @show_tooltip(__('tooltip.access_locations_permission'))</h4>
-                        </div>
-                        <div class="col-md-9 no-padding permitted-locations">
-                            {{--                            @php --}}
-                            {{--                                $modifiedOptionsUnits = []; --}}
-                            {{--                                if ($locationsUnits instanceof \Illuminate\Support\Collection) { --}}
-                            {{--                                    if ($locationsUnits->isNotEmpty()) { --}}
-                            {{--                                        $modifiedOptionsUnits = array_combine( --}}
-                            {{--                                            array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()), --}}
-                            {{--                                            $locationsUnits->all() --}}
-                            {{--                                        ); --}}
-                            {{--                                    } --}}
-                            {{--                                } --}}
-                            {{--                                $modifiedOptionsPermittedUnits = []; --}}
-                            {{--                                if (is_array($permitted_locations_units) || is_string($permitted_locations_units)) { --}}
-                            {{--                                $permitted_locations_units = is_array($permitted_locations_units) ? $permitted_locations_units : [$permitted_locations_units]; --}}
-
-                            {{--                                $modifiedOptionsPermittedUnits = array_combine( --}}
-                            {{--                                    array_keys($permitted_locations_units), --}}
-                            {{--                                    array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units) --}}
-                            {{--                                ); --}}
-                            {{--                            } --}}
-                            {{--                                $modifiedOptionsUnitsArray = $modifiedOptionsUnits; --}}
-                            {{--                                $modifiedOptionsPermittedUnitsArray = $modifiedOptionsPermittedUnits; --}}
-                            {{--                            @endphp --}}
-                            {{--                            {!! Form::select('location_units_permissions[]', $modifiedOptionsUnitsArray , --}}
-                            {{--                            $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
-                            {{--                            'id' => 'location_units_permissions[]']); !!} --}}
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
-                                    {!! Form::select('business_units_id', [], null, [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('business.business_units'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="col-md-offset-6 col-md-2">
-                            <button id="clear-selection"
-                                class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
-                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
-                                data-style="expand-right">
-                                <span class="ladda-label">@lang('Clear')</span>
-                            </button>
-                        </div>
-                        <div class=" col-md-2">
-                            <button id="delete-selection"
-                                class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
-                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
-                                data-style="expand-right">
-                                <span class="ladda-label">@lang('Delete')</span>
-                            </button>
-                        </div>
-                        <div class="col-md-2">
-                            <button id="add-selection"
-                                class="btn  btn-primary ladda-button width-100 text-bold create-permission-location"
-                                style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
-                                data-style="expand-right">
-                                <span class="ladda-label">@lang('Add')</span>
-                            </button>
-                        </div>
-
-                    </div>
-                    <div class="col-md-12">
-                        <div class="user-locations">
-                            <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
-                                id="user-locations">
-                                <thead>
-                                    <tr>
-                                        <td class=""> Business Entity</td>
-                                        <td class=""> Business Site</td>
-                                        <td class=""> Business Unit</td>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endcomponent
+                </div>
             </div>
-
-            <div class="col-md-12">
-                @component('components.widget', ['title' => __('sale.sells')])
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('cmmsn_percent', __('lang_v1.cmmsn_percent') . ':') !!}
-                            @show_tooltip(__('lang_v1.commsn_percent_help'))
-                            {!! Form::text('cmmsn_percent', !empty($user->cmmsn_percent) ? @num_format($user->cmmsn_percent) : 0, [
-                                'class' => 'form-control input_number',
-                                'placeholder' => __('lang_v1.cmmsn_percent'),
-                            ]) !!}
-                        </div>
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div class="card-box">
+                    <div class="card-box-header">
+                        <h3 class="card-box-title" style="margin: 0; color: #000000">
+                            {{ __('lang_v1.roles_and_permissions') }}</h3>
                     </div>
+                    <div class="card-box-body" style="padding-top: 0;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div class="checkbox">
+                                        <label>
+                                            {!! Form::checkbox('allow_login', 1, !empty($user->allow_login), [
+                                                'class' => 'input-icheck',
+                                                // 'class' => 'form-check-input',
+                                                'id' => 'allow_login',
+                                            ]) !!} {{ __('lang_v1.allow_login') }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clearfix"></div>
+                            <div class="user_auth_fields @if (empty($user->allow_login)) hide @endif">
+                                {{-- @if (empty($user->allow_login)) --}}
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('username', __('business.username') . ':') !!}
+                                        @if (!empty($username_ext))
+                                            <div class="input-group">
+                                                {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
+                                                {!! Form::text('username', $username_ext, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!}
+                                                <span class="input-group-addon">{{ $username_ext }}</span>
+                                            </div>
+                                            <p class="help-block" id="show_username"></p>
+                                        @else
+                                            {{-- {!! Form::text('username', null, ['class' => 'form-control', 'placeholder' => __('business.username')]) !!} --}}
+                                            {!! Form::text('username', $user->username, [
+                                                'class' => 'form-control',
+                                                'placeholder' => __('business.username'),
+                                            ]) !!}
+                                        @endif
+                                        <p class="help-block">@lang('lang_v1.username_help')</p>
+                                    </div>
+                                </div>
+                                {{-- @endif --}}
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('password', __('business.password') . ':') !!}
+                                        {!! Form::password('password', [
+                                            'class' => 'form-control',
+                                            'placeholder' => __('business.password'),
+                                            'required' => empty($user->allow_login) ? true : false,
+                                        ]) !!}
+                                        <p class="help-block">@lang('user.leave_password_blank')</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('confirm_password', __('business.confirm_password') . ':') !!}
+                                        {!! Form::password('confirm_password', [
+                                            'class' => 'form-control',
+                                            'placeholder' => __('business.confirm_password'),
+                                            'required' => empty($user->allow_login) ? true : false,
+                                        ]) !!}
 
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('max_sales_discount_percent', __('lang_v1.max_sales_discount_percent') . ':') !!}
-                            @show_tooltip(__('lang_v1.max_sales_discount_percent_help'))
-                            {!! Form::text(
-                                'max_sales_discount_percent',
-                                !is_null($user->max_sales_discount_percent) ? @num_format($user->max_sales_discount_percent) : null,
-                                ['class' => 'form-control input_number', 'placeholder' => __('lang_v1.max_sales_discount_percent')],
-                            ) !!}
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div class="checkbox">
-                                <br />
-                                <label>
-                                    {!! Form::checkbox('selected_contacts', 1, $user->selected_contacts, [
-                                        'class' => 'input-icheck',
-                                        'id' => 'selected_contacts',
-                                    ]) !!} {{ __('lang_v1.allow_selected_contacts') }}
-                                </label>
-                                @show_tooltip(__('lang_v1.allow_selected_contacts_tooltip'))
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('role', __('user.role') . ':*') !!}
+                                        @show_tooltip(__('lang_v1.admin_role_location_permission_help'))
+                                        {!! Form::select('role', $roles, !empty($user->roles->first()->id) ? $user->roles->first()->id : null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width: 100%;',
+                                        ]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="margin-bottom-20 mt-15 col-md-12 ">
+                                <div class="col-md-3">
+                                    <h4>@lang('role.access_entities')
+                                        @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+                                </div>
+                                <div class="col-md-9 no-padding permitted-locations">
+                                    {{--                            @php --}}
+                                    {{--                                $modifiedOptionsLocation = []; --}}
+                                    {{--                                 if ($locations instanceof \Illuminate\Support\Collection) { --}}
+                                    {{--                                     if ($locations->isNotEmpty()) { --}}
+                                    {{--                                         $modifiedOptionsLocation = array_combine( --}}
+                                    {{--                                             array_map(fn($value) => 'location.' . $value, $locations->keys()->all()), --}}
+                                    {{--                                             $locations->all() --}}
+                                    {{--                                         ); --}}
+                                    {{--                                     } --}}
+                                    {{--                                 } --}}
+                                    {{--                                 $modifiedOptionsPermittedLocation = []; --}}
+                                    {{--                                 if (is_array($permitted_locations) && !empty($permitted_locations)) { --}}
+                                    {{--                                     $modifiedOptionsPermittedLocation = array_combine( --}}
+                                    {{--                                         array_keys($permitted_locations), --}}
+                                    {{--                                         array_map(fn($label) => 'location.' . $label, $permitted_locations) --}}
+                                    {{--                                     ); --}}
+                                    {{--                                 } --}}
+                                    {{--                                 $modifiedOptionsLocationArray = $modifiedOptionsLocation; --}}
+                                    {{--                                 $modifiedOptionsPermittedLocationArray = $modifiedOptionsPermittedLocation; --}}
+                                    {{--                            @endphp --}}
+
+                                    {{--                            {!! Form::select('location_permissions[]', (array)$modifiedOptionsLocationArray , --}}
+                                    {{--                            $modifiedOptionsPermittedLocationArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                                    {{--                            'id' => 'location_permissions[]']); !!} --}}
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::mylabel('business_entities_id', __('business.business_entities') . ':') !!}
+                                            {!! Form::select('business_entities_id', $businessEntities, null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('business.business_entities'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="margin-bottom-20 col-md-12">
+                                <div class="col-md-3">
+                                    <h4>@lang('role.access_locations_sites')
+                                        @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+                                </div>
+                                <div class="col-md-9 no-padding permitted-locations">
+                                    {{--                            @php --}}
+                                    {{--                                $modifiedOptionsEntities = []; --}}
+                                    {{--                                 if ($locationsEntities instanceof \Illuminate\Support\Collection) { --}}
+                                    {{--                                     if ($locationsEntities->isNotEmpty()) { --}}
+                                    {{--                                         $modifiedOptionsEntities = array_combine( --}}
+                                    {{--                                             array_map(fn($value) => 'location_entities.' . $value, $locationsEntities->keys()->all()), --}}
+                                    {{--                                             $locationsEntities->all() --}}
+                                    {{--                                         ); --}}
+                                    {{--                                     } --}}
+                                    {{--                                 } --}}
+                                    {{--                                 $modifiedOptionsPermittedEntities = []; --}}
+                                    {{--                                 if (is_array($permitted_locations_entities) && !empty($permitted_locations_entities)) { --}}
+                                    {{--                                     $modifiedOptionsPermittedEntities = array_combine( --}}
+                                    {{--                                         array_keys($permitted_locations_entities), --}}
+                                    {{--                                         array_map(fn($label) => 'location_entities.' . $label, $permitted_locations_entities) --}}
+                                    {{--                                     ); --}}
+                                    {{--                                 } --}}
+                                    {{--                                 $modifiedOptionsEntitiesArray = $modifiedOptionsEntities; --}}
+                                    {{--                                 $modifiedOptionsPermittedEntitiesArray = $modifiedOptionsPermittedEntities; --}}
+                                    {{--                            @endphp --}}
+                                    {{--                            {!! Form::select('location_entities_permissions[]', (array)$modifiedOptionsEntitiesArray , --}}
+                                    {{--                            $modifiedOptionsPermittedEntitiesArray, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                                    {{--                            'id' => 'location_entities_permissions[]']); !!} --}}
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
+                                            {!! Form::select('business_sites_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('business.business_locations'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="margin-bottom-20 col-md-12">
+                                <div class="col-md-3">
+                                    <h4>@lang('role.access_locations_units')
+                                        @show_tooltip(__('tooltip.access_locations_permission'))</h4>
+                                </div>
+                                <div class="col-md-9 no-padding permitted-locations">
+                                    {{--                            @php --}}
+                                    {{--                                $modifiedOptionsUnits = []; --}}
+                                    {{--                                if ($locationsUnits instanceof \Illuminate\Support\Collection) { --}}
+                                    {{--                                    if ($locationsUnits->isNotEmpty()) { --}}
+                                    {{--                                        $modifiedOptionsUnits = array_combine( --}}
+                                    {{--                                            array_map(fn($value) => 'location_units.' . $value, $locationsUnits->keys()->all()), --}}
+                                    {{--                                            $locationsUnits->all() --}}
+                                    {{--                                        ); --}}
+                                    {{--                                    } --}}
+                                    {{--                                } --}}
+                                    {{--                                $modifiedOptionsPermittedUnits = []; --}}
+                                    {{--                                if (is_array($permitted_locations_units) || is_string($permitted_locations_units)) { --}}
+                                    {{--                                $permitted_locations_units = is_array($permitted_locations_units) ? $permitted_locations_units : [$permitted_locations_units]; --}}
+
+                                    {{--                                $modifiedOptionsPermittedUnits = array_combine( --}}
+                                    {{--                                    array_keys($permitted_locations_units), --}}
+                                    {{--                                    array_map(fn($label) => 'location_units.' . $label, $permitted_locations_units) --}}
+                                    {{--                                ); --}}
+                                    {{--                            } --}}
+                                    {{--                                $modifiedOptionsUnitsArray = $modifiedOptionsUnits; --}}
+                                    {{--                                $modifiedOptionsPermittedUnitsArray = $modifiedOptionsPermittedUnits; --}}
+                                    {{--                            @endphp --}}
+                                    {{--                            {!! Form::select('location_units_permissions[]', $modifiedOptionsUnitsArray , --}}
+                                    {{--                            $modifiedOptionsPermittedUnits, ['class' => 'form-control col-md-12 select2', 'style' => 'width: 100%;', --}}
+                                    {{--                            'id' => 'location_units_permissions[]']); !!} --}}
+                                    <div class="form-group">
+                                        <div>
+                                            {!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
+                                            {!! Form::select('business_units_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width: 100%;',
+                                                'placeholder' => __('business.business_units'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="col-md-offset-6 col-md-2">
+                                    <button id="clear-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: darkgrey; border: none;letter-spacing: 2px"
+                                        data-style="expand-right">
+                                        <span class="ladda-label">@lang('Clear')</span>
+                                    </button>
+                                </div>
+                                <div class=" col-md-2">
+                                    <button id="delete-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold  create-permission-location"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-red); border: none;letter-spacing: 2px"
+                                        data-style="expand-right">
+                                        <span class="ladda-label">@lang('Delete')</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-2">
+                                    <button id="add-selection"
+                                        class="btn  btn-primary ladda-button width-100 text-bold create-permission-location"
+                                        style="padding: 15px 20px;margin: 0px;margin-top: 30px; background-color: var(--cikal-blue); border: none; letter-spacing: 2px"
+                                        data-style="expand-right">
+                                        <span class="ladda-label">@lang('Add')</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="user-locations">
+                                    <table class="table width-100 dataTables_wrapper form-inline dt-bootstrap no-footer"
+                                        id="user-locations">
+                                        <thead>
+                                            <tr>
+                                                <td class=""> Business Entity</td>
+                                                <td class=""> Business Site</td>
+                                                <td class=""> Business Unit</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-sm-4 selected_contacts_div @if (!$user->selected_contacts) hide @endif">
-                        <div class="form-group">
-                            {!! Form::label('user_allowed_contacts', __('lang_v1.selected_contacts') . ':') !!}
-                            <div class="form-group">
-                                {!! Form::select('selected_contact_ids[]', $contact_access, array_keys($contact_access), [
-                                    'class' => 'form-control select2',
-                                    'multiple',
-                                    'style' => 'width: 100%;',
-                                    'id' => 'user_allowed_contacts',
-                                ]) !!}
+                </div>
+            </div>
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div class="card-box">
+                    <div class="card-box-header">
+                        <h3 class="card-box-title" style="margin: 0; color: #000000">
+                            {{ __('sale.sells') }}</h3>
+                    </div>
+                    <div class="card-box-body" style="padding-top: 0;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('cmmsn_percent', __('lang_v1.cmmsn_percent') . ':') !!}
+                                    @show_tooltip(__('lang_v1.commsn_percent_help'))
+                                    {!! Form::text('cmmsn_percent', !empty($user->cmmsn_percent) ? @num_format($user->cmmsn_percent) : 0, [
+                                        'class' => 'form-control input_number',
+                                        'placeholder' => __('lang_v1.cmmsn_percent'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('max_sales_discount_percent', __('lang_v1.max_sales_discount_percent') . ':') !!}
+                                    @show_tooltip(__('lang_v1.max_sales_discount_percent_help'))
+                                    {!! Form::text(
+                                        'max_sales_discount_percent',
+                                        !is_null($user->max_sales_discount_percent) ? @num_format($user->max_sales_discount_percent) : null,
+                                        ['class' => 'form-control input_number', 'placeholder' => __('lang_v1.max_sales_discount_percent')],
+                                    ) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="checkbox" style="margin: 0; padding: 0;">
+                                        <label style="margin: 0; padding: 0;">
+                                            {!! Form::checkbox('selected_contacts', 1, $user->selected_contacts, [
+                                                'class' => 'input-icheck',
+                                                'id' => 'selected_contacts',
+                                            ]) !!} {{ __('lang_v1.allow_selected_contacts') }}
+                                        </label>
+                                        @show_tooltip(__('lang_v1.allow_selected_contacts_tooltip'))
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 selected_contacts_div @if (!$user->selected_contacts) hide @endif">
+                                <div class="form-group">
+                                    {!! Form::label('user_allowed_contacts', __('lang_v1.selected_contacts') . ':') !!}
+                                    <div class="form-group">
+                                        {!! Form::select('selected_contact_ids[]', $contact_access, array_keys($contact_access), [
+                                            'class' => 'form-control select2',
+                                            'multiple',
+                                            'style' => 'width: 100%;',
+                                            'id' => 'user_allowed_contacts',
+                                        ]) !!}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                @endcomponent
+                </div>
+            </div>
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                @include('user.edit_profile_form_part', [
+                    'bank_details' => !empty($user->bank_details) ? json_decode($user->bank_details, true) : null,
+                ])
             </div>
         </div>
-        @include('user.edit_profile_form_part', [
-            'bank_details' => !empty($user->bank_details) ? json_decode($user->bank_details, true) : null,
-        ])
 
         @if (!empty($form_partials))
             @foreach ($form_partials as $partial)
@@ -384,7 +397,8 @@
         @endif
         <div class="row">
             <div class="col-md-12 text-center">
-                <button type="submit" class="btn btn-primary btn-big" id="submit_user_button">@lang('messages.update')</button>
+                <button type="submit" class="btn btn-primary btn-big"
+                    id="submit_user_button">@lang('messages.update')</button>
             </div>
         </div>
         {!! Form::close() !!}

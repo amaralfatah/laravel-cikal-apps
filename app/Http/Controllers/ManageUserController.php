@@ -7,7 +7,6 @@ use App\BusinessLocation;
 use App\BusinessUnits;
 use App\User;
 use App\Utils\ModuleUtil;
-use DB;
 use Exception;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -23,6 +22,7 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Events\UserCreatedOrModified;
 use App\Services\CoreServices;
 use App\Transaction;
+use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\TaxRate;
@@ -30,7 +30,6 @@ use Modules\AssetManagement\Entities\AssetTransaction;
 
 class ManageUserController extends Controller
 {
-
 	protected coreServices $coreService;
 	protected moduleUtil $moduleUtil;
 
@@ -123,6 +122,7 @@ class ManageUserController extends Controller
 		} elseif (!$this->moduleUtil->isQuotaAvailable('users', $business_id)) {
 			return $this->moduleUtil->quotaExpiredResponse('users', $business_id, action([\App\Http\Controllers\ManageUserController::class, 'index']));
 		}
+
 		$roles        = $this->getRolesArray($business_id);
 		$username_ext = $this->moduleUtil->getUsernameExtension();
 		$locations              = $this->coreService->entitiesForDropdown($business_id);
@@ -157,6 +157,8 @@ class ManageUserController extends Controller
 		}
 
 		try {
+			DB::beginTransaction();
+
 			if (!empty($request->input('dob'))) {
 				$request['dob'] = $this->moduleUtil->uf_date($request->input('dob'));
 			}
@@ -174,14 +176,19 @@ class ManageUserController extends Controller
 				'msg'     => __('user.user_added'),
 				'redirect' => url('users'),
 			];
+
+			DB::commit();
 		} catch (Exception $e) {
+			DB::rollBack();
 			\Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
 			$output = [
 				'success' => 0,
-				'msg'     => $e->getMessage() . $e->getFile() //__ ( 'messages.something_went_wrong' ),
+				'msg'     => config('app.debug') ? $e->getMessage() : __('messages.something_went_wrong'),
+				'trace' => config('app.debug') ? $e->getTrace() : [],
 			];
 		}
+
 		return response()->json($output);
 		// return redirect('users')->with('status', $output);
 	}

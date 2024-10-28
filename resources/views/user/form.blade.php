@@ -171,7 +171,9 @@
 </div>
 <div class="col-md-12">
     <hr>
-    <h4>@lang('lang_v1.bank_details'):</h4>
+</div>
+<div class="col-md-12">
+    <h4 style="margin-top: 12px;">@lang('lang_v1.bank_details'):</h4>
 </div>
 <div class="form-group col-md-3">
     {!! Form::mylabel('account_holder_name', __('lang_v1.account_holder_name') . ':') !!}
