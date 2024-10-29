@@ -105,7 +105,7 @@ class BudgetingController extends Controller
         if (request()->ajax()) {
             $query = $this->budgetService->dashboardAnalyticsWithChartOfAccounts(request());
 
-           /* if (request()->is_filter == 1) {
+            /* if (request()->is_filter == 1) {
                 // $query = $this->budgetService->dashboardAnalytics('yes');
                 // $query = $this->budgetService->dashboardAnalyticsRevise('yes');
                 $query = $this->budgetService->dashboardAnalyticsWithExpense('yes');
@@ -2920,7 +2920,7 @@ class BudgetingController extends Controller
         }
     }
 
-    public function dashboardBudgeting(Request $request)
+    /* public function dashboardBudgeting(Request $request)
     {
         // $dashboard = $this->budgetService->dashboardCount('no')->get();
         // $dashboardAssets = $this->budgetService->dashboardCount('yes')->get();
@@ -3006,6 +3006,44 @@ class BudgetingController extends Controller
                 'data' => $dataTable
             ]);
         }
+        return response()->json([
+            'dashboard' => [
+                'sumMonths' => number_format($sumMonths, 2),
+                'sumRequests' => number_format($sumRequests, 2),
+                'sumActual' => number_format($sumActual, 2),
+                'percentage' => (int)$percentage,
+                'leftover' => number_format($leftOver, 2)
+            ],
+            'dashboardAssets' => [
+                'leftoverAssets' => number_format($leftOverAssets, 2),
+                'sumMonthsAssets' => number_format($sumMonthsAssets, 2),
+                'sumRequestsAssets' => number_format($sumRequestsAssets, 2),
+                'sumActualAssets' => number_format($sumActualAssets, 2),
+                'percentageAssets' => (int)$percentageAssets,
+            ],
+        ]);
+    } */
+
+    public function dashboardBudgeting(Request $request)
+    {
+        $dashboard = $this->budgetService->dashboardCountWithChartOfAccounts($request, false)->get();
+
+        $sumMonths = $dashboard->sum('budget');
+        $sumRequests = $dashboard->sum('budget_request');
+        $sumActual = $dashboard->sum('actual_sum');
+
+        $percentage = $sumMonths != 0 ? ($sumRequests / $sumMonths) * 100 : 0;
+        $leftOver = $sumMonths - $sumRequests;
+
+        $dashboardAssets = $this->budgetService->dashboardCountWithChartOfAccounts($request, true)->get();
+
+        $sumMonthsAssets = $dashboardAssets->sum('budget');
+        $sumRequestsAssets = $dashboardAssets->sum('budget_request');
+        $sumActualAssets = $dashboardAssets->sum('actual_sum');
+
+        $percentageAssets = $sumMonthsAssets != 0 ? ($sumRequestsAssets / $sumMonthsAssets) * 100 : 0;
+        $leftOverAssets = $sumMonthsAssets - $sumRequestsAssets;
+
         return response()->json([
             'dashboard' => [
                 'sumMonths' => number_format($sumMonths, 2),
