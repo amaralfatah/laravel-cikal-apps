@@ -1979,6 +1979,7 @@ class BudgetService
 
     public function dashboardAnalyticsWithChartOfAccounts(Request $request)
     {
+        // Query the total budgets planned for the chart of accounts
         $coaBudgetsQuery = BudgetDetail::query()
             ->select(
                 'coa.id as chart_of_account_id',
@@ -1991,7 +1992,8 @@ class BudgetService
             ->leftJoin('categories as c', 'c.id', '=', 'b.category_id')
             ->groupBy('coa.id', 'c.id');
 
-        $budgetRequestsQuery = BudgetRequestDetail::query()
+        // Query the total budgets requested for the chart of accounts
+        $coaBudgetRequestsQuery = BudgetRequestDetail::query()
             ->join('budget_requests as br', 'br.id', '=', 'budget_request_details.budget_request_id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_request_details.coa_id')
             ->whereNull('budget_request_details.parent_id')
@@ -2003,26 +2005,28 @@ class BudgetService
                 'budget_request_details.business_sites_id',
                 'budget_request_details.business_units_id',
                 'coa.id as chart_of_account_id',
-                DB::raw('COALESCE(SUM(br.amount), 0) as budget_request'),
+                DB::raw('COALESCE(SUM(br.amount), 0) as budget_request')
             )
             ->groupBy('br.id');
 
-        // Main query for Budget Request Details
+        // Main query for the chart of accounts and total budget
         $query = ChartOfAccount::query()
-                ->select(
-                    DB::raw('CONCAT(chart_of_accounts.accounting_code, " - ", chart_of_accounts.name) as chart_of_account'),
-                    DB::raw('coa_budgets.budget'),
-                    DB::raw('budget_requests.budget_request'), // Use COALESCE to return 0 if no requests
-                    DB::raw('coa_budgets.budget - budget_requests.budget_request as budget_left_over'),
-                    DB::raw('SUM(transactions.final_total) as actual_sum') // Use COALESCE to return 0 if no transactions
-                )
-                ->leftJoinSub($coaBudgetsQuery, 'coa_budgets', function ($join) {
-                    $join->on('coa_budgets.chart_of_account_id', '=', 'chart_of_accounts.id');
-                })->leftJoinSub($budgetRequestsQuery, 'budget_requests', function ($join) {
-                    $join->on('budget_requests.chart_of_account_id', '=', 'chart_of_accounts.id');
-                })
-                ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
-                ->whereNotNull('coa_budgets.budget');
+            ->select(
+                DB::raw('CONCAT(chart_of_accounts.accounting_code, " - ", chart_of_accounts.name) as chart_of_account'),
+                DB::raw('coa_budgets.budget'),
+                DB::raw('budget_requests.budget_request'), // Use COALESCE to return 0 if no requests
+                DB::raw('coa_budgets.budget - budget_requests.budget_request as budget_left_over'),
+                DB::raw('COALESCE(SUM(transaction_payments.amount), 0) as actual_sum') // Aggregate payment amount for actual sum
+            )
+            ->leftJoinSub($coaBudgetsQuery, 'coa_budgets', function ($join) {
+                $join->on('coa_budgets.chart_of_account_id', '=', 'chart_of_accounts.id');
+            })
+            ->leftJoinSub($coaBudgetRequestsQuery, 'budget_requests', function ($join) {
+                $join->on('budget_requests.chart_of_account_id', '=', 'chart_of_accounts.id');
+            })
+            ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+            ->leftJoin('transaction_payments', 'transaction_payments.transaction_id', '=', 'transactions.id')
+            ->whereNotNull('coa_budgets.budget');
 
         // Optional filters based on request
         $filters = [
@@ -2030,7 +2034,7 @@ class BudgetService
             'budget_requests.business_sites_id' => $request->sites_id,
             'budget_requests.business_units_id' => $request->units_id,
             'budget_requests.category_id' => $request->category_id,
-            'budget_requests.chart_of_account_id' => $request->chart_of_account_id, // Correct COA filter
+            'budget_requests.chart_of_account_id' => $request->chart_of_account_id // Correct COA filter
         ];
 
         foreach ($filters as $key => $value) {
@@ -2931,7 +2935,6 @@ class BudgetService
             ->from(DB::raw("({$lastQuery->toSql()}) as z"))
             ->mergeBindings($lastQuery);
     }
-
 
     public function getBudgetType(): array
     {
