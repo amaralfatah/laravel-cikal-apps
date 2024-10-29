@@ -285,94 +285,7 @@
                             $totalBeforeTax = collect($query->transactions ?? [])->sum('total_before_tax');
                             $isChangeFinalTotal = $totalBeforeTax - $taxAmount - $finalTotal != 0;
                         @endphp
-                        {{-- @if ($query->contact ? $query->contact->is_npwp : null)
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::label('tax_value', __('Tax Rates') . ':') !!}
-                                        {!! Form::text('tax_value', $query->taxRate ? $query->taxRate->amount : 0, [
-                                            'step' => 'any',
-                                            // 'class' => 'input_number form-control',
-                                            'class' => 'form-control',
-                                            'id' => 'tax_value',
-                                            'disabled',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Amount'),
-                                            'data-tax-value' => $query->taxRate ? $query->taxRate->amount : 0,
-                                        ]) !!}
-                                    </div>
-                                    <a href="{{ url('tax-rates/setting') }}" target="_blank" class="button">Edit Tax
-                                        Value</a>
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="form-group">
-                                    <div class="checkbox"
-                                        style="position: absolute;right: 0;transform: translate(-29px, -15px);">
 
-                                        {!! Form::checkbox('change_final_total', 1, $isChangeFinalTotal, [
-                                            'class' => 'input-icheck',
-                                            'id' => 'change_final_total',
-                                        ]) !!}
-                                        {{ $isChangeFinalTotal ? 'Uncheck to update' : 'update' }}
-                                    </div>
-                                    <div id="tax_npwp">
-                                        {!! Form::label('tax_amount_npwp', __('Tax amount NPWP') . ':') !!}
-                                        {!! Form::text('tax_amount_npwp', number_format($query->transactions->sum('tax_amount'), 0, ',', '.'), [
-                                            'step' => 'any',
-                                            'class' => ' form-control',
-                                            'disabled',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Amount'),
-                                            'data-amount' => $query->taxRate ? $query->taxRate->amount * $query->amount : 0,
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                        @else
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::label('tax_value', __('Tax Rates') . ':') !!}
-                                        {!! Form::text('tax_value', ($query->taxRate ? $query->taxRate->amount_non_npwp : 0) * 100 . '%', [
-                                            'step' => 'any',
-                                            'class' => ' form-control',
-                                            'disabled',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Amount'),
-                                            'data-tax-value' => $query->taxRate ? $query->taxRate->amount_non_npwp : 0,
-                                        ]) !!}
-                                    </div>
-                                    <a href="{{ url('tax-rates/setting') }}" target="_blank" class="button">Edit Tax
-                                        Value</a>
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="form-group">
-                                    <div class="checkbox"
-                                        style="position: absolute;right: 0;transform: translate(-29px, -15px);">
-
-                                        {!! Form::checkbox('change_final_total', 1, $isChangeFinalTotal, [
-                                            'class' => 'input-icheck',
-                                            'id' => 'change_final_total',
-                                        ]) !!}
-                                        {{ $isChangeFinalTotal ? 'Uncheck to update' : 'update' }}
-                                    </div>
-                                    <div id="tax_non_npwp">
-                                        {!! Form::label('tax_amount_non_npwp', __('Tax amount non NPWP') . ':') !!}
-                                        {!! Form::text('tax_amount_non_npwp', @num_format($query->transactions->sum('tax_amount')), [
-                                            'step' => 'any',
-                                            'class' => 'input_number form-control form-control-icheck',
-                                            'disabled',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Amount'),
-                                            'data-amount' => $query->taxRate ? $query->taxRate->amount_non_npwp * $query->amount : 0,
-                                        ]) !!}
-                                    </div>
-
-                                </div>
-                            </div>
-                        @endif --}}
                     </div>
 
                     <div class="col-md-3">
@@ -458,9 +371,7 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount_tax_wht', __('Withholding Tax Rate') . ':') !!}
-                                {{-- {!! Form::text('tax_wht', number_format($query->amount * $query->contact->taxRate->amount, 0, ',', '.'), [ --}}
-                                {{-- {!! Form::text('tax_wht', $query->contact->taxRate ? optional($query->contact->taxRate)->amount : 0, [ --}}
-                                {!! Form::text('amount_tax_wht', $query->transactions[0]['wht_percentage'] ?? 0, [
+                                {!! Form::text('amount_tax_wht', $query->transactions[0]['wht_percentage'] * 100 . '%' ?? 0, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'style' => 'width: 100%;',
@@ -1442,33 +1353,6 @@
                 $(e).val(numFormat($(e).val()));
             });
 
-            // $(document).on('submit', 'form#new_update_calculation_budget_request', function(e) {
-            //     e.preventDefault();
-            //     const data = {
-            //         taxBasis: Number($('#dpp_input').val()),
-            //     }
-
-            //     var ladda = Ladda.create(document.querySelector('.ladda-button'));
-            //     ladda.start();
-            //     $.ajax({
-            //         method: 'PUT',
-            //         url: $(this).attr("action"),
-            //         dataType: "json",
-            //         data: data,
-            //         success: function(result) {
-            //             ladda.stop();
-            //             if (result.success == true) {
-            //                 $('#status_modal').modal('hide');
-            //                 if (result.msg) {
-            //                     toastr.success(result.msg);
-            //                 }
-            //                 budget_table.ajax.reload();
-            //             } else {
-            //                 toastr.error(result.msg);
-            //             }
-            //         }
-            //     });
-            // });
 
             $(document).on('submit', 'form#update_calculation_budget_request', function(e) {
                 e.preventDefault();
@@ -1493,17 +1377,13 @@
                     }
                 })
 
-                // let data = {
-                //     'tax_id': taxId,
-                //     'is_npwp': isNpwp ? 1 : 0,
-                //     'split_bills': [],
-                //     'transaction_tax_rates': transactionTaxRates,
-                //     'vendor_id': $('#vendor').val(),
-                // }
 
                 const data = {
                     amount: $('#amount').data('amount'),
                     taxBasis: $('#dpp_input').val().replace(/\./g, ''),
+                    taxWht: $('#tax_wht').val(),
+                    amountTaxWht: $('#amount_tax_wht').val()
+
                 }
 
 

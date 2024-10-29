@@ -509,55 +509,31 @@ class TaxRateController extends Controller
         if ($request->ajax()) {
             $isHasAccess = true;
             DB::beginTransaction();
-
             $output = [
                 'success' => true,
                 'msg' => __("lang_v1.success")
             ];
 
             try {
-                // $payload = Validator::make($request->only('tax_id', 'is_npwp', 'transaction_tax_rates', 'vendor_id'), [
-                //     'tax_id' => 'required|string',
-                //     'vendor_id' => 'nullable',
-                //     'is_npwp' => 'required|numeric|min:0|max:1',
-                //     'transaction_tax_rates' => 'required|array',
-                //     'transaction_tax_rates.*.id' => 'required|string',
-                //     'transaction_tax_rates.*.tax_amount' => 'required|numeric',
+                $payload = Validator::make($request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht'), ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric', 'taxWht' => 'nullable', 'amountTaxWht' => 'nullable'])->validate();
 
-                //     //                    'split_bills' => 'required|array',
-                //     //                    'split_bills.*.id' => 'required|string',
-                //     //                    'split_bills.*.tax_amount' => 'required|numeric',
-                //     //                    'split_bills.*.total_before_tax' => 'required|numeric',
-                //     //                    'split_bills.*.final_total' => 'required|numeric|integer',
 
-                // ])->validate();
-                $payload = Validator::make($request->only('amount', 'taxBasis'), ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric'])->validate();
-
-                // BudgetRequests::where('id', $id)
-                //     ->update([
-                //         'tax_rate_id' => $payload['tax_id']
-                //     ]);
-                // $transactions = Transaction::whereIn('id', collect($payload['transaction_tax_rates'])->pluck('id')->toArray())->get()->toArray();
 
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $transactions = Transaction::where('ref_no', $budgetRequest->budget_no)->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
-                    // $transactionPayloadData = collect($payload['transaction_tax_rates'])->where('id', $item['id'])->first();
-                    // $item['tax_amount'] = $transactionPayloadData['tax_amount'];
-                    // $item['final_total'] = $item['total_before_tax'] - $transactionPayloadData['tax_amount']; // apakah ini WHT withoout holding?
-                    // $item['tax_id'] = $payload['tax_id'];
-
+                    // dd($item);
                     $isPPN = $item['tax_id'] == 1 ? true : false;
                     $taxAmount = $isPPN  ? $item['tax_amount'] : 0;
                     $item['total_before_tax'] = $payload['taxBasis'];
                     $item['final_total'] = $payload['taxBasis'] + $taxAmount - $item['wht_tax_amount'];
-
+                    $item['wht_tax_amount'] =  $item['wht_percentage'] * round($payload['taxBasis']);
                     return $item;
                 })->toArray();
 
                 if ($isHasAccess) {
                     // Transaction::upsert($transactionData, ['id'], ['tax_amount', 'tax_id', 'final_total']);
-                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total']);
+                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount']);
                 }
                 // ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
                 //                if (!blank($budgetReq)) {
