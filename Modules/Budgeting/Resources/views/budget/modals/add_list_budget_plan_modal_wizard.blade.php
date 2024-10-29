@@ -267,7 +267,7 @@
                     <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                         <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
                                         {!! Form::select('business_entities_id', $businessEntities, null, [
@@ -277,7 +277,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
                                         {!! Form::select('business_sites_id', $businessSites2, null, [
@@ -287,7 +287,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_units_id', __('Business Units') . ':') !!}
                                         {!! Form::select('business_units_id', $businessUnits2, null, [
@@ -297,19 +297,9 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
-                                        {!! Form::select('coa', $coa, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Chart of accounts'),
-                                        ]) !!}
-                                    </div>
-                                </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('category_id', __('Department') . ':') !!}
@@ -322,7 +312,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
+                                        {!! Form::select('coa', $coa, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Chart of accounts'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                {{-- <div class="col-md-3">
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
@@ -334,7 +334,7 @@
                                             ]) !!}
                                         </div>
                                     </div>
-                                </div>
+                                </div> --}}
                             </div>
                         </div>
                     </div>
@@ -370,7 +370,7 @@
                                 <th>Status</th>
                                 <th>Year</th>
                                 <th>Month</th>
-                                <th>Expense</th>
+                                {{-- <th>Expense</th> --}}
                                 <th>Chart of Account</th>
                                 <th>Sub Chart of Account</th>
                                 <th>Amount</th>
@@ -461,7 +461,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div class="form-group">
                                 <label for="edit_category_id">
                                     {{ trans_choice('Department', 1) }}:
@@ -476,7 +476,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        {{-- <div class="col-sm-6">
                             <div class="form-group">
                                 <div class="form-group">
                                     <label for="edit_expense_id">
@@ -494,10 +494,8 @@
                                     </select>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-6">
+                        </div> --}}
+                        <div class="col-sm-4">
                             <div class="form-group">
                                 <label for="editCoaId">
                                     {{ trans_choice('Chart of Account', 1) }}:
@@ -509,7 +507,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-4">
                             <div class="form-group">
                                 <label for="editSubCoaId">
                                     {{ trans_choice('Sub COA', 1) }}:
@@ -1048,7 +1046,8 @@
             $('#category_id').change(function() {
                 fetchData();
 
-                if ($('#category_id').val().length || !$('#expense_id').val().length) {
+                if (($('#category_id').val() && $('#category_id').val().length) || !$('#expense_id')
+                .val()) {
                     $('.footerListBudgetPlan').show();
                 } else {
                     $('.footerListBudgetPlan').hide();
@@ -1101,17 +1100,17 @@
                     initEditChartOfAccountSelect2(tableDataToEdit);
 
                     // Reset & refresh expense category options
-                    $.ajax({
-                        method: 'get',
-                        url: '/budget/get-expense-by-category',
-                        dataType: 'html',
-                        data: {
-                            category_id: $('#edit_category_id').val(),
-                        },
-                        success: function(result) {
-                            $('#edit_expense_id').html(result);
-                        }
-                    });
+                    // $.ajax({
+                    //     method: 'get',
+                    //     url: '/budget/get-expense-by-category',
+                    //     dataType: 'html',
+                    //     data: {
+                    //         category_id: $('#edit_category_id').val(),
+                    //     },
+                    //     success: function(result) {
+                    //         $('#edit_expense_id').html(result);
+                    //     }
+                    // });
                 }
             });
 
@@ -1328,7 +1327,7 @@
                         d.units = $('#business_units_id').val();
                         d.coa = $('#coa').val();
                         d.category = $('#category_id').val();
-                        d.expense = $('#expense_id').val();
+                        // d.expense = $('#expense_id').val();
                     },
                 },
                 columns: [{
@@ -1392,10 +1391,10 @@
                         data: 'financial_month',
                         name: 'financial_month'
                     },
-                    {
-                        data: 'expense',
-                        name: 'expense'
-                    },
+                    // {
+                    //     data: 'expense',
+                    //     name: 'expense'
+                    // },
                     {
                         data: 'coa_name',
                         name: 'coa_name'
@@ -1529,21 +1528,21 @@
                 initEditBusinessSiteSelect2(tableDataToEdit, true);
                 initEditBusinessUnitSelect2(tableDataToEdit, true);
                 initEditChartOfAccountSelect2(tableDataToEdit, true);
-                initEditSubChartOfAccountSelect2(tableDataToEdit, true);
+                initEditSubChartOfAccountSelect2(tableDataToEdit, !!tableDataToEdit.coa_sub_id);
 
                 $('#edit_category_id').val(data.category_id);
                 var selectedCategory = $('#edit_category_id').find('option:selected');
                 selectedCategory.text(data.department);
                 $('#edit_category_id').trigger('change');
 
-                const optionExpense = document.createElement('option');
-                optionExpense.value = data.expense_id;
-                optionExpense.textContent = data.expense;
+                // const optionExpense = document.createElement('option');
+                // optionExpense.value = data.expense_id;
+                // optionExpense.textContent = data.expense;
 
-                const selectElementExpense = document.querySelector('select[name="edit_expense_id"]');
-                selectElementExpense.appendChild(optionExpense);
-                selectElementExpense.value = data.expense_id;
-                $('#edit_expense_id').trigger('change');
+                // const selectElementExpense = document.querySelector('select[name="edit_expense_id"]');
+                // selectElementExpense.appendChild(optionExpense);
+                // selectElementExpense.value = data.expense_id;
+                // $('#edit_expense_id').trigger('change');
 
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = data.amount;
@@ -1649,7 +1648,7 @@
                                 amount: updatedData.amount,
                                 note: updatedData.note,
                                 category_id: updatedData.edit_category_id,
-                                expense_id: updatedData.edit_expense_id,
+                                // expense_id: updatedData.edit_expense_id,
                             }),
                             success: function(result) {
                                 if (result.success == true) {

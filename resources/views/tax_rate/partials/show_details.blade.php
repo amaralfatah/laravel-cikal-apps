@@ -148,7 +148,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    {{-- <div class="col-md-4">
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
@@ -160,7 +160,7 @@
                                 ) !!}
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('budget_type', __('Budget Type') . ':') !!}
@@ -181,12 +181,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <hr>
-
-                <!-- Budget request information -->
-                <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('payment_type', __('Payment Type') . ':') !!}
                             <div>
@@ -202,7 +197,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                </div>
+                <hr>
+
+                <!-- Budget request information -->
+                <div class="row">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('invoice_number', __('Invoice No.') . ':') !!}
@@ -215,7 +215,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('invoice_date', __('Invoice Date') . ':') !!}
@@ -228,7 +228,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vat_invoice_number', __('VAT Invoice No.') . ':') !!}
@@ -655,7 +655,7 @@
                                     <th> Request COA for</th>
                                     <th> Request COA Detail for</th>
                                     <th>Category</th>
-                                    <th>Expense type</th>
+                                    {{-- <th>Expense type</th> --}}
                                     <th>Budget type</th>
                                     <th>Note</th>
                                     <th>Qty</th>
@@ -1075,7 +1075,8 @@
                     },
                     {
                         "data": "coa_sub_name",
-                        'orderable': false
+                        'orderable': false,
+                        "defaultContent": "-"
                     },
                     {
                         "data": "request_coa_name",
@@ -1089,10 +1090,10 @@
                         "data": "category_name",
                         'orderable': false
                     },
-                    {
-                        "data": "expense_name",
-                        'orderable': false
-                    },
+                    // {
+                    //     "data": "expense_name",
+                    //     'orderable': false
+                    // },
                     {
                         "data": "budget_type_name",
                         'orderable': false
@@ -1141,7 +1142,6 @@
                         }
                     },
                 ],
-
                 columnDefs: [{
                         targets: [0, 1, 2],
                         visible: false,
@@ -1181,7 +1181,7 @@
                                         .eq(i)
                                         .before(
                                             '<tr class="group bg-cikal-blue">' +
-                                            '<td colspan="12">' +
+                                            '<td colspan="11">' +
                                             (group ?? tbodyData[i]['site_name']) +
                                             '</td>' +
                                             '<td colspan="">' +
@@ -1207,7 +1207,6 @@
                     var data = this.data();
                     let splitData = data['split_units'] ?? []
                     if (splitData.length > 0) {
-                        console.log(this, data, rowIdx.tableLoop, rowLoop)
                         let tableSplit = `
                                     <table class="split-table">
                                         <thead>
@@ -1226,7 +1225,6 @@
 
 
                         let splitData = data['split_units'] ?? []
-                        console.log('spliTData', splitData)
                         splitData.forEach(function(d) {
                             let desc = '-'
                             if (d.desc !== null) {
@@ -1260,14 +1258,10 @@
 
             function reloadTable(dataTable) {
                 table.clear();
-                console.log('dataTable', dataTable);
                 table.rows.add(dataTable);
                 table.draw();
 
-
                 buildSplitTable(table)
-
-
             }
 
             function getGroupData(dataTable, groupBys) {
@@ -1303,7 +1297,6 @@
                         if (result[key][i] ?? false) {
                             result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
                         }
-                        console.log('asllll', result, key, i)
                     }
                     return result;
                 }, []);
@@ -1376,7 +1369,6 @@
 
                         }
                     })
-                    console.log('test');
                 });
             });
 
@@ -1413,7 +1405,6 @@
                             'tax_amount': normalAmount
                         },
                         success: function(result) {
-                            // console.log(result);
                             if (result.success == true) {
                                 dataTable = updateTaxAmountOnDataTable(result.data
                                     .distributed_tax_amount, dataTable)
@@ -1594,7 +1585,6 @@
                         'contact_id': this.value
                     },
                     success: function(result) {
-                        console.log(result.is_npwp);
                         $('#is_npwp').val(result.is_npwp)
                         $('#tax_number').val(result.tax_number);
                         $('#is_npwp').prop('enabled', true)
@@ -1610,14 +1600,12 @@
                     taxAmountMap.set(item.id, item.tax_amount);
                 });
 
-                // console.log('aduh', taxAmountMap)
                 // Create a deep copy of dataTable
                 let newDataTable = JSON.parse(JSON.stringify(dataTable));
 
                 // Update tax_amount in newDataTable using the values from the map
                 newDataTable.forEach(item => {
                     if (item.split_units.length) {
-                        // console.log('ada split', item.split_units, item.split_units.length)
                         let totalTax = 0
                         item.split_units.forEach(splitUnit => {
                             if (taxAmountMap.has(splitUnit.transaction_id)) {

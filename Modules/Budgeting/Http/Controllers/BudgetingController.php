@@ -149,22 +149,22 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getDetailBudgetRequest()
-                ->when($props['entities'], function ($q) use ($props) {
+                ->when(!empty($props['entities']), function ($q) use ($props) {
                     $q->where('budget_requests.business_entities_id', $props['entities']);
                 })
-                ->when($props['sites'], function ($q) use ($props) {
+                ->when(!empty($props['sites']), function ($q) use ($props) {
                     $q->where('budget_requests.business_sites_id', $props['sites']);
                 })
-                ->when($props['units'], function ($q) use ($props) {
+                ->when(!empty($props['units']), function ($q) use ($props) {
                     $q->where('budget_requests.business_units_id', $props['units']);
                 })
-                ->when($props['category'], function ($q) use ($props) {
+                ->when(!empty($props['category']), function ($q) use ($props) {
                     $q->where('budget_requests.category_id', $props['category']);
                 })
-                ->when($props['expense'], function ($q) use ($props) {
+                ->when(!empty($props['expense']), function ($q) use ($props) {
                     $q->where('budget_requests.expense_id', $props['expense']);
                 })
-                ->when($props['coa'], function ($q) use ($props) {
+                ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
@@ -203,22 +203,22 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getListBudgetPlan()
-                ->when($props['entities'], function ($q) use ($props) {
+                ->when(!empty($props['entities']), function ($q) use ($props) {
                     $q->where('budget.business_entities_id', $props['entities']);
                 })
-                ->when($props['sites'], function ($q) use ($props) {
+                ->when(!empty($props['sites']), function ($q) use ($props) {
                     $q->where('budget.business_sites_id', $props['sites']);
                 })
-                ->when($props['units'], function ($q) use ($props) {
+                ->when(!empty($props['units']), function ($q) use ($props) {
                     $q->where('budget.business_units_id', $props['units']);
                 })
-                ->when($props['category'], function ($q) use ($props) {
+                ->when(!empty($props['category']), function ($q) use ($props) {
                     $q->where('budget.category_id', $props['category']);
                 })
-                ->when($props['expense'], function ($q) use ($props) {
+                ->when(!empty($props['expense']), function ($q) use ($props) {
                     $q->where('budget.expense_id', $props['expense']);
                 })
-                ->when($props['coa'], function ($q) use ($props) {
+                ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);
                 });
 
@@ -229,7 +229,8 @@ class BudgetingController extends Controller
                         ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('coa.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_details.note', 'LIKE', "%{$searchValue}%");
                 });
             }
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);
@@ -784,7 +785,9 @@ class BudgetingController extends Controller
 
         $isExist = Budget::query()
             ->where('category_id', $props['category_id'])
-            ->where('expense_id', $props['expense_id'])
+            ->when(!empty($props['expense_id']), function ($query) use ($props) {
+                $query->where('expense_id', $props['expense_id']);
+            })
             ->whereHas('budgetDetails', function ($query) use ($props) {
                 $query->where('business_entities_id', $props['business_entities_id'])
                     ->where('business_sites_id', $props['business_sites_id'])
@@ -812,7 +815,7 @@ class BudgetingController extends Controller
             "business_entities_id" => "required",
             "business_sites_id" => "required",
             "business_units_id" => "nullable",
-            "expense_id" => "required|integer",
+            // "expense_id" => "required|integer",
             "category_id" => "required|integer",
             "chart_of_account_id" => "required",
             "coa_sub_id" => "nullable",
@@ -866,7 +869,7 @@ class BudgetingController extends Controller
             $userId = auth()->user()->id;
             // $categoryId = auth()->user()->essentials_department_id;
             $categoryId = $payloadRequest['category_id'];
-            $expenseId = $payloadRequest['expense_id'];
+            $expenseId = !empty($payloadRequest['expense_id']) ? $payloadRequest['expense_id'] : null;
 
             $payload[] = $payloadRequest;
             $payload[0]['created_by'] = $userId;
@@ -881,7 +884,7 @@ class BudgetingController extends Controller
                 "business_entities_id",
                 "business_sites_id",
                 'category_id',
-                'expense_id',
+                // 'expense_id',
                 "chart_of_account_id",
                 "financial_year",
                 "month_1",
@@ -906,7 +909,7 @@ class BudgetingController extends Controller
                 'id',
                 'budget_id',
                 'category_id',
-                'expense_id',
+                // 'expense_id',
                 'business_entities_id',
                 'business_sites_id',
                 'business_units_id',
@@ -948,10 +951,11 @@ class BudgetingController extends Controller
             $budgetPlan = Budget::query()
                 // ->where('created_by', $userId)
                 ->where('category_id', $categoryId)
-                ->where('expense_id', $expenseId)
+                ->when(!empty($expenseId), function ($query) use ($expenseId) {
+                    $query->where('expense_id', $expenseId);
+                })
                 ->where('business_entities_id', $request->business_entities_id)
                 ->where('business_sites_id', $request->business_sites_id)
-                // ->where('business_units_id', $request->business_units_id)
                 ->when($request->business_units_id, function ($query) use ($request) {
                     $query->where('business_units_id', $request->business_units_id);
                 })
@@ -977,6 +981,7 @@ class BudgetingController extends Controller
                     }
                     $totalSetahun = $totalSetahun + $budgetPlan->$bulanUpdate;
                 });
+
                 $budgetPlan->yearly = $totalSetahun;
                 $budgetPlan->created_by = $userId;
                 $budgetPlan->category_id = $categoryId;
@@ -1061,7 +1066,8 @@ class BudgetingController extends Controller
             $output = [
                 'success' => false,
                 'errors' => $th->getPrevious(),
-                'msg' => $th->getMessage() // __ ( 'messages.something_went_wrong' ),
+                'msg' => $th->getMessage(), // __ ( 'messages.something_went_wrong' ),
+                'trace' => $th->getTrace()
             ];
         }
 
@@ -1325,7 +1331,7 @@ class BudgetingController extends Controller
             'business_sites_id' => 'required',
             'business_units_id' => 'nullable',
             'category_id' => 'required',
-            'expense_id' => 'required',
+            // 'expense_id' => 'required',
             'financial_year' => 'required',
             'financial_month' => 'required',
             'chart_of_account_id' => 'required',
@@ -1337,7 +1343,7 @@ class BudgetingController extends Controller
             'business_entities_id.required' => __('validation.required', ['attribute' => 'Business Entity']),
             'business_sites_id.required' => __('validation.required', ['attribute' => 'Business Site']),
             'category_id.required' => __('validation.required', ['attribute' => 'Category']),
-            'expense_id.required' => __('validation.required', ['attribute' => 'Expense']),
+            // 'expense_id.required' => __('validation.required', ['attribute' => 'Expense']),
             'financial_year.required' => __('validation.required', ['attribute' => 'Financial Year']),
             'financial_month.required' => __('validation.required', ['attribute' => 'Financial Month']),
             'chart_of_account_id.required' => __('validation.required', ['attribute' => 'Chart Of Account']),
@@ -1397,7 +1403,9 @@ class BudgetingController extends Controller
             ->where('business_sites_id', $props['business_sites_id'])
             ->where('business_units_id', $props['business_units_id'] ?? null)
             ->where('category_id', $props['category_id'])
-            ->where('expense_id', $props['expense_id'])
+            ->when(!empty($props['expense_id']), function ($query) use ($props) {
+                $query->where('expense_id', $props['expense_id']);
+            })
             ->where('financial_year', $props['financial_year'])
             ->where('chart_of_account_id', $props['chart_of_account_id'])
             ->first();
@@ -1425,7 +1433,7 @@ class BudgetingController extends Controller
                 $budgetDetail->business_units_id = $budget['business_units_id'] ?? null;
                 $budgetDetail->budget_id = $budget['id'];
                 $budgetDetail->chart_of_account_id = $budget['chart_of_account_id'];
-                $budgetDetail->coa_sub_id = $props['coa_sub_id'];
+                $budgetDetail->coa_sub_id = $props['coa_sub_id'] ?? null;
                 $budgetDetail->financial_month = $props['financial_month'];
                 $budgetDetail->financial_year = $props['financial_year'];
                 $budgetDetail->quantity = $props['quantity'];
@@ -1444,9 +1452,9 @@ class BudgetingController extends Controller
                 $budgetApprovalHistory->business_sites_id = $budget['business_sites_id'];
                 $budgetApprovalHistory->business_units_id = $budget['business_units_id'];
                 $budgetApprovalHistory->category_id = $props['category_id'];
-                $budgetApprovalHistory->expense_id = $props['expense_id'];
+                $budgetApprovalHistory->expense_id = $props['expense_id'] ?? null;
                 $budgetApprovalHistory->coa_id = $budget['chart_of_account_id'];
-                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
+                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'] ?? null;
                 $budgetApprovalHistory->month = $props['financial_month'];
                 $budgetApprovalHistory->year = $props['financial_year'];
                 $budgetApprovalHistory->qty = $props['quantity'];
@@ -1459,7 +1467,7 @@ class BudgetingController extends Controller
                     "business_entities_id",
                     "business_sites_id",
                     "category_id",
-                    "expense_id",
+                    // "expense_id",
                     "chart_of_account_id",
                     "financial_year",
                     "month_1",
@@ -1502,7 +1510,7 @@ class BudgetingController extends Controller
                 $budgetDetail->business_sites_id = $props['business_sites_id'];
                 $budgetDetail->business_units_id = $props['business_units_id'] ?? null;
                 $budgetDetail->chart_of_account_id = $props['chart_of_account_id'];
-                $budgetDetail->coa_sub_id = $props['coa_sub_id'];
+                $budgetDetail->coa_sub_id = $props['coa_sub_id'] ?? null;
                 $budgetDetail->financial_month = $props['financial_month'];
                 $budgetDetail->financial_year = $props['financial_year'];
                 $budgetDetail->quantity = $props['quantity'];
@@ -1522,9 +1530,9 @@ class BudgetingController extends Controller
                 $budgetApprovalHistory->business_sites_id = $props['business_sites_id'];
                 $budgetApprovalHistory->business_units_id = $props['business_units_id'] ?? null;
                 $budgetApprovalHistory->category_id = $props['category_id'];
-                $budgetApprovalHistory->expense_id = $props['expense_id'];
+                $budgetApprovalHistory->expense_id = $props['expense_id'] ?? null;
                 $budgetApprovalHistory->coa_id = $props['chart_of_account_id'];
-                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'];
+                $budgetApprovalHistory->coa_sub_id = $props['coa_sub_id'] ?? null;
                 $budgetApprovalHistory->month = $props['financial_month'];
                 $budgetApprovalHistory->year = $props['financial_year'];
                 $budgetApprovalHistory->qty = $props['quantity'];
@@ -1689,7 +1697,6 @@ class BudgetingController extends Controller
      */
     public function store(Request $request)
     {
-
         if (!auth()->user()->can('budgeting.save')) {
             abort(403, 'Tidak ada akses');
         }
@@ -1719,7 +1726,7 @@ class BudgetingController extends Controller
                 // 'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.request_coa_sub' => 'string|nullable', // to be revised to cover coa doessnt have ssub coa
                 'budget_requests.*.category_id' => 'string|required',
-                'budget_requests.*.expense_id' => 'string|required',
+                // 'budget_requests.*.expense_id' => 'string|required', // @update: it's not needed anymore, since 28/10/2024
                 'budget_requests.*.invoice_type' => 'string|required',
                 'budget_requests.*.payment_type' => 'string|required',
                 'budget_requests.*.payment_type2' => 'string|required',
@@ -1743,7 +1750,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.split_units.*.request_coa' => 'string|nullable',
                 'budget_requests.*.split_units.*.request_coa_sub' => 'string|nullable',
                 'budget_requests.*.split_units.*.category_id' => 'string|required',
-                'budget_requests.*.split_units.*.expense_id' => 'string|required',
+                // 'budget_requests.*.split_units.*.expense_id' => 'string|required', // @update: it's not needed anymore, since 28/10/2024
                 'budget_requests.*.split_units.*.invoice_type' => 'string|required',
                 'budget_requests.*.split_units.*.payment_type' => 'string|required',
                 'budget_requests.*.split_units.*.budget_type' => 'string|required',

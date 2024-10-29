@@ -289,7 +289,7 @@
                     <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                         <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
                                         {!! Form::select('business_entities_id', $businessEntities, null, [
@@ -299,7 +299,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
                                         {!! Form::select('business_sites_id', $businessSites2, null, [
@@ -309,7 +309,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('business_units_id', __('Business Units') . ':') !!}
                                         {!! Form::select('business_units_id', $businessUnits2, null, [
@@ -319,19 +319,9 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
-                                        {!! Form::select('coa', $coa, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Chart of accounts'),
-                                        ]) !!}
-                                    </div>
-                                </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
                                         {!! Form::text('budget_range_dashboard', null, [
@@ -341,7 +331,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <div>
                                             {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
@@ -356,7 +346,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
+                                        {!! Form::select('coa', $coa, null, [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Chart of accounts'),
+                                        ]) !!}
+                                    </div>
+                                </div>
+                                {{-- <div class="col-md-3">
                                     <div class="form-group">
                                         <div>
                                             {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
@@ -368,7 +368,7 @@
                                             ]) !!}
                                         </div>
                                     </div>
-                                </div>
+                                </div> --}}
                             </div>
                         </div>
                     </div>
@@ -395,7 +395,7 @@
                                 <th style="font-size: 13px;">Budget No</th>
                                 <th style="font-size: 13px;">Date</th>
                                 <th style="font-size: 13px;">Chart of Account</th>
-                                <th style="font-size: 13px;">Expense</th>
+                                {{-- <th style="font-size: 13px;">Expense</th> --}}
                                 <th style="font-size: 13px;">{{ __('Reported Documents') }}</th>
                                 <th style="font-size: 13px;">{{ __('creator approval') }}</th>
                                 <th style="font-size: 13px;">{{ __('owner approval') }}</th>
@@ -414,7 +414,7 @@
                             </thead>
                             <tfoot class="footerListBudgetPlan" hidden>
                                 <tr>
-                                    <th colspan="17"></th>
+                                    <th colspan="16"></th>
                                     <th colspan="2"></th>
                                     {{-- <th></th> --}}
                                 </tr>
@@ -701,7 +701,8 @@
             $('#category_id').change(function() {
                 fetchData();
 
-                if ($('#category_id').val().length || !$('#expense_id').val().length) {
+                if (($('#category_id').val() && $('#category_id').val().length) || !$('#expense_id')
+                .val()) {
                     $('.footerListBudgetPlan').show();
                 } else {
                     $('.footerListBudgetPlan').hide();
@@ -717,7 +718,6 @@
                     $('.footerListBudgetPlan').hide();
                 }
             });
-
 
             function getCoaSubs() {
                 var data = {
@@ -862,7 +862,7 @@
                         d.units = $('#business_units_id').val();
                         d.coa = $('#coa').val();
                         d.category = $('#category_id').val();
-                        d.expense = $('#expense_id').val();
+                        // d.expense = $('#expense_id').val();
                         d.start_date = start;
                         d.end_date = end;
                     },
@@ -892,10 +892,10 @@
                         data: 'coa_name',
                         name: 'budget_requests.coa'
                     },
-                    {
-                        data: 'expense',
-                        name: 'ec.code'
-                    },
+                    // {
+                    //     data: 'expense',
+                    //     name: 'ec.code'
+                    // },
                     {
                         data: 'reported_document',
                         name: 'tc.document',
@@ -985,7 +985,7 @@
 
                     // Total over all pages
                     total = api
-                        .column(19)
+                        .column(18)
                         .data()
                         .reduce(function(a, b) {
                             return intVal(a) + intVal(b);
@@ -993,7 +993,7 @@
 
                     // Total over this page
                     pageTotal = api
-                        .column(19, {
+                        .column(18, {
                             page: 'current'
                         })
                         .data()
