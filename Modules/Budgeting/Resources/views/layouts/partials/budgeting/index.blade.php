@@ -6,25 +6,24 @@
     @include('budgeting::layouts.nav')
     <!-- Main content -->
     <section class="content no-print" id="budget-app">
-        <div class="row" style="margin-top: 10px">
-            <div class="col-sm-16" style="margin-top: -40px">
-                <div class='box'>
-                    <div class="row">
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
-                                {!! Form::text('budget_range_dashboard', null, [
-                                    'placeholder' => __('lang_v1.select_a_date_range'),
-                                    'class' => 'form-control',
-                                    'readonly',
-                                ]) !!}
+        <div class="row">
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div class="card-box">
+                    <div class="card-box-body">
+                        <div class="row" style="margin-bottom: 36px;">
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
+                                    {!! Form::text('budget_range_dashboard', null, [
+                                        'placeholder' => __('lang_v1.select_a_date_range'),
+                                        'class' => 'form-control',
+                                        'readonly',
+                                    ]) !!}
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
-                                    {{-- {!! Form::select('business_entities_id', $businessEntities, $businessIdentityDefault->id, [ --}}
                                     {!! Form::select('business_entities_id', $businessEntities, null, [
                                         'class' => 'form-control select2',
                                         'required',
@@ -33,10 +32,8 @@
                                     ]) !!}
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select(
                                         'business_sites_id',
@@ -52,10 +49,8 @@
                                     ) !!}
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
                                     {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                     {!! Form::select(
                                         'business_units_id',
@@ -71,11 +66,8 @@
                                     ) !!}
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
-                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
                                     {!! Form::label('category_id', __('Department') . ':') !!}
                                     {!! Form::select('category_id', $categories, null, [
                                         'class' => 'form-control select2',
@@ -85,11 +77,8 @@
                                     ]) !!}
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
-                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                            <div class="col-lg-2 col-md-4">
+                                <div class="form-group">
                                     {!! Form::label('coa_id', __('Chart of Account') . ':') !!}
                                     {!! Form::select('coa_id', [], null, [
                                         'class' => 'form-control select2',
@@ -99,33 +88,31 @@
                                     ]) !!}
                                 </div>
                             </div>
-                        </div>
-                        {{-- <div class="col-md-2">
-                            <div class="form-group">
-                                <div>
-                                    {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
-                                    {!! Form::select('expense_id', $expense, null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => __('lang_v1.expense'),
-                                    ]) !!}
-                                </div>
-                            </div>
-                        </div> --}}
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-6" style="padding-left: 14.5px">
-                            <div class="box">
-                                <div class="box-body" style="padding: 0px !important">
-                                    <div class="col-sm-5">
-                                        <h2 class="text-bold">OPEX</h2>
-                                        <h3 class="fy-title">FY LEFT OVER</h3>
-                                        <h1 class="fy-amoun" id='leftover'>0</h1>
+                            {{-- <div class="col-md-2">
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
+                                        {!! Form::select('expense_id', $expense, null, [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => __('lang_v1.expense'),
+                                        ]) !!}
                                     </div>
-                                    <div class="col-sm-4">
-                                        <div class='row'>
+                                </div>
+                            </div> --}}
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="card-box" style="margin-bottom: 24px;">
+                                    <div class="card-box-body analytic-item-wrapper">
+                                        <div class="analytic-item-heading">
+                                            <h2 class="analytic-item-title" style="margin-bottom: 6px; font-size: 24px;">
+                                                OPEX</h2>
+                                            <h3 class="analytic-fy-title">FY LEFT OVER</h3>
+                                            <h1 class="analytic-fy-amount" id='leftover'>0</h1>
+                                        </div>
+                                        <div class="analytic-item-diagram">
                                             <div role="progressbar" id="percentage" aria-valuenow="100" aria-valuemin="0"
                                                 aria-valuemax="100" style="--progress-value: 0">
                                                 <div class="progress-inner-shadow">
@@ -133,75 +120,79 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="col-sm-2">
-                                        <h5 class="font-weight-bold">FY BUDGET</h5>
-                                        <div class="fy-budget" id='sumMonths'>0</div>
-                                        <h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-                                        <div class="fy-budget" id='sumRequests'>0</div>
-                                        <h5 class="font-weight-bold">FY ACTUAL</h5>
-                                        <div class="fy-budget" id='sumActual'>0</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-6">
-                            <div class="box">
-                                <div class="box-body" style="padding: 0px !important">
-                                    <div class="col-sm-5">
-                                        <h3 class="text-bold">ASSET ACQUISITION</h3>
-                                        <h3 class="fy-title">FY LEFT OVER</h3>
-                                        <h1 class="fy-amoun" id='leftoverAssets'>0</h1>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div>
-                                            <div class="row">
-                                                <div role="progressbar" id="percentageAssets" aria-valuenow="100"
-                                                    aria-valuemin="0" aria-valuemax="100" style="--progress-value: 0">
-                                                    <div class="progress-inner-shadow">
-                                                        <span class="progress-title">BUDGET REQUEST</span>
-                                                    </div>
-                                                </div>
+                                        <div class="analytic-detail-wrapper">
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY BUDGET</h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumMonths'>0</div>
+                                            </div>
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY BUDGET REQUEST
+                                                </h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumRequests'>0</div>
+                                            </div>
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY ACTUAL</h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumActual'>0</div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2">
-                                        <h5 class="font-weight-bold">FY BUDGET</h5>
-                                        <div class="fy-budget" id='sumMonthsAssets'>0</div>
-                                        <h5 class="font-weight-bold">FY BUDGET REQUEST</h5>
-                                        <div class="fy-budget" id='sumRequestsAssets'></div>
-                                        <h5 class="font-weight-bold">FY ACTUAL</h5>
-                                        <div class="fy-budget" id='sumActualAssets'>0</div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="card-box" style="margin-bottom: 24px;">
+                                    <div class="card-box-body analytic-item-wrapper">
+                                        <div class="analytic-item-heading">
+                                            <h3 class="analytic-item-title">ASSET ACQUISITION</h3>
+                                            <h3 class="analytic-fy-title">FY LEFT OVER</h3>
+                                            <h1 class="analytic-fy-amount" id='leftoverAssets'>0</h1>
+                                        </div>
+                                        <div class="analytic-item-diagram">
+                                            <div role="progressbar" id="percentageAssets" aria-valuenow="100"
+                                                aria-valuemin="0" aria-valuemax="100" style="--progress-value: 0">
+                                                <div class="progress-inner-shadow">
+                                                    <span class="progress-title">BUDGET REQUEST</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="analytic-detail-wrapper">
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY BUDGET</h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumMonthsAssets'>0</div>
+                                            </div>
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY BUDGET REQUEST</h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumRequestsAssets'></div>
+                                            </div>
+                                            <div class="analytic-detail-item">
+                                                <h5 class="analytic-detail-title">FY ACTUAL</h5>
+                                                <div class="fy-budget analytic-detail-value" id='sumActualAssets'>0</div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class='box-warning'>
-                        <div class="row">
-                            <div class="col-sm-12" id="budget-label">
-                                <div class="box-body">
-                                    <div class="table-responsive">
-                                        <table id="data-table" class="table table-striped table-condensed table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>ACCOUNT</th>
-                                                    <th>FY BUDGET</th>
-                                                    <th>FY BUDGET REQUEST</th>
-                                                    <th>FY LEFT (OVER)</th>
-                                                    <th>FY ACTUAL</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class='card-box'>
+                    <div class="card-box-body">
+                        <div style="margin-top: 24px">
+                            <table id="data-table" class="table table-striped table-condensed table-hover"
+                                style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>ACCOUNT</th>
+                                        <th>FY BUDGET</th>
+                                        <th>FY BUDGET REQUEST</th>
+                                        <th>FY LEFT (OVER)</th>
+                                        <th>FY ACTUAL</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -424,6 +415,8 @@
                 processing: true,
                 serverSide: true,
                 pageLength: 25,
+                scrollX: true,
+                width: "100%",
                 ajax: {
                     url: '/budget/dashboard',
                     method: 'get',
@@ -555,42 +548,6 @@
             border: 2px solid #ebebeb;
         }
 
-        .title-income {
-            display: flex;
-            align-items: center;
-            padding-top: 53px;
-            margin-left: 42px;
-            font-size: 7px;
-        }
-
-        .fy-title {
-            color: var(--font-color-black);
-            font-weight: bold
-        }
-
-        .fy-amoun {
-            font-size: 2.9rem;
-            color: var(--font-color-black);
-            font-weight: bold;
-        }
-
-        .fy-budget {
-            margin-bottom: 23px;
-            margin-top: -10px;
-            font-size: 1.5rem;
-            color: var(--font-color-black);
-            font-weight: bold
-        }
-
-        .col-sm-2 {
-            white-space: nowrap;
-        }
-
-        h5 {
-            font-size: 10px;
-            font-weight: bold;
-        }
-
         .box.box-primary {
             background-color: transparent;
             border-radius: initial;
@@ -606,13 +563,93 @@
             overflow: revert;
         }
 
-        .row {
-            padding-top: 18px;
-            padding: 18px;
-        }
-
         div.container-fluid {
             margin-top: 15px;
+        }
+
+        .analytic-item-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .analytic-item-wrapper .analytic-item-heading {
+            display: flex;
+            width: 30%;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .analytic-item-wrapper .analytic-item-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .analytic-item-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .analytic-fy-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .analytic-fy-amount {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bolder;
+        }
+
+        .analytic-detail-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .analytic-detail-wrapper .analytic-detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .analytic-detail-wrapper .analytic-detail-item .analytic-detail-title {
+            margin: 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--cikal-orange);
+            font-weight: 600;
+        }
+
+        .analytic-detail-wrapper .analytic-detail-item .analytic-detail-value {
+            margin: 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        @media (min-width: 768px) {
+            .analytic-item-wrapper {
+                flex-direction: row;
+                gap: 16px;
+            }
+
+            .analytic-item-wrapper .analytic-item-heading {
+                align-items: start;
+                text-align: left;
+                margin: 0;
+            }
+
+            .analytic-detail-wrapper .analytic-detail-item {
+                align-items: start;
+            }
         }
     </style>
 @endsection
