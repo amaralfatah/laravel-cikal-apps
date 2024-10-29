@@ -149,22 +149,22 @@ class BudgetingController extends Controller
         $viewData = $this->budgetService->viewData->owner($businessId);
         if ($isAjax) {
             $query = $this->budgetService->getDetailBudgetRequest()
-                ->when($props['entities'], function ($q) use ($props) {
+                ->when(!empty($props['entities']), function ($q) use ($props) {
                     $q->where('budget_requests.business_entities_id', $props['entities']);
                 })
-                ->when($props['sites'], function ($q) use ($props) {
+                ->when(!empty($props['sites']), function ($q) use ($props) {
                     $q->where('budget_requests.business_sites_id', $props['sites']);
                 })
-                ->when($props['units'], function ($q) use ($props) {
+                ->when(!empty($props['units']), function ($q) use ($props) {
                     $q->where('budget_requests.business_units_id', $props['units']);
                 })
-                ->when($props['category'], function ($q) use ($props) {
+                ->when(!empty($props['category']), function ($q) use ($props) {
                     $q->where('budget_requests.category_id', $props['category']);
                 })
-                ->when($props['expense'], function ($q) use ($props) {
+                ->when(!empty($props['expense']), function ($q) use ($props) {
                     $q->where('budget_requests.expense_id', $props['expense']);
                 })
-                ->when($props['coa'], function ($q) use ($props) {
+                ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
@@ -1697,7 +1697,6 @@ class BudgetingController extends Controller
      */
     public function store(Request $request)
     {
-
         if (!auth()->user()->can('budgeting.save')) {
             abort(403, 'Tidak ada akses');
         }
@@ -1727,7 +1726,7 @@ class BudgetingController extends Controller
                 // 'budget_requests.*.request_coa_sub' => 'string|required',
                 'budget_requests.*.request_coa_sub' => 'string|nullable', // to be revised to cover coa doessnt have ssub coa
                 'budget_requests.*.category_id' => 'string|required',
-                'budget_requests.*.expense_id' => 'string|required',
+                // 'budget_requests.*.expense_id' => 'string|required', // @update: it's not needed anymore, since 28/10/2024
                 'budget_requests.*.invoice_type' => 'string|required',
                 'budget_requests.*.payment_type' => 'string|required',
                 'budget_requests.*.payment_type2' => 'string|required',
@@ -1751,7 +1750,7 @@ class BudgetingController extends Controller
                 'budget_requests.*.split_units.*.request_coa' => 'string|nullable',
                 'budget_requests.*.split_units.*.request_coa_sub' => 'string|nullable',
                 'budget_requests.*.split_units.*.category_id' => 'string|required',
-                'budget_requests.*.split_units.*.expense_id' => 'string|required',
+                // 'budget_requests.*.split_units.*.expense_id' => 'string|required', // @update: it's not needed anymore, since 28/10/2024
                 'budget_requests.*.split_units.*.invoice_type' => 'string|required',
                 'budget_requests.*.split_units.*.payment_type' => 'string|required',
                 'budget_requests.*.split_units.*.budget_type' => 'string|required',

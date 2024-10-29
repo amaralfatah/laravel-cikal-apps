@@ -228,7 +228,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-4 ">
+                                {{-- <div class="col-md-4 ">
                                     <div class="form-group">
                                         {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}<span class="text-danger label-large">*</span>
                                         {!! Form::select('expense_id', $keyExpanseCategories, null, [
@@ -239,8 +239,8 @@
                                             'placeholder' => __('expense.expense_category'),
                                         ]) !!}
                                     </div>
-                                </div>
-                                <div class="col-md-4">
+                                </div> --}}
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         {!! Form::label('coa', __('Chart Of Account (COA)') . ':') !!}<span class="text-danger label-large">*</span>
                                         {!! Form::select('coa', [], null, [
@@ -251,7 +251,7 @@
                                         ]) !!}
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         {!! Form::label('coa_sub', __('Sub Chart of Account (Sub COA)') . ':') !!}
                                         <span class="text-danger label-large"></span>
@@ -405,7 +405,7 @@
                                                 <th>Year</th>
                                                 <th>Month</th>
                                                 <th>Category</th>
-                                                <th>Expense type</th>
+                                                {{-- <th>Expense type</th> --}}
                                                 <th>Budget type</th>
                                                 <th>Desc</th>
                                                 <th>Note</th>
@@ -539,10 +539,10 @@
                     data: 'category_name',
                     orderable: false,
                 },
-                {
-                    data: 'expense_name',
-                    orderable: false,
-                },
+                // {
+                //     data: 'expense_name',
+                //     orderable: false,
+                // },
                 {
                     data: 'budget_type_name',
                     orderable: false,
@@ -626,7 +626,7 @@
                                     .eq(i)
                                     .before(
                                         '<tr class="group bg-cikal-blue">' +
-                                        '<td colspan="14">' +
+                                        '<td colspan="13">' +
                                         (group ?? tbodyData[i][
                                             'site_name'
                                         ]) +
@@ -1070,7 +1070,7 @@
             $('#invoice_date').val();
             $('#business_units_id').val();
             $('#category_id').val();
-            $('#expense_id').val();
+            // $('#expense_id').val();
             $('#split_units').val();
             $('#coa').val();
             $('#coa_sub').val();
@@ -1548,7 +1548,7 @@
             return shareEach;
         }
 
-        function getExpenseBudget(payload) {
+        /* function getExpenseBudget(payload) {
             $.ajax({
                 method: 'get',
                 url: '/budget/get-expense-budget',
@@ -1568,7 +1568,7 @@
                     }
                 }
             });
-        }
+        } */
 
         function getAmountAndQty() {
             const payload = {
@@ -1843,7 +1843,7 @@
             }
         }
 
-        function getExpenseByCategory() {
+        /* function getExpenseByCategory() {
             const payload = {
                 category_id: $('#category_id').val()
             }
@@ -1857,7 +1857,7 @@
                     $('#expense_id').html(result);
                 }
             });
-        }
+        } */
 
         function getSitesSplit() {
             var data = {
@@ -2099,7 +2099,7 @@
                 $('#request_coa').empty();
                 initUnplanChartOfAccountSelect2();
 
-                getExpenseByCategory();
+                // getExpenseByCategory();
             });
 
             $('.input-icheck').iCheck({
@@ -2151,7 +2151,7 @@
                 getDefaultSubCoaOption();
 
                 // Set the expense category from the selected coa
-                getExpenseBudget(payload);
+                // getExpenseBudget(payload);
 
                 // Reset & refresh split business units options
                 toggleSplitOrSingleUnitSelect2();
@@ -2301,7 +2301,8 @@
                     const amountValue = parseFloat(cleanValue($('.form-amount-header').val()));
                     const allInputFilled = amountValue && data.budget_type &&
                         data.business_entities_id && data.business_sites_id &&
-                        data.category_id && data.coa && data.expense_id &&
+                        data.category_id && data.coa && 
+                        // data.expense_id &&
                         data.payment_type && data.payment_type2 && data.vendor_id &&
                         data.employee_id && data.quantity && data.invoice_type;
 
@@ -2393,7 +2394,7 @@
                             return false;
                         }
 
-                        if (!data.expense_id) {
+                        /* if (!data.expense_id) {
                             swal({
                                 title: `Budget Request`,
                                 text: 'please fill expense category column',
@@ -2402,7 +2403,7 @@
                             });
 
                             return false;
-                        }
+                        } */
 
                         if (!data.coa) {
                             swal({

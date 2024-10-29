@@ -85,7 +85,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
+                                {!! Form::label('', __('business.business_entities') . ':') !!}
                                 {!! Form::select(
                                     'business_entities_id',
                                     [$query->businessSite->id => $query->businessSite->name],
@@ -98,7 +98,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
+                                {!! Form::label('', __('business.business_locations') . ':') !!}
                                 {!! Form::select(
                                     'business_sites_id',
                                     [$query->businessLocation->id => $query->businessLocation->name],
@@ -111,7 +111,7 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <div>
-                                {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
+                                {!! Form::label('', __('business.business_units') . ':') !!}
                                 {!! Form::select(
                                     'business_units_id',
                                     // [optional($query->businessUnit)->id => optional($query->businessUnit)->name],
@@ -127,20 +127,7 @@
 
                 <!-- Budget request information -->
                 <div class="row">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <div>
-                                {!! Form::label('category_id', __('category.category_name') . ':') !!}
-                                {!! Form::select(
-                                    'category_id',
-                                    $query->category_id ? [$query->category->id => $query->category->name] : [],
-                                    $query->category_id ? $query->category->id : null,
-                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
-                                ) !!}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
+                    {{-- <div class="col-md-4">
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
@@ -152,10 +139,10 @@
                                 ) !!}
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     <div class="col-md-4">
                         <div class="form-group">
-                            {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                            {!! Form::label('', __('Budget Type') . ':') !!}
                             <div>
                                 {!! Form::select(
                                     'budget_type',
@@ -173,12 +160,41 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            {!! Form::label('', __('Due of Payment') . ':') !!}
+                            <div>
+                                {!! Form::select(
+                                    'payment_type',
+                                    [
+                                        'standard' => 'Standard Payment',
+                                        'urgent' => 'Urgent Payment',
+                                    ],
+                                    $query->payment_type,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Due of Payment')],
+                                ) !!}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div>
+                                {!! Form::label('', __('Department') . ':') !!}
+                                {!! Form::select(
+                                    'category_id',
+                                    $query->category_id ? [$query->category->id => $query->category->name] : [],
+                                    $query->category_id ? $query->category->id : null,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('-')],
+                                ) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr>
 
                 <!-- Budget request information -->
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
@@ -200,23 +216,8 @@
                     {{--                        </div> --}}
 
                     {{--                    </div> --}}
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
-                            <div>
-                                {!! Form::select(
-                                    'payment_type',
-                                    [
-                                        'standard' => 'Standard Payment',
-                                        'urgent' => 'Urgent Payment',
-                                    ],
-                                    $query->payment_type,
-                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
-                                ) !!}
-                            </div>
-                        </div>
-                    </div>
                 </div>
+
                 <hr>
 
                 <!-- Budget request bill information -->
@@ -307,29 +308,27 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <div>
-                                {!! Form::label('vendor', __('tax_rate.vendor')) !!}
-                                {!! Form::select(
-                                    'vendor',
-                                    // $query->contact
-                                    //     ? [
-                                    //         $query->contact->id =>
-                                    //             $query->contact->supplier_business_name .
-                                    //             ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
-                                    //             $query->contact->name,
-                                    //     ]
-                                    //     : [],
-                                    // $query->contact ? $query->contact->id : null,
-                                    $vendor,
-                                    $query->budget_type == '2' ? $userContact['id'] ?? null : ($query->contact ? optional($query->contact)->id : null),
-                                    ['class' => 'form-control select2 ', 'disabled', 'placeholder' => __('-')],
-                                ) !!}
-                            </div>
+                            {!! Form::label('', __('tax_rate.vendor')) !!}
+                            {!! Form::select(
+                                'vendor',
+                                // $query->contact
+                                //     ? [
+                                //         $query->contact->id =>
+                                //             $query->contact->supplier_business_name .
+                                //             ($query->contact->supplier_business_name && $query->contact->name ? ' | ' : '') .
+                                //             $query->contact->name,
+                                //     ]
+                                //     : [],
+                                // $query->contact ? $query->contact->id : null,
+                                $vendor,
+                                $query->budget_type == '2' ? $userContact['id'] ?? null : ($query->contact ? optional($query->contact)->id : null),
+                                ['class' => 'form-control select2 ', 'disabled', 'placeholder' => __('-'), 'style' => 'width: 100%'],
+                            ) !!}
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-3">
                         <div class="form-group">
-                            {!! Form::label('contact_type', __('Contact type')) !!}
+                            {!! Form::label('', __('Contact type')) !!}
                             <div>
                                 {!! Form::select(
                                     'contact_type',
@@ -343,6 +342,8 @@
                                 ) !!}
                             </div>
                         </div>
+                    </div>
+                    <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('tax_number', __('contact.tax_no')) !!}
                             {!! Form::text(
@@ -359,6 +360,7 @@
                         </div>
                     </div>
                 </div>
+
                 <hr>
 
                 <!-- Note -->
@@ -420,7 +422,7 @@
                                     <th> Request COA for</th>
                                     <th> Request COA Detail for</th>
                                     <th>Category</th>
-                                    <th>Expense type</th>
+                                    {{-- <th>Expense type</th> --}}
                                     <th>Budget type</th>
                                     <th>Note</th>
                                     <th>Qty</th>
@@ -825,10 +827,10 @@
                         "data": "category_name",
                         'orderable': false
                     },
-                    {
-                        "data": "expense_name",
-                        'orderable': false
-                    },
+                    // {
+                    //     "data": "expense_name",
+                    //     'orderable': false
+                    // },
                     {
                         "data": "budget_type_name",
                         'orderable': false
@@ -903,7 +905,7 @@
                                         .eq(i)
                                         .before(
                                             '<tr class="group bg-cikal-blue">' +
-                                            '<td colspan="11">' +
+                                            '<td colspan="10">' +
                                             (group ?? tbodyData[i]['site_name']) +
                                             '</td>' +
                                             '<td colspan="">' +

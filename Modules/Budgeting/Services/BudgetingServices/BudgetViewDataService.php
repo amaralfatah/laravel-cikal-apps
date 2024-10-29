@@ -416,12 +416,12 @@ class BudgetViewDataService
                 $data['request_coa_name'] = optional($budgetRequestDetail->requestCoa)->name;
                 $data['request_coa_sub'] = optional($budgetRequestDetail->requestCoaSub)->id;
                 $data['request_coa_sub_name'] = optional($budgetRequestDetail->requestCoaSub)->name;
-                $data['expense_name'] = $budgetRequest->expenseCategory->name;
-                $data['entity_name'] = $budgetRequest->businessLocation->name;
-                $data['site_name'] = $budgetRequest->businessSite->name;
+                $data['expense_name'] = optional($budgetRequest->expenseCategory)->name;
+                $data['entity_name'] = optional($budgetRequest->businessLocation)->name;
+                $data['site_name'] = optional($budgetRequest->businessSite)->name;
                 $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                 $data['unit_name'] = optional($budgetRequestDetail->businessUnit)->name;
-                $data['budget_type_name'] = $budgetRequest->budget_type;
+                $data['budget_type_name'] = optional($budgetRequest->budgetTypes)->name;
                 $data['desc'] = $budgetRequestDetail->note;
                 $data['invoice_number'] = $budgetRequest->invoice_number;
                 $data['ftaName'] = optional($budgetRequest->ftaStatuses)->name ?? null;
@@ -448,9 +448,9 @@ class BudgetViewDataService
                         $data['request_coa_name'] = $splitBill->request_coa;
                         $data['request_coa_sub'] = $splitBill->request_coa_sub_id;
                         $data['request_coa_sub_name'] = $splitBill->request_coa_sub;
-                        $data['expense_name'] = $budgetRequest->expenseCategory->name;
-                        $data['entity_name'] = $budgetRequest->businessLocation->name;
-                        $data['site_name'] = $budgetRequest->businessSite->name;
+                        $data['expense_name'] = optional($budgetRequest->expenseCategory)->name;
+                        $data['entity_name'] = optional($budgetRequest->businessLocation)->name;
+                        $data['site_name'] = optional($budgetRequest->businessSite)->name;
                         $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                         $data['unit_name'] = $splitBill->businessUnit->name;
                         $data['desc'] = $splitBill->note;
@@ -537,11 +537,12 @@ class BudgetViewDataService
         $dataTable = $this->mapBudgetRequestToDataTableData($query);
         $budgetApprovalStatus = BudgetApprovalStatus::query()->get();
 
+        $invoiceTypes = $this->dropdown->invoiceType();
 
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact');
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes');
     }
 
     public function calculateShares(array $percentages, int $amount,): array
