@@ -11,7 +11,7 @@
                 <div class="card-box">
                     <div class="card-box-body">
                         <div class="row" style="margin-bottom: 36px;">
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
                                     {!! Form::text('budget_range_dashboard', null, [
@@ -21,7 +21,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
                                     {!! Form::select('business_entities_id', $businessEntities, null, [
@@ -32,7 +32,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select(
@@ -49,7 +49,7 @@
                                     ) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                     {!! Form::select(
@@ -66,7 +66,7 @@
                                     ) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('category_id', __('Department') . ':') !!}
                                     {!! Form::select('category_id', $categories, null, [
@@ -77,7 +77,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4">
+                            <div class="col-lg-2 col-md-4 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('coa_id', __('Chart of Account') . ':') !!}
                                     {!! Form::select('coa_id', [], null, [
