@@ -1,5 +1,7 @@
 @extends('layouts.app')
+
 @section('title', __('e-Budgeting'))
+
 @section('content')
     @include('budgeting::layouts.nav')
     <!-- Main content -->
@@ -50,7 +52,6 @@
                                     ) !!}
                                 </div>
                             </div>
-
                         </div>
                         <div class="col-md-2">
                             <div class="form-group">
@@ -80,13 +81,26 @@
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
-                                        // 'placeholder' => __('category.category_name'),
                                         'placeholder' => __('Department name'),
                                     ]) !!}
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-2">
+                            <div class="form-group">
+                                <div>
+                                    {{-- {!! Form::label('category_id', __('category.category_name') . ':') !!} --}}
+                                    {!! Form::label('coa_id', __('Chart of Account') . ':') !!}
+                                    {!! Form::select('coa_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Chart of Account'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        {{-- <div class="col-md-2">
                             <div class="form-group">
                                 <div>
                                     {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
@@ -98,7 +112,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <div class="row">
@@ -137,7 +151,6 @@
                             <div class="box">
                                 <div class="box-body" style="padding: 0px !important">
                                     <div class="col-sm-5">
-
                                         <h3 class="text-bold">ASSET ACQUISITION</h3>
                                         <h3 class="fy-title">FY LEFT OVER</h3>
                                         <h1 class="fy-amoun" id='leftoverAssets'>0</h1>
@@ -165,7 +178,6 @@
                                 </div>
                             </div>
                         </div>
-
                     </div>
 
                     <div class='box-warning'>
@@ -176,7 +188,7 @@
                                         <table id="data-table" class="table table-striped table-condensed table-hover">
                                             <thead>
                                                 <tr>
-                                                    <th>EXPENSES</th>
+                                                    <th>ACCOUNT</th>
                                                     <th>FY BUDGET</th>
                                                     <th>FY BUDGET REQUEST</th>
                                                     <th>FY LEFT (OVER)</th>
@@ -198,7 +210,39 @@
 
 @section('javascript')
     <script>
+        function initChartOfAccountSelect2() {
+            $('#coa_id').select2({
+                width: '100%',
+                placeholder: "Accounts",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/journal-entry/get-chart-of-account-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
         $(document).ready(function() {
+            initChartOfAccountSelect2();
 
             //Date range as a button
             $('#budget_range_dashboard').daterangepicker(
@@ -241,6 +285,10 @@
                 getDataDashboard();
             });
 
+            $('#coa_id').change(function() {
+                getDataDashboard();
+            });
+
             function getDataDashboard() {
                 const start = $('#budget_range_dashboard').data('daterangepicker').startDate.format(
                     'YYYY-MM-DD');
@@ -252,6 +300,7 @@
                     entities_id: $('#business_entities_id').val(),
                     expense_id: $('#expense_id').val(),
                     category_id: $('#category_id').val(),
+                    chart_of_account_id: $('#coa_id').val(),
                     is_filter: 1,
                     start_date: start,
                     end_date: end,
@@ -288,6 +337,7 @@
                             '&category_id= ' + data.category_id + ' ' +
                             '&start_date= ' + data.start_date + ' ' +
                             '&end_date= ' + data.end_date + ' ' +
+                            '&chart_of_account_id= ' + data.chart_of_account_id +
                             '').load();
                     },
                     error: function(error) {
@@ -384,32 +434,31 @@
 
                 },
                 columns: [{
-                        data: 'expense',
+                        data: 'chart_of_account',
                         // name: 'budget_requests.payment_type'
-                        name: 'z.expense_code'
+                        name: 'chart_of_account'
                     },
                     {
                         data: 'budget',
                         // name: 'budget_requests.payment_type'
-                        name: 'z.sum_month'
+                        name: 'budget'
                     },
                     {
                         data: 'budget_request',
                         // name: 'budget_requests.payment_type'
-                        name: 'z.budget_request_summary'
+                        name: 'budget_request'
                     },
                     {
                         data: 'budget_left_over',
                         // name: 'budget_requests.payment_type'
-                        name: 'z.expense_name'
+                        name: 'budget_left_over'
                     },
                     {
-                        data: 'budget_actual',
+                        data: 'actual_sum',
                         // name: 'budget_requests.payment_type'
-                        name: 'z.actual_sum'
+                        name: 'actual_sum'
                     },
                 ],
-
             });
 
             function getAllInput() {

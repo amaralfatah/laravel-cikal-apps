@@ -14,11 +14,11 @@ use App\Services\Services\FTAService;
 use App\Transaction;
 use App\User;
 use Carbon\Carbon;
-use DB;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\Category;
@@ -1975,6 +1975,72 @@ class BudgetService
         return BudgetRequests::query()
             ->from(DB::raw("({$mainQuery->toSql()}) as z"))
             ->mergeBindings($mainQuery);
+    }
+
+    public function dashboardAnalyticsWithChartOfAccounts(Request $request)
+    {
+        $coaBudgetsQuery = BudgetDetail::query()
+            ->select(
+                'coa.id as chart_of_account_id',
+                'c.id as category_id',
+                DB::raw('CONCAT(c.name, " - ", coa.name) as chart_of_account'),
+                DB::raw('COALESCE(SUM(b.yearly), 0) as budget')
+            )
+            ->leftJoin('budgets as b', 'b.id', '=', 'budget_details.budget_id')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_details.chart_of_account_id')
+            ->leftJoin('categories as c', 'c.id', '=', 'b.category_id')
+            ->groupBy('coa.id', 'c.id');
+
+        $budgetRequestsQuery = BudgetRequestDetail::query()
+            ->join('budget_requests as br', 'br.id', '=', 'budget_request_details.budget_request_id')
+            ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_request_details.coa_id')
+            ->whereNull('budget_request_details.parent_id')
+            ->select(
+                'br.id as budget_request_id',
+                'br.budget_no',
+                'br.category_id',
+                'budget_request_details.business_entities_id',
+                'budget_request_details.business_sites_id',
+                'budget_request_details.business_units_id',
+                'coa.id as chart_of_account_id',
+                DB::raw('COALESCE(SUM(br.amount), 0) as budget_request'),
+            )
+            ->groupBy('br.id');
+
+        // Main query for Budget Request Details
+        $query = ChartOfAccount::query()
+                ->select(
+                    DB::raw('CONCAT(chart_of_accounts.accounting_code, " - ", chart_of_accounts.name) as chart_of_account'),
+                    DB::raw('coa_budgets.budget'),
+                    DB::raw('budget_requests.budget_request'), // Use COALESCE to return 0 if no requests
+                    DB::raw('coa_budgets.budget - budget_requests.budget_request as budget_left_over'),
+                    DB::raw('SUM(transactions.final_total) as actual_sum') // Use COALESCE to return 0 if no transactions
+                )
+                ->leftJoinSub($coaBudgetsQuery, 'coa_budgets', function ($join) {
+                    $join->on('coa_budgets.chart_of_account_id', '=', 'chart_of_accounts.id');
+                })->leftJoinSub($budgetRequestsQuery, 'budget_requests', function ($join) {
+                    $join->on('budget_requests.chart_of_account_id', '=', 'chart_of_accounts.id');
+                })
+                ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
+                ->whereNotNull('coa_budgets.budget');
+
+        // Optional filters based on request
+        $filters = [
+            'budget_requests.business_entities_id' => $request->entities_id,
+            'budget_requests.business_sites_id' => $request->sites_id,
+            'budget_requests.business_units_id' => $request->units_id,
+            'budget_requests.category_id' => $request->category_id,
+            'budget_requests.chart_of_account_id' => $request->chart_of_account_id, // Correct COA filter
+        ];
+
+        foreach ($filters as $key => $value) {
+            if (!empty($value)) {
+                $query->where($key, $value);
+            }
+        }
+
+        // Aggregate by COA and category for correct grouping
+        return $query->groupBy('chart_of_accounts.id');
     }
 
     public function dashboardAnalyticsRevise($isFilter = null): Builder
