@@ -1046,7 +1046,7 @@ class BudgetService
         } else {
             $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
         }
-        // $taxAmountByVendor = $isNpwpVendor == 1 ? $data['finalAmount'] * optional($taxRate)->amount : $data['finalAmount'] * optional($taxRate)->amount_non_npwp;
+
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
         if ($budgetRequest->budget_type == '2') {
             // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
