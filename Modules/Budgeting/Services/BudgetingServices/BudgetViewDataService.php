@@ -411,7 +411,7 @@ class BudgetViewDataService
                 $data['coa_name'] = $budgetRequestDetail->coa->name;
                 $data['gl_code'] = $budgetRequestDetail->coa->gl_code;
                 $data['coa_sub'] = $budgetRequestDetail->coa_sub_id;
-                $data['coa_sub_name'] = optional($budgetRequestDetail->coaSub)->name;
+                $data['coa_sub_name'] = optional($budgetRequestDetail->coaSub)->name ?? '-';
                 $data['request_coa'] = optional($budgetRequestDetail->requestCoa)->id;
                 $data['request_coa_name'] = optional($budgetRequestDetail->requestCoa)->name;
                 $data['request_coa_sub'] = optional($budgetRequestDetail->requestCoaSub)->id;
@@ -422,7 +422,7 @@ class BudgetViewDataService
                 $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                 $data['unit_name'] = optional($budgetRequestDetail->businessUnit)->name;
                 $data['budget_type_name'] = optional($budgetRequest->budgetTypes)->name;
-                $data['desc'] = $budgetRequestDetail->note;
+                $data['desc'] = $budgetRequestDetail->note ?? '-';
                 $data['invoice_number'] = $budgetRequest->invoice_number;
                 $data['ftaName'] = optional($budgetRequest->ftaStatuses)->name ?? null;
 
@@ -443,7 +443,7 @@ class BudgetViewDataService
                         $data['coa_name'] = $splitBill->coa->name;
                         $data['gl_code'] = $splitBill->coa->gl_code;
                         $data['coa_sub'] = $splitBill->coa_sub_id;
-                        $data['coa_sub_name'] = optional($splitBill->coaSub)->name;
+                        $data['coa_sub_name'] = optional($splitBill->coaSub)->name ?? '-';
                         $data['request_coa'] = $splitBill->request_coa_id;
                         $data['request_coa_name'] = $splitBill->request_coa;
                         $data['request_coa_sub'] = $splitBill->request_coa_sub_id;
@@ -453,7 +453,7 @@ class BudgetViewDataService
                         $data['site_name'] = optional($budgetRequest->businessSite)->name;
                         $data['unit_from_name'] = optional($budgetRequest->businessUnit)->name;
                         $data['unit_name'] = $splitBill->businessUnit->name;
-                        $data['desc'] = $splitBill->note;
+                        $data['desc'] = $splitBill->note ?? '-';
                         $data['invoice_number'] = $budgetRequest->invoice_number;
                         $data['budget_type_name'] = $budgetRequest->budget_type;
                         return $data;

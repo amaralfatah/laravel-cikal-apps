@@ -125,6 +125,7 @@
                         </div>
                     </div>
                 </div>
+
                 <hr>
 
                 <!-- Budget request information -->
@@ -142,7 +143,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    {{-- <div class="col-md-4">
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
@@ -154,7 +155,7 @@
                                 ) !!}
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('budget_type', __('Budget Type') . ':') !!}
@@ -175,12 +176,29 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
+                            <div>
+                                {!! Form::select(
+                                    'payment_type',
+                                    [
+                                        'standard' => 'Standard Payment',
+                                        'urgent' => 'Urgent Payment',
+                                    ],
+                                    $query->payment_type,
+                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
+                                ) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
                 <hr>
 
                 <!-- Budget request information -->
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount', __('Amount') . ':') !!}
@@ -202,24 +220,8 @@
                     {{--                        </div> --}}
 
                     {{--                    </div> --}}
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
-                            <div>
-                                {!! Form::select(
-                                    'payment_type',
-                                    [
-                                        'standard' => 'Standard Payment',
-                                        'urgent' => 'Urgent Payment',
-                                    ],
-                                    $query->payment_type,
-                                    ['class' => 'form-control select2', 'disabled', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
-                                ) !!}
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('final_total', __('Total Payment') . ':') !!}
@@ -516,7 +518,7 @@
                                     <th> Request COA for</th>
                                     <th> Request COA Detail for</th>
                                     <th>Category</th>
-                                    <th>Expense type</th>
+                                    {{-- <th>Expense type</th> --}}
                                     <th>Budget type</th>
                                     <th>Note</th>
                                     <th>Qty</th>
@@ -874,7 +876,6 @@
             //     console.log('asd');
             // });
 
-
             let dataTable = @json($dataTable);
             var groupColumn = [1, 2];
             let listPeriods = [];
@@ -939,10 +940,10 @@
                         "data": "category_name",
                         'orderable': false
                     },
-                    {
-                        "data": "expense_name",
-                        'orderable': false
-                    },
+                    // {
+                    //     "data": "expense_name",
+                    //     'orderable': false
+                    // },
                     {
                         "data": "budget_type_name",
                         'orderable': false
@@ -1017,7 +1018,7 @@
                                         .eq(i)
                                         .before(
                                             '<tr class="group bg-cikal-blue">' +
-                                            '<td colspan="11">' +
+                                            '<td colspan="10">' +
                                             (group ?? tbodyData[i]['site_name']) +
                                             '</td>' +
                                             '<td colspan="">' +
@@ -1040,7 +1041,6 @@
                 var data = this.data();
                 let splitData = data['split_units'] ?? []
                 if (splitData.length > 0) {
-                    console.log(this, data, rowIdx.tableLoop, rowLoop)
                     let tableSplit = `
                                     <table class="split-table">
                                         <thead>
@@ -1147,7 +1147,6 @@
                         if (result[key][i] ?? false) {
                             result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
                         }
-                        console.log('asllll', result, key, i)
                     }
                     return result;
                 }, []);

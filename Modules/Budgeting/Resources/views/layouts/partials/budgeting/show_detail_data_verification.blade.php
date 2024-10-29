@@ -172,7 +172,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    {{-- <div class="col-md-4">
                         <div class="form-group">
                             <div class="form-group">
                                 {!! Form::label('expense_id', __('expense.expense_category') . ':') !!}
@@ -190,7 +190,7 @@
                                 ) !!}
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             {!! Form::label('budget_type_name', __('Budget Type') . ':') !!}
@@ -216,7 +216,29 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
+                            <div>
+                                {!! Form::select(
+                                    'payment_type',
+                                    [
+                                        'standard' => 'Standard Payment',
+                                        'urgent' => 'Urgent Payment',
+                                    ],
+                                    $query->payment_type,
+                                    [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width: 100%;',
+                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                        'placeholder' => __('Payment type'),
+                                    ],
+                                ) !!}
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
                 <hr>
 
                 <!-- Budget request information -->
@@ -243,28 +265,7 @@
                     {{--                        </div> --}}
 
                     {{--                    </div> --}}
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            {!! Form::label('payment_type', __('Payment Type') . ':') !!}
-                            <div>
-                                {!! Form::select(
-                                    'payment_type',
-                                    [
-                                        'standard' => 'Standard Payment',
-                                        'urgent' => 'Urgent Payment',
-                                    ],
-                                    $query->payment_type,
-                                    [
-                                        'class' => 'form-control select2',
-                                        'style' => 'width: 100%;',
-                                        optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
-                                        'placeholder' => __('Payment type'),
-                                    ],
-                                ) !!}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('invoice_number', __('Invoice Number') . ':') !!}
@@ -277,7 +278,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('invoice_date', __('Invoice Date') . ':') !!}
@@ -290,7 +291,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('vat_invoice_number', __('VAT Invoice No.') . ':') !!}

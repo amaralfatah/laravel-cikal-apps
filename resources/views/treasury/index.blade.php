@@ -10,8 +10,8 @@
             </h1>
         </section>
     </section>
-    @include('layouts.nav_payment')
 
+    @include('layouts.nav_payment')
 
     <section class="content">
         <div class="row" style="margin-top: -32px">
@@ -42,7 +42,6 @@
                     </div>
                 </div>
             </div>
-
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
                 <div class="small-box bg-gray">
@@ -56,67 +55,82 @@
                 </div>
             </div>
         </div>
-        @component('components.filters', ['title' => __('report.filters')])
-            @include('payment.partials.payment_list_filters')
-            @if (!empty($sources))
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('payment_list_filter_source', __('lang_v1.sources') . ':') !!}
 
-                        {!! Form::select('payment_list_filter_source', $sources, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('lang_v1.all'),
-                        ]) !!}
+        <div class="row">
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div id="accordion" class="card-box">
+                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                        href="#collapseFilter">
+                        <h3 class="card-box-title" style="margin: 0;">
+                            {{ __('report.filters') }}
+                        </h3>
+                    </div>
+                    <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                        <div class="card-box-body">
+                            <div class="row">
+                                @include('payment.partials.payment_list_filters')
+                                @if (!empty($sources))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                            {!! Form::select('payment_list_filter_source', $sources, null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('lang_v1.all'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
-            @endif
-        @endcomponent
-    </section>
-
-    <!-- Main content -->
-    <section class="content">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="box box-warning">
-                    <div class="table-responsive tbl-own">
-                        <table id="table-payment-budget" class="table table-striped table-condensed table-hover">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('messages.action') }}</th>
-                                    <th>Budget No</th>
-                                    <th>Chart of Account</th>
-                                    <th>{{ __('Aging') }}</th>
-                                    <th>Amount</th>
-                                    <th>{{ __('Payment status') }}</th>
-                                    <th>{{ __('lang_v1.payment_method') }}</th>
-                                    <th>{{ __(' FTA Status') }}</th>
-                                    <th>{{ __('lang_v1.budget_created_at') }}</th>
-                                    <th>{{ __('Budget Payment Schedule') }}</th>
-                                    <th>{{ __('budget Due Date At') }}</th>s
-                                    <th>Budget Type</th>
-                                    <th>{{ __('lang_v1.budget_processing_date') }}</th>
-                                    <th>{{ __('lang_v1.budget_paid_date') }}</th>
-                                    <th>Requiring attention</th>
-                                    <th>Business Units</th>
-                                    <th>Description</th>
-                                    <th>Invoice</th>
-                                    <th>Added By</th>
-                                    <th>{{ __('Vendor Name') }}</th>
-                                    <th>{{ __('Vendor Email') }}</th>
-                                    <th>{{ __('Vendor Phone Number') }}</th>
-                                    <th>{{ __('Vendor Tax Number') }}</th>
-                                    <th>{{ __('Vendor Bank Name') }}</th>
-                                    <th>{{ __('Vendor Bank No') }}</th>
-                                    <th>{{ __('Vendor Bank Account Holder') }}</th>
-                                </tr>
-                            </thead>
-                        </table>
+            </div>
+            <div class="col-md-12">
+                <div class="card-box">
+                    <div class="card-box-body">
+                        <div style="margin-top: 12px;">
+                            <table id="table-budget-payment" class="table table-striped table-condensed table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('messages.action') }}</th>
+                                        <th>Budget No</th>
+                                        <th>Chart of Account</th>
+                                        <th>{{ __('Aging') }}</th>
+                                        <th>Amount</th>
+                                        <th>{{ __('Payment status') }}</th>
+                                        <th>{{ __('lang_v1.payment_method') }}</th>
+                                        <th>{{ __(' FTA Status') }}</th>
+                                        <th>{{ __('lang_v1.budget_created_at') }}</th>
+                                        <th>{{ __('Budget Payment Schedule') }}</th>
+                                        <th>{{ __('budget Due Date At') }}</th>
+                                        <th>Budget Type</th>
+                                        <th>{{ __('lang_v1.budget_processing_date') }}</th>
+                                        <th>{{ __('lang_v1.budget_paid_date') }}</th>
+                                        <th>Requiring attention</th>
+                                        <th>Business Units</th>
+                                        <th>Description</th>
+                                        <th>Invoice</th>
+                                        <th>Added By</th>
+                                        <th>{{ __('Vendor Name') }}</th>
+                                        <th>{{ __('Vendor Email') }}</th>
+                                        <th>{{ __('Vendor Phone Number') }}</th>
+                                        <th>{{ __('Vendor Tax Number') }}</th>
+                                        <th>{{ __('Vendor Bank Name') }}</th>
+                                        <th>{{ __('Vendor Bank No') }}</th>
+                                        <th>{{ __('Vendor Bank Account Holder') }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </section>
 
+    <!-- Main content -->
+    <section class="content">
         <div class="modal fade treasury_add_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade new_payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
@@ -209,10 +223,13 @@
                 $('#payment_list_filter_date_range').val('');
                 budget_table.ajax.reload();
             });
-            budget_table = $('#table-payment-budget').DataTable({
+
+            budget_table = $('#table-budget-payment').DataTable({
                 processing: true,
                 serverSide: true,
                 pageLength: 10,
+                width: '100%',
+                scrollX: true,
                 ajax: {
                     url: '/treasury-dashboard/list-budget-request',
                     data: function(d) {

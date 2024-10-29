@@ -1073,7 +1073,7 @@ class BudgetService
         $budgetRequest['budget_type'] = $data['budgetType'];
         $budgetRequest['payment_type'] = $data['paymentType'];
         $budgetRequest['category_id'] = $data['categoryId'];
-        $budgetRequest['expense_id'] = $data['expenseId'];
+        // $budgetRequest['expense_id'] = $data['expenseId'];
         $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $budgetRequest['amount'] = $data['finalAmount'];
 
@@ -1087,7 +1087,7 @@ class BudgetService
         $transaction['business_entities_id'] = $data['entitiesId'];
         $transaction['business_sites_id'] = $data['sitesId'];
         $transaction['business_units_id'] = $data['unitsId'];
-        $transaction['expense_category_id'] = $data['expenseId'];
+        // $transaction['expense_category_id'] = $data['expenseId'];
 
         if ($isHasAccess) {
             $budgetRequest->save();
