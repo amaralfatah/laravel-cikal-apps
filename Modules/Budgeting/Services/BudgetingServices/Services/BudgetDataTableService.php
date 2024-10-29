@@ -24,23 +24,23 @@ class BudgetDataTableService
     {
         return datatables()
             ->eloquent($query)
-            ->editColumn('expense', function ($row) {
-                return view('budgeting::partials.datatables.dashboard.index', compact('row'));
+            ->editColumn('chart_of_account', function ($row) {
+                return "<span class='text-capitalize text-bold'>" . $row->chart_of_account . "</span>";
             })
             ->editColumn('budget', function ($row) {
-                return view('budgeting::partials.datatables.dashboard.fyBudget', compact('row'));
+                return "<span class='text-green'>" . number_format($row->budget, 2) . "</span>";
             })
             ->editColumn('budget_request', function ($row) {
                 // return view('budgeting::partials.datatables.dashboard.index', compact('row'));
-                return number_format($row->budget_request_summary, 2);
+                return number_format($row->budget_request, 2);
             })
             ->editColumn('budget_left_over', function ($row) {
-                //return view('budgeting::partials.datatables.dashboard.index', compact('row'));
-                return number_format($row->sum_month - $row->budget_request_summary, 2);
+                return number_format($row->budget_left_over, 2);
             })
-            ->editColumn('budget_actual', function ($row) {
+            ->editColumn('actual_sum', function ($row) {
                 return view('budgeting::partials.datatables.dashboard.fyBudgetActual', compact('row'));
-            })->rawColumns(['expense', 'budget', 'budget_request', 'budget_left_over', 'budget_actual'])
+            })
+            ->rawColumns(['chart_of_account', 'budget', 'budget_request', 'budget_left_over', 'budget_actual'])
             ->toJson();
     }
 

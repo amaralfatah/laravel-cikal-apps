@@ -103,7 +103,9 @@ class BudgetingController extends Controller
 
         $business_id = auth()->user()->business_id;
         if (request()->ajax()) {
-            if (request()->is_filter == 1) {
+            $query = $this->budgetService->dashboardAnalyticsWithChartOfAccounts(request());
+
+           /* if (request()->is_filter == 1) {
                 // $query = $this->budgetService->dashboardAnalytics('yes');
                 // $query = $this->budgetService->dashboardAnalyticsRevise('yes');
                 $query = $this->budgetService->dashboardAnalyticsWithExpense('yes');
@@ -113,9 +115,11 @@ class BudgetingController extends Controller
                 // $query = $this->budgetService->dashboardAnalyticsRevise('no');
                 $query = $this->budgetService->dashboardAnalyticsWithExpense('no');
                 // $query = $this->budgetService->dashboardAnalyticsWithExpenseDetail('no');
-            }
+            } */
+
             return $this->budgetService->viewData->table->dashboardDatatable($query);
         }
+
         $categories = $this->dropdown->categories($business_id);
         $expense = ExpenseCategory::forDropDownBudget($business_id);
         $businessEntities = $this->dropdown->businessEntities($business_id);
@@ -1082,7 +1086,7 @@ class BudgetingController extends Controller
             "budget_details.*.business_sites_id" => "required",
             "budget_details.*.business_units_id" => "nullable",
             "budget_details.*.coa" => "required",
-            "budget_details.*.expense_id" => "required",
+            // "budget_details.*.expense_id" => "required",
             "budget_details.*.category_id" => "required",
 
             "budget_details.*.coa_sub" => "nullable",
@@ -1139,7 +1143,7 @@ class BudgetingController extends Controller
                 'financial_year',
                 'business_id',
                 'category_id',
-                'expense_id',
+                // 'expense_id',
                 'created_by'
             ])->toArray();
 
@@ -1173,7 +1177,7 @@ class BudgetingController extends Controller
                 'id',
                 'budget_id',
                 'category_id',
-                'expense_id',
+                // 'expense_id',
                 'business_entities_id',
                 'business_sites_id',
                 'business_units_id',

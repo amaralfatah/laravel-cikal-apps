@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class ExpenseCategory extends Model
 {
@@ -36,5 +37,13 @@ class ExpenseCategory extends Model
 	public function scopeOnlyParent($query)
 	{
 		return $query->whereNull ( 'parent_id' );
+	}
+
+	public function budgetRequests() {
+		return $this->hasMany(BudgetRequests::class, 'expense_id');
+	}
+
+	public function transactions() {
+		return $this->hasMany(Transaction::class, 'expense_category_id');
 	}
 }
