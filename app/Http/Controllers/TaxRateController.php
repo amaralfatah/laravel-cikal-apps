@@ -123,8 +123,8 @@ class TaxRateController extends Controller
             $input = $request->only(['tax_object_desc', 'tax_object_code', 'amount', 'amount_non_npwp', 'name', 'coa_id']);
             $input['business_id'] = $request->session()->get('user.business_id');
             $input['created_by'] = $request->session()->get('user.id');
-            $input['amount'] = $input['amount'];
-            $input['amount_non_npwp'] = $input['amount_non_npwp'];
+            $input['amount'] = $input['amount'] / 100;
+            $input['amount_non_npwp'] = $input['amount_non_npwp'] / 100;
             $input['for_tax_group'] = !empty($request->for_tax_group) ? 1 : 0;
 
             $tax_rate = TaxRate::create($input);
@@ -212,8 +212,8 @@ class TaxRateController extends Controller
                 $tax_rate = TaxRate::where('business_id', $business_id)->findOrFail($id);
                 $tax_rate->tax_object_desc = $input['tax_object_desc'];
                 $tax_rate->tax_object_code = $input['tax_object_code'];
-                $tax_rate->amount = $input['amount'];
-                $tax_rate->amount_non_npwp = $input['amount_non_npwp'];
+                $tax_rate->amount = $input['amount'] / 100;
+                $tax_rate->amount_non_npwp = $input['amount_non_npwp'] / 100;
                 $tax_rate->name = $input['name'];
                 $tax_rate->for_tax_group = !empty($request->for_tax_group) ? 1 : 0;
                 $tax_rate->coa_id = $input['coa_id'];

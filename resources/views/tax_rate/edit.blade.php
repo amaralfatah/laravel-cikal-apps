@@ -34,7 +34,7 @@
 
             <div class="form-group">
                 {!! Form::label('amount', __('tax_rate.tax_rate_npwp') . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-                {!! Form::number('amount', $tax_rate->amount, [
+                {!! Form::number('amount', $tax_rate->amount * 100, [
                     'class' => 'form-control input_number',
                     'required',
                     'step' => '0.01',
@@ -43,7 +43,7 @@
 
             <div class="form-group">
                 {!! Form::label('amount_non_npwp', __('tax_rate.tax_rate_non_npwp') . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-                {!! Form::number('amount_non_npwp', $tax_rate->amount_non_npwp, [
+                {!! Form::number('amount_non_npwp', $tax_rate->amount_non_npwp * 100, [
                     'class' => 'form-control input_number',
                     'required',
                     'step' => '0.01',
