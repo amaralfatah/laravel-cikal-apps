@@ -545,8 +545,10 @@ class BudgetService
 
     public function getListBudgetPlan()
     {
-        $userId = auth()->user()->id;
         return BudgetDetail::withTrashed()
+            ->whereHas('budget', function(Builder $query) {
+                $query->fromUserDepartments();
+            })
             ->select(
                 // 'budget_details.id',
                 'bah.id',

@@ -1,340 +1,65 @@
-<!-- Add Budget Owner Modal -->
-{{-- <div class="modal  fade budget_add_modal" role="document" aria-labelledby="gridSystemModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="width: 60%;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="budgetOwnerLabel">
-                    {{ __('Create Budget Owner - Requests') }}
-                </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <br>
-            <div class="modal-body">
-                <div class="row ">
-                    {!! Form::open([
-                        'url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']),
-                        'method' => 'post',
-                        'id' => 'budgeting_add_form',
-                    ]) !!}
-                    <div class="row col-md-12">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::mylabel('add_business_entities_id', __('business.business_entities') . ':') !!}
-                                        {!! Form::select('add_business_entities_id', $businessEntities, null, [
-                                            'class' => 'form-control select2',
-                                            'required',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('business.business_entities'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::mylabel('add_business_sites_id', __('business.business_locations') . ':') !!}
-                                        {!! Form::select('add_business_sites_id', $businessSites, null, [
-                                            'class' => 'form-control select2',
-                                            'required',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('business.business_locations'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::mylabel('add_business_units_id', __('business.business_units') . ':') !!}
-                                        {!! Form::select('add_business_units_id', $businessSites, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('business.business_units'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::mylabel('add_category_id', __('Department') . ':') !!}
-                                        {!! Form::select('add_category_id', $categories, null, [
-                                            'class' => 'form-control select2',
-                                            'required',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Department'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div class="form-group">
-                                        {!! Form::mylabel('add_expense_id', __('expense.expense_category') . ':') !!}
-                                        {!! Form::select('add_expense_id', $expanseCategories, null, [
-                                            'class' => 'form-control select2',
-                                            'required',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('expense.expense_category'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_budget_type', __('Budget Type') . ':') !!}
-                                    <div>
-                                        {!! Form::select(
-                                            'add_budget_type',
-                                            [
-                                                'vendor_payment' => 'Vendor Payment',
-                                                'reimbursement' => 'Reimbursement',
-                                                'runds_receipt' => 'Funds Receipt',
-                                            ],
-                                            null,
-                                            ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Budget type')],
-                                        ) !!}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_payment_type', __('Payment Type') . ':') !!}
-                                    <div>
-                                        {!! Form::select(
-                                            'add_payment_type',
-                                            [
-                                                'standard' => 'Standard Payment',
-                                                'urgent' => 'Urgent Payment',
-                                            ],
-                                            null,
-                                            ['class' => 'form-control select2', 'required', 'style' => 'width: 100%;', 'placeholder' => __('Payment type')],
-                                        ) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_coa', __('Charts Of Accounts') . ':') !!}
-                                    <div>
-                                        {!! Form::select('add_coa', $coa, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width: 100%;',
-                                            'required',
-                                            'placeholder' => __('Charts Of Accounts'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_coa_sub', __('Sub coa') . ':') !!}
-                                    <div>
-                                        {!! Form::select('add_coa_sub', $coaSubs, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width: 100%;',
-                                            'placeholder' => __('Sub chart of account'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div>
-                                        {!! Form::mylabel('add_amount', __('Amount') . ':') !!}
-                                        {!! Form::number('add_amount', '', [
-                                            'class' => 'form-control',
-                                            'style' => 'width: 100%;',
-                                            'required',
-                                            'placeholder' => __('Amount'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_quantity', __('Quantity') . ':') !!}
-                                    {!! Form::text('add_quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_invoice_type', __('Invoice Type') . ':') !!}
-                                    <div>
-                                        {!! Form::select(
-                                            'add_invoice_type',
-                                            [
-                                                'all' => 'All',
-                                                'split' => 'Split Bill',
-                                            ],
-                                            null,
-                                            ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required', 'placeholder' => __('Invoice Type')],
-                                        ) !!}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <div class="qlok-form" id="split_business_units_checkbox">
-                                        @foreach ($businessUnits as $key => $businessUnit)
-                                            <div class="checkbox">
-                                                <label>
-                                                    {!! Form::checkbox(name: 'split_business_units[]', value: $key, options: ['class' => 'input-icheck']) !!} {{ $businessUnit }}
-                                                </label>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    {!! Form::mylabel('add_desc', __('Description') . ':') !!}
-                                    <div style="height: 100px">
-                                        {!! Form::textarea('add_desc', '', [
-                                            'class' => 'form-control',
-                                            'style' => 'width: 100%; height:100px;',
-                                            'placeholder' => __('Description'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary"
-                                        data-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Create</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {!! Form::close() !!}
-                    <div class="row col-md-12" style="margin-top: 30px">
-                        {!! Form::open([
-                            'url' => action([Modules\Budgeting\Http\Controllers\BudgetingController::class, 'store']),
-                            'method' => 'post',
-                            'id' => 'budgeting_create_form',
-                        ]) !!}
-                        <div class="col-md-12">
-                            <table style="margin-right: -80px;">
-                                <thead>
-                                    <tr>
-                                        <th>Acc Code</th>
-                                        <th> Chart of account name</th>
-                                        <th> Description</th>
-                                        <th> Entity</th>
-                                        <th> Amount</th>
-                                        <th>Qty</th>
-                                        <th> Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="budget-request-list">
-                                </tbody>
-                            </table>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary">Create</button>
-                            </div>
-                        </div>
-                        {!! Form::close() !!}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> --}}
-
 <section class="content no-print">
     <div class="row">
         <div class="col-md-12" style="margin-bottom: 24px;">
-            <div class="card-box">
-                <div id="accordion" class="card-box">
-                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
-                        href="#collapseFilter">
-                        <h3 class="card-box-title" style="margin: 0;">
-                            {{ __('report.filters') }}
-                        </h3>
-                    </div>
-                    <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
-                        <div class="card-box-body" style="padding-top: 0;">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
-                                        {!! Form::select('business_entities_id', $businessEntities, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Business Entities'),
-                                        ]) !!}
-                                    </div>
+            <div id="filter-card" class="card-box">
+                <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
+                    href="#collapseFilter">
+                    <h3 class="card-box-title" style="margin: 0;">
+                        {{ __('report.filters') }}
+                    </h3>
+                </div>
+                <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                    <div class="card-box-body" style="padding-top: 0;">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('business_entities_id', __('Business Entities') . ':') !!}
+                                    {!! Form::select('business_entities_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                    ]) !!}
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
-                                        {!! Form::select('business_sites_id', $businessSites2, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Business Sites'),
-                                        ]) !!}
-                                    </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('business_sites_id', __('Business Sites') . ':') !!}
+                                    {!! Form::select('business_sites_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                    ]) !!}
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        {!! Form::label('business_units_id', __('Business Units') . ':') !!}
-                                        {!! Form::select('business_units_id', $businessUnits2, null, [
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    {!! Form::label('business_units_id', __('Business Units') . ':') !!}
+                                    {!! Form::select('business_units_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                    ]) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div>
+                                        {!! Form::label('category_id', __('Department') . ':') !!}
+                                        {!! Form::select('category_id', [], null, [
                                             'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Business Units'),
+                                            'required',
+                                            'style' => 'width: 100%;',
                                         ]) !!}
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('category_id', __('Department') . ':') !!}
-                                            {!! Form::select('category_id', $categories, null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('Department name'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('coa', __('Chart of Accounts') . ':') !!}
+                                    {!! Form::select('coa', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                    ]) !!}
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        {!! Form::label('coa', __('Chart of accounts') . ':') !!}
-                                        {!! Form::select('coa', $coa, null, [
-                                            'class' => 'form-control select2',
-                                            'style' => 'width:100%',
-                                            'placeholder' => __('Chart of accounts'),
-                                        ]) !!}
-                                    </div>
-                                </div>
-                                {{-- <div class="col-md-3">
-                                    <div class="form-group">
-                                        <div>
-                                            {!! Form::label('expense_id', __('lang_v1.expense') . ':') !!}
-                                            {!! Form::select('expense_id', $expense, null, [
-                                                'class' => 'form-control select2',
-                                                'required',
-                                                'style' => 'width: 100%;',
-                                                'placeholder' => __('lang_v1.expense'),
-                                            ]) !!}
-                                        </div>
-                                    </div>
-                                </div> --}}
                             </div>
                         </div>
                     </div>
@@ -391,10 +116,12 @@
                         </table>
                     </div>
                 </div>
-                <div class="card-box-footer" style="padding-top: 0;">
-                    <button class="btn btn-primary" id="approved_all">Approve Selected</button>
-                    <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
-                </div>
+                @if (auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller'))
+                    <div class="card-box-footer" style="padding-top: 0;">
+                        <button class="btn btn-primary" id="approved_all">Approve Selected</button>
+                        <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -476,25 +203,6 @@
                                 </select>
                             </div>
                         </div>
-                        {{-- <div class="col-sm-6">
-                            <div class="form-group">
-                                <div class="form-group">
-                                    <label for="edit_expense_id">
-                                        {{ trans_choice('expense.expense_category', 1) }}:
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    <select name="edit_expense_id" id="edit_expense_id" class="form-control select2"
-                                        style="width: 100%;">
-                                        <option value="">
-                                            {{ trans_choice('expense.expense_category', 1) }}
-                                        </option>
-                                        @foreach ($expanseCategories as $value => $label)
-                                            <option value="{{ $value }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div> --}}
                         <div class="col-sm-4">
                             <div class="form-group">
                                 <label for="editCoaId">
@@ -591,6 +299,177 @@
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
+        function initFilterEntitySelect2() {
+            $('#filter-card #business_entities_id').select2({
+                width: '100%',
+                placeholder: "All Entities",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#business_entities_id').val();
+
+            $('#filter-card #business_sites_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterUnitSelect2() {
+            const entityId = $('#business_entities_id').val();
+            const siteId = $('#business_sites_id').val();
+
+            $('#business_units_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterDepartmentSelect2() {
+            $('#filter-card #category_id').select2({
+                width: '100%',
+                allowClear: true,
+                placeholder: "All Departments",
+                ajax: {
+                    url: "/budget/get-department-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.name
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterChartOfAccountSelect2() {
+            const businessEntityId = $("#business_entities_id").val();
+            const businessSiteId = $("#business_sites_id").val();
+            const departmentId = $('#category_id').val();
+
+            $('#filter-card #coa').select2({
+                width: '100%',
+                placeholder: "All Accounts",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/chart_of_account/get-chart-of-account-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_entities_id: businessEntityId,
+                            business_sites_id: businessSiteId,
+                            department_id: departmentId,
+                            check_permission: 1,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
         function initEditBusinessEntitySelect2(rowData = null, setDefault = false) {
             $('#editEntities').select2({
                 width: '100%',
@@ -840,6 +719,12 @@
             let tableData = [];
             let tableDataToEdit = null;
 
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+            initFilterUnitSelect2();
+            initFilterDepartmentSelect2();
+            initFilterChartOfAccountSelect2();
+
             initEditBusinessEntitySelect2();
             initEditBusinessSiteSelect2();
             initEditBusinessUnitSelect2();
@@ -1013,20 +898,22 @@
                 budget_table.ajax.reload();
             }
 
-            $(document).on('change', '#business_entities_id', function() {
-                getSites(true);
-                getUnits(null, true);
-                // getCoa();
-                fetchData();
+            $('#filter-card').on('change', '#business_entities_id', function() {
+                $('#filter-card #business_sites_id').val(null).trigger('change');
+                $('#filter-card #business_sites_id').empty();
+                initFilterSiteSelect2();
             });
 
-            $(document).on('change', '#business_sites_id', function() {
-                getUnits(null, true);
-                // getUnits('_checkbox');
-                // getCoa();
-                fetchData();
+            $('#filter-card').on('change', '#business_sites_id', function() {
+                $('#filter-card #business_units_id').val(null).trigger('change');
+                $('#filter-card #business_units_id').empty();
+                initFilterUnitSelect2();
 
-                if ($('#business_entities_id').val().length && $('#business_sites_id').val().length) {
+                $('#filter-card #coa').val(null).trigger('change');
+                $('#filter-card #coa').empty();
+                initFilterChartOfAccountSelect2();
+
+                if ($('#business_entities_id').val() && $('#business_sites_id').val()) {
                     $('.footerListBudgetPlan').show();
                 } else {
                     $('.footerListBudgetPlan').hide();
@@ -1034,30 +921,22 @@
             });
 
             $(document).on('change', '#business_units_id', function() {
-                // getCoa();
                 fetchData();
             });
 
-            $('#coa').on('change', function() {
-                // getCoaSubs();
+
+            $('#filter-card').on('change', '#coa', function() {
                 fetchData();
             });
 
-            $('#category_id').change(function() {
+            $('#filter-card').on('change', '#category_id', function() {
                 fetchData();
 
-                if (($('#category_id').val() && $('#category_id').val().length) || !$('#expense_id')
-                .val()) {
-                    $('.footerListBudgetPlan').show();
-                } else {
-                    $('.footerListBudgetPlan').hide();
-                }
-            });
+                $('#filter-card #coa').val(null).trigger('change');
+                $('#filter-card #coa').empty();
+                initFilterChartOfAccountSelect2();
 
-            $('#expense_id').change(function() {
-                fetchData();
-
-                if ($('#expense_id').val().length || !$('#category_id').val().length) {
+                if (($(this).val())) {
                     $('.footerListBudgetPlan').show();
                 } else {
                     $('.footerListBudgetPlan').hide();
