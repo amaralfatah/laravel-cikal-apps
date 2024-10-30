@@ -14,7 +14,7 @@
                                 'essentials_department_id',
                                 $departments,
                                 !empty($user->essentials_department_id) ? $user->essentials_department_id : null,
-                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => __('messages.please_select')],
+                                ['class' => 'form-control select2', 'style' => 'width: 100%;', 'placeholder' => 'All function'],
                             ) !!}
                         </div>
                     </div>

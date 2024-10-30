@@ -8,7 +8,7 @@ use Modules\Loan\Entities\Loan;
 
 class User extends AppUser
 {
-	protected $appends = [ 'user_full_name' ];
+	protected $appends = [ 'user_full_name', 'can_access_all_departments' ];
 
 	public function loans()
 	{
@@ -61,5 +61,16 @@ class User extends AppUser
 	public static function forLoanOfficerDropdown($business_id)
 	{
 		return User::forBusiness ()->loanOfficer ()->where ( 'business_id', $business_id )->get ()->pluck ( 'user_full_name', 'id' );
+	}
+
+	/**
+	 * Check if the user can access all departments.
+	 * If the user is not assigned to any department, they can access all departments/functions.
+	 * 
+	 * @return bool
+	 */
+	public function getCanAccessAllDepartmentsAttribute()
+	{
+		return empty($this->essentials_department_id);
 	}
 }

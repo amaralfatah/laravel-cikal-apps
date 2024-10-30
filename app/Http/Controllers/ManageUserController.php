@@ -151,11 +151,6 @@ class ManageUserController extends Controller
 			abort(403, 'Unauthorized action.');
 		}
 
-		$props = $request->all();
-		if (blank($props['essentials_department_id'])) {
-			return response()->json(['success' => 0, 'msg' => 'please fill HRIS Department']);
-		}
-
 		try {
 			DB::beginTransaction();
 
