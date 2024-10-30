@@ -906,6 +906,9 @@ class ChartOfAccountController extends Controller
         $chartOfAccounts = ChartOfAccount::forBusiness()
             ->select(['chart_of_accounts.*', DB::raw('CONCAT(name, " (", accounting_code, ")") AS label')])
             ->where('active', 1)
+            ->when($request->check_permission, function ($query) {
+                $query->onlyPermittedAccounts();
+            })
             ->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
             })->when($request->filled('account_subtype_id'), function ($query) use ($request) {

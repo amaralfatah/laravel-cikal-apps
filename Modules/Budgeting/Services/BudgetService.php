@@ -393,8 +393,8 @@ class BudgetService
 
     public function getDetailBudgetRequest(): Builder
     {
-        $userId = auth()->user()->id;
         return BudgetRequests::query()
+            ->fromUserDepartments()
             ->select(
                 DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
                 'budget_requests.id',
