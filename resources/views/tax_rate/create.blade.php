@@ -34,6 +34,7 @@
                         'class' => 'form-control input_number',
                         'required',
                         'placeholder' => __('tax_rate.tax_rate_npwp'),
+                        'step' => '0.01',
                     ]) !!}
                 </div>
 
@@ -43,6 +44,7 @@
                         'class' => 'form-control input_number',
                         'required',
                         'placeholder' => __('tax_rate.tax_rate_non_npwp'),
+                        'step' => '0.01',
                     ]) !!}
 
                 </div>
