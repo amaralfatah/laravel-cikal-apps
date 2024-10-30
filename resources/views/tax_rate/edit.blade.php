@@ -34,14 +34,19 @@
 
             <div class="form-group">
                 {!! Form::label('amount', __('tax_rate.tax_rate_npwp') . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-                {!! Form::text('amount', $tax_rate->amount * 100, ['class' => 'form-control input_number', 'required']) !!}
+                {!! Form::number('amount', $tax_rate->amount, [
+                    'class' => 'form-control input_number',
+                    'required',
+                    'step' => '0.01',
+                ]) !!}
             </div>
 
             <div class="form-group">
                 {!! Form::label('amount_non_npwp', __('tax_rate.tax_rate_non_npwp') . ':*') !!} @show_tooltip(__('lang_v1.tax_exempt_help'))
-                {!! Form::text('amount_non_npwp', $tax_rate->amount_non_npwp * 100, [
+                {!! Form::number('amount_non_npwp', $tax_rate->amount_non_npwp, [
                     'class' => 'form-control input_number',
                     'required',
+                    'step' => '0.01',
                 ]) !!}
             </div>
 
@@ -62,7 +67,7 @@
                         'required',
                         'style' => 'width: 100%;',
                         'placeholder' => __('Chart Of Account'),
-                        'id' => 'edit_coa_id'
+                        'id' => 'edit_coa_id',
                     ]) !!}
                 </div>
             </div>

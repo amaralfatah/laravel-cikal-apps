@@ -170,7 +170,7 @@
                         data: 'amount',
                         render: function(data, type, row) {
                             // Convert decimal to percentage
-                            var percentage = parseFloat(data) * 100 + '%';
+                            var percentage = parseFloat(data) + '%';
                             return percentage;
                         },
                     },
@@ -178,7 +178,7 @@
                         data: 'amount_non_npwp',
                         render: function(data, type, row) {
                             // Convert decimal to percentage
-                            var percentage = parseFloat(data) * 100 + '%';
+                            var percentage = parseFloat(data) + '%';
                             return percentage;
                         },
                     },
