@@ -257,7 +257,9 @@ class BudgetingController extends Controller
         $businessEntities = BusinessLocation::forDropdown($id);
         $businessSites    = BusinessEntities::forDropdown($id);
         $businessUnits    = BusinessUnits::forDropdown($id);
-        $ftaStatus        = $this->ftaService->statusForDropdown();
+        $ftaStatus1        = $this->ftaService->statusForDropdown('data_verification');
+        $ftaStatus2        = $this->ftaService->statusForDropdown('tax_system');
+        $ftaStatus         = $ftaStatus1->merge($ftaStatus2);
         $budgetType       = $this->budgetService->getBudgetType();
 
         if (request()->ajax()) {

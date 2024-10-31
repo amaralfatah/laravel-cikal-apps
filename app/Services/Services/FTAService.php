@@ -210,13 +210,20 @@ class FTAService
                 $query->where('budget_requests.budget_type', request()->budget_type);
             })
             ->when(request()->filled('fta_filter_payment_method'), function ($query) {
-                $query->whereHas('transactionPayments', function ($payments) {
-                    $payments->where('method', request()->fta_filter_payment_method);
+                $query->where(function($query) {
+                    $query->whereHas('transactionPayments', function ($payments) {
+                        $payments->where('method', request()->fta_filter_payment_method);
+                    })->orWhere('budget_requests.payment_type2', request()->fta_filter_payment_method);
                 });
             })
             ->when(request()->filled('fta_status'), function ($query) {
                 $query->whereHas('ftaStatuses', function ($payments) {
                     $payments->where('id', request()->fta_status);
+                });
+            })
+            ->when(request()->filled('status'), function ($query) {
+                $query->whereHas('ftaStatuses', function ($payments) {
+                    $payments->where('fta_status.status_id', request()->status);
                 });
             })
             ->when(request()->filled('start_date'), function ($query) {
