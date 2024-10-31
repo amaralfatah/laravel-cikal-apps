@@ -59,7 +59,7 @@
                                             {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
                                             {!! Form::text('budget_range_dashboard', null, [
                                                 'placeholder' => __('lang_v1.select_a_date_range'),
-                                                'class' => 'form-control',
+                                                'class' => 'form-control app-daterange-picker',
                                                 'readonly',
                                             ]) !!}
                                         </div>

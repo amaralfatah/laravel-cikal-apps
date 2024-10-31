@@ -92,7 +92,7 @@ class BusinessLocation extends Model
         $price_groups = SellingPriceGroup::forDropdown($business_id);
 
         if ($show_all) {
-            $locations->prepend(__('report.all_locations'), '');
+            $locations->prepend(__('All Entities'), '');
         }
 
         if ($receipt_printer_type_attribute) {

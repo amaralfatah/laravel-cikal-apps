@@ -36,9 +36,11 @@
                                     <div class="form-group">
                                         <label for="group">{{ trans_choice('accounting::lang.group', 1) }}:</label>
                                         <select name="group" id="group" class="form-control select2"
-                                            style="width: 100%;">
+                                            style="width: 100%;"
+                                            data-placeholder="All {{ trans_choice('accounting::lang.group', 1) }}"
+                                            data-allow-clear="true">
                                             <option value="">
-                                                {{ trans_choice('accounting::lang.group', 1) }}
+                                                All {{ trans_choice('accounting::lang.group', 1) }}
                                             </option>
                                             <option value="{{ \App\Enums\COAEnum::GROUP_PL }}">
                                                 {{ \App\Enums\COAEnum::GROUP_PL }}
@@ -54,9 +56,10 @@
                                         <label
                                             for="account_type">{{ trans_choice('accounting::lang.account_type', 1) }}:</label>
                                         <select name="account_type" id="account_type" class="form-control select2"
-                                            style="width: 100%;">
+                                            data-placeholder="All {{ trans_choice('accounting::lang.account_type', 1) }}"
+                                            data-allow-clear="true" style="width: 100%;">
                                             <option value="">
-                                                {{ trans_choice('accounting::lang.account_type', 1) }}
+                                                All {{ trans_choice('accounting::lang.account_type', 1) }}
                                             </option>
                                             @foreach ($account_types as $account_type)
                                                 <option value="{{ $account_type->id }}">{{ $account_type->name }}</option>
@@ -227,43 +230,35 @@
         function initFilterSiteSelect2() {
             const entityId = $('#business_entities_id').val();
 
-            if (entityId) {
-                $('#business_sites_id').select2({
-                    width: '100%',
-                    placeholder: "{{ trans_choice('accounting::general.business_sites', 1) }}",
-                    allowClear: true,
-                    ajax: {
-                        url: "/accounting/business-site-options",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
+            $('#business_sites_id').select2({
+                width: '100%',
+                placeholder: "{{ trans_choice('accounting::general.business_sites', 1) }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
                             return {
-                                search: params.term,
-                                page: params.page,
-                                business_location_id: entityId
+                                id: item.id,
+                                text: item.label
                             };
-                        },
-                        processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.label
-                                };
-                            });
+                        });
 
-                            return {
-                                results: results
-                            };
-                        }
+                        return {
+                            results: results
+                        };
                     }
-                });
-            } else {
-                $('#business_sites_id').select2({
-                    width: '100%',
-                    placeholder: "Business Sites",
-                });
-                $('#business_sites_id').val(null).trigger('change');
-            }
+                }
+            });
         }
 
         $(document).ready(function() {

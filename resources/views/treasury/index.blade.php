@@ -58,17 +58,98 @@
 
         <div class="row">
             <div class="col-md-12" style="margin-bottom: 24px;">
-                <div id="accordion" class="card-box">
-                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                <div id="filter-card" class="card-box">
+                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
                         href="#collapseFilter">
                         <h3 class="card-box-title" style="margin: 0;">
                             {{ __('report.filters') }}
                         </h3>
                     </div>
                     <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
-                        <div class="card-box-body">
+                        <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
-                                @include('payment.partials.payment_list_filters')
+                                @if (empty($only) || in_array('payment_list_filter_location_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_list_filter_location_id', __('Business Entities') . ':') !!}
+                                            {!! Form::select('payment_list_filter_location_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('payment_list_filter_site_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_list_filter_site_id', __('Business Sites') . ':') !!}
+                                            {!! Form::select('payment_list_filter_site_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('payment_list_filter_unit_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_list_filter_unit_id', __('Business Units') . ':') !!}
+                                            {!! Form::select('payment_list_filter_unit_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('payment_method', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_method', __('Payment Types') . ':') !!}
+                                            {!! Form::select('payment_method', array_merge(['' => __('All Payment Types')], $getPaymentMethod), null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-allow-clear' => 'true',
+                                                'data-placeholder' => __('All Payment Types'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('treasury_list_filter_payment_status', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('treasury_filter_payment_status', __('purchase.payment_status') . ':') !!}
+                                            {!! Form::select(
+                                                'treasury_filter_payment_status',
+                                                [
+                                                    '' => __('All Statuses'),
+                                                    'paid' => __('lang_v1.paid'),
+                                                    'due' => __('lang_v1.due'),
+                                                    'partial' => __('lang_v1.partial'),
+                                                    'overdue' => __('lang_v1.overdue'),
+                                                ],
+                                                null,
+                                                [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'data-allow-clear' => 'true',
+                                                    'data-placeholder' => __('All Statuses'),
+                                                ],
+                                            ) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('payment_list_filter_date_range', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('payment_list_filter_date_range', __('report.date_range') . ':') !!}
+                                            {!! Form::text('payment_list_filter_date_range', null, [
+                                                'placeholder' => __('lang_v1.select_a_date_range'),
+                                                'class' => 'form-control app-daterange-picker',
+                                                'readonly',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
                                 @if (!empty($sources))
                                     <div class="col-md-3">
                                         <div class="form-group">
@@ -143,7 +224,112 @@
 @section('javascript')
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     <script type='text/javascript'>
+        function initFilterEntitySelect2() {
+            $('#filter-card #payment_list_filter_location_id').select2({
+                width: '100%',
+                placeholder: "All Entities",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#payment_list_filter_location_id').val();
+
+            $('#filter-card #payment_list_filter_site_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterUnitSelect2() {
+            const entityId = $('#payment_list_filter_location_id').val();
+            const siteId = $('#payment_list_filter_site_id').val();
+
+            $('#payment_list_filter_unit_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
         $(document).ready(function() {
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+            initFilterUnitSelect2();
+
             $(document).on('submit', 'form#upload_attachments', function(e) {
                 e.preventDefault();
                 const form = $(this);
@@ -184,8 +370,6 @@
                 budget_table.ajax.reload();
             });
 
-
-
             $('.treasury_add_modal').on('shown.bs.modal', function(e) {
                 $('form#treasury_set')
                     .submit(function(e) {
@@ -210,6 +394,7 @@
                         });
                     })
             });
+
             //Date range as a button
             $('#payment_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
@@ -219,6 +404,7 @@
                     budget_table.ajax.reload();
                 }
             );
+
             $('#payment_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
                 $('#payment_list_filter_date_range').val('');
                 budget_table.ajax.reload();
@@ -382,21 +568,25 @@
             });
 
             $(document).on('change', '#payment_list_filter_location_id', function() {
-                getSites();
+                $('#filter-card #payment_list_filter_site_id').val(null).trigger('change');
+                $('#filter-card #payment_list_filter_site_id').empty();
+                initFilterSiteSelect2();
             });
 
             $(document).on('change', '#payment_list_filter_site_id', function() {
-                getUnits();
-                getUnits('_checkbox');
+                $('#filter-card #payment_list_filter_unit_id').val(null).trigger('change');
+                $('#filter-card #payment_list_filter_unit_id').empty();
+                initFilterUnitSelect2();
+            });
+
+            $('#filter-card').on('change', '#payment_list_filter_unit_id', function() {
+                budget_table.ajax.reload();
             });
 
             $(document).on('change',
-                '#payment_list_filter_unit_id,' +
                 '#payment_list_filter_source,' +
                 '#treasury_filter_payment_status,' +
-                '#payment_list_filter_site_id,' +
-                '#payment_method,' +
-                '#payment_list_filter_location_id',
+                '#payment_method',
                 function() {
                     budget_table.ajax.reload();
                 });

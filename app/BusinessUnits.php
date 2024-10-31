@@ -237,7 +237,7 @@ class BusinessUnits extends Model
 		}
 
 		if ($show_all) {
-			$locations->prepend(__('report.all_locations'), '');
+			$locations->prepend(__('All Units'), '');
 		}
 
 		if ($receipt_printer_type_attribute) {

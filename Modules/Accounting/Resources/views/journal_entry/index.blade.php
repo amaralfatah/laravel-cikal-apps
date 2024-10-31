@@ -40,12 +40,22 @@
                                     @if (empty($only) || in_array('entity_type', $only))
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                {!! Form::mylabel('entity_type', __('Entity type') . ':') !!}
+                                                {!! Form::label('entity_type', __('Entity type') . ':') !!}
                                                 {!! Form::select(
                                                     'entity_type',
-                                                    [\App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT, \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN],
+                                                    [
+                                                        '' => __('All Entity type'),
+                                                        \App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT,
+                                                        \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN,
+                                                    ],
                                                     $coa->entity_type ?? null,
-                                                    ['class' => 'form-control select2', 'style' => 'width: 100%;', 'required', 'placeholder' => __('Entity type')],
+                                                    [
+                                                        'class' => 'form-control select2',
+                                                        'style' => 'width: 100%;',
+                                                        'required',
+                                                        'data-placeholder' => __('All Entity type'),
+                                                        'data-allow-clear' => 'true',
+                                                    ],
                                                 ) !!}
                                             </div>
                                         </div>
@@ -53,11 +63,11 @@
                                     @if (empty($only) || in_array('chart_of_account_id', $only))
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                {!! Form::mylabel('chart_of_account_id', __('Accounts') . ':') !!}
+                                                {!! Form::label('chart_of_account_id', __('Accounts') . ':') !!}
                                                 {!! Form::select('chart_of_account_id', [], null, [
                                                     'class' => 'form-control select2',
                                                     'style' => 'width:100%',
-                                                    'placeholder' => __('Accounts'),
+                                                    'data-placeholder' => __('All Accounts'),
                                                 ]) !!}
                                             </div>
                                         </div>
@@ -65,10 +75,10 @@
                                     @if (empty($only) || in_array('journal_entry_list_filter_date_range', $only))
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                {!! Form::mylabel('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
+                                                {!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
                                                 {!! Form::text('journal_entry_list_filter_date_range', null, [
                                                     'placeholder' => __('lang_v1.select_a_date_range'),
-                                                    'class' => 'form-control',
+                                                    'class' => 'form-control app-daterange-picker',
                                                     'readonly',
                                                 ]) !!}
                                             </div>
@@ -161,7 +171,7 @@
 
             $('#chart_of_account_id').select2({
                 width: '100%',
-                placeholder: "Accounts",
+                placeholder: "All Accounts",
                 allowClear: true,
                 ajax: {
                     url: "/accounting/journal-entry/get-chart-of-account-options",

@@ -278,7 +278,11 @@ class JournalEntryController extends Controller
 				});
 			})
 			->when($request->filled('entity_type'), function ($query) use ($request) {
-				$query->where('entity_type', $request->entity_type);
+				$query->whereHas('coaHasLocations', function ($query) use ($request) {
+					$query->whereHas('businessLocation', function ($query) use ($request) {
+						$query->where('entity_type', $request->entity_type);
+					});
+				});
 			})
 			->orderBy('account_type')
 			->orderBy('name')
