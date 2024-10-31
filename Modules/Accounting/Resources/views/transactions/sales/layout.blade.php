@@ -40,11 +40,11 @@
                                             @if (empty($only) || in_array('sell_list_filter_location_id', $only))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_location_id', __('Business Entities') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_location_id', __('Business Entities') . ':') !!}
                                                         {!! Form::select('sell_list_filter_location_id', $business_locations, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('Business Entities'),
+                                                            'placeholder' => __('All Entities'),
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -53,11 +53,11 @@
                                             @if (empty($only) || in_array('sell_list_filter_site_id', $only))
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_site_id', __('Business Sites') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_site_id', __('Business Sites') . ':') !!}
                                                         {!! Form::select('sell_list_filter_site_id', $businessSites, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('Business Sites'),
+                                                            'placeholder' => __('All Sites'),
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -66,11 +66,11 @@
                                             @if (empty($only) || in_array('sell_list_filter_unit_id', $only))
                                                 <div class="col-md-4">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_unit_id', __('Business Units') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_unit_id', __('Business Units') . ':') !!}
                                                         {!! Form::select('sell_list_filter_unit_id', $businessUnits, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('Business Units'),
+                                                            'placeholder' => __('All Units'),
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -79,11 +79,11 @@
                                             @if (!empty($sources))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('', __('lang_v1.sources') . ':') !!}
+                                                        {!! Form::label('', __('lang_v1.sources') . ':') !!}
                                                         {!! Form::select('', $sources, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('lang_v1.sources'),
+                                                            'placeholder' => 'All Sources',
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -92,11 +92,11 @@
                                             @if ((empty($only) || in_array('sell_list_filter_customer_id', $only)) && Request::get('type') == 'invoice')
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_customer_id', __('contact.customer') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_customer_id', __('contact.customer') . ':') !!}
                                                         {!! Form::select('sell_list_filter_customer_id', $customers, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('contact.customer'),
+                                                            'placeholder' => 'All Customers',
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -105,7 +105,7 @@
                                             @if (empty($only) || in_array('sell_list_filter_payment_status', $only))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_payment_status', __('purchase.payment_status') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_payment_status', __('purchase.payment_status') . ':') !!}
                                                         {!! Form::select(
                                                             'sell_list_filter_payment_status',
                                                             [
@@ -115,7 +115,7 @@
                                                                 'overdue' => __('lang_v1.overdue'),
                                                             ],
                                                             null,
-                                                            ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('purchase.payment_status')],
+                                                            ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => 'All Status'],
                                                         ) !!}
                                                     </div>
                                                 </div>
@@ -124,10 +124,10 @@
                                             @if (empty($only) || in_array('sell_list_filter_date_range', $only))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_date_range', __('report.date_range') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_date_range', __('report.date_range') . ':') !!}
                                                         {!! Form::text('sell_list_filter_date_range', null, [
                                                             'placeholder' => __('lang_v1.select_a_date_range'),
-                                                            'class' => 'form-control',
+                                                            'class' => 'form-control app-daterange-picker',
                                                             'readonly',
                                                         ]) !!}
                                                     </div>
@@ -137,11 +137,10 @@
                                             @if ((empty($only) || in_array('created_by', $only)) && !empty($sales_representative))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('created_by', __('report.user') . ':') !!}
+                                                        {!! Form::label('created_by', __('report.user') . ':') !!}
                                                         {!! Form::select('created_by', $sales_representative, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',
-                                                            'placeholder' => __('report.user'),
                                                         ]) !!}
                                                     </div>
                                                 </div>
@@ -151,7 +150,7 @@
                                                 @if (!empty($is_cmsn_agent_enabled))
                                                     <div class="col-md-3">
                                                         <div class="form-group">
-                                                            {!! Form::mylabel('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
+                                                            {!! Form::label('sales_cmsn_agnt', __('lang_v1.sales_commission_agent') . ':') !!}
                                                             {!! Form::select('sales_cmsn_agnt', $commission_agents, null, [
                                                                 'class' => 'form-control select2',
                                                                 'style' => 'width:100%',
@@ -166,7 +165,7 @@
                                                 @if (!empty($service_staffs))
                                                     <div class="col-md-3">
                                                         <div class="form-group">
-                                                            {!! Form::mylabel('service_staffs', __('restaurant.service_staff') . ':') !!}
+                                                            {!! Form::label('service_staffs', __('restaurant.service_staff') . ':') !!}
                                                             {!! Form::select('service_staffs', $service_staffs, null, [
                                                                 'class' => 'form-control select2',
                                                                 'style' => 'width:100%',
@@ -180,7 +179,7 @@
                                             @if (!empty($sources))
                                                 <div class="col-md-3">
                                                     <div class="form-group">
-                                                        {!! Form::mylabel('sell_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                                        {!! Form::label('sell_list_filter_source', __('lang_v1.sources') . ':') !!}
                                                         {!! Form::select('sell_list_filter_source', $sources, null, [
                                                             'class' => 'form-control select2',
                                                             'style' => 'width:100%',

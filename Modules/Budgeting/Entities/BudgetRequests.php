@@ -75,7 +75,6 @@ class BudgetRequests extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-
     public function businessLocation(): BelongsTo
     {
         return $this->belongsTo(BusinessLocation::class, 'business_entities_id');
@@ -160,7 +159,6 @@ class BudgetRequests extends Model
         return $this->hasMany(Attachment::class, 'transactional_id', 'id');
     }
 
-
     public static function recipient($ids): ?User
     {
         if (!blank($ids)) {
@@ -200,5 +198,14 @@ class BudgetRequests extends Model
     public function ftaStatuses(): belongsTo
     {
         return $this->belongsTo(FtaStatus::class, 'status_fta_id', 'status_id');
+    }
+
+    public function scopeFromUserDepartments(Builder $builder): Builder
+    {
+        if (!auth()->user()->can_access_all_departments) {
+            return $builder->where('budget_requests.category_id', auth()->user()->essentials_department_id);
+        }
+
+        return $builder;
     }
 }

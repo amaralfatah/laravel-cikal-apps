@@ -32,6 +32,8 @@
                                     @if (empty($only) || in_array('transfer_list_filter_location_id', $only))
                                         <div class="col-md-3">
                                             <div class="form-group">
+                                                <label
+                                                    for="transfer_list_filter_location_id">{{ __('lang_v1.business_location') }}</label>
                                                 <select id="transfer_list_filter_location_id"
                                                     name="transfer_list_filter_location_id" class="form-control">
                                                     <!-- Select2 -->
@@ -42,6 +44,8 @@
                                     @if (empty($only) || in_array('transfer_list_filter_site_id', $only))
                                         <div class="col-md-3">
                                             <div class="form-group">
+                                                <label
+                                                    for="transfer_list_filter_site_id">{{ __('lang_v1.business_site') }}</label>
                                                 <select id="transfer_list_filter_site_id"
                                                     name="transfer_list_filter_site_id" class="form-control">
                                                     <!-- Select2 -->
@@ -52,6 +56,8 @@
                                     @if (empty($only) || in_array('transfer_list_filter_unit_id', $only))
                                         <div class="col-md-3">
                                             <div class="form-group">
+                                                <label
+                                                    for="transfer_list_filter_unit_id">{{ __('lang_v1.business_unit') }}</label>
                                                 <select id="transfer_list_filter_unit_id"
                                                     name="transfer_list_filter_unit_id" class="form-control">
                                                     <!-- Select2 -->
@@ -62,10 +68,10 @@
                                     @if (empty($only) || in_array('transfer_list_filter_date_range', $only))
                                         <div class="col-md-3">
                                             <div class="form-group">
-                                                {!! Form::mylabel('transfer_list_filter_date_range', __('report.date_range') . ':') !!}
+                                                {!! Form::label('transfer_list_filter_date_range', __('report.date_range') . ':') !!}
                                                 {!! Form::text('transfer_list_filter_date_range', null, [
                                                     'placeholder' => __('lang_v1.select_a_date_range'),
-                                                    'class' => 'form-control',
+                                                    'class' => 'form-control app-daterange-picker',
                                                     'readonly',
                                                 ]) !!}
                                             </div>
@@ -142,7 +148,7 @@
         function initFilterEntitySelect2() {
             $('#transfer_list_filter_location_id').select2({
                 width: '100%',
-                placeholder: "Business Entities",
+                placeholder: "All Entities",
                 allowClear: true,
                 ajax: {
                     url: "/accounting/business-entity-options",
@@ -174,88 +180,72 @@
         function initFilterSiteSelect2() {
             const entityId = $('#transfer_list_filter_location_id').val();
 
-            if (entityId) {
-                $('#transfer_list_filter_site_id').select2({
-                    width: '100%',
-                    placeholder: "Business Sites",
-                    allowClear: true,
-                    ajax: {
-                        url: "/accounting/business-site-options",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
+            $('#transfer_list_filter_site_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        console.log(res.data.data);
+                        const results = (res.data.data || []).map(function(item) {
                             return {
-                                search: params.term,
-                                page: params.page,
-                                business_location_id: entityId
+                                id: item.id,
+                                text: item.label
                             };
-                        },
-                        processResults: function(res) {
-                            console.log(res.data.data);
-                            const results = (res.data.data || []).map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.label
-                                };
-                            });
+                        });
 
-                            return {
-                                results: results
-                            };
-                        }
+                        return {
+                            results: results
+                        };
                     }
-                });
-            } else {
-                $('#transfer_list_filter_site_id').select2({
-                    width: '100%',
-                    placeholder: "Business Sites",
-                });
-                $('#transfer_list_filter_site_id').val(null).trigger('change');
-            }
+                }
+            });
         }
 
         function initFilterUnitSelect2() {
             const entityId = $('#transfer_list_filter_location_id').val();
             const siteId = $('#transfer_list_filter_site_id').val();
 
-            if (entityId && transfer_list_filter_site_id) {
-                $('#transfer_list_filter_unit_id').select2({
-                    width: '100%',
-                    placeholder: "Business Units",
-                    allowClear: true,
-                    ajax: {
-                        url: "/accounting/business-unit-options",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
+            $('#transfer_list_filter_unit_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
                             return {
-                                search: params.term,
-                                page: params.page,
-                                business_location_id: entityId,
-                                business_site_id: siteId
+                                id: item.id,
+                                text: item.label
                             };
-                        },
-                        processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
-                                return {
-                                    id: item.id,
-                                    text: item.label
-                                };
-                            });
+                        });
 
-                            return {
-                                results: results
-                            };
-                        }
+                        return {
+                            results: results
+                        };
                     }
-                });
-            } else {
-                $('#transfer_list_filter_unit_id').select2({
-                    width: '100%',
-                    placeholder: "Business Units",
-                });
-                $('#transfer_list_filter_unit_id').val(null).trigger('change');
-            }
+                }
+            });
         }
 
         $(document).ready(function() {

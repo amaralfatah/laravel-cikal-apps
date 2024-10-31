@@ -393,8 +393,8 @@ class BudgetService
 
     public function getDetailBudgetRequest(): Builder
     {
-        $userId = auth()->user()->id;
         return BudgetRequests::query()
+            ->fromUserDepartments()
             ->select(
                 DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
                 'budget_requests.id',
@@ -545,8 +545,10 @@ class BudgetService
 
     public function getListBudgetPlan()
     {
-        $userId = auth()->user()->id;
         return BudgetDetail::withTrashed()
+            ->whereHas('budget', function (Builder $query) {
+                $query->fromUserDepartments();
+            })
             ->select(
                 // 'budget_details.id',
                 'bah.id',
@@ -1990,6 +1992,15 @@ class BudgetService
             ->leftJoin('budgets as b', 'b.id', '=', 'budget_details.budget_id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_details.chart_of_account_id')
             ->leftJoin('categories as c', 'c.id', '=', 'b.category_id')
+            ->when($request->filled('start_date'), function ($query) use ($request) {
+                $query->where('b.created_at', '>=', $request->start_date);
+            })
+            ->when($request->filled('end_date'), function ($query) use ($request) {
+                $query->where('b.created_at', '<=', $request->end_date);
+            })
+            ->when($request->filled('group'), function ($query) use ($request) {
+                $query->where('coa.group', trim($request->group));
+            })
             ->groupBy('coa.id', 'c.id');
 
         // Query the total budgets requested for the chart of accounts
@@ -1997,6 +2008,12 @@ class BudgetService
             ->join('budget_requests as br', 'br.id', '=', 'budget_request_details.budget_request_id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_request_details.coa_id')
             ->whereNull('budget_request_details.parent_id')
+            ->when($request->filled('start_date'), function ($query) use ($request) {
+                $query->where('br.created_at', '>=', $request->start_date);
+            })
+            ->when($request->filled('end_date'), function ($query) use ($request) {
+                $query->where('br.created_at', '<=', $request->end_date);
+            })
             ->select(
                 'br.id as budget_request_id',
                 'br.budget_no',
@@ -2703,6 +2720,15 @@ class BudgetService
             ->leftJoin('budgets as b', 'b.id', '=', 'budget_details.budget_id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_details.chart_of_account_id')
             ->leftJoin('categories as c', 'c.id', '=', 'b.category_id')
+            ->when($request->filled('start_date'), function ($query) use ($request) {
+                $query->where('b.created_at', '>=', $request->start_date);
+            })
+            ->when($request->filled('end_date'), function ($query) use ($request) {
+                $query->where('b.created_at', '<=', $request->end_date);
+            })
+            ->when($request->filled('group'), function ($query) use ($request) {
+                $query->where('coa.group', trim($request->group));
+            })
             ->when($isAssets, function ($query) {
                 $query->where('coa.account_type', 'asset');
             }, function ($query) {
@@ -2719,6 +2745,12 @@ class BudgetService
                 $query->where('coa.account_type', 'asset');
             }, function ($query) {
                 $query->where('coa.account_type', '!=', 'asset');
+            })
+            ->when($request->filled('start_date'), function ($query) use ($request) {
+                $query->where('br.created_at', '>=', $request->start_date);
+            })
+            ->when($request->filled('end_date'), function ($query) use ($request) {
+                $query->where('br.created_at', '<=', $request->end_date);
             })
             ->select(
                 'br.id as budget_request_id',

@@ -1,4 +1,5 @@
 @extends('layouts.app')
+
 @section('title', __('tax_rate.tax_rates'))
 
 @section('content')
@@ -7,16 +8,13 @@
         <section class="content-header">
             <h1>{{ __('Tax System') }}
                 {{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
-
             </h1>
             @include('layouts.nav')
-
         </section>
     </section>
 
-
-    <section class="content" style="min-height:120px;margin-bottom: -37px;">
-        <div class="row col-md-12" style="padding: 0px;">
+    <section class="content">
+        <div class="row" style="margin-bottom: 24px;">
             <!-- ./col -->
             <div class="col-lg-6 col-xs-6">
                 <!-- small box -->
@@ -46,75 +44,234 @@
             </div>
             <!-- ./col -->
         </div>
-    </section>
-    <section class="content" style="min-height:110px">
-        @component('components.filters', ['title' => __('report.filters')])
-            @include('tax_rate.partials.tax_list_filters')
-            @if (!empty($sources))
-                <div class="col-md-3">
-                    <div class="form-group">
-                        {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
 
-                        {!! Form::select('tax_list_filter_source', $sources, null, [
-                            'class' => 'form-control select2',
-                            'style' => 'width:100%',
-                            'placeholder' => __('lang_v1.all'),
-                        ]) !!}
+        <div class="row">
+            <div class="col-md-12" style="margin-bottom: 24px;">
+                <div id="filter-card" class="card-box">
+                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
+                        href="#collapseFilter">
+                        <h3 class="card-box-title" style="margin: 0;">
+                            {{ __('report.filters') }}
+                        </h3>
                     </div>
-                </div>
-            @endif
-            <div class="col-sm-12" style='padding-top: 5% !important;'>
-                <div class="row">
-                    <div class="table-responsive tbl-own">
-                        <table id="table-tax-budget" class="table table-striped table-condensed table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Budget No</th>
-                                    <th>Amount</th>
-                                    <th>status</th>
-                                    <th>{{ __('Tax Selection') }}</th>
-                                    <th>Chart of Account</th>
-                                    <th>Date</th>
-                                    <th>Requiring attention</th>
-                                    <th>{{ __('Payment status') }}</th>
-                                    <th>Business Entities</th>
-                                    <th>Business Sites</th>
-                                    <th>Business Units</th>
-                                    <th>Budget Type</th>
-                                    <th>{{ __('Approve by creator') }}</th>
-                                    <th>{{ __('Approve by owner') }}</th>
-                                    <th>{{ __('Approve by controller') }}</th>
-                                    <th>{{ __('Reported Documents') }}</th>
-                                    <th>Note Needs Correction</th>
-                                    <th>Invoice Type</th>
-                                    <th>Added By</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                        </table>
+                    <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                        <div class="card-box-body" style="padding-top: 0;">
+                            <div class="row">
+                                @if (empty($only) || in_array('tax_list_filter_location_id', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
+                                            {!! Form::select('tax_list_filter_location_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('Business Entities'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_site_id', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
+                                            {!! Form::select('tax_list_filter_site_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('Business Sites'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_unit_id', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_unit_id', __('Business Units') . ':') !!}
+                                            {!! Form::select('tax_list_filter_unit_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('Business Units'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_date_range', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
+                                            {!! Form::text('tax_list_filter_date_range', null, [
+                                                'placeholder' => __('lang_v1.select_a_date_range'),
+                                                'class' => 'form-control app-daterange-picker',
+                                                'readonly',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (!empty($sources))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                            {!! Form::select('tax_list_filter_source', $sources, null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('lang_v1.all'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        @endcomponent
-    </section>
-
-    <!-- Main content -->
-    <section class="content" style="padding-top: 0px">
-        <div class="row">
-
+            <div class="col-md-12">
+                <div class="card-box">
+                    <div class="card-box-body">
+                        <div style="margin-top: 24px;">
+                            <table id="tax-budget-table" class="table table-striped table-condensed table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Budget No</th>
+                                        <th>Amount</th>
+                                        <th>status</th>
+                                        <th>{{ __('Tax Selection') }}</th>
+                                        <th>Chart of Account</th>
+                                        <th>Date</th>
+                                        <th>Requiring attention</th>
+                                        <th>{{ __('Payment status') }}</th>
+                                        <th>Business Entities</th>
+                                        <th>Business Sites</th>
+                                        <th>Business Units</th>
+                                        <th>Budget Type</th>
+                                        <th>{{ __('Approve by creator') }}</th>
+                                        <th>{{ __('Approve by owner') }}</th>
+                                        <th>{{ __('Approve by controller') }}</th>
+                                        <th>{{ __('Reported Documents') }}</th>
+                                        <th>Note Needs Correction</th>
+                                        <th>Invoice Type</th>
+                                        <th>Added By</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
     <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     <div class="modal fade fta_modal" id="fta_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     <div class="modal fade verify_status" id="verify_status" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-
-
 @stop
 
 @section('javascript')
     <script>
+        function initFilterEntitySelect2() {
+            $('#filter-card #tax_list_filter_location_id').select2({
+                width: '100%',
+                placeholder: "All Entities",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#tax_list_filter_location_id').val();
+
+            $('#filter-card #tax_list_filter_site_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterUnitSelect2() {
+            const entityId = $('#tax_list_filter_location_id').val();
+            const siteId = $('#tax_list_filter_site_id').val();
+
+            $('#tax_list_filter_unit_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
         $(document).ready(function() {
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+            initFilterUnitSelect2();
+
             $('.verify_status').on('shown.bs.modal', function(e) {
                 $('form#fta_set_status')
                     .submit(function(e) {
@@ -148,14 +305,17 @@
                     budget_table.ajax.reload();
                 }
             );
+
             $('#tax_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
                 $('#tax_list_filter_date_range').val('');
                 budget_table.ajax.reload();
             });
 
-            budget_table = $('#table-tax-budget').DataTable({
+            budget_table = $('#tax-budget-table').DataTable({
                 processing: true,
                 serverSide: true,
+                scrollX: true,
+                width: '100%',
                 ajax: {
                     url: '/tax-rates/budget-request-table',
                     data: function(d) {
@@ -269,56 +429,25 @@
                 ],
             });
 
-            $(document).on('change', '#tax_list_filter_location_id', function() {
-                getSites();
+            $('#filter-card').on('change', '#tax_list_filter_location_id', function() {
+                $('#filter-card #tax_list_filter_site_id').val(null).trigger('change');
+                $('#filter-card #tax_list_filter_site_id').empty();
+                initFilterSiteSelect2();
             });
 
-            $(document).on('change', '#tax_list_filter_site_id', function() {
-                getUnits();
-                getUnits('_checkbox');
+            $('#filter-card').on('change', '#tax_list_filter_site_id', function() {
+                $('#filter-card #tax_list_filter_unit_id').val(null).trigger('change');
+                $('#filter-card #tax_list_filter_unit_id').empty();
+                initFilterUnitSelect2();
             });
 
-            $(document).on('change',
-                '#tax_list_filter_unit_id,' +
-                '#tax_list_filter_source,' +
-                '#tax_list_filter_site_id,' +
-                '#tax_list_filter_location_id',
-                function() {
-                    budget_table.ajax.reload();
-                });
+            $('#filter-card').on('change', '#tax_list_filter_unit_id', function() {
+                budget_table.ajax.reload();
+            });
 
-            function getSites() {
-                var data = {
-                    entities_id: $("#tax_list_filter_location_id").val()
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-entities/get-entities',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#tax_list_filter_site_id').html(result);
-                    }
-                });
-            }
-
-            function getUnits(formType = null) {
-                var data = {
-                    sites_id: $("#tax_list_filter_site_id").val(),
-                    entities_id: $("#tax_list_filter_location_id").val(),
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#tax_list_filter_unit_id').html(result);
-                    }
-                });
-            }
+            $(document).on('change', '#tax_list_filter_source', function() {
+                budget_table.ajax.reload();
+            });
 
             $(document).on('change', '#show_all_entities', function() {
                 var entitiesDropdown = $('#business_entities_id');
@@ -450,8 +579,4 @@
                 })
         })
     </script>
-@endsection
-
-@section('css')
-
 @endsection

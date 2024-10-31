@@ -94,10 +94,6 @@ class BudgetViewDataService
             ->where('business_units_id', $defaultUnit)
             ->pluck('name', 'id') ?? [];
 
-        // $coaSubOnly = CoaSub::query()
-        //     ->where('name', '!=', '')
-        //     ->pluck('name', 'id');
-
         $chart_of_accounts = $this->getBudgetPlan(
             coaId: collect($coa)->keys()->first(),
             year: (\Illuminate\Support\Carbon::now()->year),

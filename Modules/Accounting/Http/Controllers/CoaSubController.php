@@ -584,7 +584,11 @@ class CoaSubController extends Controller
                         ->orWhere(FacadesDB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
                 });
             })->when($request->filled('entity_type'), function ($query) use ($request) {
-                $query->where('entity_type', $request->entity_type);
+                $query->whereHas('coaHasLocations', function ($query) use ($request) {
+                    $query->whereHas('businessLocation', function ($query) use ($request) {
+                        $query->where('entity_type', $request->entity_type);
+                    });
+                });
             })->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
             })

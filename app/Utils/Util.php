@@ -1779,8 +1779,8 @@ class Util
             $permissionName = 'location.' . $location->id;
             $permissionExists = Permission::where('name', $permissionName)->exists();
 
-            if ($permissionExists && $role->hasPermissionTo('location.' . $location->id)) {
-                $role->revokePermissionTo('location.' . $location->id);
+            if ($permissionExists && $role->hasPermissionTo($permissionName)) {
+                $role->revokePermissionTo($permissionName);
             }
         }
 
@@ -1789,8 +1789,8 @@ class Util
             $permissionName = 'location_entities.' . $location->id;
             $permissionExists = Permission::where('name', $permissionName)->exists();
 
-            if ($permissionExists && $role->hasPermissionTo('location_entities.' . $location->id)) {
-                $role->revokePermissionTo('location_entities.' . $location->id);
+            if ($permissionExists && $role->hasPermissionTo($permissionName)) {
+                $role->revokePermissionTo($permissionName);
             }
         }
 
@@ -1799,8 +1799,8 @@ class Util
             $permissionName = 'location_units.' . $location->id;
             $permissionExists = Permission::where('name', $permissionName)->exists();
 
-            if ($permissionExists && $role->hasPermissionTo('location_units.' . $location->id)) {
-                $role->revokePermissionTo('location_units.' . $location->id);
+            if ($permissionExists && $role->hasPermissionTo($permissionName)) {
+                $role->revokePermissionTo($permissionName);
             }
         }
     }

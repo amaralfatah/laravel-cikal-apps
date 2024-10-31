@@ -8,6 +8,7 @@ use App\BudgetType;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\Category as AppCategory;
 use App\Enums\ApprovalStatusEnum;
 use App\Enums\PaymentTypeEnum;
 use App\Enums\RoleEnum;
@@ -3305,5 +3306,11 @@ class BudgetingController extends Controller
             ->first();
 
         return response()->json(['data' => $defaultCoaSub], 200);
+    }
+
+    public function getDepartmentOptions(Request $request)
+    {
+        $results = AppCategory::forOptions($request, true, true);
+        return response()->json(['data' => $results]);
     }
 }

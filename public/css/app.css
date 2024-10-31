@@ -3498,4 +3498,19 @@ select.input-sm {
     padding: 2.5rem 3rem;
 }
 
+.select2-container--default .select2-selection--single .select2-selection__clear {
+    font-weight: 500;
+    font-size: 1.5rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.35rem;
+}
+
+.app-daterange-picker {
+    background-color: #ffffff !important;
+    opacity: 1 !important;
+}
+
 /*end*/

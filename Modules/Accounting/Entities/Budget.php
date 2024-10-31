@@ -3,6 +3,7 @@
 namespace Modules\Accounting\Entities;
 
 use App\BudgetApprovalHistory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -95,5 +96,14 @@ class Budget extends Model
     public function chartOfAccount(): BelongsTo
     {
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
+    }
+
+    public function scopeFromUserDepartments(Builder $builder): Builder
+    {
+        if (!auth()->user()->can_access_all_departments) {
+            return $builder->where('budgets.category_id', auth()->user()->essentials_department_id);
+        }
+
+        return $builder;
     }
 }

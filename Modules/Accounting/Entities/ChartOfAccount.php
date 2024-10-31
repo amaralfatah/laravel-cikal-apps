@@ -438,6 +438,31 @@ class ChartOfAccount extends Model
     }
 
     /**
+     * Scope a query to only include coa from permitted locations.
+     * 
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeOnlyPermittedAccounts(Builder $query): Builder
+    {
+        $permittedLocationIds = auth()->user()->permitted_locations();
+        $permittedSitesIds = auth()->user()->permitted_locations_entities();
+
+        if ($permittedLocationIds != 'all') {
+            $query->whereHas('coaHasLocations', function ($query) use ($permittedLocationIds) {
+                $query->whereIn('business_entities_id', $permittedLocationIds);
+            });
+        }
+
+        if ($permittedSitesIds != 'all') {
+            $query->whereHas('coaHasLocations', function ($query) use ($permittedSitesIds) {
+                $query->whereIn('business_sites_id', $permittedSitesIds);
+            });
+        }
+
+        return $query;
+    }
+
+    /**
      * Get the chart of account for dropdown options.
      *
      * @param  bool  $show_all

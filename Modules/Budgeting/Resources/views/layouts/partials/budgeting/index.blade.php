@@ -11,28 +11,28 @@
                 <div class="card-box">
                     <div class="card-box-body">
                         <div class="row" style="margin-bottom: 36px;">
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('budget_range_dashboard', __('report.date_range') . ':') !!}
                                     {!! Form::text('budget_range_dashboard', null, [
                                         'placeholder' => __('lang_v1.select_a_date_range'),
-                                        'class' => 'form-control',
+                                        'class' => 'form-control app-daterange-picker',
                                         'readonly',
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_entities_id', __('business.business_entities') . ':') !!}
                                     {!! Form::select('business_entities_id', $businessEntities, null, [
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('business.business_entities'),
+                                        'placeholder' => 'All Entities',
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_sites_id', __('business.business_locations') . ':') !!}
                                     {!! Form::select(
@@ -44,12 +44,12 @@
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
-                                            'placeholder' => __('business.business_locations'),
+                                            'placeholder' => 'All Sites',
                                         ],
                                     ) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('business_units_id', __('business.business_units') . ':') !!}
                                     {!! Form::select(
@@ -61,30 +61,44 @@
                                             'class' => 'form-control select2',
                                             'required',
                                             'style' => 'width: 100%;',
-                                            'placeholder' => __('business.business_units'),
+                                            'placeholder' => 'All Units',
                                         ],
                                     ) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('category_id', __('Department') . ':') !!}
                                     {!! Form::select('category_id', $categories, null, [
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('Department name'),
+                                        'placeholder' => 'All Departments',
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-lg-2 col-md-4 col-sm-6">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    {!! Form::label('group', __('Account Group') . ':') !!}
+                                    {!! Form::select('group', [
+                                        \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
+                                        \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA,
+                                    ], null, [
+                                        'class' => 'form-control select2',
+                                        'required',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => 'All Groups',
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('coa_id', __('Chart of Account') . ':') !!}
                                     {!! Form::select('coa_id', [], null, [
                                         'class' => 'form-control select2',
                                         'required',
                                         'style' => 'width: 100%;',
-                                        'placeholder' => __('Chart of Account'),
+                                        'placeholder' => 'All Accounts',
                                     ]) !!}
                                 </div>
                             </div>
@@ -207,13 +221,14 @@
                 placeholder: "Accounts",
                 allowClear: true,
                 ajax: {
-                    url: "/accounting/journal-entry/get-chart-of-account-options",
+                    url: "/accounting/chart_of_account/get-chart-of-account-options",
                     dataType: 'json',
                     delay: 250,
                     data: function(params) {
                         return {
                             search: params.term,
                             page: params.page,
+                            group: $('#group').val(),
                         };
                     },
                     processResults: function(res) {
@@ -276,6 +291,12 @@
                 getDataDashboard();
             });
 
+            $('#group').change(function() {
+                $('#coa_id').val(null).trigger('change');
+                $('#coa_id').empty();
+                initChartOfAccountSelect2();
+            });
+
             $('#coa_id').change(function() {
                 getDataDashboard();
             });
@@ -289,13 +310,15 @@
                     sites_id: $('#business_sites_id').val(),
                     units_id: $('#business_units_id').val(),
                     entities_id: $('#business_entities_id').val(),
-                    expense_id: $('#expense_id').val(),
+                    // expense_id: $('#expense_id').val(),
                     category_id: $('#category_id').val(),
                     chart_of_account_id: $('#coa_id').val(),
+                    group: $('#group').val(),
                     is_filter: 1,
                     start_date: start,
                     end_date: end,
                 };
+
                 $.ajax({
                     url: '/budget/get-dashboard-data',
                     method: 'GET',
@@ -319,17 +342,20 @@
                         // $('#percentage').css('--progress-value', response.dashboard.percentage);
                         updatePercentage('percentage', response.dashboard.percentage);
 
-                        budget_table.ajax.url('/budget/dashboard' +
-                            '?is_filter=1' +
-                            '&sites_id= ' + data.sites_id + ' ' +
-                            '&units_id= ' + data.units_id + ' ' +
-                            '&entities_id= ' + data.entities_id + ' ' +
-                            '&expense_id= ' + data.expense_id + ' ' +
-                            '&category_id= ' + data.category_id + ' ' +
-                            '&start_date= ' + data.start_date + ' ' +
-                            '&end_date= ' + data.end_date + ' ' +
-                            '&chart_of_account_id= ' + data.chart_of_account_id +
-                            '').load();
+                        // budget_table.ajax.url('/budget/dashboard' +
+                        //     '?is_filter=1' +
+                        //     '&sites_id=' + data.sites_id +
+                        //     '&units_id=' + data.units_id +
+                        //     '&entities_id=' + data.entities_id +
+                        //     // '&expense_id=' + data.expense_id +
+                        //     '&category_id=' + data.category_id +
+                        //     '&start_date=' + data.start_date +
+                        //     '&end_date=' + data.end_date +
+                        //     '&chart_of_account_id=' + data.chart_of_account_id +
+                        //     '&group=' + data.group +
+                        //     '').load();
+
+                        budget_table.ajax.reload();
                     },
                     error: function(error) {
                         console.error('Error fetching data:', error);
@@ -359,7 +385,7 @@
                     sites_id: $('#business_sites_id').val(),
                     units_id: $('#business_units_id').val(),
                     entities_id: $('#business_entities_id').val(),
-                    expense_id: $('#expense').val(),
+                    // expense_id: $('#expense').val(),
                     form_type: formType,
                 };
 
@@ -424,7 +450,6 @@
                     data: function(d) {
                         return Object.assign({}, d, getAllInput());
                     },
-
                 },
                 columns: [{
                         data: 'chart_of_account',
@@ -465,9 +490,10 @@
                         sites_id: $('#business_sites_id').val(),
                         units_id: $('#business_units_id').val(),
                         entities_id: $('#business_entities_id').val(),
-                        expense_id: $('#expense_id').val(),
+                        // expense_id: $('#expense_id').val(),
                         category_id: $('#category_id').val(),
                         // is_filter: 1,
+                        group: $('#group').val(),
                         start_date: start,
                         end_date: end,
                     };

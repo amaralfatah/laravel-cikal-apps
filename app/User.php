@@ -38,10 +38,13 @@ class User extends Authenticatable
 	];
 
 	/**
-	 * The attributes that should be mutated to dates.
+	 * The attributes that should be appended to the model.
 	 *
 	 * @var array
 	 */
+	protected $fillable = [
+		'can_access_all_departments',
+	];
 
 	/**
 	 * Get the business that owns the user.
@@ -451,5 +454,36 @@ class User extends Authenticatable
 		}
 
 		return $img_src;
+	}
+
+	/**
+	 * Get the category (department) of the user.
+	 * 
+	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 */
+	public function category()
+	{
+		return $this->belongsTo(Category::class, 'essentials_department_id');
+	}
+
+	/**
+	 * Get the category (department) of the user.
+	 * 
+	 * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+	 */
+	public function department()
+	{
+		return $this->belongsTo(Category::class, 'essentials_department_id');
+	}
+
+	/**
+	 * Check if the user can access all departments.
+	 * If the user is not assigned to any department, they can access all departments/functions.
+	 * 
+	 * @return bool
+	 */
+	public function getCanAccessAllDepartmentsAttribute()
+	{
+		return empty($this->essentials_department_id);
 	}
 }
