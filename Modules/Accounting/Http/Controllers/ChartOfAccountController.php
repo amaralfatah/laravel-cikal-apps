@@ -892,6 +892,7 @@ class ChartOfAccountController extends Controller
         }
 
         $request->validate([
+            'group' => 'nullable',
             'account_type' => 'nullable',
             'account_detail_type_id' => 'nullable',
             'account_subtype_id' => 'nullable',
@@ -909,7 +910,9 @@ class ChartOfAccountController extends Controller
             ->when($request->check_permission, function ($query) {
                 $query->onlyPermittedAccounts();
             })
-            ->when($request->filled('account_type'), function ($query) use ($request) {
+            ->when($request->filled('group'), function ($query) use ($request) {
+                $query->where('group', $request->group);
+            })->when($request->filled('account_type'), function ($query) use ($request) {
                 $query->where('account_type', $request->account_type);
             })->when($request->filled('account_subtype_id'), function ($query) use ($request) {
                 $query->where('account_subtype_id', $request->account_subtype_id);
