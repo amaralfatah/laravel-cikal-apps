@@ -270,7 +270,6 @@
                                     [
                                         'class' => 'form-check-input',
                                         'id' => 'ppn_checkbox',
-                                        // optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
                                         'disabled',
                                     ],
                                 ) !!}
@@ -322,7 +321,6 @@
                         <div class="form-group">
                             <div>
                                 {!! Form::label('total_payment', __('VAT Amount') . ':') !!}
-                                {{-- {!! Form::text('total_payment', number_format($query->transactions[0]->final_total, 0, ',', '.'), [ --}}
                                 {!! Form::text('total_payment', number_format($query->transactions[0]->tax_amount, 0, ',', '.'), [
                                     'class' => 'form-control',
                                     'disabled',
@@ -1377,16 +1375,11 @@
                     amount: $('#amount').data('amount'),
                     taxBasis: $('#dpp_input').val().replace(/\./g, ''),
                     taxWht: $('#tax_wht').val(),
-                    amountTaxWht: $('#amount_tax_wht').val()
-
+                    amountTaxWht: $('#amount_tax_wht').val(),
+                    vatCheck: Boolean($('#ppn_checkbox').is(':checked')),
+                    totalPayment: $('#total_payment').val().replace(/\./g, ''),
                 }
 
-
-                // if (isDecimal) {
-                //     toastr.error('Total cannot be decimal');
-                //     $('#submitted-button').attr('disabled', false);
-                //     return
-                // }
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
