@@ -9,8 +9,8 @@
         <div class="row">
             <div class="col-md-12" style="margin-bottom: 24px">
                 <div class="card-box">
-                    <div id="accordion" class="card-box">
-                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                    <div id="filter-card" class="card-box">
+                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
                             href="#collapseFilter">
                             <h3 class="card-box-title" style="margin: 0;">
                                 {{ __('report.filters') }}
@@ -19,7 +19,101 @@
                         <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                             <div class="card-box-body" style="padding-top: 0;">
                                 <div class="row">
-                                    @include('fta.partials.filters')
+                                    @if (empty($only) || in_array('tax_list_filter_location_id', $only))
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
+                                                {!! Form::select('tax_list_filter_location_id', [], null, [
+                                                    'class' => 'form-control',
+                                                    'style' => 'width:100%',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('tax_list_filter_site_id', $only))
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
+                                                {!! Form::select('tax_list_filter_site_id', [], null, [
+                                                    'class' => 'form-control',
+                                                    'style' => 'width:100%',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('tax_list_filter_unit_id', $only))
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('tax_list_filter_unit_id', __('Business Units') . ':') !!}
+                                                {!! Form::select('tax_list_filter_unit_id', [], null, [
+                                                    'class' => 'form-control',
+                                                    'style' => 'width:100%',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('fta_filter_payment_method', $only))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {!! Form::label('fta_filter_payment_method', __('Payment Type') . ':') !!}
+                                                {!! Form::select(
+                                                    'fta_filter_payment_method',
+                                                    [
+                                                        '' => __('All Payment Types'),
+                                                        'bank_transfer' => __('lang_v1.bank_transfer'),
+                                                        'cash' => __('lang_v1.cash'),
+                                                        'credit_card' => __('Credit Card'),
+                                                    ],
+                                                    null,
+                                                    [
+                                                        'class' => 'form-control select2',
+                                                        'style' => 'width:100%',
+                                                        'data-placeholder' => __('All Payment Types'),
+                                                        'data-allow-clear' => 'true',
+                                                    ],
+                                                ) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('fta_status', $only))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {!! Form::label('fta_status', __('Status') . ':') !!}
+                                                {!! Form::select('fta_status', array_merge(['' => __('All Statuses')], $ftaStatus->toArray()), null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'data-placeholder' => __('All Statuses'),
+                                                    'data-allow-clear' => 'true',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('budget_type', $only))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                                                {!! Form::select('budget_type', array_merge(['' => __('All Budget Types')], $budgetType), null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'placeholder' => __('messages.all'),
+                                                    'data-placeholder' => __('All Budget Types'),
+                                                    'data-allow-clear' => 'true',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('tax_list_filter_date_range', $only))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
+                                                {!! Form::text('tax_list_filter_date_range', null, [
+                                                    'placeholder' => __('lang_v1.select_a_date_range'),
+                                                    'class' => 'form-control',
+                                                    'readonly',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
                                     @if (!empty($sources))
                                         <div class="col-md-3">
                                             <div class="form-group">
@@ -83,54 +177,111 @@
 
 @section('javascript')
     <script>
-        $(document).ready(function() {
-            $('.fta_modal').on('shown.bs.modal', function(e) {
-                $('form#fta_set')
-                    .submit(function(e) {
-                        e.preventDefault();
-                        $.ajax({
-                            method: 'POST',
-                            url: $('form#fta_set').attr('action'),
-                            dataType: 'json',
-                            data: $('form#fta_set').serialize(),
-                            success: function(result) {
-                                if (result.success == true) {
-                                    $('div.fta_modal').modal('hide');
-                                    toastr.success(result.msg);
-                                    advance_table.ajax.reload();
-                                } else {
-                                    toastr.error(result.msg);
-                                }
-                                $('form#fta_set button[type="submit"]').prop('disabled',
-                                    false);
-                            },
+        function initFilterEntitySelect2() {
+            $('#filter-card #tax_list_filter_location_id').select2({
+                width: '100%',
+                placeholder: "All Entities",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
                         });
-                    });
-            });
 
-            $('.verify_status').on('shown.bs.modal', function(e) {
-                $('form#fta_set_status')
-                    .submit(function(e) {
-                        e.preventDefault();
-                        $.ajax({
-                            method: 'PUT',
-                            url: $('form#fta_set_status').attr('action'),
-                            dataType: 'json',
-                            data: $('form#fta_set_status').serialize(),
-                            success: function(result) {
-                                if (result.success == true) {
-                                    $('div.verify_status').modal('hide');
-                                    toastr.success(result.msg);
-                                    advance_table.ajax.reload();
-                                } else {
-                                    toastr.error(result.msg);
-                                }
-                                $('form#fta_set_status button[type="submit"]').prop(
-                                    'disabled', false);
-                            },
-                        });
-                    });
+                        return {
+                            results: results
+                        };
+                    }
+                }
             });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#tax_list_filter_location_id').val();
+
+            $('#filter-card #tax_list_filter_site_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterUnitSelect2() {
+            const entityId = $('#tax_list_filter_location_id').val();
+            const siteId = $('#tax_list_filter_site_id').val();
+
+            $('#tax_list_filter_unit_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results
+                        };
+                    }
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+            initFilterUnitSelect2();
 
             $('#tax_list_filter_date_range').daterangepicker(
                 dateRangeSettingsMonthly,
@@ -140,6 +291,7 @@
                     advance_table.ajax.reload();
                 },
             );
+
             $('#tax_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
                 $('#tax_list_filter_date_range').val('');
                 advance_table.ajax.reload();
@@ -170,6 +322,7 @@
                         d.business_units_id = $('#tax_list_filter_unit_id').val();
                         d.fta_filter_payment_method = $('#fta_filter_payment_method').val();
                         d.budget_type = $('#budget_type').val();
+                        d.status = $('#fta_status').val();
 
                         if ($('#tax_list_filter_source').length) {
                             d.source = $('#tax_list_filter_source').val();
@@ -261,8 +414,68 @@
                 ],
             });
 
-            $(document).on('change', '#tax_list_filter_location_id', function() {
-                getSites();
+            $('#filter-card').on('change', '#tax_list_filter_location_id', function() {
+                $('#filter-card #tax_list_filter_site_id').val(null).trigger('change');
+                $('#filter-card #tax_list_filter_site_id').empty();
+                initFilterSiteSelect2();
+            });
+
+            $('#filter-card').on('change', '#tax_list_filter_site_id', function() {
+                $('#filter-card #tax_list_filter_unit_id').val(null).trigger('change');
+                $('#filter-card #tax_list_filter_unit_id').empty();
+                initFilterUnitSelect2();
+            });
+
+            $('#filter-card').on('change', '#tax_list_filter_unit_id', function() {
+                advance_table.ajax.reload();
+            });
+
+            $('.fta_modal').on('shown.bs.modal', function(e) {
+                $('form#fta_set')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'POST',
+                            url: $('form#fta_set').attr('action'),
+                            dataType: 'json',
+                            data: $('form#fta_set').serialize(),
+                            success: function(result) {
+                                if (result.success == true) {
+                                    $('div.fta_modal').modal('hide');
+                                    toastr.success(result.msg);
+                                    advance_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#fta_set button[type="submit"]').prop('disabled',
+                                    false);
+                            },
+                        });
+                    });
+            });
+
+            $('.verify_status').on('shown.bs.modal', function(e) {
+                $('form#fta_set_status')
+                    .submit(function(e) {
+                        e.preventDefault();
+                        $.ajax({
+                            method: 'PUT',
+                            url: $('form#fta_set_status').attr('action'),
+                            dataType: 'json',
+                            data: $('form#fta_set_status').serialize(),
+                            success: function(result) {
+                                if (result.success == true) {
+                                    $('div.verify_status').modal('hide');
+                                    toastr.success(result.msg);
+                                    advance_table.ajax.reload();
+                                } else {
+                                    toastr.error(result.msg);
+                                }
+                                $('form#fta_set_status button[type="submit"]').prop(
+                                    'disabled', false);
+                            },
+                        });
+                    });
             });
 
             $(document).on('change', '#payment_list_filter_site_id', function() {
@@ -271,33 +484,14 @@
             });
 
             $(document).on('change',
-                '#tax_list_filter_unit_id,' +
-                '#tax_list_filter_location_id,' +
-                '#tax_list_filter_site_id,' +
                 '#fta_filter_payment_method,' +
                 '#budget_type,' +
+                '#fta_status,' +
                 '#tax_list_filter_source',
                 function() {
                     advance_table.ajax.reload();
                 },
             );
-
-            function getSites() {
-                const data = {
-                    entities_id: $('#tax_list_filter_location_id').val(),
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-entities/get-entities',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#tax_list_filter_site_id').html(result);
-                    },
-                });
-            }
-
 
             $(document).on('click', '.upload_documents', function() {
                 var url = $(this).data('href');
