@@ -105,12 +105,23 @@
                                     <div class="col-md-4">
                                         <div class="form-group">
                                             {!! Form::label('payment_method', __('Payment Types') . ':') !!}
-                                            {!! Form::select('payment_method', array_merge(['' => __('All Payment Types')], $getPaymentMethod), null, [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width:100%',
-                                                'data-allow-clear' => 'true',
-                                                'data-placeholder' => __('All Payment Types'),
-                                            ]) !!}
+                                            {!! Form::select(
+                                                'payment_method',
+                                                [
+                                                    '' => __('All Payment Types'),
+                                                    'bank_transfer' => 'Bank Transfer',
+                                                    'cash' => 'Cash',
+                                                    'credit_card' => 'Credit Card',
+                                                    'auto_debet' => 'Auto Debet',
+                                                ],
+                                                null,
+                                                [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'data-allow-clear' => 'true',
+                                                    'data-placeholder' => __('All Payment Types'),
+                                                ],
+                                            ) !!}
                                         </div>
                                     </div>
                                 @endif

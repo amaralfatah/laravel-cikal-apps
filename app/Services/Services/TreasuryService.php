@@ -298,8 +298,10 @@ class TreasuryService
             ->when(request()->filled('business_units_id'), function ($query) {
                 $query->where('budget_requests.business_units_id', request()->business_units_id);
             })->when(request()->filled('payment_method'), function ($query) {
-                $query->whereHas('transactionPayments', function ($paymentQuery) {
-                    $paymentQuery->where('method', request()->payment_method);
+                $query->where(function($query) {
+                    $query->whereHas('transactionPayments', function ($payments) {
+                        $payments->where('method', request()->payment_method);
+                    })->orWhere('budget_requests.payment_type2', request()->payment_method);
                 });
             })
             ->when(request()->filled('start_date'), function ($query) {

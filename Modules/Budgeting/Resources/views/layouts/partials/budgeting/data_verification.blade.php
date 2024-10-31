@@ -59,9 +59,10 @@
                                                 'fta_filter_payment_method',
                                                 [
                                                     '' => __('All Payment Types'),
-                                                    'bank_transfer' => __('lang_v1.bank_transfer'),
-                                                    'cash' => __('lang_v1.cash'),
-                                                    'credit_card' => __('Credit Card'),
+                                                    'bank_transfer' => 'Bank Transfer',
+                                                    'cash' => 'Cash',
+                                                    'credit_card' => 'Credit Card',
+                                                    'auto_debet' => 'Auto Debet',
                                                 ],
                                                 null,
                                                 [
