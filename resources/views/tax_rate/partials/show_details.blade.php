@@ -360,16 +360,38 @@
 
                     </div>
 
+                    @php
+                        function formatNumber($number)
+                        {
+                            // Check if the number has a decimal part
+                            if (fmod($number, 1) == 0) {
+                                // If it's an integer, return without decimal places
+                                return number_format($number, 0);
+                            } elseif (fmod($number * 10, 1) == 0) {
+                                // If it has only one decimal place (e.g., 1.50), format to one decimal
+                                return number_format($number, 1);
+                            } else {
+                                // Otherwise, return with two decimal places
+                                return number_format($number, 2);
+                            }
+                        }
+                    @endphp
+
                     <div class="col-md-3">
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount_tax_wht', __('Withholding Tax Rate') . ':') !!}
-                                {!! Form::text('amount_tax_wht', $query->transactions[0]['wht_percentage'] * 100 . '%' ?? 0, [
-                                    'class' => 'form-control',
-                                    'disabled',
-                                    'style' => 'width: 100%;',
-                                    'placeholder' => __('Withholding Tax'),
-                                ]) !!}
+                                {!! Form::text(
+                                    'amount_tax_wht',
+                                    // $query->transactions[0]['wht_percentage'] * 100 . '%' ?? 0,
+                                    formatNumber(($query->transactions[0]['wht_percentage'] ?? 0) * 100) . '%',
+                                    [
+                                        'class' => 'form-control',
+                                        'disabled',
+                                        'style' => 'width: 100%;',
+                                        'placeholder' => __('Withholding Tax'),
+                                    ],
+                                ) !!}
                             </div>
                         </div>
                     </div>
