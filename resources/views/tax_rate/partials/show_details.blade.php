@@ -350,11 +350,6 @@
                                                 ' -  ' .
                                                 optional(optional($query->contact)->taxRate)->tax_object_desc ??
                                             'No-WHT',
-                                    // optional($query->contact)->taxRate
-                                    //     ? optional(optional($query->contact)->taxRate)->name .
-                                    //         ' -  ' .
-                                    //         optional(optional($query->contact)->taxRate)->tax_object_desc
-                                    //     : 'No-WHT',
                                     [
                                         'class' => 'form-control',
                                         'disabled',
