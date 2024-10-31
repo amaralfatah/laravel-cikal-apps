@@ -8,125 +8,123 @@
     <section class="content no-print">
         <div class="row">
             <div class="col-md-12" style="margin-bottom: 24px">
-                <div class="card-box">
-                    <div id="filter-card" class="card-box">
-                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
-                            href="#collapseFilter">
-                            <h3 class="card-box-title" style="margin: 0;">
-                                {{ __('report.filters') }}
-                            </h3>
-                        </div>
-                        <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
-                            <div class="card-box-body" style="padding-top: 0;">
-                                <div class="row">
-                                    @if (empty($only) || in_array('tax_list_filter_location_id', $only))
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
-                                                {!! Form::select('tax_list_filter_location_id', [], null, [
-                                                    'class' => 'form-control',
-                                                    'style' => 'width:100%',
-                                                ]) !!}
-                                            </div>
+                <div id="filter-card" class="card-box">
+                    <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card"
+                        href="#collapseFilter">
+                        <h3 class="card-box-title" style="margin: 0;">
+                            {{ __('report.filters') }}
+                        </h3>
+                    </div>
+                    <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                        <div class="card-box-body" style="padding-top: 0;">
+                            <div class="row">
+                                @if (empty($only) || in_array('tax_list_filter_location_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
+                                            {!! Form::select('tax_list_filter_location_id', [], null, [
+                                                'class' => 'form-control',
+                                                'style' => 'width:100%',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                    @if (empty($only) || in_array('tax_list_filter_site_id', $only))
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
-                                                {!! Form::select('tax_list_filter_site_id', [], null, [
-                                                    'class' => 'form-control',
-                                                    'style' => 'width:100%',
-                                                ]) !!}
-                                            </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_site_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
+                                            {!! Form::select('tax_list_filter_site_id', [], null, [
+                                                'class' => 'form-control',
+                                                'style' => 'width:100%',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                    @if (empty($only) || in_array('tax_list_filter_unit_id', $only))
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                {!! Form::label('tax_list_filter_unit_id', __('Business Units') . ':') !!}
-                                                {!! Form::select('tax_list_filter_unit_id', [], null, [
-                                                    'class' => 'form-control',
-                                                    'style' => 'width:100%',
-                                                ]) !!}
-                                            </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_unit_id', $only))
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_unit_id', __('Business Units') . ':') !!}
+                                            {!! Form::select('tax_list_filter_unit_id', [], null, [
+                                                'class' => 'form-control',
+                                                'style' => 'width:100%',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                    @if (empty($only) || in_array('fta_filter_payment_method', $only))
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                {!! Form::label('fta_filter_payment_method', __('Payment Type') . ':') !!}
-                                                {!! Form::select(
-                                                    'fta_filter_payment_method',
-                                                    [
-                                                        '' => __('All Payment Types'),
-                                                        'bank_transfer' => __('lang_v1.bank_transfer'),
-                                                        'cash' => __('lang_v1.cash'),
-                                                        'credit_card' => __('Credit Card'),
-                                                    ],
-                                                    null,
-                                                    [
-                                                        'class' => 'form-control select2',
-                                                        'style' => 'width:100%',
-                                                        'data-placeholder' => __('All Payment Types'),
-                                                        'data-allow-clear' => 'true',
-                                                    ],
-                                                ) !!}
-                                            </div>
-                                        </div>
-                                    @endif
-                                    @if (empty($only) || in_array('fta_status', $only))
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                {!! Form::label('fta_status', __('Status') . ':') !!}
-                                                {!! Form::select('fta_status', array_merge(['' => __('All Statuses')], $ftaStatus->toArray()), null, [
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('fta_filter_payment_method', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('fta_filter_payment_method', __('Payment Type') . ':') !!}
+                                            {!! Form::select(
+                                                'fta_filter_payment_method',
+                                                [
+                                                    '' => __('All Payment Types'),
+                                                    'bank_transfer' => __('lang_v1.bank_transfer'),
+                                                    'cash' => __('lang_v1.cash'),
+                                                    'credit_card' => __('Credit Card'),
+                                                ],
+                                                null,
+                                                [
                                                     'class' => 'form-control select2',
                                                     'style' => 'width:100%',
-                                                    'data-placeholder' => __('All Statuses'),
+                                                    'data-placeholder' => __('All Payment Types'),
                                                     'data-allow-clear' => 'true',
-                                                ]) !!}
-                                            </div>
+                                                ],
+                                            ) !!}
                                         </div>
-                                    @endif
-                                    @if (empty($only) || in_array('budget_type', $only))
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                {!! Form::label('budget_type', __('Budget Type') . ':') !!}
-                                                {!! Form::select('budget_type', array_merge(['' => __('All Budget Types')], $budgetType), null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width:100%',
-                                                    'placeholder' => __('messages.all'),
-                                                    'data-placeholder' => __('All Budget Types'),
-                                                    'data-allow-clear' => 'true',
-                                                ]) !!}
-                                            </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('fta_status', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('fta_status', __('Status') . ':') !!}
+                                            {!! Form::select('fta_status', array_merge(['' => __('All Statuses')], $ftaStatus->toArray()), null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-placeholder' => __('All Statuses'),
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                    @if (empty($only) || in_array('tax_list_filter_date_range', $only))
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
-                                                {!! Form::text('tax_list_filter_date_range', null, [
-                                                    'placeholder' => __('lang_v1.select_a_date_range'),
-                                                    'class' => 'form-control',
-                                                    'readonly',
-                                                ]) !!}
-                                            </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('budget_type', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('budget_type', __('Budget Type') . ':') !!}
+                                            {!! Form::select('budget_type', array_merge(['' => __('All Budget Types')], $budgetType), null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('messages.all'),
+                                                'data-placeholder' => __('All Budget Types'),
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                    @if (!empty($sources))
-                                        <div class="col-md-3">
-                                            <div class="form-group">
-                                                {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
-                                                {!! Form::select('tax_list_filter_source', $sources, null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width:100%',
-                                                    'placeholder' => __('lang_v1.all'),
-                                                ]) !!}
-                                            </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('tax_list_filter_date_range', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
+                                            {!! Form::text('tax_list_filter_date_range', null, [
+                                                'placeholder' => __('lang_v1.select_a_date_range'),
+                                                'class' => 'form-control',
+                                                'readonly',
+                                            ]) !!}
                                         </div>
-                                    @endif
-                                </div>
+                                    </div>
+                                @endif
+                                @if (!empty($sources))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_source', __('lang_v1.sources') . ':') !!}
+                                            {!! Form::select('tax_list_filter_source', $sources, null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('lang_v1.all'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
