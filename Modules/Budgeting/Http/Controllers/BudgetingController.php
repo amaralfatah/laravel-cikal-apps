@@ -3068,6 +3068,12 @@ class BudgetingController extends Controller
     public function downloads($id)
     {
         $data = $this->budgetService->viewData->showDetails($id);
+
+        // The request must be approved by both the creator and the approver first before it can be downloaded
+        if (empty($data['approvedByCreator']) || empty($data['approvedByOwner'])) {
+            return view('budgeting::partials.pdf.budget_request_not_approved');
+        }
+
         return view('budgeting::partials.pdf.budget_request', $data);
     }
 

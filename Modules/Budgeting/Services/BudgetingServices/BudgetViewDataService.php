@@ -497,6 +497,7 @@ class BudgetViewDataService
                 'transactions.businessUnit:id,name',
                 'expenseCategory',
                 'transactions.transactionPayments',
+                'budgetApprovals',
                 'budgetApproval',
                 'budgetApproval.budgetApprovalHistories' => function ($query) {
                     return $query->withTrashed()->with('userApproval:id,first_name,last_name,username,email');
@@ -513,8 +514,8 @@ class BudgetViewDataService
                 'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
                 'created_at' => $history->created_at
             ];
-
         }
+
         $userContact = null;
         if ($query->budget_type == '2' && !empty($query->userContact)) {
             $userContact = [
@@ -535,10 +536,13 @@ class BudgetViewDataService
 
         $invoiceTypes = $this->dropdown->invoiceType();
 
+        $approvedByCreator = $query->budgetApprovals->where('approval_by_budget_creator', ApprovalStatusEnum::APPROVED)->count() ?? 0;
+        $approvedByOwner = $query->budgetApprovals->where('approval_by_budget_owner', ApprovalStatusEnum::APPROVED)->count() ?? 0;
+
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes');
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes', 'approvedByCreator', 'approvedByOwner');
     }
 
     public function calculateShares(array $percentages, int $amount,): array
