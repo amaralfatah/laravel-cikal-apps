@@ -74,7 +74,7 @@ class BudgetViewDataService
         $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
         $year = (\Illuminate\Support\Carbon::now()->year);
         $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
-
+        $budgetApprovalStatuses = BudgetApprovalStatus::pluck('name', 'id');
 
         $coa = (new CoreServices())->getChartOfAccount([
             'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
@@ -126,7 +126,8 @@ class BudgetViewDataService
             // 'coaSubOnly',
             'budgetOwner',
             'businessIdentityDefault',
-            'query'
+            'query',
+            'budgetApprovalStatuses'
         );
     }
 

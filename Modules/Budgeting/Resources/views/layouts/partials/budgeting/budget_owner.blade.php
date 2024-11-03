@@ -84,6 +84,49 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('creator_approval_status', __('Creator Approval Status') . ':') !!}
+                                            {!! Form::select('creator_approval_status', $budgetApprovalStatuses->prepend('All Statuses', '')->all(), null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                'data-placeholder' => 'All Statuses',
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('owner_approval_status', __('Owner Approval Status') . ':') !!}
+                                            {!! Form::select('owner_approval_status', $budgetApprovalStatuses->prepend('All Statuses', '')->all(), null, [
+                                                'class' => 'form-control select2',
+                                                'required',
+                                                'style' => 'width: 100%;',
+                                                'data-placeholder' => 'All Statuses',
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('controller_approval_status', __('Controller Approval Status') . ':') !!}
+                                            {!! Form::select(
+                                                'controller_approval_status',
+                                                $budgetApprovalStatuses->prepend('All Statuses', '')->all(),
+                                                null,
+                                                [
+                                                    'class' => 'form-control select2',
+                                                    'required',
+                                                    'style' => 'width: 100%;',
+                                                    'data-placeholder' => 'All Statuses',
+                                                    'data-allow-clear' => 'true',
+                                                ],
+                                            ) !!}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -383,6 +426,9 @@
                         d.category = $('#category_id').val();
                         d.start_date = start;
                         d.end_date = end;
+                        d.creator_approval_status = $('#creator_approval_status').val();
+                        d.owner_approval_status = $('#owner_approval_status').val();
+                        d.controller_approval_status = $('#controller_approval_status').val();
                     },
                 },
                 columns: [{
@@ -544,6 +590,18 @@
             });
 
             $('#filter-card').on('change', '#business_units_id', function() {
+                fetchData();
+            });
+
+            $('#filter-card').on('change', '#creator_approval_status', function() {
+                fetchData();
+            });
+
+            $('#filter-card').on('change', '#owner_approval_status', function() {
+                fetchData();
+            });
+
+            $('#filter-card').on('change', '#controller_approval_status', function() {
                 fetchData();
             });
 

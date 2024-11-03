@@ -172,6 +172,15 @@ class BudgetingController extends Controller
                 ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget_requests.coa', $props['coa']);
                 })
+                ->when(!empty($props['creator_approval_status']), function ($q) use ($props) {
+                    $q->where('budget_approval_statuses.status_id', $props['creator_approval_status']);
+                })
+                ->when(!empty($props['owner_approval_status']), function ($q) use ($props) {
+                    $q->where('bo.status_id', $props['owner_approval_status']);
+                })
+                ->when(!empty($props['controller_approval_status']), function ($q) use ($props) {
+                    $q->where('bc.status_id', $props['controller_approval_status']);
+                })
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
                 ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
 
