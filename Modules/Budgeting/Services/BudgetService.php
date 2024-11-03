@@ -7,6 +7,7 @@ use App\Business;
 use App\BusinessUnits;
 use App\Contact;
 use App\Enums\ApprovalStatusEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Enums\PaymentTypeEnum;
 use App\FtaStatus;
 use App\Services\CoreServices;
@@ -523,7 +524,13 @@ class BudgetService
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"),
+                DB::raw("
+                    CASE
+                        WHEN GROUP_CONCAT(tc.payment_status) LIKE '%" . PaymentStatusEnum::DOE . "%' THEN 1
+                        ELSE 2
+                    END as status_priority
+                ")
             )
             ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
@@ -540,6 +547,7 @@ class BudgetService
             ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
             ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             ->groupBy('budget_no')
+            ->orderBy('status_priority', 'asc')
             ->orderBy('tc.payment_status', 'desc')
             ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
             ->orderBy('budget_requests.id', 'asc');

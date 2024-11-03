@@ -102,7 +102,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('payment_method', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('payment_method', __('Payment Types') . ':') !!}
                                             {!! Form::select(
@@ -126,7 +126,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('treasury_list_filter_payment_status', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('treasury_filter_payment_status', __('purchase.payment_status') . ':') !!}
                                             {!! Form::select(
@@ -150,7 +150,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('payment_list_filter_date_range', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('payment_list_filter_date_range', __('report.date_range') . ':') !!}
                                             {!! Form::text('payment_list_filter_date_range', null, [
@@ -161,6 +161,15 @@
                                         </div>
                                     </div>
                                 @endif
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('payment_schedule_date', 'Payment Schedule Date:') !!}
+                                        {!! Form::date('payment_schedule_date', '', [
+                                            'placeholder' => 'Select date',
+                                            'class' => 'form-control',
+                                        ]) !!}
+                                    </div>
+                                </div>
                                 @if (!empty($sources))
                                     <div class="col-md-3">
                                         <div class="form-group">
@@ -391,7 +400,6 @@
                             dataType: 'json',
                             data: $('form#treasury_set').serialize(),
                             success: function(result) {
-                                console.log(this.data);
                                 if (result.success == true) {
                                     $('div.treasury_add_modal').modal('hide');
                                     toastr.success(result.msg);
@@ -421,6 +429,10 @@
                 budget_table.ajax.reload();
             });
 
+            $('#payment_schedule_date').on('change', function() {
+                budget_table.ajax.reload();
+            });
+
             budget_table = $('#table-budget-payment').DataTable({
                 processing: true,
                 serverSide: true,
@@ -443,6 +455,7 @@
                         d.business_units_id = $('#payment_list_filter_unit_id').val();
                         d.treasury_filter_payment_status = $('#treasury_filter_payment_status').val();
                         d.payment_method = $('#payment_method').val();
+                        d.payment_schedule_date = $('#payment_schedule_date').val();
 
                         if ($('#payment_list_filter_source').length) {
                             d.source = $('#payment_list_filter_source').val();
