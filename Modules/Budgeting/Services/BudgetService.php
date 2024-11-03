@@ -1033,12 +1033,6 @@ class BudgetService
             }, 'userContact:id,first_name,email,bank_details'])->first();
         $payloadBR = json_decode($budgetRequest);
 
-        $userContactTaxRate = null;
-        if (!blank($payloadBR->user_contact)) {
-            $bankDetails = json_decode($payloadBR->user_contact->bank_details);
-            $userContactTaxRate = TaxRate::where('id', $bankDetails->tax_rate_id)->first();
-        }
-
         $BrDetail = null;
         if (!blank($data['BRDetailId'])) {
             $BrDetail = BudgetRequestDetail::where('id', $data['BRDetailId'])->firstOrFail();
@@ -1060,16 +1054,28 @@ class BudgetService
             $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
         }
 
+        $userContactTaxRate = null;
+        if (!blank($payloadBR->user_contact)) {
+            $bankDetails = json_decode($payloadBR->user_contact->bank_details);
+            $userContactTaxRate = TaxRate::where('id', $bankDetails->tax_rate_id)->first();
+        }
+
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
-        if ($budgetRequest->budget_type == '2') {
-            // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
-            // $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
-            $wht = $transaction['total_before_tax'] * optional($userContactTaxRate)->amount;
+        $wht = 0;
+
+        if(!empty($data['isAutoCalculateWht'])) {
+            if ($budgetRequest->budget_type == '2') {
+                // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
+                // $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
+                $wht = $transaction['total_before_tax'] * optional($userContactTaxRate)->amount;
+            } else {
+                // $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                // $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                $wht = $isNpwpVendor == 1 ? $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+            }
         } else {
-            // $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            // $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            $wht = $isNpwpVendor == 1 ? $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+            $wht = $data['customWhtTaxAmount'] ?? 0;
         }
 
         $budgetRequest['employee_name'] = $data['employeeName'];
@@ -1095,6 +1101,7 @@ class BudgetService
         $transaction['tax_amount'] = $data['isPPN'] == 'true' ? $taxAmountByVendor : 0;
         // $transaction['wht_tax_amount'] =  $data['taxWht'];
         $transaction['wht_tax_amount'] =  $wht;
+        $transaction['is_custom_wht_tax_amount'] = empty($data['isAutoCalculateWht']) ? 1 : 0;
         $transaction['final_total'] = $transaction['total_before_tax'] + $transaction['tax_amount'] - $transaction['wht_tax_amount'];
         $transaction['tax_id'] = $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $transaction['business_entities_id'] = $data['entitiesId'];

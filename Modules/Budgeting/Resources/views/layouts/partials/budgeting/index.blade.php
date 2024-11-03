@@ -77,7 +77,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('group', __('Account Group') . ':') !!}
                                     {!! Form::select('group', [
@@ -91,7 +91,7 @@
                                     ]) !!}
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-6">
+                            <div class="col-md-6 col-sm-12">
                                 <div class="form-group">
                                     {!! Form::label('coa_id', __('Chart of Account') . ':') !!}
                                     {!! Form::select('coa_id', [], null, [
