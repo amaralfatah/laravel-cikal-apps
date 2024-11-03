@@ -397,14 +397,32 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
+                            {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
+                            <div id="auto_wht_tax_amount_container">
                                 {!! Form::text('tax_wht', number_format($query->transactions_sum_wht_tax_amount, 0, ',', '.') ?? 0, [
                                     'class' => 'form-control',
                                     'disabled',
                                     'style' => 'width: 100%;',
                                     'placeholder' => __('Withholding Tax'),
                                 ]) !!}
+                            </div>
+                            <div id="custom_wht_tax_amount_container" style="display: none;">
+                                {!! Form::number('custom_wht_tax_amount', intval($query->transactions->first()->wht_tax_amount ?? 0), [
+                                    'id' => 'custom_wht_tax_amount',
+                                    'class' => 'form-control',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                    'step' => '0.01',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                ]) !!}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
+                                <input type="checkbox" class="input-icheck" id="auto_calculate_wht_checkbox"
+                                    @if (empty($query->transactions->first()->is_custom_wht_tax_amount)) checked @endif
+                                    @if (optional($query->ftaStatuses)->name == 'Completed') disabled @endif style="margin: 0;">
+                                <label for="auto_calculate_wht_checkbox" style="margin: 0; padding: 0;">Auto Calculate
+                                    WHT
+                                    Value</label>
                             </div>
                         </div>
                     </div>
@@ -933,7 +951,25 @@
 
 
     <script>
+        function toggleAutoCalculateWHT() {
+            const isAutoCalculate = $('#auto_calculate_wht_checkbox').is(':checked');
+
+            if (isAutoCalculate) {
+                $('#auto_wht_tax_amount_container').show();
+                $('#custom_wht_tax_amount_container').hide();
+            } else {
+                $('#custom_wht_tax_amount_container').show();
+                $('#auto_wht_tax_amount_container').hide();
+            }
+        }
+
         $(document).ready(function() {
+            toggleAutoCalculateWHT();
+
+            $('#auto_calculate_wht_checkbox').on('change', function() {
+                toggleAutoCalculateWHT();
+            });
+
             function numFormat(angka) {
                 var number_string = angka.replace(/[^,\d]/g, '').toString(),
                     split = number_string.split(','),
@@ -1368,8 +1404,7 @@
                 $(e).val(numFormat($(e).val()));
             });
 
-
-            $(document).on('submit', 'form#update_calculation_budget_request', function(e) {
+            function submitForm(e) {
                 e.preventDefault();
                 let isDecimal = false;
                 const isNpwp = $('select#is_npwp').val() != 0;
@@ -1400,8 +1435,9 @@
                     amountTaxWht: $('#amount_tax_wht').val(),
                     vatCheck: Boolean($('#ppn_checkbox').is(':checked')),
                     totalPayment: $('#total_payment').val().replace(/\./g, ''),
+                    isAutoCalculateWht: $('#auto_calculate_wht_checkbox').is(':checked') ? 1 : 0,
+                    customWhtTaxAmount: $('#custom_wht_tax_amount').val().replace(/\./g, ''),
                 }
-
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
@@ -1423,6 +1459,13 @@
                         }
                     }
                 });
+            }
+
+            $('form#update_calculation_budget_request').on('submit', submitForm);
+
+            // Remove event listener
+            $('#editModal').on('hidden.bs.modal', function() {
+                $('form#update_calculation_budget_request').off('submit', submitForm);
             });
 
             $('#vendor').select2();

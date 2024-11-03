@@ -534,10 +534,20 @@ class TaxRateController extends Controller
                 'success' => true,
                 'msg' => __("lang_v1.success")
             ];
+
             $payload = Validator::make(
-                $request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht', 'vatCheck'),
-                ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric', 'taxWht' => 'nullable', 'amountTaxWht' => 'nullable', 'vatCheck' => 'required']
+                $request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht', 'vatCheck', 'isAutoCalculateWht', 'customWhtTaxAmount'),
+                [
+                    'amount'  => 'required|numeric',
+                    'taxBasis'  => 'required|numeric',
+                    'taxWht' => 'nullable',
+                    'amountTaxWht' => 'nullable',
+                    'vatCheck' => 'required',
+                    'isAutoCalculateWht' => 'nullable|boolean',
+                    'customWhtTaxAmount' => 'nullable|numeric'
+                ],
             )->validate();
+
             try {
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $transactions = Transaction::where('ref_no', $budgetRequest->budget_no)->get()->toArray();
@@ -546,18 +556,29 @@ class TaxRateController extends Controller
                     $isPPN = $item['tax_id'] == 1 ? true : false;
                     $taxAmount = $isPPN  ? $item['tax_amount'] : 0;
                     $item['total_before_tax'] = $payload['taxBasis'];
+
+                    $whtTaxAmount = 0;
+                    if (!empty($payload['isAutoCalculateWht'])) {
+                        $whtTaxAmount = $item['wht_percentage'] * round($payload['taxBasis']);
+                    } else {
+                        $whtTaxAmount = $payload['customWhtTaxAmount'] ?? 0;
+                    }
+
+                    $item['wht_tax_amount'] = $whtTaxAmount;
                     $item['final_total'] = $payload['taxBasis'] + $taxAmount - $item['wht_tax_amount'];
-                    $item['wht_tax_amount'] =  $item['wht_percentage'] * round($payload['taxBasis']);
+                    $item['is_custom_wht_tax_amount'] = empty($payload['isAutoCalculateWht']) ? 1 : 0;
+
                     if ($payload['vatCheck']) {
                         $item['tax_amount'] = $payload['taxBasis'] * 0.11;
                     } else {
                         $item['tax_amount'] = 0;
                     }
+
                     return $item;
                 })->toArray();
 
                 if ($isHasAccess) {
-                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount', 'tax_amount']);
+                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount', 'tax_amount', 'is_custom_wht_tax_amount']);
                 }
 
                 DB::commit();
