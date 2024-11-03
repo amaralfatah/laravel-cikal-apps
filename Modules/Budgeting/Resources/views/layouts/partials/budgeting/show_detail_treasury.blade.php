@@ -331,6 +331,23 @@
                             </div>
                         </div>
 
+                        @php
+                            function formatNumber($number)
+                            {
+                                // Check if the number has a decimal part
+                                if (fmod($number, 1) == 0) {
+                                    // If it's an integer, return without decimal places
+                                    return number_format($number, 0);
+                                } elseif (fmod($number * 10, 1) == 0) {
+                                    // If it has only one decimal place (e.g., 1.50), format to one decimal
+                                    return number_format($number, 1);
+                                } else {
+                                    // Otherwise, return with two decimal places
+                                    return number_format($number, 2);
+                                }
+                            }
+                        @endphp
+
                         <div class="form-group">
                             <div>
                                 {!! Form::label('amount_tax_wht', __('Withholding Tax Percentage') . ':') !!}
@@ -340,7 +357,7 @@
                                     // optional($query->contact)->is_npwp == 1
                                     //     ? $query->contact->taxRate->amount
                                     //     : optional(optional($query->contact)->taxRate)->amount_non_npwp,
-                                    $query->transactions[0]['wht_percentage'] ?? 0,
+                                    formatNumber(($query->transactions[0]['wht_percentage'] ?? 0) * 100) . '%',
                                     [
                                         'class' => 'form-control',
                                         'disabled',

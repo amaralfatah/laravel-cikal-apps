@@ -381,7 +381,11 @@ class TaxRateController extends Controller
                     },
                     'budgetTypes',
                     'invoiceTypes'
-                ]);
+                ])->where(function ($query) {
+                    $query->where('budget_approvals.approval_by_budget_creator', 3)
+                        ->where('budget_approvals.approval_by_budget_owner', 3)
+                        ->where('budget_approvals.approval_by_budget_controller', 3);
+                });
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
