@@ -7,6 +7,7 @@ use App\Business;
 use App\BusinessUnits;
 use App\Contact;
 use App\Enums\ApprovalStatusEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Enums\PaymentTypeEnum;
 use App\FtaStatus;
 use App\Services\CoreServices;
@@ -434,14 +435,17 @@ class BudgetService
                 'budget_approvals.approval_by_budget_creator as approval_creator',
                 'budget_approvals.approval_by_budget_owner as approval_owner',
                 'budget_approvals.approval_by_budget_controller as approval_controller',
+                'budget_approval_statuses.status_id as approval_status_id_creator',
                 'budget_approval_statuses.color as approval_color_creator',
                 'budget_approval_statuses.name as approval_name_creator',
                 'budget_requests.created_by as created_by',
                 'budget_requests.business_sites_id',
                 'budget_requests.status_fta_id',
                 'users.email as user_mail',
+                'bo.status_id as approval_status_id_owner',
                 'bo.color as approval_color_owner',
                 'bo.name as approval_name_owner',
+                'bc.status_id as approval_status_id_controller',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
                 'cat.name as department',
@@ -520,7 +524,13 @@ class BudgetService
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"),
+                DB::raw("
+                    CASE
+                        WHEN GROUP_CONCAT(tc.payment_status) LIKE '%" . PaymentStatusEnum::DOE . "%' THEN 1
+                        ELSE 2
+                    END as status_priority
+                ")
             )
             ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
@@ -537,6 +547,7 @@ class BudgetService
             ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
             ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             ->groupBy('budget_no')
+            ->orderBy('status_priority', 'asc')
             ->orderBy('tc.payment_status', 'desc')
             ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
             ->orderBy('budget_requests.id', 'asc');
@@ -1022,12 +1033,6 @@ class BudgetService
             }, 'userContact:id,first_name,email,bank_details'])->first();
         $payloadBR = json_decode($budgetRequest);
 
-        $userContactTaxRate = null;
-        if (!blank($payloadBR->user_contact)) {
-            $bankDetails = json_decode($payloadBR->user_contact->bank_details);
-            $userContactTaxRate = TaxRate::where('id', $bankDetails->tax_rate_id)->first();
-        }
-
         $BrDetail = null;
         if (!blank($data['BRDetailId'])) {
             $BrDetail = BudgetRequestDetail::where('id', $data['BRDetailId'])->firstOrFail();
@@ -1049,16 +1054,28 @@ class BudgetService
             $isNpwpVendor = optional($budgetRequest->contact)->is_npwp ?? null;
         }
 
+        $userContactTaxRate = null;
+        if (!blank($payloadBR->user_contact)) {
+            $bankDetails = json_decode($payloadBR->user_contact->bank_details);
+            $userContactTaxRate = TaxRate::where('id', $bankDetails->tax_rate_id)->first();
+        }
+
         $taxAmountByVendor = $isNpwpVendor == 1 ? $data['taxBasis'] * optional($taxRate)->amount : $data['taxBasis'] * optional($taxRate)->amount_non_npwp;
-        if ($budgetRequest->budget_type == '2') {
-            // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
-            // $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
-            $wht = $transaction['total_before_tax'] * optional($userContactTaxRate)->amount;
+        $wht = 0;
+
+        if(!empty($data['isAutoCalculateWht'])) {
+            if ($budgetRequest->budget_type == '2') {
+                // $wht = $data['finalAmount'] * optional($userContactTaxRate)->amount;
+                // $wht = $data['taxBasis'] * optional($userContactTaxRate)->amount;
+                $wht = $transaction['total_before_tax'] * optional($userContactTaxRate)->amount;
+            } else {
+                // $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                // $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                $wht = $isNpwpVendor == 1 ? $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
+                $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+            }
         } else {
-            // $wht = $isNpwpVendor == 1 ? $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['finalAmount'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            // $wht = $isNpwpVendor == 1 ? $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $data['taxBasis'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            $wht = $isNpwpVendor == 1 ? $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount : $transaction['total_before_tax'] * optional(optional($payloadBR->contact)->tax_rate)->amount_non_npwp;
-            $wht = optional($payloadBR->contact)->tax_rate ? $wht : 0;
+            $wht = $data['customWhtTaxAmount'] ?? 0;
         }
 
         $budgetRequest['employee_name'] = $data['employeeName'];
@@ -1084,6 +1101,7 @@ class BudgetService
         $transaction['tax_amount'] = $data['isPPN'] == 'true' ? $taxAmountByVendor : 0;
         // $transaction['wht_tax_amount'] =  $data['taxWht'];
         $transaction['wht_tax_amount'] =  $wht;
+        $transaction['is_custom_wht_tax_amount'] = empty($data['isAutoCalculateWht']) ? 1 : 0;
         $transaction['final_total'] = $transaction['total_before_tax'] + $transaction['tax_amount'] - $transaction['wht_tax_amount'];
         $transaction['tax_id'] = $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $transaction['business_entities_id'] = $data['entitiesId'];

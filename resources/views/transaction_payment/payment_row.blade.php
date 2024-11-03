@@ -1,12 +1,12 @@
 <div class="modal-dialog" role="document" style="width: 50%; margin: 0 auto">
     <div class="modal-content">
-
         {!! Form::open([
             'url' => action([\App\Http\Controllers\TransactionPaymentController::class, 'store']),
             'method' => 'post',
             'id' => 'transaction_payment_add_form',
             'files' => true,
         ]) !!}
+
         {!! Form::hidden('transaction_id', $transaction->id) !!}
         @if (!empty($transaction->location))
             {!! Form::hidden('default_payment_accounts', $transaction->location->default_payment_accounts, [
@@ -100,7 +100,7 @@
                 ]) !!}
             </div>
         </div>
-        <input type="text" name="" id="" value="{{ $payment_line }}">
+        {{-- <input type="text" name="" id="" value="{{ $payment_line }}"> --}}
         <div class="col-md-4">
             <div class="form-group">
                 {!! Form::label('amount', __('sale.amount') . ':*') !!}
@@ -253,15 +253,16 @@
         const accountId = $('#account_id').val();
         if (!accountId) {
             toastr.error('bank account number cannot be  empty');
-            return false
         }
-
+        
         const coa = $('#coa').val();
         if (!coa) {
-            toastr.error('coa cannot be  empty');
-            return false
+            toastr.error('coa cannot be empty');
         }
 
+        if(!accountId || !coa) {
+            return false;
+        }
         // $.ajax({
         //     method: 'POST',
         //     url: $(this).attr('action'),

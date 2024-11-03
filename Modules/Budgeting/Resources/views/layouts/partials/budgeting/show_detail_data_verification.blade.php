@@ -514,7 +514,9 @@
                                     //         : optional($query->contact->taxRate)->amount_non_npwp)
                                     //     : 0,
                                     // $query->transactions[0]['wht_percentage']*100.'%' ?? 0,
-                                    isset($query->transactions[0]['wht_percentage']) ? number_format($query->transactions[0]['wht_percentage'] * 100, 0) . '%' : '0%',
+                                    isset($query->transactions[0]['wht_percentage'])
+                                        ? number_format($query->transactions[0]['wht_percentage'] * 100, 0) . '%'
+                                        : '0%',
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -528,8 +530,8 @@
 
                     <div class="col-md-4">
                         <div class="form-group">
-                            <div>
-                                {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
+                            {!! Form::label('tax_wht', __('Withholding Tax Value') . ':') !!}
+                            <div id="auto_wht_tax_amount_container">
                                 {!! Form::text(
                                     'tax_wht',
                                     number_format($query->transactions->first()->wht_tax_amount, 0, ',', '.'),
@@ -552,6 +554,23 @@
                                         'placeholder' => __('Withholding Tax'),
                                     ],
                                 ) !!}
+                            </div>
+                            <div id="custom_wht_tax_amount_container" style="display: none;">
+                                {!! Form::number('custom_wht_tax_amount', intval($query->transactions->first()->wht_tax_amount ?? 0), [
+                                    'id' => 'custom_wht_tax_amount',
+                                    'class' => 'form-control',
+                                    'style' => 'width: 100%;',
+                                    'placeholder' => __('Withholding Tax'),
+                                    'step' => '0.01',
+                                    optional($query->ftaStatuses)->name == 'Completed' ? 'disabled' : 'enabled',
+                                ]) !!}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px;">
+                                <input type="checkbox" class="input-icheck" id="auto_calculate_wht_checkbox"
+                                    @if (empty($query->transactions->first()->is_custom_wht_tax_amount)) checked @endif
+                                    @if (optional($query->ftaStatuses)->name == 'Completed') disabled @endif style="margin: 0;">
+                                <label for="auto_calculate_wht_checkbox" style="margin: 0; padding: 0;">Auto Calculate WHT
+                                    Value</label>
                             </div>
                         </div>
                     </div>
@@ -895,7 +914,9 @@
                                 {!! Form::label('tax_number', __('contact.tax_no')) !!}
                                 {!! Form::text(
                                     'tax_number',
-                                    $query->budget_type == '2' ? optional($userContact['bank_details'])->tax_payer_id : optional($query->contact)->tax_number,
+                                    $query->budget_type == '2'
+                                        ? optional($userContact['bank_details'])->tax_payer_id
+                                        : optional($query->contact)->tax_number,
                                     [
                                         'class' => 'form-control',
                                         'disabled',
@@ -1199,7 +1220,24 @@
     </div>
     <!-- /.modal-content -->
     <script>
+        function toggleAutoCalculateWHT() {
+            const isAutoCalculate = $('#auto_calculate_wht_checkbox').is(':checked');
+
+            if (isAutoCalculate) {
+                $('#auto_wht_tax_amount_container').show();
+                $('#custom_wht_tax_amount_container').hide();
+            } else {
+                $('#custom_wht_tax_amount_container').show();
+                $('#auto_wht_tax_amount_container').hide();
+            }
+        }
+
         $(document).ready(function() {
+            toggleAutoCalculateWHT();
+
+            $('#auto_calculate_wht_checkbox').on('change', function() {
+                toggleAutoCalculateWHT();
+            });
             // $('.input-icheck#purchase_in_diff_currency').each(function(index, el) {
             //     $(el).on('click', function(event) {
             //         $('.form-control-icheck').each(function(i, el) {
@@ -1506,7 +1544,7 @@
                 }).format(number);
             }
 
-            $(document).on('submit', 'form#update_status_data_verification_form', function(e) {
+            function submitForm(e) {
                 e.preventDefault();
 
                 const employeeName = $('#employee_name').val();
@@ -1525,6 +1563,8 @@
                 const taxBasis = parseFloat($('#dpp_input').val().replace(/\./g, ''));
                 const taxWht = parseFloat($('#tax_wht').val().replace(/\./g, ''));
                 const isPPN = $('#ppn_checkbox').is(':checked') ? true : false;
+                const isAutoCalculateWht = $('#auto_calculate_wht_checkbox').is(':checked') ? 1 : 0;
+                const customWhtTaxAmount = parseFloat($('#custom_wht_tax_amount').val().replace(/\./g, ''));
 
                 const detailBR = $('#populatedRow').val() === '' ? null : JSON.parse($('#populatedRow')
                     .val());
@@ -1557,6 +1597,8 @@
                     coaId,
                     coaSubId,
                     quantity,
+                    isAutoCalculateWht,
+                    customWhtTaxAmount,
                 };
 
                 console.log({
@@ -1583,6 +1625,14 @@
                         }
                     }
                 });
+            }
+
+            // Add event listener
+            $('form#update_status_data_verification_form').on('submit', submitForm);
+
+            // Remove event listener
+            $('#editModal').on('hidden.bs.modal', function() {
+                $('form#update_status_data_verification_form').off('submit', submitForm);
             });
 
             $('.select2').select2();

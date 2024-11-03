@@ -6,12 +6,29 @@
     </button>
 
     <div class="dropdown-menu dropdown-menu-left">
-        <a class="btn text-center btn-block btn-primary"
-            href="{{ action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'downloads'], ['id' => $row->id]) }}"
-            target='_blank'>
-            <i class="fa fa-plus"></i>
-            Download Request
-        </a>
+        @php
+            $approvedByCreator = $row->approval_status_id_creator == \App\Enums\ApprovalStatusEnum::APPROVED;
+            $approvedByOwner = $row->approval_status_id_owner == \App\Enums\ApprovalStatusEnum::APPROVED;
+        @endphp
+
+        @if ($approvedByCreator && $approvedByOwner)
+            <a class="btn text-center btn-block btn-primary"
+                href="{{ action([\Modules\Budgeting\Http\Controllers\BudgetingController::class, 'downloads'], ['id' => $row->id]) }}"
+                target='_blank'>
+                <i class="fa fa-plus"></i>
+                Download Request
+            </a>
+        @else
+            <button class="btn text-center btn-block btn-primary" href="#" target='_blank' disabled>
+                <i class="fa fa-plus"></i>
+                Download Request
+            </button>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 8px;">
+                @show_tooltip('The budget request must first be approved by both the creator and the owner before it can
+                be downloaded.')
+                <p class="text-sm" style="margin: 0;">Download not allowed</p>
+            </div>
+        @endif
     </div>
 </div>
 

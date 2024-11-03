@@ -74,7 +74,7 @@ class BudgetViewDataService
         $businessSites = BusinessEntities::where('business_sites_id', $defaultEntity)->pluck('name', 'id');
         $year = (\Illuminate\Support\Carbon::now()->year);
         $defaultUnit = (collect(collect($businessIdentityDefault->businessEntities ?? [])->first()->businessUnits ?? [])->first()->id ?? null);
-
+        $budgetApprovalStatuses = BudgetApprovalStatus::pluck('name', 'id');
 
         $coa = (new CoreServices())->getChartOfAccount([
             'business_entities_id' => ($businessIdentityDefault ? $businessIdentityDefault->id : null),
@@ -126,7 +126,8 @@ class BudgetViewDataService
             // 'coaSubOnly',
             'budgetOwner',
             'businessIdentityDefault',
-            'query'
+            'query',
+            'budgetApprovalStatuses'
         );
     }
 
@@ -493,10 +494,11 @@ class BudgetViewDataService
                 'taxRate',
                 'budgetTypes',
                 'invoiceTypes',
-                'transactions:id,total_before_tax,wht_tax_amount,wht_percentage,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id',
+                'transactions:id,total_before_tax,wht_tax_amount,wht_percentage,business_units_id,coa_id,tax_amount,final_total,ref_no,business_units_id,is_custom_wht_tax_amount',
                 'transactions.businessUnit:id,name',
                 'expenseCategory',
                 'transactions.transactionPayments',
+                'budgetApprovals',
                 'budgetApproval',
                 'budgetApproval.budgetApprovalHistories' => function ($query) {
                     return $query->withTrashed()->with('userApproval:id,first_name,last_name,username,email');
@@ -513,8 +515,8 @@ class BudgetViewDataService
                 'name' => optional($history->userApproval)->first_name . ' ' . optional($history->userApproval)->last_name,
                 'created_at' => $history->created_at
             ];
-
         }
+
         $userContact = null;
         if ($query->budget_type == '2' && !empty($query->userContact)) {
             $userContact = [
@@ -535,10 +537,13 @@ class BudgetViewDataService
 
         $invoiceTypes = $this->dropdown->invoiceType();
 
+        $approvedByCreator = $query->budgetApprovals->where('approval_by_budget_creator', ApprovalStatusEnum::APPROVED)->count() ?? 0;
+        $approvedByOwner = $query->budgetApprovals->where('approval_by_budget_owner', ApprovalStatusEnum::APPROVED)->count() ?? 0;
+
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
 
-        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes');
+        return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes', 'approvedByCreator', 'approvedByOwner');
     }
 
     public function calculateShares(array $percentages, int $amount,): array

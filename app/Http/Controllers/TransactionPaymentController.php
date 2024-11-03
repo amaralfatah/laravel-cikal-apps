@@ -263,8 +263,8 @@ class TransactionPaymentController extends Controller
         try {
             $props = $request->all();
 
-            if (empty($props['coa'])) return response()->json(['coa' => 'coa cannot be empty']);
-            if (empty($props['account_id'])) return response()->json(['bank_acccount' => 'bank account cannot be empty']);
+            if (empty($props['coa'])) return response()->json(['msg' => 'coa cannot be empty']);
+            if (empty($props['account_id'])) return response()->json(['msg' => 'bank account cannot be empty']);
 
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');

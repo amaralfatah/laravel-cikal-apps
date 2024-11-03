@@ -14,6 +14,7 @@ use App\TaxRate;
 use App\Contact;
 use App\Transaction;
 use App\Exports\TaxRateExport;
+use App\Services\Services\FTAService;
 use App\User;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
@@ -46,6 +47,7 @@ class TaxRateController extends Controller
     protected ContactUtil $contactUtil;
     protected BudgetService $budgetService;
     protected TaxService $taxServices;
+    protected FTAService $ftaService;
 
     /**
      * Constructor
@@ -59,12 +61,14 @@ class TaxRateController extends Controller
         TaxUtil     $taxUtil,
         ContactUtil $contactUtil,
         BudgetService $budgetService,
-        TaxService $taxServices
+        TaxService $taxServices,
+        FTAService $ftaService
     ) {
         $this->taxUtil = $taxUtil;
         $this->contactUtil = $contactUtil;
         $this->budgetService = $budgetService;
         $this->taxServices = $taxServices;
+        $this->ftaService = $ftaService;
     }
 
     /**
@@ -81,11 +85,18 @@ class TaxRateController extends Controller
         $countTransactionWithTaxId = $this->taxServices->countableDashboard()['tax'];
         $countTransactionWithoutTaxId = $this->taxServices->countableDashboard()['non_tax'];
 
+        $ftaStatus1        = $this->ftaService->statusForDropdown('data_verification')->filter(function ($item) {
+            return $item == 'Verified';
+        });
+
+        $ftaStatus2        = $this->ftaService->statusForDropdown('tax_system');
+        $ftaStatus         = $ftaStatus1->merge($ftaStatus2);
+
         $business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
 
-        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
+        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId', 'ftaStatus'));
     }
 
     /**
@@ -381,7 +392,11 @@ class TaxRateController extends Controller
                     },
                     'budgetTypes',
                     'invoiceTypes'
-                ]);
+                ])->where(function ($query) {
+                    $query->where('budget_approvals.approval_by_budget_creator', 3)
+                        ->where('budget_approvals.approval_by_budget_owner', 3)
+                        ->where('budget_approvals.approval_by_budget_controller', 3);
+                });
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -436,9 +451,16 @@ class TaxRateController extends Controller
                 ]);
             }
 
+            if (request()->filled('fta_status')) {
+                $query->whereHas('ftaStatuses', function ($payments) {
+                    $payments->where('fta_status.status_id', request()->fta_status);
+                });
+            }
+
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
                 $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
             });
+
             return $this->taxServices->taxDatatable($query);
         }
 
@@ -512,10 +534,20 @@ class TaxRateController extends Controller
                 'success' => true,
                 'msg' => __("lang_v1.success")
             ];
+
             $payload = Validator::make(
-                $request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht', 'vatCheck'),
-                ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric', 'taxWht' => 'nullable', 'amountTaxWht' => 'nullable', 'vatCheck' => 'required']
+                $request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht', 'vatCheck', 'isAutoCalculateWht', 'customWhtTaxAmount'),
+                [
+                    'amount'  => 'required|numeric',
+                    'taxBasis'  => 'required|numeric',
+                    'taxWht' => 'nullable',
+                    'amountTaxWht' => 'nullable',
+                    'vatCheck' => 'required',
+                    'isAutoCalculateWht' => 'nullable|boolean',
+                    'customWhtTaxAmount' => 'nullable|numeric'
+                ],
             )->validate();
+
             try {
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $transactions = Transaction::where('ref_no', $budgetRequest->budget_no)->get()->toArray();
@@ -524,18 +556,29 @@ class TaxRateController extends Controller
                     $isPPN = $item['tax_id'] == 1 ? true : false;
                     $taxAmount = $isPPN  ? $item['tax_amount'] : 0;
                     $item['total_before_tax'] = $payload['taxBasis'];
+
+                    $whtTaxAmount = 0;
+                    if (!empty($payload['isAutoCalculateWht'])) {
+                        $whtTaxAmount = $item['wht_percentage'] * round($payload['taxBasis']);
+                    } else {
+                        $whtTaxAmount = $payload['customWhtTaxAmount'] ?? 0;
+                    }
+
+                    $item['wht_tax_amount'] = $whtTaxAmount;
                     $item['final_total'] = $payload['taxBasis'] + $taxAmount - $item['wht_tax_amount'];
-                    $item['wht_tax_amount'] =  $item['wht_percentage'] * round($payload['taxBasis']);
+                    $item['is_custom_wht_tax_amount'] = empty($payload['isAutoCalculateWht']) ? 1 : 0;
+
                     if ($payload['vatCheck']) {
                         $item['tax_amount'] = $payload['taxBasis'] * 0.11;
                     } else {
                         $item['tax_amount'] = 0;
                     }
+
                     return $item;
                 })->toArray();
 
                 if ($isHasAccess) {
-                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount', 'tax_amount']);
+                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount', 'tax_amount', 'is_custom_wht_tax_amount']);
                 }
 
                 DB::commit();

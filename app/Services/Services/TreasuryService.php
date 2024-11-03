@@ -295,6 +295,11 @@ class TreasuryService
             ->when(request()->filled('location_id'), function ($query) {
                 $query->where('budget_requests.business_entities_id', request()->location_id);
             })
+            ->when(request()->filled('payment_schedule_date'), function ($query) {
+                $query->whereHas('transactions', function ($query) {
+                    $query->where('schedule_on', request()->payment_schedule_date);
+                });
+            })
             ->when(request()->filled('business_units_id'), function ($query) {
                 $query->where('budget_requests.business_units_id', request()->business_units_id);
             })->when(request()->filled('payment_method'), function ($query) {
