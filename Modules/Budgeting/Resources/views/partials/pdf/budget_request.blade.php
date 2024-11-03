@@ -145,7 +145,7 @@
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
                     @if ($query['payment_type2'] == 'cash')
-                        <p> x </p>
+                        <p style="margin: 0; padding: 0;"> x </p>
                     @endif
                 </div>
                 <h6>CASH MELALUI KASIR (Maks. Rp 1,000,000)</h6>
@@ -153,7 +153,7 @@
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
                     @if ($query['payment_type2'] == 'credit_card')
-                        <p> x </p>
+                        <p style="margin: 0; padding: 0;"> x </p>
                     @endif
                 </div>
                 <h6>CORPORATE CC</h6>
@@ -162,7 +162,7 @@
             <div class="kotak2">
                 <div class="kotak-cek-list" style="height: 25px; width: 30px">
                     @if ($query['payment_type2'] == 'bank_transfer')
-                        <p> x </p>
+                        <p style="margin: 0; padding: 0;"> x </p>
                     @endif
                 </div>
                 <h6>TRANSFER</h6>
@@ -196,26 +196,31 @@
                 <div class="label">PARAF & TANGGAL</div>
                 <div class="value"></div>
             </div>
-            <div class="gap-form" style="margin-top: 20px">
-                <div class="label">NO KARTU CCC</div>
-                <div class="value">:</div>
-            </div>
+            <div style="margin-top: 20px"></div>
+            @if ($query->payment_type2 == 'credit_card')                
+                <div class="gap-form">
+                    <div class="label">NO KARTU CCC</div>
+                    <div class="value">:</div>
+                </div>
+            @endif
             <div class="gap-form">
                 <div class="label">NAMA VENDOR ****</div>
                 <div class="value">: {{ $query->budget_type == '2' ? $userContact['name'] : optional($query->contact)->supplier_business_name }}</div>
             </div>
-            <div class="gap-form">
-                <div class="label">NAMA BANK</div>
-                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2 }}</div>
-            </div>
-            <div class="gap-form">
-                <div class="label">NAMA REKENING</div>
-                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_holder_name : optional($query->contact)->custom_field3 }}</div>
-            </div>
-            <div class="gap-form">
-                <div class="label">NO. REKENING</div>
-                <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_number : optional($query->contact)->custom_field1 }}</div>
-            </div>
+            @if ($query->payment_type2 == 'bank_transfer')
+                <div class="gap-form">
+                    <div class="label">NAMA BANK</div>
+                    <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->bank_name : optional($query->contact)->custom_field2 }}</div>
+                </div>
+                <div class="gap-form">
+                    <div class="label">NAMA REKENING</div>
+                    <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_holder_name : optional($query->contact)->custom_field3 }}</div>
+                </div>
+                <div class="gap-form">
+                    <div class="label">NO. REKENING</div>
+                    <div class="value">: {{ $query->budget_type == '2' ? $userContact['bank_details']->account_number : optional($query->contact)->custom_field1 }}</div>
+                </div>
+            @endif
         </div>
 
         <div class="tiga">
@@ -431,6 +436,9 @@
             margin-bottom: 0.5px;
             border: 1px solid black;
             /* Ensure background color if necessary */
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 
@@ -572,6 +580,9 @@
         padding: 0px;
         margin-bottom: 2.5px;
         border: 1px solid black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .title {
