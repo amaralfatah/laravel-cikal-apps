@@ -14,6 +14,7 @@ use App\TaxRate;
 use App\Contact;
 use App\Transaction;
 use App\Exports\TaxRateExport;
+use App\Services\Services\FTAService;
 use App\User;
 use App\Utils\TaxUtil;
 use App\Utils\ContactUtil;
@@ -46,6 +47,7 @@ class TaxRateController extends Controller
     protected ContactUtil $contactUtil;
     protected BudgetService $budgetService;
     protected TaxService $taxServices;
+    protected FTAService $ftaService;
 
     /**
      * Constructor
@@ -59,12 +61,14 @@ class TaxRateController extends Controller
         TaxUtil     $taxUtil,
         ContactUtil $contactUtil,
         BudgetService $budgetService,
-        TaxService $taxServices
+        TaxService $taxServices,
+        FTAService $ftaService
     ) {
         $this->taxUtil = $taxUtil;
         $this->contactUtil = $contactUtil;
         $this->budgetService = $budgetService;
         $this->taxServices = $taxServices;
+        $this->ftaService = $ftaService;
     }
 
     /**
@@ -81,11 +85,18 @@ class TaxRateController extends Controller
         $countTransactionWithTaxId = $this->taxServices->countableDashboard()['tax'];
         $countTransactionWithoutTaxId = $this->taxServices->countableDashboard()['non_tax'];
 
+        $ftaStatus1        = $this->ftaService->statusForDropdown('data_verification')->filter(function ($item) {
+            return $item == 'Verified';
+        });
+
+        $ftaStatus2        = $this->ftaService->statusForDropdown('tax_system');
+        $ftaStatus         = $ftaStatus1->merge($ftaStatus2);
+
         $business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
 
-        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId'));
+        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId', 'ftaStatus'));
     }
 
     /**
@@ -440,9 +451,16 @@ class TaxRateController extends Controller
                 ]);
             }
 
+            if (request()->filled('fta_status')) {
+                $query->whereHas('ftaStatuses', function ($payments) {
+                    $payments->where('fta_status.status_id', request()->fta_status);
+                });
+            }
+
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
                 $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
             });
+
             return $this->taxServices->taxDatatable($query);
         }
 

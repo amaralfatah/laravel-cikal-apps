@@ -58,7 +58,7 @@
                         <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
                                 @if (empty($only) || in_array('tax_list_filter_location_id', $only))
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <div class="form-group">
                                             {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
                                             {!! Form::select('tax_list_filter_location_id', [], null, [
@@ -70,7 +70,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('tax_list_filter_site_id', $only))
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <div class="form-group">
                                             {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
                                             {!! Form::select('tax_list_filter_site_id', [], null, [
@@ -82,7 +82,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('tax_list_filter_unit_id', $only))
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <div class="form-group">
                                             {!! Form::label('tax_list_filter_unit_id', __('Business Units') . ':') !!}
                                             {!! Form::select('tax_list_filter_unit_id', [], null, [
@@ -93,8 +93,21 @@
                                         </div>
                                     </div>
                                 @endif
+                                @if (empty($only) || in_array('fta_status', $only))
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            {!! Form::label('fta_status', __('Status') . ':') !!}
+                                            {!! Form::select('fta_status', array_merge(['' => __('All Statuses')], $ftaStatus->toArray()), null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-placeholder' => __('All Statuses'),
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                @endif
                                 @if (empty($only) || in_array('tax_list_filter_date_range', $only))
-                                    <div class="col-md-3">
+                                    <div class="col-md-6">
                                         <div class="form-group">
                                             {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
                                             {!! Form::text('tax_list_filter_date_range', null, [
@@ -332,6 +345,7 @@
                         d.business_sites_id = $('#tax_list_filter_site_id').val();
                         d.location_id = $('#tax_list_filter_location_id').val();
                         d.business_units_id = $('#tax_list_filter_unit_id').val();
+                        d.fta_status = $('#fta_status').val();
 
                         if ($('#tax_list_filter_source').length) {
                             d.source = $('#tax_list_filter_source').val();
@@ -442,6 +456,10 @@
             });
 
             $('#filter-card').on('change', '#tax_list_filter_unit_id', function() {
+                budget_table.ajax.reload();
+            });
+
+            $('#filter-card').on('change', '#fta_status', function() {
                 budget_table.ajax.reload();
             });
 
