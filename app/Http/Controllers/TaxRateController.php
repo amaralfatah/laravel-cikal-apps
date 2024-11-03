@@ -512,12 +512,11 @@ class TaxRateController extends Controller
                 'success' => true,
                 'msg' => __("lang_v1.success")
             ];
-
+            $payload = Validator::make(
+                $request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht', 'vatCheck'),
+                ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric', 'taxWht' => 'nullable', 'amountTaxWht' => 'nullable', 'vatCheck' => 'required']
+            )->validate();
             try {
-                $payload = Validator::make($request->only('amount', 'taxBasis', 'taxWht', 'amountTaxWht'), ['amount'  => 'required|numeric', 'taxBasis'  => 'required|numeric', 'taxWht' => 'nullable', 'amountTaxWht' => 'nullable'])->validate();
-
-
-
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $transactions = Transaction::where('ref_no', $budgetRequest->budget_no)->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
@@ -527,30 +526,17 @@ class TaxRateController extends Controller
                     $item['total_before_tax'] = $payload['taxBasis'];
                     $item['final_total'] = $payload['taxBasis'] + $taxAmount - $item['wht_tax_amount'];
                     $item['wht_tax_amount'] =  $item['wht_percentage'] * round($payload['taxBasis']);
+                    if ($payload['vatCheck']) {
+                        $item['tax_amount'] = $payload['taxBasis'] * 0.11;
+                    } else {
+                        $item['tax_amount'] = 0;
+                    }
                     return $item;
                 })->toArray();
 
                 if ($isHasAccess) {
-                    // Transaction::upsert($transactionData, ['id'], ['tax_amount', 'tax_id', 'final_total']);
-                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount']);
+                    Transaction::upsert($transactionData, ['id'], ['total_before_tax', 'final_total', 'wht_tax_amount', 'tax_amount']);
                 }
-                // ini proses email services dari mas dean yang kalo di uncomment proses add taxrates error
-                //                if (!blank($budgetReq)) {
-                //                    $paymentUser = User::whereHas('roles', function ($q) {
-                //                        return $q->whereIn('name', [RoleEnum::Payment . auth()->user()->business_id . ' ']); // If the user has one of the roles
-                //                    })->get();
-                //
-                //                    (new EmailService())
-                //                        ->to($paymentUser)
-                //                        ->subject('Budget Request Need Payment')
-                //                        ->title('Budget Request')
-                //                        ->text('There is a new budget request, please add payment')
-                //                        ->data([
-                //                            ['name' => 'Attention', 'value' => $budgetReq->payment_type],
-                //                            ['name' => 'Budget number', 'value' => $budgetReq->budget_no],
-                //                            ['name' => 'DateTime', 'value' => \Illuminate\Support\Carbon::parse($budgetReq->updated_at)->format('d-m-Y / H:i:s')]
-                //                        ])->send();
-                //                }
 
                 DB::commit();
             } catch (Exception $e) {
