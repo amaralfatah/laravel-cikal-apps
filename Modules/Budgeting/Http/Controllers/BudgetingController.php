@@ -2658,6 +2658,15 @@ class BudgetingController extends Controller
             DB::beginTransaction();
             try {
                 $payload = $request->all() ?? null;
+
+                $isPPN = $payload['isPPN'] == 'true' || $payload['isPPN'] == 1;
+                if ($isPPN && empty($payload['vatInvoiceNumber'])) {
+                    return [
+                        'success' => false,
+                        'msg' => "Vat invoice no. is required when VAT is checked"
+                    ];
+                }
+
                 if ($payload) {
                     $res = $this->budgetService->updateBudgetRequestDataVerification(budgetId: $id, data: $payload, isHasAccess: true);
                     // return response()->json(['ddata' => $res]);
