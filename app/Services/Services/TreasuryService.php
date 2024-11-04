@@ -7,6 +7,7 @@ use App\Transaction;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetService;
 
@@ -335,8 +336,8 @@ class TreasuryService
 
     public function summaryDashboard(): array
     {
-        $countPaymentDue = (new BudgetService())
-            ->getDetailBudgetRequest()
+        $countPaymentDue = BudgetRequests::query()
+            ->fromUserDepartments()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
                     ->where('approval_by_budget_owner', 3)
@@ -349,7 +350,8 @@ class TreasuryService
             ->where('budget_requests.deleted_at', null)
             ->count();
 
-        $totalBudgetRequest = (new BudgetService())->getDetailBudgetRequest()
+        $totalBudgetRequest = BudgetRequests::query()
+            ->fromUserDepartments()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
                     ->where('approval_by_budget_owner', 3)
@@ -358,7 +360,8 @@ class TreasuryService
             ->where('budget_requests.deleted_at', null)
             ->count();
 
-        $countPaymentPaid = (new BudgetService())->getDetailBudgetRequest()
+        $countPaymentPaid = BudgetRequests::query()
+            ->fromUserDepartments()
             ->whereHas('budgetApprovals', function (Builder $query) {
                 $query->where('approval_by_budget_creator', 3)
                     ->where('approval_by_budget_owner', 3)

@@ -29,9 +29,11 @@ class TreasuryController extends Controller
         //        dd($this->treasuryServices->getDatatablesQuery()->get()->toArray());
         $business_id = request()->session()->get('user.business_id');
 
-        $countPaymentDue = $this->treasuryServices->summaryDashboard()['payment_due'];
-        $totalBudgetRequest = $this->treasuryServices->summaryDashboard()['total_budget'];
-        $countPaymentPaid = $this->treasuryServices->summaryDashboard()['payment_paid'];
+        $dashboardSummary = $this->treasuryServices->summaryDashboard();
+        $countPaymentDue = $dashboardSummary['payment_due'];
+        $totalBudgetRequest = $dashboardSummary['total_budget'];
+        $countPaymentPaid = $dashboardSummary['payment_paid'];
+
         $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
         $getPaymentMethod = (new Util())->payment_types(null,null,$business_id);
         $business_locations = BusinessLocation::forDropdown($business_id, true);
