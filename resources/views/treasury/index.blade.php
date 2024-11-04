@@ -69,7 +69,7 @@
                         <div class="card-box-body" style="padding-top: 0;">
                             <div class="row">
                                 @if (empty($only) || in_array('payment_list_filter_location_id', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('payment_list_filter_location_id', __('Business Entities') . ':') !!}
                                             {!! Form::select('payment_list_filter_location_id', [], null, [
@@ -80,7 +80,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('payment_list_filter_site_id', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('payment_list_filter_site_id', __('Business Sites') . ':') !!}
                                             {!! Form::select('payment_list_filter_site_id', [], null, [
@@ -91,7 +91,7 @@
                                     </div>
                                 @endif
                                 @if (empty($only) || in_array('payment_list_filter_unit_id', $only))
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('payment_list_filter_unit_id', __('Business Units') . ':') !!}
                                             {!! Form::select('payment_list_filter_unit_id', [], null, [
@@ -122,6 +122,19 @@
                                                     'data-placeholder' => __('All Payment Types'),
                                                 ],
                                             ) !!}
+                                        </div>
+                                    </div>
+                                @endif
+                                @if (empty($only) || in_array('fta_status', $only))
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('fta_status', __('Status') . ':') !!}
+                                            {!! Form::select('fta_status', $ftaStatuses->prepend(__('All Statuses'), '')->all(), null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-placeholder' => __('All Statuses'),
+                                                'data-allow-clear' => 'true',
+                                            ]) !!}
                                         </div>
                                     </div>
                                 @endif
@@ -433,6 +446,10 @@
                 budget_table.ajax.reload();
             });
 
+            $('#fta_status').on('change', function() {
+                budget_table.ajax.reload();
+            });
+
             budget_table = $('#table-budget-payment').DataTable({
                 processing: true,
                 serverSide: true,
@@ -456,6 +473,7 @@
                         d.treasury_filter_payment_status = $('#treasury_filter_payment_status').val();
                         d.payment_method = $('#payment_method').val();
                         d.payment_schedule_date = $('#payment_schedule_date').val();
+                        d.fta_status = $('#fta_status').val();
 
                         if ($('#payment_list_filter_source').length) {
                             d.source = $('#payment_list_filter_source').val();

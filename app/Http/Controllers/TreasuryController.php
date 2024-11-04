@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\BusinessLocation;
 use App\BusinessEntities;
 use App\BusinessUnits;
+use App\FtaStatus;
 use App\Utils\Util;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,8 +37,9 @@ class TreasuryController extends Controller
         $business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
+        $ftaStatuses = FtaStatus::whereIn('name', ['Verify To Payment', 'Completed'])->pluck('name', 'status_id');
 
-        return view('treasury.index', compact('getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
+        return view('treasury.index', compact('getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid', 'ftaStatuses'));
     }
 
     public function update(int $id): JsonResponse
