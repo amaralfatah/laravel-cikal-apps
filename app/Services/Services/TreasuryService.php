@@ -309,6 +309,11 @@ class TreasuryService
                     })->orWhere('budget_requests.payment_type2', request()->payment_method);
                 });
             })
+            ->when(request()->filled('fta_status'), function ($query) {
+                $query->whereHas('ftaStatuses', function ($payments) {
+                    $payments->where('fta_status.status_id', request()->fta_status);
+                });
+            })
             ->when(request()->filled('start_date'), function ($query) {
                 $query->whereBetween('budget_requests.created_at', [request()->start_date . ' 00:00:01', request()->end_date . ' 23:59:59']);
             });
