@@ -548,11 +548,12 @@ class TaxRateController extends Controller
                 ],
             )->validate();
 
+
+
             try {
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $transactions = Transaction::where('ref_no', $budgetRequest->budget_no)->get()->toArray();
                 $transactionData = collect($transactions)->map(function ($item) use ($payload) {
-                    // dd($item);
                     $isPPN = $item['tax_id'] == 1 ? true : false;
                     $taxAmount = $isPPN  ? $item['tax_amount'] : 0;
                     $item['total_before_tax'] = $payload['taxBasis'];
@@ -568,13 +569,7 @@ class TaxRateController extends Controller
                     $item['final_total'] = $payload['taxBasis'] + $taxAmount - $item['wht_tax_amount'];
                     $item['is_custom_wht_tax_amount'] = empty($payload['isAutoCalculateWht']) ? 1 : 0;
 
-                    if ($payload['vatCheck']) {
-                        $item['tax_amount'] = $payload['taxBasis'] * 0.11;
-                    } else {
-                        $item['tax_amount'] = 0;
-                    }
-
-                    return $item;
+                    $item['tax_amount'] = $payload['vatCheck'] === "true" ? $payload['taxBasis'] * 0.11 : 0;                    return $item;
                 })->toArray();
 
                 if ($isHasAccess) {

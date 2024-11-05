@@ -1218,6 +1218,8 @@
             }
 
 
+
+
             function reloadTable(dataTable) {
                 table.clear();
                 table.rows.add(dataTable);
@@ -1594,8 +1596,35 @@
                 });
             }
 
-            // getVendor()
+            $(document).on('input', '#dpp_input', function() {
+                let vatCheckbox = $('#ppn_checkbox').is(':checked')
+                let vatAmount = $('#total_payment')
+                let whtValue = $('#tax_wht')
+                let whtTaxRate = $('#amount_tax_wht').val().replace(/%/g, '')
+                let value = this.value.replace(/[^0-9]/g, '')
 
+                $(this).val(new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value))
+
+                whtValue.val(new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value * (whtTaxRate / 100)))
+
+
+
+                if (vatCheckbox) {
+                    let ppn = value * 0.11
+                    vatAmount.val(new Intl.NumberFormat('id-ID', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    }).format(ppn))
+                } else {
+                    vatAmount.val(0)
+                }
+            })
         });
     </script>
     <style>

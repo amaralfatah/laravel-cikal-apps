@@ -569,7 +569,8 @@
                                 <input type="checkbox" class="input-icheck" id="auto_calculate_wht_checkbox"
                                     @if (empty($query->transactions->first()->is_custom_wht_tax_amount)) checked @endif
                                     @if (optional($query->ftaStatuses)->name == 'Completed') disabled @endif style="margin: 0;">
-                                <label for="auto_calculate_wht_checkbox" style="margin: 0; padding: 0;">Auto Calculate WHT
+                                <label for="auto_calculate_wht_checkbox" style="margin: 0; padding: 0;">Auto Calculate
+                                    WHT
                                     Value</label>
                             </div>
                         </div>
@@ -1238,36 +1239,7 @@
             $('#auto_calculate_wht_checkbox').on('change', function() {
                 toggleAutoCalculateWHT();
             });
-            // $('.input-icheck#purchase_in_diff_currency').each(function(index, el) {
-            //     $(el).on('click', function(event) {
-            //         $('.form-control-icheck').each(function(i, el) {
-            //             if (i == index) {
-            //                 if ($(el).prop('disabled')) {
-            //                     $(el).prop('disabled', false);
-            //                 } else {
-            //                     $(el).prop('disabled', true);
-            //                 }
-            //
-            //             }
-            //         });
-            //     });
-            // });
 
-            //     .on('click', function (event) {
-            //     console.log($(this).find().closest('#final_total'));
-            //     $(this).closest('input#final_total').prop("disabled", false);
-            //         // .each(function() {
-            //         //     console.log(this)
-            //         //     $(this).prop("disabled", false);
-            //         // });
-            //
-            //
-            //     $('input#purchase_in_diff_currency').siblings("input").prop("disabled", false);
-            //     // $('input#final_total').prop("disabled", false);
-            // });
-            // $('input#purchase_in_diff_currency').on('ifUnchecked', function (event) {
-            //     console.log('asd');
-            // });
 
 
             let dataTable = @json($dataTable);
@@ -1433,7 +1405,6 @@
                                             '</td>' +
                                             '</tr>'
                                         );
-                                    // console.log(group, i, groupIndex, total, tbodyData[i])
                                 }
                                 last = group;
 
@@ -1448,7 +1419,7 @@
                 var data = this.data();
                 let splitData = data['split_units'] ?? []
                 if (splitData.length > 0) {
-                    console.log(this, data, rowIdx.tableLoop, rowLoop)
+
                     let tableSplit = `
                                     <table class="split-table">
                                         <thead>
@@ -1522,7 +1493,6 @@
                         if (result[key][i] ?? false) {
                             result[key][i]['amount'] = dataTable[dataTable.length - 1].amount ?? 0
                         }
-                        console.log('asllll', result, key, i)
                     }
                     return result;
                 }, []);
@@ -1601,10 +1571,6 @@
                     customWhtTaxAmount,
                 };
 
-                console.log({
-                    data
-                });
-
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
                 ladda.start();
                 $.ajax({
@@ -1670,9 +1636,6 @@
                     obj[item.name] = item.value;
                     return obj;
                 }, {});
-                console.log({
-                    updatedData
-                });
                 updatedData['coa_id'] = updatedData['editCoaId'];
                 updatedData['coa_sub_id'] = updatedData['editSubCoaId'];
                 // Update the row data in DataTable
@@ -1782,6 +1745,52 @@
                 //     month: currentMonth,
                 // }, // Adjust as needed
             });
+
+            $(document).on('change', '#ppn_checkbox', function() {
+                let vatAmount = $('#vat_amount')
+                let isChecked = $(this).is(':checked')
+                let dppValue = $('#dpp_input').val().replace(/[^0-9]/g, '')
+
+                if (isChecked) {
+                    let ppn = dppValue * 0.11
+                    vatAmount.val(new Intl.NumberFormat('id-ID', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    }).format(ppn))
+                } else {
+                    vatAmount.val(0)
+                }
+            })
+
+            $(document).on('input', '#dpp_input', function() {
+                let vatCheckbox = $('#ppn_checkbox').is(':checked')
+                let vatAmount = $('#vat_amount')
+                let whtValue = $('#tax_wht')
+                let whtTaxRate = $('#amount_tax_wht').val().replace(/%/g, '')
+                let value = this.value.replace(/[^0-9]/g, '')
+
+                $(this).val(new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value))
+
+                whtValue.val(new Intl.NumberFormat('id-ID', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value * (whtTaxRate / 100)))
+
+
+
+                if (vatCheckbox) {
+                    let ppn = value * 0.11
+                    vatAmount.val(new Intl.NumberFormat('id-ID', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    }).format(ppn))
+                } else {
+                    vatAmount.val(0)
+                }
+            })
         });
     </script>
     <style>
