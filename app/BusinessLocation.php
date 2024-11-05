@@ -166,7 +166,7 @@ class BusinessLocation extends Model
             return $query->get();
         }
 
-        return $query->paginate($request->size ?? 99999999);
+        return $query->paginate($request->size ?? 15);
     }
 
     public function price_group()

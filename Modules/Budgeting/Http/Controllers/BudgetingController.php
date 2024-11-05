@@ -3191,7 +3191,7 @@ class BudgetingController extends Controller
                 });
             })
             ->orderBy('accounting_code')
-            ->paginate($request->size ?? 99999999);
+            ->paginate($request->size ?? 15);
 
         return response()->json(['data' => $chartOfAccounts]);
     }
@@ -3270,7 +3270,7 @@ class BudgetingController extends Controller
                 // });
             })
             ->orderBy('accounting_code')
-            ->paginate($request->size ?? 99999999);
+            ->paginate($request->size ?? 15);
 
         return response()->json(['data' => $chartOfAccounts]);
     }

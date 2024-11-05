@@ -86,7 +86,7 @@ class AccountingSettingsController extends Controller
 			})
 			->orderBy('accounting_code')
 			->orderBy('name')
-			->paginate($request->size ?? 99999999);
+			->paginate($request->size ?? 15);
 
 		return response()->json(['data' => $results]);
 	}
