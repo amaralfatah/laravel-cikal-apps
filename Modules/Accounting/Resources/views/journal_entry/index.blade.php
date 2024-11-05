@@ -181,6 +181,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             entity_type: entityType
                         };
                     },
@@ -193,7 +194,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

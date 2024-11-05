@@ -431,7 +431,6 @@
                 getCoa()
             });
 
-
             $(document).on('change', '#business_units_id', function() {
                 coaSubTable.ajax.reload();
             });
@@ -577,6 +576,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             business_location_id: entityId
                         };
                     },
@@ -589,7 +589,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -624,40 +627,46 @@
         }
 
         function initCoa() {
-            const entities = $('#business_entities_id').val() ?? null;
-            const sites = $('#business_sites_id').val() ?? null;
-            const category = $('#category_id').val() ?? null;
-            let data;
+            const businessEntityId = $("#business_entities_id").val();
+            const businessSiteId = $("#business_sites_id").val();
+            const departmentId = $('#category_id').val();
 
-            if (entities || sites || category) {
-                data = {
-                    business_entities_id: entities,
-                    business_sites_id: sites,
-                    category_id: category
-                };
-            }
-            $('#coa_id').select2({
-                width: '100%',
-                placeholder: "Chart of Accounts",
+            $('select#coa_id').select2({
+                placeholder: "{{ __('Charts Of Accounts') }}",
                 allowClear: true,
+                width: '100%',
                 ajax: {
-                    url: "/budget/coa-lists",
+                    url: "/accounting/chart_of_account/get-chart-of-account-options",
                     dataType: 'json',
                     delay: 250,
-                    data: data,
-                    processResults: function(res, params) {
-                        const filteredResults = res.filter(item => item.name.toLowerCase().includes(params
-                            .term?.toLowerCase() || ''));
+                    data: function(params) {
                         return {
-                            results: filteredResults.map(item => ({
+                            search: params.term,
+                            page: params.page,
+                            size: 15,
+                            business_entities_id: businessEntityId,
+                            business_sites_id: businessSiteId,
+                            department_id: departmentId,
+                            // business_units_id: $("#business_units_id").val(),
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
                                 id: item.id,
-                                text: item.name
-                            }))
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 },
             });
-
         }
 
         function filterSelectedAllEntitiesAndSites() {

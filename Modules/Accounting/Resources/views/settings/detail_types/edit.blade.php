@@ -80,8 +80,8 @@
                         </div>
                     </div>
                     <div class="card-box-body">
-                        <form
-                            action="{{ url('accounting/settings/detail_types/' . $account_detail_type->id . '/update') }}" method="POST">
+                        <form action="{{ url('accounting/settings/detail_types/' . $account_detail_type->id . '/update') }}"
+                            method="POST">
                             @csrf
                             <div class="card-box">
                                 <div class="card-box-header">
@@ -125,7 +125,8 @@
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group">
-                                                <label for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
+                                                <label
+                                                    for="accounting_code">{{ trans('accounting::lang.account_code') }}</label>
                                                 <input class="form-control" type="text" name="accounting_code"
                                                     value="{{ old('accounting_code', $account_detail_type->accounting_code) }}">
                                                 @error('accounting_code')
@@ -194,6 +195,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -205,7 +207,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

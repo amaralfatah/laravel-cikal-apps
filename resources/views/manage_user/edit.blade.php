@@ -439,6 +439,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -450,7 +451,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

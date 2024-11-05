@@ -225,6 +225,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -236,7 +237,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -258,7 +262,8 @@
                         return {
                             search: params.term,
                             page: params.page,
-                            business_location_id: entityId
+                            size: 15,
+                            business_location_id: entityId,
                         };
                     },
                     processResults: function(res) {
@@ -270,7 +275,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -294,7 +302,8 @@
                             search: params.term,
                             page: params.page,
                             business_location_id: entityId,
-                            business_site_id: siteId
+                            business_site_id: siteId,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -306,7 +315,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -326,6 +338,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -337,7 +350,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -361,6 +377,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             business_entities_id: businessEntityId,
                             business_sites_id: businessSiteId,
                             department_id: departmentId,
@@ -376,7 +393,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

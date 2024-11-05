@@ -80,15 +80,20 @@
                             <div class="col-md-3 col-sm-6">
                                 <div class="form-group">
                                     {!! Form::label('group', __('Account Group') . ':') !!}
-                                    {!! Form::select('group', [
-                                        \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
-                                        \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA,
-                                    ], null, [
-                                        'class' => 'form-control select2',
-                                        'required',
-                                        'style' => 'width: 100%;',
-                                        'placeholder' => 'All Groups',
-                                    ]) !!}
+                                    {!! Form::select(
+                                        'group',
+                                        [
+                                            \App\Enums\COAEnum::GROUP_PL => \App\Enums\COAEnum::GROUP_PL,
+                                            \App\Enums\COAEnum::GROUP_NERACA => \App\Enums\COAEnum::GROUP_NERACA,
+                                        ],
+                                        null,
+                                        [
+                                            'class' => 'form-control select2',
+                                            'required',
+                                            'style' => 'width: 100%;',
+                                            'placeholder' => 'All Groups',
+                                        ],
+                                    ) !!}
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12">
@@ -229,6 +234,7 @@
                             search: params.term,
                             page: params.page,
                             group: $('#group').val(),
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
@@ -240,7 +246,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

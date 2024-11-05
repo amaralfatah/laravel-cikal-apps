@@ -158,10 +158,10 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                         };
                     },
                     processResults: function(res) {
-                        console.log(res.data.data);
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
@@ -170,7 +170,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -192,11 +195,11 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             business_location_id: entityId
                         };
                     },
                     processResults: function(res) {
-                        console.log(res.data.data);
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
@@ -205,7 +208,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -228,6 +234,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             business_location_id: entityId,
                             business_site_id: siteId
                         };
@@ -241,7 +248,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

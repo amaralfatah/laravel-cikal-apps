@@ -164,11 +164,11 @@
                             <select name="business_sites[]" id="business-sites"
                                 class="form-control select2 @error('business_sites') is-invalid @enderror" multiple>
                                 @foreach ($business_sites as $key => $site)
-                                <option value="{{ $site->id }}"
-                                    {{ !empty($selected_business_sites) && $selected_business_sites->contains('id', $site->id) ? 'selected' : '' }}>
-                                    {{ $site->name }} - {{ $site->businessEntity->alias }}
-                                </option>
-                            @endforeach
+                                    <option value="{{ $site->id }}"
+                                        {{ !empty($selected_business_sites) && $selected_business_sites->contains('id', $site->id) ? 'selected' : '' }}>
+                                        {{ $site->name }} - {{ $site->businessEntity->alias }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -302,6 +302,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             account_type: accountType,
                         };
                     },
@@ -314,7 +315,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }
@@ -346,6 +350,7 @@
                         return {
                             search: params.term,
                             page: params.page,
+                            size: 15,
                             account_subtype_id: accountSubtypeId,
                         };
                     },
@@ -358,7 +363,10 @@
                         });
 
                         return {
-                            results: results
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
                         };
                     }
                 }

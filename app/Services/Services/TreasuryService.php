@@ -347,6 +347,9 @@ class TreasuryService
                 $query->where('payment_status', 'partial')
                     ->orWhere('payment_status', 'paid');
             })
+            ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                $ftaStatusQuery->whereIn('name', ['Verify To Payment', 'Completed']);
+            })
             ->where('budget_requests.deleted_at', null)
             ->count();
 
@@ -356,6 +359,9 @@ class TreasuryService
                 $query->where('approval_by_budget_creator', 3)
                     ->where('approval_by_budget_owner', 3)
                     ->where('approval_by_budget_controller', 3);
+            })
+            ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                $ftaStatusQuery->whereIn('name', ['Verify To Payment', 'Completed']);
             })
             ->where('budget_requests.deleted_at', null)
             ->count();
@@ -370,6 +376,9 @@ class TreasuryService
             ->whereDoesntHave('transactions', function (Builder $query) {
                 $query->where('payment_status', 'partial')
                     ->orWhere('payment_status', 'due');
+            })
+            ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                $ftaStatusQuery->whereIn('name', ['Verify To Payment', 'Completed']);
             })
             ->where('budget_requests.deleted_at', null)
             ->count();
