@@ -5,7 +5,7 @@
     <!-- Content Header (Page header) -->
     <section class="content-header no-print">
         <section class="content-header">
-            <h1 style="margin-left: -20px;margin-top:-20px">Payment 
+            <h1 style="margin-left: -20px;margin-top:-20px">Payment
                 {{-- <small>Dashboard</small> --}}
             </h1>
         </section>
@@ -267,7 +267,7 @@
         </div>
         <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
-        <div class="modal fade view_payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        <div class="modal fade View Payments Reference" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         <div class="modal fade edit_payment_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
     </section>
 @stop
@@ -511,7 +511,7 @@
 
         });
 
-        
+
 
         function urlEncodedStringToJson(urlEncodedString) {
             // Decoding URL-encoded string
@@ -537,8 +537,7 @@
             return jsonData;
         }
 
-        
+
 
     </script>
 @endsection
-

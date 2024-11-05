@@ -77,6 +77,30 @@
             @endif
         </div>
     </div>
+    <div class="row mt-10">
+        <div class="col-md-6">
+            @if (!empty($transaction->contact))
+                <div class="well">
+                    <strong>Bank Detail 1 </strong><br>
+                    <span>Account : {{ $transaction->contact->custom_field1 }}</span> <br>
+                    <span>Name : {{ $transaction->contact->custom_field2 }} </span> <br>
+                    <span>Holder Name : {{ $transaction->contact->custom_field3 }}</span> <br>
+                    <span>Address : {{ $transaction->contact->custom_field4 }}</span> <br>
+                </div>
+            @endif
+        </div>
+        <div class="col-md-6">
+            @if (!empty($transaction->contact))
+                <div class="well">
+                    <strong>Bank Detail 2 </strong><br>
+                    <span>Account : {{ $transaction->contact->custom_field5 }}</span> <br>
+                    <span>Name : {{ $transaction->contact->custom_field6 }} </span> <br>
+                    <span>Holder Name : {{ $transaction->contact->custom_field7 }}</span> <br>
+                    <span>Address : {{ $transaction->contact->custom_field8 }}</span> <br>
+                </div>
+            @endif
+        </div>
+    </div>
     <div class="row payment_row">
         <div class="col-md-4">
             <div class="form-group">
@@ -254,13 +278,13 @@
         if (!accountId) {
             toastr.error('bank account number cannot be  empty');
         }
-        
+
         const coa = $('#coa').val();
         if (!coa) {
             toastr.error('coa cannot be empty');
         }
 
-        if(!accountId || !coa) {
+        if (!accountId || !coa) {
             return false;
         }
         // $.ajax({
