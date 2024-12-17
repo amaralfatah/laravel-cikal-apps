@@ -111,6 +111,7 @@
                                         <thead>
                                             <tr>
                                                 <th> {{ trans_choice('accounting::lang.type', 1) }}</th>
+                                                <th> {{ trans_choice('accounting::general.invoice', 1) }}</th>
                                                 <th> {{ trans_choice('accounting::lang.gl_code', 1) }}</th>
                                                 <th> {{ trans_choice('accounting::lang.account', 1) }}</th>
                                                 <th>{{ __('Description') }}</th>
@@ -119,11 +120,20 @@
                                             </tr>
                                         </thead>
                                         <tbody>
+                                            @php
+                                                $totalDebit = 0;
+                                                $totalCredit = 0;
+                                            @endphp
                                             @foreach ($data as $key)
                                                 <tr>
                                                     <td>
                                                         @if (!empty($key->chart_of_account))
                                                             {{ $key->chart_of_account->account_type_label }}
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if (!empty($key->transaction_number))
+                                                            {{ $key->transaction_number }}
                                                         @endif
                                                     </td>
                                                     <td>
@@ -142,16 +152,34 @@
                                                     <td>
                                                         @if (!empty($key->debit))
                                                             <span class='text-red'>{{ number_format($key->debit, 2) }}</span>
+                                                            @php
+                                                                $totalDebit += $key->debit;
+                                                            @endphp
                                                         @endif
                                                     </td>
                                                     <td>
                                                         @if (!empty($key->credit))
                                                             {{ number_format($key->credit, 2) }}
+                                                            @php
+                                                                $totalCredit += $key->credit;
+                                                            @endphp
                                                         @endif
                                                     </td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="4"></th>
+                                                <th class="text-right"><strong>Total</strong></th>
+                                                <th>
+                                                    <span class="text-red"><strong>{{ number_format($totalDebit, 2) }}</strong></span>
+                                                </th>
+                                                <th>
+                                                    <strong>{{ number_format($totalCredit, 2) }}</strong>
+                                                </th>
+                                            </tr>
+                                        </tfoot>
 
                                     </table>
 

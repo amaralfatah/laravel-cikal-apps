@@ -40,6 +40,8 @@ class ReconcileController extends Controller
             'ending_date'         => ['required'],
             'chart_of_account_id' => ['required'],
         ]);
+        $ending_balance = str_replace('.', '', $request->ending_balance);
+        $request->merge(['ending_balance' => (int) $ending_balance]);
 
         $computed_data    = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
         $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {

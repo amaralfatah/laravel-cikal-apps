@@ -85,6 +85,7 @@
 							<label for="amount"
 								class="control-label">{{ trans_choice('accounting::lang.amount', 1) }}</label>
 							<input type="text" name="amount" v-model="amount" id="amount"
+								@input="formatAmount" 
 								class="form-control numeric @error('amount') is-invalid @enderror" required>
 							@error('amount')
 							<span class="invalid-feedback" role="alert">
@@ -264,6 +265,20 @@
                     this.debit == this.credit;
             },
 
+        },
+		methods: {
+            formatAmount(event) {
+				let value = event.target.value;
+
+				// Hapus semua karakter kecuali angka
+				let numericValue = value.replace(/[^\d]/g, '');
+
+				// Format angka ke format Rupiah (ribuan pake titik)
+				let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+				// Tambahkan simbol Rp di depan
+				this.amount = formatted;
+            },
         },
     });
 
