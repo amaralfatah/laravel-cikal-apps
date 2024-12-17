@@ -40,6 +40,8 @@ class ReconcileController extends Controller
             'chart_of_account_id' => ['required'],
             'chart_of_sub_account_id' => ['required_if:has_sub_accounts,1'],
         ]);
+        $ending_balance = str_replace('.', '', $request->ending_balance);
+        $request->merge(['ending_balance' => (int) $ending_balance]);
 
         $computed_data = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
 

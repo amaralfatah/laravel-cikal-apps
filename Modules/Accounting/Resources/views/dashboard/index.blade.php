@@ -188,7 +188,7 @@
                                             </td>
                                             <td>
                                                 <span>{{ currency_code() }}
-                                                    {{ $chart_of_accounts->where('account_type', $account_type)->sum('current_balance') }}
+                                                    {{ number_format($chart_of_accounts->where('account_type', $account_type)->sum('current_balance'), 2) }}
                                                 </span>
                                             </td>
                                         </tr>
