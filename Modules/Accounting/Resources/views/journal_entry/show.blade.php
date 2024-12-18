@@ -132,8 +132,8 @@
                                                         @endif
                                                     </td>
                                                     <td>
-                                                        @if (!empty($key->transaction_number))
-                                                            {{ $key->transaction_number }}
+                                                        @if (!empty($key->budget_request->invoice_number))
+                                                            {{ $key->budget_request->invoice_number }}
                                                         @endif
                                                     </td>
                                                     <td>

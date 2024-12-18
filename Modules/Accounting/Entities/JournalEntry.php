@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\User;
+use Modules\Budgeting\Entities\BudgetRequests;
 
 class JournalEntry extends Model
 {
@@ -24,6 +25,15 @@ class JournalEntry extends Model
 		return $this->hasOne(BusinessLocation::class, 'id', 'location_id')
 			->where('business_locations.business_id', session('business.id'))
 			->withDefault();
+	}
+
+	public function budget_request(): HasOne
+	{
+		return $this->hasOne(BudgetRequests::class, 'coa', 'chart_of_account_id')
+			->withDefault([
+				'budget_no' => "-",
+				'invoice_number' => "-"
+			]);
 	}
 
 	public function entities(): HasOne
