@@ -291,4 +291,74 @@ class JournalEntryController extends Controller
 
 		return response()->json(['data' => $chartOfAccounts]);
 	}
+
+	/**
+	 * Get paginated list of parent account options.
+	 * 
+	 * @param  \Illuminate\Http\Request $request
+	 * @return \Illuminate\Http\JsonResponse
+	 */
+	public function getJournalEntryIdOptions(Request $request)
+	{
+		if (!$request->ajax()) {
+			abort(404);
+		}
+		// dd($request->all());
+		$journal_entry = JournalEntry::query()
+		->leftJoin("business_locations", "business_locations.id", "journal_entries.location_id")
+		->leftJoin("business_locations_sites", "business_locations_sites.id", "journal_entries.business_sites_id")
+		->leftJoin("business_units", "business_units.id", "journal_entries.business_units_id")
+		->where('business_locations.business_id', session('business.id'))
+		->leftJoin("chart_of_accounts", "chart_of_accounts.id", "journal_entries.chart_of_account_id")
+		->leftJoin("account_subtypes", "account_subtypes.id", "chart_of_accounts.account_subtype_id")
+		->leftJoin("account_detail_types", "account_detail_types.id", "chart_of_accounts.account_detail_type_id")
+		->leftJoin("users", "users.id", "journal_entries.created_by_id")
+		->selectRaw("journal_entries.id,
+			journal_entries.created_by_id,
+			journal_entries.location_id,
+			journal_entries.created_at as date,
+			journal_entries.debit,
+			journal_entries.credit,
+			journal_entries.transaction_number,
+			business_locations.name business_location,
+			business_locations_sites.name entities_name,
+			business_units.name units_name,
+			chart_of_accounts.account_type,
+			chart_of_accounts.name account_name,
+			account_subtypes.name account_subtype,
+			account_detail_types.name account_detail_type
+		")
+		->addSelect(DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as created_by"))
+		->groupBy('journal_entries.transaction_number')
+		->orderByDesc('journal_entries.created_at');
+		if ($request->has(['start', 'end'])) {
+			$journal_entry->whereBetween('journal_entries.date', [$request->start, $request->end]);
+		}
+	
+		if ($request->has(['start', 'end'])) {
+			$journal_entry->whereBetween('journal_entries.date', [$request->start, $request->end]);
+		}
+	
+		// Filter berdasarkan location_id (entityId)
+		if ($request->filled('entityId')) {
+			$journal_entry->where('journal_entries.location_id', $request->entityId);
+		}
+	
+		// Filter berdasarkan business_sites_id (siteId)
+		if ($request->filled('siteId')) {
+			$journal_entry->where('journal_entries.business_sites_id', $request->siteId);
+		}
+	
+		// Filter berdasarkan business_units_id (unitId)
+		if ($request->filled('unitId')) {
+			$journal_entry->where('journal_entries.business_units_id', $request->unitId);
+		}
+
+		// Paginate hasil query
+		$journal_entry = $journal_entry->paginate($request->size ?? 15);
+		// dd($query->get());
+		// $chartOfAccounts = JournalEntry::forBusiness()
+
+		return response()->json(['data' => $journal_entry]);
+	}
 }

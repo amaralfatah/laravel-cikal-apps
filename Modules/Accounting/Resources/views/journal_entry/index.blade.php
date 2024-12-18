@@ -37,8 +37,45 @@
                                     </a>
                                 </div>
                                 <div class="row">
-                                    @if (empty($only) || in_array('entity_type', $only))
+                                    @if (empty($only) || in_array('chart_of_account_id', $only))
                                         <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('chart_of_account_id', __('Accounts') . ':') !!}
+                                                {!! Form::select('chart_of_account_id', [], null, [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width:100%',
+                                                    'data-placeholder' => __('All Accounts'),
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('journal_entry_list_filter_entry_id', $only))
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('journal_entry_list_filter_entry_id', trans_choice('accounting::lang.entry', 1) . " " . trans_choice('accounting::lang.id', 1) . ':') !!}
+                                                <select id="journal_entry_list_filter_entry_id"
+                                                name="journal_entry_list_filter_entry_id" class="form-control">
+                                                    <!-- Select2 -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('journal_entry_list_filter_date_range', $only))
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                {!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
+                                                {!! Form::text('journal_entry_list_filter_date_range', null, [
+                                                    'placeholder' => __('lang_v1.select_a_date_range'),
+                                                    'class' => 'form-control app-daterange-picker',
+                                                    'readonly',
+                                                ]) !!}
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="row">
+                                    @if (empty($only) || in_array('entity_type', $only))
+                                        <div class="col-md-3">
                                             <div class="form-group">
                                                 {!! Form::label('entity_type', __('Entity type') . ':') !!}
                                                 {!! Form::select(
@@ -60,27 +97,39 @@
                                             </div>
                                         </div>
                                     @endif
-                                    @if (empty($only) || in_array('chart_of_account_id', $only))
-                                        <div class="col-md-4">
+                                    @if (empty($only) || in_array('journal_entry_list_filter_location_id', $only))
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                {!! Form::label('chart_of_account_id', __('Accounts') . ':') !!}
-                                                {!! Form::select('chart_of_account_id', [], null, [
-                                                    'class' => 'form-control select2',
-                                                    'style' => 'width:100%',
-                                                    'data-placeholder' => __('All Accounts'),
-                                                ]) !!}
+                                                <label
+                                                    for="journal_entry_list_filter_location_id">{{ __('lang_v1.business_location') }}</label>
+                                                <select id="journal_entry_list_filter_location_id"
+                                                    name="journal_entry_list_filter_location_id" class="form-control">
+                                                    <!-- Select2 -->
+                                                </select>
                                             </div>
                                         </div>
                                     @endif
-                                    @if (empty($only) || in_array('journal_entry_list_filter_date_range', $only))
-                                        <div class="col-md-4">
+                                    @if (empty($only) || in_array('journal_entry_list_filter_site_id', $only))
+                                        <div class="col-md-3">
                                             <div class="form-group">
-                                                {!! Form::label('journal_entry_list_filter_date_range', __('report.date_range') . ':') !!}
-                                                {!! Form::text('journal_entry_list_filter_date_range', null, [
-                                                    'placeholder' => __('lang_v1.select_a_date_range'),
-                                                    'class' => 'form-control app-daterange-picker',
-                                                    'readonly',
-                                                ]) !!}
+                                                <label
+                                                    for="journal_entry_list_filter_site_id">{{ __('lang_v1.business_site') }}</label>
+                                                <select id="journal_entry_list_filter_site_id"
+                                                    name="journal_entry_list_filter_site_id" class="form-control">
+                                                    <!-- Select2 -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if (empty($only) || in_array('journal_entry_list_filter_unit_id', $only))
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label
+                                                    for="journal_entry_list_filter_unit_id">{{ __('lang_v1.business_unit') }}</label>
+                                                <select id="journal_entry_list_filter_unit_id"
+                                                    name="journal_entry_list_filter_unit_id" class="form-control">
+                                                    <!-- Select2 -->
+                                                </select>
                                             </div>
                                         </div>
                                     @endif
@@ -166,6 +215,184 @@
 
 @section('javascript')
     <script>
+        function initFilterEntitySelect2() {
+            $('#journal_entry_list_filter_location_id').select2({
+                width: '100%',
+                placeholder: "All Entities",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            size: 15,
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterSiteSelect2() {
+            const entityId = $('#journal_entry_list_filter_location_id').val();
+
+            $('#journal_entry_list_filter_site_id').select2({
+                width: '100%',
+                placeholder: "All Sites",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-site-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            size: 15,
+                            business_location_id: entityId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterUnitSelect2() {
+            const entityId = $('#journal_entry_list_filter_location_id').val();
+            const siteId = $('#journal_entry_list_filter_site_id').val();
+
+            $('#journal_entry_list_filter_unit_id').select2({
+                width: '100%',
+                placeholder: "All Units",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-unit-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            size: 15,
+                            business_location_id: entityId,
+                            business_site_id: siteId
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
+        function initFilterentryIDSelect2() {
+            $('#journal_entry_list_filter_entry_id').select2({
+                width: '100%',
+                placeholder: "All Entry ID",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/journal-entry/get-journal-entryid-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        let start, end;
+                        const dateRangeElement = $('#journal_entry_list_filter_date_range');
+
+                        // Cek apakah ada nilai di #journal_entry_list_filter_date_range
+                        if (dateRangeElement.val()) {
+                            start = dateRangeElement.data('daterangepicker').startDate.format('YYYY-MM-DD');
+                            end = dateRangeElement.data('daterangepicker').endDate.format('YYYY-MM-DD');
+                        }
+
+                        // Kirim parameter sesuai dengan kondisi
+                        const requestData = {
+                            search: params.term,
+                            page: params.page,
+                            size: 15
+                        };
+
+                       // Ambil nilai entityId, siteId, dan unitId
+                        const entityId = $('#journal_entry_list_filter_location_id').val();
+                        const siteId = $('#journal_entry_list_filter_site_id').val();
+                        const unitId = $('#journal_entry_list_filter_unit_id').val();
+
+                        if (start && end) {
+                            requestData.start = start;
+                            requestData.end = end;
+                        }
+                        if (entityId) {
+                            requestData.entityId = entityId;
+                        }
+                        if (siteId) {
+                            requestData.siteId = siteId;
+                        }
+                        if (unitId) {
+                            requestData.unitId = unitId;
+                        }
+                        return requestData;
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.transaction_number,
+                                text: item.transaction_number
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
         function initChartOfAccountSelect2() {
             const entityType = $('#entity_type').val() || '';
 
@@ -250,6 +477,10 @@
         $(document).ready(function() {
             initChartOfAccountSelect2();
             initDateRangePicker();
+            initFilterEntitySelect2();
+            initFilterSiteSelect2();
+            initFilterUnitSelect2();
+            initFilterentryIDSelect2();
 
             const journal_table = $('#data-table').DataTable({
                 width: '100%',
@@ -272,9 +503,21 @@
                         }
 
                         d.entity_type = $('#entity_type').val();
-                        d.business_sites_id = $('#journal_entry_list_filter_site_id').val();
-                        d.location_id = $('#journal_entry_list_filter_location_id').val();
-                        d.business_units_id = $('#journal_entry_list_filter_unit_id').val();
+                        // d.business_sites_id = $('#journal_entry_list_filter_site_id').val();
+                        if ($('#journal_entry_list_filter_site_id').val()) {
+                            d.business_sites_id = $('#journal_entry_list_filter_site_id').val();
+                        }
+                        // d.location_id = $('#journal_entry_list_filter_location_id').val();
+                        if ($("#journal_entry_list_filter_location_id").val()) {
+                            d.location_id = $('#journal_entry_list_filter_location_id').val();
+                        }
+                        // d.business_units_id = $('#journal_entry_list_filter_unit_id').val();
+                        if ($("#journal_entry_list_filter_unit_id").val()) {
+                            d.business_units_id = $('#journal_entry_list_filter_unit_id').val();
+                        }
+                        if ($('#journal_entry_list_filter_entry_id').val()) {
+                            d.entry_id = $('#journal_entry_list_filter_entry_id').val();
+                        }
                         d.chart_of_account_id = $('#chart_of_account_id').val();
 
                         if ($('#journal_entry_list_filter_source').length) {
