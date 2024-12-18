@@ -180,6 +180,7 @@ class JournalEntryController extends Controller
 			->with('entities')
 			->with('units')
 			->with('transactions')
+			->with('budget_request')
 			->get();
 		return view('accounting::journal_entry.show', compact('data'));
 	}
