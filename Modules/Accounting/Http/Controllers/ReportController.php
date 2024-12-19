@@ -387,7 +387,16 @@ class ReportController extends Controller
 				});
 			})
 			->where('chart_of_accounts.business_id', session('business.id'))
-			->selectRaw("chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit, account_subtypes.name account_subtype, account_subtypes.id account_subtype_id")
+			->selectRaw("
+				chart_of_accounts.name,
+				chart_of_accounts.gl_code,
+				chart_of_accounts.account_type,
+				business_locations.name as business_location,
+				SUM(journal_entries.debit) as debit,
+				SUM(journal_entries.credit) as credit,
+				account_subtypes.name as account_subtype,
+				account_subtypes.id as account_subtype_id
+			")
 			->groupBy("chart_of_accounts.id")
 			->orderBy('account_type')
 			->when($business_sites_id, function ($query) use ($business_sites_id) {
@@ -846,7 +855,23 @@ class ReportController extends Controller
 				$query->where('journal_entries.business_units_id', $business_units_id);
 			})
 			->where('business_locations.business_id', session('business.id'))
-			->selectRaw("journal_entries.id,journal_entries.created_by_id,journal_entries.location_id,journal_entries.date,journal_entries.debit,journal_entries.credit,journal_entries.transaction_number,business_locations.name business_location,chart_of_accounts.account_type,chart_of_accounts.name account_name,concat(users.first_name,' ',users.last_name) created_by, account_subtypes.name account_subtype, account_detail_types.name account_detail_type")
+			->selectRaw("
+				journal_entries.id,
+				journal_entries.created_by_id,
+				journal_entries.location_id,
+				journal_entries.date,
+				journal_entries.transaction_number,
+				SUM(journal_entries.debit) as debit,
+				SUM(journal_entries.credit) as credit,
+				(SUM(journal_entries.debit) - SUM(journal_entries.credit)) as balance,
+				business_locations.name as business_location,
+				chart_of_accounts.account_type,
+				chart_of_accounts.name as account_name,
+				concat(users.first_name,' ',users.last_name) as created_by,
+				account_subtypes.name as account_subtype,
+				account_detail_types.name as account_detail_type
+			")
+			->groupBy('chart_of_accounts.account_type')
 			->get();
 
 		$compact_data = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'account_types', 'businessSites', 'businessUnits');
