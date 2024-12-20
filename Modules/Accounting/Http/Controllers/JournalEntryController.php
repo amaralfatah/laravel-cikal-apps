@@ -103,7 +103,7 @@ class JournalEntryController extends Controller
 		foreach ($request->journal_entry_data as $data) {
 			try {
 				DB::beginTransaction();
-
+				$amount = preg_replace('/[^0-9]/', '', $data['amount']);
 				$payment_detail                   = new PaymentDetail();
 				$payment_detail->created_by_id    = Auth::id();
 				$payment_detail->payment_type_id  = $request->payment_type_id;
@@ -126,7 +126,7 @@ class JournalEntryController extends Controller
 				$date                               = explode('-', $request->date);
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
-				$journal_entry->debit               = $data['amount'];
+				$journal_entry->debit               = $amount;
 				$journal_entry->manual_entry        = 1;
 				$journal_entry->notes               = $data['notes'];
 				$journal_entry->save();
@@ -146,7 +146,7 @@ class JournalEntryController extends Controller
 				$date                               = explode('-', $request->date);
 				$journal_entry->month               = $date[1];
 				$journal_entry->year                = $date[0];
-				$journal_entry->credit              = $data['amount'];
+				$journal_entry->credit              = $amount;
 				$journal_entry->manual_entry        = 1;
 				$journal_entry->notes               = $data['notes'];
 				$journal_entry->save();
