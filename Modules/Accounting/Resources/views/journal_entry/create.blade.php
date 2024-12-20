@@ -28,7 +28,7 @@
 				@component('accounting::components.box')
 					@slot('body')
 						<section class="content">
-							<form method="post" action="{{ url('accounting/journal-entry/store') }}">
+							<form method="post" action="{{ url('accounting/journal-entry/store') }}" @submit.prevent="prepareDataBeforeSubmit($event)">
 								{{ csrf_field() }}
 								<div class="card card-bordered card-preview">
 									<div class="card-body">
@@ -212,9 +212,10 @@
 																<div class="form-group">
 																	<label for="amount"
 																	       class="control-label">{{ trans_choice('accounting::lang.amount', 1) }}</label>
-																	<input type="number"
+																	<input type="text"
 																	       :name="`journal_entry_data[${index}][amount]`"
-																	       v-model="journal_entry_data[index].amount"
+																		   :value="number_format(journal_entry_data[index].amount)"
+																		   @input="handle_input(index, $event.target.value)"
 																	       id="amount"
 																	       class="form-control numeric @error('amount') is-invalid @enderror"
 																	       required>
@@ -326,6 +327,40 @@
                         this.add_row();
                     }
                 },
+
+				prepareDataBeforeSubmit(e) {
+					const inputs = document.querySelectorAll('input[name^="journal_entry_data["]'); // Select all input fields related to journal_entry_data
+
+					inputs.forEach(input => {
+						// Bersihkan separator koma dari value input
+						input.value = input.value.replace(/,/g, ''); 
+					});
+
+					// Submit form setelah data diproses
+					this.$nextTick(() => {
+						e.target.submit(); 
+					});
+				},
+
+				handle_input(index, value) {
+					// Hapus semua karakter non-angka
+					const raw_value = value.replace(/[^\d]/g, ''); // Hanya angka
+
+					if (!isNaN(raw_value) && raw_value !== '') {
+						// Simpan angka mentah (tanpa separator) ke data
+						this.$set(this.journal_entry_data, index, {
+							...this.journal_entry_data[index],
+							amount: parseInt(raw_value),
+						});
+					} else {
+						// Kosongkan jika input tidak valid
+						this.$set(this.journal_entry_data, index, {
+							...this.journal_entry_data[index],
+							amount: '',
+						});
+					}
+				},
+
 
                 add_row() {
                     this.journal_entry_data.push({
