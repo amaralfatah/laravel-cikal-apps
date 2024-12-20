@@ -194,6 +194,7 @@
 											<thead>
 											<tr>
 												<th>{{ trans_choice('accounting::lang.date', 1) }}</th>
+												<th>{{ trans_choice('accounting::lang.doc_number', 1) }}</th>
 												<th>{{ trans_choice('accounting::general.gl_code', 1) }}</th>
 												<th style="text-align:right">{{ trans_choice('accounting::lang.description', 1) }}</th>
 												<th style="text-align:right">{{ trans_choice('accounting::general.debit', 1) }}</th>
@@ -215,6 +216,7 @@
 												@endphp
 												<tr>
 													<td>{{ $key->date }}</td>
+													<td>{{ $key->transaction_number }}</td>
 													<td>{{ $chart_of_account->gl_code }}</td>
 													<td>{{ $key->notes }}</td>
 													<td style="text-align:right">
@@ -231,7 +233,7 @@
 											</tbody>
 											<tfoot>
 											<tr>
-												<td colspan="3"><b>{{ trans_choice('accounting::lang.total', 1) }}
+												<td colspan="4"><b>{{ trans_choice('accounting::lang.total', 1) }}
 														({{ $currency_code }})</b>
 												</td>
 												<td style="text-align:right"><b>{{ number_format($total_debit, 2) }}</b>

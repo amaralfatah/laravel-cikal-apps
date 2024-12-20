@@ -5,16 +5,15 @@ namespace Modules\Accounting\Http\Controllers;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
-use Modules\Accounting\Entities\BusinessLocation;
-use Modules\Accounting\Services\FlashService;
-use Modules\Accounting\Entities\PaymentDetail;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
+use Modules\Accounting\Entities\PaymentDetail;
+use Modules\Accounting\Services\FlashService;
 
 class ReconcileController extends Controller
 {
@@ -32,6 +31,51 @@ class ReconcileController extends Controller
         return view('accounting::reconcile.index', compact('chart_of_accounts', 'business_locations', 'businessSites', 'businessUnits'));
     }
 
+//    public function start_reconcile(Request $request)
+//    {
+//        $request->validate([
+//            'opening_balance'     => ['required'],
+//            'ending_balance'      => ['required'],
+//            'ending_date'         => ['required'],
+//            'chart_of_account_id' => ['required'],
+//        ]);
+//
+//        $computed_data    = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+//        $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
+//            $query->where('date', '<=', $request->ending_date);
+//        })
+//            ->forBusiness()
+//            ->find($request->chart_of_account_id);
+//
+//        if (!$chart_of_account) {
+//            (new FlashService())->onWarning(trans('accounting::general.chart_of_account_has_no_journal_entries', [
+//                'chart_of_account_name' => $request->chart_of_account_name
+//            ]));
+//            return redirect('accounting/reconcile');
+//        }
+//
+//        $difference = $request->ending_balance - $chart_of_account->current_balance;
+//
+//        $data = [
+//            'chart_of_accounts'   => ChartOfAccount::with('account_subtype')->orderBy('gl_code')->get(),
+//            'chart_of_account_id' => $chart_of_account->id,
+//            'business_locations'   => BusinessLocation::forDropdown(session('business.id'), false),
+//            'businessSites'   => BusinessEntities::forDropdown(session('business.id'), false),
+//            'businessUnits'   => BusinessUnits::forDropdown(session('business.id'), false),
+//        ];
+//
+//        $computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum('debit');
+//        $computed_data['no_debit']     = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
+//        $computed_data['total_credit'] = $chart_of_account->journal_entries_not_reversed->sum('credit');
+//        $computed_data['no_credit']    = $chart_of_account->journal_entries_not_reversed->where('credit', '!=', null)->count();
+//
+//        $computed_data['currency_code']    = currency_code();
+//        $computed_data['chart_of_account'] = $chart_of_account;
+//        $computed_data['difference']       = $difference;
+//
+//        return view('accounting::reconcile.start_reconcile', array_merge($computed_data, $data));
+//    }
+
     public function start_reconcile(Request $request)
     {
         $request->validate([
@@ -39,14 +83,18 @@ class ReconcileController extends Controller
             'ending_balance'      => ['required'],
             'ending_date'         => ['required'],
             'chart_of_account_id' => ['required'],
+            'chart_of_sub_account_id' => ['required_if:has_sub_accounts,1'],
         ]);
 
-        $computed_data    = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+        $computed_data = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+
+        $account_id = $request->chart_of_sub_account_id ?? $request->chart_of_account_id;
+
         $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
             $query->where('date', '<=', $request->ending_date);
         })
             ->forBusiness()
-            ->find($request->chart_of_account_id);
+            ->find($account_id);
 
         if (!$chart_of_account) {
             (new FlashService())->onWarning(trans('accounting::general.chart_of_account_has_no_journal_entries', [
@@ -64,6 +112,10 @@ class ReconcileController extends Controller
             'businessSites'   => BusinessEntities::forDropdown(session('business.id'), false),
             'businessUnits'   => BusinessUnits::forDropdown(session('business.id'), false),
         ];
+
+        if ($request->has('chart_of_sub_account_id')) {
+            $data['chart_of_sub_account_id'] = $request->chart_of_sub_account_id;
+        }
 
         $computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum('debit');
         $computed_data['no_debit']     = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
