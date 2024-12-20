@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Account;
-use App\Business;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessSchoolType;
 use App\BusinessUnits;
-use App\Enums\ApprovalStatusEnum;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\SellingPriceGroup;
+use App\Services\CoreServices;
+use App\Transaction;
 use App\Utils\ModuleUtil;
 use App\Utils\Util;
 use Exception;
@@ -20,17 +20,11 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use JetBrains\PhpStorm\NoReturn;
-use Modules\Accounting\Entities\Budget;
 use Modules\Accounting\Entities\Category;
-use Modules\Accounting\Entities\ChartOfAccount;
-use Modules\Budgeting\Entities\ShareBillRate;
+use Modules\Accounting\Entities\CoaSub;
 use Modules\Budgeting\Services\BudgetService;
 use Spatie\Permission\Models\Permission;
-use App\Services\CoreServices;
-use App\Transaction;
 
 class BusinessUnitController extends Controller
 {
@@ -165,60 +159,6 @@ class BusinessUnitController extends Controller
         return view('business_unit.index');
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return array|string
-     */
-    public function create()
-    {
-
-        $business_id = request()->session()->get('user.business_id');
-        $categories = Category::forDropdown($business_id, 'hrm_department');
-        $businessLocations = BusinessLocation::forDropdown($business_id);
-        $businessEntities = BusinessEntities::forDropdown($business_id);
-        $schoolType = BusinessSchoolType::forDropdown($business_id);
-
-        //Check if subscribed or not, then check for location quota
-        if (!$this->moduleUtil->isSubscribed($business_id)) {
-            return $this->moduleUtil->expiredResponse();
-        } elseif (!$this->moduleUtil->isQuotaAvailable('locations', $business_id)) {
-            return $this->moduleUtil->quotaExpiredResponse('locations', $business_id);
-        }
-
-        $invoice_layouts = InvoiceLayout::where('business_id', $business_id)
-            ->get()
-            ->pluck('name', 'id');
-
-        $invoice_schemes = InvoiceScheme::where('business_id', $business_id)
-            ->get()
-            ->pluck('name', 'id');
-
-        $price_groups = SellingPriceGroup::forDropdown($business_id);
-
-        $payment_types = $this->commonUtil->payment_types(null, false, $business_id);
-
-        //Accounts
-        $accounts = [];
-        if ($this->commonUtil->isModuleEnabled('account')) {
-            $accounts = Account::forDropdown($business_id, true, false);
-        }
-
-        return view('business_unit.create')
-            ->with(compact(
-                'invoice_layouts',
-                'invoice_schemes',
-                'price_groups',
-                'payment_types',
-                'accounts',
-                'businessLocations',
-                'businessEntities',
-                'schoolType',
-                'categories'
-            ));
-    }
-
     /**
      * Store a newly created resource in storage.
      *
@@ -279,6 +219,59 @@ class BusinessUnitController extends Controller
         // return redirect()->route('business-units.index')->with('status', $output);
         // return redirect()->url('/business-units')->with('status', $output);
         // return redirect()->route('business-units.index')->with('status', 'Business unit created successfully!');
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return array|string
+     */
+    public function create()
+    {
+
+        $business_id = request()->session()->get('user.business_id');
+        $categories = Category::forDropdown($business_id, 'hrm_department');
+        $businessLocations = BusinessLocation::forDropdown($business_id);
+        $businessEntities = BusinessEntities::forDropdown($business_id);
+        $schoolType = BusinessSchoolType::forDropdown($business_id);
+
+        //Check if subscribed or not, then check for location quota
+        if (!$this->moduleUtil->isSubscribed($business_id)) {
+            return $this->moduleUtil->expiredResponse();
+        } elseif (!$this->moduleUtil->isQuotaAvailable('locations', $business_id)) {
+            return $this->moduleUtil->quotaExpiredResponse('locations', $business_id);
+        }
+
+        $invoice_layouts = InvoiceLayout::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
+
+        $invoice_schemes = InvoiceScheme::where('business_id', $business_id)
+            ->get()
+            ->pluck('name', 'id');
+
+        $price_groups = SellingPriceGroup::forDropdown($business_id);
+
+        $payment_types = $this->commonUtil->payment_types(null, false, $business_id);
+
+        //Accounts
+        $accounts = [];
+        if ($this->commonUtil->isModuleEnabled('account')) {
+            $accounts = Account::forDropdown($business_id, true, false);
+        }
+
+        return view('business_unit.create')
+            ->with(compact(
+                'invoice_layouts',
+                'invoice_schemes',
+                'price_groups',
+                'payment_types',
+                'accounts',
+                'businessLocations',
+                'businessEntities',
+                'schoolType',
+                'categories'
+            ));
     }
 
     /**
@@ -530,6 +523,36 @@ class BusinessUnitController extends Controller
             ->with(compact('data'))
             ->render();
     }
+
+    public function getSubChartOfAccount(Request $request)
+    {
+        if (!$request->ajax()) {
+            abort(404);
+        }
+
+        $request->validate([
+            'chart_of_account_id' => 'required'
+        ]);
+
+        try {
+            $sub_accounts = CoaSub::select(['id', 'name', 'gl_code'])
+                ->where('coa_id', $request->chart_of_account_id)
+                ->where('is_active', 1)
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $sub_accounts
+            ]);
+
+        } catch(\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function getBalanceCoa(Request $request)
     {
         return $this->coreServices->getBalanceCOA($request);
