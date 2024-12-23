@@ -256,66 +256,68 @@
 
 		</div>
 	</section>
+	<script>
+		const app = new Vue({
+			el: '#vue-app',
+			data: {
+				opening_balance: "{{ $opening_balance }}",
+				ending_balance: "{{ $ending_balance }}",
+				ending_date: "{{ $ending_date }}",
+				difference: "{{ $difference }}",
+				chart_of_account_id: parseInt("{{ $chart_of_account_id }}"),
+				chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
+				chart_of_account: {!! $chart_of_account !!},
+			},
+
+			methods: {
+				storeReconciliation() {
+					const form = document.getElementById('store_reconcile_form');
+
+					if (this.difference != 0) {
+						swal({
+							title: 'Hold on',
+							text: 'The difference is not zero. Proceed?',
+							icon: 'warning',
+							buttons: true,
+							dangerMode: true,
+						})
+								.then((clickedOk) => {
+									if (clickedOk) {
+										form.submit();
+									}
+								});
+					} else {
+						form.submit();
+					}
+				},
+
+				storeUndoReconciliation() {
+					const form = document.getElementById('undo_last_reconcile_form');
+
+					swal({
+						title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
+						text: 'This action may not be reversible',
+						icon: 'warning',
+						buttons: true,
+						dangerMode: true,
+					})
+							.then((clickedOk) => {
+								if (clickedOk) {
+									form.submit();
+								}
+							});
+				},
+			},
+		});
+	</script>
+	<script>
+		$('#journal_entries_table').DataTable({
+			'ordering': false,
+		});
+	</script>
 @stop
 
 @section('javascript')
-	<script>
-        const app = new Vue({
-            el: '#vue-app',
-            data: {
-                opening_balance: "{{ $opening_balance }}",
-                ending_balance: "{{ $ending_balance }}",
-                ending_date: "{{ $ending_date }}",
-                difference: "{{ $difference }}",
-                chart_of_account_id: parseInt("{{ $chart_of_account_id }}"),
-                chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                chart_of_account: {!! $chart_of_account !!},
-            },
 
-            methods: {
-                storeReconciliation() {
-                    const form = document.getElementById('store_reconcile_form');
 
-                    if (this.difference != 0) {
-                        swal({
-                            title: 'Hold on',
-                            text: 'The difference is not zero. Proceed?',
-                            icon: 'warning',
-                            buttons: true,
-                            dangerMode: true,
-                        })
-                            .then((clickedOk) => {
-                                if (clickedOk) {
-                                    form.submit();
-                                }
-                            });
-                    } else {
-                        form.submit();
-                    }
-                },
-
-                storeUndoReconciliation() {
-                    const form = document.getElementById('undo_last_reconcile_form');
-
-                    swal({
-                        title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
-                        text: 'This action may not be reversible',
-                        icon: 'warning',
-                        buttons: true,
-                        dangerMode: true,
-                    })
-                        .then((clickedOk) => {
-                            if (clickedOk) {
-                                form.submit();
-                            }
-                        });
-                },
-            },
-        });
-	</script>
-	<script>
-        $('#journal_entries_table').DataTable({
-            'ordering': false,
-        });
-	</script>
 @endsection
