@@ -7,6 +7,7 @@
 require('./bootstrap');
 
 import Vue from 'vue';
+window.Vue = Vue;
 
 /**
  * Next, we will create a fresh Vue application instance and attach it to
@@ -14,7 +15,7 @@ import Vue from 'vue';
  * or customize the JavaScript scaffolding to fit your unique needs.
  */
 
-Vue.component('example', require('./components/Example.vue'));
+Vue.component('example', require('./components/Example.vue').default);
 
 Vue.component(
     'passport-clients',

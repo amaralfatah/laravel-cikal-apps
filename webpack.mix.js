@@ -11,7 +11,14 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/js/app.js', 'public/js/init.js').vue()
+mix.js('resources/js/app.js', 'public/js/init.js')
+    .options({
+        vue: {
+            version: 2,
+            runtimeOnly: true
+        }
+    })
+    .vue()
     .sass('resources/sass/app.scss', 'public/css/init.css')
     .combine([
         'public/js/init.js',
