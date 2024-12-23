@@ -83,7 +83,7 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 
-		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', financial_year_start_date())->get()->sum('amount');
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', financial_year_start_date())->get()->sum('debit');
 		$labels[] = '';
 
 		$title = trans('accounting::lang.current') . ' ' . trans_choice('accounting::general.financial_year', 1);
@@ -101,7 +101,7 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 
-		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', thirty_days_ago())->get()->sum('amount');
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', thirty_days_ago())->get()->sum('debit');
 		$labels[] = '';
 
 		$title = trans('accounting::lang.last') . ' 30 ' . trans_choice('accounting::lang.day', 2);
