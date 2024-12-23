@@ -36,74 +36,19 @@
 @stop
 
 @section('javascript')
-	<script>
-        const app = new Vue({
-            el: '#vue-app',
-            data: {
-                ending_balance: "{{ old('ending_balance') }}",
-                ending_date: "{{ old('ending_date') }}",
-                chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}"),
-                entity_type: {!! json_encode($chart_of_accounts) !!},
-                location_id: {!! json_encode($business_locations) !!},
-                business_sites_id: {!! json_encode($businessSites) !!},
-                business_units_id: {!! json_encode($businessUnits) !!},
-            },
-
-            computed: {
-                chart_of_account() {
-                    return !isNaN(this.chart_of_account_id) ?
-                        this.chart_of_accounts.find(account => account.id == this.chart_of_account_id) : {};
-                },
-            },
-
-            methods: {
-                formatAmount(event) {
-                    let value = event.target.value;
-
-                    // Hapus semua karakter kecuali angka
-                    let numericValue = value.replace(/[^\d]/g, '');
-
-                    // Format angka ke format ribuan (pakai titik)
-                    let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-                    // Update ending_balance
-                    this.ending_balance = formatted;
-                },
-
-                unformatEndingBalance() {
-                    // Hapus format sebelum submit
-                    return this.ending_balance.replace(/\./g, '');
-                },
-                storeUndoReconciliation() {
-                    const form = document.getElementById('undo_last_reconcile_form');
-                    this.ending_balance = this.unformatEndingBalance();
-                    swal({
-                        title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
-                        text: 'This action may not be reversible',
-                        icon: 'warning',
-                        buttons: true,
-                        dangerMode: true,
-                    })
-                        .then((clickedOk) => {
-                            if (clickedOk) {
-                                form.submit();
-                            }
-                        });
-                },
-            },
-        });
+    <script type='text/javascript'>
         $(document).on('change', '#entity_type', function() {
             getCOA();
         });
 
         $(document).on('change', '#chart_of_account_id', function() {
             getCoaBalance();
+            getSubAccounts($(this).val());
         });
 
         function getCOA() {
             var data = {
-                entity_type: $("#entity_type").val()
+                entity_type: $('#entity_type').val(),
             };
 
             $.ajax({
@@ -113,13 +58,13 @@
                 data: data,
                 success: function(result) {
                     $('select#chart_of_account_id').html(result);
-                }
+                },
             });
         }
 
         function getCoaBalance(formType = null) {
             var data = {
-                coa_id: $("#opening_balance").val(),
+                coa_id: $('#opening_balance').val(),
             };
 
             $.ajax({
@@ -129,8 +74,101 @@
                 data: data,
                 success: function(result) {
                     $('input#opening_balance').val(result);
-                }
+                },
             });
         }
+
+        function getSubAccounts(coaId) {
+            if(coaId) {
+                $.ajax({
+                    url: '/business-units/get-sub-coa',
+                    type: 'GET',
+                    data: {
+                        chart_of_account_id: coaId
+                    },
+                    success: function(response) {
+                        if(response.success) {
+                            var subAccounts = response.data;
+                            var subAccountSelect = $('#chart_of_sub_account_id');
+
+                            subAccountSelect.empty();
+                            subAccountSelect.append(`<option value="" disabled selected>
+                                {{ trans_choice('accounting::general.sub_account', 1) }}
+                            </option>`);
+
+                            subAccounts.forEach(function(item) {
+                                subAccountSelect.append(`
+                                    <option value="${item.id}">${item.name} (${item.gl_code})</option>
+                                `);
+                            });
+
+                            subAccountSelect.trigger('change');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('Error loading sub accounts:', xhr);
+                        alert('Error loading sub accounts. Please try again.');
+                    }
+                });
+            }
+        }
+    </script>
+	<script>
+        {{--const app = new Vue({--}}
+        {{--    el: '#vue-app',--}}
+        {{--    data: {--}}
+        {{--        ending_balance: "{{ old('ending_balance') }}",--}}
+        {{--        ending_date: "{{ old('ending_date') }}",--}}
+        {{--        chart_of_accounts: {!! json_encode($chart_of_accounts) !!},--}}
+        {{--        chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}"),--}}
+        {{--        entity_type: {!! json_encode($chart_of_accounts) !!},--}}
+        {{--        location_id: {!! json_encode($business_locations) !!},--}}
+        {{--        business_sites_id: {!! json_encode($businessSites) !!},--}}
+        {{--        business_units_id: {!! json_encode($businessUnits) !!},--}}
+        {{--    },--}}
+
+        {{--    computed: {--}}
+        {{--        chart_of_account() {--}}
+        {{--            return !isNaN(this.chart_of_account_id) ?--}}
+        {{--                this.chart_of_accounts.find(account => account.id == this.chart_of_account_id) : {};--}}
+        {{--        },--}}
+        {{--    },--}}
+
+        {{--    methods: {--}}
+        {{--        formatAmount(event) {--}}
+        {{--            let value = event.target.value;--}}
+
+        {{--            // Hapus semua karakter kecuali angka--}}
+        {{--            let numericValue = value.replace(/[^\d]/g, '');--}}
+
+        {{--            // Format angka ke format ribuan (pakai titik)--}}
+        {{--            let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');--}}
+
+        {{--            // Update ending_balance--}}
+        {{--            this.ending_balance = formatted;--}}
+        {{--        },--}}
+
+        {{--        unformatEndingBalance() {--}}
+        {{--            // Hapus format sebelum submit--}}
+        {{--            return this.ending_balance.replace(/\./g, '');--}}
+        {{--        },--}}
+        {{--        storeUndoReconciliation() {--}}
+        {{--            const form = document.getElementById('undo_last_reconcile_form');--}}
+        {{--            this.ending_balance = this.unformatEndingBalance();--}}
+        {{--            swal({--}}
+        {{--                title: `Undo last reconcilation for ${this.chart_of_account.name}?`,--}}
+        {{--                text: 'This action may not be reversible',--}}
+        {{--                icon: 'warning',--}}
+        {{--                buttons: true,--}}
+        {{--                dangerMode: true,--}}
+        {{--            })--}}
+        {{--                .then((clickedOk) => {--}}
+        {{--                    if (clickedOk) {--}}
+        {{--                        form.submit();--}}
+        {{--                    }--}}
+        {{--                });--}}
+        {{--        },--}}
+        {{--    },--}}
+        {{--});--}}
 	</script>
 @endsection

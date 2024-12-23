@@ -256,6 +256,10 @@
 
 		</div>
 	</section>
+
+@stop
+
+@section('javascript')
 	<script>
 		const app = new Vue({
 			el: '#vue-app',
@@ -315,9 +319,4 @@
 			'ordering': false,
 		});
 	</script>
-@stop
-
-@section('javascript')
-
-
 @endsection
