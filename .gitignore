@@ -20,6 +20,11 @@ npm-debug.log
 /public/uploads/temp
 /public/modules/
 /public/mix-manifest.json
+/public/js/skins/*
+/public/js/skins
+/public/js/icons/*
+/public/js/init.js
+/public/js/vendor.js
 /Archive*.zip
 /readme.pdf
 /composer.lock
