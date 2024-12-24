@@ -68,8 +68,8 @@
 													</select>
 												</div>
 											</div> --}}
-											{{-- @if(empty($only) || in_array('bs_list_filter_location_id', $only))
-											<div class="col-md-3">
+											@if(empty($only) || in_array('bs_list_filter_location_id', $only))
+											<div class="col-md-4">
 												<div class="form-group">
 													{!! Form::label('bs_list_filter_location_id',  __('Business Entities') . ':') !!}
 													{!! Form::select('bs_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
@@ -77,7 +77,7 @@
 											</div>
 											@endif
 											@if(empty($only) || in_array('bs_list_filter_site_id', $only))
-											<div class="col-md-3">
+											<div class="col-md-4">
 												<div class="form-group">
 													{!! Form::label('bs_list_filter_site_id',  __('Business Sites') . ':') !!}
 													{!! Form::select('bs_list_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
@@ -85,15 +85,36 @@
 											</div>
 											@endif
 											@if(empty($only) || in_array('bs_list_filter_unit_id', $only))
-											<div class="col-md-3">
+											<div class="col-md-4">
 												<div class="form-group">
 													{!! Form::label('bs_list_filter_unit_id',  __('Business Units') . ':') !!}
 													{!! Form::select('bs_list_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
 												</div>
 											</div>
-											@endif --}}
+											@endif
+											<div class="col-md-4">
+												<div class="form-group">
+													<label class="control-label"
+														   for="start_date">{{ trans_choice('accounting::lang.start_date', 1) }}</label>
+													<input type="text" value="{{ $start_date }}"
+														   class="form-control datepicker @error('start_date') is-invalid @enderror"
+														   name="start_date"
+														   id="start_date" required>
+	
+												</div>
+											</div>
+											<div class="col-md-4">
+												<div class="form-group">
+													<label class="control-label"
+														   for="end_date">{{ trans_choice('accounting::lang.end_date', 1) }}</label>
+													<input type="text" value="{{ $end_date }}"
+														   class="form-control datepicker @error('end_date') is-invalid @enderror"
+														   name="end_date"
+														   id="end_date" required>
+												</div>
+											</div>
 											@if(empty($only) || in_array('entity_type', $only))
-											<div class="col-md-6">
+											<div class="col-md-4">
 												<div class="form-group">
 													{!! Form::label('entity_type', __('Entity type') . ':') !!}
 													<div>
@@ -102,7 +123,7 @@
 												</div>
 											</div>
 											@endif
-											<div class="col-md-6">
+											{{-- <div class="col-md-6">
 												<div class="form-group">
 													<label class="control-label"
 													       for="end_date">{{ trans_choice('accounting::lang.end_date', 1) }}</label>
@@ -111,7 +132,7 @@
 													       name="end_date"
 													       id="end_date" required>
 												</div>
-											</div>
+											</div> --}}
 										</div>
 										<div class="row">
 											<div class="col-md-2 float-right filter-btn-row">
