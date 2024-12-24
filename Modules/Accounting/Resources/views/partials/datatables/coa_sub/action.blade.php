@@ -1,3 +1,4 @@
+{{--accounting::partials.datatables.coa_sub.action--}}
 <div class="btn-group">
 <button href="#" class="btn btn-info dropdown-toggle btn-xs"
         data-toggle="dropdown"

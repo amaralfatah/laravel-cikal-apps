@@ -1,3 +1,4 @@
+{{--accounting::partials.datatables.coa_sub.departements--}}
 @if (count($row->coaSubDepartments))
     @php
         $chunks = $row->coaSubDepartments->chunk(6);
