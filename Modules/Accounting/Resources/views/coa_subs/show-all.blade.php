@@ -100,6 +100,16 @@
                         </div>
                         <div class="card-box-body">
                             <div class="row">
+                                <div class="col-md-12" class="border" style="justify-content: end; display: flex;">
+                                    <div class="form-group ">
+                                        <div class="btn-group" role="group">
+                                            <a href="#" class="btn btn-default export-btn" data-type="csv">CSV</a>
+                                            <a href="#" class="btn btn-default export-btn" data-type="excel">Excel</a>
+                                            <a href="#" class="btn btn-default export-btn" data-type="excel_2007">Excel 2007</a>
+{{--                                            <a href="#" class="btn btn-default export-btn" data-type="pdf">PDF</a>--}}
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="col-md-12">
                                     <table id="data-table-sub-coa" class="table table-striped table-condensed table-hover">
                                         <thead>
@@ -541,6 +551,12 @@
                     $('#add_business_entities_id').val(null).change();
                     $('#add_business_sites_id').val(null).change();
                 }
+            });
+
+            $('.export-btn').on('click', function(e) {
+                e.preventDefault();
+                const type = $(this).data('type');
+                window.location.href = `/accounting/sub-coa/export?type=${type}`;
             });
         });
 
