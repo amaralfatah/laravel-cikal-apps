@@ -270,6 +270,7 @@ class ReportController extends Controller
 	//balance sheet
 	public function balance_sheet(Request $request)
 	{
+		$start_date         = $request->start_date ?: $this->default_start_date;
 		$end_date           = $request->end_date ?: $this->default_end_date;
 		$location_id        = $request->bs_list_filter_location_id;
 		$business_sites_id  = $request->bs_list_filter_site_id;
@@ -282,12 +283,11 @@ class ReportController extends Controller
 		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
 		$currency_code      = currency_code();
 		$account_types      = ['asset', 'equity', 'liability'];
-
-		if (!empty($end_date)) {
-			$data = ChartOfAccount::leftJoin('journal_entries', function ($join) use ($end_date, $business_sites_id, $business_units_id) {
+		if (!empty($start_date) && !empty($end_date)) {
+			$data = ChartOfAccount::leftJoin('journal_entries', function ($join) use ($business_sites_id, $business_units_id, $start_date, $end_date) {
 				$join->on('journal_entries.chart_of_account_id', '=', 'chart_of_accounts.id')
-					->when($end_date, function ($query) use ($end_date) {
-						$query->where('journal_entries.date', '<=', $end_date);
+					->when($start_date, function ($query) use ($start_date, $end_date) {
+						$query->whereBetween('journal_entries.date', [$start_date, date('Y-m-d', strtotime("$end_date + 1day"))]);
 					});
 			})
 				->leftJoin('business_locations', function ($join) use ($location_id) {
@@ -325,8 +325,7 @@ class ReportController extends Controller
 					$query->where('journal_entries.business_units_id', $business_units_id);
 				})
 				->get();
-
-			$compact_data = compact('end_date', 'location_id', 'data', 'business_locations', 'businessSites', 'businessUnits', 'currency_code', 'account_types');
+			$compact_data = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'businessSites', 'businessUnits', 'currency_code', 'account_types');
 
 			//check if we should download
 			if ($request->download) {
