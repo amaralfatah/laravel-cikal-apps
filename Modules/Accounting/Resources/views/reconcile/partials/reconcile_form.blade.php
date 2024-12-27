@@ -1,3 +1,4 @@
+{{--accounting::reconcile.partials.reconcile_form--}}
 <form action="{{ url('accounting/reconcile/start') }}" method="post">
     @csrf
     <input type="hidden" name="chart_of_account_name" v-model="chart_of_account.name">
@@ -10,7 +11,7 @@
 
     <div class="row">
         @if (empty($only) || in_array('entity_type', $only))
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     {!! Form::mylabel('entity_type', __('Entity type') . ':') !!}
                     <div>
@@ -24,16 +25,31 @@
                 </div>
             </div>
         @endif
-        <div class="form-group col-md-6">
+        <div class="form-group col-md-4">
             <select class="form-control select2 @error('chart_of_account_id') is-invalid @enderror"
-                name="chart_of_account_id" id="chart_of_account_id" v-model="chart_of_account_id" required>
+                    name="chart_of_account_id" id="chart_of_account_id" v-model="chart_of_account_id" required>
                 <option value="" disabled selected>{{ trans_choice('accounting::general.account', 1) }}</option>
                 @foreach ($chart_of_accounts as $key)
                     <option value="{{ $key->id }}">{{ $key->name }}</option>
                 @endforeach
             </select>
             @error('chart_of_account_id')
-                <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                </span>
+            @enderror
+        </div>
+        <div class="form-group col-md-4">
+            <select class="form-control select2 @error('chart_of_sub_account_id') is-invalid @enderror"
+                    name="chart_of_sub_account_id" id="chart_of_sub_account_id" v-model="chart_of_sub_account_id"
+                    >
+                <option value="" disabled selected>{{ trans_choice('accounting::general.sub_account', 1) }}</option>
+                @foreach ($chart_of_accounts as $key)
+                    <option value="{{ $key->id }}">{{ $key->name }}</option>
+                @endforeach
+            </select>
+            @error('chart_of_sub_account_id')
+            <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -50,9 +66,9 @@
         <div class="form-group col-md-4">
             <label for="opening_balance" class="control-label">{{ trans_choice('account.opening_balance', 1) }}</label>
             <input class="form-control" v-model="chart_of_account.last_opening_balance" type="text"
-                name="opening_balance" id="opening_balance" readonly>
+                   name="opening_balance" id="opening_balance" readonly>
             @error('opening_balance')
-                <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -60,12 +76,11 @@
 
         <div class="form-group col-md-4">
             <label for="ending_balance"
-                class="control-label">{{ trans_choice('accounting::lang.ending_balance', 1) }}</label>
+                   class="control-label">{{ trans_choice('accounting::lang.ending_balance', 1) }}</label>
             <input class="form-control" v-model="ending_balance" type="text" name="ending_balance"
-            @input="formatAmount" 
-                id="ending_balance">
+                   id="ending_balance">
             @error('ending_balance')
-                <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -73,11 +88,11 @@
 
         <div class="form-group col-md-4">
             <label for="ending_date"
-                class="control-label">{{ trans_choice('accounting::lang.ending_date', 1) }}</label>
+                   class="control-label">{{ trans_choice('accounting::lang.ending_date', 1) }}</label>
             <input class="form-control datepicker" v-model="ending_date" type="text" name="ending_date"
-                id="ending_date">
+                   id="ending_date">
             @error('ending_date')
-                <span class="invalid-feedback" role="alert">
+            <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
@@ -87,7 +102,7 @@
     <div class="form-group">
         <div class="btn-group float-right">
             <button type="button" class="btn btn-danger" @click="storeUndoReconciliation"
-                :disabled="chart_of_account.last_reconcile_transaction_id == null">
+                    :disabled="chart_of_account.last_reconcile_transaction_id == null">
                 {{ trans('accounting::lang.undo_last_reconciliation') }}
             </button>
             <button type="submit" class="btn btn-primary">
@@ -96,130 +111,4 @@
         </div>
     </div>
 </form>
-{{-- @section('javascript') --}}
-    {{-- <script type='text/javascript'>
-        $(document).on('change', '#entity_type', function() {
-            getCOA();
-        });
 
-        $(document).on('change', '#chart_of_account_id', function() {
-            getCoaBalance();
-        });
-
-        function getCOA() {
-            var data = {
-                entity_type: $("#entity_type").val()
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-coa',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#chart_of_account_id').html(result);
-                }
-            });
-        }
-
-        function getCoaBalance(formType = null) {
-            var data = {
-                coa_id: $("#opening_balance").val(),
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-balance-coa',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('input#opening_balance').val(result);
-                }
-            });
-        }
-    </script> --}}
-    {{-- <script type='text/javascript'>
-	$(document).on('change', '#location_id', function () {
-		getSites();
-	});
-
-	$(document).on('change', '#business_site_id', function () {
-		getUnits();
-	});
-
-	$(document).on('change', '#business_unit_id', function () {
-		getCoa();
-	});
-
-	$(document).on('change', '#chart_of_account_id', function () {
-		getCoaBalance();
-	});
-
-	function getSites() {
-		var data = {
-			entities_id: $("#location_id").val()
-		};
-
-		$.ajax({
-			method: 'GET',
-			url: '/business-entities/get-entities',
-			dataType: 'html',
-			data: data,
-			success: function (result) {
-				$('select#business_site_id').html(result);
-			}
-		});
-	}
-
-	function getUnits(formType = null) {
-		var data = {
-			sites_id: $("#business_site_id").val(),
-			entities_id: $("#location_id").val(),
-		};
-
-		$.ajax({
-			method: 'GET',
-			url: '/business-units/get-units',
-			dataType: 'html',
-			data: data,
-			success: function (result) {
-					$('select#business_unit_id').html(result);
-				}
-		});
-	}
-
-	function getCoa(formType = null) {
-		var data = {
-			sites_id: $("#business_site_id").val(),
-			entities_id: $("#location_id").val(),
-			units_id: $("#business_unit_id").val(),
-		};
-
-		$.ajax({
-			method: 'GET',
-			url: '/business-units/get-coa',
-			dataType: 'html',
-			data: data,
-			success: function (result) {
-					$('select#chart_of_account_id').html(result);
-				}
-		});
-	}
-
-	function getCoaBalance(formType = null) {
-		var data = {
-			coa_id: $("#opening_balance").val(),
-		};
-
-		$.ajax({
-			method: 'GET',
-			url: '/business-units/get-balance-coa',
-			dataType: 'html',
-			data: data,
-			success: function (result) {
-					$('input#opening_balance').val(result);
-				}
-		});
-	}
-</script> --}}
-{{-- @endsection --}}

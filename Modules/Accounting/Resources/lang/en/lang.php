@@ -1057,4 +1057,5 @@ return [
     'here'                                           => 'here',
     'semester'  => 'Semester',
     'semesters' => 'Semester',
+    'doc_number' => 'Doc Number',
 ];

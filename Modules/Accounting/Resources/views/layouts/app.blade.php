@@ -46,7 +46,7 @@
 <body
     class="@if ($pos_layout) hold-transition lockscreen @else hold-transition 
         @if (!empty(session('business.theme_color')))
-    {{ 'skin-' . session('business.theme_color') }}@else{{ 'skin-blue-light' }} @endif sidebar-mini @endif">
+    {{ 'skin-' . session('business.theme_color') }}@else{{ '' }} @endif sidebar-mini @endif">
     <div class="wrapper thetop">
         <script type="text/javascript">
             if (localStorage.getItem('upos_sidebar_collapse') == 'true') {

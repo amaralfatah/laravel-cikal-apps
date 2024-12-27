@@ -4,13 +4,13 @@ use App\Http\Controllers\AccountabilityController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountReportsController;
 use App\Http\Controllers\AccountTypeController;
-
-// use App\Http\Controllers\Auth;
 use App\Http\Controllers\BackUpController;
 use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\BusinessEntitiesController;
 use App\Http\Controllers\BusinessLocationController;
+use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CombinedPurchaseReturnController;
@@ -19,6 +19,7 @@ use App\Http\Controllers\CustomerGroupController;
 use App\Http\Controllers\DashboardConfiguratorController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentAndNoteController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FTAController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\ManageUserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationTemplateController;
 use App\Http\Controllers\OpeningStockController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
@@ -57,19 +59,17 @@ use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\TaxRateController;
 use App\Http\Controllers\TransactionPaymentController;
+use App\Http\Controllers\TreasuryController;
+use App\Http\Controllers\TuitionController;
 use App\Http\Controllers\TypesOfServiceController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VariationTemplateController;
 use App\Http\Controllers\WarrantyController;
-use App\Http\Controllers\BusinessEntitiesController;
-use App\Http\Controllers\BusinessUnitController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\TreasuryController;
-use App\Http\Controllers\EnrollmentController;
-use App\Http\Controllers\TuitionController;
 use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
+
+// use App\Http\Controllers\Auth;
 
 /*
 |--------------------------------------------------------------------------
@@ -352,6 +352,7 @@ Route::middleware(
 	Route::get('business-units/get-units', [BusinessUnitController::class, 'getUnits']);
 	Route::get('business-units/get-split-units', [BusinessUnitController::class, 'getSplitUnits']);
 	Route::get('business-units/get-coa', [BusinessUnitController::class, 'getChartOfAccount']);
+	Route::get('business-units/get-sub-coa', [BusinessUnitController::class, 'getSubChartOfAccount']);
 	Route::get('business-units/get-balance-coa', [BusinessUnitController::class, 'getBalanceCoa']);
 	Route::post('business-units/delete', [BusinessUnitController::class, 'delete']);
 	Route::get('business-units/unit-by-site/{id}', [BusinessUnitController::class, 'getUnitBySite']);

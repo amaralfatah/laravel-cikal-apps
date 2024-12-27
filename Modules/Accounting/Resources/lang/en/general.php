@@ -47,6 +47,7 @@ return [
     'ledger_report_description'               => 'Ledger',
     'journals_report_description'             => 'Report shows all Journal bookings',
     'account'                                 => 'Account|Accounts',
+    'sub_account'                             => 'Sub Account|Sub Accounts',
     'ledger'                                  => 'Ledger|Ledgers',
     'chart_of_accounts_sheet'                 => 'Chart of Accounts Sheet|Chart of Accounts Sheets',
     'cash_in_flow'                            => 'Credit',

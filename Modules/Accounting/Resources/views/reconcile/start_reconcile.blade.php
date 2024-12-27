@@ -194,6 +194,7 @@
 											<thead>
 											<tr>
 												<th>{{ trans_choice('accounting::lang.date', 1) }}</th>
+												<th>{{ trans_choice('accounting::lang.doc_number', 1) }}</th>
 												<th>{{ trans_choice('accounting::general.gl_code', 1) }}</th>
 												<th style="text-align:right">{{ trans_choice('accounting::lang.description', 1) }}</th>
 												<th style="text-align:right">{{ trans_choice('accounting::general.debit', 1) }}</th>
@@ -215,6 +216,7 @@
 												@endphp
 												<tr>
 													<td>{{ $key->date }}</td>
+													<td>{{ $key->transaction_number }}</td>
 													<td>{{ $chart_of_account->gl_code }}</td>
 													<td>{{ $key->notes }}</td>
 													<td style="text-align:right">
@@ -231,7 +233,7 @@
 											</tbody>
 											<tfoot>
 											<tr>
-												<td colspan="3"><b>{{ trans_choice('accounting::lang.total', 1) }}
+												<td colspan="4"><b>{{ trans_choice('accounting::lang.total', 1) }}
 														({{ $currency_code }})</b>
 												</td>
 												<td style="text-align:right"><b>{{ number_format($total_debit, 2) }}</b>
@@ -254,66 +256,67 @@
 
 		</div>
 	</section>
+
 @stop
 
 @section('javascript')
 	<script>
-        const app = new Vue({
-            el: '#vue-app',
-            data: {
-                opening_balance: "{{ $opening_balance }}",
-                ending_balance: "{{ $ending_balance }}",
-                ending_date: "{{ $ending_date }}",
-                difference: "{{ $difference }}",
-                chart_of_account_id: parseInt("{{ $chart_of_account_id }}"),
-                chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                chart_of_account: {!! $chart_of_account !!},
-            },
+		const app = new Vue({
+			el: '#vue-app',
+			data: {
+				opening_balance: "{{ $opening_balance }}",
+				ending_balance: "{{ $ending_balance }}",
+				ending_date: "{{ $ending_date }}",
+				difference: "{{ $difference }}",
+				chart_of_account_id: parseInt("{{ $chart_of_account_id }}"),
+				chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
+				chart_of_account: {!! $chart_of_account !!},
+			},
 
-            methods: {
-                storeReconciliation() {
-                    const form = document.getElementById('store_reconcile_form');
+			methods: {
+				storeReconciliation() {
+					const form = document.getElementById('store_reconcile_form');
 
-                    if (this.difference != 0) {
-                        swal({
-                            title: 'Hold on',
-                            text: 'The difference is not zero. Proceed?',
-                            icon: 'warning',
-                            buttons: true,
-                            dangerMode: true,
-                        })
-                            .then((clickedOk) => {
-                                if (clickedOk) {
-                                    form.submit();
-                                }
-                            });
-                    } else {
-                        form.submit();
-                    }
-                },
+					if (this.difference != 0) {
+						swal({
+							title: 'Hold on',
+							text: 'The difference is not zero. Proceed?',
+							icon: 'warning',
+							buttons: true,
+							dangerMode: true,
+						})
+								.then((clickedOk) => {
+									if (clickedOk) {
+										form.submit();
+									}
+								});
+					} else {
+						form.submit();
+					}
+				},
 
-                storeUndoReconciliation() {
-                    const form = document.getElementById('undo_last_reconcile_form');
+				storeUndoReconciliation() {
+					const form = document.getElementById('undo_last_reconcile_form');
 
-                    swal({
-                        title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
-                        text: 'This action may not be reversible',
-                        icon: 'warning',
-                        buttons: true,
-                        dangerMode: true,
-                    })
-                        .then((clickedOk) => {
-                            if (clickedOk) {
-                                form.submit();
-                            }
-                        });
-                },
-            },
-        });
+					swal({
+						title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
+						text: 'This action may not be reversible',
+						icon: 'warning',
+						buttons: true,
+						dangerMode: true,
+					})
+							.then((clickedOk) => {
+								if (clickedOk) {
+									form.submit();
+								}
+							});
+				},
+			},
+		});
 	</script>
 	<script>
-        $('#journal_entries_table').DataTable({
-            'ordering': false,
-        });
+		$('#journal_entries_table').DataTable({
+			'ordering': false,
+		});
 	</script>
 @endsection

@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Accounting\Http\Controllers\ChartOfAccountController;
-use Modules\Accounting\Http\Controllers\CoaController;
 use Modules\Accounting\Http\Controllers\CoaSubController;
 
 Route::group([
@@ -123,7 +122,7 @@ Route::group([
 
     //Reconcile
     Route::prefix('reconcile')->group(function () {
-        Route::get('/', 'ReconcileController@index');
+        Route::get('/', 'ReconcileController@index')->name('accounting.reconcile.index');
         Route::post('start', 'ReconcileController@start_reconcile');
         Route::post('store', 'ReconcileController@store_reconcile');
         Route::post('undo', 'ReconcileController@undo_reconcile');

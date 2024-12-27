@@ -5,16 +5,15 @@ namespace Modules\Accounting\Http\Controllers;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
-use Modules\Accounting\Entities\BusinessLocation;
-use Modules\Accounting\Services\FlashService;
-use Modules\Accounting\Entities\PaymentDetail;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
+use Modules\Accounting\Entities\PaymentDetail;
+use Modules\Accounting\Services\FlashService;
 
 class ReconcileController extends Controller
 {
@@ -32,6 +31,51 @@ class ReconcileController extends Controller
         return view('accounting::reconcile.index', compact('chart_of_accounts', 'business_locations', 'businessSites', 'businessUnits'));
     }
 
+//    public function start_reconcile(Request $request)
+//    {
+//        $request->validate([
+//            'opening_balance'     => ['required'],
+//            'ending_balance'      => ['required'],
+//            'ending_date'         => ['required'],
+//            'chart_of_account_id' => ['required'],
+//        ]);
+//
+//        $computed_data    = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+//        $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
+//            $query->where('date', '<=', $request->ending_date);
+//        })
+//            ->forBusiness()
+//            ->find($request->chart_of_account_id);
+//
+//        if (!$chart_of_account) {
+//            (new FlashService())->onWarning(trans('accounting::general.chart_of_account_has_no_journal_entries', [
+//                'chart_of_account_name' => $request->chart_of_account_name
+//            ]));
+//            return redirect('accounting/reconcile');
+//        }
+//
+//        $difference = $request->ending_balance - $chart_of_account->current_balance;
+//
+//        $data = [
+//            'chart_of_accounts'   => ChartOfAccount::with('account_subtype')->orderBy('gl_code')->get(),
+//            'chart_of_account_id' => $chart_of_account->id,
+//            'business_locations'   => BusinessLocation::forDropdown(session('business.id'), false),
+//            'businessSites'   => BusinessEntities::forDropdown(session('business.id'), false),
+//            'businessUnits'   => BusinessUnits::forDropdown(session('business.id'), false),
+//        ];
+//
+//        $computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum('debit');
+//        $computed_data['no_debit']     = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
+//        $computed_data['total_credit'] = $chart_of_account->journal_entries_not_reversed->sum('credit');
+//        $computed_data['no_credit']    = $chart_of_account->journal_entries_not_reversed->where('credit', '!=', null)->count();
+//
+//        $computed_data['currency_code']    = currency_code();
+//        $computed_data['chart_of_account'] = $chart_of_account;
+//        $computed_data['difference']       = $difference;
+//
+//        return view('accounting::reconcile.start_reconcile', array_merge($computed_data, $data));
+//    }
+
     public function start_reconcile(Request $request)
     {
         $request->validate([
@@ -39,16 +83,20 @@ class ReconcileController extends Controller
             'ending_balance'      => ['required'],
             'ending_date'         => ['required'],
             'chart_of_account_id' => ['required'],
+            'chart_of_sub_account_id' => ['required_if:has_sub_accounts,1'],
         ]);
         $ending_balance = str_replace('.', '', $request->ending_balance);
         $request->merge(['ending_balance' => (int) $ending_balance]);
 
-        $computed_data    = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+        $computed_data = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+
+        $account_id = $request->chart_of_sub_account_id ?? $request->chart_of_account_id;
+
         $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
             $query->where('date', '<=', $request->ending_date);
         })
             ->forBusiness()
-            ->find($request->chart_of_account_id);
+            ->find($account_id);
 
         if (!$chart_of_account) {
             (new FlashService())->onWarning(trans('accounting::general.chart_of_account_has_no_journal_entries', [
@@ -67,6 +115,10 @@ class ReconcileController extends Controller
             'businessUnits'   => BusinessUnits::forDropdown(session('business.id'), false),
         ];
 
+        if ($request->has('chart_of_sub_account_id')) {
+            $data['chart_of_sub_account_id'] = $request->chart_of_sub_account_id;
+        }
+
         $computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum('debit');
         $computed_data['no_debit']     = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
         $computed_data['total_credit'] = $chart_of_account->journal_entries_not_reversed->sum('credit');
@@ -82,8 +134,8 @@ class ReconcileController extends Controller
     public function store_reconcile(Request $request)
     {
         $request->validate([
-            'ending_balance'      => ['required'],
-            'difference'          => ['required'],
+            'ending_balance' => ['required'],
+            'difference' => ['required'],
             'chart_of_account_id' => ['required'],
         ]);
 
@@ -91,54 +143,72 @@ class ReconcileController extends Controller
             DB::beginTransaction();
 
             $business = Business::findOrFail(session('business.id'));
+            $chart_of_account = ChartOfAccount::findOrFail($request->chart_of_account_id);
 
-            $payment_detail                   = new PaymentDetail();
-            $payment_detail->created_by_id    = Auth::id();
-            $payment_detail->payment_type_id  = 'cash';
+            $payment_detail = new PaymentDetail();
+            $payment_detail->created_by_id = Auth::id();
+            $payment_detail->payment_type_id = 'cash';
             $payment_detail->transaction_type = 'reconcile_entry';
-            $payment_detail->cheque_number    = null;
-            $payment_detail->receipt          = null;
-            $payment_detail->account_number   = null;
-            $payment_detail->bank_name        = null;
-            $payment_detail->routing_code     = null;
+            $payment_detail->cheque_number = null;
+            $payment_detail->receipt = null;
+            $payment_detail->account_number = null;
+            $payment_detail->bank_name = null;
+            $payment_detail->routing_code = null;
             $payment_detail->save();
 
-            //Add Journal Entry
-            $transaction_number                 = get_uniqid();
-            $today                              = date('Y-m-d');
-            $journal_entry                      = new JournalEntry();
-            $journal_entry->created_by_id       = Auth::id();
-            $journal_entry->transaction_number  = $transaction_number;
-            $journal_entry->payment_detail_id   = $payment_detail->id;
-            $journal_entry->location_id         = null;
-            $journal_entry->currency_id         = $business->currency_id;
-            $journal_entry->chart_of_account_id = $request->chart_of_account_id;
-            $journal_entry->transaction_type    = 'reconcile_entry';
-            $journal_entry->date                = $today;
-            $date                               = explode('-', $today);
-            $journal_entry->month               = $date[1];
-            $journal_entry->year                = $date[0];
-            $request->difference >= 0 ?
-                $journal_entry->credit = $request->difference :
-                $journal_entry->debit = $request->difference;
-            $journal_entry->manual_entry = 0;
-            $journal_entry->notes        = trans('accounting::general.reconcile_note', ['amount' => $request->difference]);
+            $today = date('Y-m-d');
+            $date = explode('-', $today);
+
+            $journal_entry = new JournalEntry([
+                'created_by_id' => Auth::id(),
+                'transaction_number' => get_uniqid(),
+                'payment_detail_id' => $payment_detail->id,
+                'location_id' => null,
+                'currency_id' => $business->currency_id,
+                'chart_of_account_id' => $request->chart_of_account_id,
+                'transaction_type' => 'reconcile_entry',
+                'date' => $today,
+                'month' => $date[1],
+                'year' => $date[0],
+                'manual_entry' => 0,
+                'notes' => trans('accounting::general.reconcile_note', ['amount' => $request->difference])
+            ]);
+
+            if ($request->difference >= 0) {
+                $journal_entry->credit = abs($request->difference);
+                $journal_entry->debit = 0;
+            } else {
+                $journal_entry->debit = abs($request->difference);
+                $journal_entry->credit = 0;
+            }
+
             $journal_entry->save();
 
-            // Update the reconcile opening balance
-            $chart_of_account = ChartOfAccount::findOrFail($request->chart_of_account_id);
             $chart_of_account->update([
                 'reconcile_opening_balance' => $request->ending_balance
             ]);
 
             DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return (new FlashService())->onException($e)->redirectBackWithInput();
-        }
 
-        (new FlashService())->onSuccess(trans('accounting::general.reconcile_success', ['account' => $chart_of_account->name]));
-        return redirect('accounting/reconcile');
+            \Log::info('[SUCCESS] Reconciliation completed successfully for account: ' . $chart_of_account->name);
+
+            session()->flash('status', [
+                'success' => true,
+                'msg' => trans('accounting::general.reconcile_success', [
+                    'account' => $chart_of_account->name
+                ])
+            ]);
+
+            return redirect()->route('accounting.reconcile.index');
+
+        } catch (\Exception $e) {
+            \Log::error('[ERROR] Reconciliation failed: ' . $e->getMessage());
+
+            DB::rollBack();
+
+            (new FlashService())->onWarning($e->getMessage());
+            return redirect()->route('accounting.reconcile.index');
+        }
     }
 
     public function undo_reconcile(Request $request)
