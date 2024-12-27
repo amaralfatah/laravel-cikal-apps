@@ -16,13 +16,13 @@
             <div class="col-xs-12" style="margin-top: 20px; margin-left: -10px">
                 <!--  <pos-tab-container> -->
                 <div class="col-xs-12 pos-tab-container">
-                    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-2 pos-tab-menu">
+                    <div class="col-lg-2 col-md-12 col-sm-12 col-xs-12 pos-tab-menu" style="margin-top: 0 !important;margin-bottom: 21px;">
                         <div class="list-group">
                             <a href="#"
                                 class="list-group-item text-center active">{{ __('Settings Budget Permissions') }}</a>
                         </div>
                     </div>
-                    <div class="col-lg-10 col-md-10 col-sm-10 col-xs-10 pos-tab">
+                    <div class="col-lg-10 col-md-12 col-sm-12 col-xs-12 pos-tab" style="margin-top: 0 !important;">
                         <!-- tab 1 start -->
                         @include('budgeting::settings.partials.set_permissions_user')
                     </div>
