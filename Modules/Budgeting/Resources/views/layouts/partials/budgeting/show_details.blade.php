@@ -10,7 +10,7 @@
                     aria-hidden="true">&times;</span></button>
             <div class="row">
                 <h4 class="modal-title text-black text-capitalize"
-                    style='font-size: 1.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;'>
+                    style='font-size: 1.5rem; font-weight: 600;  font-family: Roboto, BlinkMacSystemFont, sans-serif !important;padding-top: 20px;padding-left: 20px;'>
                     {{ __('Budget Request:  ') }} ( #{{ $query->budget_no }} )</h4>
                 <hr>
 
@@ -77,7 +77,7 @@
 
         <!-- Budget Detail-->
         <div class="modal-body tab-item-detail">
-            <div class="row" id="budget_detail">
+            <div class="row p-4" id="budget_detail">
                 <br>
 
                 <!-- Business identity selection -->
@@ -448,7 +448,7 @@
             @foreach ($query->transactions as $transaction)
                 <div class="border padding-10 margin-bottom-20 "
                     style="border: 1px solid lightgray; border-radius: 10px" id="bill_detail">
-                    <div class="row">
+                    <div class="row" style="margin-top: 0;">
                         <!-- Invoice Type -->
                         <div class="col-md-6">
                             <div class="form-group">
@@ -699,14 +699,14 @@
             <div class="border padding-10 margin-bottom-20 " style="border: 1px solid lightgray; border-radius: 10px"
                 id="documents">
 
-                <div class="row">
+                <div class="row" style="margin-top: 20px;justify-content: center;display: flex;align-items: center;">
                     @foreach ($query->attachments as $document)
                         <div class="col-sm-3 col-md-3 invoice-col">
                             <a class="thumbnail"
                                 href="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}"
                                 target="blank">
                                 <img src="{{ blank($document->document_url) ? asset('img/default.png') : $document->document_url }}"
-                                    alt="attachment image">
+                                    alt="attachment image" onerror="this.src='https://placehold.co/600x400'">
                             </a>
                         </div>
                     @endforeach
