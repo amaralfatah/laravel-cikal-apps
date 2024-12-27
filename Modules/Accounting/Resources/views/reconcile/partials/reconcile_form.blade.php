@@ -41,7 +41,8 @@
         </div>
         <div class="form-group col-md-4">
             <select class="form-control select2 @error('chart_of_sub_account_id') is-invalid @enderror"
-                    name="chart_of_sub_account_id" id="chart_of_sub_account_id" v-model="chart_of_sub_account_id"
+                    name="chart_of_sub_account_id" id="chart_of_sub_account_id" 
+                    {{-- v-model="chart_of_sub_account_id" --}}
                     >
                 <option value="" disabled selected>{{ trans_choice('accounting::general.sub_account', 1) }}</option>
                 @foreach ($chart_of_accounts as $key)
@@ -77,7 +78,7 @@
         <div class="form-group col-md-4">
             <label for="ending_balance"
                    class="control-label">{{ trans_choice('accounting::lang.ending_balance', 1) }}</label>
-            <input class="form-control" v-model="ending_balance" type="text" name="ending_balance"
+            <input class="form-control" v-model="ending_balance" type="text" name="ending_balance" @input="formatAmount" 
                    id="ending_balance">
             @error('ending_balance')
             <span class="invalid-feedback" role="alert">
