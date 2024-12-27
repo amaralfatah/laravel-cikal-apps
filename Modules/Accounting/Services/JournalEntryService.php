@@ -33,6 +33,7 @@ class JournalEntryService
                 journal_entries.credit,
                 journal_entries.transaction_number,
                 business_locations.name business_location,
+                business_locations.entity_type business_type,
                 business_locations_sites.name entities_name,
                 business_units.name units_name,
                 chart_of_accounts.account_type,
@@ -61,6 +62,16 @@ class JournalEntryService
 
         if (isset(request()->start_date)) {
             $query->whereBetween('journal_entries.created_at', [request()->start_date . ' 00:00:01', request()->end_date . ' 23:59:59']);
+        }
+
+         // Filter berdasarkan entity_type
+        if (isset($request->entity_type)) {
+            $query->where('business_locations.entity_type', $request->entity_type);
+        }
+
+        // Filter berdasarkan entry_id (transaction_number)
+        if (isset($request->entry_id)) {
+            $query->where('journal_entries.transaction_number', $request->entry_id);
         }
 
         return $query;

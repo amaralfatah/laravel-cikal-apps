@@ -56,7 +56,7 @@
  */
 code[class*="language-"],
 pre[class*="language-"] {
-  color: #1d1d1f;
+  color: black;
   background: none;
   text-shadow: 0 1px white;
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
@@ -176,7 +176,7 @@ pre[class*="language-"] {
   word-wrap: break-word;
 }
 .mce-content-body .mce-visual-caret {
-  background-color: #1d1d1f;
+  background-color: black;
   background-color: currentColor;
   position: absolute;
 }

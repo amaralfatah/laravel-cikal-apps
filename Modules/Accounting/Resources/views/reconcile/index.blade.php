@@ -58,9 +58,26 @@
             },
 
             methods: {
+                formatAmount(event) {
+                    let value = event.target.value;
+
+                    // Hapus semua karakter kecuali angka
+                    let numericValue = value.replace(/[^\d]/g, '');
+
+                    // Format angka ke format ribuan (pakai titik)
+                    let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+                    // Update ending_balance
+                    this.ending_balance = formatted;
+                },
+
+                unformatEndingBalance() {
+                    // Hapus format sebelum submit
+                    return this.ending_balance.replace(/\./g, '');
+                },
                 storeUndoReconciliation() {
                     const form = document.getElementById('undo_last_reconcile_form');
-
+                    this.ending_balance = this.unformatEndingBalance();
                     swal({
                         title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
                         text: 'This action may not be reversible',
@@ -76,5 +93,44 @@
                 },
             },
         });
+        $(document).on('change', '#entity_type', function() {
+            getCOA();
+        });
+
+        $(document).on('change', '#chart_of_account_id', function() {
+            getCoaBalance();
+        });
+
+        function getCOA() {
+            var data = {
+                entity_type: $("#entity_type").val()
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-coa',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('select#chart_of_account_id').html(result);
+                }
+            });
+        }
+
+        function getCoaBalance(formType = null) {
+            var data = {
+                coa_id: $("#opening_balance").val(),
+            };
+
+            $.ajax({
+                method: 'GET',
+                url: '/business-units/get-balance-coa',
+                dataType: 'html',
+                data: data,
+                success: function(result) {
+                    $('input#opening_balance').val(result);
+                }
+            });
+        }
 	</script>
 @endsection

@@ -323,6 +323,13 @@
                     {
                         data: 'amount',
                         name: 'amount',
+                        render: function(data, type, row) {
+                            // Format angka ke rupiah tanpa "Rp"
+                            if (type === 'display' || type === 'filter') {
+                                return data.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                            }
+                            return data;
+                        },
                     },
                     {
                         data: 'created_at',
@@ -380,12 +387,19 @@
 
             $(document).on('submit', 'form#fund_transfer_form', function(e) {
                 e.preventDefault();
-                let data = $(this).serialize();
+                let form = $(this)[0];
+                let formData = new FormData(form);
+
+                // Bersihkan amount (hapus Rp dan titik)
+                let rawAmount = formData.get('amount').replace(/[^0-9]/g, ''); // Hapus non-angka
+                formData.set('amount', rawAmount); // Set ulang value amount di FormData
                 $.ajax({
                     method: 'post',
                     url: $(this).attr('action'),
                     dataType: 'json',
-                    data: data,
+                    data: formData,
+                    contentType: false,
+                    processData: false,
                     success: function(result) {
                         if (result.success == true) {
                             $('div.account_model').modal('hide');

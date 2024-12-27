@@ -39,14 +39,14 @@ class AccountingReportService
 						'url'         => url ( 'report/accounting/trial_balance' ),
 					],
 					(object)[
-						'title'       => trans_choice ( 'accounting::report.general_ledger', 1 ),
+						'title'       => trans_choice ( 'accounting::report.journal', 1 ),
 						'description' => trans ( 'accounting::report.general_ledger_description' ),
-						'url'         => url ( 'report/accounting/ledger' ),
+						'url'         => url ( 'report/accounting/journal' ),
 					],
 					(object)[
-						'title'       => trans_choice ( 'accounting::report.journal', 1 ),
+						'title'       => trans_choice ( 'accounting::report.general_ledger', 1 ),
 						'description' => trans ( 'accounting::report.journal_description' ),
-						'url'         => url ( 'report/accounting/journal' ),
+						'url'         => url ( 'report/accounting/ledger' ),
 					],
 				]
 			],

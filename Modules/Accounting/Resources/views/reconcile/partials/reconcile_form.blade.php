@@ -62,6 +62,7 @@
             <label for="ending_balance"
                 class="control-label">{{ trans_choice('accounting::lang.ending_balance', 1) }}</label>
             <input class="form-control" v-model="ending_balance" type="text" name="ending_balance"
+            @input="formatAmount" 
                 id="ending_balance">
             @error('ending_balance')
                 <span class="invalid-feedback" role="alert">
@@ -95,8 +96,8 @@
         </div>
     </div>
 </form>
-@section('javascript')
-    <script type='text/javascript'>
+{{-- @section('javascript') --}}
+    {{-- <script type='text/javascript'>
         $(document).on('change', '#entity_type', function() {
             getCOA();
         });
@@ -136,7 +137,7 @@
                 }
             });
         }
-    </script>
+    </script> --}}
     {{-- <script type='text/javascript'>
 	$(document).on('change', '#location_id', function () {
 		getSites();
@@ -221,4 +222,4 @@
 		});
 	}
 </script> --}}
-@endsection
+{{-- @endsection --}}
