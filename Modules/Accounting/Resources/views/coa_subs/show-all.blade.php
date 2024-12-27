@@ -100,16 +100,6 @@
                         </div>
                         <div class="card-box-body">
                             <div class="row">
-                                <div class="col-md-12" class="border" style="justify-content: end; display: flex;">
-                                    <div class="form-group ">
-                                        <div class="btn-group" role="group">
-                                            <a href="#" class="btn btn-default export-btn" data-type="csv">CSV</a>
-                                            <a href="#" class="btn btn-default export-btn" data-type="excel">Excel</a>
-                                            <a href="#" class="btn btn-default export-btn" data-type="excel_2007">Excel 2007</a>
-{{--                                            <a href="#" class="btn btn-default export-btn" data-type="pdf">PDF</a>--}}
-                                        </div>
-                                    </div>
-                                </div>
                                 <div class="col-md-12">
                                     <table id="data-table-sub-coa" class="table table-striped table-condensed table-hover">
                                         <thead>
@@ -302,6 +292,23 @@
                 ordering: false,
                 order: [3, 'asc'],
                 scrollX: true,
+                buttons: [{
+                    text: 'CSV',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=csv', '_blank');
+                    }
+                }, {
+                    text: 'Excel',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=excel', '_blank');
+                    }
+                }, {
+                    text: 'Excel 2007',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=excel_2007',
+                            '_blank');
+                    }
+                }, ],
                 ajax: {
                     method: 'get',
                     dataType: 'json',
@@ -553,11 +560,11 @@
                 }
             });
 
-            $('.export-btn').on('click', function(e) {
-                e.preventDefault();
-                const type = $(this).data('type');
-                window.location.href = `/accounting/sub-coa/export?type=${type}`;
-            });
+            // $('.export-btn').on('click', function(e) {
+            //     e.preventDefault();
+            //     const type = $(this).data('type');
+            //     window.location.href = `/accounting/sub-coa/export?type=${type}`;
+            // });
         });
 
         function getPayload() {

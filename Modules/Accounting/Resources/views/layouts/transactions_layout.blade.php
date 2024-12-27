@@ -23,7 +23,7 @@
             <div class="col-md-12">
                 <div class="card-box" style="margin-bottom: 24px;">
                     <div class="card-box-header" style="padding-top: 8px; padding-bottom: 0;">
-                        <div class="transactions-tab-container">
+                        <div class="transactions-tab-container no-scrollbar">
                             @php
                                 $nav_items = [
                                     'accounting/transactions/sales?type=invoice' => trans_choice(
