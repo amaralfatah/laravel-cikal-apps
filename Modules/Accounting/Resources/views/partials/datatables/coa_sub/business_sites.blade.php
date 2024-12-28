@@ -1,3 +1,4 @@
+{{--accounting::partials.datatables.coa_sub.business_sites--}}
 @if (count($row->coaHasLocations))
     @php
         $chunks = $row->coaHasLocations->chunk(6);

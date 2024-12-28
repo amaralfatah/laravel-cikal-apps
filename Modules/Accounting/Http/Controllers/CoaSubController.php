@@ -6,23 +6,23 @@ use App\BusinessEntities;
 use App\BusinessLocationSite;
 use App\BusinessUnits;
 use App\Category;
-use App\Enums\COAEnum;
 use App\Services\CoreServices;
 use App\Utils\ModuleUtil;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB as FacadesDB;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountingAccountType;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
-use Modules\Accounting\Entities\CoaSub;
-use Modules\Accounting\Utils\AccountingUtil;
-use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Str;
 use Modules\Accounting\Entities\CoaHasLocation;
+use Modules\Accounting\Entities\CoaSub;
+use Modules\Accounting\Exports\SubChartOfAccountsExport;
+use Modules\Accounting\Utils\AccountingUtil;
 use Modules\Budgeting\Entities\BudgetDetail;
 
 class CoaSubController extends Controller
@@ -38,6 +38,11 @@ class CoaSubController extends Controller
     {
         $this->accountingUtil = $accountingUtil;
         $this->moduleUtil = $moduleUtil;
+    }
+
+    public static function getCoaSubFresh(Request $request)
+    {
+        return (new CoreServices)->getCoaSubFresh($request);
     }
 
     public function tableCoaSub(Request $request)
@@ -152,6 +157,12 @@ class CoaSubController extends Controller
      *
      * @return Response
      */
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return Response
+     */
     public function create()
     {
         $business_id = request()->session()->get('user.business_id');
@@ -169,12 +180,6 @@ class CoaSubController extends Controller
             return view('accounting::chart_of_accounts.create')->with(compact('account_types'));
         }
     }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
 
     /**
      * Store a newly created resource in storage.
@@ -376,7 +381,6 @@ class CoaSubController extends Controller
         }
     }
 
-
     public function update(Request $request, $id)
     {
         $business_id = $request->session()->get('user.business_id');
@@ -561,11 +565,6 @@ class CoaSubController extends Controller
         return $output;
     }
 
-    public static function getCoaSubFresh(Request $request)
-    {
-        return (new CoreServices)->getCoaSubFresh($request);
-    }
-
     public function getCoaSubs(Request $request)
     {
         return (new CoreServices)->getCoaSubs($request);
@@ -694,5 +693,74 @@ class CoaSubController extends Controller
             ->first();
 
         return response()->json(['data' => $defaultCoaSub], 200);
+    }
+
+    /**
+     * Export the sub chart of accounts data to file.
+     *
+     * @param Request $request
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function export(Request $request)
+    {
+        $fileName = trans_choice('accounting::general.sub_chart_of_accounts_sheet', 1) . " (" . date('d-m-Y') . ")";
+
+        switch ($request->type) {
+            case 'csv':
+                return Excel::download(new SubChartOfAccountsExport, $fileName . '.csv');
+                break;
+
+            case 'excel':
+                return Excel::download(new SubChartOfAccountsExport, $fileName . '.xlsx');
+                break;
+
+            case 'excel_2007':
+                return Excel::download(new SubChartOfAccountsExport, $fileName . '.xls');
+                break;
+
+            case 'pdf':
+                $data = $this->get_sub_account_chart_data($request);
+                $pdf = Pdf::loadView(theme_view_file('accounting::coa_subs.sub_coa_pdf'), compact('data'));
+                return $pdf->download($fileName . '.pdf');
+                break;
+
+            default:
+                return back()->with('error', 'An unsupported format was chosen');
+                break;
+        }
+    }
+
+    /**
+     * Get sub chart of accounts data for export
+     *
+     * @param Request $request
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    private function get_sub_account_chart_data(Request $request)
+    {
+        $perPage = $request->per_page;
+        $orderBy = $request->order_by;
+        $orderByDir = $request->order_by_dir;
+        $search = $request->s;
+
+        return CoaSub::with([
+            'coa',
+            'coaHasLocations.businessLocation',
+            'coaHasLocations.businessLocationSite',
+            'coaHasLocations.businessUnit',
+            'coaSubDepartments'
+        ])
+            ->forBusiness(session('business.id'))
+            ->when($orderBy, function (Builder $query) use ($orderBy, $orderByDir) {
+                $query->orderBy($orderBy, $orderByDir);
+            })
+            ->when($search, function (Builder $query) use ($search) {
+                $query->where(function($q) use ($search) {
+                    $q->where('name', 'like', "%$search%")
+                        ->orWhere('gl_code', 'like', "%$search%")
+                        ->orWhere('accounting_code', 'like', "%$search%");
+                });
+            })
+            ->get();
     }
 }

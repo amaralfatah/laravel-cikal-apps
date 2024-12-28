@@ -4,12 +4,12 @@ namespace Modules\Accounting\Services;
 
 use App\AccountTransaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\PaymentDetail;
-use Illuminate\Support\Collection;
 
 class AccountingService
 {
@@ -126,5 +126,47 @@ class AccountingService
 		}
 
 		return $query->get();
+    }
+
+    public function subCoaData(Request $request)
+    {
+        $query = CoaSub::with([
+            'chartOfAccount',
+            'coaHasLocations.businessLocation',
+            'coaHasLocations.businessLocationSite',
+            'coaSubDepartments'
+        ])->forBusiness();
+
+        if ($request->filled('business_entities_id')) {
+            $query->whereHas('coaHasLocations', function ($q) use ($request) {
+                $q->where('business_entities_id', $request->business_entities_id);
+            });
+        }
+
+        if ($request->filled('business_sites_id')) {
+            $query->whereHas('coaHasLocations', function ($q) use ($request) {
+                $q->where('business_sites_id', $request->business_sites_id);
+            });
+        }
+
+        if ($request->filled('category_id')) {
+            $query->whereHas('coaSubDepartments', function ($q) use ($request) {
+                $q->where('category_id', $request->category_id);
+            });
+        }
+
+        if ($request->filled('coa_id')) {
+            $query->where('coa_id', $request->coa_id);
+        }
+
+        if ($request->filled('search')) {
+            $query->where(function($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%')
+                    ->orWhere('gl_code', 'like', '%' . $request->search . '%')
+                    ->orWhere('accounting_code', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        return $query;
     }
 }
