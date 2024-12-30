@@ -29,7 +29,7 @@
 					<div class="box-tools">
 						@component('accounting::components.download_action_button', [
 							'url' => 'report/accounting/profit_and_loss',
-							'filters' => 'start_date=' . $start_date . '&end_date=' . $end_date . '&location_id=' . $location_id,
+							'filters' => 'start_date=' . $start_date . '&end_date=' . $end_date . '&location_id=' . $location_id .   (request()->entity_type ? '&entity_type=' . request()->entity_type : ''),
 							])
 						@endcomponent
 					</div>
@@ -124,15 +124,13 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-2 float-right filter-btn-row">
-                                            <span class="input-group-btn">
-                                                <button type="submit" class="btn bg-olive btn-flat">{{ trans_choice('accounting::lang.submit', 1) }}
-                                                </button>
-                                            </span>
-											<span class="input-group-btn">
-                                                <a href="{{ Request::url() }}"
-                                                   class="btn btn-danger btn-flat pull-right">{{ trans_choice('accounting::lang.clear', 1) }}!</a>
-                                            </span>
+										<div class="col-md-2 d-flex gap-2 ms-auto float-right">
+											<button type="submit" class="btn btn-primary text-white px-4 d-flex align-items-center gap-2 shadow-sm hover-lift" style="color: white !important;font-weight: 600;">
+												{{ trans_choice('accounting::lang.submit', 1) }}
+											</button>
+											<a href="{{ Request::url() }}" class="btn btn-outline-danger d-flex align-items-center gap-2 shadow-sm hover-lift" style="border: 1px solid;width: 25%;text-align: center;">
+												{{ trans_choice('accounting::lang.clear', 1) }}
+											</a>
 										</div>
 									</div>
 								</form>

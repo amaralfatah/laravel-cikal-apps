@@ -215,11 +215,12 @@ class ReportController extends Controller
 		})->where('chart_of_accounts.active', 1)->whereIn('chart_of_accounts.account_type', $account_types)
 			->where('chart_of_accounts.business_id', session('business.id'))
 			->when($entity_type, function ($query) use ($entity_type) {
-				$query->whereHas('coaHasLocations', function ($query) use ($entity_type) {
-					$query->whereHas('businessLocation', function ($query) use ($entity_type) {
-						$query->where('entity_type', $entity_type);
-					});
-				});
+				$query->where('business_locations.entity_type', $entity_type);
+				// $query->whereHas('coaHasLocations', function ($query) use ($entity_type) {
+				// 	$query->whereHas('businessLocation', function ($query) use ($entity_type) {
+				// 		$query->where('entity_type', $entity_type);
+				// 	});
+				// });
 			})
 			->selectRaw("chart_of_accounts.name,chart_of_accounts.gl_code,chart_of_accounts.account_type,business_locations.name business_location,SUM(journal_entries.debit) debit,SUM(journal_entries.credit) credit")
 			->groupBy("chart_of_accounts.id")->orderBy('account_type')
