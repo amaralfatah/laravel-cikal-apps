@@ -67,6 +67,7 @@ Route::group([
         Route::get('/get-chart-of-account-options', [CoaSubController::class, 'getChartOfAccountOptions'])->name('sub-coa.chart-of-account-options');
         Route::get('/get-sub-chart-of-account-options', [CoaSubController::class, 'getSubChartOfAccountOptions'])->name('sub-coa.sub-chart-of-account-options');
         Route::get('/get-coa-default-sub-option', [CoaSubController::class, 'getCoaDefaultSubOption'])->name('sub-coa.get-coa-default-sub-option');
+        Route::get('/export', [CoaSubController::class, 'export'])->name('export');
     });
 
     //journal entries

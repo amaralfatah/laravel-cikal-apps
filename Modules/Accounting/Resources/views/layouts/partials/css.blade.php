@@ -116,6 +116,20 @@
     .toRelative {
         position: relative;
     } */
+
+    .no-scrollbar {
+        overflow: auto; /* Mengaktifkan scroll */
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none; /* Menyembunyikan scrollbar di Chrome, Safari, dan Edge */
+    }
+
+    .no-scrollbar {
+        scrollbar-width: none; /* Menyembunyikan scrollbar di Firefox */
+        -ms-overflow-style: none; /* Menyembunyikan scrollbar di Internet Explorer 10+ */
+    }
+
 </style>
 @if (!empty($__system_settings['additional_css']))
     {!! $__system_settings['additional_css'] !!}

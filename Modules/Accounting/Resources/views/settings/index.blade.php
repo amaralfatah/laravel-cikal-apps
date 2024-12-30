@@ -81,7 +81,7 @@
             <div class="col-md-12">
                 <div class="card-box">
                     <div class="card-box-header" style="padding-top: 8px; padding-bottom: 0;">
-                        <div class="settings-tab-container">
+                        <div class="settings-tab-container no-scrollbar">
                             <a href="/accounting/settings" class="settings-tab-item active">
                                 <label class="settings-tab-title">Accounting Settings / Map Transactions</label>
                             </a>
@@ -95,8 +95,8 @@
                     </div>
                     <div class="card-box-body">
                         <form
-                            action="{{ action([\Modules\Accounting\Http\Controllers\SettingsController::class, 'saveSettings']) }}"
-                            method="POST">
+                                action="{{ action([\Modules\Accounting\Http\Controllers\SettingsController::class, 'saveSettings']) }}"
+                                method="POST">
                             @csrf
 
                             <!-- Reset Data -->
@@ -116,16 +116,16 @@
                                     <div class="form-group">
                                         <label for="journal_entry_prefix">Journal Entry Prefix:</label>
                                         <input type="text" name="journal_entry_prefix" id="journal_entry_prefix"
-                                            value="{{ !empty($accounting_settings['journal_entry_prefix']) ? $accounting_settings['journal_entry_prefix'] : '' }}"
-                                            class="form-control">
+                                               value="{{ !empty($accounting_settings['journal_entry_prefix']) ? $accounting_settings['journal_entry_prefix'] : '' }}"
+                                               class="form-control">
                                     </div>
                                 </div>
                                 <div class="col-lg-3 col-md-6">
                                     <div class="form-group">
                                         <label for="transfer_prefix">Transfer Prefix:</label>
                                         <input type="text" name="transfer_prefix" id="transfer_prefix"
-                                            value="{{ !empty($accounting_settings['transfer_prefix']) ? $accounting_settings['transfer_prefix'] : '' }}"
-                                            class="form-control">
+                                               value="{{ !empty($accounting_settings['transfer_prefix']) ? $accounting_settings['transfer_prefix'] : '' }}"
+                                               class="form-control">
                                     </div>
                                 </div>
                             </div>
@@ -145,17 +145,20 @@
                                 <!-- ! Map Transactions Label -->
 
                                 @foreach ($business_locations as $business_location)
-                                    <div class="col-md-12" style="margin-bottom: 24px;">
-                                        <div id="{{ $business_location->id }}" class="card-box">
+                                    <div class="col-12 mb-4">
+                                        <div id="{{ $business_location->id }}" class="card">
                                             <div class="card-box-header cursor-pointer" data-toggle="collapse"
-                                                data-parent="{{ '#' . $business_location->id }}"
-                                                href="{{ '#' . $business_location->id . '-collapse-filter' }}">
-                                                <h3 class="card-box-title" style="margin: 0; color: #555555;">
-                                                    {{ $business_location->name }}</h3>
+                                                 data-target="{{ '#' . $business_location->id . '-collapse-filter' }}"
+                                                 aria-expanded="true">
+                                                <h3 class="card-title text-secondary mb-0">
+                                                    <!-- Bootstrap text utilities -->
+                                                    {{ $business_location->name }}
+                                                </h3>
                                             </div>
                                             <div id="{{ $business_location->id . '-collapse-filter' }}"
-                                                class="panel-collapse active collapse in" aria-expanded="true">
-                                                <div class="card-box-body" style="padding-top: 0;">
+                                                 class="collapse show">
+                                                <div class="card-body p-0">
+
                                                     @php
                                                         $default_map = json_decode(
                                                             $business_location->accounting_default_map,
@@ -237,18 +240,25 @@
                                                             : null;
                                                     @endphp
 
-                                                    <table class="table table-bordered table-striped table-hover">
-                                                        <thead>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-striped table-hover mb-0">
+                                                            <thead>
                                                             <tr>
-                                                                <th>Transaction</th>
-                                                                <th style="width: 30%;">Payment Account</th>
-                                                                <th style="width: 30%;">Deposit To</th>
+                                                                <th class="align-middle">Transaction</th>
+                                                                <th class="align-middle" style="width: 30%;">Payment
+                                                                    Account
+                                                                </th>
+                                                                <th class="align-middle" style="width: 30%;">Deposit
+                                                                    To
+                                                                </th>
                                                             </tr>
-                                                        </thead>
-                                                        <tbody>
+                                                            </thead>
+                                                            <tbody>
                                                             <tr>
-                                                                <th class="transaction-title-column">Sales</th>
-                                                                <td>
+                                                                <th class="transaction-title-column align-middle">
+                                                                    Sales
+                                                                </th>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'payment_account',
                                                                         !is_null($sale_payment_account)
@@ -265,7 +275,7 @@
                                                                         ],
                                                                     ) !!}
                                                                 </td>
-                                                                <td>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'deposit_to',
                                                                         !is_null($sale_deposit_to)
@@ -284,8 +294,10 @@
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <th class="transaction-title-column">Sales Payment</th>
-                                                                <td>
+                                                                <th class="transaction-title-column align-middle">Sales
+                                                                    Payment
+                                                                </th>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'payment_account',
                                                                         !is_null($sales_payments_payment_account)
@@ -304,7 +316,7 @@
                                                                         ],
                                                                     ) !!}
                                                                 </td>
-                                                                <td>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'deposit_to',
                                                                         !is_null($sales_payments_deposit_to)
@@ -325,8 +337,10 @@
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <th class="transaction-title-column">Purchases</th>
-                                                                <td>
+                                                                <th class="transaction-title-column align-middle">
+                                                                    Purchases
+                                                                </th>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'payment_account',
                                                                         !is_null($purchases_payment_account)
@@ -345,7 +359,7 @@
                                                                         ],
                                                                     ) !!}
                                                                 </td>
-                                                                <td>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'deposit_to',
                                                                         !is_null($purchases_deposit_to)
@@ -364,8 +378,10 @@
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <th class="transaction-title-column">Purchase Payments</th>
-                                                                <td>
+                                                                <th class="transaction-title-column align-middle">
+                                                                    Purchase Payments
+                                                                </th>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'payment_account',
                                                                         !is_null($purchase_payments_payment_account)
@@ -384,7 +400,7 @@
                                                                         ],
                                                                     ) !!}
                                                                 </td>
-                                                                <td>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'deposit_to',
                                                                         !is_null($purchase_payments_deposit_to)
@@ -405,8 +421,10 @@
                                                                 </td>
                                                             </tr>
                                                             <tr>
-                                                                <th class="transaction-title-column">Expense</th>
-                                                                <td>
+                                                                <th class="transaction-title-column align-middle">
+                                                                    Expense
+                                                                </th>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'payment_account',
                                                                         !is_null($expense_payment_account)
@@ -425,7 +443,7 @@
                                                                         ],
                                                                     ) !!}
                                                                 </td>
-                                                                <td>
+                                                                <td class="p-2">
                                                                     {!! Form::select(
                                                                         'deposit_to',
                                                                         !is_null($expense_deposit_to)
@@ -470,9 +488,10 @@
                                                                         : null;
                                                                 @endphp
                                                                 <tr>
-                                                                    <th class="transaction-title-column">Expense:
+                                                                    <th class="transaction-title-column align-middle">
+                                                                        Expense:
                                                                         {{ $expence_category->name }}</th>
-                                                                    <td>
+                                                                    <td class="p-2">
                                                                         {!! Form::select(
                                                                             'payment_account',
                                                                             !is_null($dynamic_variable_payment_account)
@@ -491,7 +510,7 @@
                                                                             ],
                                                                         ) !!}
                                                                     </td>
-                                                                    <td>
+                                                                    <td class="p-2">
                                                                         {!! Form::select(
                                                                             'deposit_to',
                                                                             !is_null($dynamic_variable_deposit_to)
@@ -512,8 +531,9 @@
                                                                     </td>
                                                                 </tr>
                                                             @endforeach
-                                                        </tbody>
-                                                    </table>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -543,12 +563,12 @@
 @section('javascript')
     <script>
         $(function() {
-            $(".accounts-dropdown").select2({
+            $('.accounts-dropdown').select2({
                 width: '100%',
                 placeholder: $(this).data('placeholder'),
                 allowClear: true,
                 ajax: {
-                    url: "/accounting/payment-account-options",
+                    url: '/accounting/payment-account-options',
                     dataType: 'json',
                     data: function(params) {
                         return {
@@ -561,17 +581,17 @@
                         const results = (res.data.data || []).map(function(item) {
                             return {
                                 id: item.id,
-                                text: item.bank_label
+                                text: item.bank_label,
                             };
                         });
 
                         return {
                             results: results,
                             pagination: {
-                                more: (res.data.current_page < res.data.last_page)
-                            }
+                                more: (res.data.current_page < res.data.last_page),
+                            },
                         };
-                    }
+                    },
                 },
             });
         });

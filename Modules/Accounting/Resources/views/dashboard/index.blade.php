@@ -19,7 +19,7 @@
         <div class="row">
 
             <!-- ./col -->
-            <div class="col-lg-4 col-xs-6">
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
                 <!-- small box -->
                 <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
                     <div class="inner">
@@ -34,7 +34,7 @@
             </div>
             <!-- ./col -->
 
-            <div class="col-lg-4 col-xs-6">
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
                 <!-- small box -->
                 <div class="small-box bg-gray" style='background-color: #eee !important;'>
                     <div class="inner">
@@ -55,7 +55,7 @@
                 $accounting_transactions_index_page = get_accounting_transactions_index();
             @endphp
             @if (!empty($accounting_transactions_index_page))
-                <div class="col-lg-4 col-xs-6">
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
                     <div class="small-box bg-gray" style="background-color: #eee !important; border-radius: 15px">
                         <div class="inner">
                             <h4><strong class='text-white'><span class="all_transactions">&nbsp;</span></strong></h4>
@@ -163,44 +163,48 @@
                     @endslot
 
                     @slot('body')
-                        <div class="col-md-6" style="margin-left: -20px">
-                            <table class="table table-striped table-condensed table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>
-                                            {{ trans_choice('accounting::lang.account', 1) }}
-                                            {{ trans_choice('accounting::lang.type', 1) }}
-                                        </th>
-                                        <th>
-                                            {{ trans('accounting::lang.current') }}
-                                            {{ trans_choice('accounting::lang.balance', 1) }}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($account_types as $account_type)
-                                        @php
-                                            $selectedAccountType = \Modules\Accounting\Entities\AccountType::getTypes()->firstWhere('id', $account_type);
-                                        @endphp
+                            <div class="row">
+                                <!-- Kolom Tabel -->
+                                <div class="col-md-6 col-sm-12">
+                                    <table class="table table-striped table-condensed table-hover">
+                                        <thead>
                                         <tr>
-                                            <td>
-                                                <span>{{ $selectedAccountType ? $selectedAccountType->name : trans_choice('accounting::general.' . $account_type, 1) }}</span>
-                                            </td>
-                                            <td>
-                                                <span>{{ currency_code() }}
-                                                    {{ number_format($chart_of_accounts->where('account_type', $account_type)->sum('current_balance'), 2) }}
-                                                </span>
-                                            </td>
+                                            <th>
+                                                {{ trans_choice('accounting::lang.account', 1) }}
+                                                {{ trans_choice('accounting::lang.type', 1) }}
+                                            </th>
+                                            <th>
+                                                {{ trans('accounting::lang.current') }}
+                                                {{ trans_choice('accounting::lang.balance', 1) }}
+                                            </th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                                        </thead>
+                                        <tbody>
+                                        @foreach ($account_types as $account_type)
+                                            @php
+                                                $selectedAccountType = \Modules\Accounting\Entities\AccountType::getTypes()->firstWhere('id', $account_type);
+                                            @endphp
+                                            <tr>
+                                                <td>
+                                                    <span>{{ $selectedAccountType ? $selectedAccountType->name : trans_choice('accounting::general.' . $account_type, 1) }}</span>
+                                                </td>
+                                                <td>
+                            <span>{{ currency_code() }}
+                                {{ number_format($chart_of_accounts->where('account_type', $account_type)->sum('current_balance'), 2) }}
+                            </span>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                        <div class="col-md-6" style="margin-left: 80px;width:40%!important;">
-                            <canvas id="balance_summary_chart"></canvas>
-                        </div>
-                    @endslot
+                                <!-- Kolom Grafik -->
+                                <div class="col-md-6 col-sm-12">
+                                    <canvas id="balance_summary_chart"></canvas>
+                                </div>
+                            </div>
+                        @endslot
                 @endcomponent
             </div>
 
@@ -249,11 +253,11 @@
             left: 10px;
         }
 
-        .row .small-box>.inner {
+        .row .small-box > .inner {
             padding: 32px;
         }
 
-        .container-fluid .nav>li>a {
+        .container-fluid .nav > li > a {
             float: left;
             padding-left: 20px;
             padding-bottom: 10px;
@@ -261,7 +265,7 @@
 
         }
 
-        div .container-fluid .nav>li>a {
+        div .container-fluid .nav > li > a {
             padding-left: 0px;
             margin-left: 20px;
         }

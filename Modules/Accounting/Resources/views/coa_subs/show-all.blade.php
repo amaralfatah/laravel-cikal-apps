@@ -292,6 +292,23 @@
                 ordering: false,
                 order: [3, 'asc'],
                 scrollX: true,
+                buttons: [{
+                    text: 'CSV',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=csv', '_blank');
+                    }
+                }, {
+                    text: 'Excel',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=excel', '_blank');
+                    }
+                }, {
+                    text: 'Excel 2007',
+                    action: function(e, dt, node, config) {
+                        window.open('/accounting/sub-coa/export?type=excel_2007',
+                            '_blank');
+                    }
+                }, ],
                 ajax: {
                     method: 'get',
                     dataType: 'json',
@@ -542,6 +559,12 @@
                     $('#add_business_sites_id').val(null).change();
                 }
             });
+
+            // $('.export-btn').on('click', function(e) {
+            //     e.preventDefault();
+            //     const type = $(this).data('type');
+            //     window.location.href = `/accounting/sub-coa/export?type=${type}`;
+            // });
         });
 
         function getPayload() {
