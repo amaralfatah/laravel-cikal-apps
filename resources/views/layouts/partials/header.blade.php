@@ -179,21 +179,21 @@
 
 
 <style>
-    .main-header .logo-div{
-        display: flex;
-        width: 230px;
-    }
-    .main-header .logo-div img{
-        width: 60px;
-        height: auto;
-        transform: translate(-10px,0px);
-    }
+    /*.main-header .logo-div{*/
+    /*    display: flex;*/
+    /*    width: 230px;*/
+    /*}*/
+    /*.main-header .logo-div img{*/
+    /*    width: 60px;*/
+    /*    height: auto;*/
+    /*    transform: translate(-10px,0px);*/
+    /*}*/
 
-    .main-header .logo-div span{
-        text-align: left;
-        width: 170px;
-        height: auto;
-    }
+    /*.main-header .logo-div span{*/
+    /*    text-align: left;*/
+    /*    width: 170px;*/
+    /*    height: auto;*/
+    /*}*/
     .skin-blue-light .main-header .navbar .sidebar-toggle {
 
         padding-left: 5px;
