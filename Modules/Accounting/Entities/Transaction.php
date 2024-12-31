@@ -7,13 +7,48 @@ use App\Transaction as AppTransaction;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use Modules\Accounting\Entities\JournalEntry;
 use Modules\Budgeting\Entities\BudgetRequests;
 
 class Transaction extends AppTransaction
 {
 	protected $appends = [ 'days_passed', 'amount_due' ];
     protected $guarded = [];
+
+    public static function getDaysPassedOptions()
+    {
+        return [
+            'one_to_thirty_past_due' => trans('accounting::general.one_to_thirty_past_due'),
+            'thirty_one_to_sixty_past_due' => trans('accounting::general.thirty_one_to_sixty_past_due'),
+            'sixty_one_to_ninety_past_due' => trans('accounting::general.sixty_one_to_ninety_past_due'),
+            'ninety_one_and_over' => trans('accounting::general.ninety_one_and_over'),
+            'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due' => trans('accounting::general.one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due'),
+            'three_hundred_and_sixty_one_and_over' => trans('accounting::general.three_hundred_and_sixty_one_and_over'),
+        ];
+    }
+
+	public static function getPayrollGroups()
+	{
+		return Transaction::where ( 'transactions.business_id', session ( 'business.id' ) )
+		                  ->where ( 'transactions.type', 'payroll' )
+		                  ->join ( 'users as u', 'u.id', '=', 'transactions.expense_for' )
+		                  ->leftJoin ( 'categories as dept', 'u.essentials_department_id', '=', 'dept.id' )
+		                  ->leftJoin ( 'categories as dsgn', 'u.essentials_designation_id', '=', 'dsgn.id' )
+		                  ->leftJoin ( 'essentials_payroll_group_transactions as epgt', 'transactions.id', '=', 'epgt.transaction_id' )
+		                  ->select ( [
+			                  'transactions.id as transaction_id',
+			                  'u.id as user_id',
+			                  DB::raw ( "CONCAT(COALESCE(u.surname, ''), ' ', COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) as user" ),
+			                  'final_total',
+			                  'transaction_date',
+			                  'ref_no',
+			                  'transactions.payment_status',
+			                  'dept.name as department',
+			                  'dsgn.name as designation',
+			                  'epgt.payroll_group_id as id'
+		                  ] )
+		                  ->get ()
+		;
+	}
 
 	public function journal_entry()
 	{
@@ -66,47 +101,11 @@ class Transaction extends AppTransaction
 		return ucfirst ( str_replace ( '_', ' ', $value ) );
 	}
 
-	public static function getDaysPassedOptions()
-	{
-		return [
-			'one_to_thirty_past_due'       => trans ( 'accounting::general.one_to_thirty_past_due' ),
-			'thirty_one_to_sixty_past_due' => trans ( 'accounting::general.thirty_one_to_sixty_past_due' ),
-			'sixty_one_to_ninety_past_due' => trans ( 'accounting::general.sixty_one_to_ninety_past_due' ),
-			'ninety_one_and_over'          => trans ( 'accounting::general.ninety_one_and_over' )
-		];
-	}
-
 	public function getTransactionDateAttribute($value)
 	{
 		$date = date_create ( $value );
 		return date_format ( $date, "Y-m-d" );
 	}
-
-	public static function getPayrollGroups()
-	{
-		return Transaction::where ( 'transactions.business_id', session ( 'business.id' ) )
-		                  ->where ( 'transactions.type', 'payroll' )
-		                  ->join ( 'users as u', 'u.id', '=', 'transactions.expense_for' )
-		                  ->leftJoin ( 'categories as dept', 'u.essentials_department_id', '=', 'dept.id' )
-		                  ->leftJoin ( 'categories as dsgn', 'u.essentials_designation_id', '=', 'dsgn.id' )
-		                  ->leftJoin ( 'essentials_payroll_group_transactions as epgt', 'transactions.id', '=', 'epgt.transaction_id' )
-		                  ->select ( [
-			                  'transactions.id as transaction_id',
-			                  'u.id as user_id',
-			                  DB::raw ( "CONCAT(COALESCE(u.surname, ''), ' ', COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) as user" ),
-			                  'final_total',
-			                  'transaction_date',
-			                  'ref_no',
-			                  'transactions.payment_status',
-			                  'dept.name as department',
-			                  'dsgn.name as designation',
-			                  'epgt.payroll_group_id as id'
-		                  ] )
-		                  ->get ()
-		;
-	}
-
-
 
     public function businessUnit(): BelongsTo
     {
