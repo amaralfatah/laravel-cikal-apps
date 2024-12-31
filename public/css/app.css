@@ -13,6 +13,7 @@
     margin-right: -10px;
     margin-left: -10px;
 }
+
 h1,
 h3,
 h4 {
@@ -25,11 +26,13 @@ h4 {
 .small-box-footer {
     border-radius: 10px;
 }
+
 .sidebar-menu span {
     color: var(--font-color-black);
     font-size: 14px;
     font-weight: 500;
 }
+
 div.container-fluid {
     margin-top: 24px;
     overflow: revert;
@@ -38,18 +41,20 @@ div.container-fluid {
 .bg-gray {
     background-color: #ddd;
 }
+
 /* div.container-fluid a {
     margin-top: 20px;
     overflow: revert;
 } */
-.nav > li > a {
+.nav>li>a {
     padding: 0px;
 }
 
 span.icon-bar {
     background-color: var(--font-color-black);
 }
-div .container-fluid .nav > li > a {
+
+div .container-fluid .nav>li>a {
     padding-left: 0px;
     margin-left: 30px;
     font-weight: 500;
@@ -70,9 +75,11 @@ div .container-fluid .nav > li > a {
     top: 10px;
     left: 10px;
 }
-.row .small-box > .inner {
+
+.row .small-box>.inner {
     padding: 32px;
 }
+
 * {
     /* color: var(--text-color-orange) !important;
     padding: var(); */
@@ -86,30 +93,33 @@ div .container-fluid .nav > li > a {
 .btn-xs.btn-danger {
     height: 35px;
 }
+
 th {
     margin-bottom: 10px;
     vertical-align: top;
 }
 
-.modal-footer .btn + .btn {
+.modal-footer .btn+.btn {
     margin-bottom: 5px;
     margin-left: 10px;
 }
 
-.sidebar-menu > li > a > .fa,
-.sidebar-menu > li > a > .glyphicon,
-.sidebar-menu > li > a > .ion,
-.treeview-menu > li > a > .fa,
-.treeview-menu > li > a > .glyphicon,
-.treeview-menu > li > a > .ion {
+.sidebar-menu>li>a>.fa,
+.sidebar-menu>li>a>.glyphicon,
+.sidebar-menu>li>a>.ion,
+.treeview-menu>li>a>.fa,
+.treeview-menu>li>a>.glyphicon,
+.treeview-menu>li>a>.ion {
     width: 25px;
     font-size: 16px;
     color: #0b0b45;
 }
+
 .btn-success {
     background: navy;
     border-color: navy;
 }
+
 .btn-success:hover {
     background-color: #777;
     border-color: #777;
@@ -137,7 +147,7 @@ th {
     background-color: navy;
 } */
 
-.nav > li > a:hover {
+.nav>li>a:hover {
     border-bottom: 3px solid #fea431;
     padding-bottom: 10px;
 }
@@ -186,7 +196,8 @@ th {
     flex: 1;
     justify-content: space-between;
     align-items: center;
-    margin: 0 20px; /* Mengubah margin dari sebelumnya 20px di semua sisi */
+    margin: 0 20px;
+    /* Mengubah margin dari sebelumnya 20px di semua sisi */
     height: 100%;
 }
 
@@ -206,15 +217,16 @@ margin-bottom: -35px;
 }
 
 @media (max-width: 767px) {
+
     /*.col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default{*/
     /*    width: 100% !important;*/
     /*}*/
-    .row.sales{
+    .row.sales {
         margin-left: -4% !important;
     }
 
 
-    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default{
+    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default {
         width: 90% !important;
     }
 
@@ -222,28 +234,31 @@ margin-bottom: -35px;
         padding: 2%;
     }
 
-    .select2.select2-container.select2-container--default{
+    .select2.select2-container.select2-container--default {
         width: 100% !important;
     }
+
     .skin-blue-light .content-wrapper .content-custom {
 
         margin-left: -0.5%;
     }
-    div.dt-buttons.btn-group{
+
+    div.dt-buttons.btn-group {
         display: flex;
         justify-content: center;
 
     }
 
-    .box.box-body{
+    .box.box-body {
         margin-left: 0%;
     }
 
-    div.container-fluid > .navbar-collapse {
+    div.container-fluid>.navbar-collapse {
         margin-right: -15px;
         margin-left: -15px;
         padding: 20px;
     }
+
     div.dataTables_wrapper div.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 0em !important;
@@ -254,28 +269,30 @@ margin-bottom: -35px;
         margin-left: -1.0078px;
     }
 
-    div.container-fluid > .navbar-collapse a {
+    div.container-fluid>.navbar-collapse a {
         color: var(--font-color-black);
     }
+
     .select2 {
         width: 90%;
     }
 
-    div.table-responsive > div.dataTables_wrapper > div.row > div[class^='col-']:first-child {
+    div.table-responsive>div.dataTables_wrapper>div.row>div[class^='col-']:first-child {
         padding-left: 27%
     }
 
-    .info-box-icon>img{
+    .info-box-icon>img {
         margin-left: 100%;
     }
 }
 
 @media(min-width: 990px) and (max-width: 1024px) {
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -39% !important;
         margin-left: -121% !important;
     }
-    div.dataTables_wrapper div.dataTables_filter input{
+
+    div.dataTables_wrapper div.dataTables_filter input {
         margin-left: 150%;
     }
 
@@ -284,23 +301,24 @@ margin-bottom: -35px;
         padding-top: 0% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 146% !important;
     }
 
-    .dt-buttons.btn-group > .btn.btn-default {
+    .dt-buttons.btn-group>.btn.btn-default {
         padding: 0%;
     }
 
-    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-left: -123%;
         margin-bottom: -55% !important;
 
     }
 
 
-    .info-box a, .info-box2 a {
+    .info-box a,
+    .info-box2 a {
         font-size: 10px !important;
     }
 
@@ -309,7 +327,11 @@ margin-bottom: -35px;
     }
 
 
-    #business_entities_table_filter.dataTables_filter input,#business_location_table_filter.dataTables_filter input ,  #printer_table_filter.dataTables_filter input, #barcode_table_filter.dataTables_filter input,#business_units_table_filter.dataTables_filter input{
+    #business_entities_table_filter.dataTables_filter input,
+    #business_location_table_filter.dataTables_filter input,
+    #printer_table_filter.dataTables_filter input,
+    #barcode_table_filter.dataTables_filter input,
+    #business_units_table_filter.dataTables_filter input {
         margin-left: 412% !important;
     }
 
@@ -320,12 +342,7 @@ margin-bottom: -35px;
 
 
 
-    div#account
-    > #data-table_wrapper
-    > .row.text-right
-    > .col-sm-3
-    > #data-table_filter.dataTables_filter
-    input {
+    div#account>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 253% !important;
     }
 
@@ -334,16 +351,18 @@ margin-bottom: -35px;
         --size: 121px !important;
     }
 
-    #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
+    #data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 122% !important;
     }
-    #data-table_wrapper > .row.text-right > .col-sm-7 {
+
+    #data-table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35%;
     }
 
     #transfers_table_filter.dataTables_filter input {
         margin-left: 252% !important;
     }
+
     #sales_order_table_filter.dataTables_filter input {
         margin-left: 235% !important;
     }
@@ -364,67 +383,68 @@ margin-bottom: -35px;
         margin-left: 61em !important;
     }
 
-    #table-tax-budget-report_wrapper .row.text-right > .col-sm-7 {
+    #table-tax-budget-report_wrapper .row.text-right>.col-sm-7 {
         margin-left: 34.5%;
     }
+
     #table-tax-budget-report_filter.dataTables_filter input {
         margin-left: 235% !important;
     }
 
-    #contact_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_requisition_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_order_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_table_wrapper> .row.text-right > .col-sm-7,
-    #enrol > #table-payment-budget_wrapper > .row.text-right > .col-sm-7{
+    #contact_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_requisition_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_order_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_table_wrapper>.row.text-right>.col-sm-7,
+    #enrol>#table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
 
         margin-left: 35%;
     }
-    #sell_table_wrapper> .row.text-right > .col-sm-7{
+
+    #sell_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.2%;
     }
 
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         width: 0px;
         margin-left: 35.3%;
     }
-    #table-tax-budget_wrapper .row.text-right > .col-sm-7,
-    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+
+    #table-tax-budget_wrapper .row.text-right>.col-sm-7,
+    #table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 34%;
     }
-    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+
+    #table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 36%;
     }
 
-    #enrol
-    > #table-payment-budget_wrapper
-    > .row.text-right
-    > .col-sm-3
-    > #table-payment-budget_filter.dataTables_filter
-    input {
+    #enrol>#table-payment-budget_wrapper>.row.text-right>.col-sm-3>#table-payment-budget_filter.dataTables_filter input {
         margin-left: 142% !important;
     }
 
-    #expense_table_wrapper > .row.text-right > .col-sm-7 {
+    #expense_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.3%;
     }
 
 
-    #category_table_wrapper > .row.text-right > .col-sm-7,
-    #product_table_wrapper > .row.text-right > .col-sm-7{
+    #category_table_wrapper>.row.text-right>.col-sm-7,
+    #product_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.5%;
     }
-    #input_tax_table_wrapper > .row.text-right > .col-sm-7 {
+
+    #input_tax_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 36.3%;
     }
 
     #input_tax_table_filter.dataTables_filter input {
-        margin-left: 253%!important;
+        margin-left: 253% !important;
     }
 
     #table-tax-budget_filter.dataTables_filter input {
         margin-left: 144% !important;
     }
+
     #table-payment-budget_filter.dataTables_filter input {
         margin-left: 159% !important;
     }
@@ -434,16 +454,18 @@ margin-bottom: -35px;
     }
 
 
-    #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
+    #data-table-recent_wrapper>.row.text-right>.col-sm-7 {
         width: 0px;
         margin-left: 397px;
     }
-    div.dataTables_wrapper div#sell_table_filter input,#expense_table_filter.dataTables_filter input {
+
+    div.dataTables_wrapper div#sell_table_filter input,
+    #expense_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 155% !important;
     }
 
-    div.dataTables_wrapper div#journal_entries_table_filter input{
+    div.dataTables_wrapper div#journal_entries_table_filter input {
         margin: 0% !important;
 
     }
@@ -455,38 +477,31 @@ margin-bottom: -35px;
 
 
 
-    div.dataTables_wrapper div#documents_and_notes_table_filter input{
+    div.dataTables_wrapper div#documents_and_notes_table_filter input {
         margin-left: 140% !important;
 
     }
-    #documents_and_notes_table_wrapper> .row.text-right > .col-sm-7 {
+
+    #documents_and_notes_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 27.4%;
     }
-    #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
+
+    #sales_order_table_wrapper>.row.text-right>.col-sm-7 {
         width: 58%;
         margin-top: -4.5%;
         margin-left: 44% !important;
     }
 
-    #sales > .dataTables_wrapper > .row.text-right > .col-sm-3 > div#sell_table_filter input {
+    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
         margin-right: 0px !important;
         margin-left: 213% !important;
     }
-    #sales
-    > .dataTables_wrapper
-    > .row.text-right
-    > .col-sm-3
-    > div#expense_transactions_table_filter
-    input {
+
+    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {
         margin-left: 52em !important;
     }
 
-    .card-body
-    > #data-table_wrapper
-    > .row.text-right
-    > .col-sm-3
-    > #data-table_filter.dataTables_filter
-    input {
+    .card-body>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 60em !important;
     }
 
@@ -501,6 +516,7 @@ margin-bottom: -35px;
         display: block;
 
     }
+
     div.row.sales {
         margin-left: -5% !important;
     }
@@ -513,204 +529,219 @@ margin-bottom: -35px;
 }
 
 
-@media (min-width: 1237px)  and (max-width: 1280px) {
+@media (min-width: 1237px) and (max-width: 1280px) {
     .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 12%;
-        margin-bottom:-50%;
+        margin-bottom: -50%;
     }
 }
 
-@media (min-width: 1501px) and (max-width:1599px){
+@media (min-width: 1501px) and (max-width:1599px) {
     div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -36% !important;
     }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -46%;
         margin-left: -55% !important;
     }
-    div#sales_order_table_filter.dataTables_filter input{
+
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 264% !important;
     }
+
     .col-md-12>.table-responsive {
         margin: 2% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -4.5%;
         margin-left: 42.5%;
     }
 }
-@media(min-width: 1600px) and (max-width: 1700px){
+
+@media(min-width: 1600px) and (max-width: 1700px) {
     div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 7%;
         margin-bottom: -28% !important;
     }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -44%;
         margin-left: -56% !important;
     }
-    div#sales_order_table_filter.dataTables_filter input{
+
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 279% !important;
     }
+
     .col-md-12>.table-responsive {
         margin: 2% !important;
     }
-    .row.text-right > .col-sm-7 {
-        margin-top: -4%;
-        margin-left: 42.5%;
-    }
-}
-@media (min-width: 1700px) and (max-width: 1800px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
-        width: 90% !important;
-        margin-left: 8%;
-        margin-bottom: -28% !important;
-    }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
-        margin-bottom: -42%;
-        margin-left: -38% !important;
-    }
-    div#sales_order_table_filter.dataTables_filter input{
-        margin-right: 0px !important;
-        margin-left: 330% !important;
-    }
-    .col-md-12>.table-responsive {
-        margin: 2% !important;
-    }
-    .row.text-right > .col-sm-7 {
+
+    .row.text-right>.col-sm-7 {
         margin-top: -4%;
         margin-left: 42.5%;
     }
 }
 
-@media (min-width: 1801px) and (max-width: 1920px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 1700px) and (max-width: 1800px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -28% !important;
     }
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
+        margin-bottom: -42%;
+        margin-left: -38% !important;
+    }
+
+    div#sales_order_table_filter.dataTables_filter input {
+        margin-right: 0px !important;
+        margin-left: 330% !important;
+    }
+
+    .col-md-12>.table-responsive {
+        margin: 2% !important;
+    }
+
+    .row.text-right>.col-sm-7 {
+        margin-top: -4%;
+        margin-left: 42.5%;
+    }
+}
+
+@media (min-width: 1801px) and (max-width: 1920px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
+        width: 90% !important;
+        margin-left: 8%;
+        margin-bottom: -28% !important;
+    }
+
     .dataTables_length {
         float: left;
         margin-left: 6% !important;
     }
 
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -39%;
         margin-left: -38% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 362% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -3.5%;
         margin-left: 42.5%;
     }
 }
 
-@media (min-width: 1921px) and (max-width: 2000px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 1921px) and (max-width: 2000px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -47%;
         margin-left: -18% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 412% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 3% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -3.5%;
         margin-left: 42.5%;
     }
 }
 
-@media (min-width: 2001px) and (max-width: 2100px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 2001px) and (max-width: 2100px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -46%;
         margin-left: -20% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-top: 2%;
         margin-right: 0px !important;
         margin-left: 429% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 3% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -3.5%;
         margin-left: 42.5%;
     }
 }
 
 
-@media (max-width: 2237px) and (min-width: 2101px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (max-width: 2237px) and (min-width: 2101px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -19% !important;
     }
+
     .dataTables_length {
         float: left;
         margin-left: 5% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -39%;
         margin-left: -16% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 476% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2.5% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -3%;
         margin-left: 42.5%;
     }
 }
 
 
-@media (min-width: 2240px) and (max-width: 2399px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 2240px) and (max-width: 2399px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
@@ -720,94 +751,96 @@ margin-bottom: -35px;
         float: left;
         margin-left: 6% !important;
     }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -37%;
         margin-left: -6% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 527% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2.5% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -2.7%;
         margin-left: 42.5%;
     }
 }
 
-@media (min-width: 2400px) and (max-width: 2500px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 2400px) and (max-width: 2500px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -36%;
         margin-left: 8% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 588% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2.5% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -2.5%;
         margin-left: 42.5%;
     }
 }
 
-@media (min-width: 2500px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 2500px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
     }
+
     .dataTables_length {
         float: left;
         margin-left: 7% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -36%;
         margin-left: 8% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 630% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2.5% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         margin-top: -2.5%;
         margin-left: 42.5%;
     }
 }
 
 
-@media (min-width: 1290px) and (max-width: 1300px){
-    .row>.div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 1290px) and (max-width: 1300px) {
+    .row>.div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -20% !important;
     }
 
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 163% !important;
     }
 
@@ -815,25 +848,27 @@ margin-bottom: -35px;
         margin-left: -47% !important;
         margin-bottom: -55% !important;
     }
+
     .col-md-12>.table-responsive {
         margin: 2% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
 
         margin-top: -5% !important;
-        margin-left: 41% !important;    }
+        margin-left: 41% !important;
+    }
 
 }
 
-@media (min-width: 1281px) and (max-width: 1288px){
-    .box-body>.row>div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 1281px) and (max-width: 1288px) {
+    .box-body>.row>div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 10%;
     }
 
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 163% !important;
     }
 
@@ -841,32 +876,34 @@ margin-bottom: -35px;
         margin-left: -104%;
         margin-bottom: -37% !important;
     }
-    .row.text-right > .col-sm-7 {
+
+    .row.text-right>.col-sm-7 {
 
         margin-top: -5% !important;
         margin-left: 43% !important;
     }
 }
 
-@media (min-width: 1285px) and (max-width: 1288px){
-    .row>div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 1285px) and (max-width: 1288px) {
+    .row>div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 10%;
     }
 
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 163% !important;
     }
 
     .box-body>.row>.col-md-3.col-sm-6.col-md-offset-6.mb-10>span.select2.select2-container.select2-container--default {
         margin-bottom: -55% !important;
     }
+
     .col-md-12>.table-responsive {
         margin: 2% !important;
     }
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
 
         margin-top: -6% !important;
         margin-left: 43% !important;
@@ -875,70 +912,79 @@ margin-bottom: -35px;
 }
 
 @media (max-width: 1230px) and (min-width: 1139px) {
-    .dt-buttons.btn-group > .btn.btn-default {
+    .dt-buttons.btn-group>.btn.btn-default {
         padding: 0%;
     }
+
     .dataTables_length {
         float: left;
         margin-left: 8% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -43%;
         margin-left: -93% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 181% !important;
     }
+
     .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 12%;
-        margin-bottom:-40%;
+        margin-bottom: -40%;
     }
 }
 
-@media (max-width: 1090px) and (min-width: 1023px){
+@media (max-width: 1090px) and (min-width: 1023px) {
     .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 12%;
-        margin-bottom:-40% !important;
+        margin-bottom: -40% !important;
     }
-    .dt-buttons.btn-group >.btn.btn-default{
+
+    .dt-buttons.btn-group>.btn.btn-default {
         padding: 0%;
     }
+
     .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -50%;
         margin-left: -121% !important;
     }
-    div#sales_order_table_filter.dataTables_filter input{
+
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 145% !important;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -28px;
         margin-top: 57px;
     }
 
 }
 
-@media (max-width: 1138px) and (min-width: 1091px){
+@media (max-width: 1138px) and (min-width: 1091px) {
     .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 12%;
-        margin-bottom:-50%;
+        margin-bottom: -50%;
     }
 
-    .dt-buttons.btn-group >.btn.btn-default{
+    .dt-buttons.btn-group>.btn.btn-default {
         padding: 0%;
     }
+
     .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -46% !important;
         margin-left: -121% !important;
     }
-    div#sales_order_table_filter.dataTables_filter input{
+
+    div#sales_order_table_filter.dataTables_filter input {
         margin-left: 145% !important;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -61px;
         margin-top: 62px;
     }
@@ -947,64 +993,69 @@ margin-bottom: -35px;
 
 }
 
-@media (max-width: 1400px) and (min-width: 1300px){
+@media (max-width: 1400px) and (min-width: 1300px) {
     div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 0%;
         margin-bottom: -10%;
     }
+
     div#sales_order_table_filter.dataTables_filter input {
         margin-left: 180% !important;
     }
+
     div.col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -29%;
         margin-left: -26% !important;
     }
 
-    .col-md-3.col-xs-12 > .input-group {
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -28px;
         margin-top: 57px;
     }
+
     .col-md-12>.table-responsive {
         margin: 2% !important;
     }
+
     /*.dt-buttons.btn-group >.btn.btn-default{*/
     /*    padding: 0%;*/
     /*}*/
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
 
         margin-top: -5% !important;
     }
 }
 
 
-@media (min-width: 870px) and (max-width: 993px){
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+@media (min-width: 870px) and (max-width: 993px) {
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 90% !important;
         margin-left: 8%;
         margin-bottom: -71% !important;
     }
 
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 44% !important;
         margin-bottom: -10%;
         margin-left: 59% !important;
     }
 
-    div#sales_order_table_filter.dataTables_filter input{
+    div#sales_order_table_filter.dataTables_filter input {
         width: 107%;
         margin-right: 0px !important;
         margin-left: 141% !important;
     }
 
-    .col-md-12 > .table-responsive {
+    .col-md-12>.table-responsive {
         margin: 2.5% !important;
     }
 
     .dt-buttons.btn-group {
         padding-top: 6px !important;
     }
+
     div.col-md-3.col-xs-12>.select2.select2-container.select2-container--default {
         width: 626.88px !important;
     }
@@ -1019,7 +1070,7 @@ margin-bottom: -35px;
 /*}*/
 
 @media (min-width: 1022px) and (max-width: 1024px) {
-    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 97% !important;
         margin-left: -121%;
         margin-bottom: -63%;
@@ -1027,14 +1078,16 @@ margin-bottom: -35px;
 }
 
 @media (min-width: 1247px) and (max-width: 1280px) {
-    .col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 88% !important;
         margin-left: 11%;
         margin-bottom: -44%;
     }
+
     div.dataTables_wrapper div.dataTables_filter input {
-        margin-left: 170%!important;
+        margin-left: 170% !important;
     }
+
     div#roles_table_filter.dataTables_filter input {
         margin-left: 356% !important;
     }
@@ -1043,19 +1096,22 @@ margin-bottom: -35px;
 
 
 @media (min-width: 768px) and (max-width: 1024px) {
-    .dt-buttons.btn-group >.btn.btn-default{
+    .dt-buttons.btn-group>.btn.btn-default {
         padding: 0%;
     }
+
     div.col-sm-7 {
         display: contents;
     }
+
     #purchase_payment_dues_table_wrapper>.dt-buttons.btn-group {
         padding-top: 2%;
     }
-    #sales_payment_dues_table_wrapper>.dt-buttons.btn-group
-    {
+
+    #sales_payment_dues_table_wrapper>.dt-buttons.btn-group {
         padding-top: 2%;
     }
+
     .dt-buttons.btn-group {
         padding-top: 50px;
         display: flex;
@@ -1066,10 +1122,12 @@ margin-bottom: -35px;
     .col-md-12.col-xs-12 {
         margin-top: -44px;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -55px;
         margin-top: 57px;
     }
+
     .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
         margin-bottom: -50px;
         position: relative;
@@ -1080,11 +1138,13 @@ margin-bottom: -35px;
     /*    margin-left: 256% !important;*/
     /*}*/
 }
+
 @media (max-width: 1200px) {
 
     h1.fy-amoun {
         font-size: 2.5rem;
     }
+
     div.fy-budget {
         font-size: 1.1rem;
     }
@@ -1095,6 +1155,7 @@ margin-bottom: -35px;
 }
 
 @media (max-width: 767px) {
+
     .main-header .logo,
     .main-header .navbar {
         padding: 6px;
@@ -1117,10 +1178,12 @@ margin-bottom: -35px;
     .info-box {
         font-size: 9px;
     }
+
     .info-box2 {
         font-size: 9px;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -61px;
         margin-top: 62px;
     }
@@ -1128,15 +1191,17 @@ margin-bottom: -35px;
 
 
 
-@media (min-width: 1221px) and (max-width: 1280px){
+@media (min-width: 1221px) and (max-width: 1280px) {
     #sales_order_table_filter.dataTables_filter input {
         margin-left: 157% !important;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: -21px;
 
     }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         margin-bottom: -14%;
         margin-left: -3% !important;
     }
@@ -1145,59 +1210,64 @@ margin-bottom: -35px;
         float: left;
         margin-left: 11% !important;
     }
-    .col-md-3.col-sm-6.col-md-offset-6.mb-10{
+
+    .col-md-3.col-sm-6.col-md-offset-6.mb-10 {
         margin-bottom: -4.5%;
         margin-left: 25%;
     }
-    div.col-md-6.col-sm-6.col-md-offset-6.mb-10 > .select2.select2-container.select2-container--default {
+
+    div.col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 76% !important;
         margin-left: 26%;
         margin-bottom: -47% !important;
     }
 
 }
-.box-body
-{
+
+.box-body {
     overflow-y: auto;
 }
 
 #roles_table_filter.dataTables_filter input {
     margin-left: 256% !important;
 }
+
 @media (min-width: 768px) and (max-width: 820px) {
-    .table-responsive > div.dataTables_wrapper div.dataTables_filter input {
+    .table-responsive>div.dataTables_wrapper div.dataTables_filter input {
         margin-left: 210% !important;
     }
 
 
-    .box-body > div.dataTables_wrapper div.dataTables_filter input {
+    .box-body>div.dataTables_wrapper div.dataTables_filter input {
         margin-left: 210% !important;
     }
 }
 
-@media (min-width: 768px) and (max-width: 990px){
-    .table-responsive{
-       display: contents;
+@media (min-width: 768px) and (max-width: 990px) {
+    .table-responsive {
+        display: contents;
     }
+
     div.dataTables_wrapper div.dataTables_filter input {
         margin-left: 120% !important;
     }
 
-    .col-md-12.col-xs-12{
+    .col-md-12.col-xs-12 {
         margin-top: -14%;
     }
-    .col-md-3.col-xs-12 > .input-group {
+
+    .col-md-3.col-xs-12>.input-group {
         margin-left: 64%;
         margin-top: 4%;
         margin-bottom: 7%;
     }
 
-    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default{
+    .col-md-3.col-xs-12>.select2.select2-container.select2-container--default {
 
         width: 503.875px !important;
     }
 
-    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default{
+    .col-md-6.col-sm-6.col-md-offset-6.mb-10>.select2.select2-container.select2-container--default {
         width: 180px !important;
 
     }
@@ -1223,16 +1293,19 @@ div.info-box2 {
         flex-direction: row;
         flex: 1;
     }
-    div.info-box2 a{
+
+    div.info-box2 a {
         font-size: 10px !important;
     }
-    div.info-box a{
+
+    div.info-box a {
         font-size: 11px !important;
     }
 
-    .row.sales{
+    .row.sales {
         margin-left: -9% !important;
     }
+
     div.dataTables_wrapper div.dataTables_filter input {
         margin-right: 0px !important;
         margin-left: 0em !important;
@@ -1266,6 +1339,7 @@ div.info-box2 {
     .user-flex {
         display: inline-block;
     }
+
     .input-group {
         display: block;
     }
@@ -1274,15 +1348,18 @@ div.info-box2 {
         padding: 8px 10px;
         margin: 7px;
     }
+
     .form-pos {
         display: flex;
         flex-direction: column;
         width: 120%;
     }
+
     div.pos-tab-menu div.list-group {
         font-size: 7px;
         width: -webkit-fill-available;
     }
+
     .form-pos div {
         width: 80%;
         padding: 0px;
@@ -1301,11 +1378,13 @@ div.info-box2 {
         flex-direction: column;
         padding: inherit;
     }
-    .nav-tabs-custom > .tab-content {
+
+    .nav-tabs-custom>.tab-content {
         background: #fff;
         margin: 30px;
         padding: 20px;
     }
+
     .form-pos div {
         width: 85%;
         padding: 0px;
@@ -1318,25 +1397,29 @@ div.info-box2 {
 }
 
 @media (max-width: 767px) {
-    .info-box.info-box-new-style{
+    .info-box.info-box-new-style {
         height: 215px !important;
     }
+
     .info-box2 a {
         font-size: 13px !important;
     }
+
     .info-box a {
         font-size: 13px !important;
     }
 
-    .nav-tabs-custom > .tab-content {
+    .nav-tabs-custom>.tab-content {
         background: #fff;
         margin: 20px;
         padding: 30px;
     }
+
     .navbar-toggle {
-        margin-top: 8px;
-        margin-right: 10px;
+        /* margin-top: 8px;
+        margin-right: 10px; */
     }
+
     table.table-bordered.dataTable td:last-child,
     table.table-bordered.dataTable th:last-child {
         padding: 0px;
@@ -1463,15 +1546,15 @@ div.info-box2 {
     color: #525f7f !important;
 }
 
-.skin-black .main-header .navbar .nav .open > a {
+.skin-black .main-header .navbar .nav .open>a {
     color: #999 !important;
 }
 
-.skin-black .main-header .navbar .nav > li > a:hover {
+.skin-black .main-header .navbar .nav>li>a:hover {
     color: #999 !important;
 }
 
-.skin-black .main-header .navbar > .sidebar-toggle:hover {
+.skin-black .main-header .navbar>.sidebar-toggle:hover {
     color: #999 !important;
 }
 
@@ -1598,13 +1681,13 @@ div.info-box2 {
     white-space: nowrap;
 }
 
-.btn-app > .fas,
-.btn-app > .fab {
+.btn-app>.fas,
+.btn-app>.fab {
     font-size: 20px;
     display: block;
 }
 
-.dropdown-menu > li > a > .fas {
+.dropdown-menu>li>a>.fas {
     margin-right: 6px;
 }
 
@@ -1650,15 +1733,16 @@ div.info-box2 {
 .margin-bottom-20 {
     margin-bottom: 20px !important;
 }
+
 .text-white {
     color: #1d1d1f !important;
 }
 
-.wizard > .steps > ul > li {
+.wizard>.steps>ul>li {
     width: 33.33% !important;
 }
 
-.wizard > .content {
+.wizard>.content {
     background: #445867 !important;
 }
 
@@ -1757,7 +1841,7 @@ legend {
     text-align: center;
 }
 
-.img-thumbnail > .badge {
+.img-thumbnail>.badge {
     position: absolute;
     top: -5px;
     right: -7px;
@@ -1766,7 +1850,7 @@ legend {
     cursor: pointer;
 }
 
-.navbar-nav > .notifications-menu > .dropdown-menu > li .menu {
+.navbar-nav>.notifications-menu>.dropdown-menu>li .menu {
     max-height: 350px;
 }
 
@@ -1774,7 +1858,7 @@ legend {
     background-color: #7fffd4;
 }
 
-.navbar-nav > .notifications-menu > .dropdown-menu > li .menu > li > a {
+.navbar-nav>.notifications-menu>.dropdown-menu>li .menu>li>a {
     white-space: normal;
 }
 
@@ -1809,7 +1893,7 @@ legend {
     border-radius: 44%;
 }
 
-.table > tbody + tbody {
+.table>tbody+tbody {
     border-top: 0;
 }
 
@@ -1822,15 +1906,15 @@ table tbody td.pl-20-td {
     padding-left: 20px !important;
 }
 
-table.table-border-center > tbody > tr > td:first-child,
-table.table-border-center > thead > tr > th:first-child,
-table.table-border-center > tfoot > tr > td:first-child {
+table.table-border-center>tbody>tr>td:first-child,
+table.table-border-center>thead>tr>th:first-child,
+table.table-border-center>tfoot>tr>td:first-child {
     border-right: 1px solid darkgray;
 }
 
-table.table-border-center-col > tbody > tr > td:nth-child(2),
-table.table-border-center-col > thead > tr > th:nth-child(2),
-table.table-border-center-col > tfoot > tr > td:nth-child(2) {
+table.table-border-center-col>tbody>tr>td:nth-child(2),
+table.table-border-center-col>thead>tr>th:nth-child(2),
+table.table-border-center-col>tfoot>tr>td:nth-child(2) {
     border-right: 1px solid darkgray;
     border-left: 1px solid darkgray;
 }
@@ -1843,7 +1927,7 @@ table.table-border-center-col > tfoot > tr > td:nth-child(2) {
     margin-bottom: 0;
 }
 
-.nav-tabs > li > a {
+.nav-tabs>li>a {
     font-size: 16px;
     font-weight: 500;
 }
@@ -1862,11 +1946,11 @@ table.table-border-center-col > tfoot > tr > td:nth-child(2) {
     font-size: 17px !important;
 }
 
-table.dataTable tbody > tr.selected {
+table.dataTable tbody>tr.selected {
     background-color: #b0bed9;
 }
 
-tr.footer-total > td {
+tr.footer-total>td {
     vertical-align: middle !important;
 }
 
@@ -1899,29 +1983,29 @@ div.pos-tab-menu div.list-group {
     margin-bottom: 0;
 }
 
-div.pos-tab-menu div.list-group > a {
+div.pos-tab-menu div.list-group>a {
     margin-bottom: 0;
     text-align: left;
 }
 
-div.pos-tab-menu div.list-group > a .glyphicon,
-div.pos-tab-menu div.list-group > a .fa {
+div.pos-tab-menu div.list-group>a .glyphicon,
+div.pos-tab-menu div.list-group>a .fa {
     color: #5a55a3;
 }
 
-div.pos-tab-menu div.list-group > a:first-child {
+div.pos-tab-menu div.list-group>a:first-child {
     border-top-right-radius: 7px;
     -moz-border-top-right-radius: 7px;
 }
 
-div.pos-tab-menu div.list-group > a:last-child {
+div.pos-tab-menu div.list-group>a:last-child {
     border-bottom-right-radius: 7px;
     -moz-border-bottom-right-radius: 7px;
 }
 
-div.pos-tab-menu div.list-group > a.active,
-div.pos-tab-menu div.list-group > a.active .glyphicon,
-div.pos-tab-menu div.list-group > a.active .fa {
+div.pos-tab-menu div.list-group>a.active,
+div.pos-tab-menu div.list-group>a.active .glyphicon,
+div.pos-tab-menu div.list-group>a.active .fa {
     background-color: #fea431;
     padding: 12px;
     border-radius: 7px;
@@ -1929,7 +2013,7 @@ div.pos-tab-menu div.list-group > a.active .fa {
     text-align: left;
 }
 
-div.pos-tab-menu div.list-group > a.active:after {
+div.pos-tab-menu div.list-group>a.active:after {
     text-align: left;
 }
 
@@ -1988,7 +2072,7 @@ input[type='number']::-webkit-outer-spin-button {
     background-color: #f0eded !important;
 }
 
-.balance_due_box > li {
+.balance_due_box>li {
     padding: 11px 5px 0px 5px;
 }
 
@@ -2029,11 +2113,11 @@ input[type='number']::-webkit-outer-spin-button {
     background-color: #00c0ef !important;
 }
 
-.bg-info > a {
+.bg-info>a {
     color: #ffffff !important;
 }
 
-.bg-info > a:hover {
+.bg-info>a:hover {
     background-color: #337ab7 !important;
 }
 
@@ -2093,11 +2177,11 @@ tr.details td.details-control {
     margin-bottom: 18px;
 }
 
-.icon-link > a {
+.icon-link>a {
     display: grid;
 }
 
-.icon-link > .badge {
+.icon-link>.badge {
     position: absolute;
     top: 20px;
     right: 67px;
@@ -2116,7 +2200,7 @@ tr.details td.details-control {
     border-radius: 50%;
 }
 
-.navbar-nav > .user-menu > .dropdown-menu > li.user-header > img {
+.navbar-nav>.user-menu>.dropdown-menu>li.user-header>img {
     border: none;
     height: auto;
     width: auto;
@@ -2146,12 +2230,12 @@ tr.details td.details-control {
     padding: 18px 14px;
 }
 
-.table-slim > tbody > tr > td,
-.table-slim > tbody > tr > th,
-.table-slim > tfoot > tr > td,
-.table-slim > tfoot > tr > th,
-.table-slim > thead > tr > td,
-.table-slim > thead > tr > th {
+.table-slim>tbody>tr>td,
+.table-slim>tbody>tr>th,
+.table-slim>tfoot>tr>td,
+.table-slim>tfoot>tr>th,
+.table-slim>thead>tr>td,
+.table-slim>thead>tr>th {
     padding: 1px;
 }
 
@@ -2269,7 +2353,7 @@ tr.details td.details-control {
     border-bottom: 0px !important;
 }
 
-.open > .dropdown-menu {
+.open>.dropdown-menu {
     display: block;
 }
 
@@ -2557,6 +2641,7 @@ table.table-text-center th {
 .mr-8 {
     margin-right: 8px !important;
 }
+
 div#sales_order_table_filter.dataTables_filter input {
     position: relative;
     z-index: 1;
@@ -2642,23 +2727,27 @@ body {
     background-color: red;
     text-align: center;
 }
+
 .label-notification-icon {
     font-size: 1.25em;
     margin: 10px;
     transform: translate(0px, 4px);
 }
+
 /* Icon notification end */
 
 /* Table */
 
-.table > thead:first-child > tr:first-child > th {
+.table>thead:first-child>tr:first-child>th {
     white-space: nowrap;
     vertical-align: middle;
 }
+
 table.table-bordered.dataTable th:last-child {
     display: table-cell;
     border-right-width: 0;
 }
+
 table.table-bordered.dataTable td:last-child {
     display: table-cell;
 }
@@ -2671,6 +2760,7 @@ table.table-bordered.dataTable th:last-child {
 bordered.dataTable th:last-child {
     display: table-cell;
 }
+
 table.table-bordered.dataTable th:last-child {
     display: table-cell;
 }
@@ -2704,19 +2794,21 @@ table.table-bordered.dataTable th:last-child {
 /* end */
 
 /* background filter */
-.box.box-solid > .box-header a:hover {
+.box.box-solid>.box-header a:hover {
     background: none;
 }
+
 /* end */
 
 /*
     table product_table_wrapper
 */
 
-#product_table_wrapper .table > thead:first-child > tr:first-child > th {
+#product_table_wrapper .table>thead:first-child>tr:first-child>th {
     white-space: nowrap;
     vertical-align: bottom;
 }
+
 #product_table_wrapper .table.table-bordered.dataTable th:last-child {
     display: revert;
 }
@@ -2732,7 +2824,7 @@ table.table-bordered.dataTable th:last-child {
     background-color: transparent;
 }
 
-.nav-tabs-custom > .nav-tabs {
+.nav-tabs-custom>.nav-tabs {
     padding: 0;
     border: none;
     background-color: white;
@@ -2743,37 +2835,38 @@ table.table-bordered.dataTable th:last-child {
     border: none;
 }
 
-.nav-tabs-custom > .nav-tabs > li:first-of-type.active > a {
+.nav-tabs-custom>.nav-tabs>li:first-of-type.active>a {
     padding: 0;
 }
 
-.nav-tabs-custom > .nav-tabs > li,
-.nav-tabs-custom > .nav-tabs > li.active {
+.nav-tabs-custom>.nav-tabs>li,
+.nav-tabs-custom>.nav-tabs>li.active {
     margin: 0;
     border: none;
 }
 
-.nav-tabs-custom > .nav-tabs > li:first-of-type {
+.nav-tabs-custom>.nav-tabs>li:first-of-type {
     margin: 0;
 }
 
-.nav-tabs-custom > .nav-tabs > li.active {
+.nav-tabs-custom>.nav-tabs>li.active {
     border: none;
     border-bottom: 3px solid var(--text-color-orange);
 }
 
-.nav-tabs-custom > .nav-tabs > li > a,
-.nav-tabs-custom > .nav-tabs > li > a:hover {
+.nav-tabs-custom>.nav-tabs>li>a,
+.nav-tabs-custom>.nav-tabs>li>a:hover {
     margin: 0;
     padding: 0;
     border: none;
     font-size: 12px;
 }
-.nav-tabs-custom > .nav-tabs > li > a:hover {
+
+.nav-tabs-custom>.nav-tabs>li>a:hover {
     color: var(--text-color-orange);
 }
 
-.nav-tabs-custom > .nav-tabs > li.active > a {
+.nav-tabs-custom>.nav-tabs>li.active>a {
     border: none !important;
 }
 
@@ -2822,7 +2915,7 @@ table.table-bordered.dataTable th:last-child {
     color: #1d1d1f;
 }
 
-.skin-blue-light .sidebar-menu > li > a {
+.skin-blue-light .sidebar-menu>li>a {
     border-left: 3px solid transparent;
     font-weight: 600;
     padding: 10px;
@@ -2842,20 +2935,21 @@ table.table-bordered.dataTable th:last-child {
     /* background-color: #fff; */
 }
 
-.input-group-btn:last-child > .btn,
-.input-group-btn:last-child > .btn-group {
+.input-group-btn:last-child>.btn,
+.input-group-btn:last-child>.btn-group {
     z-index: 2;
     height: 45px;
     margin-left: -1px;
     margin-top: 0px;
 }
-.input-group-btn:first-child > .btn {
+
+.input-group-btn:first-child>.btn {
     height: 45px;
     margin-left: -1px;
     margin-top: 0px;
 }
 
-.table > thead:first-child > tr:first-child > th {
+.table>thead:first-child>tr:first-child>th {
     font-size: 13px;
 }
 
@@ -2868,7 +2962,7 @@ table.table-bordered.dataTable th:last-child {
     width: 27px;
 }
 
-.btn-group .btn + .btn {
+.btn-group .btn+.btn {
     margin-left: -5px;
 }
 
@@ -2879,7 +2973,7 @@ table.table-bordered.dataTable th:last-child {
     color: #fea431;
 }
 
-.box-header > .box-tools {
+.box-header>.box-tools {
     margin-right: auto;
     margin-top: 20px;
     margin-bottom: -20px;
@@ -2908,7 +3002,8 @@ div.dataTables_wrapper div.dataTables_filter {
     margin-left: 0px;
     padding-top: 21px;
 }
-.well > .input-group .input-group-addon {
+
+.well>.input-group .input-group-addon {
     border-radius: 10px;
     border-color: transparent;
     /* background-color: #fff; */
@@ -2923,17 +3018,20 @@ div.dataTables_wrapper div.dataTables_filter {
 .box.box-primary {
     margin-top: 0px;
 }
+
 .box-body {
     margin-left: 16px;
     margin-top: 0px;
 }
+
 .table-responsive {
     margin: 0% !important;
 }
 
-.col-sm-6>.box.box-warning>.box-body{
+.col-sm-6>.box.box-warning>.box-body {
     margin: 0% !important;
 }
+
 .box.box-solid {
     border-top: 1px solid #eee;
 }
@@ -2948,13 +3046,7 @@ div.dataTables_wrapper div.dataTables_filter {
     margin-left: 3%;
 }
 
-#budget-label
-    > .box-body
-    > .table-responsive
-    > #data-table_wrapper
-    > .row.text-right
-    > .col-sm-2
-    > .dataTables_length {
+#budget-label>.box-body>.table-responsive>#data-table_wrapper>.row.text-right>.col-sm-2>.dataTables_length {
     margin-left: -14px;
 }
 
@@ -2973,6 +3065,7 @@ table {
     width: auto;
     table-layout: auto;
 }
+
 .table {
     width: 100%;
 }
@@ -2981,6 +3074,7 @@ th,
 td {
     width: 150px;
 }
+
 td {
     height: 40px;
     width: 150px;
@@ -2990,11 +3084,11 @@ tbody {
     white-space: nowrap;
 }
 
-.table > tbody > tr > td {
+.table>tbody>tr>td {
     vertical-align: middle;
 }
 
-.nav-tabs > li.active > a {
+.nav-tabs>li.active>a {
     border: 0px;
 }
 
@@ -3007,6 +3101,7 @@ tbody {
 .navbar-brand {
     color: var(--font-color-black) !important;
 }
+
 /* end   */
 
 /* progress chart */
@@ -3014,6 +3109,7 @@ tbody {
     0% {
         --percentage: 0;
     }
+
     100% {
         --percentage: var(--progress-value);
     }
@@ -3091,6 +3187,7 @@ tbody {
 .pos-tab-content.active {
     display: block;
 }
+
 /* end */
 
 /* label */
@@ -3102,6 +3199,7 @@ tbody {
     position: -webkit-sticky;
     /* margin-left: 20px; */
 }
+
 small {
     margin-left: 0px;
 }
@@ -3120,6 +3218,7 @@ small {
     border-bottom: 3px solid var(--text-color-orange);
     background-color: transparent;
 }
+
 .list-group-item.active:hover {
     color: var(--font-color-orange);
     background-color: transparent;
@@ -3133,10 +3232,11 @@ small {
     margin-bottom: -6px;
 }
 
-.skin-blue-light .sidebar-menu > li > .treeview-menu {
+.skin-blue-light .sidebar-menu>li>.treeview-menu {
     padding-left: 10px;
     margin-bottom: -15px !important;
 }
+
 /*end*/
 
 /* select home */
@@ -3150,7 +3250,7 @@ small {
 /*        margin-left: 35%;*/
 /*    }*/
 /*}*/
-@media (min-width: 1289px) and (max-width: 1500px){
+@media (min-width: 1289px) and (max-width: 1500px) {
     div.dt-buttons.btn-group {
         max-width: 100%;
         box-sizing: border-box;
@@ -3190,7 +3290,11 @@ small {
     }
 
 
-    #business_entities_table_filter.dataTables_filter input,#business_location_table_filter.dataTables_filter input ,  #printer_table_filter.dataTables_filter input, #barcode_table_filter.dataTables_filter input,#business_units_table_filter.dataTables_filter input{
+    #business_entities_table_filter.dataTables_filter input,
+    #business_location_table_filter.dataTables_filter input,
+    #printer_table_filter.dataTables_filter input,
+    #barcode_table_filter.dataTables_filter input,
+    #business_units_table_filter.dataTables_filter input {
         margin-left: 412% !important;
     }
 
@@ -3201,25 +3305,22 @@ small {
 
 
 
-    div#account
-        > #data-table_wrapper
-        > .row.text-right
-        > .col-sm-3
-        > #data-table_filter.dataTables_filter
-        input {
+    div#account>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 395% !important;
     }
 
-    #data-table_wrapper > .row.text-right > .col-sm-3 > #data-table_filter.dataTables_filter input {
+    #data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 220% !important;
     }
-    #data-table_wrapper > .row.text-right > .col-sm-7 {
+
+    #data-table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35%;
     }
 
     #transfers_table_filter.dataTables_filter input {
         margin-left: 400% !important;
     }
+
     #sales_order_table_filter.dataTables_filter input {
         margin-left: 235% !important;
     }
@@ -3240,69 +3341,71 @@ small {
         margin-left: 61em !important;
     }
 
-    #table-tax-budget-report_wrapper .row.text-right > .col-sm-7 {
+    #table-tax-budget-report_wrapper .row.text-right>.col-sm-7 {
         margin-left: 34.5%;
     }
+
     #table-tax-budget-report_filter.dataTables_filter input {
         margin-left: 235% !important;
     }
 
-    #contact_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_requisition_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_order_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_table_wrapper> .row.text-right > .col-sm-7,
-    #enrol > #table-payment-budget_wrapper > .row.text-right > .col-sm-7{
+    #contact_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_requisition_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_order_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_table_wrapper>.row.text-right>.col-sm-7,
+    #enrol>#table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
 
-           margin-left: 35%;
+        margin-left: 35%;
     }
-    #sell_table_wrapper> .row.text-right > .col-sm-7{
+
+    #sell_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.2%;
     }
 
 
-    .row.text-right > .col-sm-7 {
+    .row.text-right>.col-sm-7 {
         width: 0px;
         margin-left: 35.3%;
     }
-    #table-tax-budget_wrapper .row.text-right > .col-sm-7,
-    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+
+    #table-tax-budget_wrapper .row.text-right>.col-sm-7,
+    #table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 34%;
     }
-    #table-payment-budget_wrapper > .row.text-right > .col-sm-7 {
+
+    #table-payment-budget_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 36%;
     }
 
-    #enrol
-        > #table-payment-budget_wrapper
-        > .row.text-right
-        > .col-sm-3
-        > #table-payment-budget_filter.dataTables_filter
-        input {
+    #enrol>#table-payment-budget_wrapper>.row.text-right>.col-sm-3>#table-payment-budget_filter.dataTables_filter input {
         margin-left: 235% !important;
     }
 
-    #expense_table_wrapper > .row.text-right > .col-sm-7 {
+    #expense_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.3%;
     }
 
     #expense_table_filter.dataTables_filter input {
         margin-left: 240% !important;
     }
-    #category_table_wrapper > .row.text-right > .col-sm-7,
-    #product_table_wrapper > .row.text-right > .col-sm-7{
+
+    #category_table_wrapper>.row.text-right>.col-sm-7,
+    #product_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.5%;
     }
-    #input_tax_table_wrapper > .row.text-right > .col-sm-7 {
+
+    #input_tax_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 36.3%;
     }
 
     #input_tax_table_filter.dataTables_filter input {
-        margin-left: 253%!important;
+        margin-left: 253% !important;
     }
 
     #table-tax-budget_filter.dataTables_filter input {
         margin-left: 227% !important;
     }
+
     #table-payment-budget_filter.dataTables_filter input {
         margin-left: 255% !important;
     }
@@ -3311,32 +3414,33 @@ small {
         margin-top: 26px;
     }
 
-    #stock_expiry_report_table_wrapper > .row.text-right > .col-sm-7,
-    #supplier_report_tbl_wrapper > .row.text-right > .col-sm-7,
-    #cg_report_table_wrapper > .row.text-right > .col-sm-7,
-    #stock_report_table_wrapper > .row.text-right > .col-sm-7,
-    #stock_expiry_report_table_wrapper > .row.text-right > .col-sm-7,
-    #lot_report_wrapper > .row.text-right > .col-sm-7,
-    #stock_adjustment_table_wrapper > .row.text-right > .col-sm-7,
-    #items_report_table_wrapper > .row.text-right > .col-sm-7,
-    #product_purchase_report_table_wrapper > .row.text-right > .col-sm-7,
-    #purchase_payment_report_table_wrapper > .row.text-right > .col-sm-7,
-    #sell_payment_report_table_wrapper > .row.text-right > .col-sm-7,
-    #register_report_table_wrapper > .row.text-right > .col-sm-7,
-    #activity_log_table_wrapper > .row.text-right > .col-sm-7 {
+    #stock_expiry_report_table_wrapper>.row.text-right>.col-sm-7,
+    #supplier_report_tbl_wrapper>.row.text-right>.col-sm-7,
+    #cg_report_table_wrapper>.row.text-right>.col-sm-7,
+    #stock_report_table_wrapper>.row.text-right>.col-sm-7,
+    #stock_expiry_report_table_wrapper>.row.text-right>.col-sm-7,
+    #lot_report_wrapper>.row.text-right>.col-sm-7,
+    #stock_adjustment_table_wrapper>.row.text-right>.col-sm-7,
+    #items_report_table_wrapper>.row.text-right>.col-sm-7,
+    #product_purchase_report_table_wrapper>.row.text-right>.col-sm-7,
+    #purchase_payment_report_table_wrapper>.row.text-right>.col-sm-7,
+    #sell_payment_report_table_wrapper>.row.text-right>.col-sm-7,
+    #register_report_table_wrapper>.row.text-right>.col-sm-7,
+    #activity_log_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 35.4%;
     }
 
-    #data-table-recent_wrapper > .row.text-right > .col-sm-7 {
+    #data-table-recent_wrapper>.row.text-right>.col-sm-7 {
         width: 0px;
         margin-left: 397px;
     }
+
     div.dataTables_wrapper div#sell_table_filter input {
         margin-right: 0px !important;
         margin-left: 240% !important;
     }
 
-    div.dataTables_wrapper div#journal_entries_table_filter input{
+    div.dataTables_wrapper div#journal_entries_table_filter input {
         margin: 0% !important;
 
     }
@@ -3350,38 +3454,31 @@ small {
     }
 
 
-    div.dataTables_wrapper div#documents_and_notes_table_filter input{
+    div.dataTables_wrapper div#documents_and_notes_table_filter input {
         margin-left: 140% !important;
 
     }
-    #documents_and_notes_table_wrapper> .row.text-right > .col-sm-7 {
+
+    #documents_and_notes_table_wrapper>.row.text-right>.col-sm-7 {
         margin-left: 27.4%;
     }
-        #sales_order_table_wrapper > .row.text-right > .col-sm-7 {
-            width: 58%;
-            margin-top: -4.5%;
-            margin-left: 44% !important;
-        }
 
-    #sales > .dataTables_wrapper > .row.text-right > .col-sm-3 > div#sell_table_filter input {
+    #sales_order_table_wrapper>.row.text-right>.col-sm-7 {
+        width: 58%;
+        margin-top: -4.5%;
+        margin-left: 44% !important;
+    }
+
+    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
         margin-right: 0px !important;
         margin-left: 361% !important;
     }
-    #sales
-        > .dataTables_wrapper
-        > .row.text-right
-        > .col-sm-3
-        > div#expense_transactions_table_filter
-        input {
+
+    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {
         margin-left: 52em !important;
     }
 
-    .card-body
-        > #data-table_wrapper
-        > .row.text-right
-        > .col-sm-3
-        > #data-table_filter.dataTables_filter
-        input {
+    .card-body>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 60em !important;
     }
 }
@@ -3395,7 +3492,7 @@ ul.dt-button-collection {
     background-color: white;
 }
 
-.dt-button-collection.dropdown-menu > .active > a {
+.dt-button-collection.dropdown-menu>.active>a {
     font-size: 12px;
     padding: 12px 12px;
     cursor: pointer;
@@ -3403,18 +3500,19 @@ ul.dt-button-collection {
     color: var(--font-color-black);
 }
 
-.dt-button-collection.dropdown-menu > li > a {
+.dt-button-collection.dropdown-menu>li>a {
     font-size: 12px;
     background-color: #ddd;
 }
-.dt-button-collection.dropdown-menu > .active > a {
+
+.dt-button-collection.dropdown-menu>.active>a {
     font-size: 12px;
     padding: 3px;
     background-color: white;
     color: var(--font-color-black);
 }
 
-.dt-button-collection.dropdown-menu > .active > a:hover {
+.dt-button-collection.dropdown-menu>.active>a:hover {
     background-color: #ddd;
     border-radius: 2px;
 }
@@ -3435,21 +3533,23 @@ ul.dt-button-collection {
 /* end */
 
 /* button */
-.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
+.btn-group>.btn:first-child:not(:last-child):not(.dropdown-toggle) {
     border: none;
 }
 
-.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+.btn-group>.btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
     border: none;
 }
 
-.btn-group > .btn:last-child:not(:first-child) {
+.btn-group>.btn:last-child:not(:first-child) {
     border: none;
 }
+
 .btn.btn-danger {
     font-size: 10px;
     height: 30px;
 }
+
 .btn.btn-xs.btn-danger {
     height: 35px;
 }
@@ -3468,7 +3568,7 @@ select {
     appearance: none;
 }
 
-select.form-control.input-sm{
+select.form-control.input-sm {
     background-position: 80% 50% !important;
 }
 
