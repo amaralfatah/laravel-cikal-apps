@@ -20,9 +20,9 @@ class Transaction extends AppTransaction
             'one_to_thirty_past_due' => trans('accounting::general.one_to_thirty_past_due'),
             'thirty_one_to_sixty_past_due' => trans('accounting::general.thirty_one_to_sixty_past_due'),
             'sixty_one_to_ninety_past_due' => trans('accounting::general.sixty_one_to_ninety_past_due'),
-            'ninety_one_and_over' => trans('accounting::general.ninety_one_and_over'),
+            'ninety_one_to_one_hundred_and_eighty_past_due' => trans('accounting::general.ninety_one_to_one_hundred_and_eighty_past_due'),
             'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due' => trans('accounting::general.one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due'),
-            'three_hundred_and_sixty_one_and_over' => trans('accounting::general.three_hundred_and_sixty_one_and_over'),
+            'three_hundred_and_sixty_one_and_over_past_due' => trans('accounting::general.three_hundred_and_sixty_one_and_over_past_due')
         ];
     }
 
@@ -74,22 +74,24 @@ class Transaction extends AppTransaction
 		return $query->where ( 'transactions.business_id', session ( 'business.id' ) );
 	}
 
-	public function getDaysPassedAttribute()
-	{
-		$earlier  = new \DateTime( $this->transaction_date );
-		$now      = new \DateTime();
-		$abs_diff = $now->diff ( $earlier )->format ( "%a" );
+    public function getDaysPassedAttribute()
+    {
+        $days = now()->diffInDays($this->transaction_date);
 
-		if ($abs_diff <= 30) {
-			return 'one_to_thirty_past_due';
-		} elseif ($abs_diff <= 60) {
-			return 'thirty_one_to_sixty_past_due';
-		} elseif ($abs_diff <= 90) {
-			return 'sixty_one_to_ninety_past_due';
-		} else {
-			return 'ninety_one_and_over';
-		}
-	}
+        if($days <= 30) {
+            return 'one_to_thirty_past_due';
+        } elseif($days <= 60) {
+            return 'thirty_one_to_sixty_past_due';
+        } elseif($days <= 90) {
+            return 'sixty_one_to_ninety_past_due';
+        } elseif($days <= 180) {
+            return 'ninety_one_to_one_hundred_and_eighty_past_due';
+        } elseif($days <= 360) {
+            return 'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due';
+        } else {
+            return 'three_hundred_and_sixty_one_and_over_past_due';
+        }
+    }
 
 	public function getAmountDueAttribute()
 	{
