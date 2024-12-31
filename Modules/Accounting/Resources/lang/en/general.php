@@ -81,15 +81,23 @@ return [
     'cleared_balance'                         => 'Cleared Balance',
     'beginning_balance'                       => 'Beginning Balance',
     'difference'                              => 'Difference|Differences',
+
+    'current'                                 => 'Current',
+
     'one_to_thirty'                           => '1 - 30',
     'thirty_one_to_sixty'                     => '31 - 60',
     'sixty_one_to_ninety'                     => '61 - 90',
+    'ninety_one_and_over'                       => '91 - 180',
+    'one_hundred_and_eighty_one_to_three_hundred_and_sixty'            => '181 - 360',
+    'three_hundred_and_sixty_one_and_over'            => 'Over 360',
+
     'one_to_thirty_past_due'                  => '1 - 30 days past due',
     'thirty_one_to_sixty_past_due'            => '31 - 60 days past due',
     'sixty_one_to_ninety_past_due'            => '61 - 90 days past due',
-    'ninety_one_and_over' => '91 - 180 days past due',
+    'ninety_one_to_one_hundred_and_eighty_past_due' => '91 - 180 days past due',
     'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due'            => '181 - 360 days past due',
-    'three_hundred_and_sixty_one_and_over'            => '> 360 days past due',
+    'three_hundred_and_sixty_one_and_over_past_due'            => 'Over 360 past due',
+
     'fill_all_required_fields'                => 'Fill all required (*) form field then go to next step',
     'preview'                                 => 'Preview|Previews',
     'review'                                  => 'Review|Reviews',
