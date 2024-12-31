@@ -9,7 +9,7 @@
     "prod": "npm run production",
     "production": "mix --production",
     "format": "prettier --write 'public/js/*.{css,js,vue}'",
-    "clean" : "composer dumpautoload && php artisan optimize:clear && php artisan cache:clear"
+    "clean": "composer dumpautoload && php artisan optimize:clear && php artisan cache:clear"
   },
   "devDependencies": {
     "axios": "^1.6.8",
@@ -20,9 +20,9 @@
     "resolve-url-loader": "^5.0.0",
     "sass": "^1.32.11",
     "sass-loader": "^11.0.1",
-    "vue": "^2.5.17",
-    "vue-loader": "^15.9.8", 
-    "vue-template-compiler": "^2.6.11"
+    "vue": "^3.5.13",
+    "vue-loader": "^17.4.2",
+    "vue-template-compiler": "^0.1.0"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^5.12.0",
@@ -39,6 +39,9 @@
     "perfect-scrollbar": "^1.4.0",
     "pusher-js": "^5.0.3",
     "screenfull": "^5.0.2",
-    "tinymce": "^5.1.5"
+    "tinymce": "^7.6.0"
+  },
+  "overrides": {
+    "semver": "~> 7.5.2"
   }
 }
