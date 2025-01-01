@@ -939,13 +939,272 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     border-left: 0px;
 }
 
+
+/*SKIN WHITE */
+
+/* White Skin - Base Styles */
+.skin-white .main-header .logo,
+.skin-white-light .main-header .logo {
+    background: #ffffff !important;
+    color: #525f7f !important;
+    border-bottom: 1px solid #e9ecef !important;
+    border-right: none !important;
+}
+
+.skin-white .main-header .logo:hover,
+.skin-white-light .main-header .logo:hover {
+    background: #ffffff !important;
+}
+
+.skin-white .main-header .navbar,
+.skin-white-light .main-header .navbar {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-bottom: 1px solid #e9ecef !important;
+}
+
+.skin-white .main-header li.user-header,
+.skin-white-light .main-header li.user-header {
+    background-color: #ffffff !important;
+    color: #525f7f !important;
+}
+
+/* Sidebar Styles */
+.skin-white .main-sidebar,
+.skin-white-light .main-sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e9ecef !important;
+    box-shadow: 0 0 2rem 0 rgba(136, 152, 170, 0.15) !important;
+}
+
+.skin-white .main-sidebar .logo,
+.skin-white-light .main-sidebar .logo {
+    background: #ffffff !important;
+    color: #525f7f !important;
+    border-bottom: 1px solid #e9ecef !important;
+}
+
+.skin-white .main-sidebar .logo:hover,
+.skin-white-light .main-sidebar .logo:hover {
+    background: #ffffff !important;
+}
+
+/* Sidebar Menu Styles */
+.skin-white .sidebar-menu > li > a,
+.skin-white-light .sidebar-menu > li > a {
+    color: #525f7f !important;
+    border-left: 3px solid transparent !important;
+}
+
+.skin-white .sidebar-menu > li:hover > a,
+.skin-white .sidebar-menu > li.active > a,
+.skin-white .sidebar-menu > li.menu-open > a,
+.skin-white-light .sidebar-menu > li:hover > a,
+.skin-white-light .sidebar-menu > li.active > a,
+.skin-white-light .sidebar-menu > li.menu-open > a {
+    background: #f8f9fe !important;
+    color: #525f7f !important;
+    border-left-color: #1572E8 !important;
+}
+
+.skin-white .sidebar-menu > li > .treeview-menu,
+.skin-white-light .sidebar-menu > li > .treeview-menu {
+    background: #f8f9fe !important;
+    padding-left: 5px !important;
+}
+
+.skin-white .sidebar-menu .treeview-menu > li > a,
+.skin-white-light .sidebar-menu .treeview-menu > li > a {
+    color: #8898aa !important;
+}
+
+.skin-white .sidebar-menu .treeview-menu > li.active > a,
+.skin-white-light .sidebar-menu .treeview-menu > li.active > a {
+    color: #525f7f !important;
+}
+
+/* Content Header Styles */
+.skin-white .content-wrapper .content-header-custom,
+.skin-white-light .content-wrapper .content-header-custom {
+    /*background-color: #ffffff !important;*/
+    /*background-image: none !important;*/
+    color: #525f7f !important;
+    padding: 14px 14px !important;
+    /*border-bottom: 1px solid #e9ecef !important;*/
+}
+
+.skin-white .content-wrapper .content-header-custom h1,
+.skin-white .content-wrapper .content-header-custom small,
+.skin-white .content-wrapper .content-header-custom a,
+.skin-white-light .content-wrapper .content-header-custom h1,
+.skin-white-light .content-wrapper .content-header-custom small,
+.skin-white-light .content-wrapper .content-header-custom a {
+    color: #525f7f !important;
+}
+
+.skin-white .content-wrapper .content-header-custom .breadcrumb,
+.skin-white-light .content-wrapper .content-header-custom .breadcrumb {
+    color: #8898aa !important;
+    background: transparent !important;
+}
+
+.skin-white .content-wrapper .content-header-custom .breadcrumb > .active,
+.skin-white-light .content-wrapper .content-header-custom .breadcrumb > .active {
+    color: #525f7f !important;
+}
+
+/* Navbar Elements */
+.skin-white .main-header,
+.skin-white-light .main-header {
+    color: #525f7f !important;
+}
+
+.skin-white .main-header .navbar > .sidebar-toggle,
+.skin-white-light .main-header .navbar > .sidebar-toggle {
+    color: #525f7f !important;
+    border: none !important;
+}
+
+.skin-white .main-header .navbar .nav > li > a,
+.skin-white-light .main-header .navbar .nav > li > a {
+    color: #525f7f !important;
+    border: none !important;
+}
+
+/* Hover and Active States */
+.skin-white .main-header .navbar .sidebar-toggle:hover,
+.skin-white .main-header .navbar .nav > li > a:hover,
+.skin-white .main-header .navbar .nav > li > a:active,
+.skin-white .main-header .navbar .nav > li > a:focus,
+.skin-white .main-header .navbar .nav .open > a,
+.skin-white .main-header .navbar .nav .open > a:hover,
+.skin-white .main-header .navbar .nav .open > a:focus,
+.skin-white .main-header .navbar .nav > .active > a {
+    background: #f8f9fe !important;
+    color: #525f7f !important;
+}
+
+/* Header Texts */
+.skin-white .sidebar-menu li.header,
+.skin-white-light .sidebar-menu li.header {
+    color: #8898aa !important;
+    background: transparent !important;
+}
+
+/* Dropdown Menus */
+.skin-white .navbar-nav > .dropdown > .dropdown-menu,
+.skin-white-light .navbar-nav > .dropdown > .dropdown-menu {
+    background: #ffffff !important;
+    box-shadow: 0 50px 100px rgba(50, 50, 93, 0.1),
+    0 15px 35px rgba(50, 50, 93, 0.15),
+    0 5px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Content Area */
+.skin-white .content-wrapper,
+.skin-white-light .content-wrapper {
+    background: #f8f9fe !important;
+}
+
+.skin-white .content-wrapper .content-custom,
+.skin-white-light .content-wrapper .content-custom {
+    margin-top: -210px !important;
+}
+
+.main-header .logo {
+    transition: all 0.3s ease-in-out !important;
+    overflow: hidden !important;
+    width: 230px !important;
+    height: 62px !important;
+}
+
+.main-header .logo .logo-div {
+    height: 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    padding-left: 15px !important;
+}
+
+.main-header .logo img.qlok-logo {
+    max-height: 40px !important;
+    width: auto !important;
+    transition: all 0.3s ease-in-out !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.main-header .logo .logo-lg {
+    transition: opacity 0.3s ease-in-out !important;
+    opacity: 1 !important;
+    white-space: nowrap !important;
+    margin-left: 10px !important;
+    color: inherit !important;
+}
+
+/* Styles for collapsed sidebar */
+.sidebar-collapse .main-header .logo {
+    width: 50px !important;
+    padding: 0 !important;
+}
+
+.sidebar-collapse .main-header .logo .logo-div {
+    padding: 0 !important;
+    justify-content: center !important;
+}
+
+.sidebar-collapse .main-header .logo img.qlok-logo {
+    max-height: 30px !important;
+}
+
+.sidebar-collapse .main-header .logo .logo-lg {
+    opacity: 0 !important;
+    width: 0 !important;
+    display: none !important;
+}
+
+
+/* Mobile responsive styles */
 @media screen and (max-width: 767px) {
     .main-header .logo {
-        display: none;
+        width: 50px !important;
+        padding: 0 !important;
     }
 
-    .main-sidebar .logo {
-        display: block;
+    .main-header .logo .logo-div {
+        padding: 0 !important;
+        justify-content: center !important;
+    }
+
+    .main-header .logo img.qlok-logo {
+        max-height: 30px !important;
+    }
+
+    .main-header .logo .logo-lg {
+        opacity: 0 !important;
+        width: 0 !important;
+        display: none !important;
+    }
+
+    /* Show full logo when sidebar is opened on mobile */
+    .sidebar-open .main-header .logo {
+        width: 230px !important;
+    }
+
+    .sidebar-open .main-header .logo .logo-div {
+        padding-left: 15px !important;
+        justify-content: flex-start !important;
+    }
+
+    .sidebar-open .main-header .logo img.qlok-logo {
+        max-height: 40px !important;
+    }
+
+    .sidebar-open .main-header .logo .logo-lg {
+        opacity: 1 !important;
+        width: auto !important;
+        display: inline-block !important;
+        margin-left: 10px !important;
     }
 }
 

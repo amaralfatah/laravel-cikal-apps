@@ -7,7 +7,6 @@ use App\Transaction as AppTransaction;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use Modules\Accounting\Entities\JournalEntry;
 use Modules\Budgeting\Entities\BudgetRequests;
 
 class Transaction extends AppTransaction
@@ -15,72 +14,17 @@ class Transaction extends AppTransaction
 	protected $appends = [ 'days_passed', 'amount_due' ];
     protected $guarded = [];
 
-	public function journal_entry()
-	{
-		return $this->belongsTo ( JournalEntry::class, 'journal_entry_id' )->withDefault ();
-	}
-
-	public function scopeExpenses($query)
-	{
-		return $query->whereIn ( 'transactions.type', [ 'expense', 'expense_refund' ] )
-		             ->selectRaw ( 'COALESCE(total_before_tax + tax_amount, 0) AS amount' )
-		;
-	}
-
-	public function scopeIncome($query)
-	{
-		return $query->whereIn ( 'transactions.type', [ 'income', 'income_refund' ] )
-		             ->selectRaw ( 'COALESCE(total_before_tax + tax_amount, 0) AS amount' )
-		;
-	}
-
-	public function scopeForBusiness($query)
-	{
-		return $query->where ( 'transactions.business_id', session ( 'business.id' ) );
-	}
-
-	public function getDaysPassedAttribute()
-	{
-		$earlier  = new \DateTime( $this->transaction_date );
-		$now      = new \DateTime();
-		$abs_diff = $now->diff ( $earlier )->format ( "%a" );
-
-		if ($abs_diff <= 30) {
-			return 'one_to_thirty_past_due';
-		} elseif ($abs_diff <= 60) {
-			return 'thirty_one_to_sixty_past_due';
-		} elseif ($abs_diff <= 90) {
-			return 'sixty_one_to_ninety_past_due';
-		} else {
-			return 'ninety_one_and_over';
-		}
-	}
-
-	public function getAmountDueAttribute()
-	{
-		return $this->total_before_tax - $this->tax_amount;
-	}
-
-	public function getTransactionTypeAttribute($value)
-	{
-		return ucfirst ( str_replace ( '_', ' ', $value ) );
-	}
-
-	public static function getDaysPassedOptions()
-	{
-		return [
-			'one_to_thirty_past_due'       => trans ( 'accounting::general.one_to_thirty_past_due' ),
-			'thirty_one_to_sixty_past_due' => trans ( 'accounting::general.thirty_one_to_sixty_past_due' ),
-			'sixty_one_to_ninety_past_due' => trans ( 'accounting::general.sixty_one_to_ninety_past_due' ),
-			'ninety_one_and_over'          => trans ( 'accounting::general.ninety_one_and_over' )
-		];
-	}
-
-	public function getTransactionDateAttribute($value)
-	{
-		$date = date_create ( $value );
-		return date_format ( $date, "Y-m-d" );
-	}
+    public static function getDaysPassedOptions()
+    {
+        return [
+            'one_to_thirty_past_due' => trans('accounting::general.one_to_thirty_past_due'),
+            'thirty_one_to_sixty_past_due' => trans('accounting::general.thirty_one_to_sixty_past_due'),
+            'sixty_one_to_ninety_past_due' => trans('accounting::general.sixty_one_to_ninety_past_due'),
+            'ninety_one_to_one_hundred_and_eighty_past_due' => trans('accounting::general.ninety_one_to_one_hundred_and_eighty_past_due'),
+            'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due' => trans('accounting::general.one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due'),
+            'three_hundred_and_sixty_one_and_over_past_due' => trans('accounting::general.three_hundred_and_sixty_one_and_over_past_due')
+        ];
+    }
 
 	public static function getPayrollGroups()
 	{
@@ -106,7 +50,64 @@ class Transaction extends AppTransaction
 		;
 	}
 
+	public function journal_entry()
+	{
+		return $this->belongsTo ( JournalEntry::class, 'journal_entry_id' )->withDefault ();
+	}
 
+	public function scopeExpenses($query)
+	{
+		return $query->whereIn ( 'transactions.type', [ 'expense', 'expense_refund' ] )
+		             ->selectRaw ( 'COALESCE(total_before_tax + tax_amount, 0) AS amount' )
+		;
+	}
+
+	public function scopeIncome($query)
+	{
+		return $query->whereIn ( 'transactions.type', [ 'income', 'income_refund' ] )
+		             ->selectRaw ( 'COALESCE(total_before_tax + tax_amount, 0) AS amount' )
+		;
+	}
+
+	public function scopeForBusiness($query)
+	{
+		return $query->where ( 'transactions.business_id', session ( 'business.id' ) );
+	}
+
+    public function getDaysPassedAttribute()
+    {
+        $days = now()->diffInDays($this->transaction_date);
+
+        if($days <= 30) {
+            return 'one_to_thirty_past_due';
+        } elseif($days <= 60) {
+            return 'thirty_one_to_sixty_past_due';
+        } elseif($days <= 90) {
+            return 'sixty_one_to_ninety_past_due';
+        } elseif($days <= 180) {
+            return 'ninety_one_to_one_hundred_and_eighty_past_due';
+        } elseif($days <= 360) {
+            return 'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due';
+        } else {
+            return 'three_hundred_and_sixty_one_and_over_past_due';
+        }
+    }
+
+	public function getAmountDueAttribute()
+	{
+		return $this->total_before_tax - $this->tax_amount;
+	}
+
+	public function getTransactionTypeAttribute($value)
+	{
+		return ucfirst ( str_replace ( '_', ' ', $value ) );
+	}
+
+	public function getTransactionDateAttribute($value)
+	{
+		$date = date_create ( $value );
+		return date_format ( $date, "Y-m-d" );
+	}
 
     public function businessUnit(): BelongsTo
     {
