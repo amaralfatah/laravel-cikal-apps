@@ -18,6 +18,71 @@
 
         <div class="row">
 
+            <div class="row">
+                <div class="col-md-12" style="margin-bottom: 24px;">
+                    <div id="accordion" class="card-box">
+                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#accordion"
+                            href="#collapseFilter">
+                            <h3 class="card-box-title" style="margin: 0;">
+                                {{ __('report.filters') }}
+                            </h3>
+                        </div>
+                        <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                            <div class="card-box-body" style="padding-top: 0; padding-bottom: 0;">
+                                <div class="form-group @if (!count($_GET) > 0) d-none @endif">
+                                    <a class="btn btn-sm btn-success" href="{{ Request::url() }}">
+                                        <i></i>
+                                        {{ trans_choice('accounting::lang.clear', 1) }}
+                                        {{ trans_choice('accounting::lang.filter', 2) }}
+                                    </a>
+                                </div>
+                                
+                                <div class="row">
+                                    <!-- Entity Type Filter -->
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            {!! Form::label('entity_type', __('Entity type') . ':') !!}
+                                            {!! Form::select(
+                                                'entity_type',
+                                                [
+                                                    '' => __('All Entity type'),
+                                                    \App\Enums\COAEnum::PT => \App\Enums\COAEnum::PT,
+                                                    \App\Enums\COAEnum::YAYASAN => \App\Enums\COAEnum::YAYASAN,
+                                                ],
+                                                null,
+                                                [
+                                                    'class' => 'form-control select2',
+                                                    'style' => 'width: 100%;',
+                                                    'data-placeholder' => __('All Entity type'),
+                                                    'data-allow-clear' => 'true',
+                                                ],
+                                            ) !!}
+                                        </div>
+                                    </div>
+            
+                                    <!-- business_entities -->
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="business_entities_id">
+                                                {{ trans_choice('accounting::general.business_entities', 1) }}:
+                                            </label>
+                                            <select name="business_entities_id" id="business_entities_id"
+                                                class="form-control select2" style="width: 100%;">
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-box-footer">
+                                <div style="display: flex; align-items: center; justify-content: end;">
+                                    <button id="btn-filter-coa" type="button" 
+                                        class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- ./col -->
             <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
                 <!-- small box -->
@@ -291,6 +356,81 @@
     {!! $current_financial_year_chart->script() !!}
     {!! $last_30_days_financial_year_chart->script() !!}
     <script>
+        function initFilterEntitySelect2() {
+            $('#business_entities_id').select2({
+                width: '100%',
+                placeholder: "{{ trans_choice('accounting::general.business_entities', 1) }}",
+                allowClear: true,
+                ajax: {
+                    url: "/accounting/business-entity-options",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page,
+                            size: 15,
+                            entity_type : $('#entity_type').val(),
+                        };
+                    },
+                    processResults: function(res) {
+                        const results = (res.data.data || []).map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.label
+                            };
+                        });
+
+                        return {
+                            results: results,
+                            pagination: {
+                                more: (res.data.current_page < res.data.last_page)
+                            }
+                        };
+                    }
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            // Initialize select2 for entity type
+            $('#entity_type').select2({
+                width: '100%',
+                placeholder: "All Entity Types",
+                allowClear: true
+            });
+
+            // Initialize location select2
+            initFilterEntitySelect2();
+
+            // Handle entity type change
+            $('#entity_type').on('change', function() {
+                // Clear and reinitialize location select2 when entity type changes
+                $('#location_id').val('').trigger('change');
+                initFilterEntitySelect2();
+            });
+
+        });
+
+        $('#btn-filter-coa').on('click', function() {
+            var entityType = $('#entity_type').val();
+            var business_entities_id = $('#business_entities_id').val();
+            
+            // Build query string
+            var queryString = [];
+            if (entityType) queryString.push('entity_type=' + encodeURIComponent(entityType));
+            if (business_entities_id) queryString.push('business_entities_id=' + encodeURIComponent(business_entities_id));
+            
+            // Redirect to same page with filters
+            window.location.href = window.location.pathname + 
+                (queryString.length ? '?' + queryString.join('&') : '');
+        });
+
+        // Pre-select values if they exist in URL
+        var urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('entity_type')) {
+            $('#entity_type').val(urlParams.get('entity_type')).trigger('change');
+        }
         const data = {
             labels: {!! $balance_summary_chart->labels !!},
             datasets: [{
