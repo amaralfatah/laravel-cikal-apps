@@ -140,6 +140,9 @@ class BusinessLocation extends Model
         $query = BusinessLocation::select(['business_locations.*'])
             ->addSelect(DB::raw("IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS label"))
             ->where('business_id', $businessId)
+            ->when($request->filled('entity_type'), function ($query) use ($request) {
+                $query->where('entity_type', $request->entity_type);
+            })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where(function ($query) use ($request) {
                     $query->where('name', 'like', '%' . $request->search . '%')

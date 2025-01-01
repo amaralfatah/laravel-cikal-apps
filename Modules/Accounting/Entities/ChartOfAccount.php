@@ -205,6 +205,12 @@ class ChartOfAccount extends Model
             ->withDefault($default_budget);
     }
 
+    public function businessLocation(): BelongsTo
+    {
+        return $this->belongsTo(\App\BusinessLocation::class, 'business_id', 'id');
+    }
+
+
     /**
      * Get the entities that owns the chart of account.
      *
