@@ -1,25 +1,14 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ trans_choice('accounting::general.chart_of_account', 2) }}
 @endsection
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ trans_choice('accounting::general.accounting', 1) }}
-        @endslot
-        {{-- @slot('subtitle') @lang('accounting::lang.view_charts_of_accounts') @endslot --}}
-    @endcomponent
-    <!-- ! Content Header (Page header) -->
 
-    <!-- Page Navigation -->
     @include('accounting::layouts.nav')
-    <!-- ! Page Navigation -->
 
-    <!-- Page Content -->
-    <section class="content">
+    <section class="content no-print" style="margin-top: 24px;">
         <div class="row">
             <div class="col-md-12" style="margin-bottom: 24px;">
                 <div id="accordion" class="card-box">

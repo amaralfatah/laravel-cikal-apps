@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ trans_choice('accounting::general.journal', 1) }} {{ trans_choice('accounting::lang.entry', 2) }}
@@ -6,17 +6,17 @@
 
 @section('content')
     <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ trans_choice('accounting::general.accounting', 1) }}
-        @endslot
-        {{-- @slot('subtitle') {{ trans_choice('accounting::general.journal', 1) }} {{ trans_choice('accounting::lang.entry', 2) }} @endslot --}}
-    @endcomponent
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            {{ trans_choice('accounting::general.accounting', 1) }}--}}
+{{--        @endslot--}}
+{{--        --}}{{-- @slot('subtitle') {{ trans_choice('accounting::general.journal', 1) }} {{ trans_choice('accounting::lang.entry', 2) }} @endslot --}}
+{{--    @endcomponent--}}
 
     @include('accounting::layouts.nav')
 
     <!-- Main content -->
-    <section class="content no-print" id="vue-app">
+    <section class="content no-print" id="vue-app" style="margin-top: 24px;">
         @if (auth()->user()->can('product.view') || auth()->user()->can('accounting.journal_entries.index'))
             <div class="row">
                 <div class="col-md-12" style="margin-bottom: 24px;">
@@ -29,13 +29,7 @@
                         </div>
                         <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                             <div class="card-box-body" style="padding-top: 0; padding-bottom: 0;">
-                                <div class="form-group @if (!count($_GET) > 0) d-none @endif">
-                                    <a class="btn btn-sm btn-success" href="{{ Request::url() }}">
-                                        <i></i>
-                                        {{ trans_choice('accounting::lang.clear', 1) }}
-                                        {{ trans_choice('accounting::lang.filter', 2) }}
-                                    </a>
-                                </div>
+
                                 <div class="row">
                                     @if (empty($only) || in_array('chart_of_account_id', $only))
                                         <div class="col-md-4">
@@ -136,9 +130,16 @@
                                 </div>
                             </div>
                             <div class="card-box-footer">
-                                <div style="display: flex; align-items: center; justify-content: end;">
+                                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                                    <div class="form-group @if (!count($_GET) > 0) d-none @endif" style="margin-bottom: 0px;">
+                                        <a class="btn btn-success" href="{{ Request::url() }}">
+                                            <i></i>
+                                            {{ trans_choice('accounting::lang.clear', 1) }}
+                                            {{ trans_choice('accounting::lang.filter', 2) }}
+                                        </a>
+                                    </div>
                                     <button id="btn-journal-entry" type="button"
-                                        class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
+                                        class="btn btn-primary" >{{ trans_choice('accounting::lang.filter', 1) }}</button>
                                 </div>
                             </div>
                         </div>
