@@ -16,10 +16,17 @@ mix.js('resources/js/app.js', 'public/js/init.js')
         vue: {
             version: 2,
             runtimeOnly: true
+        },
+        sassOptions: {
+            quietDeps: true // Ini akan menekan warning dari dependencies
         }
     })
     .vue()
-    .sass('resources/sass/app.scss', 'public/css/init.css')
+    .sass('resources/sass/app.scss', 'public/css/init.css', {
+        sassOptions: {
+            includePaths: ['node_modules']
+        }
+    })
     .combine([
         'public/js/init.js',
         'resources/plugins/AdminLTE/plugins/pace/pace.min.js',

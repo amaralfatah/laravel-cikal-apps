@@ -118,3 +118,5 @@ public/js/init.js
 public/js/vendor.js
 public/js/skins/ui/oxide/content.css
 public/js/skins/ui/oxide/content.inline.css
+public/js/skins/content/document/*
+public/js/skins/ui/oxide/*
