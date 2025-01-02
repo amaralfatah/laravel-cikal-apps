@@ -7,7 +7,16 @@ $(document).ready(function() {
         if ($('#dashboard_location').length > 0) {
             location_id = $('#dashboard_location').val();
         }
-        var data = { start, end, location_id };
+        let entity_type = $('#entity_type').val();
+        let business_entities_id = $('#business_entities_id').val();
+
+        // Fallback ke nilai dari query URL jika elemen HTML kosong
+        const urlParams = new URLSearchParams(window.location.search);
+        entity_type = entity_type || urlParams.get('entity_type');
+        business_entities_id = business_entities_id || urlParams.get('business_entities_id');
+
+        // Siapkan data untuk dikirim
+        var data = { start, end, location_id, entity_type, business_entities_id };
         //get purchase details
         var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
 
@@ -61,4 +70,12 @@ $(document).ready(function() {
             return field.includes('no_');
         }
     }
+
+    $('#btn-filter-coa').on('click', function () {
+        update_statistics();
+    });
+
+    $(document).on('change', '#entity_type, #business_entities_id', function () {
+        update_statistics();
+    });
 });
