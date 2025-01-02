@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ trans_choice('accounting::lang.setting', 2) }}
@@ -64,11 +64,11 @@
 
 @section('content')
     <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}
-        @endslot
-    @endcomponent
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            {{ trans_choice('accounting::general.accounting', 1) }} {{ trans_choice('accounting::lang.settings', 1) }}--}}
+{{--        @endslot--}}
+{{--    @endcomponent--}}
     <!-- ! Content Header (Page header) -->
 
     <!-- Page Navigation -->
@@ -76,7 +76,7 @@
     <!-- ! Page Navigation -->
 
     <!-- Main Content -->
-    <section class="content no-print">
+    <section class="content no-print" style="margin-top: 24px;">
         <div class="row">
             <div class="col-md-12">
                 <div class="card-box">

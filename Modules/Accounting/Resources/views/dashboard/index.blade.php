@@ -1,22 +1,13 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title', __('accounting::lang.accounting') . ' ' . __('business.dashboard'))
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header no-print">
-        {{-- <div class="toRelative"> --}}
-        {{-- <div class="toFixed"> --}}
-        <h1>
-            @lang('accounting::lang.accounting')
-        </h1>
-        {{-- </div> --}}
-        @include('accounting::layouts.nav')
-        {{-- </div> --}}
-    </section>
-    <!-- Main content -->
-    <section class="content no-print">
 
-        <div class="row">
+    @include('accounting::layouts.nav')
+
+    <section class="content no-print" style="margin-top: 24px;">
+
+        <div class="row" >
 
             <div class="row">
                 <div class="col-md-12" style="margin-bottom: 24px;">
@@ -29,18 +20,11 @@
                         </div>
                         <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
                             <div class="card-box-body" style="padding-top: 0; padding-bottom: 0;">
-                                <div class="form-group @if (!count($_GET) > 0) d-none @endif">
-                                    <a class="btn btn-sm btn-success" href="{{ Request::url() }}">
-                                        <i></i>
-                                        {{ trans_choice('accounting::lang.clear', 1) }}
-                                        {{ trans_choice('accounting::lang.filter', 2) }}
-                                    </a>
-                                </div>
-                                
+
+
                                 <div class="row">
-                                    <!-- Entity Type Filter -->
-                                    <div class="col-md-3">
-                                        <div class="form-group">
+                                    <div class="col-md-3 ">
+                                        <div class="form-group" style="margin-bottom: 0;">
                                             {!! Form::label('entity_type', __('Entity type') . ':') !!}
                                             {!! Form::select(
                                                 'entity_type',
@@ -52,31 +36,49 @@
                                                 null,
                                                 [
                                                     'class' => 'form-control select2',
-                                                    'style' => 'width: 100%;',
+                                                    'style' => 'width: 100%; height: 34px;',
                                                     'data-placeholder' => __('All Entity type'),
                                                     'data-allow-clear' => 'true',
                                                 ],
                                             ) !!}
                                         </div>
                                     </div>
-            
+
                                     <!-- business_entities -->
-                                    <div class="col-md-3">
-                                        <div class="form-group">
+                                    <div class="col-md-3 ">
+                                        <div class="form-group" style="margin-bottom: 0;">
                                             <label for="business_entities_id">
                                                 {{ trans_choice('accounting::general.business_entities', 1) }}:
                                             </label>
                                             <select name="business_entities_id" id="business_entities_id"
-                                                class="form-control select2" style="width: 100%;">
+                                                    class="form-control select2" style="width: 100%; height: 34px;">
                                             </select>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                             <div class="card-box-footer">
-                                <div style="display: flex; align-items: center; justify-content: end;">
-                                    <button id="btn-filter-coa" type="button" 
-                                        class="btn btn-primary">{{ trans_choice('accounting::lang.filter', 1) }}</button>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                                            <div class="form-group @if (!count($_GET) > 0) d-none @endif" style="margin-bottom: 0;">
+                                                <a class="btn btn-success" href="{{ Request::url() }}"
+                                                   >
+                                                    <i></i>
+                                                    {{ trans_choice('accounting::lang.clear', 1) }}
+                                                    {{ trans_choice('accounting::lang.filter', 2) }}
+                                                </a>
+                                            </div>
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <button id="btn-filter-coa" type="button"
+                                                        class="btn btn-primary"
+                                                        >
+                                                    {{ trans_choice('accounting::lang.filter', 1) }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -415,14 +417,14 @@
         $('#btn-filter-coa').on('click', function() {
             var entityType = $('#entity_type').val();
             var business_entities_id = $('#business_entities_id').val();
-            
+
             // Build query string
             var queryString = [];
             if (entityType) queryString.push('entity_type=' + encodeURIComponent(entityType));
             if (business_entities_id) queryString.push('business_entities_id=' + encodeURIComponent(business_entities_id));
-            
+
             // Redirect to same page with filters
-            window.location.href = window.location.pathname + 
+            window.location.href = window.location.pathname +
                 (queryString.length ? '?' + queryString.join('&') : '');
         });
 
