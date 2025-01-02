@@ -934,6 +934,7 @@
             const businessEntityId = $("#business_entities_id").val();
             const businessSiteId = $("#business_sites_id").val();
             const departmentId = $('#category_id').val();
+            const financialYear = $('#financial_year').val();
 
             if (businessEntityId && businessSiteId && departmentId) {
                 $('select#request_coa').select2({
@@ -952,6 +953,8 @@
                                 business_entities_id: businessEntityId,
                                 business_sites_id: businessSiteId,
                                 department_id: departmentId,
+                                financial_year: financialYear,
+                                type: 'budget_request'
                             };
                         },
                         processResults: function(res) {

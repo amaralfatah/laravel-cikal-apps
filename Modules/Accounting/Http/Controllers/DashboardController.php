@@ -12,6 +12,7 @@ use Illuminate\Routing\Controller;
 use Modules\Accounting\Entities\AccountType;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -26,13 +27,24 @@ class DashboardController extends Controller
 	 * Display a listing of the resource.
 	 * @return Application|Factory|View
 	 */
-	public function index()
+	public function index(Request $request)
 	{
 		if (!auth()->user()->can('accounting.dashboard')) {
 			abort(403);
 		}
 
 		$chart_of_accounts = ChartOfAccount::forBusiness()
+			->when($request->filled('entity_type'), function ($query) use ($request) {
+				// Filter berdasarkan entity_type melalui relasi entities
+				$query->whereHas('businessLocation', function ($query) use ($request) {
+					$query->where('entity_type', $request->entity_type);
+				});
+			})
+			->when($request->filled('business_entities_id'), function ($query) use ($request) {
+                $query->whereHas('businessLocation', function ($query) use ($request) {
+					$query->where('id', $request->business_entities_id);
+				});
+            })
 			->with('currency')
 			->get();
 
@@ -66,7 +78,17 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 		foreach ($expenses as $expense) {
-			$values[] = (float)ChartOfAccount::forBusiness()->where('account_type', 'expense')->get()->sum('current_balance');
+			$values[] = (float)ChartOfAccount::forBusiness()->where('account_type', 'expense')
+			->when(request()->filled('entity_type'), function ($query) {
+                $query->whereHas('businessLocation', function ($query) {
+                    $query->where('entity_type', request('entity_type'));
+                });
+            })
+			->when(request()->filled('business_entities_id'), function ($query) {
+                $query->whereHas('businessLocation', function ($query) {
+                    $query->where('id', request('business_entities_id'));
+                });
+            })->get()->sum('current_balance');
 			$labels[] = !empty($expense->category) ? $expense->category : __('report.others');
 		}
 
@@ -82,8 +104,16 @@ class DashboardController extends Controller
 	{
 		$values = [];
 		$labels = [];
-
-		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', financial_year_start_date())->get()->sum('debit');
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', financial_year_start_date())
+		->when(request()->filled('entity_type'), function ($query) {
+            $query->whereHas('business_location', function ($query) {
+                $query->where('entity_type', request('entity_type'));
+            });
+        })
+		->when(request()->filled('business_entities_id'), function ($query) {
+			$query->where('location_id', request('business_entities_id'));
+		})
+		->get()->sum('debit');
 		$labels[] = '';
 
 		$title = trans('accounting::lang.current') . ' ' . trans_choice('accounting::general.financial_year', 1);
@@ -101,7 +131,14 @@ class DashboardController extends Controller
 		$values = [];
 		$labels = [];
 
-		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', thirty_days_ago())->get()->sum('debit');
+		$values[] = (float)JournalEntry::forBusiness()->where('date', '>=', thirty_days_ago())        ->when(request()->filled('entity_type'), function ($query) {
+            $query->whereHas('business_location', function ($query) {
+                $query->where('entity_type', request('entity_type'));
+            });
+        })
+		->when(request()->filled('business_entities_id'), function ($query) {
+			$query->where('location_id', request('business_entities_id'));
+		})->get()->sum('debit');
 		$labels[] = '';
 
 		$title = trans('accounting::lang.last') . ' 30 ' . trans_choice('accounting::lang.day', 2);
@@ -122,19 +159,39 @@ class DashboardController extends Controller
 	public function get_totals()
 	{
 		if (request()->ajax()) {
-			// Will be needed in filtering
-			// $start = request()->start;
-			// $end = request()->end;
-			// $location_id = request()->location_id;
-			// $business_id = request()->session()->get('user.business_id');
-
+			$entity_type = request()->entity_type;
+			$business_entities_id = request()->business_entities_id;
+	
 			$output = [];
-
-			$output['no_journal_entries']   = JournalEntry::forBusiness()->get()->count('transaction_number');
-			$output['no_charts_of_account'] = ChartOfAccount::forBusiness()->get()->count('id');
-			$output['all_transactions']     = ChartOfAccount::forBusiness()->get()->sum('current_balance');
-
-			return $output;
+	
+			$journal_entries_query = JournalEntry::forBusiness();
+			$charts_of_account_query = ChartOfAccount::forBusiness();
+	
+			// Apply filters
+			if (!empty($entity_type)) {
+				$journal_entries_query->whereHas('business_location', function ($query) use ($entity_type) {
+					$query->where('entity_type', $entity_type);
+				});
+	
+				$charts_of_account_query->whereHas('businessLocation', function ($query) use ($entity_type) {
+					$query->where('entity_type', $entity_type);
+				});
+			}
+	
+			if (!empty($business_entities_id)) {
+				$journal_entries_query->where('location_id', $business_entities_id);
+	
+				$charts_of_account_query->whereHas('businessLocation', function ($query) use ($business_entities_id) {
+					$query->where('id', $business_entities_id);
+				});
+			}
+	
+			// Collect results
+			$output['no_journal_entries'] = $journal_entries_query->get()->count('transaction_number');
+			$output['no_charts_of_account'] = $charts_of_account_query->get()->count('id');
+			$output['all_transactions'] = $charts_of_account_query->get()->sum('current_balance');
+	
+			return response()->json($output);
 		}
 	}
 }

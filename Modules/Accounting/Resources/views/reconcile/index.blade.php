@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
     {{ trans_choice('accounting::lang.reconcile', 1) }}
 @endsection
@@ -6,14 +6,14 @@
 @section('content')
 
     <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ trans_choice('accounting::lang.reconcile', 1) }}
-        @endslot
-        {{-- @slot('subtitle')
-			{{ trans('accounting::lang.reconcile_subtitle') }}
-		@endslot --}}
-    @endcomponent
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            {{ trans_choice('accounting::lang.reconcile', 1) }}--}}
+{{--        @endslot--}}
+{{--        --}}{{-- @slot('subtitle')--}}
+{{--			{{ trans('accounting::lang.reconcile_subtitle') }}--}}
+{{--		@endslot --}}
+{{--    @endcomponent--}}
     @include('accounting::layouts.nav')
 
 

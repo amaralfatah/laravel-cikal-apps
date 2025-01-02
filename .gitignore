@@ -109,3 +109,14 @@ Modules/__MACOSX/*
 stubs
 Modules/Woocommerce/Utils/WoocommerceUtil.php
 Modules/Woocommerce/Http/Controllers/WoocommerceController.php
+public/css/init.css
+public/css/rtl.css
+public/fonts/vendor/@fortawesome/fontawesome-free/webfa-brands-400.svg
+public/fonts/vendor/@fortawesome/fontawesome-free/webfa-solid-900.svg
+public/js/init.js.LICENSE.txt
+public/js/init.js
+public/js/vendor.js
+public/js/skins/ui/oxide/content.css
+public/js/skins/ui/oxide/content.inline.css
+public/js/skins/content/document/*
+public/js/skins/ui/oxide/*

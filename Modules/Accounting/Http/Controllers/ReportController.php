@@ -5,19 +5,20 @@ namespace Modules\Accounting\Http\Controllers;
 use App\Business;
 use App\BusinessEntities;
 use App\BusinessUnits;
-use Modules\Accounting\Entities\BusinessLocation;
-use Maatwebsite\Excel\Facades\Excel;
-use Modules\Accounting\Exports\AccountingExport;
-use PDF;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
-use Modules\Accounting\Services\AccountingReportService;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\Accounting\Entities\AccountSubtype;
+use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\ChartOfAccount;
 use Modules\Accounting\Entities\JournalEntry;
 use Modules\Accounting\Entities\Transaction;
+use Modules\Accounting\Exports\AccountingExport;
+use Modules\Accounting\Services\AccountingReportService;
 use Modules\Accounting\Services\BudgetService;
+use PDF;
 
 class ReportController extends Controller
 {
@@ -627,75 +628,171 @@ class ReportController extends Controller
 		return view('accounting::report.accounts_payable_ageing_summary')->with($compact_data);
 	}
 
-	public function accounts_payable_ageing_detail(Request $request)
-	{
-		$start_date         = $request->start_date ?: $this->default_start_date;
-		$end_date           = $request->end_date ?: $this->default_end_date;
-		$location_id        = $request->apad_list_filter_location_id;
-		$business_sites_id  = $request->apad_list_filter_site_id;
-		$business_units_id  = $request->apad_list_filter_unit_id;
-		$data        = Transaction::where('type', 'purchase')
-			->where('payment_status', '!=', 'paid')
-			->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
-			->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
-			->join('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
-			->join('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
-			->when($start_date, function ($query) use ($start_date, $end_date) {
-				$query->whereBetween('transactions.transaction_date', [$start_date, $end_date]);
-			})
-			->when($location_id, function ($query) use ($location_id) {
-				$query->where('transactions.location_id', $location_id);
-			})
-			->when($business_sites_id, function ($query) use ($business_sites_id) {
-				$query->where('journal_entries.business_sites_id', $business_sites_id);
-			})
-			->when($business_units_id, function ($query) use ($business_units_id) {
-				$query->where('journal_entries.business_units_id', $business_units_id);
-			})
-			->select(
-				'transactions.transaction_date',
-				'transactions.payment_status',
-				'transactions.ref_no',
-				'transactions.total_before_tax',
-				'transactions.tax_amount',
-				'journal_entries.transaction_type',
-				'chart_of_accounts.id as chart_of_account_id',
-				'chart_of_accounts.name as chart_of_account',
-				'account_subtypes.id as account_subtype_id',
-				'account_subtypes.name as account_subtype',
-				'account_detail_types.name as account_detail_type',
-			)
-			->get();
+    public function accounts_payable_ageing_detail(Request $request)
+    {
+        try {
+            $start_date = $request->start_date ?: $this->default_start_date;
+            $end_date = $request->end_date ?: $this->default_end_date;
+            $location_id = $request->apad_list_filter_location_id;
+            $business_sites_id = $request->apad_list_filter_site_id;
+            $business_units_id = $request->apad_list_filter_unit_id;
 
-		$days_passed_options = Transaction::getDaysPassedOptions();
-		// $business_locations  = BusinessLocation::getDropdownCollection ( session ( 'business.id' ) );
-		$business_locations = BusinessLocation::forDropdown(session('business.id'), false);
-		$businessSites     = BusinessEntities::forDropdown(session('business.id'), false);
-		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
-		$currency_code       = currency_code();
-		$chart_of_accounts   = ChartOfAccount::forBusiness()->where('active', 1)->orderBy('gl_code')->get();
-		$account_subtype_ids = $data->pluck('account_subtype_id')->unique();
-		$account_subtypes    = AccountSubtype::forBusiness()->whereIn('id', $account_subtype_ids)->active()->get();
-		$compact_data        = compact('start_date', 'end_date', 'location_id', 'data', 'business_locations', 'currency_code', 'chart_of_accounts', 'account_subtypes', 'days_passed_options', 'businessSites', 'businessUnits');
+            // Base query with LEFT JOIN
+            $query = Transaction::where('transactions.type', 'purchase')
+                ->where('transactions.payment_status', '!=', 'paid')
+                ->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
+                ->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
+                ->leftJoin('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
+                ->leftJoin('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
+                ->where('transactions.business_id', session('business.id'))
+                ->when($start_date, function ($query) use ($start_date, $end_date) {
+                    $query->whereBetween('transactions.transaction_date', [$start_date, $end_date]);
+                })
+                ->when($location_id, function ($query) use ($location_id) {
+                    $query->where('transactions.location_id', $location_id);
+                })
+                ->when($business_sites_id, function ($query) use ($business_sites_id) {
+                    $query->where('journal_entries.business_sites_id', $business_sites_id);
+                })
+                ->when($business_units_id, function ($query) use ($business_units_id) {
+                    $query->where('journal_entries.business_units_id', $business_units_id);
+                });
 
-		//check if we should download
-		if ($request->download) {
-			$view = view('accounting::report.accounts_receivable_ageing_detail_pdf', $compact_data);
+            // Select data with all needed fields
+            $data = $query->select(
+                'transactions.id',
+                'transactions.transaction_date',
+                'transactions.payment_status',
+                'transactions.ref_no',
+                'transactions.total_before_tax',
+                'transactions.tax_amount',
+                'journal_entries.transaction_type',
+                'chart_of_accounts.id as chart_of_account_id',
+                'chart_of_accounts.name as chart_of_account',
+                'account_subtypes.id as account_subtype_id',
+                'account_subtypes.name as account_subtype',
+                'account_detail_types.name as account_detail_type'
+            )->get();
 
-			if ($request->type == 'pdf') {
-				$pdf = PDF::loadView(theme_view_file('accounting::report.accounts_receivable_ageing_detail_pdf'), $compact_data);
-				return $pdf->download(trans_choice('accounting::report.accounts_receivable_ageing_detail', 1) . '.pdf');
-			} elseif ($request->type == 'excel_2007') {
-				return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_receivable_ageing_detail', 1) . '.xlsx');
-			} elseif ($request->type == 'excel') {
-				return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_receivable_ageing_detail', 1) . '.xls');
-			} elseif ($request->type == 'csv') {
-				return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_receivable_ageing_detail', 1) . '.csv');
-			}
-		}
+            // Calculate amount_due and days_passed
+            $data = $data->map(function($item) {
+                $amount_due = $item->total_before_tax + $item->tax_amount;
+                $transaction_date = Carbon::parse($item->transaction_date);
+                $days = $transaction_date->diffInDays(now(), false);
 
-		return view('accounting::report.accounts_payable_ageing_detail')->with($compact_data);
-	}
+                \Log::info("Days calculation for {$item->transaction_date}:", [
+                    'days' => $days,
+                    'transaction_date' => $transaction_date->format('Y-m-d'),
+                    'now' => now()->format('Y-m-d')
+                ]);
+
+                $item->amount_due = $amount_due;
+
+                if($days <= 30) {
+                    $item->days_passed = 'one_to_thirty_past_due';
+                } elseif($days <= 60) {
+                    $item->days_passed = 'thirty_one_to_sixty_past_due';
+                } elseif($days <= 90) {
+                    $item->days_passed = 'sixty_one_to_ninety_past_due';
+                } elseif($days <= 180) {
+                    $item->days_passed = 'ninety_one_to_one_hundred_and_eighty_past_due';
+                } elseif($days <= 360) {
+                    $item->days_passed = 'one_hundred_and_eighty_one_to_three_hundred_and_sixty_past_due';
+                } else {
+                    $item->days_passed = 'three_hundred_and_sixty_one_and_over_past_due';
+                }
+
+                // Handle null values for subtypes
+                if (empty($item->account_subtype)) {
+                    $item->account_subtype = 'Uncategorized';
+                    $item->account_subtype_id = 0;
+                }
+                if (empty($item->account_detail_type)) {
+                    $item->account_detail_type = 'Uncategorized';
+                }
+
+                return $item;
+            });
+
+            // Get days passed options from Transaction model
+            $days_passed_options = Transaction::getDaysPassedOptions();
+
+            // Group and sort data by days_passed order in options
+            $data = $data->sortBy(function($item) use ($days_passed_options) {
+                return array_search($item->days_passed, array_keys($days_passed_options));
+            });
+
+            // Get all required dropdown data
+            $business_locations = BusinessLocation::forDropdown(session('business.id'), false);
+            $businessSites = BusinessEntities::forDropdown(session('business.id'), false);
+            $businessUnits = BusinessUnits::forDropdown(session('business.id'), false);
+            $currency_code = currency_code();
+
+            $account_subtype_ids = $data->pluck('account_subtype_id')->unique()->filter();
+            $account_subtypes = AccountSubtype::forBusiness()
+                ->whereIn('id', $account_subtype_ids)
+                ->active()
+                ->get();
+
+            $compact_data = compact(
+                'start_date', 'end_date', 'location_id', 'business_sites_id', 'business_units_id',
+                'data', 'business_locations', 'currency_code', 'account_subtypes',
+                'days_passed_options', 'businessSites', 'businessUnits'
+            );
+
+            if ($request->download) {
+                $view = view('accounting::report.accounts_payable_ageing_detail_pdf', $compact_data);
+
+                if ($request->type == 'pdf') {
+                    $pdf = PDF::loadView(theme_view_file('accounting::report.accounts_payable_ageing_detail_pdf'), $compact_data);
+                    return $pdf->download(trans_choice('accounting::report.accounts_payable_ageing_detail', 1) . '.pdf');
+                } elseif ($request->type == 'excel_2007') {
+                    return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_payable_ageing_detail', 1) . '.xlsx');
+                } elseif ($request->type == 'excel') {
+                    return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_payable_ageing_detail', 1) . '.xls');
+                } elseif ($request->type == 'csv') {
+                    return Excel::download(new AccountingExport($view), trans_choice('accounting::report.accounts_payable_ageing_detail', 1) . '.csv');
+                }
+            }
+
+            // Setelah base query
+            $query_log = DB::getQueryLog();
+            \Log::info('Base Query:', ['query' => $query_log]);
+
+// Setelah get data
+            \Log::info('Raw Data:', ['data' => $data->toArray()]);
+
+// Setelah map dan calculate
+            \Log::info('After Calculate:', [
+                'sample_data' => $data->take(3)->toArray(),
+                'total_records' => $data->count()
+            ]);
+
+// Setelah sort
+            \Log::info('Sort Result:', [
+                'days_passed_options' => $days_passed_options,
+                'sorted_days' => $data->pluck('days_passed')->toArray()
+            ]);
+
+// Sebelum return view
+            \Log::info('Final Data:', [
+                'account_subtypes' => $account_subtypes->toArray(),
+                'totals' => [
+                    'records' => $data->count(),
+                    'amount' => $data->sum('amount_due')
+                ]
+            ]);
+
+            return view('accounting::report.accounts_payable_ageing_detail')->with($compact_data);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in accounts_payable_ageing_detail:', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
+    }
 
 	public function budget_overview(Request $request)
 	{
@@ -894,4 +991,13 @@ class ReportController extends Controller
 
 		return view('accounting::report.journal', $compact_data);
 	}
+
+    private function calculateDaysPassed($days) {
+        if ($days <= 30) return 'current';
+        if ($days <= 60) return '31_60';
+        if ($days <= 90) return '61_90';
+        if ($days <= 180) return '91_180';
+        if ($days <= 360) return '181_360';
+        return 'over_360';
+    }
 }

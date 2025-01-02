@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     @yield('tab-title')
@@ -6,11 +6,11 @@
 
 @section('content')
     <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            @yield('tab-title')
-        @endslot
-    @endcomponent
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            @yield('tab-title')--}}
+{{--        @endslot--}}
+{{--    @endcomponent--}}
     <!-- ! Content Header (Page header) -->
 
     <!-- Page Navigation -->
@@ -18,7 +18,7 @@
     <!-- ! Page Navigation -->
 
     {{-- Main content --}}
-    <section class="content">
+    <section class="content" style="margin-top: 24px;">
         <div class="row">
             <div class="col-md-12">
                 <div class="card-box" style="margin-bottom: 24px;">
@@ -91,7 +91,7 @@
     </script>
 @endsection
 
-@push('css')
+@section('css')
     <style>
         .transactions-tab-container {
             display: flex;
@@ -132,4 +132,4 @@
             color: var(--cikal-orange);
         }
     </style>
-@endpush
+@endsection

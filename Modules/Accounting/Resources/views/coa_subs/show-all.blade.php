@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::lang.account', 1) }}
@@ -9,23 +9,21 @@
 @endsection
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ 'Sub chart of accounts : ' }}
-        @endslot
-        @slot('subtitle')
-            {{ 'Update sub chart of accounts' }}
-        @endslot
-    @endcomponent
 
-    <!-- Page Navigation -->
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            {{ 'Sub chart of accounts : ' }}--}}
+{{--        @endslot--}}
+{{--        @slot('subtitle')--}}
+{{--            {{ 'Update sub chart of accounts' }}--}}
+{{--        @endslot--}}
+{{--    @endcomponent--}}
+
     @include('accounting::layouts.nav')
-    <!-- ! Page Navigation -->
 
     <!-- Main Content -->
     @can('product.view')
-        <section class="content no-print">
+        <section class="content no-print" style="margin-top: 24px;">
             <div class="row">
                 <div class="col-md-12">
                     <div class="card-box">
