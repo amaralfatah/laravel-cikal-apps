@@ -742,7 +742,8 @@ class TaxRateController extends Controller
                     'budgetTypes',
                     'invoiceTypes'
                 ]);
-    
+
+            // Search filter
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {
@@ -756,17 +757,17 @@ class TaxRateController extends Controller
                         ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
                 });
             }
-    
+
             // Filter Business Entities (location_id)
             if (request()->filled('location_id')) {
                 $query->where('budget_requests.business_entities_id', request()->location_id);
             }
-    
+
             // Filter Business Sites
             if (request()->filled('business_sites_id')) {
                 $query->where('budget_requests.business_sites_id', request()->business_sites_id);
             }
-    
+
             // Filter Date Range
             if (request()->filled('start_date') && request()->filled('end_date')) {
                 $query->whereBetween('budget_requests.created_at', [
@@ -775,30 +776,31 @@ class TaxRateController extends Controller
                 ]);
             }
 
-            // Filter berdasarkan unit
+            // Filter Business Units
             if ($request->filled('business_units_id')) {
                 $query->where('budget_requests.business_units_id', $request->business_units_id);
             }
 
-            // Filter berdasarkan contact
+            // Filter Contact
             if ($request->filled('contact_id')) {
                 $query->where('budget_requests.contact_id', $request->contact_id);
             }
 
+            // Permission based filters
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
                 $query->where(function (Builder $query) use ($entitiesPermitted) {
                     $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
                 });
             }
-    
+
             if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
                 $user_id = auth()->user()->id;
                 $query->where(function (Builder $query) use ($user_id) {
                     $query->where('budget_requests.created_by', $user_id);
                 });
             }
-    
+
             return $this->taxServices->taxBudgetRequestDatatable($query);
         }
         abort(403);
