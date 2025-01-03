@@ -719,8 +719,11 @@ class TaxRateController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $business_id = request()->session()->get('user.business_id');
+        $business_locations = BusinessLocation::forDropdown($business_id, true);
+        $businessSites = BusinessEntities::forDropdown($business_id, true);
 
-        return view('tax_rate.report');
+        return view('tax_rate.report', compact('business_locations', 'businessSites'));
     }
 
     /**
@@ -731,29 +734,50 @@ class TaxRateController extends Controller
         if (request()->ajax()) {
             $query = (new BudgetService())->getDetailBudgetRequest()
                 ->where('tc.payment_status', PaymentStatusEnum::PAID)
-                ->with('transactions:id,ref_no,payment_status');
-
-            // Filter berdasarkan entitas
-            if ($request->filled('location_id')) {
-                $query->where('budget_requests.business_entities_id', $request->location_id);
+                ->with([
+                    'transactions:id,ref_no,payment_status',
+                    'contact',
+                    'userContact:id,first_name,last_name,email,bank_details',
+                    'taxRate',
+                    'budgetTypes',
+                    'invoiceTypes'
+                ]);
+    
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('bl.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_requests.budget_no', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bt.name', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
+                });
             }
-
-            // Filter berdasarkan site
-            if ($request->filled('business_sites_id')) {
-                $query->where('budget_requests.business_sites_id', $request->business_sites_id);
+    
+            // Filter Business Entities (location_id)
+            if (request()->filled('location_id')) {
+                $query->where('budget_requests.business_entities_id', request()->location_id);
+            }
+    
+            // Filter Business Sites
+            if (request()->filled('business_sites_id')) {
+                $query->where('budget_requests.business_sites_id', request()->business_sites_id);
+            }
+    
+            // Filter Date Range
+            if (request()->filled('start_date') && request()->filled('end_date')) {
+                $query->whereBetween('budget_requests.created_at', [
+                    request()->start_date . ' 00:00:01',
+                    request()->end_date . ' 23:59:59'
+                ]);
             }
 
             // Filter berdasarkan unit
             if ($request->filled('business_units_id')) {
                 $query->where('budget_requests.business_units_id', $request->business_units_id);
-            }
-
-            // Filter berdasarkan tanggal
-            if ($request->filled('start_date') && $request->filled('end_date')) {
-                $query->whereBetween('budget_requests.created_at', [
-                    $request->start_date,
-                    $request->end_date
-                ]);
             }
 
             // Filter berdasarkan contact
@@ -762,20 +786,19 @@ class TaxRateController extends Controller
             }
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
-
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
                 $query->where(function (Builder $query) use ($entitiesPermitted) {
                     $query->whereIn('budget_requests.business_sites_id', $entitiesPermitted);
                 });
             }
-
+    
             if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
                 $user_id = auth()->user()->id;
                 $query->where(function (Builder $query) use ($user_id) {
                     $query->where('budget_requests.created_by', $user_id);
                 });
             }
-
+    
             return $this->taxServices->taxBudgetRequestDatatable($query);
         }
         abort(403);
