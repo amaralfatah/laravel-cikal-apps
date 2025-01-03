@@ -18,58 +18,58 @@
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('accounting.dashboard'))
-                    <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'dashboard') class="active" @endif>
+                    <li @if (str_starts_with(request()->path(), 'accounting/dashboard')) class="active" @endif>
                         <a href="{{ url('accounting/dashboard') }}">{{ __('Dashboard') }}</a>
                     </li>
                 @endif
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'chart_of_account') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/chart_of_account')) class="active" @endif>
                     <a href="{{ url('accounting/chart_of_account') }}">@lang('accounting::lang.view_charts_of_accounts')</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'sub-coa') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/sub-coa')) class="active" @endif>
                     <a href="{{ url('accounting/sub-coa/show-all/0') }}">@lang('COA Sub')</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'journal_entry') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/journal-entry')) class="active" @endif>
                     <a href="{{ action([\Modules\Accounting\Http\Controllers\JournalEntryController::class, 'index']) }}">@lang('accounting::lang.journal_of_entries')</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'transfers') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/transfers')) class="active" @endif>
                     <a href="{{ url('accounting/transfers') }}">{{ trans_choice('accounting::lang.transfer', 2) }}</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'transactions') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/transactions')) class="active" @endif>
                     <a href="{{ url('accounting/transactions/sales?type=invoice') }}">@lang('accounting::lang.transactions')</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'reconcile') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/reconcile')) class="active" @endif>
                     <a href="{{ url('accounting/reconcile') }}">@lang('accounting::lang.reconcile')</a>
                 </li>
             </ul>
 
             <ul class="nav navbar-nav">
                 @if (auth()->user()->can('brand.view') || auth()->user()->can('accounting.view'))
-                    <li @if (request()->segment(1) == 'report') class="active" @endif>
+                    <li @if (str_starts_with(request()->path(), 'report')) class="active" @endif>
                         <a href="{{ url('report/accounting') }}">@lang('accounting::lang.reports')</a>
                     </li>
                 @endif
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'accounting' && request()->segment(2) == 'settings') class="active" @endif>
+                <li @if (str_starts_with(request()->path(), 'accounting/settings')) class="active" @endif>
                     <a href="{{ url('accounting/settings') }}">@lang('accounting::lang.settings')</a>
                 </li>
             </ul>

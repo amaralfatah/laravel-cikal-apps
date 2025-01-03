@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
 	{{ trans_choice('accounting::report.profit_and_loss', 1) }}
 @endsection

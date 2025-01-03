@@ -1,7 +1,12 @@
 {{--accounting::reconcile.partials.reconcile_form--}}
 <form action="{{ url('accounting/reconcile/start') }}" method="post">
     @csrf
-    <input type="hidden" name="chart_of_account_name" v-model="chart_of_account.name">
+    <input type="hidden"
+           name="chart_of_account_name"
+           v-model="chart_of_account_name"
+           readonly
+           class="form-control"
+    >
 
     <div class="row">
         <div class="form-group  col-4 pl-1">
@@ -26,8 +31,14 @@
             </div>
         @endif
         <div class="form-group col-md-4">
-            <select class="form-control select2 @error('chart_of_account_id') is-invalid @enderror"
-                    name="chart_of_account_id" id="chart_of_account_id" v-model="chart_of_account_id" required>
+            <select
+                    class="form-control select2"
+                    name="chart_of_account_id"
+                    id="chart_of_account_id"
+                    v-model="chart_of_account_id"
+                    @change="onAccountChange($event.target.value)"
+                    required
+            >
                 <option value="" disabled selected>{{ trans_choice('accounting::general.account', 1) }}</option>
                 @foreach ($chart_of_accounts as $key)
                     <option value="{{ $key->id }}">{{ $key->name }}</option>
@@ -41,18 +52,20 @@
         </div>
         <div class="form-group col-md-4">
             <select class="form-control select2 @error('chart_of_sub_account_id') is-invalid @enderror"
-                    name="chart_of_sub_account_id" id="chart_of_sub_account_id" 
-                    {{-- v-model="chart_of_sub_account_id" --}}
-                    >
+                    name="chart_of_sub_account_id"
+                    id="chart_of_sub_account_id"
+                    v-model="chart_of_sub_account_id"
+            >
                 <option value="" disabled selected>{{ trans_choice('accounting::general.sub_account', 1) }}</option>
-                @foreach ($chart_of_accounts as $key)
-                    <option value="{{ $key->id }}">{{ $key->name }}</option>
-                @endforeach
+                <template v-for="subAcc in subAccounts">
+                    <option :value="subAcc.id" :key="subAcc.id"
+                            v-html="subAcc.name + ' (' + subAcc.gl_code + ')'"></option>
+                </template>
             </select>
             @error('chart_of_sub_account_id')
             <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
+                <strong>{{ $message }}</strong>
+            </span>
             @enderror
         </div>
     </div>
@@ -66,8 +79,14 @@
     <div class="row">
         <div class="form-group col-md-4">
             <label for="opening_balance" class="control-label">{{ trans_choice('account.opening_balance', 1) }}</label>
-            <input class="form-control" v-model="chart_of_account.last_opening_balance" type="text"
-                   name="opening_balance" id="opening_balance" readonly>
+            <input
+                    class="form-control"
+                    v-model="last_opening_balance"
+                    type="text"
+                    name="opening_balance"
+                    id="opening_balance"
+                    readonly
+            >
             @error('opening_balance')
             <span class="invalid-feedback" role="alert">
                     <strong>{{ $message }}</strong>
@@ -78,7 +97,7 @@
         <div class="form-group col-md-4">
             <label for="ending_balance"
                    class="control-label">{{ trans_choice('accounting::lang.ending_balance', 1) }}</label>
-            <input class="form-control" v-model="ending_balance" type="text" name="ending_balance" @input="formatAmount" 
+            <input class="form-control" v-model="ending_balance" type="text" name="ending_balance" @input="formatAmount"
                    id="ending_balance">
             @error('ending_balance')
             <span class="invalid-feedback" role="alert">
