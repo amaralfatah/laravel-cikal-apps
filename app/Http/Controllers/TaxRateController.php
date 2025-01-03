@@ -743,7 +743,6 @@ class TaxRateController extends Controller
                     'invoiceTypes'
                 ]);
     
-
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {
@@ -775,8 +774,17 @@ class TaxRateController extends Controller
                     request()->end_date . ' 23:59:59'
                 ]);
             }
-    
-            // Existing permission checks
+
+            // Filter berdasarkan unit
+            if ($request->filled('business_units_id')) {
+                $query->where('budget_requests.business_units_id', $request->business_units_id);
+            }
+
+            // Filter berdasarkan contact
+            if ($request->filled('contact_id')) {
+                $query->where('budget_requests.contact_id', $request->contact_id);
+            }
+
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
             if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
                 $query->where(function (Builder $query) use ($entitiesPermitted) {
