@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
 	{{ trans_choice('accounting::report.accounts_receivable_ageing_summary', 1) }}
 @endsection

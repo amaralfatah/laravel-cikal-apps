@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
 	{{ trans_choice('accounting::general.cash_flow', 1) }}
 @endsection

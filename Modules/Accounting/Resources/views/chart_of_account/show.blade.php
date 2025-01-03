@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ $chart_of_account->name }}
@@ -6,14 +6,14 @@
 
 @section('content')
     <!-- Content Header (Page header) -->
-    @component('accounting::components.section_header')
-        @slot('title')
-            {{ trans_choice('accounting::general.accounting', 1) }}
-        @endslot
-        @slot('subtitle')
-            {{ trans_choice('accounting::lang.account', 1) }} {{ trans_choice('accounting::lang.detail', 2) }}
-        @endslot
-    @endcomponent
+{{--    @component('accounting::components.section_header')--}}
+{{--        @slot('title')--}}
+{{--            {{ trans_choice('accounting::general.accounting', 1) }}--}}
+{{--        @endslot--}}
+{{--        @slot('subtitle')--}}
+{{--            {{ trans_choice('accounting::lang.account', 1) }} {{ trans_choice('accounting::lang.detail', 2) }}--}}
+{{--        @endslot--}}
+{{--    @endcomponent--}}
     <!-- ! Content Header (Page header) -->
 
     <!-- Page Navigation -->
@@ -21,7 +21,7 @@
     <!-- ! Page Navigation -->
 
     @if (auth()->user()->can('product.view') || auth()->user()->can('accounting.chart_of_accounts.index'))
-        <section class="content no-print">
+        <section class="content no-print" style="margin-top: 24px;">
             <div class="row">
                 <div class="col-md-12" style="margin-bottom: 24px">
                     <div class="card-box">
