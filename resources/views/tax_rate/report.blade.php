@@ -1,6 +1,29 @@
 @extends('layouts.app')
 @section('title', __('tax_rate.tax_rates'))
+@section("css")
+<style>
+.card-box {
+    position: relative;
+    width: 100%;
+}
 
+.table-responsive {
+    width: 100%;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    position: relative;
+}
+
+.table {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+#table-tax-budget-report_wrapper {
+    width: 100%;
+    overflow-x: unset !important;
+}
+</style>
+@endsection
 @section('content')
     <!-- Content Header (Page header) -->
     <section class="content-header no-print" style="margin-left: 20px">
@@ -15,6 +38,53 @@
     <!-- Main content -->
     <section class="content">
         <div class="row">
+            <div class="row">
+                <div class="col-md-12" style="margin-bottom: 24px;">
+                    <div id="filter-card" class="card-box">
+                        <div class="card-box-header cursor-pointer" data-toggle="collapse" data-parent="#filter-card" href="#collapseFilter">
+                            <h3 class="card-box-title" style="margin: 0;">
+                                {{ __('report.filters') }}
+                            </h3>
+                        </div>
+                        <div id="collapseFilter" class="panel-collapse active collapse in" aria-expanded="true">
+                            <div class="card-box-body" style="padding-top: 0;">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_location_id', __('Business Entities') . ':') !!}
+                                            {!! Form::select('tax_list_filter_location_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('Business Entities'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_site_id', __('Business Sites') . ':') !!}
+                                            {!! Form::select('tax_list_filter_site_id', [], null, [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'placeholder' => __('Business Sites'),
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            {!! Form::label('tax_list_filter_date_range', __('report.date_range') . ':') !!}
+                                            {!! Form::text('tax_list_filter_date_range', null, [
+                                                'placeholder' => __('lang_v1.select_a_date_range'),
+                                                'class' => 'form-control app-daterange-picker',
+                                                'readonly',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="col-sm-12">
                 <div class="box box-warning">
 
@@ -54,10 +124,10 @@
                                             <br><br>
                                         </div>
                                         <br>
-                                        <div class="row">
+                                        <div class="row mt-5">
                                             <div class="table-responsive tbl-own">
                                                 <table id="table-tax-budget-report"
-                                                    class="table table-striped table-condensed table-hover">
+                                                    class="table table-striped table-condensed table-hover" style="overflow-x: unset !important;">
                                                     <thead>
                                                         <tr>
                                                             <th>Budget No</th>
@@ -95,15 +165,15 @@
                                                         <td>
                                                             <a href="">
                                                                 <i class="fa fa-eye"
-                                                                   class="text-primary"></i>
+                                                                    class="text-primary"></i>
                                                             </a>
                                                             <a href="">
                                                                 <i class="fa fa-edit"
-                                                                   class="text-warning"></i>
+                                                                    class="text-warning"></i>
                                                             </a>
                                                             <a href="">
                                                                 <i class="fa fa-trash"
-                                                                   class="text-danger"></i>
+                                                                    class="text-danger"></i>
                                                             </a>
                                                         </td>
                                                     </tr>
@@ -219,12 +289,299 @@
 @section('javascript')
     <script>
         $(document).ready(function() {
+
+            function initFilterEntitySelect2() {
+                $('#filter-card #tax_list_filter_location_id').select2({
+                    width: '100%',
+                    placeholder: "All Entities",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-entity-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                size: 15,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results,
+                                pagination: {
+                                    more: (res.data.current_page < res.data.last_page)
+                                }
+                            };
+                        }
+                    }
+                });
+            }
+
+            function initFilterSiteSelect2() {
+                const entityId = $('#tax_list_filter_location_id').val();
+
+                $('#filter-card #tax_list_filter_site_id').select2({
+                    width: '100%',
+                    placeholder: "All Sites",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                size: 15,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+
+                            return {
+                                results: results,
+                                pagination: {
+                                    more: (res.data.current_page < res.data.last_page)
+                                }
+                            };
+                        }
+                    }
+                });
+            }
+
+            $('#tax_list_filter_date_range').daterangepicker(
+                dateRangeSettingsMonthly,
+                function(start, end) {
+                    $('#tax_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(
+                        moment_date_format));
+                    budget_table.ajax.reload();
+                }
+            );
+
+             // Initialize select2 for Business Entities
+            initFilterEntitySelect2();
+            // Initialize select2 for Business Sites
+            initFilterSiteSelect2();
+
             budget_table = $('#table-tax-budget-report').DataTable({
                 processing: true,
                 serverSide: true,
+                scrollX: true,
+                scrollCollapse: true,
+                dom: '<"row text-right"<"col-sm-2"l><"col-sm-3"f><"col-sm-7"B> r>tip',
+                buttons: [
+                    {
+                        extend: 'csv',
+                        text: '<img src="/img/export_cvs.svg" alt="File Icon">',
+                        className: 'btn-sm',
+                        exportOptions: {
+                            columns: ':visible'
+                        }
+                    },
+                    {
+                        extend: 'excel',
+                        text: '<img src="/img/export_xls.svg" alt="File Icon">',
+                        className: 'btn-sm',
+                        exportOptions: {
+                            columns: ':visible'
+                        }
+                    },
+                    {
+                        extend: 'pdf',
+                        text: '<img src="/img/export_pdf.svg" alt="File Icon">',
+                        className: 'btn-sm',
+                        orientation: 'landscape',
+                        pageSize: 'A3',
+                        action: function(e, dt, button, config) {
+                            // Filter hanya data dengan status PAID
+                            let filteredData = dt.rows().data().filter(function(item) {
+                                return $(item.status).text().trim().toLowerCase() === 'paid';
+                            });
+                            
+                            // Buat temporary table untuk data yang sudah difilter
+                            let $tempTable = $('<table>').append(dt.table().header().cloneNode(true));
+                            filteredData.each(function(item) {
+                                $tempTable.append(
+                                    $('<tr>').append(
+                                        // Budget No - Extract text from <a> tag
+                                        $('<td>').text($(item.budget_no).text().trim()),
+                                        
+                                        // Amount - Get original value from data attribute
+                                        $('<td>').text(function() {
+                                            let amount = $(item.amount).data('orig-value');
+                                            return 'Rp ' + parseFloat(amount).toLocaleString();
+                                        }),
+                                        
+                                        // Tax Rate - Extract text from span
+                                        $('<td>').text($(item.tax_rate_name).text().trim()),
+                                        
+                                        // COA Name
+                                        $('<td>').text(item.coa_name),
+                                        
+                                        // Date
+                                        $('<td>').text(item.date),
+                                        
+                                        // Payment Type
+                                        $('<td>').text(item.payment_type),
+                                        
+                                        // Status - Extract text from span
+                                        $('<td>').text($(item.status).text().trim()),
+                                        
+                                        // Entities Name
+                                        $('<td>').text(item.entities_name),
+                                        
+                                        // Sites Name
+                                        $('<td>').text(item.sites_name),
+                                        
+                                        // Units Name
+                                        $('<td>').text(item.units_name || 'Multiple Units'),
+                                        
+                                        // Budget Type
+                                        $('<td>').text(item.budget_type_name),
+                                        
+                                        // Approve Creator - Extract text from span inside <a>
+                                        $('<td>').text($(item.approval_creator).find('span').text().trim()),
+                                        
+                                        // Approve Owner - Extract text from span inside <a>
+                                        $('<td>').text($(item.approval_owner).find('span').text().trim()),
+                                        
+                                        // Approve Controller - Extract text from span inside <a>
+                                        $('<td>').text($(item.approval_controller).find('span').text().trim())
+                                    )
+                                );
+                            });
+                            
+                            // Update config sebelum export
+                            config.exportOptions = {
+                                columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+                                format: {
+                                    body: function(data, row, column, node) {
+                                        // Parse HTML content jika ada
+                                        if (typeof data === 'string' && data.includes('<')) {
+                                            let parsed = $(data);
+                                            if (column === 1) { // Amount column
+                                                return 'Rp ' + parseFloat(parsed.data('orig-value')).toLocaleString();
+                                            }
+                                            return parsed.text().trim();
+                                        }
+                                        return data || '';
+                                    }
+                                }
+                            };
+
+                            // Jalankan export PDF
+                            $.fn.dataTable.ext.buttons.pdfHtml5.action.call(this, e, dt, button, config);
+                        },
+                        customize: function(doc) {
+                            // Style settings
+                            doc.defaultStyle.fontSize = 6;
+                            doc.styles.tableHeader = {
+                                fontSize: 7,
+                                bold: true,
+                                fillColor: '#4a6fa5',
+                                color: '#ffffff',
+                                alignment: 'center'
+                            };
+                            
+                            doc.pageMargins = [10, 10, 10, 10];
+                            
+                            // Column widths
+                            doc.content[1].table.widths = [
+                                '6%',    // Budget No
+                                '7%',    // Amount
+                                '7%',    // Tax Selection
+                                '10%',   // Chart of Account
+                                '7%',    // Date
+                                '7%',    // Requiring attention
+                                '7%',    // Payment status
+                                '9%',    // Business Entities
+                                '9%',    // Business Sites
+                                '8%',    // Business Units
+                                '7%',    // Budget Type
+                                '7%',    // Approve creator
+                                '5%',    // Approve owner
+                                '4%'     // Approve controller
+                            ];
+
+                            // Enable table split across pages
+                            doc.content[1].table.headerRows = 1;
+                            doc.content[1].table.splitByPage = true;
+                            doc.content.splice(0, 1)
+                            // Add header
+                            doc.content.splice(0, 0, {
+                                text: 'Tax Report - PAID Transactions Only',
+                                style: {
+                                    fontSize: 12,
+                                    bold: true
+                                },
+                                alignment: 'center',
+                                margin: [0, 0, 0, 8]
+                            });
+
+                            // Optimize table layout
+                            doc.content[1].layout = {
+                                hLineWidth: function(i, node) { return 0.5; },
+                                vLineWidth: function(i, node) { return 0.5; },
+                                paddingLeft: function(i) { return 3; },
+                                paddingRight: function(i) { return 3; },
+                                paddingTop: function(i) { return 2; },
+                                paddingBottom: function(i) { return 2; }
+                            };
+
+                            // Add footer
+                            doc.footer = function(currentPage, pageCount) {
+                                return {
+                                    text: 'Page ' + currentPage.toString() + ' of ' + pageCount + ' - Generated on ' + new Date().toLocaleString(),
+                                    alignment: 'center',
+                                    fontSize: 6,
+                                    margin: [0, 5, 0, 0]
+                                };
+                            };
+                        }
+                    },
+                    {
+                        extend: 'print',
+                        text: '<img src="/img/export_printf.svg" alt="File Icon">',
+                        className: 'btn-sm',
+                        exportOptions: {
+                            columns: ':visible',
+                            stripHtml: true
+                        }
+                    },
+                    {
+                        extend: 'colvis',
+                        text: '<img src="/img/column2.svg" alt="File Icon">',
+                        className: 'btn-sm'
+                    }
+                ],
                 ajax: {
                     url: '/tax-rates/list-report-budget-request',
-                    data: function(d) {},
+                    data: function(d) {
+                        if ($('#tax_list_filter_date_range').val()) {
+                            var start = $('#tax_list_filter_date_range').data('daterangepicker')
+                                .startDate.format('YYYY-MM-DD');
+                            var end = $('#tax_list_filter_date_range').data('daterangepicker').endDate
+                                .format('YYYY-MM-DD');
+                            d.start_date = start;
+                            d.end_date = end;
+                        }
+                        d.business_sites_id = $('#tax_list_filter_site_id').val();
+                        d.location_id = $('#tax_list_filter_location_id').val();
+                    },
                 },
                 columns: [{
                         data: 'budget_no',
@@ -312,6 +669,16 @@
                 ],
             });
 
+            $('#filter-card').on('change', '#tax_list_filter_location_id', function() {
+                $('#filter-card #tax_list_filter_site_id').val(null).trigger('change');
+                $('#filter-card #tax_list_filter_site_id').empty();
+                initFilterSiteSelect2();
+                budget_table.ajax.reload();
+            });
+
+            $('#filter-card').on('change', '#tax_list_filter_site_id', function() {
+                budget_table.ajax.reload();
+            });
 
             $(document).on('click', '.edit_budget_status', function() {
                 var url = $(this).data('href');
