@@ -726,13 +726,40 @@ class TaxRateController extends Controller
     /**
      * @throws Exception
      */
-    public function listReportBudgetRequest()
+    public function listReportBudgetRequest(Request $request)
     {
         if (request()->ajax()) {
-
             $query = (new BudgetService())->getDetailBudgetRequest()
                 ->where('tc.payment_status', PaymentStatusEnum::PAID)
                 ->with('transactions:id,ref_no,payment_status');
+
+            // Filter berdasarkan entitas
+            if ($request->filled('location_id')) {
+                $query->where('budget_requests.business_entities_id', $request->location_id);
+            }
+
+            // Filter berdasarkan site
+            if ($request->filled('business_sites_id')) {
+                $query->where('budget_requests.business_sites_id', $request->business_sites_id);
+            }
+
+            // Filter berdasarkan unit
+            if ($request->filled('business_units_id')) {
+                $query->where('budget_requests.business_units_id', $request->business_units_id);
+            }
+
+            // Filter berdasarkan tanggal
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $query->whereBetween('budget_requests.created_at', [
+                    $request->start_date,
+                    $request->end_date
+                ]);
+            }
+
+            // Filter berdasarkan contact
+            if ($request->filled('contact_id')) {
+                $query->where('budget_requests.contact_id', $request->contact_id);
+            }
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
 
