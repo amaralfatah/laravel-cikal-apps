@@ -290,6 +290,21 @@
     <script>
         $(document).ready(function() {
 
+            function getCurrentFinancialYear() {
+                const currentDate = new Date();
+                const currentYear = currentDate.getFullYear();
+                const startYear = currentDate.getMonth() >= 3 ? currentYear : currentYear - 1;
+                const endYear = startYear + 1;
+
+                return {
+                    start: moment(`${startYear}-01-01`, "YYYY-MM-DD"),
+                    end: moment(`${endYear}-12-01`, "YYYY-MM-DD").endOf('month')
+                };
+            }
+
+            // Hitung tahun fiskal
+            const financialYeardaterange = getCurrentFinancialYear();
+
             function initFilterEntitySelect2() {
                 $('#filter-card #tax_list_filter_location_id').select2({
                     width: '100%',
@@ -372,6 +387,10 @@
                 }
             );
 
+            $('#tax_list_filter_date_range').data('daterangepicker').setStartDate(financialYeardaterange.start);
+            $('#tax_list_filter_date_range').data('daterangepicker').setEndDate(financialYeardaterange.end);
+
+
              // Initialize select2 for Business Entities
             initFilterEntitySelect2();
             // Initialize select2 for Business Sites
@@ -382,7 +401,7 @@
                 serverSide: true,
                 scrollX: true,
                 scrollCollapse: true,
-                dom: '<"row text-right"<"col-sm-2"l><"col-sm-3"f><"col-sm-7"B> r>tip',
+                dom: '<"row text-right"<"col-sm-6"l><"col-sm-6 d-flex justify-content-end"<"me-3"f>B>r>tip',
                 buttons: [
                     {
                         extend: 'csv',
