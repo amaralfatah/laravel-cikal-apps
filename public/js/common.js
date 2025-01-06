@@ -158,7 +158,7 @@ $(document).ready(function () {
             text: '<img src="/img/export_cvs.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
-                columns: ':visible',
+                columns: ':visible:not(.no-export)',
             },
             footer: true,
         },
@@ -167,7 +167,7 @@ $(document).ready(function () {
             text: '<img src="/img/export_xls.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
-                columns: ':visible',
+                columns: ':visible:not(.no-export)',
             },
             footer: true,
         },
@@ -176,7 +176,7 @@ $(document).ready(function () {
             text: '<img src="/img/export_pdf.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
-                columns: ':visible',
+                columns: ':visible:not(.no-export)',
             },
 
             footer: true,
@@ -186,7 +186,7 @@ $(document).ready(function () {
             text: '<img src="/img/export_printf.svg" alt="File Icon">',
             className: 'btn-sm',
             exportOptions: {
-                columns: ':visible',
+                columns: ':visible:not(.no-export)',
                 stripHtml: true,
             },
             footer: true,
