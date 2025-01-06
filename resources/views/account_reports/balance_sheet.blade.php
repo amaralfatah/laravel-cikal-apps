@@ -19,10 +19,10 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('bal_sheet_location_id', __('purchase.business_location') . ':') !!}
-                        {!! Form::select('bal_sheet_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%;']); !!}
+                        {!! Form::select('bal_sheet_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%;']) !!}
                     </div>
                 </div>
-    
+            
                 <!-- Date Filter -->
                 <div class="col-md-3">
                     <div class="form-group">
@@ -35,7 +35,17 @@
                         </div>
                     </div>
                 </div>
+            
+                <!-- Export PDF Button -->
+                <div class="col-md-3">
+                    <div class="form-group" style="margin-top: 19px;">
+                        <button id="export_pdf" class="btn btn-primary">
+                            <i class="fa fa-file-pdf-o"></i> Export PDF
+                        </button>
+                    </div>
+                </div>
             </div>
+            
             @endcomponent
         </div>
     </div>    
@@ -149,9 +159,148 @@
 <!-- /.content -->
 @stop
 @section('javascript')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script> 
 
 <script type="text/javascript">
     $(document).ready( function(){
+
+
+        document.getElementById('export_pdf').addEventListener('click', function () {
+            // Initialize jsPDF
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'p',
+                unit: 'mm',
+                format: 'a4',
+                putOnlyUsedFonts: true,
+            });
+
+            // Get page dimensions
+            const pageWidth = pdf.internal.pageSize.width;
+            const pageHeight = pdf.internal.pageSize.height;
+            const margins = 20;
+            
+            // Calculate table dimensions
+            const tableWidth = pageWidth - (margins * 2);
+            const colWidth = tableWidth / 2;
+
+            // Get the data from existing table
+            const supplier_due = document.getElementById('supplier_due').textContent;
+            const customer_due = document.getElementById('customer_due').textContent;
+            const closing_stock = document.getElementById('closing_stock').textContent;
+            const total_liability = document.getElementById('total_liabilty').textContent;
+            const total_assets = document.getElementById('total_assets').textContent;
+
+            // Helper function to calculate text width
+            const getTextWidth = (text, fontSize, fontStyle) => {
+                pdf.setFontSize(fontSize);
+                pdf.setFont('helvetica', fontStyle);
+                return pdf.getTextWidth(text);
+            };
+
+            // Set font style for title
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(16);
+            
+            // Add title
+            pdf.text('Balance Sheet', pageWidth / 2, 15, { align: 'center' });
+            
+            // Set font for content
+            pdf.setFontSize(10);
+            pdf.setFont('helvetica', 'normal');
+
+            // Define table structure
+            const startY = 25;
+            const cellPadding = 5;
+            const rowHeight = 8;
+
+            // Function to format amount position
+            const formatAmountPosition = (label, amount, startX, y, width) => {
+                const labelWidth = getTextWidth(label, 10, 'normal');
+                const amountWidth = getTextWidth(amount, 10, 'normal');
+                const availableSpace = width - cellPadding * 2;
+                const xPos = startX + width - amountWidth - cellPadding;
+                
+                pdf.text(label, startX + cellPadding, y);
+                pdf.text(amount, xPos, y);
+            };
+
+            // Draw header
+            pdf.setFillColor(240, 240, 240);
+            pdf.rect(margins, startY, colWidth, rowHeight, 'F');
+            pdf.rect(margins + colWidth, startY, colWidth, rowHeight, 'F');
+            
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Liability', margins + cellPadding, startY + 5);
+            pdf.text('Assets', margins + colWidth + cellPadding, startY + 5);
+
+            // Draw content
+            let currentY = startY + rowHeight;
+
+            // Liability section
+            pdf.setFont('helvetica', 'normal');
+            pdf.rect(margins, currentY, colWidth, rowHeight);
+            formatAmountPosition('Supplier Due:', supplier_due, margins, currentY + 5, colWidth);
+
+            // Assets section
+            pdf.rect(margins + colWidth, currentY, colWidth, rowHeight);
+            formatAmountPosition('Customer Due:', customer_due, margins + colWidth, currentY + 5, colWidth);
+
+            currentY += rowHeight;
+
+            // Closing stock row
+            pdf.rect(margins + colWidth, currentY, colWidth, rowHeight);
+            formatAmountPosition('Closing Stock:', closing_stock, margins + colWidth, currentY + 5, colWidth);
+
+            currentY += rowHeight;
+
+            // Account balances
+            const accountBalances = document.getElementById('account_balances');
+            const accounts = accountBalances.getElementsByTagName('tr');
+            
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Account Balances:', margins + colWidth + cellPadding, currentY + 5);
+            currentY += rowHeight;
+            
+            pdf.setFont('helvetica', 'normal');
+            Array.from(accounts).forEach(account => {
+                if (account.cells.length > 1) {
+                    pdf.rect(margins + colWidth, currentY, colWidth, rowHeight);
+                    const accountName = account.cells[0].textContent.trim();
+                    const accountValue = account.cells[1].textContent.trim();
+                    formatAmountPosition(accountName, accountValue, margins + colWidth, currentY + 5, colWidth);
+                    currentY += rowHeight;
+                }
+            });
+
+            // Total section
+            currentY = Math.max(currentY, startY + 100); // Ensure enough space for totals
+            
+            // Draw total row with background
+            pdf.setFillColor(240, 240, 240);
+            pdf.rect(margins, currentY, colWidth, rowHeight, 'F');
+            pdf.rect(margins + colWidth, currentY, colWidth, rowHeight, 'F');
+            
+            // Add total values
+            pdf.setFont('helvetica', 'bold');
+            formatAmountPosition('Total Liability:', total_liability, margins, currentY + 5, colWidth);
+            formatAmountPosition('Total Assets:', total_assets, margins + colWidth, currentY + 5, colWidth);
+
+            // Add borders to the whole table
+            pdf.rect(margins, startY, colWidth, currentY - startY + rowHeight);
+            pdf.rect(margins + colWidth, startY, colWidth, currentY - startY + rowHeight);
+
+            // Add page number if needed
+            if (currentY > pageHeight - margins) {
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8);
+                pdf.text('Page 1', pageWidth / 2, pageHeight - 10, { align: 'center' });
+            }
+
+            // Save PDF
+            pdf.save('balance_sheet.pdf');
+        });
         //Date picker
         $('#end_date').datepicker({
             autoclose: true,

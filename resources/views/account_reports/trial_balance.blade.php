@@ -14,16 +14,36 @@
     <div class="row no-print">
         <div class="col-sm-12">
             @component('components.filters', ['title' => __('report.filters')])
-            <div class="col-md-3">
-                <div class="form-group">
-                    {!! Form::label('trial_bal_location_id',  __('purchase.business_location') . ':') !!}
-                    {!! Form::select('trial_bal_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+            <div class="row">
+                <!-- Business Location Filter -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('trial_bal_location_id', __('purchase.business_location') . ':') !!}
+                        {!! Form::select('trial_bal_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%;']); !!}
+                    </div>
                 </div>
-            </div>
-            <div class="col-sm-3 col-xs-6" style="margin-top: 1.8%">
-                    <label for="end_date">@lang('messages.filter_by_date'):</label>
-                   
-                        <input type="text" id="end_date" value="{{@format_date('now')}}" class="form-control" readonly>
+            
+                <!-- Date Filter -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="end_date">@lang('messages.filter_by_date'):</label>
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </span>
+                            <input type="text" id="end_date" value="{{ @format_date('now') }}" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Export PDF Button -->
+                <div class="col-md-3">
+                    <div class="form-group" style="margin-top: 19px;">
+                        <button id="export_pdf" class="btn btn-primary">
+                            <i class="fa fa-file-pdf-o"></i> Export PDF
+                        </button>
+                    </div>
+                </div>
             </div>
             @endcomponent
         </div>
@@ -108,9 +128,135 @@
 <!-- /.content -->
 @stop
 @section('javascript')
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script> 
 <script type="text/javascript">
     $(document).ready( function(){
+
+        document.getElementById('export_pdf').addEventListener('click', function () {
+            // Initialize jsPDF
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'p',
+                unit: 'mm',
+                format: 'a4',
+                putOnlyUsedFonts: true,
+            });
+
+            // Get page dimensions
+            const pageWidth = pdf.internal.pageSize.width;
+            const pageHeight = pdf.internal.pageSize.height;
+            const margins = 20;
+            
+            // Calculate table dimensions
+            const tableWidth = pageWidth - (margins * 2);
+            const descColWidth = tableWidth * 0.4; // 40% for description
+            const amountColWidth = tableWidth * 0.3; // 30% each for debit and credit
+
+            // Get the data
+            const supplier_due = document.getElementById('supplier_due').textContent;
+            const customer_due = document.getElementById('customer_due').textContent;
+            const total_debit = document.getElementById('total_debit').textContent;
+            const total_credit = document.getElementById('total_credit').textContent;
+
+            // Helper function to calculate text width
+            const getTextWidth = (text, fontSize, fontStyle) => {
+                pdf.setFontSize(fontSize);
+                pdf.setFont('helvetica', fontStyle);
+                return pdf.getTextWidth(text);
+            };
+
+            // Set initial font style
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(16);
+            
+            // Add title
+            pdf.text('Trial Balance', pageWidth / 2, 15, { align: 'center' });
+            
+            // Set font for content
+            pdf.setFontSize(10);
+            
+            // Define table structure
+            const startY = 25;
+            const cellPadding = 5;
+            const rowHeight = 8;
+
+            // Draw header
+            pdf.setFillColor(240, 240, 240);
+            pdf.rect(margins, startY, tableWidth, rowHeight, 'F');
+            
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Trial Balance', margins + cellPadding, startY + 5);
+            pdf.text('Debit', margins + descColWidth + cellPadding, startY + 5);
+            pdf.text('Credit', margins + descColWidth + amountColWidth + cellPadding, startY + 5);
+
+            // Function to add row with proper alignment
+            const addRow = (label, debit, credit, y) => {
+                pdf.setFont('helvetica', 'normal');
+                pdf.text(label, margins + cellPadding, y);
+                
+                if (debit && debit !== '&nbsp;') {
+                    const debitX = margins + descColWidth + amountColWidth - getTextWidth(debit, 10, 'normal') - cellPadding;
+                    pdf.text(debit, debitX, y);
+                }
+                
+                if (credit && credit !== '&nbsp;') {
+                    const creditX = margins + descColWidth + (amountColWidth * 2) - getTextWidth(credit, 10, 'normal') - cellPadding;
+                    pdf.text(credit, creditX, y);
+                }
+            };
+
+            let currentY = startY + rowHeight;
+
+            // Add supplier due
+            addRow('Supplier Due:', '', supplier_due, currentY + 5);
+            currentY += rowHeight;
+
+            // Add customer due
+            addRow('Customer Due:', customer_due, '', currentY + 5);
+            currentY += rowHeight;
+
+            // Add Account Balances header
+            pdf.setFont('helvetica', 'bold');
+            addRow('Account Balances:', '', '', currentY + 5);
+            currentY += rowHeight;
+
+            // Add account balances
+            pdf.setFont('helvetica', 'normal');
+            const accountBalances = document.getElementById('account_balances_details').getElementsByTagName('tr');
+            Array.from(accountBalances).forEach(row => {
+                if (row.cells.length > 0) {
+                    const label = row.cells[0].textContent.trim();
+                    const credit = row.cells[1].textContent.trim();
+                    addRow(label, credit, '', currentY + 5);
+                    currentY += rowHeight;
+                }
+            });
+
+            // Add total row
+            currentY = Math.max(currentY, startY + 100);
+            pdf.setFillColor(240, 240, 240);
+            pdf.rect(margins, currentY, tableWidth, rowHeight, 'F');
+            
+            pdf.setFont('helvetica', 'bold');
+            addRow('Total', total_credit, total_debit, currentY + 5);
+
+            // Add borders
+            pdf.rect(margins, startY, descColWidth, currentY - startY + rowHeight); // Description column
+            pdf.rect(margins + descColWidth, startY, amountColWidth, currentY - startY + rowHeight); // Debit column
+            pdf.rect(margins + descColWidth + amountColWidth, startY, amountColWidth, currentY - startY + rowHeight); // Credit column
+
+            // Add page number if needed
+            if (currentY > pageHeight - margins) {
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8);
+                pdf.text('Page 1', pageWidth / 2, pageHeight - 10, { align: 'center' });
+            }
+
+            // Save PDF
+            pdf.save('trial_balance.pdf');
+        });
+
         //Date picker
         $('#end_date').datepicker({
             autoclose: true,

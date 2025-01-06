@@ -71,8 +71,8 @@ class AccountReportsController extends Controller
 			// $capital_account_details = $this->getAccountBalance($business_id, $end_date, 'capital');
 
 			//Get Closing stock
-			$business_sites_id = null; // Sesuaikan dengan kebutuhan
-			$business_units_id = null; // Sesuaikan dengan kebutuhan
+			$business_sites_id = null;
+			$business_units_id = null;
 
 			$closing_stock = $this->transactionUtil->getOpeningClosingStock(
 				$business_id, 
