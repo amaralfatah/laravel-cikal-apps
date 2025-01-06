@@ -14,24 +14,31 @@
     <div class="row no-print">
         <div class="col-sm-12">
             @component('components.filters', ['title' => __('report.filters')])
-            <div class="col-md-3">
-                <div class="form-group">
-                    {!! Form::label('bal_sheet_location_id',  __('purchase.business_location') . ':') !!}
-                    {!! Form::select('bal_sheet_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
-                </div>
-            </div>
-            <div class="col-sm-3 col-xs-6" style="margin-top: 1.5%">
-                    <label for="end_date">@lang('messages.filter_by_date'):</label>
-                    <div class="input-group">
-                        <span class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </span>
-                        <input type="text" id="end_date" value="{{@format_date('now')}}" class="form-control" readonly>
+            <div class="row">
+                <!-- Business Location Filter -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('bal_sheet_location_id', __('purchase.business_location') . ':') !!}
+                        {!! Form::select('bal_sheet_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%;']); !!}
                     </div>
+                </div>
+    
+                <!-- Date Filter -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="end_date">@lang('messages.filter_by_date'):</label>
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </span>
+                            <input type="text" id="end_date" value="{{ @format_date('now') }}" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
             </div>
             @endcomponent
         </div>
-    </div>
+    </div>    
     <br>
     <div class="box box-solid">
         <div class="box-header print_section">
@@ -134,7 +141,7 @@
         </div>
         <div class="box-footer">
             <button type="button" class="btn btn-primary no-print pull-right"onclick="window.print()">
-          <i class="fa fa-print"></i> @lang('messages.print')</button>
+            <i class="fa fa-print"></i> @lang('messages.print')</button>
         </div>
     </div>
 
