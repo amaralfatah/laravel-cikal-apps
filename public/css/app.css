@@ -3020,8 +3020,7 @@ div.dataTables_wrapper div.dataTables_filter {
 }
 
 .box-body {
-    margin-left: 16px;
-    margin-top: 0px;
+    margin: 0px;
 }
 
 .table-responsive {
