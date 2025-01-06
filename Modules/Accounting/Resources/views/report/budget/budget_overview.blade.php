@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 
 @section('title')
     {{ $page_title }}
@@ -23,7 +23,7 @@
     <!-- ! Content Header (Page header) -->
 
     <!-- Main content -->
-    <section class="content no-print" id="vue-app">
+    <section class="content no-print" id="vue-app" style="margin-top: 24px;">
         <div class="row">
             <div class="col-md-12">
                 <div class="card-box">

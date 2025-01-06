@@ -78,6 +78,8 @@ class ReconcileController extends Controller
 
     public function start_reconcile(Request $request)
     {
+        \Log::info('Starting reconciliation process', ['request_data' => $request->all()]);
+
         $request->validate([
             'opening_balance'     => ['required'],
             'ending_balance'      => ['required'],
@@ -85,20 +87,47 @@ class ReconcileController extends Controller
             'chart_of_account_id' => ['required'],
             'chart_of_sub_account_id' => ['required_if:has_sub_accounts,1'],
         ]);
+
+        \Log::info('Validation passed');
+
         $ending_balance = str_replace('.', '', $request->ending_balance);
         $request->merge(['ending_balance' => (int) $ending_balance]);
+        \Log::info('Processed ending balance', ['original' => $request->ending_balance, 'processed' => $ending_balance]);
 
         $computed_data = $request->only(['opening_balance', 'ending_balance', 'ending_date']);
+        \Log::info('Computed data initialized', $computed_data);
 
-        $account_id = $request->chart_of_sub_account_id ?? $request->chart_of_account_id;
+        $account_id = $request->chart_of_account_id;
+        $sub_account_id = $request->chart_of_sub_account_id;
+        \Log::info('Selected IDs', ['account_id' => $account_id, 'sub_account_id' => $sub_account_id]);
 
-        $chart_of_account = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
+        $query = ChartOfAccount::whereHas('journal_entries', function ($query) use ($request) {
             $query->where('date', '<=', $request->ending_date);
-        })
-            ->forBusiness()
-            ->find($account_id);
+        })->forBusiness();
+
+        if ($sub_account_id) {
+            $query->whereHas('coaSubs', function($q) use ($sub_account_id) {
+                $q->where('id', $sub_account_id);
+            });
+        }
+
+        $chart_of_account = $query->find($account_id);
+
+        \Log::info('Retrieved chart of account', [
+            'found' => (bool)$chart_of_account,
+            'account_details' => $chart_of_account ? [
+                'id' => $chart_of_account->id,
+                'name' => $chart_of_account->name,
+                'current_balance' => $chart_of_account->current_balance
+            ] : null
+        ]);
 
         if (!$chart_of_account) {
+            \Log::warning('No journal entries found for account', [
+                'account_name' => $request->chart_of_account_name,
+                'ending_date' => $request->ending_date
+            ]);
+
             (new FlashService())->onWarning(trans('accounting::general.chart_of_account_has_no_journal_entries', [
                 'chart_of_account_name' => $request->chart_of_account_name
             ]));
@@ -106,27 +135,50 @@ class ReconcileController extends Controller
         }
 
         $difference = $request->ending_balance - $chart_of_account->current_balance;
+        \Log::info('Calculated difference', [
+            'ending_balance' => $request->ending_balance,
+            'current_balance' => $chart_of_account->current_balance,
+            'difference' => $difference
+        ]);
 
         $data = [
             'chart_of_accounts'   => ChartOfAccount::with('account_subtype')->orderBy('gl_code')->get(),
             'chart_of_account_id' => $chart_of_account->id,
-            'business_locations'   => BusinessLocation::forDropdown(session('business.id'), false),
-            'businessSites'   => BusinessEntities::forDropdown(session('business.id'), false),
-            'businessUnits'   => BusinessUnits::forDropdown(session('business.id'), false),
+            'business_locations'  => BusinessLocation::forDropdown(session('business.id'), false),
+            'businessSites'      => BusinessEntities::forDropdown(session('business.id'), false),
+            'businessUnits'      => BusinessUnits::forDropdown(session('business.id'), false),
         ];
 
         if ($request->has('chart_of_sub_account_id')) {
             $data['chart_of_sub_account_id'] = $request->chart_of_sub_account_id;
         }
 
-        $computed_data['total_debit']  = $chart_of_account->journal_entries_not_reversed->sum('debit');
-        $computed_data['no_debit']     = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
-        $computed_data['total_credit'] = $chart_of_account->journal_entries_not_reversed->sum('credit');
-        $computed_data['no_credit']    = $chart_of_account->journal_entries_not_reversed->where('credit', '!=', null)->count();
+        \Log::info('Prepared view data', [
+            'account_id' => $data['chart_of_account_id'],
+            'has_sub_account' => isset($data['chart_of_sub_account_id'])
+        ]);
 
-        $computed_data['currency_code']    = currency_code();
+        $computed_data['total_debit'] = $chart_of_account->journal_entries_not_reversed->sum('debit');
+        $computed_data['no_debit'] = $chart_of_account->journal_entries_not_reversed->where('debit', '!=', null)->count();
+        $computed_data['total_credit'] = $chart_of_account->journal_entries_not_reversed->sum('credit');
+        $computed_data['no_credit'] = $chart_of_account->journal_entries_not_reversed->where('credit', '!=', null)->count();
+
+        \Log::info('Computed journal entry totals', [
+            'total_debit' => $computed_data['total_debit'],
+            'total_credit' => $computed_data['total_credit'],
+            'debit_entries' => $computed_data['no_debit'],
+            'credit_entries' => $computed_data['no_credit']
+        ]);
+
+        $computed_data['currency_code'] = currency_code();
         $computed_data['chart_of_account'] = $chart_of_account;
-        $computed_data['difference']       = $difference;
+        $computed_data['difference'] = $difference;
+
+        \Log::info('Rendering view with final data', [
+            'computed_data' => \Arr::except($computed_data, ['chart_of_account']),
+            'difference' => $difference
+        ]);
+
 
         return view('accounting::reconcile.start_reconcile', array_merge($computed_data, $data));
     }

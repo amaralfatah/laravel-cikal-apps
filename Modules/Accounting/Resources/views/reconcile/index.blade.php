@@ -6,14 +6,14 @@
 @section('content')
 
     <!-- Content Header (Page header) -->
-{{--    @component('accounting::components.section_header')--}}
-{{--        @slot('title')--}}
-{{--            {{ trans_choice('accounting::lang.reconcile', 1) }}--}}
-{{--        @endslot--}}
-{{--        --}}{{-- @slot('subtitle')--}}
-{{--			{{ trans('accounting::lang.reconcile_subtitle') }}--}}
-{{--		@endslot --}}
-{{--    @endcomponent--}}
+    {{--    @component('accounting::components.section_header')--}}
+    {{--        @slot('title')--}}
+    {{--            {{ trans_choice('accounting::lang.reconcile', 1) }}--}}
+    {{--        @endslot--}}
+    {{--        --}}{{-- @slot('subtitle')--}}
+    {{--			{{ trans('accounting::lang.reconcile_subtitle') }}--}}
+    {{--		@endslot --}}
+    {{--    @endcomponent--}}
     @include('accounting::layouts.nav')
 
 
@@ -36,83 +36,7 @@
 @stop
 
 @section('javascript')
-    <script type='text/javascript'>
-        $(document).on('change', '#entity_type', function() {
-            getCOA();
-        });
 
-        $(document).on('change', '#chart_of_account_id', function() {
-            getCoaBalance();
-            getSubAccounts($(this).val());
-        });
-
-        function getCOA() {
-            var data = {
-                entity_type: $('#entity_type').val(),
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-coa',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('select#chart_of_account_id').html(result);
-                },
-            });
-        }
-
-        function getCoaBalance(formType = null) {
-            var data = {
-                coa_id: $('#opening_balance').val(),
-            };
-
-            $.ajax({
-                method: 'GET',
-                url: '/business-units/get-balance-coa',
-                dataType: 'html',
-                data: data,
-                success: function(result) {
-                    $('input#opening_balance').val(result);
-                },
-            });
-        }
-
-        function getSubAccounts(coaId) {
-            if (coaId) {
-                $.ajax({
-                    url: '/business-units/get-sub-coa',
-                    type: 'GET',
-                    data: {
-                        chart_of_account_id: coaId
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            var subAccounts = response.data;
-                            var subAccountSelect = $('#chart_of_sub_account_id');
-
-                            subAccountSelect.empty();
-                            subAccountSelect.append(`<option value="" disabled selected>
-                                {{ trans_choice('accounting::general.sub_account', 1) }}
-                            </option>`);
-
-                            subAccounts.forEach(function(item) {
-                                subAccountSelect.append(`
-                                    <option value="${item.id}">${item.name} (${item.gl_code})</option>
-                                `);
-                            });
-
-                            subAccountSelect.trigger('change');
-                        }
-                    },
-                    error: function(xhr) {
-                        console.error('Error loading sub accounts:', xhr);
-                        alert('Error loading sub accounts. Please try again.');
-                    }
-                });
-            }
-        }
-    </script>
     <script>
         const app = new Vue({
             el: '#vue-app',
@@ -120,7 +44,12 @@
                 ending_balance: "{{ old('ending_balance') }}",
                 ending_date: "{{ old('ending_date') }}",
                 chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}"),
+                chart_of_account_id: parseInt("{{ old('chart_of_account_id') }}") || null,
+                chart_of_account_name: '',
+                subAccounts: [],
+                chart_of_sub_account_id: '',
+                opening_balance: '',
+                last_opening_balance: '', // tambahkan ini
                 entity_type: {!! json_encode($chart_of_accounts) !!},
                 location_id: {!! json_encode($business_locations) !!},
                 business_sites_id: {!! json_encode($businessSites) !!},
@@ -129,12 +58,99 @@
 
             computed: {
                 chart_of_account() {
-                    return !isNaN(this.chart_of_account_id) ?
-                        this.chart_of_accounts.find(account => account.id == this.chart_of_account_id) : {};
+                    if (isNaN(this.chart_of_account_id)) return {};
+                    const account = this.chart_of_accounts.find(account => account.id == this.chart_of_account_id);
+                    return account || {};
                 },
             },
 
+            watch: {
+                'chart_of_account': {
+                    handler(newVal) {
+                        this.chart_of_account_name = newVal.name || '';
+                        this.last_opening_balance = newVal.last_opening_balance || '';
+                    },
+                    deep: true,
+                    immediate: true
+                }
+            },
+
+            mounted() {
+                $('.select2').select2();
+
+                $('#chart_of_account_id').on('select2:select', (e) => {
+                    const id = e.params.data.id;
+                    this.onAccountChange(id);
+                });
+
+                $('#chart_of_sub_account_id').on('select2:select', (e) => {
+                    const id = e.params.data.id;
+                    this.chart_of_sub_account_id = id;
+                });
+            },
+
             methods: {
+                onAccountChange(id) {
+                    this.chart_of_account_id = id;
+                    const selectedAccount = this.chart_of_accounts.find(acc => acc.id == id);
+                    if (selectedAccount) {
+                        this.chart_of_account_name = selectedAccount.name || '';
+                        // hapus set last_opening_balance di sini karena akan diset dari response getCoaBalance
+                    }
+
+                    this.getCoaBalance();
+                    this.getSubAccounts(id);
+                },
+
+                getCoaBalance() {
+                    if (!this.chart_of_account_id) return;
+
+                    axios.get('/business-units/get-balance-coa', {
+                        params: {
+                            coa_id: this.chart_of_account_id  // menggunakan chart_of_account_id
+                        }
+                    })
+                        .then(response => {
+                            this.last_opening_balance = response.data; // update last_opening_balance
+                            this.opening_balance = response.data;      // update opening_balance juga
+                        })
+                        .catch(error => {
+                            console.error('Error getting COA balance:', error);
+                            this.last_opening_balance = '';
+                            this.opening_balance = '';
+                        });
+                },
+
+                getSubAccounts(coaId) {
+                    if (coaId) {
+                        // Reset sub account selection when parent account changes
+                        this.chart_of_sub_account_id = '';
+
+                        axios.get('/business-units/get-sub-coa', {
+                            params: {
+                                chart_of_account_id: coaId
+                            }
+                        })
+                            .then(response => {
+                                if (response.data.success) {
+                                    this.subAccounts = response.data.data;
+                                    // Trigger select2 update
+                                    this.$nextTick(() => {
+                                        $('#chart_of_sub_account_id').select2('destroy');
+                                        $('#chart_of_sub_account_id').select2();
+                                    });
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error getting sub accounts:', error);
+                                this.subAccounts = [];
+                            });
+                    } else {
+                        this.subAccounts = [];
+                        this.chart_of_sub_account_id = '';
+                    }
+                },
+
                 formatAmount(event) {
                     let value = event.target.value;
                     let numericValue = value.replace(/[^\d]/g, '');
@@ -150,12 +166,12 @@
                     const form = document.getElementById('undo_last_reconcile_form');
                     this.ending_balance = this.unformatEndingBalance();
                     swal({
-                            title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
-                            text: 'This action may not be reversible',
-                            icon: 'warning',
-                            buttons: true,
-                            dangerMode: true,
-                        })
+                        title: `Undo last reconcilation for ${this.chart_of_account.name || ''}?`,
+                        text: 'This action may not be reversible',
+                        icon: 'warning',
+                        buttons: true,
+                        dangerMode: true,
+                    })
                         .then((clickedOk) => {
                             if (clickedOk) {
                                 form.submit();

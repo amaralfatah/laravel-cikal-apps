@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
 	{{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::general.journal', 1) }}
 	{{ trans_choice('accounting::lang.entry', 1) }}
@@ -7,15 +7,15 @@
 @section('content')
 
 	<!-- Content Header (Page header) -->
-	@component('accounting::components.section_header')
-		@slot('title')
-			{{ trans_choice('accounting::general.accounting', 1) }}
-		@endslot
-		@slot('subtitle')
-			{{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::general.journal', 1) }}
-			{{ trans_choice('accounting::lang.entry', 1) }}
-		@endslot
-	@endcomponent
+{{--	@component('accounting::components.section_header')--}}
+{{--		@slot('title')--}}
+{{--			{{ trans_choice('accounting::general.accounting', 1) }}--}}
+{{--		@endslot--}}
+{{--		@slot('subtitle')--}}
+{{--			{{ trans_choice('accounting::lang.add', 1) }} {{ trans_choice('accounting::general.journal', 1) }}--}}
+{{--			{{ trans_choice('accounting::lang.entry', 1) }}--}}
+{{--		@endslot--}}
+{{--	@endcomponent--}}
 	@include('accounting::layouts.nav')
 
 
@@ -25,7 +25,7 @@
 			auth()->user()->can('accounting.journal_entries.create'))
 			<div class="row">
 
-				@component('accounting::components.box')
+				@component('accounting::components.box', ['title' => __('accounting::lang.add') . ' ' . __('accounting::lang.journal')])
 					@slot('body')
 						<section class="content">
 							<form method="post" action="{{ url('accounting/journal-entry/store') }}" @submit.prevent="prepareDataBeforeSubmit($event)">

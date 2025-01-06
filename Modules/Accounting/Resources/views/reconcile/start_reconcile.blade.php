@@ -1,4 +1,4 @@
-@extends('accounting::layouts.app')
+@extends('layouts.app')
 @section('title')
     {{ trans_choice('accounting::lang.reconcile', 1) }}
 @endsection
@@ -233,9 +233,121 @@
                 chart_of_account_id: parseInt("{{ $chart_of_account_id }}"),
                 chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
                 chart_of_account: {!! $chart_of_account !!},
+                chart_of_account_name: '',
+                subAccounts: [],
+                chart_of_sub_account_id: '',
+                last_opening_balance: '', // add this
+                entity_type: {!! json_encode($chart_of_accounts) !!},
+                location_id: {!! json_encode($business_locations) !!},
+                business_sites_id: {!! json_encode($businessSites) !!},
+                business_units_id: {!! json_encode($businessUnits) !!},
+            },
+
+            computed: {
+                chart_of_account() {
+                    if (isNaN(this.chart_of_account_id)) return {};
+                    const account = this.chart_of_accounts.find(account => account.id == this.chart_of_account_id);
+                    return account || {};
+                },
+            },
+
+            watch: {
+                'chart_of_account': {
+                    handler(newVal) {
+                        this.chart_of_account_name = newVal.name || '';
+                        this.last_opening_balance = newVal.last_opening_balance || '';
+                    },
+                    deep: true,
+                    immediate: true
+                }
+            },
+
+            mounted() {
+                $('.select2').select2();
+
+                $('#chart_of_account_id').on('select2:select', (e) => {
+                    const id = e.params.data.id;
+                    this.onAccountChange(id);
+                });
+
+                $('#chart_of_sub_account_id').on('select2:select', (e) => {
+                    const id = e.params.data.id;
+                    this.chart_of_sub_account_id = id;
+                });
             },
 
             methods: {
+                onAccountChange(id) {
+                    this.chart_of_account_id = id;
+                    const selectedAccount = this.chart_of_accounts.find(acc => acc.id == id);
+                    if (selectedAccount) {
+                        this.chart_of_account_name = selectedAccount.name || '';
+                    }
+
+                    this.getCoaBalance();
+                    this.getSubAccounts(id);
+                },
+
+                getCoaBalance() {
+                    if (!this.chart_of_account_id) return;
+
+                    axios.get('/business-units/get-balance-coa', {
+                        params: {
+                            coa_id: this.chart_of_account_id  // using chart_of_account_id
+                        }
+                    })
+                        .then(response => {
+                            this.last_opening_balance = response.data; // update last_opening_balance
+                            this.opening_balance = response.data;      // update opening_balance
+                        })
+                        .catch(error => {
+                            console.error('Error getting COA balance:', error);
+                            this.last_opening_balance = '';
+                            this.opening_balance = '';
+                        });
+                },
+
+                getSubAccounts(coaId) {
+                    if (coaId) {
+                        // Reset sub account selection when parent account changes
+                        this.chart_of_sub_account_id = '';
+
+                        axios.get('/business-units/get-sub-coa', {
+                            params: {
+                                chart_of_account_id: coaId
+                            }
+                        })
+                            .then(response => {
+                                if (response.data.success) {
+                                    this.subAccounts = response.data.data;
+                                    // Trigger select2 update
+                                    this.$nextTick(() => {
+                                        $('#chart_of_sub_account_id').select2('destroy');
+                                        $('#chart_of_sub_account_id').select2();
+                                    });
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error getting sub accounts:', error);
+                                this.subAccounts = [];
+                            });
+                    } else {
+                        this.subAccounts = [];
+                        this.chart_of_sub_account_id = '';
+                    }
+                },
+
+                formatAmount(event) {
+                    let value = event.target.value;
+                    let numericValue = value.replace(/[^\d]/g, '');
+                    let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    this.ending_balance = formatted;
+                },
+
+                unformatEndingBalance() {
+                    return this.ending_balance.replace(/\./g, '');
+                },
+
                 storeReconciliation() {
                     const form = document.getElementById('store_reconcile_form');
 
@@ -259,9 +371,9 @@
 
                 storeUndoReconciliation() {
                     const form = document.getElementById('undo_last_reconcile_form');
-
+                    this.ending_balance = this.unformatEndingBalance();
                     swal({
-                        title: `Undo last reconcilation for ${this.chart_of_account.name}?`,
+                        title: `Undo last reconciliation for ${this.chart_of_account.name || ''}?`,
                         text: 'This action may not be reversible',
                         icon: 'warning',
                         buttons: true,
@@ -282,3 +394,4 @@
         });
     </script>
 @endsection
+

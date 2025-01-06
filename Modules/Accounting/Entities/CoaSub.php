@@ -19,6 +19,8 @@ class CoaSub extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
+    protected $table = 'coa_subs';
+
     protected $guarded = [];
 
     /**
