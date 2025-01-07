@@ -10,9 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Budgeting\Entities\BudgetApprovals;
 use Modules\Budgeting\Entities\BudgetDetail;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class Budget extends Model
 {
+    use SoftDeletes;
     protected $fillable = [
         'chart_of_account_id',
         'business_id',

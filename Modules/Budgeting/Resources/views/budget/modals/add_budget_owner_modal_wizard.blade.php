@@ -615,7 +615,7 @@
             // const $row = $(this.node());
             const $checkbox = $row.find('.row-checkbox');
             const data = dataTableRecent.row($row).data();
-
+            @if (!$is_user_admin):
             if (data.approval_name_creator !== 'Waiting Approval' && data.approval_name_owner !==
                 'Waiting Approval' && data
                 .approval_name_controller !== 'Waiting Approval') {
@@ -627,6 +627,7 @@
                 }));
                 return false;
             }
+            @endif
 
             $checkbox.prop('checked', isChecked);
             if (isChecked) {

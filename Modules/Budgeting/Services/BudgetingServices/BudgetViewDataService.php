@@ -28,12 +28,14 @@ use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDataTableService
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetDropdownService;
 use Modules\Budgeting\Services\BudgetingServices\Services\BudgetModalService;
 use Modules\Budgeting\Services\BudgetService;
+use App\Utils\Util;
 
 class BudgetViewDataService
 {
 
     public BudgetDropdownService $dropdown;
     public BudgetDataTableService $table;
+    protected static ?Util $commonUtil = null;
 
     public function __construct()
     {
@@ -43,7 +45,11 @@ class BudgetViewDataService
 
     public function owner(string $businessId): array
     {
+        if (self::$commonUtil === null) {
+            self::$commonUtil = new Util();
+        }
         $userId = auth()->user()->id;
+        $is_user_admin = self::$commonUtil->is_admin(auth()->user(), $businessId);
         $financial_year_start = Business::findOrFail(session('business.id'))->fy_start_month;
         $financial_year = !empty(request()->year) ? request()->year : BudgetService::getCurrentFinancialYear($financial_year_start);
         $months = (new BudgetService($financial_year_start, $financial_year))->getMonths();
@@ -127,7 +133,8 @@ class BudgetViewDataService
             'budgetOwner',
             'businessIdentityDefault',
             'query',
-            'budgetApprovalStatuses'
+            'budgetApprovalStatuses',
+            'is_user_admin'
         );
     }
 
