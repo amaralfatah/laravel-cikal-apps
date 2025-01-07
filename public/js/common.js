@@ -140,6 +140,10 @@ $(document).ready(function () {
 
     __currency_convert_recursively($(document), $('input#p_symbol').length);
 
+    // if (non_utf8_languages.indexOf(app_locale) == -1) {
+    //     buttons.push(pdf_btn);
+    // }
+
     var buttons = [
         // {
         //     extend: 'copy',
@@ -210,32 +214,22 @@ $(document).ready(function () {
         },
     ];
 
-    // var pdf_btn = {
-    //     extend: 'pdf',
-    //     text: '<img src="/img/export_pdf.svg" alt="File Icon">' ,
-    //     className: 'btn-sm',
-    //     exportOptions: {
-    //         columns: ':visible',
-
-    //     },
-
-    //     footer: true,
-
-    // };
-
-    // if (non_utf8_languages.indexOf(app_locale) == -1) {
-    //     buttons.push(pdf_btn);
-    // }
-
     if ($('#view_export_buttons').length < 1) {
         buttons = [];
     }
+
     //Datables
     jQuery.extend($.fn.dataTable.defaults, {
         //Uncomment below line to enable save state of datatable.
         //stateSave: true,
         fixedHeader: true,
-        dom: '<"row text-right"<"col-sm-2"l><"col-sm-3"f><"col-sm-7"B> r>tip',
+        dom: '<"row text-right"' +
+            '<"col-sm-2"l>' +
+            '<"col-sm-3"f>' +
+            '<"col-sm-7"B>' +
+            'r>' +
+            'tip',
+
         buttons: buttons,
         aLengthMenu: [
             [25, 50, 100, 200, 500, 1000, -1],

@@ -1085,7 +1085,7 @@ margin-bottom: -35px;
     }
 
     div.dataTables_wrapper div.dataTables_filter input {
-        margin-left: 170% !important;
+        width: 100% !important;
     }
 
     div#roles_table_filter.dataTables_filter input {

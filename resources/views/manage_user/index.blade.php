@@ -15,7 +15,7 @@
     </section>
 
     <!-- Main content -->
-    <section class="content">
+    <section class="content" style="margin-top: 24px;">
         <div class="row">
             <div class="col-md-12">
                 <div class="card-box">
