@@ -2580,6 +2580,109 @@ class BudgetingController extends Controller
         }
     }
 
+    public function deleteBulk(Request $request)
+    {
+        try {
+            // Parsing JSON input
+            $props = $request->json()->all();
+
+            // Validasi data input
+            if (!isset($props['checkAll']) || !is_array($props['checkAll']) || empty($props['checkAll'])) {
+                return response()->json(['error' => 'No records selected.'], 400);
+            }
+
+            DB::beginTransaction();
+            $budgets = BudgetRequests::whereIn('id', $props['checkAll'])->get();
+            $budgets->each(function ($budget) {
+                // Soft delete budget approvals
+                $budget->budgetApprovals()->delete();
+            
+                // Soft delete approval histories
+                BudgetApprovalHistory::where('budget_id', $budget->id)->delete();
+            
+                // Soft delete budget details
+                $budget->budgetRequestDetails()->delete();
+            
+                // Soft delete transactions
+                $budget->transactions()->delete();
+            
+                // Soft delete attachments
+                Attachment::where('transactional_id', $budget->id)
+                    ->where('transactional_type', BudgetRequests::class)
+                    ->delete();
+            
+                // Soft delete budget itself
+                $budget->delete();
+            });
+            
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Selected budgets deleted successfully.'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'msg' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    // Restore data yang di-soft delete
+    public function restore(Request $request)
+    {
+        try {
+            // Ambil ID dari request
+            $id = $request->id;
+
+            // Validasi apakah ID diberikan
+            if (!$id) {
+                return response()->json(['error' => 'ID is required.'], 400);
+            }
+
+            // Cari data yang di-soft delete
+            $budget = BudgetRequests::onlyTrashed()->find($id);
+
+            // Jika data tidak ditemukan
+            if (!$budget) {
+                return response()->json(['error' => 'Data not found or not soft deleted.'], 404);
+            }
+
+            DB::beginTransaction();
+
+            // Restore data utama
+            $budget->restore();
+
+            // Restore relasi yang terkait, jika diperlukan
+            $budget->budgetApprovals()->restore();
+            $budget->budgetRequestDetails()->restore();
+            $budget->transactions()->restore();
+            Attachment::where('transactional_id', $budget->id)
+                ->where('transactional_type', BudgetRequests::class)
+                ->restore();
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Data successfully restored.',
+                'data' => $budget,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'msg' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+
     public function updateTaxRate($id, Request $request)
     {
         if ($request->ajax()) {

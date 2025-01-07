@@ -32,7 +32,7 @@ use Modules\Accounting\Entities\User;
 
 class BudgetRequests extends Model
 {
-    use Notifiable;
+    use Notifiable, SoftDeletes;
 
     /**
      * The table associated with the model.
