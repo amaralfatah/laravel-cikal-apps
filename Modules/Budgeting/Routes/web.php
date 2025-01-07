@@ -47,6 +47,7 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::post('request/approveReject/bulk/creator', [BudgetingController::class, 'approveRejectBulkCreator']);
     Route::post('request/approveReject/bulk/owner', [BudgetingController::class, 'approveRejectBulkOwner']);
     Route::post('request/approveReject/bulk/controller', [BudgetingController::class, 'approveRejectBulkController']);
+    Route::post('request/delete/bulk', [BudgetingController::class, 'deleteBulk']);
     Route::get('requests/update/owner/{id}', [BudgetingController::class, 'changeStatusApprovalOwner']);
     Route::get('requests/update/controller/{id}', [BudgetingController::class, 'changeStatusApprovalController']);
     Route::get('requests/update/tax-rate/{id}', [BudgetingController::class, 'changeTaxRate']);

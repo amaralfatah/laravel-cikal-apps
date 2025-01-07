@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Entities\BudgetRequests;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaction extends AppTransaction
 {
+	use SoftDeletes;
 	protected $appends = [ 'days_passed', 'amount_due' ];
     protected $guarded = [];
 

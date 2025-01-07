@@ -184,6 +184,7 @@
                             <div class="card-box-footer" style="padding-top: 0;">
                                 <button class="btn btn-primary" id="approved_all">Approve Selected</button>
                                 <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
+                                <button class="btn btn-warning" id="delete_selected">Delete Selected</button>
                             </div>
                         @endif
                     </div>
@@ -810,6 +811,47 @@
                                 },
                             });
                         @endif
+                    }
+                });
+            });
+
+            $('#delete_selected').on('click', function () {
+                if (!checkAll.length) {
+                    toastr.info('Please select the budget requests to delete.');
+                    return false;
+                }
+
+                swal({
+                    title: 'Delete selected budget requests',
+                    text: 'Are you sure you want to delete the selected requests?',
+                    icon: 'warning',
+                    buttons: true,
+                    dangerMode: true,
+                }).then((result) => {
+                    if (result) {
+                        console.log(JSON.stringify({
+                            checkAll
+                        }))
+                        $.ajax({
+                            method: 'post',
+                            url: '/budget/request/delete/bulk',
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                checkAll
+                            }),
+                            success: function (result) {
+                                toastr.success('Selected requests deleted successfully.');
+                                budget_table.ajax.reload();
+                            },
+                            error: function (e) {
+                                console.error(e.responseText);
+                                toastr.error('Failed to delete selected requests.');
+                            }
+                        });
                     }
                 });
             });
