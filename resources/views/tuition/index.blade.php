@@ -2,19 +2,11 @@
 @section('title', __( 'lang_v1.tuition_dashboard' ))
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header no-print">
-        <section class="content-header">
-            <h1 style="margin-left: -20px;margin-top:-20px">Tuition 
-                {{-- <small>Dashboard</small> --}}
-            </h1>
-        </section>
-    </section>
-    @include('layouts.nav_payment')
 
+    @include('tuition.partials.nav')
 
     <section class="content">
-        <div class="row" style="margin-top: -32px">
+        <div class="row" style="margin-top: 24px">
             <!-- ./col -->
             <div class="col-lg-4 col-xs-4">
                 <!-- small box -->
@@ -162,8 +154,9 @@
             budget_table = $('#table-payment-budget').DataTable({
                 processing: true,
                 serverSide: true,
+                scrollX: true,
                 ajax: {
-                    url: '/tuition-dashboard',
+                    url: '/tuition',
                     data: function (d) {
                         if($('#payment_list_filter_date_range').val()) {
                             var start = $('#payment_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
@@ -372,7 +365,7 @@
 
         });
 
-        
+
 
         function urlEncodedStringToJson(urlEncodedString) {
             // Decoding URL-encoded string
@@ -398,7 +391,7 @@
             return jsonData;
         }
 
-        
+
 
     </script>
 @endsection

@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Http\Controllers\AccountabilityController;
-use App\Http\Controllers\FTAController;
 use App\Utils\ModuleUtil;
 use Closure;
 use Menu;
@@ -131,9 +130,9 @@ class AdminSidebarMenu
 			//Tuition menu
 			if (auth()->user()->can('treasury.view') || auth()->user()->can('treasury.create')) {
 				$menu->url(
-					action([\App\Http\Controllers\TuitionController::class, 'index']),
+					action([\App\Http\Controllers\Tuition\TuitionController::class, 'index']),
 					__('lang_v1.tuition_dashboard'),
-					['icon' => 'fa fal fa-id-card', 'active' => request()->segment(1) == 'tuition-dashboard']
+					['icon' => 'fa fal fa-id-card', 'active' => request()->segment(1) == 'tuition']
 				)->order(16);
 			}
 			//Advance menu
