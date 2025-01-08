@@ -155,8 +155,15 @@ class ImportService
                         $amount = $discountAmounts[$k] ?? '';
                         $rowDiscountAmounts = $discountAmounts[$k] ?? '';
                         $categoryCheck = Category::where('name', $type)
-                                                 ->where('category_type', 'enrollment')
-                                                 ->first();
+                            ->where('category_type', 'enrollment')
+                            ->first();
+
+                        if ($categoryCheck) {
+                            $discountData['category_id'] = $categoryCheck->id;
+                        } else {
+                            throw new \RuntimeException("Category tidak ditemukan untuk tipe: $type");
+                        }
+
                         $discountCheck = Discount::where('name', $name)->exists();
                         if ($discountCheck && $categoryCheck) {
                             $discountFinal = Discount::where('name', $name)->first();
@@ -212,13 +219,22 @@ class ImportService
                 $enrollmentDetails['product_id']              = $package?->id;
 
                 // -- Enrollment Student Registration
-                // -- TODO: first_start_year, first_end_year, term is not completed task
-                // -- FIXME
-                $enrollmentStudentRegister['database']        = $value[10];
-                $enrollmentStudentRegister['req_date']        = convert_date_excel($value[11]);
+                $academicYear = trim($value[0]);
+                if (strpos($academicYear, '/') !== false) {
+                    [$startYear, $endYear] = explode('/', $academicYear);
+                    $enrollmentStudentRegister['first_start_year'] = intval($startYear);
+                    $enrollmentStudentRegister['first_end_year'] = intval($endYear);
+                } else {
+                    $enrollmentStudentRegister['first_start_year'] = null;
+                    $enrollmentStudentRegister['first_end_year'] = null;
+                }
+
+                $enrollmentStudentRegister['term'] = !empty($value[27]) ? $value[27] : 'Default Term';
+                $enrollmentStudentRegister['database'] = $value[10];
+                $enrollmentStudentRegister['req_date'] = convert_date_excel($value[11]);
                 $enrollmentStudentRegister['validation_date'] = convert_date_excel($value[12]);
-                $enrollmentStudentRegister['student_status']  = $value[13];
-                $enrollmentStudentRegister['pic_membership']  = $value[14];
+                $enrollmentStudentRegister['student_status'] = $value[13];
+                $enrollmentStudentRegister['pic_membership'] = $value[14];
 
                 // -- Final process of data
                  $enrollmentData[] = [

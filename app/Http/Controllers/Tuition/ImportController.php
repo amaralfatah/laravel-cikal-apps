@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Tuition;
+
+use App\BusinessEntities;
+use App\BusinessLocation;
+use App\BusinessUnits;
+use App\Utils\TransactionUtil;
+use App\Utils\Util;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\DB;
+use Modules\EnrollmentManagements\Services\ImportService;
+
+class ImportController extends Controller
+{
+    protected ImportService   $importService;
+    protected TransactionUtil $transactionUtil;
+    protected Util            $commonUtil;
+
+    public function __construct()
+    {
+        $this->importService   = (new ImportService());
+        $this->transactionUtil = (new TransactionUtil());
+        $this->commonUtil      = (new Util());
+    }
+
+    /**
+     * Display a listing of the resource.
+     * @return Renderable
+     */
+    public function index()
+    {
+        $importFields = instruction_import();
+        $businessId = request ()->session ()->get ( 'user.business_id' );
+        $businessLocations = BusinessLocation::forDropdown ( $businessId );
+        $businessSites = BusinessEntities::forDropdown ( $businessId );
+        $businessUnits = BusinessUnits::forDropdown ( $businessId );
+
+        return view('tuition.import.index', compact(
+            'importFields', 'businessLocations', 'businessSites', 'businessUnits'
+        ));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     * @param  Request  $request
+     * @return Application|RedirectResponse|Redirector|void
+     * @throws \Throwable
+     */
+
+    public function store(Request $request)
+    {
+        try {
+            ini_set('max_execution_time', 0);
+            ini_set('memory_limit', -1);
+            $msg = '';
+
+            if ($request->hasFile('enrollment_files')) {
+                $file        = $request->file('enrollment_files');
+                $parsedArray = \Excel::toArray([], $file);
+
+                $importedData     = array_splice($parsedArray[0], 1);
+                $importedData     = array_filter($importedData, static function ($row) {
+                    return !is_null($row[0]);
+                });
+                $uniqueFirstNames = [];
+                $filteredData     = [];
+
+                foreach ($importedData as $row) {
+                    $firstName = $row[5];
+                    if (!in_array($firstName, $uniqueFirstNames)) {
+                        $uniqueFirstNames[] = $firstName;
+                        $filteredData[]     = $row;
+                    }
+                }
+                $msg =  $this->importService->enrollmentData($filteredData);
+
+                return redirect ( route('tuition.import') )->with ( 'status', $msg );
+            }
+        } catch (\Exception $e) {
+         // dd($e->getMessage(). $e->getFile());
+
+            return redirect ( route('tuition.import') )->with ( 'notification', $msg );
+        }
+    }
+}

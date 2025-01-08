@@ -1,31 +1,21 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tuition;
 
-use App\Enums\PaymentStatusEnum;
-use App\BusinessLocation;
 use App\BusinessEntities;
+use App\BusinessLocation;
 use App\BusinessUnits;
-use App\GroupSubTax;
-use App\TaxRate;
-use App\Contact;
-use App\Transaction;
-use App\Utils\TaxUtil;
-use App\Utils\ContactUtil;
+use App\Enums\PaymentStatusEnum;
+use App\Http\Controllers\Controller;
+use App\Utils\TransactionUtil;
 use App\Utils\Util;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use Modules\Accounting\Services\FlashService;
 use Modules\Budgeting\Entities\BudgetRequests;
-use Modules\Budgeting\Entities\ShareBillRate;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
-use Modules\Budgeting\Services\BudgetingServices\BudgetViewDataService;
 use Modules\Budgeting\Services\BudgetService;
-use Yajra\DataTables\Facades\DataTables;
-use App\Utils\TransactionUtil;
 
 class TuitionController extends Controller
 {

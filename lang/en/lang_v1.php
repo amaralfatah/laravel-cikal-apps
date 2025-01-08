@@ -1572,6 +1572,7 @@ return [
 	'accountability_menu'                          => 'Accountability',
 	'enrollment_dashboard'                         => 'Enrollment',
 	'tuition_dashboard'                            => 'Tuition',
+    'create_import_tuition'                        => 'Create Import Tuition',
 	'budget_no'                                    => 'Budget No',
 	'budget_created_at'                            => 'Budget Date',
 	'budget_paid_date'                             => 'Budget Paid Date',
