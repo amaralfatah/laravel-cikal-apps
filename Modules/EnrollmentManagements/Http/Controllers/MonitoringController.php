@@ -8,6 +8,8 @@ use Illuminate\Routing\Controller;
 use Modules\EnrollmentManagements\Entities\EnrollmentManagements;
 use Modules\EnrollmentManagements\Services\MonitoringServices\MonitoringService;
 use Yajra\DataTables\Facades\DataTables;
+use Modules\Accounting\Entities\Product;
+use Modules\EnrollmentManagements\Entities\EnrollmentStudentRegistrations;
 
 class MonitoringController extends Controller
 {
@@ -28,7 +30,10 @@ class MonitoringController extends Controller
             $businessId = request()->session()->get('user.business_id');
             return $this->monitoringService->ajax()->getTable($businessId);
         }
-        return view('enrollmentmanagements::monitoring.index');
+        $packages = Product::pluck('name', 'name')->toArray();
+        $statuses = EnrollmentStudentRegistrations::pluck('student_status', 'student_status')->toArray();
+
+        return view('enrollmentmanagements::monitoring.index', compact('packages', 'statuses'));
     }
 
     /**
