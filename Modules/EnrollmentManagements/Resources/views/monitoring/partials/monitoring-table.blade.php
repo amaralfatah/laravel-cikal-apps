@@ -16,7 +16,7 @@
             </div>
             {{--			@can('tax_rate.view')--}}
             <div class="table-responsive">
-                <table class="table table-bordered table-striped" id="monitoring-table" style="width:100%" >
+                <table class="table table-bordered table-striped" id="monitoring-table" style="width:100%; white-space: nowrap;" >
                     <thead>
                     <tr style="background-color: #c9daf6">
                         <th rowspan="2" class="text-center">No</th>

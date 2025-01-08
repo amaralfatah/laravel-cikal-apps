@@ -10,24 +10,52 @@ class MonitoringService
 {
     public function get($businessId = null, $onlyQuery = false)
     {
-        if ($onlyQuery) {
-            return EnrollmentManagements::query()->with([
-                'enrollmentDetail',
-                'enrollmentDetail.contact',
-                'enrollmentDetail.product.transactionSellLine.transaction',
-                'enrollmentDetail.product.transactionSellLine.discount.category.subCategory',
-                'enrollmentDetail.enrolmentStudentRegistration.enrollmentStudentTests',
-                'enrollmentStudentGrade',
-            ]);
-        }
-        return EnrollmentManagements::query()->with([
+        $query = EnrollmentManagements::query()->with([
             'enrollmentDetail',
             'enrollmentDetail.contact',
             'enrollmentDetail.product.transactionSellLine.transaction',
             'enrollmentDetail.product.transactionSellLine.discount.category.subCategory',
             'enrollmentDetail.enrolmentStudentRegistration.enrollmentStudentTests',
             'enrollmentStudentGrade',
-        ])->get();
+        ]);
+        $query->when(request()->filled('progress') && request('progress') !== '', function ($q) {
+            $q->where('enrollment_managements.progress', request('progress'));
+        })->when(request()->filled('package') && request('package') !== '', function ($q) {
+            $q->whereHas('enrollmentDetail.product', function ($q2) {
+                $q2->where('name', 'like', '%' . request('package') . '%');
+            });
+        })->when(request()->filled('status') && request('status') !== '', function ($q) {
+            $q->whereHas('enrollmentDetail.enrolmentStudentRegistration', function ($q2) {
+                $q2->where('student_status', request('status'));
+            });
+        });
+        $searchValue = request()->input('search.value');
+        if (!empty($searchValue)) {
+            $query->where(function ($q) use ($searchValue) {
+                $q->where('enrollment_managements.registration_no', 'like', "%{$searchValue}%")
+                    ->orWhereHas('enrollmentDetail.contact', function ($q2) use ($searchValue) {
+                        $q2->where('first_name', 'like', "%{$searchValue}%")
+                        ->orWhere('last_name', 'like', "%{$searchValue}%")
+                        ->orWhere('email', 'like', "%{$searchValue}%")
+                        ->orWhere('mobile', 'like', "%{$searchValue}%");
+                    })
+                    ->orWhereHas('enrollmentDetail', function ($q2) use ($searchValue) {
+                        $q2->where('academic_year', 'like', "%{$searchValue}%");
+                    })
+                    ->orWhereHas('enrollmentDetail.product', function ($q2) use ($searchValue) {
+                        $q2->where('name', 'like', "%{$searchValue}%");
+                    })
+                    ->orWhereHas('enrollmentStudentGrade', function ($q2) use ($searchValue) {
+                        $q2->where('name', 'like', "%{$searchValue}%");
+                    })
+                    ->orWhereHas('enrollmentDetail.enrolmentStudentRegistration', function ($q2) use ($searchValue) {
+                        $q2->where('student_status', 'like', "%{$searchValue}%")
+                        ->orWhere('pic_membership', 'like', "%{$searchValue}%");
+                    });
+            });
+        }
+        
+        return $onlyQuery ? $query : $query->get();
     }
 
     public function find($id)
