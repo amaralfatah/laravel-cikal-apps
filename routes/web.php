@@ -60,7 +60,7 @@ use App\Http\Controllers\TaxonomyController;
 use App\Http\Controllers\TaxRateController;
 use App\Http\Controllers\TransactionPaymentController;
 use App\Http\Controllers\TreasuryController;
-use App\Http\Controllers\TuitionController;
+use App\Http\Controllers\Tuition\TuitionController;
 use App\Http\Controllers\TypesOfServiceController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
@@ -68,6 +68,7 @@ use App\Http\Controllers\VariationTemplateController;
 use App\Http\Controllers\WarrantyController;
 use Illuminate\Support\Facades\Route;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
+use App\Http\Controllers;
 
 // use App\Http\Controllers\Auth;
 
@@ -481,7 +482,9 @@ Route::middleware(
 	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
 
 	//Tuition Dashboard
-	Route::get('/tuition-dashboard', [TuitionController::class, 'index']);
+	Route::get('/tuition', [TuitionController::class, 'index'])->name('tuition.index');
+	Route::get('/tuition/import', [Controllers\Tuition\ImportController::class, 'index'])->name('tuition.import');
+	Route::post('/tuition/import', [Controllers\Tuition\ImportController::class, 'store'])->name('tuition.import.store');
 	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
 	// Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
 	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
