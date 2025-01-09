@@ -3,15 +3,8 @@
 @section('title', __('tax_rate.tax_rates'))
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header no-print">
-        <section class="content-header">
-            <h1>{{ __('Tax System') }}
-                {{-- <small>@lang( 'tax_rate.dashboard' )</small> --}}
-            </h1>
-            @include('layouts.nav')
-        </section>
-    </section>
+
+    @include('tax_rate.partials.nav')
 
     <section class="content">
         <div class="row" style="margin-bottom: 24px;">

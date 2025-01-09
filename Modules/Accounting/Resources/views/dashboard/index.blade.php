@@ -324,24 +324,6 @@
             padding: 32px;
         }
 
-        .container-fluid .nav > li > a {
-            float: left;
-            padding-left: 20px;
-            padding-bottom: 10px;
-            position: relative;
-
-        }
-
-        div .container-fluid .nav > li > a {
-            padding-left: 0px;
-            margin-left: 20px;
-        }
-
-        .navbar {
-            margin-bottom: -12px;
-            margin-left: -46px;
-        }
-
         h4 {
             margin-top: 16px;
             margin-left: 6px;

@@ -3,14 +3,7 @@
 
 @section('content')
 
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <!-- Content Header (Page header) -->
-        <h1 style="margin-left: 0px">@lang('tax_rate.tax_system')
-            <small>@lang('tax_rate.manage_your_tax_rates')</small>
-        </h1>
-    </section>
-    @include('layouts.nav')
+    @include('tax_rate.partials.nav')
 
     <!-- Main content -->
     <section class="content">
@@ -131,13 +124,6 @@
             margin-left: 34px;
         }
 
-        @media (min-width:768px) {
-            .navbar {
-                margin-left: 37px;
-                border-radius: 10px;
-                min-height: 69px;
-            }
-        }
     </style>
 
 @endsection
