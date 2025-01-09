@@ -1,8 +1,8 @@
 <section class="no-print">
-    {{-- <nav class="navbar navbar-default bg-white m-4"> --}}
-    {{-- <nav class="navbar"> --}}
+
     <div class="container-fluid">
-        <!-- Brand and toggle get grouped for better mobile display -->
+
+        <!-- Mobile view -->
         <div class="navbar-header">
             <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
                     data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
@@ -16,28 +16,34 @@
                 {{ __('lang_v1.tuition_dashboard') }}</a>
         </div>
 
-        <!-- Collect the nav links, forms, and other content for toggling -->
+        <!-- Menu list -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
             <ul class="nav navbar-nav">
-                @if (auth()->user()->can('enrollment.view_dashboard'))
-                    <li @if (request()->segment(1) == 'enrollment' && request()->segment(2) == 'requests') class="active" @endif>
-                        <a
-                                href="{{ action([\App\Http\Controllers\Tuition\TuitionController::class, 'index']) }}">{{ __('Dashboard') }}</a>
-                    </li>
-                @endif
+
+                <li @if (request()->segment(1) == 'enrollment' && request()->segment(2) == 'requests') class="active" @endif>
+                    <a href="{{ action([\App\Http\Controllers\Tuition\TuitionController::class, 'index']) }}">{{ __('Dashboard') }}</a>
+                </li>
+
             </ul>
 
             <ul class="nav navbar-nav">
-                @if (auth()->user()->can('enrollment.create_import'))
-                    <li @if (request()->segment(1) == 'import') class="active" @endif><a
-                                href="{{ action([\App\Http\Controllers\Tuition\ImportController::class, 'index']) }}">{{ __('Import') }}</a>
-                    </li>
-                @endif
+
+                <li @if (request()->segment(1) == 'import') class="active" @endif><a
+                            href="{{ action([\App\Http\Controllers\Tuition\ImportController::class, 'index']) }}">{{ __('Import') }}</a>
+                </li>
+
             </ul>
 
-        </div><!-- /.navbar-collapse -->
-    </div><!-- /.container-fluid -->
-    </nav>
+            <ul class="nav navbar-nav">
+
+                <li @if (request()->segment(1) == 'other-payments') class="active" @endif><a
+                            href="{{ route('tuition.other-payments') }}">{{ __('lang_v1.other_payments') }}</a>
+                </li>
+
+            </ul>
+
+        </div>
+    </div>
 </section>
 
 <style>
@@ -85,14 +91,3 @@
         border-radius: 18px
     }
 </style>
-<script>
-    /*$(document).ready(function(){
-	var path = window.location.href;
-	var breadcrumb = path.split('/');
-	var breadcrumb_last_item = breadcrumb[breadcrumb.length-1];
-
-	var anchor = $(".nav li a[href$='"+breadcrumb_last_item+"']");
-
-	anchor.parent().addClass("active");
-});*/
-</script>
