@@ -481,10 +481,11 @@ Route::middleware(
 	// Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
 	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
 
-	//Tuition Dashboard
+	// Tuition
 	Route::get('/tuition', [TuitionController::class, 'index'])->name('tuition.index');
 	Route::get('/tuition/import', [Controllers\Tuition\ImportController::class, 'index'])->name('tuition.import');
 	Route::post('/tuition/import', [Controllers\Tuition\ImportController::class, 'store'])->name('tuition.import.store');
+    Route::get('/tuition/other-payments', [Controllers\Tuition\OtherPaymentController::class, 'index'])->name('tuition.other-payments');
 	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
 	// Route::get('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'modalSetTreasury' ]);
 	// Route::post('/treasury-dashboard/set-treasury/{id}', [ TreasuryController::class, 'create' ]);
