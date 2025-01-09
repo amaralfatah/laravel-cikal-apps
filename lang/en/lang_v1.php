@@ -1573,6 +1573,7 @@ return [
 	'enrollment_dashboard'                         => 'Enrollment',
 	'tuition_dashboard'                            => 'Tuition',
     'create_import_tuition'                        => 'Create Import Tuition',
+    'other_payments'                               => 'Other Payments',
 	'budget_no'                                    => 'Budget No',
 	'budget_created_at'                            => 'Budget Date',
 	'budget_paid_date'                             => 'Budget Paid Date',
