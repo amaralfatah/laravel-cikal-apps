@@ -31,8 +31,28 @@ class ImportController extends Controller
         $businessSites = BusinessEntities::forDropdown($businessId);
         $businessUnits = BusinessUnits::forDropdown($businessId);
 
+        $transactions = DB::table('transactions as t')
+            ->select(
+                'c.contact_id as student_id',
+                'c.name',
+                't.grade',
+                't.period',
+                't.discount_ctm',
+                't.discount_sibling',
+                't.discount_annual',
+                't.discount_other',
+                't.type',
+                't.transaction_date as sell_date'
+            )
+            ->leftJoin('contacts as c', 't.contact_id', '=', 'c.id')
+            ->where('t.business_id', 1)
+            ->where('t.type', 'sell')
+            ->orderBy('t.transaction_date', 'desc')
+            ->limit(15)
+            ->get();
+
         return view('tuition.import.index', compact(
-            'importFields', 'businessLocations', 'businessSites', 'businessUnits'
+            'importFields', 'businessLocations', 'businessSites', 'businessUnits', 'transactions'
         ));
     }
 
@@ -84,24 +104,19 @@ class ImportController extends Controller
 
             foreach ($rows as $index => $row) {
                 try {
-                    // Skip empty rows
                     if (empty(array_filter($row))) {
-                        Log::info("Skipping empty row at index: " . ($index + 2));
                         continue;
                     }
 
-                    Log::info("Processing row " . ($index + 2), ['row_data' => $row]);
-
-                    // Validate row data
                     $rowData = [
-                        'student_id' => $row[0], // Student ID
-                        'name' => $row[1], // Student Name
+                        'student_id' => $row[0],
+                        'name' => $row[1],
                         'grade' => $row[2],
                         'period' => $row[3],
-                        'discount_ctm' => $row[4],
-                        'discount_sibling' => $row[5],
-                        'discount_annual' => $row[6],
-                        'discount_other' => $row[7],
+                        'discount_ctm' => $row[4] ?? 0,
+                        'discount_sibling' => $row[5] ?? 0,
+                        'discount_annual' => $row[6] ?? 0,
+                        'discount_other' => $row[7] ?? 0,
                     ];
 
                     $validator = Validator::make($rowData, [
@@ -119,10 +134,18 @@ class ImportController extends Controller
                         throw new \Exception("Row " . ($index + 2) . ": " . implode(", ", $validator->errors()->all()));
                     }
 
-                    // First, insert or get contact
+                    // Generate transaction number
+                    $ref_no = $this->transactionUtil->generateReferenceNumber('tuition_fee', $request->location_id);
+
+                    // Insert or update contact
+                    $contact = DB::table('contacts')
+                        ->where('contact_id', $rowData['student_id'])
+                        ->where('business_id', $business_id)
+                        ->first();
+
                     $contactData = [
                         'business_id' => $business_id,
-                        'business_entities_id' => $request->location_id,
+                        'business_entities_id' => $request->sites_id,
                         'business_sites_id' => $request->sites_id,
                         'business_units_id' => $request->units_id,
                         'type' => 'student',
@@ -130,26 +153,26 @@ class ImportController extends Controller
                         'contact_id' => $rowData['student_id'],
                         'contact_status' => 'active',
                         'created_by' => $user_id,
-                        'created_at' => $created_at,
                         'updated_at' => $created_at,
                     ];
 
-                    // Check if contact exists
-                    $contact = DB::table('contacts')
-                        ->where('contact_id', $rowData['student_id'])
-                        ->where('business_id', $business_id)
-                        ->first();
-
                     if (!$contact) {
-                        // Insert new contact
+                        $contactData['created_at'] = $created_at;
                         $contact_id = DB::table('contacts')->insertGetId($contactData);
-                        Log::info("Created new contact", ['contact_id' => $contact_id]);
                     } else {
                         $contact_id = $contact->id;
-                        Log::info("Using existing contact", ['contact_id' => $contact_id]);
+                        DB::table('contacts')
+                            ->where('id', $contact_id)
+                            ->update($contactData);
                     }
 
-                    // Then insert transaction
+                    // Calculate total amount and final total
+//                    $total_amount = $this->transactionUtil->calculateTuitionFee($rowData['grade']);
+//                    $total_discount = $rowData['discount_ctm'] + $rowData['discount_sibling'] +
+//                        $rowData['discount_annual'] + $rowData['discount_other'];
+//                    $final_total = $total_amount - $total_discount;
+
+                    // Insert transaction
                     $transactionData = [
                         'business_id' => $business_id,
                         'location_id' => $request->location_id,
@@ -157,35 +180,32 @@ class ImportController extends Controller
                         'business_units_id' => $request->units_id,
                         'type' => 'sell',
                         'status' => 'final',
-                        'contact_id' => $contact_id, // Use the actual contact.id
+                        'contact_id' => $contact_id,
+                        'transaction_date' => $created_at,
+                        'invoice_no' => $ref_no,
                         'invoice_type' => 'tuition_fee',
                         'grade' => $rowData['grade'],
                         'period' => $rowData['period'],
+//                        'total_before_tax' => $total_amount,
                         'discount_ctm' => $rowData['discount_ctm'],
                         'discount_sibling' => $rowData['discount_sibling'],
                         'discount_annual' => $rowData['discount_annual'],
                         'discount_other' => $rowData['discount_other'],
+//                        'final_total' => $final_total,
                         'created_by' => $user_id,
                         'created_at' => $created_at,
                         'updated_at' => $created_at,
                     ];
 
-                    Log::info("Inserting transaction", ['transaction_data' => $transactionData]);
                     DB::table('transactions')->insert($transactionData);
-
                     $successCount++;
-                    Log::info("Row " . ($index + 2) . " processed successfully");
+
                 } catch (\Exception $e) {
-                    Log::error("Error processing row " . ($index + 2), [
-                        'error' => $e->getMessage(),
-                        'row_data' => $row ?? null
-                    ]);
                     $errors[] = $e->getMessage();
                 }
             }
 
             if (!empty($errors)) {
-                Log::error('Import errors found, rolling back transaction', ['errors' => $errors]);
                 DB::rollBack();
                 return redirect()
                     ->back()
@@ -196,8 +216,6 @@ class ImportController extends Controller
             }
 
             DB::commit();
-            Log::info('Import completed successfully', ['records_imported' => $successCount]);
-
             return redirect()
                 ->back()
                 ->with('status', [
@@ -207,11 +225,6 @@ class ImportController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Critical import error', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
             return redirect()
                 ->back()
                 ->with('status', [
