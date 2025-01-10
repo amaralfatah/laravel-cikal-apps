@@ -41,36 +41,15 @@ if (!function_exists('instruction_import')) {
     {
         return [
             'academic_year'   => ['label' => __('enrollmentmanagements::lang.academic_year')],
-            'school_location' => ['label'       => __('enrollmentmanagements::lang.school_location'),
-                                  'instruction' => __('enrollmentmanagements::lang.ins_school_location')
+            'school_location' => ['label'       => __('enrollmentmanagements::lang.school_location'),'instruction' => __('enrollmentmanagements::lang.ins_school_location')
             ],
-            'alias_school'    => ['label'       => __('enrollmentmanagements::lang.alias_school'),
-                                  'instruction' => __('enrollmentmanagements::lang.ins_alias_school')
+            'alias_school'    => ['label'       => __('enrollmentmanagements::lang.alias_school'),'instruction' => __('enrollmentmanagements::lang.ins_alias_school')
             ],
             'apply_for_grade' => ['label' => __('enrollmentmanagements::lang.apply_for_grade')],
-            'parent_name'     => ['label'       => __('enrollmentmanagements::lang.parent_name'),
-                                  'instruction' => __('enrollmentmanagements::lang.parent_name')
-            ],
-            'student_name'    => ['label'       => __('enrollmentmanagements::lang.student_name'),
-                                  'instruction' => __('enrollmentmanagements::lang.student_name')
-            ],
-            'progress'        => ['label'       => __('enrollmentmanagements::lang.progress'),
-                                  'instruction' => __('enrollmentmanagements::lang.progress')
-            ],
-            'accept'          => ['label'       => __('enrollmentmanagements::lang.accepted'),
-                                  'instruction' => __('enrollmentmanagements::lang.ins_accepted')
-            ],
-            'parent_email'    => ['label'       => __('accounting::lang.email'),
-                                  'instruction' => __('enrollmentmanagements::lang.ins_email_parent')
-            ],
-            'phone_number'    => ['label'       => __('enrollmentmanagements::lang.phone_number'),
-                                  'instruction' => __('enrollmentmanagements::lang.ins_mobile_parent')
-            ],
-            'database'        => ['label' => __('enrollmentmanagements::lang.database')],
-            'reg_date'        => ['label' => __('enrollmentmanagements::lang.reg_date')],
-            'validated_date'  => ['label' => __('enrollmentmanagements::lang.validate_date')],
-            'student_status'  => ['label' => __('enrollmentmanagements::lang.student_status')],
-            'pic_membership'  => ['label' => __('enrollmentmanagements::lang.pic_membership')],
+            'student_name'    => ['label' => __('enrollmentmanagements::lang.student_name')],
+            'progress'        => ['label' => __('enrollmentmanagements::lang.progress')],
+            'accepted'        => ['label'       => __('enrollmentmanagements::lang.accepted'),'instruction' => __('enrollmentmanagements::lang.ins_accepted')
+            ]
         ];
     }
 }
