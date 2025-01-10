@@ -164,14 +164,19 @@ class ImportService
                 // Buat atau cari kontak
                 $contact = $this->createOrFindContact($value);
 
+                $progress = $value[6];  // Progress
+                $accepted = $value[7];  // Accepted?
+                $status = $this->determineStudentStatus($progress, $accepted);
+
                 // Buat registrasi siswa
-                $studentRegistration = $this->createStudentRegistration($value);
+                $studentRegistration = $this->createStudentRegistration($value, $status);
 
                 // Buat detail enrollment
                 $enrollmentDetail = $this->createEnrollmentDetail(
                     $contact, 
                     $studentRegistration, 
-                    $value[1]  // Academic Year
+                    $value[1],  // Academic Year
+                    $package 
                 );
 
                 // Buat manajemen enrollment
@@ -207,6 +212,48 @@ class ImportService
                 'msg' => $e->getMessage()
             ];
         }
+    }
+
+
+    /**
+     * Menentukan student status berdasarkan progress dan accepted
+     * 
+     * @param string $progress
+     * @param string $accepted
+     * @return string
+     */
+    private function determineStudentStatus($progress, $accepted)
+    {
+        $statusMapping = [
+            'Completed' => [
+                'Yes' => 'Active',
+                'No' => 'Rejected',
+                'Waiting' => 'Pending'
+            ],
+            'In Progress' => [
+                'Yes' => 'Processing',
+                'No' => 'On Review',
+                'Waiting' => 'Pending'
+            ],
+            'Not Started' => [
+                'Yes' => 'New Registration',
+                'No' => 'New Registration',
+                'Waiting' => 'New Registration'
+            ],
+            'Cancelled' => [
+                'Yes' => 'Cancelled',
+                'No' => 'Cancelled',
+                'Waiting' => 'Cancelled'
+            ]
+        ];
+
+        // Jika ada mapping yang sesuai, gunakan itu
+        if (isset($statusMapping[$progress][$accepted])) {
+            return $statusMapping[$progress][$accepted];
+        }
+
+        // Jika tidak ada mapping yang sesuai, gunakan default
+        return 'New Registration';
     }
 
     private function createOrFindPackage($academicYear, $grade)
@@ -245,7 +292,7 @@ class ImportService
         );
     }
 
-    private function createStudentRegistration($value)
+    private function createStudentRegistration($value, $status)
     {
         return EnrollmentStudentRegistrations::create([
             'id' => $value[0],
@@ -254,17 +301,18 @@ class ImportService
             'database' => '',
             'reg_date' => now(),
             'validate_date' => now(),
-            'student_status' => 'active',
+            'student_status' => $status,
             'pic_membership' => '',
         ]);
     }
 
-    private function createEnrollmentDetail($contact, $studentRegistration, $academicYear)
+    private function createEnrollmentDetail($contact, $studentRegistration, $academicYear, $package)
     {
         return EnrollmentDetails::create([
             'contact_id' => $contact->id,
             'registration_student_id' => $studentRegistration->id,
-            'academic_year' => $academicYear
+            'academic_year' => $academicYear,
+            'product_id' => $package->id 
         ]);
     }
 
