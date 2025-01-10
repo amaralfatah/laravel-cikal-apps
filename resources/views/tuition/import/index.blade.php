@@ -4,7 +4,7 @@
 
 @section('content')
 	@include('tuition.partials.nav')
-	
+
 	<!-- Main content -->
 	<section class="content no-print">
 		<div class='row'>
@@ -107,55 +107,165 @@
 		<div class="modal fade whatsapp_edit_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 	</section>
 	<!-- /.content -->
-	@section('javascript')
-		<script type="text/javascript">
-            $(document).ready(function() {
-
-                $(document).on('change', '#location_id', function() {
-
-                    getSites();
-                });
-
-                $(document).on('change', '#sites_id', function() {
-                    getUnits();
-                });
-            });
-
-            function getSites() {
-                var data = {
-                    entities_id: $('#location_id').val(),
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-entities/get-entities',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        console.log(result);
-                        $('select#sites_id').html(result);
-                    },
-                    error: function(error) {
-                        console.error('Error fetching sites_id:', error);
-                    },
-                });
-            }
-
-            function getUnits() {
-                var data = {
-                    sites_id: $('#sites_id').val(),
-                };
-
-                $.ajax({
-                    method: 'GET',
-                    url: '/business-units/get-units',
-                    dataType: 'html',
-                    data: data,
-                    success: function(result) {
-                        $('select#units_id').html(result);
-                    },
-                });
-            }
-		</script>
-	@endsection
 @stop
+
+@section('javascript')
+	<script type="text/javascript">
+		$(document).ready(function() {
+			// Date range picker initialization
+			$('#payment_list_filter_date_range').daterangepicker(
+					dateRangeSettingsMonthly,
+					function(start, end) {
+						$('#payment_list_filter_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+						tuition_table.ajax.reload();
+					}
+			);
+
+			// Clear date filter
+			$('#payment_list_filter_date_range').on('cancel.daterangepicker', function(ev, picker) {
+				$('#payment_list_filter_date_range').val('');
+				tuition_table.ajax.reload();
+			});
+
+			// Initialize DataTable
+			tuition_table = $('#table-payment-budget').DataTable({
+				processing: true,
+				serverSide: true,
+				scrollX: true,
+				ajax: {
+					url: '/tuition',
+					data: function(d) {
+						if ($('#payment_list_filter_date_range').val()) {
+							var start = $('#payment_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
+							var end = $('#payment_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
+							d.start_date = start;
+							d.end_date = end;
+						}
+
+						d.is_direct_sale = 1;
+						d.business_sites_id = $('#payment_list_filter_site_id').val();
+						d.location_id = $('#payment_list_filter_location_id').val();
+						d.business_units_id = $('#payment_list_filter_unit_id').val();
+
+						if ($('#payment_list_filter_source').length) {
+							d.source = $('#payment_list_filter_source').val();
+						}
+
+						// Allow for custom data processing
+						d = __datatable_ajax_callback(d);
+					}
+				},
+				columns: [
+					{ data: 'student_id', name: 'student_id' },
+					{ data: 'student_name', name: 'student_name' },
+					{ data: 'grade', name: 'grade' },
+					{ data: 'period', name: 'period' },
+					{ data: 'discount_ctm', name: 'discount_ctm' },
+					{ data: 'discount_sibling', name: 'discount_sibling' },
+					{ data: 'discount_annual', name: 'discount_annual' },
+					{ data: 'discount_other', name: 'discount_other' },
+					{ data: 'invoice_type', name: 'invoice_type' },
+					{ data: 'sale_date', name: 'sale_date' }
+				]
+			});
+
+			// Handle location change
+			$(document).on('change', '#payment_list_filter_location_id', function() {
+				getSites();
+			});
+
+			// Handle site change
+			$(document).on('change', '#payment_list_filter_site_id', function() {
+				getUnits();
+				tuition_table.ajax.reload();
+			});
+
+			// Handle unit and source changes
+			$(document).on('change',
+					'#payment_list_filter_unit_id, #payment_list_filter_source',
+					function() {
+						tuition_table.ajax.reload();
+					});
+
+			// Function to get sites based on location
+			function getSites() {
+				var data = {
+					entities_id: $("#payment_list_filter_location_id").val()
+				};
+
+				$.ajax({
+					method: 'GET',
+					url: '/business-entities/get-entities',
+					dataType: 'html',
+					data: data,
+					success: function(result) {
+						$('select#business_sites_id').html(result);
+						tuition_table.ajax.reload();
+					}
+				});
+			}
+
+			// Function to get units based on site
+			function getUnits() {
+				var data = {
+					sites_id: $("#payment_list_filter_site_id").val(),
+					entities_id: $("#payment_list_filter_location_id").val()
+				};
+
+				$.ajax({
+					method: 'GET',
+					url: '/business-units/get-units',
+					dataType: 'html',
+					data: data,
+					success: function(result) {
+						$('select#payment_list_filter_unit_id').html(result);
+						tuition_table.ajax.reload();
+					}
+				});
+			}
+
+			// Show budget details when clicked
+			$(document).on('click', '.show_detail_budget', function() {
+				var url = $(this).data('href');
+				$.ajax({
+					method: 'GET',
+					url: url,
+					dataType: 'html',
+					success: function(result) {
+						$('#status_modal').html(result).modal('show');
+					}
+				});
+			});
+
+			// Status form submission handler
+			$(document).on('submit',
+					'form#update_status_form, form#update_status_form_creator, ' +
+					'form#update_status_form_owner, form#update_status_form_controller',
+					function(e) {
+						e.preventDefault();
+						var data = $(this).serialize();
+						var ladda = Ladda.create(document.querySelector('.ladda-button'));
+						ladda.start();
+
+						$.ajax({
+							method: $(this).attr("method"),
+							url: $(this).attr("action"),
+							dataType: "json",
+							data: data,
+							success: function(result) {
+								ladda.stop();
+								if (result.success == true) {
+									$('#status_modal').modal('hide');
+									if (result.msg) {
+										toastr.success(result.msg);
+									}
+									tuition_table.ajax.reload();
+								} else {
+									toastr.error(result.msg);
+								}
+							}
+						});
+					});
+		});
+	</script>
+@endsection
