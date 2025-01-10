@@ -56,35 +56,49 @@ class ImportController extends Controller
     public function store(Request $request)
     {
         try {
+            if (!auth()->user()->can('enrollment.import')) {
+                abort(403, 'Unauthorized action.');
+            }
+
             ini_set('max_execution_time', 0);
             ini_set('memory_limit', -1);
-            $msg = '';
 
-            if ($request->hasFile('enrollment_files')) {
-                $file        = $request->file('enrollment_files');
-                $parsedArray = \Excel::toArray([], $file);
-
-                $importedData     = array_splice($parsedArray[0], 1);
-                $importedData     = array_filter($importedData, static function ($row) {
-                    return !is_null($row[0]);
-                });
-                $uniqueFirstNames = [];
-                $filteredData     = [];
-
-                foreach ($importedData as $row) {
-                    $firstName = $row[5];
-                    if (!in_array($firstName, $uniqueFirstNames)) {
-                        $uniqueFirstNames[] = $firstName;
-                        $filteredData[]     = $row;
-                    }
-                }
-                $msg =  $this->importService->enrollmentData($filteredData);
-                 return redirect ( '/enrollment/import' )->with ( 'status', $msg );
+            if (!$request->hasFile('enrollment_files')) {
+                return redirect('/enrollment/import')
+                ->with('error', 'Please upload a file');
             }
-        } catch (\Exception $e) {
-         // dd($e->getMessage(). $e->getFile());
 
-            return redirect ( '/enrollment/import' )->with ( 'notification', $msg );
+            $file = $request->file('enrollment_files');
+            $parsedArray = \Excel::toArray([], $file);
+
+            // Remove header row and empty rows
+            $importedData = array_splice($parsedArray[0], 1);
+            $importedData = array_filter($importedData, function ($row) {
+                return !is_null($row[0]) && trim($row[0]) !== '';
+            });
+
+            // Remove duplicate registration IDs
+            $uniqueRegistrationIds = [];
+            $filteredData = [];
+
+            foreach ($importedData as $row) {
+                $registrationId = trim($row[0]); // Registration ID is now at index 0
+                if (!in_array($registrationId, $uniqueRegistrationIds)) {
+                    $uniqueRegistrationIds[] = $registrationId;
+                    $filteredData[] = $row;
+                }
+            }
+
+            $result = $this->importService->enrollmentData($filteredData);
+
+            $message = $result['success'] ? $result : ['error' => $result['msg']];
+
+            return redirect('/enrollment/import')->with( 'status', $message )->with('_flash', ['status' => true]);;
+        } catch (\Exception $e) {
+            \Log::emergency("File:" . $e->getFile() . "Line:" . $e->getLine() . "Message:" . $e->getMessage());
+
+            return redirect('/enrollment/import')
+            ->with('error', 'An error occurred while processing the import: ' . $e->getMessage());
         }
     }
 }
