@@ -60,6 +60,50 @@
 		<div class='row'>
 			<div class='col-md-6'>
 				@component('components.widget', ['class' => 'box-solid', 'title' => 'Import'])
+				@if(session('imported_data'))
+				<div class="table-responsive">
+					<table class="table table-bordered table-striped">
+						<thead>
+							<tr>
+								<th>Registration ID</th>
+								<th>Academic Year</th>
+								<th>School Location</th>  
+								<th>Alias School</th>
+								<th>Grade</th>
+								<th>Student Name</th>
+								<th>Progress</th>
+								<th>Status</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach(session('imported_data') as $row)
+							<tr>
+								<td>{{ $row['registration_id'] }}</td>
+								<td>{{ $row['academic_year'] }}</td>
+								<td>{{ $row['school_location'] }}</td>
+								<td>{{ $row['alias_school'] }}</td>
+								<td>{{ $row['grade'] }}</td>
+								<td>{{ $row['student_name'] }}</td>
+								<td>{{ $row['progress'] }}</td>
+								<td>
+									@php
+										$statusClass = match($row['accepted']) {
+											'Yes' => 'success',
+											'No' => 'danger',
+											'Not Yet' => 'warning',
+											default => 'default'
+										};
+									@endphp
+									<span class="label label-{{ $statusClass }}">
+										{{ $row['accepted'] }}
+									</span>
+								</td>
+							</tr>
+							@endforeach
+						</tbody>
+					</table>
+				</div>
+				@endif
 				@endcomponent
 			</div>
 			<div class='col-md-6'>
