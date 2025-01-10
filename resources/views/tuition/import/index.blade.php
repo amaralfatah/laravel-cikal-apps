@@ -50,7 +50,7 @@
 								</div>
 							</div>
 						{!! Form::submit('Upload', ['class' => 'btn btn-primary']) !!}
-							<a href="{{ asset('files/enrollments_template.xlsx') }}" class="btn btn-success"
+							<a href="{{ asset('files/import_tuition_template.xlsx') }}" class="btn btn-success"
 							   download><i class="fa fa-download"></i> @lang('lang_v1.download_template_file')</a>
 						</div>
 					</div>
@@ -61,6 +61,38 @@
 		<div class='row'>
 			<div class='col-md-6'>
 				@component('components.widget', ['class' => 'box-solid', 'title' => 'Import'])
+					<table id="table-payment-budget" class="table table-striped table-condensed table-hover">
+						<thead>
+						<tr>
+							<th>{{ __('Student ID') }}</th>
+							<th>{{ __('accounting::core.name') }}</th>
+							<th>{{ __('Grade') }}</th>
+							<th>{{ __('Period') }}</th>
+							<th>{{ __('Discount CTM') }}</th>
+							<th>{{ __('Discount Siblings') }}</th>
+							<th>{{ __('Discount Annual') }}</th>
+							<th>{{ __('Discount Other') }}</th>
+							<th>{{ __('Type') }}</th>
+							<th>{{ __('Sell Date') }}</th>
+						</tr>
+						</thead>
+						<tbody>
+						@foreach($transactions as $transaction)
+							<tr>
+								<td>{{ $transaction->student_id }}</td>
+								<td>{{ $transaction->name }}</td>
+								<td>{{ $transaction->grade }}</td>
+								<td>{{ $transaction->period }}</td>
+								<td>{{ $transaction->discount_ctm }}</td>
+								<td>{{ $transaction->discount_sibling }}</td>
+								<td>{{ $transaction->discount_annual }}</td>
+								<td>{{ $transaction->discount_other }}</td>
+								<td>{{ $transaction->type }}</td>
+								<td>{{ $transaction->sell_date }}</td>
+							</tr>
+						@endforeach
+						</tbody>
+					</table>
 				@endcomponent
 			</div>
 			<div class='col-md-6'>
@@ -127,47 +159,6 @@
 				tuition_table.ajax.reload();
 			});
 
-			// Initialize DataTable
-			tuition_table = $('#table-payment-budget').DataTable({
-				processing: true,
-				serverSide: true,
-				scrollX: true,
-				ajax: {
-					url: '/tuition',
-					data: function(d) {
-						if ($('#payment_list_filter_date_range').val()) {
-							var start = $('#payment_list_filter_date_range').data('daterangepicker').startDate.format('YYYY-MM-DD');
-							var end = $('#payment_list_filter_date_range').data('daterangepicker').endDate.format('YYYY-MM-DD');
-							d.start_date = start;
-							d.end_date = end;
-						}
-
-						d.is_direct_sale = 1;
-						d.business_sites_id = $('#payment_list_filter_site_id').val();
-						d.location_id = $('#payment_list_filter_location_id').val();
-						d.business_units_id = $('#payment_list_filter_unit_id').val();
-
-						if ($('#payment_list_filter_source').length) {
-							d.source = $('#payment_list_filter_source').val();
-						}
-
-						// Allow for custom data processing
-						d = __datatable_ajax_callback(d);
-					}
-				},
-				columns: [
-					{ data: 'student_id', name: 'student_id' },
-					{ data: 'student_name', name: 'student_name' },
-					{ data: 'grade', name: 'grade' },
-					{ data: 'period', name: 'period' },
-					{ data: 'discount_ctm', name: 'discount_ctm' },
-					{ data: 'discount_sibling', name: 'discount_sibling' },
-					{ data: 'discount_annual', name: 'discount_annual' },
-					{ data: 'discount_other', name: 'discount_other' },
-					{ data: 'invoice_type', name: 'invoice_type' },
-					{ data: 'sale_date', name: 'sale_date' }
-				]
-			});
 
 			// Handle location change
 			$(document).on('change', '#payment_list_filter_location_id', function() {
