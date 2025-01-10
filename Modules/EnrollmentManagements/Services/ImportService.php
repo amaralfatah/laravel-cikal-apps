@@ -75,201 +75,254 @@ class ImportService
      * @return array|null
      * @throws \Throwable
      */
-    public function enrollmentData($importedData): ?array
+    public function enrollmentData($importedData): ?array 
     {
         try {
-            $is_valid  = true;
-            $error_msg = '';
-
-            $totalRows      = count($importedData);
-            $enrollmentData = [];
-            $discountFinal = [];
-            $businessId     = request()?->session()->get('user.business_id');
-            $userId         = request()?->session()->get('user.id');
-            $discountData = [];
-            $rowDiscountAmounts = [];
-            $discountTypes = [];
-            $discountNames = [];
-            $discountAmounts = [];
-
-            foreach ($importedData as $key => $value) {
-               $row = $key + 1;
-               if (count($value) < 30) {
-                    $is_valid = false;
-                    $error_msg = "Gagal, anda tidak menggunakan template yang ada di sistem";
-                    break;
-                }
-                // -- Contact data
-                $contactData['type']         = 'customer';
-                $contactData['first_name']   = trim($value[5]);
-                $contactData['name']         = trim($contactData['first_name']);
-                $contactData['email']        = trim($value[8]);
-                $contactData['mobile']       = trim( $value[9]);
-                $contactData['business_id']  = trim($businessId);
-                $contactData['parent_name']  = trim($value[4]);
-                $contactData['parent_email'] = trim($value[8]);
-                $contactData['unit_id']      = request()->unit_id;
-                $contactData['created_by']   = $userId;
-
-                if (empty($contactData['contact_id'])) {
-                    $refCount                  = $this->transactionUtil->setAndGetReferenceCount('contacts');
-                    $contactData['contact_id'] = $this->commonUtil->generateReferenceNumber('contacts', $refCount);
-                }
-
-                // -- Package / Product Data
-                $productData['name'] = $value[15] . ' ' . trim($value[0]);
-                $package             = $this->productCreateOrFirst($productData);
-
-                // -- Mapping discounts category
-                $discountData = [];
-                $discountFinal = [];
-                $rowDiscountAmounts = [];
-                $discountTypes = [];
-                $discountNames = [];
-                $discountAmounts = [];
-
-                $validateDiscountType = trim($value[16]);
-                $validateDiscountNames = trim($value[17]);
-                $validateDiscountAmounts = trim($value[18]);
-
-                if (!empty($validateDiscountType)) {
-                     $discountTypes = array_map('trim', explode('|', $validateDiscountType));
-                }
-
-                if (!empty($validateDiscountNames)) {
-                    $discountNames = array_map('trim', explode('|', $validateDiscountNames));
-                }
-
-                if (!empty($validateDiscountAmounts)) {
-                    $discountAmounts = array_map('trim', explode('|', $validateDiscountAmounts));
-                }
-
-                // -- Need to validate
-                $counts = [count($discountTypes), count($discountNames), count($discountAmounts)]; //array_count_values(array_merge($discountTypes, $discountNames, $discountAmounts));
-                $isAllEqual = array_count_values($counts);
-                $finalEquals = count($isAllEqual) != 1;
-               // dd($finalEquals);
-                if (!$finalEquals) {
-                    foreach ($discountTypes as $k => $type) {
-                        $name = $discountNames[$k] ?? '';
-                        $amount = $discountAmounts[$k] ?? '';
-                        $rowDiscountAmounts = $discountAmounts[$k] ?? '';
-                        $categoryCheck = Category::where('name', $type)
-                            ->where('category_type', 'enrollment')
-                            ->first();
-
-                        if ($categoryCheck) {
-                            $discountData['category_id'] = $categoryCheck->id;
-                        } else {
-                            throw new \RuntimeException("Category tidak ditemukan untuk tipe: $type");
-                        }
-
-                        $discountCheck = Discount::where('name', $name)->exists();
-                        if ($discountCheck && $categoryCheck) {
-                            $discountFinal = Discount::where('name', $name)->first();
-                        }else {
-                            $discountData['name']            = $name;
-                            $discountData['option']          = $name;
-                            $discountData['business_id']     = auth()->user()->business_id;
-                            $discountData['category_id']     = $categoryCheck->id;
-                            $discountData['discount_type']   = 'fixed';
-                            $discountData['discount_amount'] = $amount;
-                            $discountFinal = Discount::create($discountData);
-                        }
-                    }
-                } else {
-                    $is_valid = false;
-                    $error_msg = "Discount Type, Discount Name, Discount Amount harus sama !";
-                    break;
-                }
-
-                // -- Transaction Data
-                $transactions['discount_type']                   = 'fixed';
-                $transactions['discount_name']                   = $discountFinal->name ?? '';
-                $transactions['discount_amount']                 = $rowDiscountAmounts ?? 0;
-                $transactions['invoice_no']                      = $value[19];
-                $transactions['amount']                          = $value[20];
-                $transactions['total_be_paid']                   = $value[21];
-                $transactions['invoice_date']                    = $value[22];
-                $transactions['invoice_due_date']                = $value[23];
-                $transactions['enrollment_period']               = $value[24];
-                $transactions['multiple_channel']                = $value[25];
-                $transactions['payment_method']                  = $value[26];
-                $transactions['installment_period']              = $value[27];
-                $transactions['payment_status_enrollment_notes'] = $value[28];
-                $transactions['remark_by_amr']                   = $value[29];
-                $transactions['remark_by_fta']                   = $value[30];
-                $transactions['product']                         = $package;
-
-                // --  Enrollment main data
-                $isAccepted                            = $value[7];
-                $acceptanceMapping                     = [
-                    'No'      => 0,
-                    'Not Yet' => 1,
-                    'Yes'     => 2
-                ];
-                $enrollmentMainData['is_accept']       = $acceptanceMapping[$isAccepted] ?? null;
-                $enrollmentMainData['grade_id']        = $this->getGradeId($value[3]);
-                $enrollmentMainData['registration_no'] = $this->generateRegistrationId();
-                $enrollmentMainData['progress']        = $value[6];
-
-                // -- Enrollment detail data
-                $enrollmentDetails['academic_year']           = $value[0];
-                $enrollmentDetails['registration_student_id'] = $this->generateRegistrationId();
-                $enrollmentDetails['product_id']              = $package?->id;
-
-                // -- Enrollment Student Registration
-                $academicYear = trim($value[0]);
-                if (strpos($academicYear, '/') !== false) {
-                    [$startYear, $endYear] = explode('/', $academicYear);
-                    $enrollmentStudentRegister['first_start_year'] = intval($startYear);
-                    $enrollmentStudentRegister['first_end_year'] = intval($endYear);
-                } else {
-                    $enrollmentStudentRegister['first_start_year'] = null;
-                    $enrollmentStudentRegister['first_end_year'] = null;
-                }
-
-                $enrollmentStudentRegister['term'] = !empty($value[27]) ? $value[27] : 'Default Term';
-                $enrollmentStudentRegister['database'] = $value[10];
-                $enrollmentStudentRegister['req_date'] = convert_date_excel($value[11]);
-                $enrollmentStudentRegister['validation_date'] = convert_date_excel($value[12]);
-                $enrollmentStudentRegister['student_status'] = $value[13];
-                $enrollmentStudentRegister['pic_membership'] = $value[14];
-
-                // -- Final process of data
-                 $enrollmentData[] = [
-                    'contact'                     => $contactData,
-                    'enrollment_main'             => $enrollmentMainData,
-                    'enrollment_detail'           => $enrollmentDetails,
-                    'enrollment_student_register' => $enrollmentStudentRegister,
-                    'product_name'                => $productData,
-                    'transactions'                => $transactions,
-                    'discounts'                   => $discountFinal,
-                    'package'  => $package
-                ];
-            }
+            $requiredFields = [
+                'Registration ID',
+                'Academic Year',
+                'School Location',
+                'Alias School',
+                'Apply for Grade',
+                'Student Name',
+                'Progress',
+                'Accepted?'
+            ];
             DB::beginTransaction();
+            $is_valid = true;
+            $error_msg = '';
+            foreach ($importedData as $key => $value) {
+                $row = $key + 1;
+
+
+                if (count($value) !== count($requiredFields)) {
+                    $is_valid = false;
+                    $error_msg = "The number of columns in row {$row} does not match the required template.";
+                    break;
+                }
+
+                foreach ($requiredFields as $index => $field) {
+                    if (empty($value[$index])) {
+                        $is_valid = false;
+                        $error_msg = "The column '{$field}' in row {$row} cannot be empty.";
+                        break 2;
+                    }
+                }
+
+                if (!is_numeric($value[0])) {
+                    $is_valid = false;
+                    $error_msg = "The 'Registration ID' column in row {$row} must be a numeric value.";
+                    break;
+                }
+
+                if (!preg_match('/^\d{4}\/\d{4}$/', $value[1])) {
+                    $is_valid = false;
+                    $error_msg = "The 'Academic Year' column in row {$row} must follow the format 'YYYY/YYYY'.";
+                    break;
+                }
+
+                if (!is_string($value[2]) || strlen($value[2]) > 255) {
+                    $is_valid = false;
+                    $error_msg = "The 'School Location' column in row {$row} must be a string with a maximum of 255 characters.";
+                    break;
+                }
+
+                if (!is_string($value[3]) || strlen($value[3]) > 50) {
+                    $is_valid = false;
+                    $error_msg = "The 'Alias School' column in row {$row} must be a string with a maximum of 50 characters.";
+                    break;
+                }
+
+                if (!is_numeric($value[4])) {
+                    $is_valid = false;
+                    $error_msg = "The 'Apply for Grade' column in row {$row} must be a numeric value.";
+                    break;
+                }
+
+                if (!is_string($value[5]) || strlen($value[5]) > 255) {
+                    $is_valid = false;
+                    $error_msg = "The 'Student Name' column in row {$row} must be a string with a maximum of 255 characters.";
+                    break;
+                }
+
+                if (!in_array($value[6], ['Not Started', 'In Progress', 'Completed', 'Cancelled'])) {
+                    $is_valid = false;
+                    $error_msg = "The 'Progress' column in row {$row} must be one of the following values: 'Not Started', 'In Progress', 'Completed', 'Cancelled'.";
+                    break;
+                }
+
+                if (!in_array($value[7], ['Yes', 'No', 'Waiting'])) {
+                    $is_valid = false;
+                    $error_msg = "The 'Accepted?' column in row {$row} must be one of the following values: 'Yes', 'No', 'Waiting'.";
+                    break;
+                }
+
+
+                // Generate atau cari produk berdasarkan tahun akademik dan grade
+                $package = $this->createOrFindPackage($value[1], $value[4]);
+
+                // Buat atau cari kontak
+                $contact = $this->createOrFindContact($value);
+
+                // Buat registrasi siswa
+                $studentRegistration = $this->createStudentRegistration($value);
+
+                // Buat detail enrollment
+                $enrollmentDetail = $this->createEnrollmentDetail(
+                    $contact, 
+                    $studentRegistration, 
+                    $value[1]  // Academic Year
+                );
+
+                // Buat manajemen enrollment
+                $this->createEnrollmentManagement(
+                    $enrollmentDetail, 
+                    $value[4],   // Apply for Grade
+                    $value[6],   // Progress
+                    $value[7]    // Accepted?
+                );
+
+                // Proses transaksi jika ada informasi pembayaran
+                $this->processTransaction($contact, $value, $package);
+            }
+
             if ($is_valid) {
                 DB::commit();
-               $this->saveBulkContactWithTransactions($enrollmentData);
+                return [
+                    'success' => 1,
+                    'msg' => __('lang_v1.success')
+                ];
             } else {
-               throw new \RuntimeException($error_msg);
+                DB::rollBack();
+                return [
+                    'success' => 0,
+                    'msg' => $error_msg
+                ];
             }
-            return [
-                'success'   => 1,
-                'msg' => __('lang_v1.success'),
-            ];
-            } catch (\Exception $e) {
-          //  dd($e->getMessage());
-
+        } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            \Log::error('Import Error: ' . $e->getMessage());
             return [
-               'success' => 0,
-               'msg'     => $error_msg,
-           ];
+                'success' => 0,
+                'msg' => $e->getMessage()
+            ];
         }
     }
+
+    private function createOrFindPackage($academicYear, $grade)
+    {
+        $packageName = "Enrollment {$academicYear} - Grade {$grade}";
+        
+        $existingPackage = Product::where('name', $packageName)->first();
+        if ($existingPackage) {
+            return $existingPackage;
+        }
+
+        return Product::create([
+            'name' => $packageName,
+            'business_id' => request()->session()->get('user.business_id'),
+            'created_by' => request()->session()->get('user.id'),
+            'type' => 'single',
+            'unit_id' => 1,  // Default unit
+            'enable_stock' => 0
+        ]);
+    }
+
+    private function createOrFindContact($value)
+    {
+        return Contact::firstOrCreate(
+            [
+                'first_name' => $value[5],  // Student Name
+                'business_id' => request()->session()->get('user.business_id')
+            ],
+            [
+                'type' => 'customer',
+                'name' => $value[5],
+                'email' => $value[8] ?? null,
+                'mobile' => $value[9] ?? null,
+                'created_by' => request()->session()->get('user.id')
+            ]
+        );
+    }
+
+    private function createStudentRegistration($value)
+    {
+        return EnrollmentStudentRegistrations::create([
+            'id' => $value[0],
+            'academic_year' => $value[1],
+            'school_location' => $value[2],
+            'database' => '',
+            'reg_date' => now(),
+            'validate_date' => now(),
+            'student_status' => 'active',
+            'pic_membership' => '',
+        ]);
+    }
+
+    private function createEnrollmentDetail($contact, $studentRegistration, $academicYear)
+    {
+        return EnrollmentDetails::create([
+            'contact_id' => $contact->id,
+            'registration_student_id' => $studentRegistration->id,
+            'academic_year' => $academicYear
+        ]);
+    }
+
+    private function createEnrollmentManagement($enrollmentDetail, $grade, $progress, $accepted)
+    {
+        $gradeId = $this->getGradeId($grade);
+        
+        return EnrollmentManagements::create([
+            'enrollment_detail_id' => $enrollmentDetail->id,
+            'grade_id' => $gradeId,
+            'progress' => $progress,
+            'is_accept' => $this->mapAcceptanceStatus($accepted),
+            'registration_no' => $this->generateRegistrationId()
+        ]);
+    }
+
+    private function processTransaction($contact, $value, $package)
+    {
+        // Hanya proses transaksi jika ada total amount
+        if (empty($value[10])) {
+            return null;
+        }
+
+        $transaction = Transaction::create([
+            'business_id' => request()->session()->get('user.business_id'),
+            'contact_id' => $contact->id,
+            'type' => 'sell',
+            'status' => 'final',
+            'payment_status' => $value[15] ?? 'due',  // Payment Status
+            'final_total' => $value[10],  // Total Amount
+            'transaction_date' => $value[11] ? date('Y-m-d', strtotime($value[11])) : now(),  // Invoice Date
+            'due_date_at' => $value[12] ? date('Y-m-d', strtotime($value[12])) : null  // Invoice Due Date
+        ]);
+
+        // Tambahkan pembayaran jika ada
+        if ($transaction) {
+            TransactionPayment::create([
+                'transaction_id' => $transaction->id,
+                'amount' => $value[10],
+                'method' => $value[14] ?? 'cash',  // Payment Channel
+                'paid_on' => $value[11] ? date('Y-m-d', strtotime($value[11])) : now()
+            ]);
+        }
+
+        return $transaction;
+    }
+
+
+
+    private function mapAcceptanceStatus($status) {
+        $acceptanceMapping = [
+            'No' => 0,
+            'Not Yet' => 1,
+            'Yes' => 2
+        ];
+        return $acceptanceMapping[$status] ?? null;
+    }
+
 
     /**
      * @param $data
