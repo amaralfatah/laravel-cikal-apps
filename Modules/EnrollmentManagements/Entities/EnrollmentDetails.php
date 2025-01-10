@@ -25,6 +25,11 @@ class EnrollmentDetails extends Model
         return $this->belongsTo(Product::class, 'product_id');
     }
 
+    public function enrollmentManagement()
+    {
+        return $this->hasOne(EnrollmentManagements::class, 'enrollment_detail_id');
+    }
+
     public function enrolmentStudentRegistration():BelongsTo
     {
         return $this->belongsTo(EnrollmentStudentRegistrations::class, 'registration_student_id');

@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
+use Modules\EnrollmentManagements\Entities\EnrollmentDetails;
 use Modules\EnrollmentManagements\Services\ImportService;
 
 class ImportController extends Controller
@@ -90,10 +91,25 @@ class ImportController extends Controller
             }
 
             $result = $this->importService->enrollmentData($filteredData);
-
-            $message = $result['success'] ? $result : ['error' => $result['msg']];
-
-            return redirect('/enrollment/import')->with( 'status', $message )->with('_flash', ['status' => true]);;
+            if ($result['success']) {
+                $displayData = array_map(function($row) {
+                    return [
+                        'registration_id' => $row[0],
+                        'academic_year' => $row[1], 
+                        'school_location' => $row[2],
+                        'alias_school' => $row[3],
+                        'grade' => $row[4],
+                        'student_name' => $row[5],
+                        'progress' => $row[6],
+                        'accepted' => $row[7]
+                    ];
+                }, $filteredData);
+                return redirect('/enrollment/import')
+                    ->with($result)
+                    ->with('imported_data', $displayData);
+            }
+            
+            return redirect('/enrollment/import')->with('status', $result);
         } catch (\Exception $e) {
             \Log::emergency("File:" . $e->getFile() . "Line:" . $e->getLine() . "Message:" . $e->getMessage());
 
