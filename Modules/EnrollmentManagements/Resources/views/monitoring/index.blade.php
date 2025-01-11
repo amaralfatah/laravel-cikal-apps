@@ -44,7 +44,7 @@
                                         <div class="form-group">
                                             {!! Form::label('progress', __('Progress') . ':') !!}
                                             {!! Form::select('progress', 
-                                                ['Pending' => 'Pending', 'Process' => 'Process', 'Completed' => 'Completed'], 
+                                                ['In Progress' => 'In Progress', 'Not Started' => 'Not Started', 'Completed' => 'Completed', 'Cancelled' => 'Cancelled'], 
                                                 null, 
                                                 ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => 'All Progress']
                                             ) !!}
