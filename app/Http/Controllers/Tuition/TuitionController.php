@@ -77,7 +77,7 @@ class TuitionController extends Controller
         $businessUnits = BusinessUnits::forDropdown($business_id, false);
 
         if (\request()->ajax()) {
-            $sell = $this->transactionUtil->getListSells($business_id, 'sell');
+            $sell = $this->transactionUtil->getTuitionListSells($business_id, 'sell');
             $sell->where('transactions.invoice_type', 'tuition_fee');
             $sell->addSelect('transactions.invoice_type', 'transactions.grade', 'transactions.period', 'transactions.discount_ctm', 'transactions.discount_sibling', 'transactions.discount_annual', 'transactions.discount_other');
 
