@@ -222,10 +222,13 @@
                                         <th>{{ __('lang_v1.budget_processing_date') }}</th>
                                         <th>{{ __('lang_v1.budget_paid_date') }}</th>
                                         <th>Requiring attention</th>
+                                        <th>Business Sites</th>
                                         <th>Business Units</th>
+                                        <th>Department</th>
                                         <th>Description</th>
                                         <th>Invoice</th>
                                         <th>Added By</th>
+                                        <th>Users Requestor</th>
                                         <th>{{ __('Vendor Name') }}</th>
                                         <th>{{ __('Vendor Email') }}</th>
                                         <th>{{ __('Vendor Phone Number') }}</th>
@@ -560,11 +563,19 @@
                         name: 'budget_requests.payment_type'
                     },
                     {
+                        data: 'entities_name',
+                        name: 'entities_name',
+                    },
+                    {
                         data: 'units_name',
                         name: 'bu.name',
                         render: function(data, type, row, meta) {
                             return data ? data : 'Multiple Unit';
                         }
+                    },
+                    {
+                        data: 'categories_name',
+                        name: 'categories_name'
                     },
                     {
                         data: 'desc',
@@ -577,6 +588,10 @@
                     {
                         data: 'added_by',
                         name: 'users.first_name'
+                    },
+                    {
+                        data: 'user_mail',
+                        name: 'users.user_mail'
                     },
                     {
                         data: 'vendor_name',

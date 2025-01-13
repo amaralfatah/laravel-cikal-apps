@@ -31,9 +31,8 @@ class MonitoringController extends Controller
             return $this->monitoringService->ajax()->getTable($businessId);
         }
         $packages = Product::pluck('name', 'name')->toArray();
-        $statuses = EnrollmentStudentRegistrations::pluck('student_status', 'student_status')->toArray();
 
-        return view('enrollmentmanagements::monitoring.index', compact('packages', 'statuses'));
+        return view('enrollmentmanagements::monitoring.index', compact('packages'));
     }
 
     /**
