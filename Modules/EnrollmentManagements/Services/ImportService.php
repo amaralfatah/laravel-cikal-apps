@@ -151,7 +151,7 @@ class ImportService
                     break;
                 }
 
-                if (!in_array($value[7], ['Yes', 'No', 'Waiting'])) {
+                if (!in_array($value[7], ['Yes', 'No'])) {
                     $is_valid = false;
                     $error_msg = "The 'Accepted?' column in row {$row} must be one of the following values: 'Yes', 'No', 'Waiting'.";
                     break;

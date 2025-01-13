@@ -486,6 +486,7 @@ class BudgetService
                 DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
                 'budget_requests.id as id',
                 'bl.name as entities_name',
+                'categories.name as categories_name',
                 'bls.name as sites_name',
                 'bu.name as units_name',
                 'budget_requests.desc',
@@ -537,6 +538,7 @@ class BudgetService
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
             ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+            ->leftJoin('categories', 'budget_requests.category_id', '=', 'categories.id')
             ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
             ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
             ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')

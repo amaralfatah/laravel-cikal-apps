@@ -59,17 +59,7 @@
                                                 'placeholder' => 'Pilih Package'
                                             ]) !!}
                                         </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            {!! Form::label('status', __('Status') . ':') !!}
-                                            {!! Form::select('status', $statuses, null, [
-                                                'class' => 'form-control select2',
-                                                'style' => 'width:100%',
-                                                'placeholder' => 'Pilih Status'
-                                            ]) !!}
-                                        </div>
-                                    </div>                                    
+                                    </div>                                
                                 </div>
                             </div>
                         </div>
@@ -137,7 +127,6 @@
                     data: function(d) {
                         d.progress = $('#progress').val();
                         d.package = $('#package').val(); 
-                        d.status = $('#status').val();
                         // Tambahkan filter lain jika diperlukan
                     }
                 },
@@ -337,7 +326,7 @@
             });
 
 
-            $('#progress, #package, #status').change(function() {
+            $('#progress, #package').change(function() {
                 monitoringTable.ajax.reload();
             });
         });
