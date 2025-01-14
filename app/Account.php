@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB as FacadesDB;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class Account extends Model
 {
@@ -198,4 +199,11 @@ class Account extends Model
 	{
 		return $this->belongsTo(\App\AccountType::class, 'account_type_id');
 	}
+
+    // App/Models/Account.php
+    public function chartOfAccounts()
+    {
+        return $this->hasMany(ChartOfAccount::class, 'accounting_code', 'account_bank_codes');
+    }
+
 }
