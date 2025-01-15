@@ -549,7 +549,7 @@ class BudgetViewDataService
 
         $paymentTypes = (new TransactionUtil())->payment_types(false, true);
         $shareRate = [];
-
+        \Log::info('VAT ?? : ' . $query->taxRate);
         return compact('query', 'dataTable', 'shareRate', 'paymentTypes', 'budgetApprovalStatus', 'owner', 'userContact', 'invoiceTypes', 'approvedByCreator', 'approvedByOwner');
     }
 
