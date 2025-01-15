@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Media;
+use App\TaxRate;
 use App\User;
 use App\Utils\ModuleUtil;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Modules\Accounting\Entities\ChartOfAccount;
 
 class UserController extends Controller
 {
@@ -46,11 +48,14 @@ class UserController extends Controller
 		$user             = User::where ( 'id', $user_id )->with ( [ 'media' ] )->first ();
 		$config_languages = config ( 'constants.langs' );
 		$languages        = [];
+		$business_id = request()->session()->get('user.business_id');
+		$coa = ChartOfAccount::forDropdown($business_id);
+		$taxRates = TaxRate::forDropdown($business_id);
 		foreach ($config_languages as $key => $value) {
 			$languages[$key] = $value['full_name'];
 		}
 
-		return view ( 'user.profile', compact ( 'user', 'languages' ) );
+		return view ( 'user.profile', compact ( 'user', 'languages' , 'coa','taxRates'));
 	}
 
 	/**
