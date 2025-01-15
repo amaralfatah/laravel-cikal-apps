@@ -1544,6 +1544,7 @@
                 const coaSubId = detailBR?.coa_sub_id ?? null;
                 const quantity = detailBR?.quantity ?? null;
                 // const finalAmount = detailBR?.final_amount ?? null;
+                const desc = $('#desc').val();
 
                 const data = {
                     employeeName,
@@ -1569,6 +1570,7 @@
                     quantity,
                     isAutoCalculateWht,
                     customWhtTaxAmount,
+                    desc,
                 };
 
                 var ladda = Ladda.create(document.querySelector('.ladda-button'));
