@@ -175,8 +175,40 @@ class TaxService
             })->setRowClass(function ($row) {
                 return is_null($row->tax_rate_id) ? 'bg-danger' : '';
             })
+            ->addColumn('vendor_name', function ($row) {
+                $name = $row->budget_type == '2' ? optional($row->userContact)->first_name . ' ' . optional($row->userContact)->last_name : null;
+                return $row->budget_type == '2' ? $name : optional($row->contact)->supplier_business_name;
+            })
+            ->addColumn('vendor_email', function ($row) {
+                $email = $row->budget_type == '2' ? optional($row->userContact)->email : null;
+                return  $row->budget_type == '2' ? $email : optional($row->contact)->email;
+            })
+            ->addColumn('vendor_phone_number', function ($row) {
+                $contact_number = $row->budget_type == '2' ? optional($row->userContact)->contact_number : null;
+                return $row->budget_type == '2' ? $contact_number : optional($row->contact)->mobile;
+            })
+            ->addColumn('vendor_tax_number', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $taxPayerId = $bank_details ? optional($bank_details)->tax_payer_id : null;
+                return $row->budget_type == '2' ? $taxPayerId : optional($row->contact)->tax_number;
+            })
+            ->addColumn('vendor_bank_name', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $bank_name = $bank_details ? optional($bank_details)->bank_name : null;
+                return $row->budget_type == '2' ? $bank_name : optional($row->contact)->custom_field2;
+            })
+            ->addColumn('vendor_bank_accounts', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_number = $bank_details ? optional($bank_details)->account_number : null;
+                return $row->budget_type == '2' ? $account_number : optional($row->contact)->custom_field1;
+            })
+            ->addColumn('vendor_bank_account_holder', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_holder_name = $bank_details ? optional($bank_details)->account_holder_name : null;
+                return $row->budget_type == '2' ? $account_holder_name : optional($row->contact)->custom_field3;
+            })
             ->rawColumns([
-                'action', 'budget_no', 'amount', 'final_total', 'tax_rate_name', 'date', 'status', 'status_payment', 'approval_creator',
+                'action', 'budget_no', 'amount', 'final_total', 'tax_rate_name', 'date', 'status', 'status_payment', 'vendor_name', 'approval_creator',
                 'approval_owner', 'approval_controller', 'report_documents'
             ])
             ->toJson();
@@ -303,8 +335,40 @@ class TaxService
             })->setRowClass(function ($row) {
                 return is_null($row->tax_rate_id) ? 'bg-danger' : '';
             })
+            ->addColumn('vendor_name', function ($row) {
+                $name = $row->budget_type == '2' ? optional($row->userContact)->first_name . ' ' . optional($row->userContact)->last_name : null;
+                return $row->budget_type == '2' ? $name : optional($row->contact)->supplier_business_name;
+            })
+            ->addColumn('vendor_email', function ($row) {
+                $email = $row->budget_type == '2' ? optional($row->userContact)->email : null;
+                return  $row->budget_type == '2' ? $email : optional($row->contact)->email;
+            })
+            ->addColumn('vendor_phone_number', function ($row) {
+                $contact_number = $row->budget_type == '2' ? optional($row->userContact)->contact_number : null;
+                return $row->budget_type == '2' ? $contact_number : optional($row->contact)->mobile;
+            })
+            ->addColumn('vendor_tax_number', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $taxPayerId = $bank_details ? optional($bank_details)->tax_payer_id : null;
+                return $row->budget_type == '2' ? $taxPayerId : optional($row->contact)->tax_number;
+            })
+            ->addColumn('vendor_bank_name', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $bank_name = $bank_details ? optional($bank_details)->bank_name : null;
+                return $row->budget_type == '2' ? $bank_name : optional($row->contact)->custom_field2;
+            })
+            ->addColumn('vendor_bank_accounts', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_number = $bank_details ? optional($bank_details)->account_number : null;
+                return $row->budget_type == '2' ? $account_number : optional($row->contact)->custom_field1;
+            })
+            ->addColumn('vendor_bank_account_holder', function ($row) {
+                $bank_details = $row->budget_type == '2' ? json_decode(optional($row->userContact)->bank_details) : null;
+                $account_holder_name = $bank_details ? optional($bank_details)->account_holder_name : null;
+                return $row->budget_type == '2' ? $account_holder_name : optional($row->contact)->custom_field3;
+            })
             ->rawColumns([
-                'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'approval_creator',
+                'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'vendor_name', 'approval_creator',
                 'approval_owner', 'approval_controller', 'report_documents'
             ])
             ->make();

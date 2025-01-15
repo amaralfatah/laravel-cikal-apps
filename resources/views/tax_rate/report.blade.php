@@ -138,6 +138,13 @@
                                                             <th>{{ __('Approve controller') }}</th>
                                                             <th>{{ __('Reported Documents') }}</th>
                                                             <th>Added By</th>
+                                                            <th>{{ __('Vendor Name') }}</th>
+                                                            <th>{{ __('Vendor Email') }}</th>
+                                                            <th>{{ __('Vendor Phone Number') }}</th>
+                                                            <th>{{ __('Vendor Tax Number') }}</th>
+                                                            <th>{{ __('Vendor Bank Name') }}</th>
+                                                            <th>{{ __('Vendor Bank No') }}</th>
+                                                            <th>{{ __('Vendor Bank Account Holder') }}</th>
                                                             <th>Invoice</th>
                                                             <th>Description</th>
                                                         </tr>
@@ -668,6 +675,34 @@
                         name: 'users.surname'
                         // name: 'added_by'
                         // searchable: false,
+                    },
+                    {
+                        data: 'vendor_name',
+                        name: 'vendor_name'
+                    },
+                    {
+                        data: 'vendor_email',
+                        name: 'vendor_email'
+                    },
+                    {
+                        data: 'vendor_phone_number',
+                        name: 'vendor_phone_number'
+                    },
+                    {
+                        data: 'vendor_tax_number',
+                        name: 'vendor_tax_number'
+                    },
+                    {
+                        data: 'vendor_bank_name',
+                        name: 'vendor_bank_name'
+                    },
+                    {
+                        data: 'vendor_bank_accounts',
+                        name: 'vendor_bank_accounts'
+                    },
+                    {
+                        data: 'vendor_bank_account_holder',
+                        name: 'vendor_bank_account_holder'
                     },
                     {
                         data: 'invoice_type_name',
