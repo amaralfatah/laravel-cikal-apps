@@ -95,8 +95,29 @@ class TaxRateController extends Controller
         $business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
         $businessUnits = BusinessUnits::forDropdown($business_id, true);
+        $tax_rates = TaxRate::where('tax_rates.business_id', $business_id)
+        ->select([
+            'tax_rates.tax_object_desc',
+            'tax_rates.tax_object_code', 
+            'tax_rates.amount',
+            'tax_rates.amount_non_npwp',
+            'tax_rates.name',
+            'coa.name as coa_name',
+            'coa.accounting_code as coa_code',
+            'tax_rates.id',
+            'tax_rates.for_tax_group',
+            'coa.id as coa_id',
+        ])
+        ->leftjoin('chart_of_accounts as coa', 'tax_rates.coa_id', '=', 'coa.id')
+        ->where('tax_rates.is_tax_group', '0')
+        ->get();
+    
+        $withholding_taxes = $tax_rates->mapWithKeys(function ($tax_rate) {
+            $description = $tax_rate->name . ' -  ' . $tax_rate->tax_object_desc;
+            return [$tax_rate->id => $description ?: 'No-WHT'];
+        })->unique()->toArray();
 
-        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId', 'ftaStatus'));
+        return view('tax_rate.index', compact('business_locations', 'businessSites', 'businessUnits', 'countTransactionWithTaxId', 'countTransactionWithoutTaxId', 'ftaStatus', 'withholding_taxes'));
     }
 
     /**
@@ -385,11 +406,13 @@ class TaxRateController extends Controller
                 ->with([
                     'transactions:id,ref_no,payment_status',
                     'contact',
-                    'userContact:id,first_name,last_name,email,bank_details',
+                    'userContact:id,first_name,last_name,email,contact_number,bank_details',
                     'taxRate',
                     'ftaStatuses' => function ($query) {
                         $query->withoutGlobalScope('isShow');
                     },
+                    'transactionPayments',
+                    'transactions',
                     'budgetTypes',
                     'invoiceTypes'
                 ])->where(function ($query) {
@@ -456,6 +479,39 @@ class TaxRateController extends Controller
                     $payments->where('fta_status.status_id', request()->fta_status);
                 });
             }
+
+            if (request()->filled('withholding_tax_id')) {
+                $query->where(function($query) {
+                    $withholding_tax_id = request()->withholding_tax_id;
+                    \Log::info('Withholding Tax ID: ' . $withholding_tax_id);
+                    $query->where(function($q) use ($withholding_tax_id) {
+                        // Untuk budget_type = 2 (Employee)
+                        $q->where('budget_requests.budget_type', '2')
+                        ->whereHas('userContact', function($q) use ($withholding_tax_id) {
+                            $q->whereRaw("CAST(JSON_EXTRACT(bank_details, '$.tax_rate_id') AS UNSIGNED) = ?", [$withholding_tax_id]);
+                        });
+                    })
+                    ->orWhere(function($q) use ($withholding_tax_id) {
+                        // Untuk budget_type != 2 (Vendor)
+                        $q->where('budget_requests.budget_type', '!=', '2')
+                        ->whereHas('contact', function($q) use ($withholding_tax_id) {
+                            $q->whereHas('taxRate', function($q) use ($withholding_tax_id) {
+                                $q->where('id', $withholding_tax_id);
+                            });
+                        });
+                    });
+                });
+            }
+
+            if (request()->filled('vat_filter')) {
+                $vatFilter = request()->vat_filter;
+                if ($vatFilter === 'yes') {
+                    $query->whereHas('taxRate');
+                } elseif ($vatFilter === 'no') {
+                    $query->whereDoesntHave('taxRate');
+                }
+            }
+            
 
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
                 $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
@@ -737,8 +793,10 @@ class TaxRateController extends Controller
                 ->with([
                     'transactions:id,ref_no,payment_status',
                     'contact',
-                    'userContact:id,first_name,last_name,email,bank_details',
+                    'userContact:id,first_name,last_name,email,contact_number,bank_details',
                     'taxRate',
+                    'transactionPayments',
+                    'transactions',
                     'budgetTypes',
                     'invoiceTypes'
                 ]);

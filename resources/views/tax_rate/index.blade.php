@@ -111,6 +111,44 @@
                                         </div>
                                     </div>
                                 @endif
+                                <!-- Filter VAT -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('vat_filter', __('VAT') . ':') !!}
+                                        {!! Form::select('vat_filter', 
+                                            [
+                                                '' => __('All VAT'),
+                                                'yes' => 'Yes',
+                                                'no' => 'No'
+                                            ],
+                                            null,
+                                            [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-placeholder' => __('All VAT'),
+                                                'data-allow-clear' => 'true'
+                                            ]
+                                        ) !!}
+                                    </div>
+                                </div>
+
+                                <!-- Filter Withholding Tax Description -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        {!! Form::label('withholding_tax_id', __('Withholding Tax') . ':') !!}
+                                        {!! Form::select(
+                                            'withholding_tax_id',
+                                            ['' => __('All Withholding Tax')] + $withholding_taxes,
+                                            null,
+                                            [
+                                                'class' => 'form-control select2',
+                                                'style' => 'width:100%',
+                                                'data-placeholder' => __('Select Withholding Tax'),
+                                                'data-allow-clear' => 'true'
+                                            ]
+                                        ) !!}
+                                    </div>
+                                </div>
                                 @if (!empty($sources))
                                     <div class="col-md-3">
                                         <div class="form-group">
@@ -154,6 +192,13 @@
                                         <th>Note Needs Correction</th>
                                         <th>Invoice Type</th>
                                         <th>Added By</th>
+                                        <th>{{ __('Vendor Name') }}</th>
+                                        <th>{{ __('Vendor Email') }}</th>
+                                        <th>{{ __('Vendor Phone Number') }}</th>
+                                        <th>{{ __('Vendor Tax Number') }}</th>
+                                        <th>{{ __('Vendor Bank Name') }}</th>
+                                        <th>{{ __('Vendor Bank No') }}</th>
+                                        <th>{{ __('Vendor Bank Account Holder') }}</th>
                                         <th>Description</th>
                                     </tr>
                                 </thead>
@@ -329,6 +374,15 @@
                 budget_table.ajax.reload();
             });
 
+            $('#withholding_tax_id').on('change', function() {
+                budget_table.ajax.reload();
+            });
+
+            $('#vat_filter').on('change', function() {
+                budget_table.ajax.reload();
+            });
+
+
             budget_table = $('#tax-budget-table').DataTable({
                 processing: true,
                 serverSide: true,
@@ -351,6 +405,8 @@
                         d.location_id = $('#tax_list_filter_location_id').val();
                         d.business_units_id = $('#tax_list_filter_unit_id').val();
                         d.fta_status = $('#fta_status').val();
+                        d.withholding_tax_id = $('#withholding_tax_id').val();
+                        d.vat_filter = $('#vat_filter').val();
 
                         if ($('#tax_list_filter_source').length) {
                             d.source = $('#tax_list_filter_source').val();
@@ -440,6 +496,34 @@
                     {
                         data: 'added_by',
                         name: 'users.first_name'
+                    },
+                    {
+                        data: 'vendor_name',
+                        name: 'vendor_name'
+                    },
+                    {
+                        data: 'vendor_email',
+                        name: 'vendor_email'
+                    },
+                    {
+                        data: 'vendor_phone_number',
+                        name: 'vendor_phone_number'
+                    },
+                    {
+                        data: 'vendor_tax_number',
+                        name: 'vendor_tax_number'
+                    },
+                    {
+                        data: 'vendor_bank_name',
+                        name: 'vendor_bank_name'
+                    },
+                    {
+                        data: 'vendor_bank_accounts',
+                        name: 'vendor_bank_accounts'
+                    },
+                    {
+                        data: 'vendor_bank_account_holder',
+                        name: 'vendor_bank_account_holder'
                     },
                     {
                         data: 'desc',
