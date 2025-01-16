@@ -5268,94 +5268,46 @@ class TransactionUtil extends Util
 		return $sells;
 	}
 
-    public function getTuitionListSells($business_id, $sale_type = 'sell')
-    {
-        $sells = Transaction::leftJoin('contacts', 'transactions.contact_id', '=', 'contacts.id')
-            ->leftJoin('transaction_sell_lines as tsl', function ($join) {
-                $join->on('transactions.id', '=', 'tsl.transaction_id')
-                    ->whereNull('tsl.parent_sell_line_id');
-            })
-            ->leftJoin('users as u', 'transactions.created_by', '=', 'u.id')
-            ->leftJoin('users as ss', 'transactions.res_waiter_id', '=', 'ss.id')
-            ->leftJoin('users as dp', 'transactions.delivery_person', '=', 'dp.id')
-            ->leftJoin('res_tables as tables', 'transactions.res_table_id', '=', 'tables.id')
-            ->join('business_locations AS bl', 'transactions.location_id', '=', 'bl.id')
-            ->join('business_locations_sites AS ba', 'transactions.business_sites_id', '=', 'ba.id')
-            ->join('business_units AS bi', 'transactions.business_units_id', '=', 'bi.id')
-            ->leftJoin('transactions AS SR', 'transactions.id', '=', 'SR.return_parent_id')
-            ->leftJoin('types_of_services AS tos', 'transactions.types_of_service_id', '=', 'tos.id')
-            ->where('transactions.business_id', $business_id)
-            ->where('transactions.type', $sale_type)
-            ->where('transactions.status', 'final')
-            ->where('transactions.invoice_type', 'tuition_fee')
-            ->select(
-                'transactions.id',
-                'transactions.transaction_date',
-                'transactions.type',
-                'transactions.is_direct_sale',
-                'transactions.invoice_no',
-                'transactions.invoice_no as invoice_no_text',
-                'contacts.name',
-                'contacts.mobile',
-                'contacts.contact_id',
-                'contacts.supplier_business_name',
-                'transactions.status',
-                'transactions.payment_status',
-                'transactions.final_total',
-                'transactions.tax_amount',
-                'transactions.discount_amount',
-                'transactions.discount_type',
-                'transactions.total_before_tax',
-                'transactions.rp_redeemed',
-                'transactions.rp_redeemed_amount',
-                'transactions.rp_earned',
-                'transactions.types_of_service_id',
-                'transactions.shipping_status',
-                'transactions.pay_term_number',
-                'transactions.pay_term_type',
-                'transactions.additional_notes',
-                'transactions.staff_note',
-                'transactions.shipping_details',
-                'transactions.document',
-                'transactions.shipping_custom_field_1',
-                'transactions.shipping_custom_field_2',
-                'transactions.shipping_custom_field_3',
-                'transactions.shipping_custom_field_4',
-                'transactions.shipping_custom_field_5',
-                'transactions.custom_field_1',
-                'transactions.custom_field_2',
-                'transactions.custom_field_3',
-                'transactions.custom_field_4',
-                'ba.name as business_site',
-                'bi.name as business_unit',
-                DB::raw('DATE_FORMAT(transactions.transaction_date, "%Y/%m/%d") as sale_date'),
-                DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by"),
-                DB::raw('(SELECT SUM(IF(TP.is_return = 1,-1*TP.amount,TP.amount)) FROM transaction_payments AS TP WHERE TP.transaction_id=transactions.id) as total_paid'),
-                'bl.name as business_location',
-                DB::raw('COUNT(SR.id) as return_exists'),
-                DB::raw('(SELECT SUM(TP2.amount) FROM transaction_payments AS TP2 WHERE TP2.transaction_id=SR.id) as return_paid'),
-                DB::raw('COALESCE(SR.final_total, 0) as amount_return'),
-                'SR.id as return_transaction_id',
-                'tos.name as types_of_service_name',
-                'transactions.service_custom_field_1',
-                DB::raw('COUNT(DISTINCT tsl.id) as total_items'),
-                DB::raw("CONCAT(COALESCE(ss.surname, ''),' ',COALESCE(ss.first_name, ''),' ',COALESCE(ss.last_name,'')) as waiter"),
-                'tables.name as table_name',
-                DB::raw('SUM(tsl.quantity - tsl.so_quantity_invoiced) as so_qty_remaining'),
-                'transactions.is_export',
-                DB::raw("CONCAT(COALESCE(dp.surname, ''),' ',COALESCE(dp.first_name, ''),' ',COALESCE(dp.last_name,'')) as delivery_person"),
-                'transactions.invoice_type',
-                'transactions.grade',
-                'transactions.period',
-                'transactions.discount_ctm',
-                'transactions.discount_sibling',
-                'transactions.discount_annual',
-                'transactions.discount_other'
-            )
-            ->groupBy('transactions.id');
-
-        return $sells;
-    }
+//    public function getTuitionListSells($business_id, $sale_type = 'sell')
+//    {
+//        $sells = Transaction::leftJoin('contacts', 'transactions.contact_id', '=', 'contacts.id')
+//            ->leftJoin('transaction_sell_lines as tsl', function ($join) {
+//                $join->on('transactions.id', '=', 'tsl.transaction_id')
+//                    ->whereNull('tsl.parent_sell_line_id');
+//            })
+//            ->leftJoin('users as u', 'transactions.created_by', '=', 'u.id')
+//            ->join('business_locations AS bl', 'transactions.location_id', '=', 'bl.id')
+//            ->join('business_locations_sites AS ba', 'transactions.business_sites_id', '=', 'ba.id')
+//            ->join('business_units AS bi', 'transactions.business_units_id', '=', 'bi.id')
+//            ->where('transactions.business_id', $business_id)
+//            ->where('transactions.type', $sale_type)
+//            ->where('transactions.status', 'final')
+//            ->select([
+//                'transactions.id',
+//                'contacts.contact_id as student_id',
+//                'contacts.name as student_name',
+//                'transactions.transaction_date',
+//                'bl.name as school_location',
+//                'ba.alias as alias_school',
+//                'bi.name as bu_name',
+//                'transactions.grade',
+//                'transactions.pay_term_number',
+//                'transactions.pay_term_type',
+//                'transactions.discount_ctm',
+//                'transactions.discount_sibling',
+//                DB::raw('0 as discount_marketing'),
+//                'transactions.discount_annual',
+//                'transactions.discount_other',
+//                'transactions.invoice_no',
+//                'transactions.due_date_at',
+//                'transactions.final_total',
+//                'transactions.invoice_type',
+//                'transactions.period'
+//            ])
+//            ->groupBy('transactions.id');
+//
+//        return $sells;
+//    }
 
 
     /**

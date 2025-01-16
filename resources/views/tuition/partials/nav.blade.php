@@ -24,17 +24,16 @@
             </ul>
 
             <ul class="nav navbar-nav">
-                <li @if (request()->segment(1) == 'import') class="active" @endif>
-                    <a href="{{ route('tuition.import') }}">{{ __('Import') }}</a>
-                </li>
-            </ul>
-
-            <ul class="nav navbar-nav">
                 <li @if (request()->segment(1) == 'other-payments') class="active" @endif>
                     <a href="{{ route('tuition.other-payments') }}">{{ __('lang_v1.other_payments') }}</a>
                 </li>
             </ul>
 
+            <ul class="nav navbar-nav">
+                <li @if (request()->segment(1) == 'import') class="active" @endif>
+                    <a href="{{ route('tuition.import') }}">{{ __('Import') }}</a>
+                </li>
+            </ul>
         </div>
     </div>
 </nav>

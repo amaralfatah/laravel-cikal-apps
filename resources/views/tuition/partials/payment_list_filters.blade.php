@@ -2,7 +2,7 @@
 <div class="col-md-3">
     <div class="form-group">
         {!! Form::label('payment_list_filter_location_id',  __('Business Entities') . ':') !!}
-        {!! Form::select('payment_list_filter_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+        {!! Form::select('payment_list_filter_location_id', $businessLocationSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
     </div>
 </div>
 @endif

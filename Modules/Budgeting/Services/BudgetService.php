@@ -1028,6 +1028,8 @@ class BudgetService
 
     public function updateBudgetRequestDataVerification($budgetId, $data, bool $isHasAccess)
     {
+        \Log::debug('data', $data);
+
         /** masih ada PR jika vendorrnya digaanti di edit di menu data vereificaation makaa haarus query ke masteer vendor dan update dg data vendor teerbarau termaasuk merubah WHT  */
         $budgetRequest = BudgetRequests::where('id', $budgetId)
             ->with(['contact' => function ($query) {
@@ -1097,6 +1099,7 @@ class BudgetService
         // $budgetRequest['expense_id'] = $data['expenseId'];
         $budgetRequest['tax_rate_id'] =  $data['isPPN'] == 'true' ? optional($taxRate)->id : null;
         $budgetRequest['amount'] = $data['finalAmount'];
+        $budgetRequest['desc'] = $data['desc'];
 
         $transaction['total_before_tax'] = $data['taxBasis'];
         // $transaction['total_before_tax'] = $data['taxBasis'] / 1.11; // perubahan sesuai meeting tgl 27 aug 2024 , ada di MoM
