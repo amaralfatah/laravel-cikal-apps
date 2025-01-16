@@ -201,7 +201,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-8 no-padding">
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('amount', __('Total Amount') . ':') !!}<span class="text-danger label-large">*</span>
                                             {!! Form::text('amount', '', [
@@ -212,7 +212,13 @@
                                             ]) !!}
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="max-amount">Max Amount:</label>
+                                            <input class="form-control" style="width: 100%;" placeholder="Max Amount" type="text" value="" id="max-amount" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('quantity', __('Quantity') . ':') !!}<span class="text-danger label-large">*</span>
                                             {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
@@ -2061,6 +2067,82 @@
             }
         }
 
+        function validateAmount() {
+            // Ambil nilai dan bersihkan dari format currency
+            let totalAmount = $('.form-amount-header').val();
+            let maxAmount = $('#max-amount').val();
+
+            // Parse ke numeric dengan menghilangkan format currency
+            totalAmount = parseFloat(cleanValueForMaxAmount(totalAmount)) || 0;
+            maxAmount = parseFloat(cleanValueForMaxAmount(maxAmount)) || 0;
+
+            console.log('Total Amount:', totalAmount); // Debug
+            console.log('Max Amount:', maxAmount); // Debug
+
+            if (totalAmount > maxAmount) {
+                $('.form-amount-header').css('border-color', 'red');
+
+                if (!$('.amount-error-message').length) {
+                    $('.form-amount-header').after(
+                        `<small class="amount-error-message text-danger">
+                    Amount tidak boleh melebihi Max Amount (${formatCurrency(maxAmount)})
+                </small>`
+                    );
+                }
+
+                $('#add-selection').prop('disabled', true);
+                toastr.error(`Amount melebihi batas maksimum (${formatCurrency(maxAmount)})`);
+                return false;
+            } else {
+                $('.form-amount-header').css('border-color', '');
+                $('.amount-error-message').remove();
+                $('#add-selection').prop('disabled', false);
+                return true;
+            }
+        }
+
+        function getMaxAmount() {
+            const businessEntityId = $('#business_entities_id').val();
+            const businessSiteId = $('#business_sites_id').val();
+            const businessUnitId = $('#business_units_id').val();
+
+            if (businessEntityId && businessSiteId) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/budget/get-max-amount',
+                    dataType: 'json',
+                    data: {
+                        business_entities_id: businessEntityId,
+                        business_sites_id: businessSiteId,
+                        business_units_id: businessUnitId || null
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            const formattedAmount = formatCurrency(response.total_amount);
+                            $('#max-amount').val(formattedAmount);
+                            // Revalidate amount setelah max amount update
+                            validateAmount();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error fetching max amount:', error);
+                        $('#max-amount').val('');
+                    }
+                });
+            } else {
+                $('#max-amount').val('');
+            }
+        }
+
+        function cleanValueForMaxAmount(value) {
+            if (!value) return '0';
+
+            return value.toString()
+                .replace(/[^\d.-]/g, '')  // Hapus semua kecuali digit, titik, dan minus
+                .replace(/\./g, '')       // Hapus titik sebagai pemisah ribuan
+                .replace(/,/g, '.');      // Ganti koma dengan titik untuk desimal
+        }
+
         $(function() {
             let currentSplitUnitsValue = $('#split_units').val();
 
@@ -2156,7 +2238,7 @@
             $('#invoice_type').on('change', function() {
                 const selectedInvoiceType = $(this).val();
 
-                // Toggle the units input type 
+                // Toggle the units input type
                 toggleSplitOrSingleUnitSelect2();
 
                 // Toggle split or single unit list
@@ -2330,6 +2412,12 @@
                 e.preventDefault();
 
                 if (id == 'add-selection') {
+
+                    if (!validateAmount()) {
+                        e.preventDefault();
+                        return false;
+                    }
+
                     let data = getAllInput();
                     let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
@@ -2596,6 +2684,30 @@
             });
 
             toggleSplitOrSingleUnitSelect2();
+        });
+
+        $(document).ready(function() {
+
+            $('.form-amount-header').on('input blur', function() {
+                validateAmount();
+            });
+
+            getMaxAmount();
+
+            // Panggil ulang saat business entity berubah
+            $('#business_entities_id').on('change', function() {
+                getMaxAmount();
+            });
+
+            // Panggil ulang saat business site berubah
+            $('#business_sites_id').on('change', function() {
+                getMaxAmount();
+            });
+
+            // Panggil ulang saat business unit berubah
+            $('#business_units_id').on('change', function() {
+                getMaxAmount();
+            });
         });
     </script>
 @endsection

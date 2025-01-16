@@ -474,7 +474,7 @@ class BudgetService
             // ->with(['approval', 'budgetRequestDetails'])
             ->groupBy('budget_no')
             // ->groupBy('brd.id')
-            ->orderBy('budget_requests.id', 'desc');
+            ->orderBy('budget_requests.created_at', 'desc');
     }
 
     public function getDetailBudgetRequestTreasury(): Builder
@@ -549,10 +549,10 @@ class BudgetService
             ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
             ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             ->groupBy('budget_no')
+            ->orderBy('budget_requests.created_at', 'desc')
             ->orderBy('status_priority', 'asc')
             ->orderBy('tc.payment_status', 'desc')
-            ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc')
-            ->orderBy('budget_requests.id', 'asc');
+            ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc');
     }
 
 
@@ -614,6 +614,7 @@ class BudgetService
             ->whereNotNull('bah.business_entities_id')
             // ->where('bah.created_by', $userId)
             ->groupBy('budget_details.id', 'bah.business_entities_id', 'bah.business_sites_id', 'bah.business_units_id', 'bah.coa_id', 'bah.coa_sub_id', 'bah.year', 'bah.month', 'bah.amount')
+            ->orderBy('budget_details.created_at', 'desc')
             ->orderBy('bl.name', 'asc')
             ->orderBy('bls.name', 'asc')
             ->orderBy('bu.name', 'asc')
@@ -942,7 +943,7 @@ class BudgetService
             $approvals = $this->getBudgetApproval(budgetId: $budgetId, type: $type, approvalCreator: $approvalCreator);
             $budgetApproval = BudgetApprovals::create($approvals);
         } catch (\Throwable $th) {
-            throw $th->getMessage();
+            throw new \Exception($th->getMessage());
         }
 
         // the createApproval method to be comment because when approve budget  its also create approve history record to avoid redundant data and more clean and not to big record in approval history table
@@ -1616,57 +1617,7 @@ class BudgetService
         }
     }
 
-    public function dashboardAnalytics($isFilter = null): Builder
-    {
-        // $query = $this->getDetailBudgetRequest()
-        $query = BudgetRequests::query()
-            ->distinct()
-            ->leftJoin('expense_categories', 'expense_categories.id', '=', 'budget_requests.expense_id')
-            ->leftJoin('budgets', 'budgets.chart_of_account_id', '=', 'budget_requests.coa')
-            ->leftJoin('transactions', 'transactions.ref_no', '=', 'budget_requests.budget_no')
-            ->leftJoin('chart_of_accounts', 'chart_of_accounts.id', '=', 'budget_requests.coa')
-            ->whereHas('budget')
-            ->whereHas('transactions', function ($query) {
-                // $query->where('payment_status', 'paid');
-                $query->where('ref_no', 'like', '%BDT%');
-            })
-            ->whereHas('chartOfAccount')
-            ->where('transactions.ref_no', 'like', '%BDT%')
-            // ->groupBy('budgets.category_id')
-            ->groupBy('expense_categories.id')
-            // ->orderBy('budgets.category_id')
-            ->orderBy('expense_categories.code')
-            ->orderBy('expense_categories.name')
-            ->AddSelect(
-                'expense_categories.code as expense_code',
-                'expense_categories.name as expense_name',
-                DB::raw('SUM(budgets.month_1 + budgets.month_2 + budgets.month_3 + budgets.month_4 + budgets.month_5 +
-                                  budgets.month_6 + budgets.month_7 + budgets.month_8 + budgets.month_9 + budgets.month_10 +
-                                  budgets.month_11 + budgets.month_12 + budgets.semester_1 + budgets.semester_2 +
-                                  budgets.quarter_1 + budgets.quarter_2 + budgets.quarter_3 + budgets.quarter_4 +
-                                  budgets.yearly) as sum_month'),
-                DB::raw('SUM(budget_requests.amount) as budget_request_summary'),
-                DB::raw('SUM(transactions.final_total) as actual_sum')
-            );
-        if ($isFilter == 'yes') {
-            $query->where('expense_categories.id', request()->expense_id);
-            // $query->where('budget_requests.business_entities_id', request()->entities_id);
-            $query->when(request()->entities_id, function ($q) {
-                $q->where('budget_requests.business_entities_id', request()->entities_id);
-            });
-            // $query->where('budget_requests.business_sites_id', request()->sites_id);
-            $query->when(request()->sites_id, function ($q) {
-                $q->where('budget_requests.business_sites_id', request()->sites_id);
-            });
-            // $query->where('budget_requests.business_units_id', request()->units_id);
-            $query->when(request()->units_id, function ($q) {
-                $q->where('budget_requests.business_units_id', request()->units_id);
-            });
 
-            // $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
-        }
-        return $query->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date]);
-    }
 
     public function dashboardAnalyticsWithExpenseDetail($isFilter = null): Builder
     {
@@ -2316,6 +2267,7 @@ class BudgetService
                 DB::raw('SUM(IFNULL(z.sum_month, 0)) as sum_month')
             )
             ->groupBy('z.expense_id')
+            ->orderBy('z.created_at', 'desc')
             ->orderBy('z.expense_code')
             ->orderBy('z.expense_name');
 
@@ -2342,6 +2294,7 @@ class BudgetService
             ->whereHas('chartOfAccount')
             ->where('transactions.ref_no', 'like', '%BDT%')
             ->groupBy('expense_categories.id')
+            ->orderBy('budget_requests.created_at', 'desc')
             // ->groupBy('budget_requests.coa')
             ->orderBy('expense_categories.code')
             ->orderBy('expense_categories.name')
@@ -3063,6 +3016,7 @@ class BudgetService
                 DB::raw('SUM(IFNULL(z.sum_month, 0)) as sum_month')
             )
             ->groupBy('z.expense_id')
+            ->orderBy('z.created_at', 'desc')
             ->orderBy('z.expense_code')
             ->orderBy('z.expense_name');
 
