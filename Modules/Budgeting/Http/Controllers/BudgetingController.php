@@ -182,8 +182,20 @@ class BudgetingController extends Controller
                     $q->where('bc.status_id', $props['controller_approval_status']);
                 })
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
-                ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes']);
+                ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes'])
+                ->when($request->has('order'), function($query) use ($request) {
+                    $order = $request->order[0];
+                    $columnIndex = $order['column'];
+                    $columnName = $request->columns[$columnIndex]['name'];
+                    $direction = $order['dir'];
 
+                    if ($columnName) {
+                        $query->orderBy($columnName, $direction);
+                    } else {
+                        // Default sorting jika tidak ada kolom yang dipilih
+                        $query->orderBy('budget_requests.created_at', 'desc');
+                    }
+                });
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -234,6 +246,19 @@ class BudgetingController extends Controller
                 })
                 ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);
+                })
+                ->when($request->has('order') && !empty($request->order), function($query) use ($request) {
+                    $order = $request->order[0];
+                    $columnIndex = $order['column'];
+                    $columnName = $request->columns[$columnIndex]['name'];
+                    $direction = $order['dir'];
+
+                    if ($columnName) {
+                        $query->orderBy($columnName, $direction);
+                    }
+                }, function($query) {
+                    // Default sorting jika tidak ada order yang diberikan
+                    $query->orderBy('budget_details.created_at', 'desc');
                 });
 
             if ($request->has('search') && !empty($request->search['value'])) {
@@ -286,6 +311,7 @@ class BudgetingController extends Controller
                         ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
                 });
             }
+
             $this->ftaService->filteredData($query);
             return $this->ftaService->datatablesList($query);
         }
@@ -2596,25 +2622,25 @@ class BudgetingController extends Controller
             $budgets->each(function ($budget) {
                 // Soft delete budget approvals
                 $budget->budgetApprovals()->delete();
-            
+
                 // Soft delete approval histories
                 BudgetApprovalHistory::where('budget_id', $budget->id)->delete();
-            
+
                 // Soft delete budget details
                 $budget->budgetRequestDetails()->delete();
-            
+
                 // Soft delete transactions
                 $budget->transactions()->delete();
-            
+
                 // Soft delete attachments
                 Attachment::where('transactional_id', $budget->id)
                     ->where('transactional_type', BudgetRequests::class)
                     ->delete();
-            
+
                 // Soft delete budget itself
                 $budget->delete();
             });
-            
+
 
             DB::commit();
 
@@ -3380,7 +3406,7 @@ class BudgetingController extends Controller
 
     /**
      * Get default sub account of a chart of account.
-     * 
+     *
      * @param  \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -3441,5 +3467,48 @@ class BudgetingController extends Controller
     {
         $results = AppCategory::forOptions($request, true, true);
         return response()->json(['data' => $results]);
+    }
+
+    public function getMaxAmount(Request $request)
+    {
+        $query = DB::table('budget_details')
+            ->where('business_entities_id', $request->business_entities_id)
+            ->where('business_sites_id', $request->business_sites_id)
+            ->whereNull('deleted_at');
+
+        // Add business unit filter if provided
+        if ($request->business_units_id) {
+            $query->where('business_units_id', $request->business_units_id);
+        }
+
+        $totalAmount = $query->sum('amount');
+
+        return response()->json([
+            'success' => true,
+            'total_amount' => $totalAmount
+        ]);
+    }
+
+    public function getBusinessUnitsByBudgetPlans(Request $request)
+    {
+        $query = DB::table('budget_details')
+            ->select('budget_details.business_units_id', 'business_units.name as unit_name')
+            ->join('business_units', 'business_units.id', '=', 'budget_details.business_units_id')
+            ->where('budget_details.business_entities_id', $request->business_entities_id)
+            ->where('budget_details.business_sites_id', $request->business_sites_id)
+            ->whereNull('budget_details.deleted_at')
+            ->distinct();
+
+        if ($request->search) {
+            $query->where('business_units.name', 'like', '%' . $request->search . '%');
+        }
+
+        $businessUnits = $query->paginate($request->size);
+
+        return response()->json([
+            'data' => $businessUnits->items(),
+            'current_page' => $businessUnits->currentPage(),
+            'last_page' => $businessUnits->lastPage()
+        ]);
     }
 }

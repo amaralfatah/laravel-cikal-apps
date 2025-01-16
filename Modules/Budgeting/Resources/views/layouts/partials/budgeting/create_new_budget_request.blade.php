@@ -201,7 +201,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-8 no-padding">
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('amount', __('Total Amount') . ':') !!}<span class="text-danger label-large">*</span>
                                             {!! Form::text('amount', '', [
@@ -212,7 +212,13 @@
                                             ]) !!}
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="max-amount">Max Amount:</label>
+                                            <input class="form-control" style="width: 100%;" placeholder="Max Amount" type="text" value="" id="max-amount" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             {!! Form::label('quantity', __('Quantity') . ':') !!}<span class="text-danger label-large">*</span>
                                             {!! Form::text('quantity', null, ['class' => 'form-control', 'required', 'placeholder' => __('Quantity')]) !!}
@@ -736,7 +742,7 @@
                     placeholder: "{{ __('business.business_units') }}",
                     allowClear: true,
                     ajax: {
-                        url: "/accounting/business-unit-options",
+                        url: "/budget/get-business-units-by-budget-plans",
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -744,22 +750,23 @@
                                 search: params.term,
                                 page: params.page,
                                 size: 15,
-                                business_location_id: entityId,
-                                business_site_id: siteId
+                                business_entities_id: entityId,
+                                business_sites_id: siteId
                             };
                         },
                         processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
+                            // Mengubah data dari budget_details menjadi format select2
+                            const results = (res.data || []).map(function(item) {
                                 return {
-                                    id: item.id,
-                                    text: item.label
+                                    id: item.business_units_id,
+                                    text: item.unit_name // Nama unit dari relasi
                                 };
                             });
 
                             return {
                                 results: results,
                                 pagination: {
-                                    more: (res.data.current_page < res.data.last_page)
+                                    more: (res.current_page < res.last_page)
                                 }
                             };
                         }
@@ -784,7 +791,7 @@
                     placeholder: "{{ __('business.business_units') }}",
                     multiple: true,
                     ajax: {
-                        url: "/accounting/business-unit-options",
+                        url: "/budget/get-business-units-by-budget-plans", // Endpoint yang sama dengan single unit
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -792,22 +799,23 @@
                                 search: params.term,
                                 page: params.page,
                                 size: 15,
-                                business_location_id: entityId,
-                                business_site_id: siteId
+                                business_entities_id: entityId,
+                                business_sites_id: siteId
                             };
                         },
                         processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
+                            // Format data untuk multiple select
+                            const results = (res.data || []).map(function(item) {
                                 return {
-                                    id: item.id,
-                                    text: item.label
+                                    id: item.business_units_id,
+                                    text: item.unit_name
                                 };
                             });
 
                             return {
                                 results: results,
                                 pagination: {
-                                    more: (res.data.current_page < res.data.last_page)
+                                    more: (res.current_page < res.last_page)
                                 }
                             };
                         }
@@ -817,8 +825,9 @@
                 $('#split_units').select2({
                     width: '100%',
                     placeholder: "{{ __('business.business_units') }}",
+                    multiple: true
                 });
-                $('#split_units').val(null);
+                $('#split_units').val(null).trigger('change');
             }
         }
 
@@ -2035,30 +2044,117 @@
 
         function toggleSplitOrSingleUnitSelect2() {
             const invoiceType = $('#invoice_type').val();
+            const entityId = $('#business_entities_id').val();
+            const siteId = $('#business_sites_id').val();
 
             if (invoiceType == '1' || invoiceType == '') {
+                // Mode Single Unit
                 $('#business-units-col').show();
                 $('#split-business-units-col').hide();
 
                 $('#split_units').val('');
                 $('#split_units').empty();
-
                 $('#split_units').prop('disabled', true);
-                $('#business_units_id').prop('disabled', false);
 
-                initSingleBusinessUnitSelect2();
+                $('#business_units_id').prop('disabled', false);
+                if (entityId && siteId) {
+                    initSingleBusinessUnitSelect2();
+                }
+
+                $('#split_business_units_checkbox').closest('.qlok-form').hide();
+                $('#split_business_units_checkbox').html('');
             } else {
+                // Mode Split Units
                 $('#business-units-col').hide();
                 $('#split-business-units-col').show();
 
                 $('#business_units_id').val('').trigger('change');
                 $('#business_units_id').empty();
-
-                $('#split_units').prop('disabled', false);
                 $('#business_units_id').prop('disabled', true);
 
-                initSplitBusinessUnitSelect2();
+                $('#split_units').prop('disabled', false);
+                if (entityId && siteId) {
+                    initSplitBusinessUnitSelect2(); // Akan mengambil data dari budget_details
+                    $('#split_business_units_checkbox').closest('.qlok-form').show();
+                    getSplitUnitList();
+                }
             }
+        }
+
+        function validateAmount() {
+            // Ambil nilai dan bersihkan dari format currency
+            let totalAmount = $('.form-amount-header').val();
+            let maxAmount = $('#max-amount').val();
+
+            // Parse ke numeric dengan menghilangkan format currency
+            totalAmount = parseFloat(cleanValueForMaxAmount(totalAmount)) || 0;
+            maxAmount = parseFloat(cleanValueForMaxAmount(maxAmount)) || 0;
+
+            console.log('Total Amount:', totalAmount); // Debug
+            console.log('Max Amount:', maxAmount); // Debug
+
+            if (totalAmount > maxAmount) {
+                $('.form-amount-header').css('border-color', 'red');
+
+                if (!$('.amount-error-message').length) {
+                    $('.form-amount-header').after(
+                        `<small class="amount-error-message text-danger">
+                    Amount tidak boleh melebihi Max Amount (${formatCurrency(maxAmount)})
+                </small>`
+                    );
+                }
+
+                $('#add-selection').prop('disabled', true);
+                toastr.error(`Amount melebihi batas maksimum (${formatCurrency(maxAmount)})`);
+                return false;
+            } else {
+                $('.form-amount-header').css('border-color', '');
+                $('.amount-error-message').remove();
+                $('#add-selection').prop('disabled', false);
+                return true;
+            }
+        }
+
+        function getMaxAmount() {
+            const businessEntityId = $('#business_entities_id').val();
+            const businessSiteId = $('#business_sites_id').val();
+            const businessUnitId = $('#business_units_id').val();
+
+            if (businessEntityId && businessSiteId) {
+                $.ajax({
+                    method: 'GET',
+                    url: '/budget/get-max-amount',
+                    dataType: 'json',
+                    data: {
+                        business_entities_id: businessEntityId,
+                        business_sites_id: businessSiteId,
+                        business_units_id: businessUnitId || null
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            const formattedAmount = formatCurrency(response.total_amount);
+                            $('#max-amount').val(formattedAmount);
+                            // Revalidate amount setelah max amount update
+                            validateAmount();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error fetching max amount:', error);
+                        $('#max-amount').val('');
+                    }
+                });
+            } else {
+                $('#max-amount').val('');
+            }
+        }
+
+        function cleanValueForMaxAmount(value) {
+            if (!value) return '0';
+
+            return value.toString()
+                .replace(/[^\d.-]/g, '')  // Hapus semua kecuali digit, titik, dan minus
+                .replace(/\./g, '')       // Hapus titik sebagai pemisah ribuan
+                .replace(/,/g, '.');      // Ganti koma dengan titik untuk desimal
         }
 
         $(function() {
@@ -2100,9 +2196,14 @@
             });
 
             $('#business_entities_id').on('change', function() {
+                // Reset dan inisialisasi ulang business_sites_id
                 $('#business_sites_id').val(null).trigger('change');
                 $('#business_sites_id').empty();
                 initBusinessSiteSelect2();
+
+                // Reset business_units_id karena entity berubah
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').empty();
             });
 
             $('#business_sites_id').on('change', function() {
@@ -2114,10 +2215,11 @@
                 $('#request_coa').empty();
                 initUnplanChartOfAccountSelect2();
 
+                // Reset dan inisialisasi ulang berdasarkan tipe invoice
                 if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
                     $('#split_units').val(null).trigger('change');
                     $('#split_units').empty();
-                    initSplitBusinessUnitSelect2();
+                    initSplitBusinessUnitSelect2(); // Akan mengambil data dari budget_details
                 } else {
                     $('#business_units_id').val(null).trigger('change');
                     $('#business_units_id').empty();
@@ -2156,7 +2258,7 @@
             $('#invoice_type').on('change', function() {
                 const selectedInvoiceType = $(this).val();
 
-                // Toggle the units input type 
+                // Toggle the units input type
                 toggleSplitOrSingleUnitSelect2();
 
                 // Toggle split or single unit list
@@ -2224,15 +2326,13 @@
                         dangerMode: true,
                     });
 
-                    // Revert to previous value
+                    // Kembalikan ke nilai sebelumnya
                     $(this).val(currentSplitUnitsValue).trigger('change.select2');
-
                     return;
                 }
 
+                // Update split unit list dengan data yang baru dipilih
                 getSplitUnitList();
-
-                // Save updated value
                 currentSplitUnitsValue = $(this).val();
             });
 
@@ -2330,6 +2430,12 @@
                 e.preventDefault();
 
                 if (id == 'add-selection') {
+
+                    if (!validateAmount()) {
+                        e.preventDefault();
+                        return false;
+                    }
+
                     let data = getAllInput();
                     let splitData = $('#invoice_type').val() === '1' ? [] : getAllSplitInput(data);
 
@@ -2596,6 +2702,30 @@
             });
 
             toggleSplitOrSingleUnitSelect2();
+        });
+
+        $(document).ready(function() {
+
+            $('.form-amount-header').on('input blur', function() {
+                validateAmount();
+            });
+
+            getMaxAmount();
+
+            // Panggil ulang saat business entity berubah
+            $('#business_entities_id').on('change', function() {
+                getMaxAmount();
+            });
+
+            // Panggil ulang saat business site berubah
+            $('#business_sites_id').on('change', function() {
+                getMaxAmount();
+            });
+
+            // Panggil ulang saat business unit berubah
+            $('#business_units_id').on('change', function() {
+                getMaxAmount();
+            });
         });
     </script>
 @endsection
