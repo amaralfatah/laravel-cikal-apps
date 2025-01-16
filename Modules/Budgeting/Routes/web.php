@@ -42,6 +42,7 @@ Route::group(['middleware' => ['web', 'authh', 'auth', 'SetSessionData', 'langua
     Route::get('/get-expense-budget', [BudgetingController::class, 'getExpenseBudget']);
     Route::get('/get-department-options', [BudgetingController::class, 'getDepartmentOptions']);
     Route::get('/get-max-amount', [BudgetingController::class, 'getMaxAmount']);
+    Route::get('/get-business-units-by-budget-plans', [BudgetingController::class, 'getBusinessUnitsByBudgetPlans']);
 
     // -- update budget requests by creator, owner
     Route::get('requests/update/creator/{id}', [BudgetingController::class, 'changeStatusApprovalCreator']);

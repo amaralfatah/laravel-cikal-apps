@@ -3465,4 +3465,27 @@ class BudgetingController extends Controller
             'total_amount' => $totalAmount
         ]);
     }
+
+    public function getBusinessUnitsByBudgetPlans(Request $request)
+    {
+        $query = DB::table('budget_details')
+            ->select('budget_details.business_units_id', 'business_units.name as unit_name')
+            ->join('business_units', 'business_units.id', '=', 'budget_details.business_units_id')
+            ->where('budget_details.business_entities_id', $request->business_entities_id)
+            ->where('budget_details.business_sites_id', $request->business_sites_id)
+            ->whereNull('budget_details.deleted_at')
+            ->distinct();
+
+        if ($request->search) {
+            $query->where('business_units.name', 'like', '%' . $request->search . '%');
+        }
+
+        $businessUnits = $query->paginate($request->size);
+
+        return response()->json([
+            'data' => $businessUnits->items(),
+            'current_page' => $businessUnits->currentPage(),
+            'last_page' => $businessUnits->lastPage()
+        ]);
+    }
 }

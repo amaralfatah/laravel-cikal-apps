@@ -742,7 +742,7 @@
                     placeholder: "{{ __('business.business_units') }}",
                     allowClear: true,
                     ajax: {
-                        url: "/accounting/business-unit-options",
+                        url: "/budget/get-business-units-by-budget-plans",
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -750,22 +750,23 @@
                                 search: params.term,
                                 page: params.page,
                                 size: 15,
-                                business_location_id: entityId,
-                                business_site_id: siteId
+                                business_entities_id: entityId,
+                                business_sites_id: siteId
                             };
                         },
                         processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
+                            // Mengubah data dari budget_details menjadi format select2
+                            const results = (res.data || []).map(function(item) {
                                 return {
-                                    id: item.id,
-                                    text: item.label
+                                    id: item.business_units_id,
+                                    text: item.unit_name // Nama unit dari relasi
                                 };
                             });
 
                             return {
                                 results: results,
                                 pagination: {
-                                    more: (res.data.current_page < res.data.last_page)
+                                    more: (res.current_page < res.last_page)
                                 }
                             };
                         }
@@ -790,7 +791,7 @@
                     placeholder: "{{ __('business.business_units') }}",
                     multiple: true,
                     ajax: {
-                        url: "/accounting/business-unit-options",
+                        url: "/budget/get-business-units-by-budget-plans", // Endpoint yang sama dengan single unit
                         dataType: 'json',
                         delay: 250,
                         data: function(params) {
@@ -798,22 +799,23 @@
                                 search: params.term,
                                 page: params.page,
                                 size: 15,
-                                business_location_id: entityId,
-                                business_site_id: siteId
+                                business_entities_id: entityId,
+                                business_sites_id: siteId
                             };
                         },
                         processResults: function(res) {
-                            const results = (res.data.data || []).map(function(item) {
+                            // Format data untuk multiple select
+                            const results = (res.data || []).map(function(item) {
                                 return {
-                                    id: item.id,
-                                    text: item.label
+                                    id: item.business_units_id,
+                                    text: item.unit_name
                                 };
                             });
 
                             return {
                                 results: results,
                                 pagination: {
-                                    more: (res.data.current_page < res.data.last_page)
+                                    more: (res.current_page < res.last_page)
                                 }
                             };
                         }
@@ -823,8 +825,9 @@
                 $('#split_units').select2({
                     width: '100%',
                     placeholder: "{{ __('business.business_units') }}",
+                    multiple: true
                 });
-                $('#split_units').val(null);
+                $('#split_units').val(null).trigger('change');
             }
         }
 
@@ -2041,29 +2044,40 @@
 
         function toggleSplitOrSingleUnitSelect2() {
             const invoiceType = $('#invoice_type').val();
+            const entityId = $('#business_entities_id').val();
+            const siteId = $('#business_sites_id').val();
 
             if (invoiceType == '1' || invoiceType == '') {
+                // Mode Single Unit
                 $('#business-units-col').show();
                 $('#split-business-units-col').hide();
 
                 $('#split_units').val('');
                 $('#split_units').empty();
-
                 $('#split_units').prop('disabled', true);
-                $('#business_units_id').prop('disabled', false);
 
-                initSingleBusinessUnitSelect2();
+                $('#business_units_id').prop('disabled', false);
+                if (entityId && siteId) {
+                    initSingleBusinessUnitSelect2();
+                }
+
+                $('#split_business_units_checkbox').closest('.qlok-form').hide();
+                $('#split_business_units_checkbox').html('');
             } else {
+                // Mode Split Units
                 $('#business-units-col').hide();
                 $('#split-business-units-col').show();
 
                 $('#business_units_id').val('').trigger('change');
                 $('#business_units_id').empty();
-
-                $('#split_units').prop('disabled', false);
                 $('#business_units_id').prop('disabled', true);
 
-                initSplitBusinessUnitSelect2();
+                $('#split_units').prop('disabled', false);
+                if (entityId && siteId) {
+                    initSplitBusinessUnitSelect2(); // Akan mengambil data dari budget_details
+                    $('#split_business_units_checkbox').closest('.qlok-form').show();
+                    getSplitUnitList();
+                }
             }
         }
 
@@ -2182,9 +2196,14 @@
             });
 
             $('#business_entities_id').on('change', function() {
+                // Reset dan inisialisasi ulang business_sites_id
                 $('#business_sites_id').val(null).trigger('change');
                 $('#business_sites_id').empty();
                 initBusinessSiteSelect2();
+
+                // Reset business_units_id karena entity berubah
+                $('#business_units_id').val(null).trigger('change');
+                $('#business_units_id').empty();
             });
 
             $('#business_sites_id').on('change', function() {
@@ -2196,10 +2215,11 @@
                 $('#request_coa').empty();
                 initUnplanChartOfAccountSelect2();
 
+                // Reset dan inisialisasi ulang berdasarkan tipe invoice
                 if ($('#invoice_type').val() == '2' || $('#invoice_type').val() == '3') {
                     $('#split_units').val(null).trigger('change');
                     $('#split_units').empty();
-                    initSplitBusinessUnitSelect2();
+                    initSplitBusinessUnitSelect2(); // Akan mengambil data dari budget_details
                 } else {
                     $('#business_units_id').val(null).trigger('change');
                     $('#business_units_id').empty();
@@ -2306,15 +2326,13 @@
                         dangerMode: true,
                     });
 
-                    // Revert to previous value
+                    // Kembalikan ke nilai sebelumnya
                     $(this).val(currentSplitUnitsValue).trigger('change.select2');
-
                     return;
                 }
 
+                // Update split unit list dengan data yang baru dipilih
                 getSplitUnitList();
-
-                // Save updated value
                 currentSplitUnitsValue = $(this).val();
             });
 
