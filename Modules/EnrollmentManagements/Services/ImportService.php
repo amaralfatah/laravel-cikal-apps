@@ -80,115 +80,99 @@ class ImportService
         try {
             $requiredFields = [
                 'Registration ID',
-                'Academic Year',
+                'Academic Year', 
                 'School Location',
                 'Alias School',
                 'Apply for Grade',
                 'Student Name',
-                'Progress',
-                'Accepted?'
+                'Progress'
             ];
             DB::beginTransaction();
             $is_valid = true;
             $error_msg = '';
+            
             foreach ($importedData as $key => $value) {
                 $row = $key + 1;
-
-
+                
                 if (count($value) !== count($requiredFields)) {
                     $is_valid = false;
                     $error_msg = "The number of columns in row {$row} does not match the required template.";
                     break;
                 }
-
-                foreach ($requiredFields as $index => $field) {
-                    if (empty($value[$index])) {
-                        $is_valid = false;
-                        $error_msg = "The column '{$field}' in row {$row} cannot be empty.";
-                        break 2;
-                    }
-                }
-
-                if (!is_numeric($value[0])) {
-                    $is_valid = false;
-                    $error_msg = "The 'Registration ID' column in row {$row} must be a numeric value.";
-                    break;
-                }
-
-                if (!preg_match('/^\d{4}\/\d{4}$/', $value[1])) {
-                    $is_valid = false;
-                    $error_msg = "The 'Academic Year' column in row {$row} must follow the format 'YYYY/YYYY'.";
-                    break;
-                }
-
-                if (!is_string($value[2]) || strlen($value[2]) > 255) {
-                    $is_valid = false;
-                    $error_msg = "The 'School Location' column in row {$row} must be a string with a maximum of 255 characters.";
-                    break;
-                }
-
-                if (!is_string($value[3]) || strlen($value[3]) > 50) {
-                    $is_valid = false;
-                    $error_msg = "The 'Alias School' column in row {$row} must be a string with a maximum of 50 characters.";
-                    break;
-                }
-
-                if (!is_numeric($value[4])) {
-                    $is_valid = false;
-                    $error_msg = "The 'Apply for Grade' column in row {$row} must be a numeric value.";
-                    break;
-                }
-
-                if (!is_string($value[5]) || strlen($value[5]) > 255) {
-                    $is_valid = false;
-                    $error_msg = "The 'Student Name' column in row {$row} must be a string with a maximum of 255 characters.";
-                    break;
-                }
-
-                if (!in_array($value[6], ['Not Started', 'In Progress', 'Completed', 'Cancelled'])) {
-                    $is_valid = false;
-                    $error_msg = "The 'Progress' column in row {$row} must be one of the following values: 'Not Started', 'In Progress', 'Completed', 'Cancelled'.";
-                    break;
-                }
-
-                if (!in_array($value[7], ['Yes', 'No'])) {
-                    $is_valid = false;
-                    $error_msg = "The 'Accepted?' column in row {$row} must be one of the following values: 'Yes', 'No', 'Waiting'.";
-                    break;
-                }
-
+                
+                // Cek apakah registration_no sudah ada
+                $existingEnrollment = EnrollmentManagements::with('enrollmentDetail')->where('registration_no', $value[0])->first();
 
                 // Generate atau cari produk berdasarkan tahun akademik dan grade
                 $package = $this->createOrFindPackage($value[1], $value[4]);
 
                 // Buat atau cari kontak
                 $contact = $this->createOrFindContact($value);
+                if ($existingEnrollment) {
+                    // Update existing data
+                    // dd($existingEnrollment);
+                    $studentRegistration = EnrollmentStudentRegistrations::where('id', $existingEnrollment->enrollmentDetail->registration_student_id)->first();
+                    
+                    $studentRegistration->update([
+                        'academic_year' => $value[1],
+                        'school_location' => $value[2],
+                        'database' => '',
+                        'reg_date' => $studentRegistration->reg_date,
+                        'validate_date' => $studentRegistration->validate_date,
+                        'student_status' => $studentRegistration->student_status,
+                        'pic_membership' => $studentRegistration->pic_membership,
+                    ]);
+                    
 
-                $progress = $value[6];  // Progress
-                $accepted = $value[7];  // Accepted?
-                $status = $this->determineStudentStatus($progress, $accepted);
+                    $enrollmentDetail = EnrollmentDetails::find($existingEnrollment->enrollmentDetail->id);
+                    $enrollmentDetail->update([
+                        'contact_id' => $contact->id,
+                        'registration_student_id' => $studentRegistration->id,
+                        'academic_year' => $value[1],
+                        'product_id' => $package->id 
+                    ]);
+                    
+                    $gradeId = $this->getGradeId($value[4]);
+                    $existingEnrollment->update([
+                        'enrollment_detail_id' => $enrollmentDetail->id,
+                        'grade_id' => $gradeId,
+                        'progress' => $value[6],
+                        'is_accept' => $existingEnrollment->is_accept,
+                        'registration_no' => $value[0]
+                    ]);
 
-                // Buat registrasi siswa
-                $studentRegistration = $this->createStudentRegistration($value, $status);
+                    // Update transaction if exists
+                    if ($studentRegistration->transaction_id) {
+                        $this->updateTransaction($contact, $value, $package, $studentRegistration->transaction_id);
+                    } else {
+                        // Create new transaction if doesn't exist
+                        $this->processTransaction($contact, $value, $package);
+                    }
 
-                // Buat detail enrollment
-                $enrollmentDetail = $this->createEnrollmentDetail(
-                    $contact, 
-                    $studentRegistration, 
-                    $value[1],  // Academic Year
-                    $package 
-                );
+                } else {
+                    // Create new data
+                    // Buat registrasi siswa
+                    $studentRegistration = $this->createStudentRegistration($value);
 
-                // Buat manajemen enrollment
-                $this->createEnrollmentManagement(
-                    $enrollmentDetail, 
-                    $value[4],   // Apply for Grade
-                    $value[6],   // Progress
-                    $value[7]    // Accepted?
-                );
+                    // Buat detail enrollment
+                    $enrollmentDetail = $this->createEnrollmentDetail(
+                        $contact, 
+                        $studentRegistration, 
+                        $value[1],  // Academic Year
+                        $package 
+                    );
 
-                // Proses transaksi jika ada informasi pembayaran
-                $this->processTransaction($contact, $value, $package);
+                    // Buat manajemen enrollment
+                    $this->createEnrollmentManagement(
+                        $enrollmentDetail, 
+                        $value[4],   // Apply for Grade
+                        $value[6],   // Progress
+                        $value[0]    // Register ID
+                    );
+
+                    // Proses transaksi jika ada informasi pembayaran
+                    $this->processTransaction($contact, $value, $package);
+                }
             }
 
             if ($is_valid) {
@@ -206,6 +190,7 @@ class ImportService
             }
         } catch (\Exception $e) {
             DB::rollBack();
+            dd($e);
             \Log::error('Import Error: ' . $e->getMessage());
             return [
                 'success' => 0,
@@ -219,42 +204,26 @@ class ImportService
      * Menentukan student status berdasarkan progress dan accepted
      * 
      * @param string $progress
-     * @param string $accepted
      * @return string
      */
-    private function determineStudentStatus($progress, $accepted)
+    private function determineStudentStatus($progress)
     {
         $statusMapping = [
-            'Completed' => [
-                'Yes' => 'Active',
-                'No' => 'Rejected',
-                'Waiting' => 'Pending'
-            ],
-            'In Progress' => [
-                'Yes' => 'Processing',
-                'No' => 'On Review',
-                'Waiting' => 'Pending'
-            ],
-            'Not Started' => [
-                'Yes' => 'New Registration',
-                'No' => 'New Registration',
-                'Waiting' => 'New Registration'
-            ],
-            'Cancelled' => [
-                'Yes' => 'Cancelled',
-                'No' => 'Cancelled',
-                'Waiting' => 'Cancelled'
-            ]
+            'Completed' => 'Active',
+            'In Progress' => 'Processing',
+            'Not Started' => 'New Registration',
+            'Cancelled' => 'Cancelled'
         ];
-
+    
         // Jika ada mapping yang sesuai, gunakan itu
-        if (isset($statusMapping[$progress][$accepted])) {
-            return $statusMapping[$progress][$accepted];
+        if (isset($statusMapping[$progress])) {
+            return $statusMapping[$progress];
         }
-
+    
         // Jika tidak ada mapping yang sesuai, gunakan default
         return 'New Registration';
     }
+    
 
     private function createOrFindPackage($academicYear, $grade)
     {
@@ -292,16 +261,16 @@ class ImportService
         );
     }
 
-    private function createStudentRegistration($value, $status)
+    private function createStudentRegistration($value)
     {
         return EnrollmentStudentRegistrations::create([
-            'id' => $value[0],
+            // 'id' => $value[0],
             'academic_year' => $value[1],
             'school_location' => $value[2],
             'database' => '',
             'reg_date' => now(),
             'validate_date' => now(),
-            'student_status' => $status,
+            'student_status' => "",
             'pic_membership' => '',
         ]);
     }
@@ -316,7 +285,7 @@ class ImportService
         ]);
     }
 
-    private function createEnrollmentManagement($enrollmentDetail, $grade, $progress, $accepted)
+    private function createEnrollmentManagement($enrollmentDetail, $grade, $progress, $registration_no)
     {
         $gradeId = $this->getGradeId($grade);
         
@@ -324,9 +293,46 @@ class ImportService
             'enrollment_detail_id' => $enrollmentDetail->id,
             'grade_id' => $gradeId,
             'progress' => $progress,
-            'is_accept' => $this->mapAcceptanceStatus($accepted),
-            'registration_no' => $this->generateRegistrationId()
+            'is_accept' => "",
+            'registration_no' => $registration_no
         ]);
+    }
+
+    private function updateTransaction($contact, $value, $package, $transactionId)
+    {
+        // Skip if no total amount
+        if (empty($value[10])) {
+            return null;
+        }
+
+        $transaction = Transaction::find($transactionId);
+        if ($transaction) {
+            $transaction->update([
+                'payment_status' => $value[15] ?? 'due',
+                'final_total' => $value[10],
+                'transaction_date' => $value[11] ? date('Y-m-d', strtotime($value[11])) : $transaction->transaction_date,
+                'due_date_at' => $value[12] ? date('Y-m-d', strtotime($value[12])) : $transaction->due_date_at
+            ]);
+
+            // Update or create payment
+            $payment = TransactionPayment::where('transaction_id', $transaction->id)->first();
+            if ($payment) {
+                $payment->update([
+                    'amount' => $value[10],
+                    'method' => $value[14] ?? 'cash',
+                    'paid_on' => $value[11] ? date('Y-m-d', strtotime($value[11])) : $payment->paid_on
+                ]);
+            } else {
+                TransactionPayment::create([
+                    'transaction_id' => $transaction->id,
+                    'amount' => $value[10],
+                    'method' => $value[14] ?? 'cash',
+                    'paid_on' => $value[11] ? date('Y-m-d', strtotime($value[11])) : now()
+                ]);
+            }
+        }
+
+        return $transaction;
     }
 
     private function processTransaction($contact, $value, $package)

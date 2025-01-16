@@ -48,8 +48,6 @@ if (!function_exists('instruction_import')) {
             'apply_for_grade' => ['label' => __('enrollmentmanagements::lang.apply_for_grade')],
             'student_name'    => ['label' => __('enrollmentmanagements::lang.student_name')],
             'progress'        => ['label' => __('enrollmentmanagements::lang.progress')],
-            'accepted'        => ['label'       => __('enrollmentmanagements::lang.accepted'),'instruction' => __('enrollmentmanagements::lang.ins_accepted')
-            ]
         ];
     }
 }

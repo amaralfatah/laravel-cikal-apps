@@ -43,7 +43,16 @@
 			<ul class="nav navbar-nav">
 				@if (auth()->user()->can('enrollment.create_import'))
 					<li @if (request()->segment(1) == 'import') class="active" @endif><a
-								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'index']) }}">{{ __('Import') }}</a>
+								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'index']) }}">{{ __('Import AO') }}</a>
+					</li>
+				@endif
+			</ul>
+
+
+			<ul class="nav navbar-nav">
+				@if (auth()->user()->can('enrollment.create_import_invoice'))
+					<li @if (request()->segment(1) == 'import-invoice') class="active" @endif><a
+								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'invoice']) }}">{{ __('Import Invoice') }}</a>
 					</li>
 				@endif
 			</ul>

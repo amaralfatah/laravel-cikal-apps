@@ -10,7 +10,7 @@
 		<div class='row'>
 			{!! Form::open(['url' => action([\Modules\EnrollmentManagements\Http\Controllers\ImportController::class, 'store']), 'method' => 'post', 'files' => true]) !!}
 			<div class='col-md-12'>
-				@component('components.widget', ['class' => 'box-solid', 'title' => 'Location'])
+				@component('components.widget', ['class' => 'box-solid', 'title' => 'Import Progress Ao'])
 					<div class="row">
 						<div class="col-md-3">
 							<div class="form-group">
@@ -72,7 +72,6 @@
 								<th>Grade</th>
 								<th>Student Name</th>
 								<th>Progress</th>
-								<th>Status</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -85,19 +84,6 @@
 								<td>{{ $row['grade'] }}</td>
 								<td>{{ $row['student_name'] }}</td>
 								<td>{{ $row['progress'] }}</td>
-								<td>
-									@php
-										$statusClass = match($row['accepted']) {
-											'Yes' => 'success',
-											'No' => 'danger',
-											'Not Yet' => 'warning',
-											default => 'default'
-										};
-									@endphp
-									<span class="label label-{{ $statusClass }}">
-										{{ $row['accepted'] }}
-									</span>
-								</td>
 							</tr>
 							@endforeach
 						</tbody>
