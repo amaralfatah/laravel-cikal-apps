@@ -183,8 +183,19 @@ class BudgetingController extends Controller
                 })
                 ->whereBetween('budget_requests.created_at', [request()->start_date, request()->end_date])
                 ->with(['transactions:id,ref_no,payment_status', 'ftaStatuses', 'attachments', 'invoiceTypes', 'budgetTypes'])
-                ->orderBy('budget_requests.created_at', 'desc');
+                ->when($request->has('order'), function($query) use ($request) {
+                    $order = $request->order[0];
+                    $columnIndex = $order['column'];
+                    $columnName = $request->columns[$columnIndex]['name'];
+                    $direction = $order['dir'];
 
+                    if ($columnName) {
+                        $query->orderBy($columnName, $direction);
+                    } else {
+                        // Default sorting jika tidak ada kolom yang dipilih
+                        $query->orderBy('budget_requests.created_at', 'desc');
+                    }
+                });
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -236,7 +247,19 @@ class BudgetingController extends Controller
                 ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);
                 })
-                ->orderBy('budget.created_at', 'desc');
+                ->when($request->has('order') && !empty($request->order), function($query) use ($request) {
+                    $order = $request->order[0];
+                    $columnIndex = $order['column'];
+                    $columnName = $request->columns[$columnIndex]['name'];
+                    $direction = $order['dir'];
+
+                    if ($columnName) {
+                        $query->orderBy($columnName, $direction);
+                    }
+                }, function($query) {
+                    // Default sorting jika tidak ada order yang diberikan
+                    $query->orderBy('budget_details.created_at', 'desc');
+                });
 
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
@@ -288,7 +311,7 @@ class BudgetingController extends Controller
                         ->orWhere('bu.name', 'LIKE', "%{$searchValue}%");
                 });
             }
-            $query->orderBy('budget_requests.created_at', 'desc');
+
             $this->ftaService->filteredData($query);
             return $this->ftaService->datatablesList($query);
         }

@@ -164,8 +164,9 @@ class FTAService
                 $query->whereRaw('LOWER(cat.name) LIKE ?', ["%{$keyword}%"]);
             })
             ->rawColumns([
-                'budget_no', 'amount', 'tax_rate_name', 'date', 'status', 'report_documents', 'actual',
-                'reported_document', 'is_verify', 'amount', 'action', 'email', 'status'
+                'budget_no', 'amount', 'tax_rate_name', 'date', 'status',
+                'report_documents', 'actual', 'reported_document', 'is_verify',
+                'amount', 'action', 'email', 'status'
             ])
             ->toJson();
     }

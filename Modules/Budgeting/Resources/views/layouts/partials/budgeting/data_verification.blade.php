@@ -315,6 +315,7 @@
                 pageLength: 10,
                 scrollX: true,
                 autoWidth: true,
+                order: [[12, 'desc']],
                 ajax: {
                     url: '/budget/dataVerification',
                     data: function(d) {
@@ -342,29 +343,28 @@
                         d = __datatable_ajax_callback(d);
                     },
                 },
-                columns: [{
+                columns: [
+                    {
                         data: 'action',
-                        name: 'action'
+                        name: 'action',
+                        orderable: false
                     },
                     {
                         data: 'budget_no',
-                        name: 'budget_no'
+                        name: 'budget_requests.budget_no'
                     },
                     {
-                        // data: 'budget_type',
-                        // name: 'budget_requests.budget_type'
                         data: 'budget_type_name',
-                        name: 'bt.name',
-                        orderable: false,
+                        name: 'bt.name'
                     },
                     {
                         data: 'status',
-                        name: 'status',
-                        search: false
+                        name: 'fta_status.name',
+                        orderable: false
                     },
                     {
                         data: 'invoice_type_name',
-                        name: 'it.name',
+                        name: 'it.name'
                     },
                     {
                         data: 'units_name',
@@ -398,7 +398,7 @@
                     {
                         data: 'reported_document',
                         name: 'tc.document',
-                        search: false
+                        orderable: false
                     },
                     {
                         data: 'date',
@@ -406,23 +406,17 @@
                     },
                     {
                         data: 'payment_method',
-                        name: 'budget_requests.created_at'
+                        name: 'transaction_payments.method'
                     },
                     {
                         data: 'actual',
-                        name: 'tc.final_total_custom',
-                        search: false
+                        name: 'tc.final_total_custom'
                     },
-                    // {
-                    //     data: 'actual',
-                    //     name: 'tc.final_total',
-                    //     search: false
-                    // },
                     {
                         data: 'amount',
                         name: 'budget_requests.amount'
-                    },
-                ],
+                    }
+                ]
             });
 
             $('#filter-card').on('change', '#tax_list_filter_location_id', function() {

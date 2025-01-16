@@ -463,7 +463,7 @@
                     },
                     {
                         data: 'budget_no',
-                        name: 'budget_no'
+                        name: 'budget_requests.budget_no'
                     },
                     {
                         data: 'date',
@@ -471,7 +471,7 @@
                     },
                     {
                         data: 'coa_name',
-                        name: 'budget_requests.coa'
+                        name: 'coas.name'
                     },
                     {
                         data: 'reported_document',
@@ -539,6 +539,7 @@
                         name: 'budget_requests.amount'
                     },
                 ],
+                order: [[2, 'desc']],
                 footerCallback: function(row, data, start, end, display) {
                     let api = this.api();
 
