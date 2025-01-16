@@ -9,13 +9,21 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Illuminate\Support\Facades\Request;
 
 
 class TaxRateExport implements FromArray, WithColumnFormatting
 {
 	public function array(): array
 	{
-		$budgetRequests = BudgetRequests::query()
+		$locationId = Request::get('download_filter_location_id');
+        $siteId = Request::get('download_filter_site_id'); 
+        $unitId = Request::get('download_filter_unit_id');
+        $vatFilter = Request::get('download_vat_filter');
+        $withholdingTaxId = Request::get('download_withholding_tax_id');
+        $dateRange = Request::get('download_date_range');
+
+		$query = BudgetRequests::query()
 			->leftJoin('transactions as tc', 'budget_requests.budget_no', '=', 'tc.ref_no')
 			->leftJoin('transaction_payments as tp', 'tc.id', '=', 'tp.transaction_id')
 			->whereHas('transactions', function (Builder $query) {
@@ -25,10 +33,79 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 			->whereHas('contact')
 			->whereHas('taxRate')
 			->whereHas('businessSite')
-			->whereHas('codeOfAccount')
-			->with(['transactions', 'contact.taxRate', 'taxRate', 'businessSite', 'codeOfAccount'])
-			->orderBy('tp.paid_on', 'desc')
-			->get();
+			->whereHas('codeOfAccount');
+
+		// Filter berdasarkan entities
+		if ($locationId) {
+			$query->where('budget_requests.business_entities_id', $locationId);
+		}
+
+		// Filter berdasarkan sites  
+		if ($siteId) {
+			$query->where('budget_requests.business_sites_id', $siteId);
+		}
+
+		// Filter berdasarkan units
+		if ($unitId) {
+			$query->where('budget_requests.business_units_id', $unitId);
+		}
+
+		// Filter VAT menggunakan logic dari referensi
+		if ($vatFilter) {
+			if ($vatFilter === 'yes') {
+				$query->whereHas('taxRate');
+			} elseif ($vatFilter === 'no') {
+				$query->whereDoesntHave('taxRate');
+			}
+		}
+
+		// Filter Withholding Tax menggunakan logic dari referensi
+		if ($withholdingTaxId) {
+			$query->where(function($query) use ($withholdingTaxId) {
+				$query->where(function($q) use ($withholdingTaxId) {
+					// Untuk budget_type = 2 (Employee)
+					$q->where('budget_requests.budget_type', '2')
+					->whereHas('userContact', function($q) use ($withholdingTaxId) {
+						$q->whereRaw("CAST(JSON_EXTRACT(bank_details, '$.tax_rate_id') AS UNSIGNED) = ?", [$withholdingTaxId]);
+					});
+				})
+				->orWhere(function($q) use ($withholdingTaxId) {
+					// Untuk budget_type != 2 (Vendor)
+					$q->where('budget_requests.budget_type', '!=', '2')
+					->whereHas('contact', function($q) use ($withholdingTaxId) {
+						$q->whereHas('taxRate', function($q) use ($withholdingTaxId) {
+							$q->where('id', $withholdingTaxId);
+						});
+					});
+				});
+			});
+		}
+
+		// Filter Date Range
+		if ($dateRange) {
+			$dates = explode(' - ', $dateRange);
+			if (count($dates) == 2) {
+				$startDate = \Carbon\Carbon::createFromFormat('d/m/Y', trim($dates[0]))->startOfDay();
+				$endDate = \Carbon\Carbon::createFromFormat('d/m/Y', trim($dates[1]))->endOfDay();
+				
+				$query->whereBetween('budget_requests.created_at', [
+					$startDate->format('Y-m-d H:i:s'),
+					$endDate->format('Y-m-d H:i:s')
+				]);
+			}
+		}
+
+		$budgetRequests = $query->with([
+			'transactions', 
+			'contact.taxRate', 
+			'taxRate', 
+			'businessSite', 
+			'codeOfAccount',
+			'transactionPayments',
+			'businessLocation'
+		])
+		->orderBy('tp.paid_on', 'desc')
+		->get();
 
 		$transaction_arr = [];
 		$tax_rate_array = [['No.', 'Invoice To', 'WHT Date', 'Nama Penerima Penghasilan', 'NPWP', 'NIK', 'Description',  'WHT Art', 'Tax Object Code', 'Tax Base', 'WHT Tax Rate', 'Tax Deduction', 'VAT', 'Tax Invoice No.', 'VAT Credited', 'Net Paid', 'Invoice / Document No.', 'Invoice / Document Date', 'Paid Date', 'Site/Location', 'COA Expense'], ['PPH']];
@@ -116,6 +193,7 @@ class TaxRateExport implements FromArray, WithColumnFormatting
 				$tax_rate_array[] = $transaction_arr;
 			}
 		}
+		// dd($tax_rate_array);
 
 		return $tax_rate_array;
 	}

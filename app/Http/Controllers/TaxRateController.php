@@ -523,6 +523,98 @@ class TaxRateController extends Controller
         return false;
     }
 
+    public function checkDataAvailability(Request $request)
+    {
+        try {
+            // Base query 
+            $query = BudgetRequests::query()
+                ->leftJoin('transactions as tc', 'budget_requests.budget_no', '=', 'tc.ref_no')
+                ->leftJoin('transaction_payments as tp', 'tc.id', '=', 'tp.transaction_id')
+                ->whereHas('transactions', function (Builder $query) {
+                    $query->where('business_id', 1);
+                })
+                ->where('tc.payment_status', PaymentStatusEnum::PAID)
+                ->whereHas('contact')
+                ->whereHas('taxRate')
+                ->whereHas('businessSite')
+                ->whereHas('codeOfAccount');
+
+            // Filter berdasarkan entities
+            if ($request->filled('download_filter_location_id')) {
+                $query->where('budget_requests.business_entities_id', $request->download_filter_location_id);
+            }
+
+            // Filter berdasarkan sites  
+            if ($request->filled('download_filter_site_id')) {
+                $query->where('budget_requests.business_sites_id', $request->download_filter_site_id);
+            }
+
+            // Filter berdasarkan units
+            if ($request->filled('download_filter_unit_id')) {
+                $query->where('budget_requests.business_units_id', $request->download_filter_unit_id);
+            }
+
+            // Filter VAT
+            if ($request->filled('download_vat_filter')) {
+                $vatFilter = $request->download_vat_filter;
+                if ($vatFilter === 'yes') {
+                    $query->whereHas('taxRate');
+                } elseif ($vatFilter === 'no') {
+                    $query->whereDoesntHave('taxRate');
+                }
+            }
+
+            // Filter Withholding Tax
+            if ($request->filled('download_withholding_tax_id')) {
+                $query->where(function($query) use ($request) {
+                    $withholding_tax_id = $request->download_withholding_tax_id;
+                    $query->where(function($q) use ($withholding_tax_id) {
+                        $q->where('budget_requests.budget_type', '2')
+                        ->whereHas('userContact', function($q) use ($withholding_tax_id) {
+                            $q->whereRaw("CAST(JSON_EXTRACT(bank_details, '$.tax_rate_id') AS UNSIGNED) = ?", [$withholding_tax_id]);
+                        });
+                    })
+                    ->orWhere(function($q) use ($withholding_tax_id) {
+                        $q->where('budget_requests.budget_type', '!=', '2')
+                        ->whereHas('contact', function($q) use ($withholding_tax_id) {
+                            $q->whereHas('taxRate', function($q) use ($withholding_tax_id) {
+                                $q->where('id', $withholding_tax_id);
+                            });
+                        });
+                    });
+                });
+            }
+
+            // Filter Date Range
+            if ($request->filled('download_date_range')) {
+                $dates = explode(' - ', $request->download_date_range);
+                if (count($dates) == 2) {
+                    $startDate = \Carbon\Carbon::createFromFormat('d/m/Y', trim($dates[0]))->startOfDay();
+                    $endDate = \Carbon\Carbon::createFromFormat('d/m/Y', trim($dates[1]))->endOfDay();
+                    
+                    $query->whereBetween('budget_requests.created_at', [
+                        $startDate->format('Y-m-d H:i:s'),
+                        $endDate->format('Y-m-d H:i:s')
+                    ]);
+                }
+            }
+
+            $hasData = $query->exists();
+
+            return response()->json([
+                'success' => true,
+                'hasData' => $hasData,
+                'count' => $query->count()
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking data availability'
+            ], 500);
+        }
+    }
+
     public function showDetails($id)
     {
         if (request()->ajax()) {
@@ -778,8 +870,28 @@ class TaxRateController extends Controller
         $business_id = request()->session()->get('user.business_id');
         $business_locations = BusinessLocation::forDropdown($business_id, true);
         $businessSites = BusinessEntities::forDropdown($business_id, true);
-
-        return view('tax_rate.report', compact('business_locations', 'businessSites'));
+        $tax_rates = TaxRate::where('tax_rates.business_id', $business_id)
+        ->select([
+            'tax_rates.tax_object_desc',
+            'tax_rates.tax_object_code', 
+            'tax_rates.amount',
+            'tax_rates.amount_non_npwp',
+            'tax_rates.name',
+            'coa.name as coa_name',
+            'coa.accounting_code as coa_code',
+            'tax_rates.id',
+            'tax_rates.for_tax_group',
+            'coa.id as coa_id',
+        ])
+        ->leftjoin('chart_of_accounts as coa', 'tax_rates.coa_id', '=', 'coa.id')
+        ->where('tax_rates.is_tax_group', '0')
+        ->get();
+    
+        $withholding_taxes = $tax_rates->mapWithKeys(function ($tax_rate) {
+            $description = $tax_rate->name . ' -  ' . $tax_rate->tax_object_desc;
+            return [$tax_rate->id => $description ?: 'No-WHT'];
+        })->unique()->toArray();
+        return view('tax_rate.report', compact('business_locations', 'businessSites', 'withholding_taxes'));
     }
 
     /**

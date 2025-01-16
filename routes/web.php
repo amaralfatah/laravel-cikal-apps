@@ -169,6 +169,7 @@ Route::middleware(
 		Route::get('/report', [TaxRateController::class, 'reportTax'])->name('tax-rates.report-tax');
 		Route::get('/list-report-budget-request', [TaxRateController::class, 'listReportBudgetRequest'])->name('tax-rates.list-report-budget-request');
 		Route::get('/download-excel', [TaxRateController::class, 'downloadExcel'])->name('tax-rates.download-excel');
+		Route::get('/check-data-availability', [TaxRateController::class, 'checkDataAvailability'])->name('tax-rates.check-data-availability');
 		Route::get('/advance', [TaxRateController::class, 'advance'])->name('tax-rates.advance');
 	});
 
