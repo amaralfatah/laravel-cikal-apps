@@ -2701,6 +2701,7 @@ class BudgetService
     {
         // Query the total budgets planned for the chart of accounts
         $coaBudgetsQuery = BudgetDetail::query()
+            ->where('status_id',3)
             ->select(
                 'coa.id as chart_of_account_id',
                 'c.id as category_id',
@@ -2708,8 +2709,12 @@ class BudgetService
                 DB::raw('COALESCE(SUM(b.yearly), 0) as budget')
             )
             ->leftJoin('budgets as b', 'b.id', '=', 'budget_details.budget_id')
+            ->leftJoin('budget_approvals as ba', 'ba.id','=', 'b.id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_details.chart_of_account_id')
             ->leftJoin('categories as c', 'c.id', '=', 'b.category_id')
+            ->where('approval_by_budget_creator',3)
+            ->where('approval_by_budget_owner',3)
+            ->where('approval_by_budget_controller',3)
             ->when($request->filled('start_date'), function ($query) use ($request) {
                 $query->where('b.created_at', '>=', $request->start_date);
             })
