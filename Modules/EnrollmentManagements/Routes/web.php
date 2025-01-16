@@ -43,11 +43,14 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
     Route::prefix('import')->group(function () {
         Route::get('/', [ImportController::class, 'index']);
         Route::post('store', [ImportController::class, 'store']);
+        Route::get('invoice',[ImportController::class, 'invoice']);
+        Route::post('store-invoice',[ImportController::class, 'storeinvoice']);
     });
 
     // -- Monitoring Data
     Route::prefix('monitoring')->group(function () {
         Route::get('/', [MonitoringController::class, 'index']);
+        Route::get('get-invoice-details/{id}', [MonitoringController::class, 'getInvoiceDetails']);
     });
 
     // -- Settings Data
