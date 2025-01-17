@@ -2,6 +2,73 @@
 
 @section('title', __('e-Budgeting'))
 
+@section('css')
+    <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
+    <style>
+        .label-large {
+            font-size: 1.50rem;
+            /* Adjust as needed */
+            font-weight: bold;
+            /* Optional: Make the text bold */
+            padding-left: 5px;
+        }
+
+        .text-danger {
+            color: red;
+        }
+
+        .total-nominal {
+            font-weight: normal;
+        }
+
+        .total-label {
+            font-size: 12px;
+            float: right;
+            font-weight: 600;
+            padding: 0px;
+            margin-top: -23px;
+        }
+
+        .budget-table-div {
+            width: 100%;
+            margin-bottom: 20px;
+            overflow-x: scroll;
+            position: relative;
+        }
+
+        .budget-table {
+            min-width: 100%;
+            width: max-content;
+            border-collapse: collapse;
+        }
+
+        .budget-table td {
+            min-width: 150px;
+        }
+
+        .budget-table thead td {
+            font-size: 12px;
+            border: 1px solid black;
+            text-align: center;
+            vertical-align: middle !important;
+        }
+
+        .budget-table tbody td {
+            font-size: 12px;
+            padding: 0px 10px;
+            border: 1px solid black;
+            text-align: center;
+            vertical-align: middle !important;
+        }
+
+        .bg-cikal-blue {
+            border: 1px solid white !important;
+            background-color: var(--cikal-blue);
+            color: white;
+        }
+    </style>
+@endsection
+
 @section('content')
     @include('budgeting::layouts.nav')
 
@@ -290,73 +357,6 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('css')
-    <link rel="stylesheet" href="{{ Module::asset('budgeting:css/app.css') . '?version=' . rand(11, 99) }}">
-    <style>
-        .label-large {
-            font-size: 1.50rem;
-            /* Adjust as needed */
-            font-weight: bold;
-            /* Optional: Make the text bold */
-            padding-left: 5px;
-        }
-
-        .text-danger {
-            color: red;
-        }
-
-        .total-nominal {
-            font-weight: normal;
-        }
-
-        .total-label {
-            font-size: 12px;
-            float: right;
-            font-weight: 600;
-            padding: 0px;
-            margin-top: -23px;
-        }
-
-        .budget-table-div {
-            width: 100%;
-            margin-bottom: 20px;
-            overflow-x: scroll;
-            position: relative;
-        }
-
-        .budget-table {
-            min-width: 100%;
-            width: max-content;
-            border-collapse: collapse;
-        }
-
-        .budget-table td {
-            min-width: 150px;
-        }
-
-        .budget-table thead td {
-            font-size: 12px;
-            border: 1px solid black;
-            text-align: center;
-            vertical-align: middle !important;
-        }
-
-        .budget-table tbody td {
-            font-size: 12px;
-            padding: 0px 10px;
-            border: 1px solid black;
-            text-align: center;
-            vertical-align: middle !important;
-        }
-
-        .bg-cikal-blue {
-            border: 1px solid white !important;
-            background-color: var(--cikal-blue);
-            color: white;
-        }
-    </style>
 @endsection
 
 @section('javascript')
@@ -1556,9 +1556,14 @@
             });
 
             $(document).on('click', '#select-all-checkbox', function(e) {
-                const table_id = $(this).data('table-id');
                 const isChecked = $(this).is(':checked');
                 const dataTableRecent = $('#budget-plan-table').DataTable();
+
+                // Reset arrays jika uncheck all
+                if (!isChecked) {
+                    checkAll = [];
+                    itemBudgetPlan = [];
+                }
 
                 dataTableRecent.rows().every(function() {
                     const data = this.data();
@@ -1567,58 +1572,25 @@
                     $checkbox.prop('checked', isChecked);
 
                     if (isChecked) {
-                        if (!checkAll.length) {
+                        // Cek duplikasi sebelum menambah
+                        const existingData = checkAll.find(item =>
+                            item.coa === data.coa &&
+                            item.category_id === data.category_id &&
+                            item.business_units_id === data.business_units_id &&
+                            item.year === data.financial_year &&
+                            item.month === data.financial_month
+                        );
+
+                        if (!existingData) {
                             checkAll.push({
                                 coa: data.coa,
                                 category_id: data.category_id,
-                                // expense_id: data.expense_id,
                                 business_units_id: data.business_units_id,
                                 year: data.financial_year,
                                 month: data.financial_month
                             });
                             itemBudgetPlan.push(data);
                         }
-
-                        const dataExists = checkAll.find((item) => {
-                            return item.coa === data.coa &&
-                                item.category_id === data.category_id &&
-                                // item.expense_id === data.expense_id &&
-                                item.business_units_id === data.business_units_id &&
-                                item.year === data.financial_year &&
-                                item.month === data.financial_month
-                        });
-
-                        if (!dataExists) {
-                            checkAll.push({
-                                coa: data.coa,
-                                category_id: data.category_id,
-                                // expense_id: data.expense_id,
-                                business_units_id: data.business_units_id,
-                                year: data.financial_year,
-                                month: data.financial_month
-                            });
-                            itemBudgetPlan.push(data);
-                        }
-                    };
-
-                    if (!isChecked) {
-                        checkAll = checkAll.filter((item) => {
-                            return item.coa !== data.coa &&
-                                item.category_id !== data.category_id &&
-                                // item.expense_id !== data.expense_id &&
-                                item.business_units_id !== data.business_units_id &&
-                                item.year !== data.financial_year &&
-                                item.month !== data.financial_month;
-                        });
-
-                        itemBudgetPlan = itemBudgetPlan.filter((item) => {
-                            return item.coa !== data.coa &&
-                                item.category_id !== data.category_id &&
-                                // item.expense_id !== data.expense_id &&
-                                item.business_units_id !== data.business_units_id &&
-                                item.financial_year !== data.financial_year &&
-                                item.financial_month !== data.financial_month;
-                        });
                     }
                 });
             });
@@ -1627,49 +1599,44 @@
                 const dataTableRecent = $('#budget-plan-table').DataTable();
                 const $row = $(this).closest('tr');
                 const isChecked = $(this).is(':checked');
-                const $checkbox = $row.find('.row-checkbox');
                 const data = dataTableRecent.row($row).data();
-                $checkbox.prop('checked', isChecked);
 
                 if (isChecked) {
-                    if (!checkAll.length) {
+                    // Cek apakah data sudah ada
+                    const existingData = checkAll.find(item =>
+                        item.coa === data.coa &&
+                        item.category_id === data.category_id &&
+                        item.business_units_id === data.business_units_id &&
+                        item.year === data.financial_year &&
+                        item.month === data.financial_month
+                    );
+
+                    if (!existingData) {
                         checkAll.push({
                             coa: data.coa,
                             category_id: data.category_id,
-                            // expense_id: data.expense_id,
                             business_units_id: data.business_units_id,
                             year: data.financial_year,
                             month: data.financial_month
                         });
                         itemBudgetPlan.push(data);
                     }
-
-                    if (!checkAll.find((item) => item.coa === data.coa &&
+                } else {
+                    // Filter dengan logika OR bukan AND
+                    checkAll = checkAll.filter(item =>
+                        !(item.coa === data.coa &&
                             item.category_id === data.category_id &&
-                            // item.expense_id === data.expense_id &&
                             item.business_units_id === data.business_units_id &&
                             item.year === data.financial_year &&
-                            item.month === data.financial_month
-                        )) {
-                        checkAll.push(data.coa);
-                        itemBudgetPlan.push(data);
-                    }
-                };
-                if (!isChecked) {
-                    checkAll = checkAll.filter((item) => item.coa !== data.coa &&
-                        item.category_id !== data.category_id &&
-                        // item.expense_id !== data.expense_id &&
-                        item.business_units_id !== data.business_units_id &&
-                        item.year !== data.financial_year &&
-                        item.month !== data.financial_month
+                            item.month === data.financial_month)
                     );
 
-                    itemBudgetPlan = itemBudgetPlan.filter((item) => item.coa !== data.coa &&
-                        item.category_id !== data.category_id &&
-                        // item.expense_id !== data.expense_id &&
-                        item.business_units_id !== data.business_units_id &&
-                        item.financial_year !== data.financial_year &&
-                        item.financial_month !== data.financial_month
+                    itemBudgetPlan = itemBudgetPlan.filter(item =>
+                        !(item.coa === data.coa &&
+                            item.category_id === data.category_id &&
+                            item.business_units_id === data.business_units_id &&
+                            item.financial_year === data.financial_year &&
+                            item.financial_month === data.financial_month)
                     );
                 }
             });
@@ -1972,7 +1939,13 @@
 
                                 reloadTable();
 
+                                // Reset checkbox select all
+                                $('#select-all-checkbox').prop('checked', false);
+
+                                // Reset arrays
+                                checkAll = [];
                                 itemBudgetPlan = [];
+
                                 toastr.success('save succeeded');
                             },
                             error: function(e) {
@@ -2012,7 +1985,16 @@
                         );
 
                         dataTable = data;
+
+                        // Reset checkbox select all
+                        $('#select-all-checkbox').prop('checked', false);
+
+                        // Reset arrays
+                        checkAll = [];
+                        itemBudgetPlan = [];
+
                         addSelection();
+
                     }
                 });
             });
