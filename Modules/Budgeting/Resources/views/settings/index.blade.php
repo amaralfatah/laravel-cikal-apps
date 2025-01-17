@@ -1,6 +1,14 @@
 @extends('layouts.app')
 @section('title', __('Settings e-Budgeting'))
+@section('css')
 
+    <style>
+        .select2-container--default .select2-selection--multiple {
+            padding: 4px 8px;
+            /*min-height: 34px;*/
+        }
+    </style>
+@endsection
 @section('content')
     @include('budgeting::layouts.nav')
 
@@ -43,6 +51,7 @@
 @stop
 @section('javascript')
     <script type="text/javascript">
+
         $(document).on('change', '#business_entities_id', function() {
             // console.log('clicked business_entities')
             getSites();
@@ -119,6 +128,16 @@
         }
 
         $(document).ready(function() {
+
+            $('.select2').select2({
+                allowClear: true,
+                placeholder: function() {
+                    return $(this).data('placeholder');
+                },
+                width: '100%',
+                selectionCssClass: 'select2-selection--default'
+            });
+
             $('form#bussiness_edit_form')
                 .submit(function(e) {
                     e.preventDefault();
@@ -171,7 +190,7 @@
                         },
                     });
 
-                })
+                });
 
         });
     </script>

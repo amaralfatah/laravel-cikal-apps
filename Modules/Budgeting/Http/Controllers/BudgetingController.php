@@ -227,7 +227,9 @@ class BudgetingController extends Controller
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
 
         $viewData = $this->budgetService->viewData->owner($businessId);
+        Log::info('Default sorting');
         if ($isAjax) {
+            Log::info('Default sorting');
             $query = $this->budgetService->getListBudgetPlan()
                 ->when(!empty($props['entities']), function ($q) use ($props) {
                     $q->where('budget.business_entities_id', $props['entities']);
@@ -258,6 +260,7 @@ class BudgetingController extends Controller
                     }
                 }, function($query) {
                     // Default sorting jika tidak ada order yang diberikan
+                    Log::info('Default sorting');
                     $query->orderBy('budget_details.created_at', 'desc');
                 });
 

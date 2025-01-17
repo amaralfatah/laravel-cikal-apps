@@ -733,52 +733,14 @@
         }
 
         function initSingleBusinessUnitSelect2() {
-            const entityId = $('#business_entities_id').val();
-            const siteId = $('#business_sites_id').val();
+            $('#business_units_id').select2({
+                width: '100%',
+                placeholder: "{{ __('business.business_units') }}",
+                disabled: true // Disable the select2
+            });
 
-            if (entityId && siteId) {
-                $('#business_units_id').select2({
-                    width: '100%',
-                    placeholder: "{{ __('business.business_units') }}",
-                    allowClear: true,
-                    ajax: {
-                        url: "/budget/get-business-units-by-budget-plans",
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
-                            return {
-                                search: params.term,
-                                page: params.page,
-                                size: 15,
-                                business_entities_id: entityId,
-                                business_sites_id: siteId
-                            };
-                        },
-                        processResults: function(res) {
-                            // Mengubah data dari budget_details menjadi format select2
-                            const results = (res.data || []).map(function(item) {
-                                return {
-                                    id: item.business_units_id,
-                                    text: item.unit_name // Nama unit dari relasi
-                                };
-                            });
-
-                            return {
-                                results: results,
-                                pagination: {
-                                    more: (res.current_page < res.last_page)
-                                }
-                            };
-                        }
-                    }
-                });
-            } else {
-                $('#business_units_id').select2({
-                    width: '100%',
-                    placeholder: "{{ __('business.business_units') }}",
-                });
-                $('#business_units_id').val(null).trigger('change');
-            }
+            // Clear any existing value
+            $('#business_units_id').val(null).trigger('change');
         }
 
         function initSplitBusinessUnitSelect2() {

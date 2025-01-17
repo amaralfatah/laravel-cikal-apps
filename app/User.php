@@ -303,7 +303,7 @@ class User extends Authenticatable
 	 * @param $include_commission_agents = false (boolean)
 	 * @return array users
 	 */
-	public static function forDropdown($business_id, $prepend_none = true, $include_commission_agents = false, $prepend_all = false, $check_location_permission = false, $isBank = false)
+	public static function forDropdown($business_id, $prepend_none = false, $include_commission_agents = false, $prepend_all = false, $check_location_permission = false, $isBank = false)
 	{
 		$query = User::where('business_id', $business_id)
 			->user();
