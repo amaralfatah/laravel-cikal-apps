@@ -2010,7 +2010,7 @@ class BudgetService
                 'coa.id as chart_of_account_id',
                 'c.id as category_id',
                 DB::raw('CONCAT(c.name, " - ", coa.name) as chart_of_account'),
-                DB::raw('COALESCE(SUM(b.yearly), 0) as budget')
+                DB::raw('COALESCE(b.yearly, 0) as budget')
             )
             ->leftJoin('budgets as b', 'b.id', '=', 'budget_details.budget_id')
             ->leftJoin('chart_of_accounts as coa', 'coa.id', '=', 'budget_details.chart_of_account_id')
