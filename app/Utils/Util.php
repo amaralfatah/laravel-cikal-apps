@@ -1810,6 +1810,12 @@ class Util
      */
     public function giveLocationPermissions($user, $request): void
     {
+        \Log::info('Request Data:', $request->all());
+        \Log::info('User Initial Permissions:', [
+            'permitted_locations' => $user->permitted_locations(),
+            'permitted_locations_entities' => $user->permitted_locations_entities(),
+            'permitted_locations_units' => $user->permitted_locations_units()
+        ]);
         $permitted_locations  = $user->permitted_locations();
         $permitted_locations_entities  = $user->permitted_locations_entities();
         $permitted_locations_units  = $user->permitted_locations_units();
@@ -1820,7 +1826,15 @@ class Util
         $location_permissions_entities = $request->input('location_entities_permissions');
         $location_permissions_units = $request->input('location_units_permissions');
         $revoked_permissions  = [];
-
+        \Log::info('Initial Variables:', [
+            'permissions' => $permissions,
+            'permissions_units' => $permissions_units,
+            'permissions_entities' => $permissions_entities,
+            'location_permissions' => $location_permissions,
+            'location_permissions_entities' => $location_permissions_entities,
+            'location_permissions_units' => $location_permissions_units
+        ]);
+    
         //during api call if access_all_locations = 1 then generate location permissions
         if (($permissions != 'access_all_locations') && $permissions == 1) {
             $permissions          = 'access_all_locations';
@@ -1831,6 +1845,10 @@ class Util
                     $location_permissions[] = 'location.' . $location_id;
                 }
             }
+            \Log::info('Generated Location Permissions:', [
+                'permissions' => $permissions,
+                'location_permissions' => $location_permissions
+            ]);
         }
 
         //during api call if access_all_locations = 1 then generate location entities permissions
@@ -1857,8 +1875,63 @@ class Util
             }
         }
 
+        $currentLocationPermissions = $user->permissions()
+            ->where('name', 'like', 'location.%')
+            ->pluck('name')
+            ->toArray();
+            
+        $currentEntityPermissions = $user->permissions()
+            ->where('name', 'like', 'location_entities.%')
+            ->pluck('name')
+            ->toArray();
+            
+        $currentUnitPermissions = $user->permissions()
+            ->where('name', 'like', 'location_units.%')
+            ->pluck('name')
+            ->toArray();
+
+        // 2. Ambil data permission baru dari request
+        $newLocationPermissions = [];
+        $newEntityPermissions = [];
+        $newUnitPermissions = [];
+
+        // Format location permissions
+        if ($request->input('location_permissions')) {
+            foreach ($request->input('location_permissions') as $id) {
+                $newLocationPermissions[] = 'location.' . $id;
+            }
+        }
+
+        // Format entity permissions
+        if ($request->input('location_entities_permissions')) {
+            foreach ($request->input('location_entities_permissions') as $id) {
+                $newEntityPermissions[] = 'location_entities.' . $id;
+            }
+        }
+
+        // Format unit permissions
+        if ($request->input('location_units_permissions')) {
+            foreach ($request->input('location_units_permissions') as $id) {
+                $newUnitPermissions[] = 'location_units.' . $id;
+            }
+        }
+
+        // 3. Hapus permission yang tidak ada di request baru
+        $locationsToRemove = array_diff($currentLocationPermissions, $newLocationPermissions);
+        $entitiesToRemove = array_diff($currentEntityPermissions, $newEntityPermissions);
+        $unitsToRemove = array_diff($currentUnitPermissions, $newUnitPermissions);
+
+        // Gabungkan semua permission yang akan dihapus
+        $allPermissionsToRemove = array_merge($locationsToRemove, $entitiesToRemove, $unitsToRemove);
+        \Log::info('Permissions yang akan dihapus:', $allPermissionsToRemove);
+        
+        if (!empty($allPermissionsToRemove)) {
+            $user->revokePermissionTo($allPermissionsToRemove);
+        }
+
         //If not access all location then revoke permission
         if ($permitted_locations == 'all' && $permissions != 'access_all_locations') {
+            \Log::info('Revoking all locations access');
             $user->revokePermissionTo('access_all_locations');
         }
 
@@ -1887,6 +1960,10 @@ class Util
                     }
                 }
             }
+            \Log::info('Processed Location Permissions:', [
+                'permissions' => $permissions,
+                'revoked_permissions' => $revoked_permissions
+            ]);
         }
 
         //Include location entities permissions
@@ -1924,7 +2001,9 @@ class Util
         if (!empty($revoked_permissions)) {
             $user->revokePermissionTo($revoked_permissions);
         }
-
+        \Log::info('Permissions:', [
+            'permission' => $permissions
+        ]);
         if (!empty($permissions)) {
             foreach ($permissions as $permission) {
                 // Create permission if not exists
@@ -1986,5 +2065,8 @@ class Util
                 $user->revokePermissionTo($revoke_permissions);
             }
         }
+        \Log::info('Final User Permissions:', [
+            'all_permissions' => $user->getAllPermissions()->pluck('name')->toArray()
+        ]);
     }
 }

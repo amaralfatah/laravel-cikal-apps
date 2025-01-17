@@ -599,7 +599,7 @@
                 data: dataTable,
                 'searching': false,
                 // 'paging': false,
-                "pageLength": 15,
+                "pageLength": 5,
                 "lengthMenu": [5, 10, 25, 50, 75, 100],
                 'info': false,
                 'createdRow': function(row, data, dataIndex) {
