@@ -38,6 +38,7 @@
                     'style' => 'width: 100%;',
                     'multiple',
                     'id' => 'owner',
+                    'data-placeholder' => __('Select Budget Owner'),
                 ]) !!}
             </div>
         </div>
@@ -49,6 +50,7 @@
                     'style' => 'width: 100%;',
                     'multiple',
                     'id' => 'creator',
+                    'data-placeholder' => __('Select Budget Creator'),
                 ]) !!}
             </div>
         </div>
@@ -60,6 +62,7 @@
                     'style' => 'width: 100%;',
                     'multiple',
                     'id' => 'requester',
+                    'data-placeholder' => __('Select Budget Requester')
                 ]) !!}
             </div>
         </div>
