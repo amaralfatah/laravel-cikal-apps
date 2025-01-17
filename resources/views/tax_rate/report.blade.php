@@ -110,9 +110,9 @@
                                             </div> --}}
                                         </div>
                                         <div class="tab-pane active" id="product_list_tab">
-                                            <a class="btn btn-success pull-right"
-                                                href="{{ action([\App\Http\Controllers\TaxRateController::class, 'downloadExcel']) }}"><i
-                                                    class="fa fa-download"></i> {{ __('Download Tax Form') }}</a>
+                                            <button class="btn btn-success pull-right" id="showDownloadModal">
+                                                <i class="fa fa-download"></i> {{ __('Download Tax Form') }}
+                                            </button>
                                             <br><br>
                                         </div>
                                         <br>
@@ -282,12 +282,363 @@
     </section>
 
     <div class="modal fade" id="status_modal" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+    <div class="modal fade" id="downloadTaxFormModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title">Download Tax Form</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="downloadTaxFormFilter">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_filter_location_id', __('Business Entities') . ':') !!}
+                                    {!! Form::select('download_filter_location_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Entities'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_filter_site_id', __('Business Sites') . ':') !!}
+                                    {!! Form::select('download_filter_site_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Sites'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_filter_unit_id', __('Business Units') . ':') !!}
+                                    {!! Form::select('download_filter_unit_id', [], null, [
+                                        'class' => 'form-control select2',
+                                        'style' => 'width:100%',
+                                        'placeholder' => __('Business Units'),
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_vat_filter', __('VAT') . ':') !!}
+                                    {!! Form::select('download_vat_filter', 
+                                        [
+                                            '' => __('All VAT'),
+                                            'yes' => 'Yes',
+                                            'no' => 'No'
+                                        ],
+                                        null,
+                                        [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'data-placeholder' => __('All VAT'),
+                                            'data-allow-clear' => 'true'
+                                        ]
+                                    ) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_withholding_tax_id', __('Withholding Tax') . ':') !!}
+                                    {!! Form::select(
+                                        'download_withholding_tax_id',
+                                        ['' => __('All Withholding Tax')] + $withholding_taxes,
+                                        null,
+                                        [
+                                            'class' => 'form-control select2',
+                                            'style' => 'width:100%',
+                                            'placeholder' => __('Select Withholding Tax'),
+                                        ]
+                                    ) !!}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {!! Form::label('download_date_range', __('Date Range') . ':') !!}
+                                    {!! Form::text('download_date_range', null, [
+                                        'placeholder' => __('Select Date Range'),
+                                        'class' => 'form-control app-daterange-picker',
+                                        'readonly',
+                                    ]) !!}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div id="checkingAlert" style="display:none;" class="alert text-center">
+                                        <i class="fa fa-spinner fa-spin"></i> Checking data availability...
+                                    </div>
+                                    <div id="dataStatusAlert" style="display:none;" class="alert">
+                                        <i class="fa"></i> <span class="status-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="downloadWithFilters">Download</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 @stop
 
 @section('javascript')
     <script>
         $(document).ready(function() {
+
+            if ($.fn.select2 !== undefined) {
+                $.fn.modal.Constructor.prototype.enforceFocus = function() {};
+            }
+            
+            // Inisialisasi select2 dengan opsi tambahan
+            $('.select2').select2({
+                dropdownParent: $('#downloadTaxFormModal')
+            });
+
+            // Atau jika ingin lebih spesifik:
+            $('#download_filter_location_id, #download_filter_site_id, #download_filter_unit_id, #download_vat_filter, #download_withholding_tax_id').select2({
+                dropdownParent: $('#downloadTaxFormModal'),
+                width: '100%'
+            });
+            $('#showDownloadModal').click(function() {
+                $('#downloadWithFilters').prop('disabled', true);
+                $('#downloadTaxFormModal').modal('show');
+            });
+
+            function checkDataAvailability() {
+                let formData = $('#downloadTaxFormFilter').serialize();
+                
+                // Show checking animation
+                $('#checkingAlert').show();
+                $('#dataStatusAlert').hide();
+                
+                $.ajax({
+                    url: '/tax-rates/check-data-availability',
+                    type: 'GET',
+                    data: formData,
+                    success: function(response) {
+                        $('#checkingAlert').hide();
+                        $('#dataStatusAlert').show();
+                        
+                        if (response.hasData) {
+                            $('#dataStatusAlert')
+                                .removeClass('alert-danger')
+                                .addClass('alert-success');
+                            $('#dataStatusAlert i')
+                                .removeClass('fa-times-circle')
+                                .addClass('fa-check-circle');
+                            $('#dataStatusAlert .status-text')
+                                .text('Data available and ready for export');
+                            
+                            // Enable download button
+                            $('#downloadWithFilters').prop('disabled', false);
+                        } else {
+                            $('#dataStatusAlert')
+                                .removeClass('alert-success')
+                                .addClass('alert-danger');
+                            $('#dataStatusAlert i')
+                                .removeClass('fa-check-circle')
+                                .addClass('fa-times-circle');
+                            $('#dataStatusAlert .status-text')
+                                .text('No data available for selected filters');
+                            
+                            // Disable download button
+                            $('#downloadWithFilters').prop('disabled', true);
+                        }
+                    },
+                    error: function() {
+                        $('#checkingAlert').hide();
+                        $('#dataStatusAlert')
+                            .show()
+                            .removeClass('alert-success')
+                            .addClass('alert-danger');
+                        $('#dataStatusAlert i')
+                            .removeClass('fa-check-circle')
+                            .addClass('fa-times-circle');
+                        $('#dataStatusAlert .status-text')
+                            .text('Error checking data availability');
+                        
+                        // Disable download button
+                        $('#downloadWithFilters').prop('disabled', true);
+                    }
+                });
+            }
+
+            // Initialize select2 for modal filters
+            function initModalFilterEntitySelect2() {
+                $('#downloadTaxFormModal #download_filter_location_id').select2({
+                    width: '100%',
+                    placeholder: "All Entities",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-entity-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                size: 15,
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+                            return {
+                                results: results,
+                                pagination: {
+                                    more: (res.data.current_page < res.data.last_page)
+                                }
+                            };
+                        }
+                    }
+                });
+            }
+
+            function initModalFilterSiteSelect2() {
+                const entityId = $('#download_filter_location_id').val();
+                $('#downloadTaxFormModal #download_filter_site_id').select2({
+                    width: '100%',
+                    placeholder: "All Sites",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-site-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                size: 15,
+                                business_location_id: entityId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+                            return {
+                                results: results,
+                                pagination: {
+                                    more: (res.data.current_page < res.data.last_page)
+                                }
+                            };
+                        }
+                    }
+                });
+            }
+
+            function initModalFilterUnitSelect2() {
+                const entityId = $('#download_filter_location_id').val();
+                const siteId = $('#download_filter_site_id').val();
+                console.log('entityId:', entityId);
+                console.log('siteId:', siteId);
+                const $unitSelect = $('#downloadTaxFormModal #download_filter_unit_id');
+                $unitSelect.empty();
+                
+                $unitSelect.select2({
+                    width: '100%',
+                    placeholder: "All Units",
+                    allowClear: true,
+                    ajax: {
+                        url: "/accounting/business-unit-options",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page,
+                                size: 15,
+                                business_location_id: entityId,
+                                business_site_id: siteId
+                            };
+                        },
+                        processResults: function(res) {
+                            const results = (res.data.data || []).map(function(item) {
+                                return {
+                                    id: item.id,
+                                    text: item.label
+                                };
+                            });
+                            return {
+                                results: results,
+                                pagination: {
+                                    more: (res.data.current_page < res.data.last_page)
+                                }
+                            };
+                        },
+                        cache: true // Menambahkan cache untuk performa
+                    }
+                });
+                
+                if (!entityId || !siteId) {
+                    $unitSelect.prop('disabled', true);
+                } else {
+                    $unitSelect.prop('disabled', false);
+                }
+            }
+
+            // Initialize datepicker for modal
+            $('#download_date_range').daterangepicker(
+                dateRangeSettingsMonthly,
+                function(start, end) {
+                    $('#download_date_range').val(start.format(moment_date_format) + ' ~ ' + end.format(moment_date_format));
+                }
+            );
+
+            $('#downloadTaxFormFilter select, #download_date_range').on('change', function() {
+                checkDataAvailability();
+            });
+
+            // Handle download with filters
+            $('#downloadWithFilters').click(function() {
+                var formData = $('#downloadTaxFormFilter').serialize();
+                console.log("{{ action([\App\Http\Controllers\TaxRateController::class, 'downloadExcel']) }}?" + formData)
+                window.location.href = "{{ action([\App\Http\Controllers\TaxRateController::class, 'downloadExcel']) }}?" + formData;
+            });
+
+            // Initialize all select2 and other components when modal is shown
+            $('#downloadTaxFormModal').on('shown.bs.modal', function() {
+                initModalFilterEntitySelect2();
+                initModalFilterSiteSelect2();
+                checkDataAvailability();
+            });
+
+            // Handle entity change
+
+            $('#download_filter_location_id').on('change', function() {
+                $('#download_filter_site_id').val(null).trigger('change');
+                $('#download_filter_site_id').empty();
+                $('#download_filter_unit_id').val(null).trigger('change'); // Reset unit dropdown
+                $('#download_filter_unit_id').empty();
+                initModalFilterSiteSelect2();
+                initModalFilterUnitSelect2();
+            });
+
+            $('#download_filter_site_id').on('change', function() {
+                // Reset dan kosongkan unit dropdown
+                $('#download_filter_unit_id').val(null).trigger('change');
+                $('#download_filter_unit_id').empty();
+                
+                initModalFilterUnitSelect2();
+            });
+
 
             function getCurrentFinancialYear() {
                 const currentDate = new Date();
