@@ -93,6 +93,57 @@
             background-color: #ffffff;
             padding: 15px 20px;
         }
+        .btn-accordion {
+            background-color: #ffffff;
+            border-width: 1px;
+            border-color: #fea431;
+            border-radius: 8px;
+            padding: 9px 19px;
+            width: 100%;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .btn-accordion:hover {
+            background-color: #f8f9fa;
+            border-color: #fea431;
+        }
+
+        .title-accordion > span {
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .btn-accordion:focus {
+            outline: none;
+        }
+
+        .btn-accordion .fa-chevron-down {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-accordion[aria-expanded="true"] .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            background-color: transparent;
+            border-bottom: none;
+            padding: 0.5rem;
+        }
+
+        .card-body {
+            border-top: 1px solid #e9ecef;
+            padding: 1.5rem;
+        }
     </style>
 @endsection
 
@@ -183,11 +234,16 @@
                                         <div id="{{ $business_location->id }}" class="card">
                                             <div class="card-header" id="heading-{{ $business_location->id }}">
                                                 <h3 class="mb-0">
-                                                    <button class="btn btn-link accordion-header-btn" data-toggle="collapse" 
+                                                    <button class="btn btn-accordion w-100" 
+                                                            data-toggle="collapse" 
                                                             data-target="#collapse-{{ $business_location->id }}" 
-                                                            aria-expanded="true" 
-                                                            aria-controls="collapse-{{ $business_location->id }}" type="button">
-                                                        {{ $business_location->name }}
+                                                            aria-expanded="false" 
+                                                            aria-controls="collapse-{{ $business_location->id }}" 
+                                                            type="button">
+                                                        <div class="d-flex justify-content-between align-items-center title-accordion">
+                                                            <span>{{ $business_location->name }}</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
                                                     </button>
                                                 </h3>
                                             </div>
