@@ -48,6 +48,8 @@ import { createApp } from "vue";
 import Example from "./components/Example.vue";
 import PassportClients from "./components/passport/Clients.vue";
 import PassportAuthorizedClients from "./components/passport/AuthorizedClients.vue";
+import vSelect from 'vue-select'
+import 'vue-select/dist/vue-select.css';
 import PassportPersonalAccessToken from "./components/passport/PersonalAccessTokens.vue";
 // import App from "./App.vue";
 
@@ -57,5 +59,6 @@ app.component("example", Example);
 app.component("passport-clients", PassportClients);
 app.component("passport-authorized-clients",PassportAuthorizedClients)
 app.component("passport-personal-access-token",PassportPersonalAccessToken);
+app.component('v-select', vSelect)
 
 app.mount("#app");

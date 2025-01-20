@@ -39,7 +39,8 @@
     "perfect-scrollbar": "^1.4.0",
     "pusher-js": "^5.0.3",
     "screenfull": "^5.0.2",
-    "tinymce": "^7.6.0"
+    "tinymce": "^7.6.0",
+    "vue-select": "^3.20.2"
   },
   "overrides": {
     "semver": "~> 7.5.2"
