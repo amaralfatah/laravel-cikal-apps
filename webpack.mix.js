@@ -22,6 +22,7 @@ mix.js('resources/js/app.js', 'public/js/init.js')
         }
     })
     .vue()
+    .css('node_modules/vue-select/dist/vue-select.css', 'public/css')
     .sass('resources/sass/app.scss', 'public/css/init.css', {
         sassOptions: {
             includePaths: ['node_modules']

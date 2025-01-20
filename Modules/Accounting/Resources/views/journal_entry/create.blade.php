@@ -16,6 +16,8 @@
 {{--			{{ trans_choice('accounting::lang.entry', 1) }}--}}
 {{--		@endslot--}}
 {{--	@endcomponent--}}
+<link rel="stylesheet" href="{{ asset('css/vue-select.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/vue-select@3.20.2/dist/vue-select.css">
 	@include('accounting::layouts.nav')
 
 
@@ -290,7 +292,9 @@
 
 @stop
 @section('javascript')
+	<script src="https://unpkg.com/vue-select@3.20.2"></script>
 	<script>
+		Vue.component('v-select', VueSelect.VueSelect);
         var app = new Vue({
             el: '#vue-app',
             data: {
@@ -307,6 +311,7 @@
             },
 
             mounted() {
+				console.log('v-select registered:', !!Vue.options.components['v-select']);
                 this.add_default_row();
             },
 
