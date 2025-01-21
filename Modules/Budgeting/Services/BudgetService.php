@@ -542,7 +542,7 @@ class BudgetService
                     END as status_priority
                 ")
             )
-            ->leftjoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
+            ->leftJoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
