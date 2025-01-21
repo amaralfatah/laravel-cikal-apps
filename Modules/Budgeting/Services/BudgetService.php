@@ -395,11 +395,9 @@ class BudgetService
     public function getDetailBudgetRequest(): Builder
     {
         return BudgetRequests::query()
-            ->fromUserDepartments()
             ->select(
                 DB::raw('DATEDIFF(tc.due_date_at, budget_requests.created_at) as aging'),
                 'budget_requests.id',
-                // 'brd.business_units_id as units_id',
                 'bl.name as entities_name',
                 'bls.name as sites_name',
                 'bu.name as units_name',
@@ -408,7 +406,6 @@ class BudgetService
                 'budget_requests.amount',
                 'budget_requests.vendor_id',
                 'budget_requests.employee_vendor_id',
-                // 'brd.final_amount as amount',
                 'budget_requests.note_incomplete',
                 'budget_requests.note_fta',
                 'tc.id as trx_id',
@@ -450,14 +447,21 @@ class BudgetService
                 'bc.name as approval_name_controller',
                 'cat.name as department',
                 DB::raw("CONCAT(IFNULL(ec.code,''),' - ',IFNULL(ec.name,'')) as expense"),
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by")
+                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"),
+                DB::raw("
+                CASE
+                    WHEN budget_requests.budget_type = '2'
+                    THEN CONCAT(users.first_name, ' ', users.last_name)
+                    ELSE contacts.supplier_business_name
+                END as vendor_name
+            ")
             )
-            // ->leftJoin('budget_request_details  as brd', 'budget_requests.id', '=', 'brd.budget_request_id')
             ->join('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->join('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
             ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+            ->leftJoin('contacts', 'budget_requests.vendor_id', '=', 'contacts.id')
             ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
             ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
             ->leftJoin('budget_approval_statuses', 'budget_approvals.approval_by_budget_creator', '=', 'budget_approval_statuses.status_id')
@@ -466,25 +470,13 @@ class BudgetService
             ->leftJoin('categories as cat', 'budget_requests.category_id', '=', 'cat.id')
             ->leftJoin('tax_rates as tr', 'budget_requests.tax_rate_id', '=', 'tr.id')
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
-            ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
-            ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
+            ->leftJoin('budget_types as bt', 'budget_requests.budget_type', '=', 'bt.id')
+            ->leftJoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
             ->leftjoin('expense_categories as ec', 'budget_requests.expense_id', '=', 'ec.id')
-            // ->where('budget_requests.created_by', $userId)
             ->whereNull('budget_requests.deleted_at')
-            // ->with(['approval', 'budgetRequestDetails'])
-            ->groupBy([
-                'budget_requests.id', // tambahkan primary key
-                'budget_no',
-                'budget_requests.created_at',
-                'coas.name',
-                'bl.name',
-                'bls.name',
-                'bu.name',
-                'budget_requests.payment_type',
-                'budget_requests.desc',
-                'budget_requests.amount'
-            ]);
+            ->groupBy('budget_requests.id');
     }
+
 
     public function getDetailBudgetRequestTreasury(): Builder
     {
@@ -534,19 +526,33 @@ class BudgetService
                 'bo.name as approval_name_owner',
                 'bc.color as approval_color_controller',
                 'bc.name as approval_name_controller',
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"),
+                DB::raw("
+                    CONCAT(
+                        COALESCE(users.surname, ''), ' ',
+                        COALESCE(users.first_name, ''), ' ',
+                        COALESCE(users.last_name, '')
+                    ) as added_by
+                "),
+                DB::raw("
+                    CASE
+                        WHEN budget_requests.budget_type = '2'
+                        THEN CONCAT(users.first_name, ' ', users.last_name)
+                        ELSE contacts.supplier_business_name
+                    END as vendor_name
+                "),
                 DB::raw("
                     CASE
                         WHEN GROUP_CONCAT(tc.payment_status) LIKE '%" . PaymentStatusEnum::DOE . "%' THEN 1
                         ELSE 2
                     END as status_priority
-                ")
+            ")
             )
             ->leftJoin('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->leftJoin('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
-            ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+            ->leftJoin('users', 'budget_requests.employee_vendor_id', '=', 'users.id')
+            ->leftJoin('contacts', 'budget_requests.vendor_id', '=', 'contacts.id')
             ->leftJoin('categories', 'budget_requests.category_id', '=', 'categories.id')
             ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
             ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
@@ -557,12 +563,36 @@ class BudgetService
             ->leftJoin('transactions as tc', 'tc.ref_no', '=', 'budget_requests.budget_no')
             ->leftjoin('budget_types as  bt', 'budget_requests.budget_type', '=', 'bt.id')
             ->leftjoin('invoice_types as it', 'budget_requests.invoice_type', '=', 'it.id')
-            ->groupBy('budget_no')
+            ->groupBy([
+                'budget_requests.id',
+                'bl.name',
+                'categories.name',
+                'bls.name',
+                'bu.name',
+                'coas.name',
+                'bt.name',
+                'it.name',
+                'tr.tax_object_desc',
+                'tr.tax_object_code',
+                'budget_statuses.status_id',
+                'budget_statuses.name',
+                'budget_statuses.color',
+                'budget_approval_statuses.color',
+                'budget_approval_statuses.name',
+                'bo.color',
+                'bo.name',
+                'bc.color',
+                'bc.name',
+                'users.first_name',
+                'users.last_name',
+                'contacts.supplier_business_name'
+            ])
             ->orderBy('budget_requests.created_at', 'desc')
             ->orderBy('status_priority', 'asc')
             ->orderBy('tc.payment_status', 'desc')
             ->orderByRaw('DATEDIFF(tc.due_date_at, budget_requests.created_at) desc');
     }
+
 
 
     public function getListBudgetPlan()
