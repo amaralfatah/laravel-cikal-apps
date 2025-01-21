@@ -7,6 +7,7 @@ use App\Transaction;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Modules\Budgeting\Entities\BudgetRequests;
 use Modules\Budgeting\Http\Controllers\BudgetingController;
 use Modules\Budgeting\Services\BudgetService;
@@ -151,8 +152,7 @@ class TreasuryService
                 return '<span class="text-capitalize">' . $row->invoice_type . '</span>';
             })
             ->addColumn('vendor_name', function ($row) {
-                $name = $row->budget_type == '2' ? optional($row->userContact)->first_name . ' ' . optional($row->userContact)->last_name : null;
-                return $row->budget_type == '2' ? $name : optional($row->contact)->supplier_business_name;
+                return $row->vendor_name;
             })
             ->addColumn('vendor_email', function ($row) {
                 $email = $row->budget_type == '2' ? optional($row->userContact)->email : null;
@@ -227,6 +227,16 @@ class TreasuryService
                     $paymentQuery->where('method', 'LIKE', '%' . $keyword . '%');
                 });
             })
+            ->filterColumn('vendor_name', function ($query, $keyword) {
+                $query->where(DB::raw("
+                    CASE
+                        WHEN budget_requests.budget_type = '2'
+                        THEN CONCAT(users.first_name, ' ', users.last_name)
+                        ELSE contacts.supplier_business_name
+                    END
+                "), 'LIKE', "%{$keyword}%");
+            })
+
             ->rawColumns([
                 'action',
                 'budget_no',

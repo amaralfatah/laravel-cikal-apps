@@ -179,7 +179,7 @@
                                             {{ trans_choice('accounting::lang.date', 1) }}
                                         </th>
                                         <th>
-                                            {{ trans_choice('accounting::lang.transaction', 1) }}#
+                                            {{ trans_choice('accounting::lang.transaction', 1) }}
                                         </th>
                                         <th>
                                             {{ trans_choice('accounting::lang.type', 1) }}

@@ -564,7 +564,7 @@
                     },
                     {
                         data: 'entities_name',
-                        name: 'entities_name',
+                        name: 'bl.name',
                     },
                     {
                         data: 'units_name',
@@ -575,7 +575,7 @@
                     },
                     {
                         data: 'categories_name',
-                        name: 'categories_name'
+                        name: 'categories.name'
                     },
                     {
                         data: 'desc',
@@ -591,7 +591,7 @@
                     },
                     {
                         data: 'user_mail',
-                        name: 'users.user_mail'
+                        name: 'users.email'
                     },
                     {
                         data: 'vendor_name',

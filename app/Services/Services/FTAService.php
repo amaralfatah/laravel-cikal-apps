@@ -25,6 +25,8 @@ class FTAService
         return (new BudgetService())
             ->getDetailBudgetRequest()
             ->addSelect('budget_requests.payment_type as priority')
+            ->leftJoin('fta_status', 'budget_requests.status_fta_id', '=', 'fta_status.status_id')
+            ->leftJoin('transaction_payments', 'transaction_payments.transaction_id', '=', 'tc.id')
             ->with([
                 'transactions',
                 'attachments', 'transactionPayments', 'ftaStatuses' => function ($query) {
