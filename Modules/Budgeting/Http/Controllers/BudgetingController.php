@@ -272,7 +272,9 @@ class BudgetingController extends Controller
                         ->orWhere('coa.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
                         ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('budget_details.note', 'LIKE', "%{$searchValue}%");
+                        ->orWhere('budget_details.note', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('bah.amount', 'LIKE', "%{$searchValue}%")
+                        ->orWhere('budget_details.total', 'LIKE', "%{$searchValue}%");
                 });
             }
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);

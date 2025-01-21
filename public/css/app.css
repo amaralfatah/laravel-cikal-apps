@@ -461,11 +461,11 @@ margin-bottom: -35px;
         margin-left: 397px;
     }
 
-    div.dataTables_wrapper div#sell_table_filter input,
-    #expense_table_filter.dataTables_filter input {
-        margin-right: 0px !important;
-        margin-left: 155% !important;
-    }
+    /*div.dataTables_wrapper div#sell_table_filter input,*/
+    /*#expense_table_filter.dataTables_filter input {*/
+    /*    margin-right: 0px !important;*/
+    /*    margin-left: 155% !important;*/
+    /*}*/
 
     div.dataTables_wrapper div#journal_entries_table_filter input {
         margin: 0% !important;
@@ -488,20 +488,20 @@ margin-bottom: -35px;
         margin-left: 27.4%;
     }
 
-    #sales_order_table_wrapper>.row.text-right>.col-sm-7 {
-        width: 58%;
-        margin-top: -4.5%;
-        margin-left: 44% !important;
-    }
+    /*#sales_order_table_wrapper>.row.text-right>.col-sm-7 {*/
+    /*    width: 58%;*/
+    /*    margin-top: -4.5%;*/
+    /*    margin-left: 44% !important;*/
+    /*}*/
 
-    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
-        margin-right: 0px !important;
-        margin-left: 213% !important;
-    }
+    /*#sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {*/
+    /*    margin-right: 0px !important;*/
+    /*    margin-left: 213% !important;*/
+    /*}*/
 
-    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {
-        margin-left: 52em !important;
-    }
+    /*#sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {*/
+    /*    margin-left: 52em !important;*/
+    /*}*/
 
     .card-body>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 60em !important;
@@ -3436,10 +3436,10 @@ small {
         margin-left: 397px;
     }
 
-    div.dataTables_wrapper div#sell_table_filter input {
-        margin-right: 0px !important;
-        margin-left: 240% !important;
-    }
+    /*div.dataTables_wrapper div#sell_table_filter input {*/
+    /*    margin-right: 0px !important;*/
+    /*    margin-left: 240% !important;*/
+    /*}*/
 
     div.dataTables_wrapper div#journal_entries_table_filter input {
         margin: 0% !important;
@@ -3464,20 +3464,20 @@ small {
         margin-left: 27.4%;
     }
 
-    #sales_order_table_wrapper>.row.text-right>.col-sm-7 {
-        width: 58%;
-        margin-top: -4.5%;
-        margin-left: 44% !important;
-    }
+    /*#sales_order_table_wrapper>.row.text-right>.col-sm-7 {*/
+    /*    width: 58%;*/
+    /*    margin-top: -4.5%;*/
+    /*    margin-left: 44% !important;*/
+    /*}*/
 
-    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {
-        margin-right: 0px !important;
-        margin-left: 361% !important;
-    }
+    /*#sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#sell_table_filter input {*/
+    /*    margin-right: 0px !important;*/
+    /*    margin-left: 361% !important;*/
+    /*}*/
 
-    #sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {
-        margin-left: 52em !important;
-    }
+    /*#sales>.dataTables_wrapper>.row.text-right>.col-sm-3>div#expense_transactions_table_filter input {*/
+    /*    margin-left: 52em !important;*/
+    /*}*/
 
     .card-body>#data-table_wrapper>.row.text-right>.col-sm-3>#data-table_filter.dataTables_filter input {
         margin-left: 60em !important;
