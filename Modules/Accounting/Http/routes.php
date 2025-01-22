@@ -79,6 +79,7 @@ Route::group([
         Route::get('create', 'JournalEntryController@create');
         Route::post('store', 'JournalEntryController@store');
         Route::get('{id}/show', 'JournalEntryController@show');
+        Route::put('{id}/update-account', 'JournalEntryController@updateAccount')->name('journal-entry.update-account');
         Route::get('{id}/edit', 'JournalEntryController@edit');
         Route::get('{id}/reverse', 'JournalEntryController@reverse');
         Route::post('{id}/update', 'JournalEntryController@update');

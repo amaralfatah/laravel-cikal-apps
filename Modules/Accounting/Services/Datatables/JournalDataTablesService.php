@@ -18,6 +18,21 @@ class JournalDataTablesService
     {
         return datatables()
             ->of($query)
+            ->filter(function ($query) {
+                // Handle global search
+                if (request()->has('search') && request('search')['value'] != '') {
+                    $searchValue = strtolower(request('search')['value']);
+                    $query->where(function($q) use ($searchValue) {
+                        $q->whereRaw('LOWER(business_locations.name) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(business_locations_sites.name) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(business_units.name) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(journal_entries.transaction_number) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(chart_of_accounts.name) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(account_subtypes.name) LIKE ?', ["%{$searchValue}%"])
+                        ->orWhereRaw('LOWER(account_detail_types.name) LIKE ?', ["%{$searchValue}%"]);
+                    });
+                }
+            })
             // ->eloquent($query)
             ->addColumn('action', function ($row) {
                 return view(

@@ -2,6 +2,20 @@
 @section('title')
     {{ trans_choice('accounting::lang.view', 1) }} {{ trans_choice('accounting::lang.transaction', 1) }}
 @endsection
+<style>
+.account-link {
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px dashed #ccc;
+    transition: all 0.2s ease;
+}
+
+.account-link:hover {
+    color: #007bff;
+    border-bottom-color: #007bff;
+    text-decoration: none;
+}
+</style>
 
 @section('content')
 
@@ -143,6 +157,16 @@
                                                     <td>
                                                         @if (!empty($key->chart_of_account))
                                                             {{ $key->chart_of_account->name }}
+                                                            @can('accounting.journal_entries.edit')
+                                                                <a href="#" 
+                                                                    class="account-link"
+                                                                    data-id="{{ $key->id }}"
+                                                                    data-account="{{ $key->chart_of_account->id }}"
+                                                                    data-account-name="{{ $key->chart_of_account->accounting_code }} - {{ $key->chart_of_account->name }}"
+                                                                    data-account-type="{{ $key->chart_of_account->account_type }}">
+                                                                    {{ $key->chart_of_account->name }}
+                                                                </a>
+                                                            @endcan
                                                         @endif
                                                     </td>
 
@@ -193,12 +217,139 @@
             </div>
         @endif
     </section>
+    <!-- Modal Edit Account -->
+    <div class="modal fade" id="editAccountModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="editAccountForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Account</label>
+                            <select name="chart_of_account_id" class="form-control select2-accounts" style="width: 100%;" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
 @stop
 @section('javascript')
     <script>
         $(document).ready(function() {
+            $('[data-toggle="tooltip"]').tooltip();
+            
+            // Fungsi untuk format tampilan account
+            function formatAccount(account) {
+                if (!account.id) return account.text;
+                
+                return $(`<span>${account.text}</span>`);
+            }
             $('#data-table').DataTable();
+            $('.account-link').click(function(e) {
+                e.preventDefault();
+                
+                const id = $(this).data('id');
+                const accountId = $(this).data('account');
+                const accountName = $(this).data('account-name');
+                const accountType = $(this).data('account-type');
+                
+                // Reset form
+                $('#editAccountForm').trigger('reset');
+                $('#editAccountForm').attr('action', `/accounting/journal-entry/${id}/update-account`);
+                
+                // Reinitialize select2 dengan options baru
+                if ($('.select2-accounts').hasClass("select2-hidden-accessible")) {
+                    $('.select2-accounts').select2('destroy');
+                }
+                
+                // Initialize select2 with filtered data
+                $('.select2-accounts').select2({
+                    dropdownParent: $('#editAccountModal'),
+                    placeholder: 'Search Account',
+                    allowClear: true,
+                    ajax: {
+                        url: '/accounting/journal-entry/get-chart-of-account-options',
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page || 1,
+                                size: 15,
+                                account_type: accountType
+                            };
+                        },
+                        processResults: function(response, params) {
+                            params.page = params.page || 1;
+                            return {
+                                results: response.data.data.map(function(item) {
+                                    return {
+                                        id: item.id,
+                                        text: item.label,
+                                        account_type: item.account_type
+                                    };
+                                }),
+                                pagination: {
+                                    more: response.data.current_page < response.data.last_page
+                                }
+                            };
+                        },
+                        cache: true
+                    }
+                });
+                
+                // Set selected account
+                const newOption = new Option(accountName, accountId, true, true);
+                $('.select2-accounts').empty().append(newOption).trigger('change');
+                
+                // Show modal
+                $('#editAccountModal').modal('show');
+            });
+
+            $('#editAccountForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const form = $(this);
+                const url = form.attr('action');
+                
+                $.ajax({
+                    url: url,
+                    type: 'PUT',
+                    data: form.serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            // Show success message
+                            toastr.success(response.message);
+                            
+                            // Close modal
+                            $('#editAccountModal').modal('hide');
+                            
+                            // Reload page to reflect changes
+                            window.location.reload();
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        const error = xhr.responseJSON;
+                        toastr.error(error.message || 'An error occurred');
+                    }
+                });
+            });
         });
     </script>
 @endsection
