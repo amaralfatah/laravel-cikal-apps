@@ -83,6 +83,7 @@ Route::group([
         Route::get('{id}/reverse', 'JournalEntryController@reverse');
         Route::post('{id}/update', 'JournalEntryController@update');
         Route::get('{id}/destroy', 'JournalEntryController@destroy');
+        Route::get('get_journal_entry_details/{transaction_number}', 'JournalEntryController@getJournalEntryDetails');
     });
 
     //Transactions
