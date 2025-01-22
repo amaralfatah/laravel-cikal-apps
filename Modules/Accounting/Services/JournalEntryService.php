@@ -16,6 +16,10 @@ class JournalEntryService
 
     public function journalEntryData(Request $request): Builder
     {
+        $latestEntries = JournalEntry::query()
+        ->select(['transaction_number', 'id'])
+        ->whereRaw('debit > 0')
+        ->groupBy('transaction_number', 'id');
         $query = JournalEntry::query()
             ->leftJoin("business_locations", "business_locations.id", "journal_entries.location_id")
             ->leftJoin("business_locations_sites", "business_locations_sites.id", "journal_entries.business_sites_id")
@@ -25,6 +29,10 @@ class JournalEntryService
             ->leftJoin("account_subtypes", "account_subtypes.id", "chart_of_accounts.account_subtype_id")
             ->leftJoin("account_detail_types", "account_detail_types.id", "chart_of_accounts.account_detail_type_id")
             ->leftJoin("users", "users.id", "journal_entries.created_by_id")
+            ->joinSub($latestEntries, 'latest_entries', function($join) {
+                $join->on('journal_entries.transaction_number', '=', 'latest_entries.transaction_number')
+                ->on('journal_entries.id', '=', 'latest_entries.id');
+            })
             ->selectRaw("journal_entries.id,
                 journal_entries.created_by_id,
                 journal_entries.location_id,

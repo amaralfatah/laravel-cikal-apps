@@ -186,6 +186,84 @@ class JournalEntryController extends Controller
 	}
 
 	/**
+	 * Update chart of account for a journal entry
+	 * 
+	 * @param Request $request
+	 * @param int $id
+	 * @return \Illuminate\Http\JsonResponse
+	 */
+	public function updateAccount(Request $request, $id)
+	{
+		try {
+			DB::beginTransaction();
+			
+			// Validate request
+			$request->validate([
+				'chart_of_account_id' => 'required|exists:chart_of_accounts,id'
+			]);
+
+			// Get journal entry
+			$journalEntry = JournalEntry::with(['chart_of_account'])
+				->whereHas('business_location', function($query) {
+					$query->where('business_id', session('business.id'));
+				})
+				->findOrFail($id);
+
+			// Check if transaction is reversed
+			if ($journalEntry->reversed == 1) {
+				return response()->json([
+					'success' => false,
+					'message' => 'Cannot edit reversed transaction'
+				], 422);
+			}
+
+			// Store old account for audit
+			$oldAccount = $journalEntry->chart_of_account;
+
+			// Get new account
+			$newAccount = ChartOfAccount::findOrFail($request->chart_of_account_id);
+
+			// Validate account type compatibility
+			if ($oldAccount->account_type != $newAccount->account_type) {
+				return response()->json([
+					'success' => false,
+					'message' => 'Cannot change to different account type'
+				], 422);
+			}
+
+			// Update account
+			$journalEntry->update([
+				'chart_of_account_id' => $request->chart_of_account_id
+			]);
+
+			// Log activity
+			activity()
+				->on($journalEntry)
+				->withProperties([
+					'old_account_id' => $oldAccount->id,
+					'old_account_name' => $oldAccount->name,
+					'new_account_id' => $newAccount->id, 
+					'new_account_name' => $newAccount->name
+				])
+				->log('Updated journal entry account');
+
+			DB::commit();
+
+			return response()->json([
+				'success' => true,
+				'message' => 'Account updated successfully'
+			]);
+
+		} catch (Exception $e) {
+			DB::rollBack();
+			return response()->json([
+				'success' => false,
+				'message' => $e->getMessage()
+			], 500);
+		}
+	}
+
+	/**
 	 * Show the form for editing the specified resource.
 	 * @param int $id
 	 * @return Application|Factory|View
@@ -277,6 +355,9 @@ class JournalEntryController extends Controller
 						->orWhere('gl_code', 'LIKE', '%' . $request->search . '%')
 						->orWhere(DB::raw('CONCAT(name, " (", gl_code, ")")'), 'LIKE', '%' . $request->search . '%');
 				});
+			})
+			->when($request->filled('account_type'), function ($query) use ($request) {
+				$query->where('account_type', $request->account_type);
 			})
 			->when($request->filled('entity_type'), function ($query) use ($request) {
 				$query->whereHas('coaHasLocations', function ($query) use ($request) {
