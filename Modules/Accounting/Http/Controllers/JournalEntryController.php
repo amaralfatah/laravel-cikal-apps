@@ -80,7 +80,24 @@ class JournalEntryController extends Controller
 
 		$currencies         = Currency::all();
 
-		return view('accounting::journal_entry.create', compact('chart_of_accounts', 'payment_types', 'business_locations', 'currencies', 'businessSites', 'businessUnits'));
+        // Modifikasi query untuk journal_entries
+        $journal_entries = JournalEntry::select('transaction_number')
+            ->groupBy('transaction_number')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->pluck('transaction_number', 'transaction_number')
+            ->toArray();
+
+		return view('accounting::journal_entry.create', compact(
+            'chart_of_accounts',
+            'payment_types',
+            'business_locations',
+            'currencies',
+            'businessSites',
+            'businessUnits',
+            'journal_entries',
+
+        ));
 	}
 
 	/**
@@ -361,4 +378,19 @@ class JournalEntryController extends Controller
 
 		return response()->json(['data' => $journal_entry]);
 	}
+
+    public function getJournalEntryDetails($transaction_number)
+    {
+        $journalEntry = JournalEntry::where('transaction_number', $transaction_number)
+            ->select([
+                'location_id',
+                'business_sites_id',
+                'business_units_id',
+                'date',
+                'transaction_number'
+            ])
+            ->get();
+
+        return response()->json($journalEntry);
+    }
 }

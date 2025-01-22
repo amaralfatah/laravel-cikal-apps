@@ -180,6 +180,29 @@
 	.daterangepicker select.yearselect {
 		width: 90px;
 	}
+
+    /* Tambahkan di bagian <style> */
+    select[readonly].select2-hidden-accessible + .select2-container {
+        pointer-events: none;
+        touch-action: none;
+    }
+
+    select[readonly].select2-hidden-accessible + .select2-container .select2-selection {
+        background: #e9ecef;
+        box-shadow: none;
+    }
+
+    .select2-container--default.select2-container--disabled .select2-selection--single {
+        background-color: #e9ecef !important;
+    }
+
+    input[readonly],
+    select[readonly],
+    .select2-container--default.select2-container--disabled .select2-selection--single,
+    select[readonly].select2-hidden-accessible + .select2-container .select2-selection {
+        background-color: #e9ecef !important;
+        opacity: 1;
+    }
 </style>
 <link rel="stylesheet" href="https://unpkg.com/vue-select@3.20.2/dist/vue-select.css">
 	@include('accounting::layouts.nav')
@@ -245,49 +268,100 @@
 												</div>
 											</div> --}}
 
-											<div class="col-md-3">
+											<div class="col-md-12">
 												<div class="form-group">
 													<div>
-														{!! Form::mylabel('location_id', __('business.business_entities') . ':') !!}
-														{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_entities')]); !!}
+														{!! Form::mylabel('journal_entries_transaction_number', 'Journal Entries' . ':') !!}
+														{!! Form::select('journal_entries_transaction_number',
+                                                            $journal_entries,
+                                                            null,
+                                                            [
+                                                                'class' => 'form-control select2',
+                                                                'required',
+                                                                'style' => 'width: 100%;',
+                                                                'placeholder' => 'Journal Entries'
+                                                            ]
+                                                        ) !!}
 													</div>
 												</div>
 											</div>
-											<div class="col-md-3">
-												<div class="form-group">
-													<div>
-														{!! Form::mylabel('business_sites_id', __('business.business_locations') . ':') !!}
-														{!! Form::select('business_sites_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_locations')]); !!}
-													</div>
-												</div>
-							
-											</div>
-											<div class="col-md-3">
-												<div class="form-group">
-													<div>
-														{!! Form::mylabel('business_units_id', __('business.business_units') . ':') !!}
-														{!! Form::select('business_units_id', $businessSites, null, ['class' => 'form-control select2','required', 'style' => 'width: 100%;', 'placeholder' => __('business.business_units')]); !!}
-													</div>
-												</div>
-							
-											</div>
-											
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <div>
+                                                        <label for="location_id">Business Entities:</label>
+                                                        <select name="location_id"
+                                                                id="location_id"
+                                                                class="form-control select2"
+                                                                required
+                                                                style="width: 100%;"
+                                                                readonly>
+                                                            <option value="">Select Business Entities</option>
+                                                            @foreach($business_locations as $key => $value)
+                                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <div>
+                                                        <label for="business_sites_id">Business Locations:</label>
+                                                        <select name="business_sites_id"
+                                                                id="business_sites_id"
+                                                                class="form-control select2"
+                                                                required
+                                                                style="width: 100%;"
+                                                                readonly>
+                                                            <option value="">Select Business Locations</option>
+                                                            @foreach($businessSites as $key => $value)
+                                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <div>
+                                                        <label for="business_units_id">Business Units:</label>
+                                                        <select name="business_units_id"
+                                                                id="business_units_id"
+                                                                class="form-control select2"
+                                                                required
+                                                                style="width: 100%;"
+                                                                readonly>
+                                                            <option value="">Select Business Units</option>
+                                                            @foreach($businessSites as $key => $value)
+                                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
 											<input type="hidden" value="54" name="currency_id">
 
-											<div class="col-md-3">
-												<div class="form-group">
-													{{-- <label for="date" class="control-label">{{ trans_choice('accounting::lang.date', 1) }}</label> --}}
-													<input type="text" v-model="date"
-															class="form-control datepicker @error('date') is-invalid @enderror"
-															name="date" required>
-													@error('date')
-													<span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $message }}</strong>
-                                                        </span>
-													@enderror
-												</div>
-											</div>
-
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="date_transaction">Date:</label>
+                                                    <input type="text"
+                                                           id="date_transaction"
+                                                           name="date"
+                                                           v-model="date"
+                                                           class="form-control datepicker @error('date') is-invalid @enderror"
+                                                           required
+                                                           readonly>
+                                                    @error('date')
+                                                    <span class="invalid-feedback" role="alert">
+                                                        <strong>{{ $message }}</strong>
+                                                    </span>
+                                                    @enderror
+                                                </div>
+                                            </div>
 											<div class="col-md-12">
 												<div class="form-group">
 													<label for="payment_type_id"
@@ -499,13 +573,15 @@
                 notes: "{{ old('notes') }}",
                 currencies: {!! json_encode($currencies) !!},
                 chart_of_accounts: {!! json_encode($chart_of_accounts) !!},
-                journal_entry_data: {!! json_encode(old('journal_entry_data', []), JSON_NUMERIC_CHECK) !!}
+                journal_entry_data: {!! json_encode(old('journal_entry_data', []), JSON_NUMERIC_CHECK) !!},
+				journal_entries_transaction_number: {!! json_encode($journal_entries) !!},
             },
 
             mounted() {
 				console.log('v-select registered:', !!Vue.options.components['v-select']);
-                this.add_default_row();
+				this.add_default_row();
 				this.initDatepicker();
+				this.initJournalEntrySelect();
             },
 
             computed: {
@@ -526,20 +602,21 @@
                     }
                 },
 
-				initDatepicker() {
-					// Inisialisasi datepicker
-					$('.datepicker').daterangepicker(
-						dateRangeSettingsCreate,
-						(start, end) => {
-							this.date = start.format('YYYY-MM-DD');
-						}
-					);
+                initDatepicker() {
+                    // Jika input readonly, tidak perlu inisialisasi daterangepicker
+                    if (!$('.datepicker').prop('readonly')) {
+                        $('.datepicker').daterangepicker(
+                            dateRangeSettingsCreate,
+                            (start, end) => {
+                                this.date = start.format('YYYY-MM-DD');
+                            }
+                        );
 
-					// Handle cancel event
-					$('.datepicker').on('cancel.daterangepicker', () => {
-						this.date = '';
-					});
-				},
+                        $('.datepicker').on('cancel.daterangepicker', () => {
+                            this.date = '';
+                        });
+                    }
+                },
 
 				validateAndFormatDate() {
 					if(this.date) {
@@ -567,12 +644,12 @@
 
 					inputs.forEach(input => {
 						// Bersihkan separator koma dari value input
-						input.value = input.value.replace(/,/g, ''); 
+						input.value = input.value.replace(/,/g, '');
 					});
 
 					// Submit form setelah data diproses
 					this.$nextTick(() => {
-						e.target.submit(); 
+						e.target.submit();
 					});
 				},
 
@@ -612,51 +689,136 @@
                 number_format(number) {
                     return new Intl.NumberFormat().format(number);
                 },
+
+				initJournalEntrySelect() {
+					$('#journal_entries_transaction_number').on('change', (e) => {
+						const transactionNumber = e.target.value;
+						if (transactionNumber) {
+							this.fetchJournalEntryDetails(transactionNumber);
+						}
+					});
+				},
+
+				fetchJournalEntryDetails(transactionNumber) {
+					if (!transactionNumber) return;
+
+					$.ajax({
+						url: `/accounting/journal-entry/get_journal_entry_details/${transactionNumber}`,
+						method: 'GET',
+						success: (response) => {
+							if (response && response.length > 0) {
+								const entry = response[0];
+
+								// Update Vue data
+								this.location_id = entry.location_id;
+								this.business_sites_id = entry.business_sites_id;
+								this.business_units_id = entry.business_units_id;
+								this.date = entry.date;
+
+								// Pertama update location_id dan trigger change-nya
+								$('#location_id').val(entry.location_id).trigger('change');
+
+								// Tunggu proses getSites() selesai dengan setTimeout
+								setTimeout(() => {
+									$('#business_sites_id').val(entry.business_sites_id).trigger('change');
+
+									// Tunggu proses getUnits() selesai
+									setTimeout(() => {
+										$('#business_units_id').val(entry.business_units_id).trigger('change');
+									}, 500);
+								}, 500);
+
+								// Update datepicker
+								if (entry.date) {
+									$('.datepicker').data('daterangepicker').setStartDate(moment(entry.date));
+									$('.datepicker').data('daterangepicker').setEndDate(moment(entry.date));
+								}
+							}
+						},
+						error: (error) => {
+							console.error('Error fetching journal entry details:', error);
+						}
+					});
+				},
             },
         });
 	</script>
 
 <script>
 	$(document).on('change', '#location_id', function () {
-			getSites();
+		getSites(function() {
+			// Callback setelah sites diupdate
+			if (app.business_sites_id) {
+				$('#business_sites_id').val(app.business_sites_id).trigger('change');
+			}
 		});
+	});
 
-		$(document).on('change', '#business_sites_id', function () {
-			getUnits();
-			getUnits('_checkbox');
+	$(document).on('change', '#business_sites_id', function () {
+		getUnits(null, function() {
+			// Callback setelah units diupdate
+			if (app.business_units_id) {
+				$('#business_units_id').val(app.business_units_id).trigger('change');
+			}
 		});
+	});
 
-		function getSites() {
-			var data = {
-				entities_id: $("#location_id").val()
-			};
+	function getSites(callback) {
+		var data = {
+			entities_id: $("#location_id").val()
+		};
 
-			$.ajax({
-				method: 'GET',
-				url: '/business-entities/get-entities',
-				dataType: 'html',
-				data: data,
-				success: function (result) {
-					$('select#business_sites_id').html(result);
+		$.ajax({
+			method: 'GET',
+			url: '/business-entities/get-entities',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#business_sites_id').html(result);
+				if (typeof callback === 'function') {
+					callback();
 				}
-			});
-		}
+			}
+		});
+	}
 
-		function getUnits(formType = null) {
-			var data = {
-				sites_id: $("#business_sites_id").val(),
-				entities_id: $("#location_id").val(),
-			};
+	function getUnits(formType = null, callback) {
+		var data = {
+			sites_id: $("#business_sites_id").val(),
+			entities_id: $("#location_id").val(),
+		};
 
-			$.ajax({
-				method: 'GET',
-				url: '/business-units/get-units',
-				dataType: 'html',
-				data: data,
-				success: function (result) {
-						$('select#business_units_id').html(result);
-					}
-			});
-		}
+		$.ajax({
+			method: 'GET',
+			url: '/business-units/get-units',
+			dataType: 'html',
+			data: data,
+			success: function (result) {
+				$('select#business_units_id').html(result);
+				if (typeof callback === 'function') {
+					callback();
+				}
+			}
+		});
+	}
+
+	$(document).ready(function() {
+		// Inisialisasi select2 untuk journal entries
+		$('#journal_entries_transaction_number').select2({
+			width: '100%'
+		}).on('select2:select', function (e) {
+			const transactionNumber = e.target.value;
+			if (transactionNumber) {
+				// Trigger Vue method
+				if (window.app) {
+					window.app.fetchJournalEntryDetails(transactionNumber);
+				}
+			}
+		});
+
+        $('#location_id, #business_sites_id, #business_units_id, #date_transaction').on('select2:opening', function (e) {
+            e.preventDefault();
+        });
+	});
 </script>
 @endsection
