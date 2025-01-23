@@ -156,7 +156,6 @@
                                                     </td>
                                                     <td>
                                                         @if (!empty($key->chart_of_account))
-                                                            {{ $key->chart_of_account->name }}
                                                             @can('accounting.journal_entries.edit')
                                                                 <a href="#" 
                                                                     class="account-link"
