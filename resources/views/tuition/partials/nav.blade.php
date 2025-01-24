@@ -34,6 +34,12 @@
                     <a href="{{ route('tuition.import') }}">{{ __('Import') }}</a>
                 </li>
             </ul>
+
+            <ul class="nav navbar-nav">
+                <li @if (request()->segment(1) == 'settings') class="active" @endif>
+                    <a href="{{ route('tuition.settings') }}">Setting</a>
+                </li>
+            </ul>
         </div>
     </div>
 </nav>
