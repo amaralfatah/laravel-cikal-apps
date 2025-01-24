@@ -101,12 +101,12 @@ class BudgetService
                 ->orWhere(function ($query) {
                     return $query->orDoesntHave('coaHasLocations')->whereHas('coaSubs');
                 })
-                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id"))
                 ->whereNotNull('gl_code');
         } else {
             $query = (new CoreServices())->getChartOfAccount($payload)
                 ->whereNotNull('gl_code')
-                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id, business_entities_id, business_sites_id, business_units_id"))
+                ->select(DB::raw("IF(id IS NULL OR id='', name, IF(gl_code IS NULL OR gl_code='', name, CONCAT(name, ' (', gl_code, ')'))) AS name, id, business_id"))
                 ->orDoesntHave('coaHasLocations')
                 ->whereNotNull('gl_code');
         }
