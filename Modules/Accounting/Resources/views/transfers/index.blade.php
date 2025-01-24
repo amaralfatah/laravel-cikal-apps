@@ -114,7 +114,7 @@
                                         <table class="table table-bordered table-striped" id="transfers_table">
                                             <thead>
                                                 <tr>
-                                                    <th>ID</th>
+{{--                                                    <th>ID</th>--}}
                                                     <th>Journal Entry</th>
                                                     <th>Transfer from</th>
                                                     <th></th>
@@ -294,10 +294,11 @@
                         d = __datatable_ajax_callback(d);
                     },
                 },
-                columns: [{
-                        data: 'id',
-                        name: 'id',
-                    },
+                columns: [
+                    // {
+                    //     data: 'id',
+                    //     name: 'id',
+                    // },
                     {
                         data: 'journal_entry',
                         name: 'journal_entry',
