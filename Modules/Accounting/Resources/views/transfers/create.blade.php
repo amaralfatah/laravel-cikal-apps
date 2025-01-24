@@ -1,11 +1,8 @@
 <div class="modal-dialog" role="document">
 	@can('accounting.transfers.create')
 		<div class="modal-content">
-
-			<form method="post" id="fund_transfer_form" action="{{ url('accounting/transfers/store') }}"
-				enctype="multipart/form-data">
-				{{ csrf_field() }}
-
+			<form method="post" id="fund_transfer_form" action="{{ url('accounting/transfers/store') }}" enctype="multipart/form-data">
+				@csrf
 				<div class="modal-header">
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
@@ -14,349 +11,215 @@
 				</div>
 
 				<div class="modal-body">
-
 					<div class="col-md-12">
 						@if(empty($only) || in_array('location_id', $only))
-						<div>
 							<div class="form-group">
-								{!! Form::label('location_id',  __('Business Entities') . ':') !!}
-								{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								{!! Form::label('location_id', __('Business Entities') . ':') !!}
+								{!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
 							</div>
-						</div>
 						@endif
+
 						@if(empty($only) || in_array('transfer_create_filter_site_id', $only))
-						<div>
 							<div class="form-group">
-								{!! Form::label('transfer_create_filter_site_id',  __('Business Sites') . ':') !!}
-								{!! Form::select('transfer_create_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								{!! Form::label('transfer_create_filter_site_id', __('Business Sites') . ':') !!}
+								{!! Form::select('transfer_create_filter_site_id', $businessSites, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
 							</div>
-						</div>
 						@endif
+
 						@if(empty($only) || in_array('transfer_create_filter_unit_id', $only))
-						<div>
 							<div class="form-group">
-								{!! Form::label('transfer_create_filter_unit_id',  __('Business Units') . ':') !!}
-								{!! Form::select('transfer_create_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all') ]); !!}
+								{!! Form::label('transfer_create_filter_unit_id', __('Business Units') . ':') !!}
+								{!! Form::select('transfer_create_filter_unit_id', $businessUnits, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('lang_v1.all')]) !!}
 							</div>
-						</div>
 						@endif
 
-						{{-- <div class="form-group">
-							<label for="location_id"
-								class="control-label">{{ trans_choice('accounting::lang.business_location', 1) }}</label>
-							<select class="form-control @error('location_id') is-invalid @enderror" name="location_id"
-									id="location_id"
-									v-model="location_id" required>
-								<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
-								@foreach ($business_locations as $key)
-									<option value="{{ $key->id }}">{{ $key->name }}</option>
-								@endforeach
-							</select>
-							@error('location_id')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
-						</div> --}}
-					</div>
-
-					<div class="col-md-12">
-						<div class="form-group">
-							<label for="currency_id"
-								class="control-label">{{ trans_choice('accounting::lang.currency', 1) }}</label>
-							<v-select label="currency" :options="currencies" :reduce="currency => currency.id"
-									v-model="currency_id">
-								<template #search="{attributes, events}">
-									<input autocomplete="off" class="vs__search @error('currency_id') is-invalid @enderror"
-										:required="!currency_id" v-bind="attributes" v-on="events" />
-								</template>
-							</v-select>
-							<input type="hidden" name="currency_id" v-model="currency_id">
-							@error('currency_id')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
-						</div>
-					</div>
-
-					<div class="col-md-12">
-						<div class="form-group">
-							<label for="amount"
-								class="control-label">{{ trans_choice('accounting::lang.amount', 1) }}</label>
-							<input type="text" name="amount" v-model="amount" id="amount"
-								@input="formatAmount" 
-								class="form-control numeric @error('amount') is-invalid @enderror" required>
-							@error('amount')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
-						</div>
-					</div>
-
-					<div class="col-md-12">
-						<div class="form-group">
-							<label for="debit"
-								class="control-label">{{ trans_choice('accounting::general.transfer_from', 1) }}</label>
-							<select class="form-control @error('debit') is-invalid @enderror" name="debit" id="debit"
-									v-model="debit"
-									required>
-								<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
-								@foreach ($chart_of_accounts as $key)
-									<option value="{{ $key->id }}">{{ $key->name }}</option>
-								@endforeach
-							</select>
-							@error('debit')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
-						</div>
-					</div>
-
-					<div class="col-md-12">
-						<div class="form-group">
-							<label for="credit"
-								class="control-label">{{ trans_choice('accounting::general.transfer_to', 1) }}</label>
-							<select class="form-control @error('credit') is-invalid @enderror" name="credit" id="credit"
-									v-model="credit"
-									required>
-								<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
-								@foreach ($chart_of_accounts as $key)
-									<option value="{{ $key->id }}">{{ $key->name }}</option>
-								@endforeach
-							</select>
-							<div class="text-danger"
-								v-show="credit_equal_debit">{{ __('accounting::general.transfer_accounts_same') }}
+							<div class="form-group">
+								<label for="currency_id">{{ trans_choice('accounting::lang.currency', 1) }}</label>
+								<select name="currency_id" id="currency_id" class="form-control" required>
+									<option value="">{{ trans_choice('accounting::lang.select', 1) }}</option>
+									@foreach($currencies as $currency)
+										<option value="{{ $currency->id }}">{{ $currency->currency }}</option>
+									@endforeach
+								</select>
 							</div>
-							@error('credit')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
-						</div>
-					</div>
 
-					<div class="col-md-12">
+
+							<div class="form-group">
+							<label for="amount">{{ trans_choice('accounting::lang.amount', 1) }}</label>
+							<input type="text" name="amount" id="amount" class="form-control numeric" required>
+						</div>
+
+						<div class="form-group">
+							<label for="debit">{{ trans_choice('accounting::general.transfer_from', 1) }}</label>
+							<select name="debit" id="debit" class="form-control" required>
+								<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
+								@foreach ($chart_of_accounts as $key)
+									<option value="{{ $key->id }}">{{ $key->name }}</option>
+								@endforeach
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="credit">{{ trans_choice('accounting::general.transfer_to', 1) }}</label>
+							<select name="credit" id="credit" class="form-control" required>
+								<option value="" disabled selected>{{ trans_choice('accounting::lang.select', 1) }}</option>
+								@foreach ($chart_of_accounts as $key)
+									<option value="{{ $key->id }}">{{ $key->name }}</option>
+								@endforeach
+							</select>
+							<span class="text-danger" id="same_account_error" style="display: none;">
+                                {{ __('accounting::general.transfer_accounts_same') }}
+                            </span>
+						</div>
+
 						<div class="form-group">
 							{!! Form::label('date', __('messages.date') . ':*') !!}
-							<div class="input-group date" id='od_datetimepicker'>
-								{!! Form::text('date', null, [
-									'class' => 'form-control datepicker',
-									'required',
-									'placeholder' => __('messages.date'),
-									'v-model' => 'date',
-								]) !!}
+							<div class="input-group date">
+								{!! Form::text('date', date('Y-m-d'), ['class' => 'form-control datepicker', 'required', 'readonly']) !!}
 								<span class="input-group-addon" id="date_addon">
-									<span class="glyphicon glyphicon-calendar"></span>
-								</span>
+                                    <span class="glyphicon glyphicon-calendar"></span>
+                                </span>
 							</div>
 						</div>
-					</div>
 
-					<div class="col-md-12">
 						<div class="form-group">
-							<label for="reference"
-								class="control-label">{{ trans_choice('accounting::general.reference', 1) }}</label>
-							<input type="text" name="reference" v-model="reference" id="reference"
-								class="form-control @error('reference') is-invalid @enderror">
-							@error('reference')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
+							<label for="reference">{{ trans_choice('accounting::general.reference', 1) }}</label>
+							<input type="text" name="reference" id="reference" class="form-control">
 						</div>
-					</div>
 
-					<div class="col-md-12">
 						<div class="form-group">
-							<label for="payment_type_id"
-								class="control-label">{{ trans_choice('accounting::lang.payment', 1) }}
-								{{ trans_choice('accounting::lang.type', 1) }}</label>
-							<select class="form-control" name="payment_type_id" id="payment_type_id">
+							<label for="payment_type_id">{{ trans_choice('accounting::lang.payment', 1) }} {{ trans_choice('accounting::lang.type', 1) }}</label>
+							<select name="payment_type_id" id="payment_type_id" class="form-control">
 								@foreach ($payment_types as $payment_type)
 									<option value="{{ $payment_type->id }}">{{ $payment_type->name }}</option>
 								@endforeach
 							</select>
-							@error('payment_type_id')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
 						</div>
-					</div>
 
-					<div class="col-md-12">
 						<div class="form-group">
-							<label for="receipt"
-								class="control-label">{{ trans_choice('accounting::lang.transaction', 1) }}</label>
-							<input type="text" name="receipt" v-model="receipt" id="receipt"
-								class="form-control @error('receipt') is-invalid @enderror">
-							@error('receipt')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
+							<label for="receipt">{{ trans_choice('accounting::lang.transaction', 1) }}</label>
+							<input type="text" name="receipt" id="receipt" class="form-control">
 						</div>
-					</div>
 
-					<div class="col-md-12">
 						<div class="form-group">
-							<label for="notes" class="control-label">{{ trans_choice('accounting::lang.note', 2) }}</label>
-							<textarea type="text" name="notes" v-model="notes" id="notes"
-									class="form-control @error('notes') is-invalid @enderror"></textarea>
-							@error('notes')
-							<span class="invalid-feedback" role="alert">
-									<strong>{{ $message }}</strong>
-								</span>
-							@enderror
+							<label for="notes">{{ trans_choice('accounting::lang.note', 2) }}</label>
+							<textarea name="notes" id="notes" class="form-control"></textarea>
 						</div>
 					</div>
-
-					{{-- <div class="form-group">
-						{!! Form::label('document', __('purchase.attach_document') . ':') !!}
-						{!! Form::file('document', ['id' => 'upload_document', 'accept' => implode(',', array_keys(config('constants.document_upload_mimes_types')))]) !!}
-						<p class="help-block">
-							@lang('purchase.max_file_size', ['size' => (config('constants.document_size_limit') / 1000000)])
-							@includeIf('accounting::components.document_help_text')
-						</p>
-					</div> --}}
 				</div>
 
 				<div class="modal-footer">
-					<div class="text-danger"
-						v-show="credit_equal_debit">{{ __('accounting::general.transfer_accounts_same') }}</div>
-					<button type="submit" class="btn btn-primary float-right"
-							:disabled="!is_btn_enabled">{{ trans_choice('accounting::lang.save', 1) }}</button>
 					<button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.close')</button>
+					<button type="submit" class="btn btn-primary" id="submit_btn">{{ trans_choice('accounting::lang.save', 1) }}</button>
 				</div>
 			</form>
-		</div><!-- /.modal-content -->
+		</div>
 	@endcan
-</div><!-- /.modal-dialog -->
+</div>
 
 <script>
-    new Vue({
-        el: '#fund_transfer_form',
-        data() {
-            return {
-                currencies: {!! json_encode($currencies) !!},
-                location_id: "{{ old('location_id') }}",
-                currency_id: "{{ old('currency_id') }}",
-                debit: "{{ old('debit') }}",
-                credit: "{{ old('credit') }}",
-                amount: "{{ old('amount') }}",
-                reference: "{{ old('reference') }}",
-                date: "{{ old('date', date('Y-m-d')) }}",
-                payment_type_id: "{{ old('payment_type_id') }}",
-                receipt: "{{ old('receipt') }}",
-                notes: "{{ old('notes') }}",
-            };
-        },
+	$(document).ready(function() {
+		// Initialize Select2
+		$('.select2').select2();
 
-        computed: {
-            is_btn_enabled() {
-                return !this.credit_equal_debit;
-            },
-
-            credit_equal_debit() {
-                return (this.debit.trim() && this.credit.trim()) &&
-                    this.debit == this.credit;
-            },
-
-        },
-		methods: {
-            formatAmount(event) {
-				let value = event.target.value;
-
-				// Hapus semua karakter kecuali angka
-				let numericValue = value.replace(/[^\d]/g, '');
-
-				// Format angka ke format Rupiah (ribuan pake titik)
-				let formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-				// Tambahkan simbol Rp di depan
-				this.amount = formatted;
-            },
-        },
-    });
-
-    $(document).ready(function() {
-        $('.datepicker')
-            .datepicker({
-                format: 'yyyy-mm-dd',
-                defaultDate: new Date(),
-            })
-            .attr('readonly', '');
-
-        $('#date_addon').on('click', function() {
-            $('#date').trigger('click');
-        });
-    });
-</script>
-<script>
-		$(document).on('change', '#location_id', function () {
-			getSites();
+		// Initialize Datepicker
+		$('.datepicker').datepicker({
+			format: 'yyyy-mm-dd',
+			autoclose: true
 		});
 
-		$(document).on('change', '#transfer_create_filter_site_id', function () {
-			getUnits();
+		// Format amount input
+		$('#amount').on('input', function() {
+			let value = $(this).val().replace(/[^\d]/g, '');
+			$(this).val(value.replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 		});
 
-		$(document).on('change', '#transfer_create_filter_unit_id', function () {
-			getCoa();
+		// Check if debit and credit accounts are same
+		function checkSameAccount() {
+			const debit = $('#debit').val();
+			const credit = $('#credit').val();
+			const sameAccount = debit && credit && debit === credit;
+
+			$('#same_account_error').toggle(sameAccount);
+			$('#submit_btn').prop('disabled', sameAccount);
+		}
+
+		$('#debit, #credit').on('change', checkSameAccount);
+
+		// Handle form submission
+		$('#fund_transfer_form').on('submit', function(e) {
+			e.preventDefault();
+
+			const formData = new FormData(this);
+			formData.set('amount', formData.get('amount').replace(/\./g, ''));
+
+			$.ajax({
+				url: $(this).attr('action'),
+				method: 'POST',
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function(result) {
+					if (result.success) {
+						$('.account_model').modal('hide');
+						toastr.success(result.msg);
+						transfers_table.ajax.reload();
+					} else {
+						toastr.error(result.msg);
+					}
+				}
+			});
 		});
 
+		// Dynamic loading of dependent dropdowns
 		function getSites() {
-			var data = {
-				entities_id: $("#location_id").val()
-			};
-
 			$.ajax({
 				method: 'GET',
 				url: '/business-entities/get-entities',
-				dataType: 'html',
-				data: data,
-				success: function (result) {
-					$('select#transfer_create_filter_site_id').html(result);
+				data: { entities_id: $("#location_id").val() },
+				success: function(result) {
+					$('#transfer_create_filter_site_id').html(result);
 				}
 			});
 		}
 
-		function getUnits(formType = null) {
-			var data = {
-				sites_id: $("#transfer_create_filter_site_id").val(),
-				entities_id: $("#location_id").val(),
-			};
-
+		function getUnits() {
 			$.ajax({
 				method: 'GET',
 				url: '/business-units/get-units',
-				dataType: 'html',
-				data: data,
-				success: function (result) {
-						$('select#transfer_create_filter_unit_id').html(result);
-					}
+				data: {
+					sites_id: $("#transfer_create_filter_site_id").val(),
+					entities_id: $("#location_id").val()
+				},
+				success: function(result) {
+					$('#transfer_create_filter_unit_id').html(result);
+				}
 			});
 		}
 
-		function getCoa(formType = null) {
-			var data = {
-				sites_id: $("#transfer_create_filter_site_id").val(),
-				entities_id: $("#location_id").val(),
-				units_id: $("#transfer_create_filter_unit_id").val(),
-			};
-
+		function getCoa() {
 			$.ajax({
 				method: 'GET',
 				url: '/business-units/get-coa',
-				dataType: 'html',
-				data: data,
-				success: function (result) {
-						$('select#debit').html(result);
-						$('select#credit').html(result);
-					}
+				data: {
+					sites_id: $("#transfer_create_filter_site_id").val(),
+					entities_id: $("#location_id").val(),
+					units_id: $("#transfer_create_filter_unit_id").val()
+				},
+				success: function(result) {
+					$('#debit, #credit').html(result);
+				}
 			});
 		}
+
+		$('#location_id').on('change', getSites);
+		$('#transfer_create_filter_site_id').on('change', getUnits);
+		$('#transfer_create_filter_unit_id').on('change', getCoa);
+
+		$('#currency_id').select2({
+			width: '100%',
+			allowClear: true,
+			placeholder: "{{ trans_choice('accounting::lang.select', 1) }}"
+		});
+	});
 </script>
