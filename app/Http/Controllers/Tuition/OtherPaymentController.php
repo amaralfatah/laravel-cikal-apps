@@ -2,79 +2,57 @@
 
 namespace App\Http\Controllers\Tuition;
 
-use App\BusinessLocation;
 use App\BusinessEntities;
+use App\BusinessLocation;
 use App\BusinessUnits;
 use App\Http\Controllers\Controller;
-use App\Utils\TransactionUtil;
-use App\Utils\Util;
-use Modules\Budgeting\Entities\BudgetRequests;
-use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use App\Tuition;
+use App\Utils\TuitionUtil;
 use Carbon\Carbon;
 
 class OtherPaymentController extends Controller
 {
-    protected TransactionUtil $transactionUtil;
+    protected TuitionUtil $tuitionUtil;
 
-    public function __construct(TransactionUtil $transactionUtil)
+    public function __construct(TuitionUtil $tuitionUtil)
     {
-        $this->transactionUtil = $transactionUtil;
+        $this->tuitionUtil = $tuitionUtil;
     }
 
     public function index()
     {
-        $business_id = request()->session()->get('user.business_id');
+        try {
+            if (!auth()->user()->can('payment.view') || !auth()->user()->can('sell.payments')) {
+                abort(403, 'Unauthorized action.');
+            }
 
-        $countPaymentDue = BudgetRequests::whereHas('budgetApprovals', function (Builder $query) {
-            $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
-        })
-            ->whereDoesntHave('transactions', function (Builder $query) {
-                $query->whereIn('payment_status', ['partial', 'paid']);
-            })
-            ->whereNull('deleted_at')
-            ->count();
+            $businessId = request()->session()->get('user.business_id');
+            $businessLocations = BusinessLocation::forDropdown($businessId);
+            $businessLocationSites = BusinessEntities::forDropdown($businessId);
+            $businessUnits = BusinessUnits::forDropdown($businessId);
 
-        $totalBudgetRequest = BudgetRequests::whereHas('budgetApprovals', function (Builder $query) {
-            $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
-        })
-            ->whereNull('deleted_at')
-            ->count();
+            $countPaymentDue = Tuition::where('due_date', '>', Carbon::now()->format('Y-m-d'))->count();
+            $countPaymentPaid = Tuition::where('invoice_amount', '!=', null)->count();
 
-        $countPaymentPaid = BudgetRequests::whereHas('budgetApprovals', function (Builder $query) {
-            $query->where('approval_by_budget_creator', 3)
-                ->where('approval_by_budget_owner', 3)
-                ->where('approval_by_budget_controller', 3);
-        })
-            ->whereDoesntHave('transactions', function (Builder $query) {
-                $query->whereIn('payment_status', ['partial', 'due']);
-            })
-            ->whereNull('deleted_at')
-            ->count();
+            if (request()->ajax()) {
+                $query = $this->tuitionUtil->getData($businessId);
+                $query = $query->whereNot('tuitions.invoice_type', 'Tuition Fee');
+                return datatables()->of($query)
+                    ->addIndexColumn()
+                    ->make(true);
+            }
 
-        $countPaymentPartial = ($totalBudgetRequest ?? 0) - ($countPaymentPaid ?? 0) - ($countPaymentDue ?? 0);
+            return view('tuition.other_payment.index', compact(
+                'businessLocations',
+                'businessLocationSites',
+                'businessUnits',
+                'countPaymentDue',
+                'countPaymentPaid',
+            ));
 
-        $getPaymentMethod = (new Util())->payment_types(null, null, $business_id);
-        $business_locations = BusinessLocation::forDropdown($business_id, false);
-        $businessSites = BusinessEntities::forDropdown($business_id, false);
-        $businessUnits = BusinessUnits::forDropdown($business_id, false);
-
-        if (request()->ajax()) {
-            $sell = $this->transactionUtil->getListSells($business_id, 'sell');
-            $sell->where('transactions.invoice_type', 'tuition_fee')
-                ->addSelect('transactions.invoice_type', 'transactions.grade', 'transactions.period', 'transactions.discount_ctm', 'transactions.discount_sibling', 'transactions.discount_annual', 'transactions.discount_other');
-
-            return datatables()->eloquent($sell)
-                ->addColumn('student_id', fn($row) => $row->contact_id)
-                ->addColumn('student_name', fn($row) => $row->name)
-                ->toJson();
+        } catch (\Exception $e) {
+            \Log::error('Error in index method: ' . $e->getMessage());
+            throw $e;
         }
-
-        return view('tuition.other_payment.index', compact('getPaymentMethod', 'business_locations', 'businessSites', 'businessUnits', 'countPaymentDue', 'countPaymentPartial', 'countPaymentPaid'));
     }
 }
