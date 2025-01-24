@@ -221,3 +221,27 @@ function format_datetime_new($date): ?string
         }
     }
 }
+
+if (!function_exists('toTitleCase')) {
+    function toTitleCase($value): string {
+        // Menangani camelCase
+        $value = preg_replace('/(?<!^)[A-Z]/', ' $0', $value);
+
+        // Menangani snake_case dan kebab-case
+        $value = str_replace(['_', '-'], ' ', $value);
+
+        return Str::title($value);
+    }
+}
+
+if (!function_exists('toUpperCase')) {
+    function toUpperCase($value): string {
+        // Menangani camelCase
+        $value = preg_replace('/(?<!^)[A-Z]/', ' $0', $value);
+
+        // Menangani snake_case dan kebab-case
+        $value = str_replace(['_', '-'], ' ', $value);
+
+        return Str::upper($value);
+    }
+}

@@ -489,6 +489,12 @@ Route::middleware(
         Route::get('/import', [Controllers\Tuition\ImportController::class, 'index'])->name('tuition.import');
         Route::post('/import', [Controllers\Tuition\ImportController::class, 'store'])->name('tuition.import.store');
         Route::get('/other-payments', [Controllers\Tuition\OtherPaymentController::class, 'index'])->name('tuition.other-payments');
+        Route::get('/settings', [Controllers\Tuition\SettingController::class, 'index'])->name('tuition.settings');
+        Route::post('/settings', [Controllers\Tuition\SettingController::class, 'store'])->name('tuition.settings.store');
+        Route::get('/settings/{id}/edit', [Controllers\Tuition\SettingController::class, 'edit'])->name('tuition.settings.edit');
+        Route::put('/settings/{id}', [Controllers\Tuition\SettingController::class, 'update'])->name('tuition.settings.update');
+        Route::delete('/settings/{id}', [Controllers\Tuition\SettingController::class, 'destroy'])->name('tuition.settings.destroy');
+        Route::get('/settings/get-coa', [Controllers\Tuition\SettingController::class, 'getCoa'])->name('tuition.get-coa');
     });
 
 	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );
