@@ -23,6 +23,9 @@
     width: 100%;
     overflow-x: unset !important;
 }
+div.dataTables_wrapper div.dataTables_filter input {
+    margin-left: 0 !important;
+}
 </style>
 @endsection
 @section('content')

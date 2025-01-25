@@ -12,6 +12,7 @@
 */
 
 use Modules\EnrollmentManagements\Http\Controllers\DashboardController;
+use Modules\EnrollmentManagements\Http\Controllers\EnrollmentCoaController;
 use Modules\EnrollmentManagements\Http\Controllers\ImportController;
 use Modules\EnrollmentManagements\Http\Controllers\InstallController;
 use Modules\EnrollmentManagements\Http\Controllers\MasterDataController;
@@ -46,6 +47,18 @@ Route::middleware('web', 'authh', 'auth', 'SetSessionData', 'language', 'timezon
         Route::get('invoice',[ImportController::class, 'invoice']);
         Route::post('store-invoice',[ImportController::class, 'storeinvoice']);
     });
+
+    // -- Coa
+    Route::prefix('coa')->group(function () {
+        Route::get('/', [EnrollmentCoaController::class, 'index']);
+        Route::post('store', [EnrollmentCoaController::class, 'store']);
+    });
+
+    // -- Get Grade
+    Route::get('/enrollment-managements/grades', [EnrollmentCoaController::class, 'getGrade']);
+    
+    // -- Get Chart
+    Route::get('/enrollment-managements/charts', [EnrollmentCoaController::class, 'getChart']);
 
     // -- Monitoring Data
     Route::prefix('monitoring')->group(function () {

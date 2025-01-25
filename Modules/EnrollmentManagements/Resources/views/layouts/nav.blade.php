@@ -58,6 +58,13 @@
 			</ul>
 
 			<ul class="nav navbar-nav">
+				@if (auth()->user()->can('enrollment.coa'))
+					<li @if (request()->segment(1) == 'coa') class="active" @endif><a href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\EnrollmentCoaController::class, 'index']) }}">{{ __('Coa') }}</a>
+					</li>
+				@endif
+			</ul>
+
+			<ul class="nav navbar-nav">
 				@if (auth()->user()->can('enrollment.settings'))
 					<li @if (request()->segment(1) == 'settings') class="active" @endif><a
 								href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\SettingsController::class, 'index']) }}">{{ __('Settings') }}</a>

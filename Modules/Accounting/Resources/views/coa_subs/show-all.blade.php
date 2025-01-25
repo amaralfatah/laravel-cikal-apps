@@ -792,6 +792,7 @@
             }
             $('#add_coa_id').select2({
                 width: '100%',
+                dropdownParent: $('#modalCreateSubCoa'),
                 placeholder: "Chart of Accounts",
                 allowClear: true,
                 ajax: {
