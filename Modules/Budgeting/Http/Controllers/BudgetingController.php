@@ -1812,8 +1812,10 @@ class BudgetingController extends Controller
             if (!empty($vendorId)) {
                 // get tax rate from contact via vendor id
                 $supplierAndTaxRate = json_decode(Contact::where('id', $vendorId)->with(['taxRate'])->firstorFail());
+                Log::info('Supplier Tax Rate Data:', ['supplier' => $supplierAndTaxRate]);
                 $amountTaxRateVendor =  $supplierAndTaxRate->is_npwp == 1 ? optional($supplierAndTaxRate->tax_rate)->amount : optional($supplierAndTaxRate->tax_rate)->amount_non_npwp;
                 $amountTaxRateVendor = $supplierAndTaxRate->tax_rates_id ? $amountTaxRateVendor : 0;
+                $tax_rate_id = $supplierAndTaxRate->tax_rates_id  ?? 1; // default tax rate id is 1 but if budget request no have tax rate id then use null : code by @aldi 24/01/2025
             } else {
                 $supplierAndTaxRate = User::where('id', $employee_vendor_id)
                     ->select(
@@ -1826,11 +1828,14 @@ class BudgetingController extends Controller
                         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.coa_id')) as coa_id"),
                         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(bank_details, '$.tax_rate_id')) as tax_rate")
                     )->first();
+                Log::info('Employee Tax Rate Data:', ['employee' => $supplierAndTaxRate]);
                 $supplierAndTaxRate['is_npwp'] = 1;
                 $amountTaxRateVendor = TaxRate::where('id', $supplierAndTaxRate->tax_rate)->first() ?? null;
                 $amountTaxRateVendor = $amountTaxRateVendor->amount ?? 0;
+                $tax_rate_id = $supplierAndTaxRate->tax_rate ?? 1; // default tax rate id is 1 but if budget request no have tax rate id then use null : code by @aldi 24/01/2025
             }
-
+            
+            Log::info('Budget Request Tax Rate:', ['tax_rate_id' => $tax_rate_id]);
             // if vendor or userVendor doesnt have coa orr tax rate then budget requeest cannot be created
             if (empty($supplierAndTaxRate->coa_id) || empty($supplierAndTaxRate->tax_rate)) {
                 $msg = empty($supplierAndTaxRate->coa_id) ? 'Vendor Coa ID cannot be empty' : 'Vendor Tax Rate cannot be empty';
@@ -1844,9 +1849,12 @@ class BudgetingController extends Controller
                 withValidation: true
             );
             $this->budgetService->validateHasUploadedDocument($budgetRequestData);
+            $budgetRequestData['tax_rate_id'] = $tax_rate_id;
 
             //            $this->budgetService->validateBudgetAmount($payload);
+            Log::info('Final Budget Request Data:', ['data' => $budgetRequestData]);
             $saveBudgetRequest = BudgetRequests::create($budgetRequestData);
+            Log::info('Saved Budget Request:', ['saved' => $saveBudgetRequest]);
             // $this->budgetService->createApproval(budgetId: $saveBudgetRequest->id, type: 'budget_requests');
             $this->budgetService->createApproval(budgetRequest: $saveBudgetRequest, type: 'budget_requests');
 

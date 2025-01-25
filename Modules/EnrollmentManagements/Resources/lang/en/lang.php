@@ -11,6 +11,7 @@ return [
     'master_data_enrollment'    => 'Master Data Enrollments',
     'create_import_enrollment'  => 'Create Import Enrollments',
     'create_import_enrollment_invoice'  => 'Create Import Enrollments Invoice',
+    'coa_enrollment'  => 'Coa Enrollments',
     'monitoring_enrollment'     => 'Monitoring Enrollments',
     'settings_enrollment'       => 'Settings Enrollments',
     // -- Instruction
