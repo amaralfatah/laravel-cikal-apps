@@ -59,7 +59,7 @@
 
 			<ul class="nav navbar-nav">
 				@if (auth()->user()->can('enrollment.coa'))
-					<li @if (request()->segment(1) == 'coa') class="active" @endif><a href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\EnrollmentCoaController::class, 'index']) }}">{{ __('Coa') }}</a>
+					<li @if (request()->segment(1) == 'coa') class="active" @endif><a href="{{ action([\Modules\EnrollmentManagements\Http\Controllers\EnrollmentCoaController::class, 'index']) }}">{{ __('Chart of Account') }}</a>
 					</li>
 				@endif
 			</ul>

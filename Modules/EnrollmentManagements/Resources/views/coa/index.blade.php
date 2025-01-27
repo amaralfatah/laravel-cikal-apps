@@ -146,13 +146,13 @@
     <!-- Content Header (Page header) -->
     <!-- Main content -->
     <section class="content no-print">
-        @component('components.widget', ['class' => 'box-solid', 'title' => 'Coa Enrollment'])
+        @component('components.widget', ['class' => 'box-solid', 'title' => 'Chart of Account Enrollment'])
             <div class='row'>
                 <div class="col-md-12 text-right">
                     <button type="button" class="btn btn-primary btn-lg shadow-sm rounded-pill px-4 mb-4" 
                         data-toggle="modal" 
                         data-target="#coaEnrollmentModal">
-                        <i class="fas fa-plus-circle me-2"></i> Add CoA Enrollment
+                        <i class="fas fa-plus-circle me-2"></i> Add Coa Enrollment
                     </button>
                 </div>
                 <div class="col-md-12" style="margin-top: 29px;">
@@ -161,17 +161,20 @@
                             <table id="coa-enrollment-table" class="table table-hover">
                                 <thead class="bg-light">
                                     <tr>
-                                        <th>No</th>
-                                        <th>Grade</th>
-                                        <th>Debet Code</th> 
-                                        <th>Credit Code</th>
+                                        <th rowspan="2">No</th>
+                                        <th rowspan="2">Grade</th>
+                                        <th colspan="2" class="text-center">During Billing Upload</th>
+                                        <th colspan="2" class="text-center">During Revenue Formation</th>
+                                        <th rowspan="2">Revenue Recognition</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Billing Debet</th>
+                                        <th>Billing Credit</th>
                                         <th>Revenue Debet</th>
                                         <th>Revenue Credit</th>
-                                        <th>Revenue Recognition</th>
-                                        {{-- <th>Aksi</th> --}}
                                     </tr>
                                 </thead>
-                            </table>
+                            </table>                            
                         </div>
                     </div>
                 </div>
