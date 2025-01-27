@@ -134,8 +134,8 @@ class JournalEntryController extends Controller
 				$journal_entry->payment_detail_id   = $payment_detail->id;
 				$journal_entry->transaction_number  = $transaction_number;
 				$journal_entry->location_id         = $request->location_id;
-				$journal_entry->business_sites_id               = $request->business_sites_id;
-				$journal_entry->business_units_id               = $request->business_units_id;
+				$journal_entry->business_sites_id   = $request->business_sites_id;
+				$journal_entry->business_units_id   = $request->business_units_id;
 				$journal_entry->currency_id         = $request->currency_id;
 				$journal_entry->chart_of_account_id = $data['debit'];
 				$journal_entry->transaction_type    = 'manual_entry';
