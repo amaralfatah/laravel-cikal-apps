@@ -344,13 +344,30 @@ class ImportService
 
         $transaction = Transaction::create([
             'business_id' => request()->session()->get('user.business_id'),
+            'created_by' => auth()->user()->id,
+            'location_id' => request()->location_id,
+            'business_entities_id' => request()->location_id,
+            'business_sites_id' => request()->sites_id,
+            'business_units_id' => request()->units_id,
             'contact_id' => $contact->id,
             'type' => 'sell',
             'status' => 'final',
             'payment_status' => $value[15] ?? 'due',  // Payment Status
             'final_total' => $value[10],  // Total Amount
             'transaction_date' => $value[11] ? date('Y-m-d', strtotime($value[11])) : now(),  // Invoice Date
-            'due_date_at' => $value[12] ? date('Y-m-d', strtotime($value[12])) : null  // Invoice Due Date
+            'due_date_at' => $value[12] ? date('Y-m-d', strtotime($value[12])) : null,  // Invoice Due Date
+            'invoice_no' => $value['invoice_no'] ?? null,
+            'discount_type' => 'fixed',
+            'discount_amount' => 0,
+            'commission_agent' => null,
+            'pay_term_type' => null,
+            'pay_term_number' => null,
+            'discount_sibling' => 0,
+            'discount_annual' => 0, 
+            'discount_other' => 0,
+            'grade' => null,
+            'period' => null,
+            'invoice_type' => 'sell'
         ]);
 
         // Tambahkan pembayaran jika ada
