@@ -14,49 +14,47 @@
                         <i class="fa fa-plus"></i> @lang('messages.add')
                     </button>
                 </div>
-                <div class="col-sm-12">
-                    <div class="table-responsive">
-                        <table id="table-tuition-setting"
-                               class="table table-striped table-condensed table-hover">
-                            <thead>
+                <div class="col-sm-12" style="margin-top: 28px;">
+                    <table id="table-tuition-setting"
+                           class="table table-striped table-condensed table-hover">
+                        <thead>
+                        <tr>
+                            <th style="display: none">Created At</th>
+                            <th>Invoice Type</th>
+                            <th>Grade</th>
+                            <th>Payment Term</th>
+                            <th>Discount Type</th>
+                            <th>Category</th>
+                            <th>Billing Type</th>
+                            <th>Account Code</th>
+                            <th>Account Name</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($coaMappingTuitions as $cmt)
                             <tr>
-                                <th style="display: none">Created At</th>
-                                <th>Invoice Type</th>
-                                <th>Grade</th>
-                                <th>Payment Term</th>
-                                <th>Discount Type</th>
-                                <th>Category</th>
-                                <th>Billing Type</th>
-                                <th>Account Code</th>
-                                <th>Account Name</th>
-                                <th>Action</th>
+                                <td style="display:none;">{{ $cmt->created_at }}</td>
+                                <td>{{toTitleCase($cmt->invoice_type)}}</td>
+                                <td>{{toUpperCase($cmt->grade)}}</td>
+                                <td>{{toTitleCase($cmt->payment_term)}}</td>
+                                <td>{{toTitleCase($cmt->discount_type)}}</td>
+                                <td>{{toTitleCase($cmt->category)}}</td>
+                                <td>{{toTitleCase($cmt->billing_type)}}</td>
+                                <td>{{toTitleCase($cmt->chartOfAccount->gl_code)}}</td>
+                                <td>{{toTitleCase($cmt->chartOfAccount->name)}}</td>
+                                <td>
+                                    <button type="button" class="btn btn-xs btn-primary edit-btn" data-toggle="modal" data-target="#editModal" data-id="{{ $cmt->id }}">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-xs btn-danger delete-btn" data-toggle="modal" data-target="#deleteModal" data-id="{{ $cmt->id }}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
                             </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($coaMappingTuitions as $cmt)
-                                <tr>
-                                    <td style="display:none;">{{ $cmt->created_at }}</td>
-                                    <td>{{toTitleCase($cmt->invoice_type)}}</td>
-                                    <td>{{toUpperCase($cmt->grade)}}</td>
-                                    <td>{{toTitleCase($cmt->payment_term)}}</td>
-                                    <td>{{toTitleCase($cmt->discount_type)}}</td>
-                                    <td>{{toTitleCase($cmt->category)}}</td>
-                                    <td>{{toTitleCase($cmt->billing_type)}}</td>
-                                    <td>{{toTitleCase($cmt->chartOfAccount->gl_code)}}</td>
-                                    <td>{{toTitleCase($cmt->chartOfAccount->name)}}</td>
-                                    <td>
-                                        <button type="button" class="btn btn-xs btn-primary edit-btn" data-toggle="modal" data-target="#editModal" data-id="{{ $cmt->id }}">
-                                            <i class="fa fa-edit"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-xs btn-danger delete-btn" data-toggle="modal" data-target="#deleteModal" data-id="{{ $cmt->id }}">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                        @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         @endcomponent
