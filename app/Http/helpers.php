@@ -245,3 +245,20 @@ if (!function_exists('toUpperCase')) {
         return Str::upper($value);
     }
 }
+
+if (!function_exists('toSnakeCase')) {
+    function toSnakeCase($value): string {
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        // Menangani camelCase dengan menambahkan spasi sebelum huruf kapital
+        $value = preg_replace('/(?<!^)[A-Z]/', ' $0', $value);
+
+        // Menangani kebab-case
+        $value = str_replace('-', ' ', $value);
+
+        // Mengubah string menjadi lowercase dan mengganti spasi dengan underscore
+        return Str::snake(strtolower($value));
+    }
+}
