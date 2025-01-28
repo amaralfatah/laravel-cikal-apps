@@ -92,8 +92,7 @@
                                                 @endif
                                             </td>
                                             <td>{{ __('Ref No') }}</td>
-                                            <td> :
-                                                {{ $data->first()->transactions->ref_no ?? '-' }}</td>
+                                            <td> : {{ $data->first()->transaction_type === "enrollment_invoice" ? $data->first()->enrollment_invoice->invoice_no  : $data->first()->transactions->ref_no }}</td>
                                         </tr>
                                         <tr>
                                             <td>{{ trans_choice('business.business_units', 1) }}</td>

@@ -2,6 +2,7 @@
 
 namespace Modules\EnrollmentManagements\Entities;
 
+use App\BusinessLocationSite;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,12 @@ class EnrollmentDetails extends Model
     {
         return $this->belongsTo(EnrollmentStudentRegistrations::class, 'registration_student_id');
     }
+
+    public function businessLocationSite():BelongsTo
+    {
+        return $this->belongsTo(BusinessLocationSite::class, 'business_locations_sites_id');
+    }
+
     protected static function newFactory()
     {
         return \Modules\EnrollmentManagements\Database\factories\EnrollmentDetailsFactory::new();

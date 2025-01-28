@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Accounting\Entities\BusinessLocation;
 use Modules\Accounting\Entities\User;
 use Modules\Budgeting\Entities\BudgetRequests;
+use Modules\EnrollmentManagements\Entities\EnrollmentInvoice;
 
 class JournalEntry extends Model
 {
@@ -77,5 +78,10 @@ class JournalEntry extends Model
 	public function getAmountAttribute()
 	{
 		return $this->credit - $this->debit;
+	}
+
+	public function enrollment_invoice() : HasOne
+	{
+		return $this->hasOne(EnrollmentInvoice::class, 'transaction_number', 'transaction_number');
 	}
 }
