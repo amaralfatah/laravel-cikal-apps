@@ -421,37 +421,6 @@ class TaxRateController extends Controller
                         ->where('budget_approvals.approval_by_budget_controller', 3);
                 });
 
-            if ($request->has('search') && !empty($request->search['value'])) {
-                $searchValue = $request->search['value'];
-                $query->where(function ($query) use ($searchValue) {
-                    // Pencarian di tabel utama
-                    $columns = \Schema::getColumnListing('budget_requests');
-                    foreach($columns as $column) {
-                        $query->orWhere('budget_requests.'.$column, 'LIKE', "%{$searchValue}%");
-                    }
-
-                    // Pencarian di tabel yang di-join
-                    $query->orWhere('bl.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('cat.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('coas.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('bls.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('bu.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('bt.name', 'LIKE', "%{$searchValue}%")
-                        ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
-
-                    // Kondisi khusus untuk Employee
-                    $query->orWhere(function($q) use ($searchValue) {
-                        $q->where('budget_requests.budget_type', '2')
-                            ->whereRaw("CONCAT(users.first_name, ' ', users.last_name) LIKE ?", ["%{$searchValue}%"]);
-                    });
-
-                    // Kondisi khusus untuk Vendor
-                    $query->orWhere(function($q) use ($searchValue) {
-                        $q->where('budget_requests.budget_type', '!=', '2')
-                            ->where('contacts.supplier_business_name', 'LIKE', "%{$searchValue}%");
-                    });
-                });
-            }
 
 
             $entitiesPermitted = auth()->user()->permitted_locations_entities();
@@ -530,13 +499,13 @@ class TaxRateController extends Controller
                     $query->whereDoesntHave('taxRate');
                 }
             }
-            
+
 
             $query->whereHas('ftaStatuses', function ($ftaStatusQuery) {
                 $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
             });
 
-            return $this->taxServices->taxDatatable($query);
+            return $this->taxServices->taxDatatable($query, $request);
         }
 
         return false;
