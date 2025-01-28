@@ -275,193 +275,80 @@ div.dataTables_wrapper div.dataTables_filter input {
                     },
                 ],
                 dataSrc: function(json) {
-                    console.log(json); // Periksa data yang diterima
                     return json.data || [];
                 },
+                order: [[1, 'asc']],  // Order berdasarkan kolom kedua (registration_no)
+                // Definisikan columnDefs dengan benar
+                columnDefs: [
+                    {
+                        targets: 0,  // Kolom pertama
+                        orderable: false,
+                        searchable: false,
+                        width: '30px'
+                    }
+                ],
                 columns: [
-                    {data: 'registration_no', name: 'registration_no', orderable: false, "searchable": false},
+                    {
+                        data: null,
+                        defaultContent: '',
+                        className: 'text-center'
+                    },
                     {
                         data: 'registration_no',
                         name: 'registration_no',
-                        defaultContent: 1,
-                        orderable: false,
-                        "searchable": false,
                         render: function(data, type, row) {
                             if (type === 'display') {
                                 return '<a href="#" class="show-invoice-details" data-id="' + row.id + '">' + data + '</a>';
                             }
                             return data;
-                        },
+                        }
+                    },
+                    {
+                        data: 'enrollment_detail.academic_year',
+                        name: 'academic_year',
+                        render: function(data) {
+                            return data || '-';
+                        }
+                    },
+                    {
+                        data: 'enrollment_detail.business_location_site.name',
+                        name: 'school_location',
+                        render: function(data) {
+                            return data || '-';
+                        }
+                    },
+                    {
+                        data: 'enrollment_detail.business_location_site.alias',
+                        name: 'alias_school',
+                        render: function(data) {
+                            return data || '-';
+                        }
                     },
                     {
                         data: 'enrollment_detail.contact.first_name',
                         name: 'student_name',
-                        render: function(data, type, row) {
+                        render: function(data) {
                             return data || '-';
-                        },
-                        orderable: false,
-                        searchable: false,
-                    },
-                    {data: 'progress', name: 'progress', defaultContent: 1, orderable: false, "searchable": false},
-                    {
-                        name: 'academic_year', defaultContent: 1, orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.academic_year ?? ''
-                            }
-                            return data;
                         }
                     },
                     {
-                        name: 'grade', defaultContent: 1, orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_student_grade?.name ?? ''
-                            }
-                            return data;
+                        data: 'enrollment_student_grade.name',
+                        name: 'grade',
+                        render: function(data) {
+                            return data || '-';
                         }
                     },
                     {
-                        name: 'package', defaultContent: 1, orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.name ?? ''
-                            }
-                            return data;
-                        }
-                    },
-                    {
-                        name: 'student_status', defaultContent: 1, orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.enrolment_student_registration?.student_status ?? ''
-                            }
-                            return data;
-                        }
-                    },
-                    {
-                        data : "enrollment_detail.enrolment_student_registration.pic_membership", name: 'pic_membership', colSpan: 1, orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.enrolment_student_registration?.pic_membership ?? ''
-                            }
-                            return data;
-                        }
-                    },
-                    {
-                        name: 'ctm_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountNameByCategoryName(rowData, 'CTM Discount')
-                            }
-                            return data;
-                        },
-
-                    },
-                    {
-                        name: 'ctm_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountAmountByCategoryName(rowData, 'CTM Discount')
-                            }
-                            return data;
-                        },
-                    },
-
-                    { name: 'mkt_discount_1_package', defaultContent: '0', orderable: false, 'searchable': false ,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountNameByCategoryName(rowData, 'MKT Discount 1')
-                            }
-                            return data;
-                        },
-                    },
-                    { name: 'mkt_discount_1_amount', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 1')
-                            }
-                            return data;
-                        },
-                    },
-
-                    { name: 'mkt_discount_2_package', defaultContent: '0', orderable: false, 'searchable': false ,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountNameByCategoryName(rowData, 'MKT Discount 2')
-                            }
-                            return data;
-                        },
-                    },
-                    { name: 'mkt_discount_2_amount', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 2')
-                            }
-                            return data;
-                        },
-                    },
-
-                    { name: 'bd_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountNameByCategoryName(rowData, 'BD Discount')
-                            }
-                            return data;
-                        },
-                    },
-                    { name: 'bd_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountAmountByCategoryName(rowData, 'MKT Discount 2')
-                            }
-                            return data;
-                        },
-                    },
-
-                    { name: 'special_discount_package', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountNameByCategoryName(rowData, 'Special Discount')
-                            }
-                            return data;
-                        },
-                    },
-                    { name: 'special_discount_amount', defaultContent: '0', orderable: false, 'searchable': false,
-                        'render': function(data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = getDiscountAmountByCategoryName(rowData, 'Special Discount')
-                            }
-                            return data;
-                        },
-                    },
-
-                    { name: 'total_discount', defaultContent: '0', orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.transaction?.discount_amount ?? 0
-                                data = formatNumber(data)
-                            }
-                            return data;
-                        }
-                    },
-                    { name: 'enrollment_fee', defaultContent: '0', orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.unit_price_before_discount ?? 0
-                                data = formatNumber(data)
-                            }
-                            return data;
-                        }
-                        },
-                    {
-                        name: 'total_be_paid', defaultContent: '0', orderable: false, "searchable": false,
-                        'render': function (data, type, rowData, meta) {
-                            if (type === 'display') {
-                                data = rowData?.enrollment_detail?.product?.transaction_sell_line?.transaction?.final_total ?? 0
-                                data = formatNumber(data)
-                            }
-                            return data;
+                        data: 'progress',
+                        name: 'progress',
+                        render: function(data) {
+                            let badgeClass = {
+                                'Completed': 'badge bg-success',
+                                'In Progress': 'badge bg-warning',
+                                'Not Started': 'badge bg-secondary',
+                                'Cancelled': 'badge bg-danger'
+                            };
+                            return `<span class="${badgeClass[data] || 'badge bg-secondary'}">${data || '-'}</span>`;
                         }
                     },
 

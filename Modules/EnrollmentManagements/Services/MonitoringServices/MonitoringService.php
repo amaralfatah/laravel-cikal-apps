@@ -10,6 +10,7 @@ class MonitoringService
 {
     public function get($businessId = null, $onlyQuery = false)
     {
+        // \DB::enableQueryLog();
         $query = EnrollmentManagements::query()->with([
             'enrollmentDetail',
             'enrollmentDetail.contact',
@@ -17,6 +18,7 @@ class MonitoringService
             'enrollmentDetail.product.transactionSellLine.discount.category.subCategory',
             'enrollmentDetail.enrolmentStudentRegistration.enrollmentStudentTests',
             'enrollmentStudentGrade',
+            'enrollmentDetail.businessLocationSite'
         ]);
         $query->when(request()->filled('progress') && request('progress') !== '', function ($q) {
             $q->where('enrollment_managements.progress', request('progress'));
@@ -54,6 +56,7 @@ class MonitoringService
                     });
             });
         }
+        // dd(\DB::getQueryLog());
         
         return $onlyQuery ? $query : $query->get();
     }

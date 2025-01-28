@@ -9,6 +9,7 @@ class EnrollmentInvoice extends Model
 {
     use HasFactory;
 
+    protected $table = 'enrollment_invoice';
     protected $fillable = [];
     
     protected static function newFactory()

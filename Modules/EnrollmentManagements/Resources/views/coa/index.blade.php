@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('enrollmentmanagements::lang.coa_enrollment'))
+@section("css")
 <style>
     .select2 {
         width: 100% !important;
@@ -139,8 +140,39 @@
         flex: 0 0 calc(50% - 1rem);
         padding: 0.5rem;
     }
-</style>
+    .card-box {
+        position: relative;
+        width: 100%;
+    }
 
+    .table-responsive {
+        width: 100%;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        position: relative;
+    }
+
+    .table {
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto !important;
+    }
+    table.dataTable th,
+    table.dataTable td {
+        white-space: nowrap;
+    }
+
+    div.dataTables_wrapper div.dataTables_filter input {
+        margin-left: 0 !important;
+    }
+    .box-body {
+        overflow-x: unset !important;
+    }
+</style>
+@endsection
 @section('content')
     @include('enrollmentmanagements::layouts.nav')
     <!-- Content Header (Page header) -->
@@ -149,35 +181,35 @@
         @component('components.widget', ['class' => 'box-solid', 'title' => 'Chart of Account Enrollment'])
             <div class='row'>
                 <div class="col-md-12 text-right">
-                    <button type="button" class="btn btn-primary btn-lg shadow-sm rounded-pill px-4 mb-4" 
-                        data-toggle="modal" 
-                        data-target="#coaEnrollmentModal">
-                        <i class="fas fa-plus-circle me-2"></i> Add Coa Enrollment
-                    </button>
-                </div>
-                <div class="col-md-12" style="margin-top: 29px;">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <table id="coa-enrollment-table" class="table table-hover">
-                                <thead class="bg-light">
-                                    <tr>
-                                        <th rowspan="2">No</th>
-                                        <th rowspan="2">Grade</th>
-                                        <th colspan="2" class="text-center">During Billing Upload</th>
-                                        <th colspan="2" class="text-center">During Revenue Formation</th>
-                                        <th rowspan="2">Revenue Recognition</th>
-                                    </tr>
-                                    <tr>
-                                        <th>Billing Debet</th>
-                                        <th>Billing Credit</th>
-                                        <th>Revenue Debet</th>
-                                        <th>Revenue Credit</th>
-                                    </tr>
-                                </thead>
-                            </table>                            
+                    @slot('tool')
+                        <div class="box-tools">
+                            <button type="button" class="btn btn-primary btn-lg shadow-sm rounded-pill px-4 mb-4" 
+                                data-toggle="modal" 
+                                data-target="#coaEnrollmentModal">
+                                <i class="fas fa-plus-circle me-2"></i> Add Coa Enrollment
+                            </button>
                         </div>
-                    </div>
+                    @endslot
                 </div>
+            </div>
+            <div class="table-responsive">
+                <table id="coa-enrollment-table" class="table table-bordered table-striped nowrap" style="width: 2060px; white-space: nowrap;">
+                    <thead class="bg-light">
+                        <tr>
+                            <th rowspan="2">No</th>
+                            <th rowspan="2">Grade</th>
+                            <th colspan="2" class="text-center">During Billing Upload</th>
+                            <th colspan="2" class="text-center">During Revenue Formation</th>
+                            <th rowspan="2">Revenue Recognition</th>
+                        </tr>
+                        <tr>
+                            <th>Billing Debet</th>
+                            <th>Billing Credit</th>
+                            <th>Revenue Debet</th>
+                            <th>Revenue Credit</th>
+                        </tr>
+                    </thead>
+                </table>                            
             </div>
         @endcomponent
     </section>
@@ -423,10 +455,6 @@
                 $('input[name="revenue_credit_name"]').val(selectedData.name);
             });
             $('#coa-enrollment-table').DataTable({
-                responsive: true,
-                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
-                    '<"row"<"col-sm-12"tr>>' +
-                    '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 language: {
                     search: "",
                     searchPlaceholder: "Cari...",
@@ -471,15 +499,17 @@
                 ],
                 ajax: '{{ action([\Modules\EnrollmentManagements\Http\Controllers\EnrollmentCoaController::class, 'index']) }}',
                 columns: [
-                    { data: 'id', name: 'id' },
-                    { data: 'grade_name', name: 'grade_name' },
-                    { data: 'debet_code', name: 'debet_code' },
-                    { data: 'credit_code', name: 'credit_code' },
-                    { data: 'revenue_debet_code', name: 'revenue_debet_code' },
-                    { data: 'revenue_credit_code', name: 'revenue_credit_code' },
-                    { data: 'revenue_recognition', name: 'revenue_recognition' },
-                    // { data: 'action', name: 'action', orderable: false, searchable: false }
+                    { data: 'id', name: 'id', width: '50px' },
+                    { data: 'grade_name', name: 'grade_name', width: '150px' },
+                    { data: 'debet_code', name: 'debet_code', width: '200px' },
+                    { data: 'credit_code', name: 'credit_code', width: '200px' },
+                    { data: 'revenue_debet_code', name: 'revenue_debet_code', width: '200px' },
+                    { data: 'revenue_credit_code', name: 'revenue_credit_code', width: '200px' },
+                    { data: 'revenue_recognition', name: 'revenue_recognition', width: '300px' },
                 ],
+                scrollX: true,
+                scrollCollapse: true,
+                autoWidth: false,
             });
 
             $('#saveCoaEnrollment').click(function() {

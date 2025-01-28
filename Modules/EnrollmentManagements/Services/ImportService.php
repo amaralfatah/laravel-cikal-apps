@@ -4,6 +4,7 @@ namespace Modules\EnrollmentManagements\Services;
 
 
 use App\BusinessEntities;
+use App\BusinessLocationSite;
 use App\BusinessUnits;
 use App\Category;
 use App\Contact;
@@ -125,11 +126,13 @@ class ImportService
                     
 
                     $enrollmentDetail = EnrollmentDetails::find($existingEnrollment->enrollmentDetail->id);
+                    $schoolLocation = BusinessLocationSite::where('name', $value[2])->orWhere('alias', $value[3])->first();
                     $enrollmentDetail->update([
                         'contact_id' => $contact->id,
                         'registration_student_id' => $studentRegistration->id,
                         'academic_year' => $value[1],
-                        'product_id' => $package->id 
+                        'product_id' => $package->id,
+                        'business_locations_sites_id' => $schoolLocation ? $schoolLocation->id : null
                     ]);
                     
                     $gradeId = $this->getGradeId($value[4]);
@@ -153,13 +156,14 @@ class ImportService
                     // Create new data
                     // Buat registrasi siswa
                     $studentRegistration = $this->createStudentRegistration($value);
-
+                    $schoolLocation = BusinessLocationSite::where('name', $value[2])->orWhere('alias', $value[3])->first();
                     // Buat detail enrollment
                     $enrollmentDetail = $this->createEnrollmentDetail(
                         $contact, 
                         $studentRegistration, 
                         $value[1],  // Academic Year
-                        $package 
+                        $package,
+                        $schoolLocation ? $schoolLocation->id : null
                     );
 
                     // Buat manajemen enrollment
@@ -275,13 +279,14 @@ class ImportService
         ]);
     }
 
-    private function createEnrollmentDetail($contact, $studentRegistration, $academicYear, $package)
+    private function createEnrollmentDetail($contact, $studentRegistration, $academicYear, $package, $schoolLocationId)
     {
         return EnrollmentDetails::create([
             'contact_id' => $contact->id,
             'registration_student_id' => $studentRegistration->id,
             'academic_year' => $academicYear,
-            'product_id' => $package->id 
+            'product_id' => $package->id,
+            'business_locations_sites_id' => $schoolLocationId
         ]);
     }
 

@@ -162,7 +162,7 @@ class ImportController extends Controller
                     return redirect('/enrollment/import/invoice')
                         ->with("status", ['success' => 0,'msg' => "COA mapping not found for grade ".$grade->name]);
                 }
-
+                $transaction_number = generateUniqueNumber();
                 DB::table('enrollment_invoice')->updateOrInsert(
                     ['registration_id' => $row[0]],
                     [
@@ -194,6 +194,7 @@ class ImportController extends Controller
                         'due_date' => $row[23] ? date('Y-m-d', strtotime($row[23])) : null,
                         'invoice_amount' => $row[24] ?? 0,
                         'installment' => $row[25] ?? '',
+                        'transaction_number' => $transaction_number,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]
@@ -207,7 +208,6 @@ class ImportController extends Controller
                 $payment_detail->transaction_type = 'enrollment_invoice';
                 $payment_detail->save();
 
-                $transaction_number = generateUniqueNumber();
 
                 // Entry untuk DEBIT
                 $debitEntry = new JournalEntry();

@@ -198,6 +198,7 @@ class JournalEntryController extends Controller
 			->with('units')
 			->with('transactions')
 			->with('budget_request')
+			->with('enrollment_invoice')
 			->get();
 		return view('accounting::journal_entry.show', compact('data'));
 	}
