@@ -115,7 +115,7 @@
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         {!! Form::label('vat_filter', __('VAT') . ':') !!}
-                                        {!! Form::select('vat_filter', 
+                                        {!! Form::select('vat_filter',
                                             [
                                                 '' => __('All VAT'),
                                                 'yes' => 'Yes',

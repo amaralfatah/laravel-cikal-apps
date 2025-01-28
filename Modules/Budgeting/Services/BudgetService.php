@@ -438,7 +438,7 @@ class BudgetService
                 'budget_requests.created_by as created_by',
                 'budget_requests.business_sites_id',
                 'budget_requests.status_fta_id',
-                'users.email as user_mail',
+                'creator.email as user_mail',
                 'bo.status_id as approval_status_id_owner',
                 'bo.color as approval_color_owner',
                 'bo.name as approval_name_owner',
@@ -447,20 +447,22 @@ class BudgetService
                 'bc.name as approval_name_controller',
                 'cat.name as department',
                 DB::raw("CONCAT(IFNULL(ec.code,''),' - ',IFNULL(ec.name,'')) as expense"),
-                DB::raw("CONCAT(COALESCE(users.surname, ''),' ',COALESCE(users.first_name, ''),' ',COALESCE(users.last_name,'')) as added_by"),
+                DB::raw("CONCAT(COALESCE(creator.surname, ''),' ',COALESCE(creator.first_name, ''),' ',COALESCE(creator.last_name,'')) as added_by"),
                 DB::raw("
-                CASE
-                    WHEN budget_requests.budget_type = '2'
-                    THEN CONCAT(users.first_name, ' ', users.last_name)
-                    ELSE contacts.supplier_business_name
-                END as vendor_name
+            CASE
+                WHEN budget_requests.budget_type = '2'
+                THEN CONCAT(employee.first_name, ' ', employee.last_name)
+                ELSE contacts.supplier_business_name
+            END as vendor_name
             ")
             )
             ->join('business_locations as bl', 'budget_requests.business_entities_id', '=', 'bl.id')
             ->join('business_locations_sites as bls', 'budget_requests.business_sites_id', '=', 'bls.id')
             ->leftJoin('chart_of_accounts as coas', 'budget_requests.coa', '=', 'coas.id')
             ->leftJoin('business_units as bu', 'budget_requests.business_units_id', '=', 'bu.id')
-            ->leftJoin('users', 'budget_requests.created_by', '=', 'users.id')
+            ->leftJoin('users as creator', 'budget_requests.created_by', '=', 'creator.id')
+            // Join untuk employee sebagai vendor
+            ->leftJoin('users as employee', 'budget_requests.employee_vendor_id', '=', 'employee.id')
             ->leftJoin('contacts', 'budget_requests.vendor_id', '=', 'contacts.id')
             ->leftJoin('budget_statuses', 'budget_requests.status', '=', 'budget_statuses.status_id')
             ->leftJoin('budget_approvals', 'budget_requests.id', '=', 'budget_approvals.budget_id')
