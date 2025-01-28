@@ -36,7 +36,7 @@ class OtherPaymentController extends Controller
 
             if (request()->ajax()) {
                 $query = $this->tuitionUtil->getData($businessId);
-                $query = $query->whereNot('tuitions.invoice_type', 'Tuition Fee');
+                $query = $query->whereNot('tuitions.invoice_type', 'tuition_fee');
                 return datatables()->of($query)
                     ->addIndexColumn()
                     ->make(true);

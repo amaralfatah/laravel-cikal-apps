@@ -45,6 +45,7 @@ class TuitionController extends Controller
 
             if (request()->ajax()) {
                 $query = $this->tuitionUtil->getData($businessId);
+                $query = $query->where('tuitions.invoice_type', 'tuition_fee');
                 return datatables()->of($query)
                     ->addIndexColumn()
                     ->make(true);

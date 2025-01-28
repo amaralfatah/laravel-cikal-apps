@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tuition;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
+use App\CoaMappingTuition;
 use App\Http\Controllers\Controller;
 use App\Services\Imports\ImportTuitionService;
 use App\Tuition;
@@ -12,10 +13,13 @@ use App\Utils\TransactionUtil;
 use App\Utils\Util;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Accounting\Entities\JournalEntry;
+use Modules\Accounting\Entities\PaymentDetail;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ImportController extends Controller
@@ -94,6 +98,11 @@ class ImportController extends Controller
                 }
 
                 if ($hasData) {
+                    // Convert to snake case before adding additional data
+                    $rowData['invoice_type'] = toSnakeCase($rowData['invoice_type']);
+                    $rowData['grade'] = toSnakeCase($rowData['grade']);
+                    $rowData['payment_term'] = toSnakeCase($rowData['payment_term']);
+
                     // Add additional data
                     $rowData = array_merge($rowData, [
                         'business_location_id' => $validated['payment_list_filter_location_id'],
@@ -110,29 +119,123 @@ class ImportController extends Controller
                 throw new \Exception('No valid data found in Excel file');
             }
 
-            // Log import data
+            // Log converted data
             \Log::info('Importing Excel Data', [
                 'total_rows' => count($importedData),
-                'headers' => $headers
-            ]);
+                'headers' => $headers,
+                'data' => collect($importedData)->map(function ($row) use ($headers) {
+                    $excelData = array_intersect_key($row, array_flip($headers));
+                    return array_map(function ($value) {
+                        return is_null($value) ? 'null' : $value;
+                    }, $excelData);
+                })->toArray(),
+            ], JSON_PRETTY_PRINT);
+
+            // Declare variables with snake case values
+            $i_student_id = $importedData[0]['student_id'];
+            $i_student_name = $importedData[0]['student_name'];
+            $i_academic_year = $importedData[0]['academic_year'];
+            $i_school_location = $importedData[0]['school_location'];
+            $i_alias_school = $importedData[0]['alias_school'];
+            $i_bu = $importedData[0]['bu'];
+            $i_grade = $importedData[0]['grade']; // Already snake case
+            $i_payment_term = $importedData[0]['payment_term']; // Already snake case
+            $i_discounts_ctm = $importedData[0]['discounts_ctm'];
+            $i_discounts_siblings = $importedData[0]['discounts_siblings'];
+            $i_discounts_marketing = $importedData[0]['discounts_marketing'];
+            $i_discounts_annual = $importedData[0]['discounts_annual'];
+            $i_discounts_others = $importedData[0]['discounts_others'];
+            $i_invoice_date = $importedData[0]['invoice_date'];
+            $i_invoice_number = $importedData[0]['invoice_number'];
+            $i_due_date = $importedData[0]['due_date'];
+            $i_invoice_amount = $importedData[0]['invoice_amount'];
+            $i_invoice_type = $importedData[0]['invoice_type']; // Already snake case
+            $i_period = $importedData[0]['period'];
+
+            // Additional request data
+            $i_business_location_id = $validated['payment_list_filter_location_id'];
+            $i_business_locations_sites_id = $validated['payment_list_filter_site_id'];
+            $i_business_units_id = $validated['payment_list_filter_unit_id'];
+            $i_business_id = $businessId;
+
+            // Log variables
+            \Log::info('Import Variables', [
+                'Excel Data' => [
+                    'i_student_id' => $i_student_id,
+                    'i_student_name' => $i_student_name,
+                    'i_academic_year' => $i_academic_year,
+                    'i_school_location' => $i_school_location,
+                    'i_alias_school' => $i_alias_school,
+                    'i_bu' => $i_bu,
+                    'i_grade' => $i_grade,
+                    'i_payment_term' => $i_payment_term,
+                    'i_discounts_ctm' => $i_discounts_ctm,
+                    'i_discounts_siblings' => $i_discounts_siblings,
+                    'i_discounts_marketing' => $i_discounts_marketing,
+                    'i_discounts_annual' => $i_discounts_annual,
+                    'i_discounts_others' => $i_discounts_others,
+                    'i_invoice_date' => $i_invoice_date,
+                    'i_invoice_number' => $i_invoice_number,
+                    'i_due_date' => $i_due_date,
+                    'i_invoice_amount' => $i_invoice_amount,
+                    'i_invoice_type' => $i_invoice_type,
+                    'i_period' => $i_period
+                ],
+                'Request Data' => [
+                    'i_business_location_id' => $i_business_location_id,
+                    'i_business_locations_sites_id' => $i_business_locations_sites_id,
+                    'i_business_units_id' => $i_business_units_id,
+                    'i_business_id' => $i_business_id
+                ]
+            ], JSON_PRETTY_PRINT);
 
             // Database transaction
             \DB::beginTransaction();
             try {
                 foreach ($importedData as $data) {
-                    Tuition::create($data);
+                    // Create tuition record
+                    $tuition = Tuition::create($data);
+
+                    // Get COA mapping using snake case values
+                    $coaMapping = CoaMappingTuition::where([
+                        'invoice_type' => $data['invoice_type'],
+                        'grade' => $data['grade'],
+                        'payment_term' => $data['payment_term']
+                    ])->first();
+
+                    if (!$coaMapping) {
+                        throw new \Exception('COA Mapping not found for the given criteria');
+                    }
+
+                    // Create payment detail
+                    $payment_detail = new PaymentDetail();
+                    $payment_detail->created_by_id = auth()->id();
+                    $payment_detail->transaction_type = 'tuition_import';
+                    $payment_detail->save();
+
+                    // Create journal entries
+                    $this->createJournalEntries($data, $coaMapping, $payment_detail);
                 }
+
                 \DB::commit();
+
+                return redirect()->back()->with('status', [
+                    'success' => true,
+                    'msg' => 'Berhasil mengimpor ' . count($importedData) . ' data'
+                ]);
+
             } catch (\Exception $e) {
                 \DB::rollBack();
-                throw new \Exception('Failed to save data: ' . $e->getMessage());
+                \Log::error('Import Error', [
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+
+                return redirect()->back()->with('status', [
+                    'success' => false,
+                    'msg' => 'Gagal mengimpor data: ' . $e->getMessage()
+                ]);
             }
-
-            return redirect()->back()->with('status', [
-                'success' => true,
-                'msg' => 'Berhasil mengimpor ' . count($importedData) . ' data'
-            ]);
-
         } catch (\Exception $e) {
             \Log::error('Import Error', [
                 'message' => $e->getMessage(),
@@ -146,238 +249,93 @@ class ImportController extends Controller
         }
     }
 
+    private function createJournalEntries($data, $coaMapping, $payment_detail)
+    {
+        try {
+            DB::beginTransaction();
 
+            // Format amount properly
+            $amount = preg_replace('/[^0-9]/', '', $data['invoice_amount']);
 
+            // Create payment detail
+            $payment_detail = new PaymentDetail();
+            $payment_detail->created_by_id = auth()->id();
+            $payment_detail->payment_type_id = 4; // Default payment type for tuition
+            $payment_detail->transaction_type = 'tuition_import';
+            $payment_detail->save();
 
+            // Generate transaction number
+            $transaction_number = generateUniqueNumber();
 
+            // Create debit entry (Using billing_debet_coa_id)
+            $journal_entry = new JournalEntry();
+            $journal_entry->created_by_id = auth()->id();
+            $journal_entry->payment_detail_id = $payment_detail->id;
+            $journal_entry->transaction_number = $transaction_number;
+            $journal_entry->location_id = $data['business_location_id'];
+            $journal_entry->business_sites_id = $data['business_locations_sites_id'];
+            $journal_entry->business_units_id = $data['business_units_id'];
+            $journal_entry->currency_id = 54; // Default currency for tuition
+            $journal_entry->chart_of_account_id = $coaMapping->billing_debet_coa_id;
+            $journal_entry->transaction_type = 'tuition_import';
+            $journal_entry->date = $data['invoice_date'];
+            $date = explode('-', $data['invoice_date']);
+            $journal_entry->month = $date[1];
+            $journal_entry->year = $date[0];
+            $journal_entry->debit = $amount;
+            $journal_entry->manual_entry = 0; // Karena ini import, bukan manual
+            $journal_entry->notes = "Tuition Invoice - {$data['student_name']} - {$data['invoice_number']}";
+            $journal_entry->save();
 
+            // Log activity for debit entry
+            activity()
+                ->on($journal_entry)
+                ->withProperties(['id' => $journal_entry->id])
+                ->log('Create Journal Entry (Debit) - Tuition Import');
 
-//    protected $transactionUtil;
-//
-//    public function __construct(TransactionUtil $transactionUtil)
-//    {
-//        $this->transactionUtil = $transactionUtil;
-//    }
-//
-//    public function index()
-//    {
-//        $importFields = instruction_import();
-//        $businessId = request()->session()->get('user.business_id');
-//        $businessLocations = BusinessLocation::forDropdown($businessId);
-//        $businessSites = BusinessEntities::forDropdown($businessId);
-//        $businessUnits = BusinessUnits::forDropdown($businessId);
-//
-//        $transactions = DB::table('transactions as t')
-//            ->select([
-//                'c.contact_id as student_id',
-//                'c.name as student_name',
-//                DB::raw('YEAR(t.transaction_date) as academic_year'),
-//                'bl.name as school_location',
-//                'bls.alias as alias_school', // Using business_locations_sites
-//                'bu.name as bu_name',
-//                't.grade',
-//                DB::raw("CONCAT(t.pay_term_number, ' ', t.pay_term_type) as payment_term"),
-//                DB::raw('COALESCE(t.discount_ctm, 0) as discount_ctm'),
-//                DB::raw('COALESCE(t.discount_sibling, 0) as discounts_siblings'),
-//                DB::raw('COALESCE(t.discount_marketing, 0) as discounts_marketing'),
-//                DB::raw('COALESCE(t.discount_annual, 0) as discounts_annual_tuition_fee'),
-//                DB::raw('COALESCE(t.discount_other, 0) as discounts_others'),
-//                't.transaction_date as invoice_date',
-//                't.invoice_no',
-//                't.due_date_at as due_date',
-//                't.final_total as invoice_amount',
-//                't.invoice_type',
-//                't.period'
-//            ])
-//            ->leftJoin('contacts as c', 't.contact_id', '=', 'c.id')
-//            ->leftJoin('business_locations as bl', 't.location_id', '=', 'bl.id')
-//            ->leftJoin('business_locations_sites as bls', 't.business_sites_id', '=', 'bls.business_sites_id')
-//            ->leftJoin('business_units as bu', function($join) {
-//                $join->on('t.business_units_id', '=', 'bu.id')
-//                    ->where('bu.is_active', '=', 1);
-//            })
-//            ->where('t.business_id', $businessId)
-//            ->where('t.type', 'sell')
-//            ->orderBy('t.transaction_date', 'desc')
-//            ->limit(15)
-//            ->get();
-//
-//        return view('tuition.import.index', compact(
-//            'importFields', 'businessLocations', 'businessSites', 'businessUnits', 'transactions'
-//        ));
-//    }
-//
-//    public function store(Request $request)
-//    {
-//        try {
-//            $validator = Validator::make($request->all(), [
-//                'enrollment_files' => 'required|mimes:xlsx,xls|max:10240',
-//                'location_id' => 'required',
-//                'sites_id' => 'required',
-//                'units_id' => 'required',
-//            ]);
-//
-//            if ($validator->fails()) {
-//                return redirect()->back()->with('status', [
-//                    'success' => false,
-//                    'msg' => 'Validation failed: ' . implode(', ', $validator->errors()->all())
-//                ]);
-//            }
-//
-//            $file = $request->file('enrollment_files');
-//            $spreadsheet = IOFactory::load($file->getPathname());
-//            $worksheet = $spreadsheet->getActiveSheet();
-//            $rows = $worksheet->toArray();
-//
-//            // Remove header row
-//            $header = array_shift($rows);
-//
-//            DB::beginTransaction();
-//
-//            $business_id = request()->session()->get('user.business_id');
-//            $user_id = request()->session()->get('user.id');
-//            $created_at = now();
-//
-//            $successCount = 0;
-//            $errors = [];
-//
-//            $allowedInvoiceTypes = [
-//                'Tuition Fee', 'Annual Fee', 'Fieldtrips', 'Late Charges',
-//                'Sales of Merchandise & Uniform', 'Others', 'Psikotes', 'Events',
-//                'Student Development', 'Daycare & Pop Up'
-//            ];
-//
-//            foreach ($rows as $index => $row) {
-//                try {
-//                    if (empty(array_filter($row))) continue;
-//
-//                    $rowData = [
-//                        'student_id' => $row[0],
-//                        'student_name' => $row[1],
-//                        'academic_year' => $row[2],
-//                        'school_location' => $row[3],
-//                        'alias_school' => $row[4],
-//                        'bu' => $row[5],
-//                        'grade' => $row[6],
-//                        'payment_term' => $row[7],
-//                        'discount_ctm' => $row[8] ?? 0,
-//                        'discount_sibling' => $row[9] ?? 0,
-//                        'discount_marketing' => $row[10] ?? 0,
-//                        'discount_annual' => $row[11] ?? 0,
-//                        'discount_other' => $row[12] ?? 0,
-//                        'invoice_date' => $row[13],
-//                        'invoice_no' => $row[14],
-//                        'due_date' => $row[15],
-//                        'invoice_amount' => $row[16],
-//                        'invoice_type' => $row[17],
-//                        'period' => $row[18]
-//                    ];
-//
-//                    $validator = Validator::make($rowData, [
-//                        'student_id' => 'required',
-//                        'student_name' => 'required|string',
-//                        'academic_year' => 'required|numeric',
-//                        'school_location' => 'required',
-//                        'grade' => 'required',
-//                        'payment_term' => 'required',
-//                        'invoice_date' => 'required|date_format:Y-m-d',
-//                        'due_date' => 'required|date_format:Y-m-d',
-//                        'invoice_amount' => 'required|numeric',
-//                        'invoice_type' => ['required', 'string', Rule::in($allowedInvoiceTypes)],
-//                        'period' => 'required',
-//                        'discount_ctm' => 'nullable|numeric',
-//                        'discount_sibling' => 'nullable|numeric',
-//                        'discount_marketing' => 'nullable|numeric',
-//                        'discount_annual' => 'nullable|numeric',
-//                        'discount_other' => 'nullable|numeric',
-//                    ]);
-//
-//                    if ($validator->fails()) {
-//                        throw new \Exception("Row " . ($index + 2) . ": " . implode(", ", $validator->errors()->all()));
-//                    }
-//
-//                    // Generate transaction number if not provided
-//                    $invoice_no = $rowData['invoice_no'] ?: $this->transactionUtil->generateReferenceNumber('tuition_fee', $request->location_id);
-//
-//                    // Insert or update contact
-//                    $contact = DB::table('contacts')
-//                        ->where('contact_id', $rowData['student_id'])
-//                        ->where('business_id', $business_id)
-//                        ->first();
-//
-//                    $contactData = [
-//                        'business_id' => $business_id,
-//                        'business_entities_id' => $request->sites_id,
-//                        'business_sites_id' => $request->sites_id,
-//                        'business_units_id' => $request->units_id,
-//                        'type' => 'student',
-//                        'name' => $rowData['student_name'],
-//                        'contact_id' => $rowData['student_id'],
-//                        'contact_status' => 'active',
-//                        'created_by' => $user_id,
-//                        'updated_at' => $created_at,
-//                    ];
-//
-//                    $contact_id = $contact ? $contact->id : DB::table('contacts')->insertGetId($contactData + ['created_at' => $created_at]);
-//
-//                    if ($contact) {
-//                        DB::table('contacts')->where('id', $contact_id)->update($contactData);
-//                    }
-//
-//                    // Insert transaction
-//                    $transactionData = [
-//                        'business_id' => $business_id,
-//                        'location_id' => $request->location_id,
-//                        'business_sites_id' => $request->sites_id,
-//                        'business_units_id' => $request->units_id,
-//                        'type' => 'sell',
-//                        'status' => 'final',
-//                        'contact_id' => $contact_id,
-//                        'transaction_date' => $rowData['invoice_date'],
-//                        'due_date_at' => $rowData['due_date'],
-//                        'invoice_no' => $invoice_no,
-//                        'invoice_type' => $rowData['invoice_type'],
-//                        'grade' => $rowData['grade'],
-//                        'period' => $rowData['period'],
-//                        'discount_ctm' => $rowData['discount_ctm'],
-//                        'discount_sibling' => $rowData['discount_sibling'],
-//                        'discount_marketing' => $rowData['discount_marketing'],
-//                        'discount_annual' => $rowData['discount_annual'],
-//                        'discount_other' => $rowData['discount_other'],
-//                        'final_total' => $rowData['invoice_amount'],
-//                        'created_by' => $user_id,
-//                        'created_at' => $created_at,
-//                        'updated_at' => $created_at,
-//                    ];
-//
-//                    DB::table('transactions')->insert($transactionData);
-//                    $successCount++;
-//
-//                } catch (\Exception $e) {
-//                    $errors[] = $e->getMessage();
-//                }
-//            }
-//
-//            if (!empty($errors)) {
-//                DB::rollBack();
-//                return redirect()->back()->with('status', [
-//                    'success' => false,
-//                    'msg' => 'Import failed. Errors: ' . implode("; ", $errors)
-//                ]);
-//            }
-//
-//            DB::commit();
-//            return redirect()->back()->with('status', [
-//                'success' => true,
-//                'msg' => "Successfully imported {$successCount} records"
-//            ]);
-//
-//        } catch (\Exception $e) {
-//            DB::rollBack();
-//            return redirect()->back()->with('status', [
-//                'success' => false,
-//                'msg' => 'Import failed: ' . $e->getMessage()
-//            ]);
-//        }
-//    }
+            // Create credit entry (Using billing_credit_coa_id)
+            $journal_entry = new JournalEntry();
+            $journal_entry->created_by_id = auth()->id();
+            $journal_entry->payment_detail_id = $payment_detail->id;
+            $journal_entry->transaction_number = $transaction_number;
+            $journal_entry->location_id = $data['business_location_id'];
+            $journal_entry->business_sites_id = $data['business_locations_sites_id'];
+            $journal_entry->business_units_id = $data['business_units_id'];
+            $journal_entry->currency_id = 1; // Default currency, sesuaikan jika perlu
+            $journal_entry->chart_of_account_id = $coaMapping->billing_credit_coa_id;
+            $journal_entry->transaction_type = 'tuition_import';
+            $journal_entry->date = $data['invoice_date'];
+            $date = explode('-', $data['invoice_date']);
+            $journal_entry->month = $date[1];
+            $journal_entry->year = $date[0];
+            $journal_entry->credit = $amount;
+            $journal_entry->manual_entry = 0; // Karena ini import, bukan manual
+            $journal_entry->notes = "Tuition Invoice - {$data['student_name']} - {$data['invoice_number']}";
+            $journal_entry->save();
+
+            // Log activity for credit entry
+            activity()
+                ->on($journal_entry)
+                ->withProperties(['id' => $journal_entry->id])
+                ->log('Create Journal Entry (Credit) - Tuition Import');
+
+            DB::commit();
+            return [
+                'success' => true,
+                'transaction_number' => $transaction_number
+            ];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Journal Entry Creation Error:', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return [
+                'success' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
 }
