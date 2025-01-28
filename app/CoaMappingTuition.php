@@ -17,12 +17,29 @@ class CoaMappingTuition extends Model
         'payment_term',
         'discount_type',
         'category',
-        'billing_type',
-        'coa_id'
+        'billing_debet_coa_id',
+        'billing_credit_coa_id',
+        'revenue_debet_coa_id',
+        'revenue_credit_coa_id',
     ];
 
-    public function chartOfAccount()
+    public function billingDebitAccount()
     {
-        return $this->belongsTo(ChartOfAccount::class, 'coa_id');
+        return $this->belongsTo(ChartOfAccount::class, 'billing_debet_coa_id');
+    }
+
+    public function billingCreditAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'billing_credit_coa_id');
+    }
+
+    public function revenueDebitAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'revenue_debet_coa_id');
+    }
+
+    public function revenueCreditAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'revenue_credit_coa_id');
     }
 }

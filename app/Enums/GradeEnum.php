@@ -4,6 +4,9 @@ namespace App\Enums;
 
 class GradeEnum
 {
+    const BB = 'bb';
+    const AA = 'aa';
+    const KK = 'kk';
     const PK = 'pk';
     const RJ = 'rj';
     const RS = 'rs';
@@ -41,6 +44,9 @@ class GradeEnum
     public static function toArray(): array
     {
         return [
+            self::BB,
+            self::AA,
+            self::KK,
             self::PK,
             self::RJ,
             self::RS,
