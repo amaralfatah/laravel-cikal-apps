@@ -16,7 +16,6 @@ class CoaMappingTuition extends Model
         'grade',
         'payment_term',
         'discount_type',
-        'category',
         'billing_debet_coa_id',
         'billing_credit_coa_id',
         'revenue_debet_coa_id',

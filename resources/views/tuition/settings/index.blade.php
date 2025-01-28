@@ -24,10 +24,10 @@
                             <th>Grade</th>
                             <th>Payment Term</th>
                             <th>Discount Type</th>
-                            <th>Category</th>
-                            <th>Billing Type</th>
-                            <th>Account Code</th>
-                            <th>Account Name</th>
+                            <th>Billing Debet</th>
+                            <th>Billing Credit</th>
+                            <th>Revenue Debet</th>
+                            <th>Revenue Credit</th>
                             <th>Action</th>
                         </tr>
                         </thead>

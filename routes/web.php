@@ -495,6 +495,7 @@ Route::middleware(
         Route::put('/settings/{id}', [Controllers\Tuition\SettingController::class, 'update'])->name('tuition.settings.update');
         Route::delete('/settings/{id}', [Controllers\Tuition\SettingController::class, 'destroy'])->name('tuition.settings.destroy');
         Route::get('/settings/get-coa', [Controllers\Tuition\SettingController::class, 'getCoa'])->name('tuition.get-coa');
+        Route::post('/journal-entry/store', [\Modules\Accounting\Http\Controllers\JournalEntryController::class, 'store'])->name('tuition.journal-entry.store');
     });
 
 	// Route::get ( '/treasury-dashboard/list-budget-request', [ TreasuryController::class, 'listBudgetRequest' ] );

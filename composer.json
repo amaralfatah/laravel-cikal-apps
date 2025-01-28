@@ -28,6 +28,7 @@
     "barryvdh/laravel-dompdf": "^2.0",
     "composer/semver": "^3.0",
     "consoletvs/charts": "^6.7",
+    "doctrine/dbal": "^3.9",
     "giggsey/libphonenumber-for-php": "^8.12",
     "guzzlehttp/guzzle": "^7.2",
     "knox/pesapal": "1.0.0",

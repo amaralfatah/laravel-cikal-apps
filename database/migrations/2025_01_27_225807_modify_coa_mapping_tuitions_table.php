@@ -16,10 +16,10 @@ return new class extends Migration
         Schema::table('coa_mapping_tuitions', function (Blueprint $table) {
             // Drop existing columns
             $table->dropForeign(['coa_id']);
-            $table->dropColumn(['billing_type', 'coa_id']);
+            $table->dropColumn(['billing_type', 'coa_id', 'category']);
 
             // Add new columns
-            $table->foreignId('billing_debet_coa_id')->after('category')->constrained('chart_of_accounts');
+            $table->foreignId('billing_debet_coa_id')->after('discount_type')->constrained('chart_of_accounts');
             $table->foreignId('billing_credit_coa_id')->after('billing_debet_coa_id')->constrained('chart_of_accounts');
             $table->foreignId('revenue_debet_coa_id')->after('billing_credit_coa_id')->constrained('chart_of_accounts');
             $table->foreignId('revenue_credit_coa_id')->after('revenue_debet_coa_id')->constrained('chart_of_accounts');
@@ -49,6 +49,7 @@ return new class extends Migration
             ]);
 
             // Restore old columns
+            $table->string('category');
             $table->string('billing_type')->after('category');
             $table->foreignId('coa_id')->after('billing_type')->constrained('chart_of_accounts');
         });
