@@ -101,19 +101,21 @@ class ImportController extends Controller
     
             foreach ($importedData as $row) {
                 $registrationId = trim($row[0]); // Registration ID is now at index 0
-                $exists = DB::table('enrollment_invoice')->where('registration_id', $registrationId)->exists();
+                // $exists = DB::table('enrollment_invoice')->where('registration_id', $registrationId)->exists();
     
-                if (!in_array($registrationId, $uniqueRegistrationIds) && !$exists) {
-                    // Check if the registration_id exists in enrollment_managements.registration_no
-                    $hasManagementRecord = DB::table('enrollment_managements')
-                        ->where('registration_no', $registrationId)
-                        ->exists();
+                // if (!in_array($registrationId, $uniqueRegistrationIds) && !$exists) {
+                //     // Check if the registration_id exists in enrollment_managements.registration_no
+                //     $hasManagementRecord = DB::table('enrollment_managements')
+                //         ->where('registration_no', $registrationId)
+                //         ->exists();
     
-                    if ($hasManagementRecord) {
-                        $uniqueRegistrationIds[] = $registrationId;
-                        $filteredData[] = $row;
-                    }
-                }
+                //     if ($hasManagementRecord) {
+                //         $uniqueRegistrationIds[] = $registrationId;
+                //         $filteredData[] = $row;
+                //     }
+                // }
+                $uniqueRegistrationIds[] = $registrationId;
+                $filteredData[] = $row;
             }
             $displayData = [];
             foreach ($importedData as $row) {
@@ -160,39 +162,42 @@ class ImportController extends Controller
                     return redirect('/enrollment/import/invoice')
                         ->with("status", ['success' => 0,'msg' => "COA mapping not found for grade ".$grade->name]);
                 }
-                DB::table('enrollment_invoice')->insert([
-                    'registration_id' => $row[0],
-                    'academic_year' => $row[1],
-                    'school_location' => $row[2],
-                    'alias_school' => $row[3],
-                    'bu' => $row[4],
-                    'student_name' => $row[5],
-                    'student_status' => $row[6],
-                    'pic_membership' => $row[7],
-                    'apply_for_grade' => $grade->id,
-                    'package' => $row[9],
-                    'total_enrollment' => $row[10] ?? 0,
+
+                DB::table('enrollment_invoice')->updateOrInsert(
+                    ['registration_id' => $row[0]],
+                    [
+                        'academic_year' => $row[1],
+                        'school_location' => $row[2],
+                        'alias_school' => $row[3],
+                        'bu' => $row[4],
+                        'student_name' => $row[5],
+                        'student_status' => $row[6],
+                        'pic_membership' => $row[7],
+                        'apply_for_grade' => $grade->id,
+                        'package' => $row[9],
+                        'total_enrollment' => $row[10] ?? 0,
+                        
+                        // Tambahan field discount
+                        'mkt_discount_1' => $row[11],           // "Early Bird"
+                        'mkt_discount_1_amount' => $row[12],    // 500000
+                        'mkt_discount_2' => $row[13],           // null
+                        'mkt_discount_2_amount' => $row[14],    // null
+                        'ctm_discount' => $row[15],             // null
+                        'ctm_discount_amount' => $row[16],      // null
+                        'other_discount' => $row[17],           // null
+                        'other_discount_amount' => $row[18],    // null
+                        'total_to_be_paid' => $row[19],         // 14500000
+                        'half_enrollment' => $row[20],          // 1
                     
-                    // Tambahan field discount
-                    'mkt_discount_1' => $row[11],           // "Early Bird"
-                    'mkt_discount_1_amount' => $row[12],    // 500000
-                    'mkt_discount_2' => $row[13],           // null
-                    'mkt_discount_2_amount' => $row[14],    // null
-                    'ctm_discount' => $row[15],             // null
-                    'ctm_discount_amount' => $row[16],      // null
-                    'other_discount' => $row[17],           // null
-                    'other_discount_amount' => $row[18],    // null
-                    'total_to_be_paid' => $row[19],         // 14500000
-                    'half_enrollment' => $row[20],          // 1
-                
-                    'invoice_date' => $row[21] ? date('Y-m-d', strtotime($row[21])) : null,
-                    'invoice_no' => $row[22],               // "INVENROLLMENT"
-                    'due_date' => $row[23] ? date('Y-m-d', strtotime($row[23])) : null,
-                    'invoice_amount' => $row[24] ?? 0,
-                    'installment' => $row[25] ?? '',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+                        'invoice_date' => $row[21] ? date('Y-m-d', strtotime($row[21])) : null,
+                        'invoice_no' => $row[22],               // "INVENROLLMENT"
+                        'due_date' => $row[23] ? date('Y-m-d', strtotime($row[23])) : null,
+                        'invoice_amount' => $row[24] ?? 0,
+                        'installment' => $row[25] ?? '',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
 
                 // Create journal entry
                 $amount = $row[24] ?? 0; // invoice_amount
