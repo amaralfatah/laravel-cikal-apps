@@ -263,17 +263,24 @@ class TransactionPaymentController extends Controller
         try {
             $props = $request->all();
 
-            if (empty($props['coa'])) return response()->json(['msg' => 'coa cannot be empty']);
-            if (empty($props['account_id'])) return response()->json(['msg' => 'bank account cannot be empty']);
+            if (empty($props['coa'])) {
+                return response()->json(['msg' => 'coa cannot be empty']);
+            }
+            if (empty($props['account_id'])) {
+                return response()->json(['msg' => 'bank account cannot be empty']);
+            }
+            if (empty($props['vendor_bank'])) {
+                return response()->json(['msg' => 'vendor bank cannot be empty']);
+            }
 
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');
+
             $transaction = Transaction::where('business_id', $business_id)
                 ->with(['contact:id,coa_id,tax_rates_id,type,supplier_business_name', 'budgetRequest'])
                 ->findOrFail($transaction_id);
-            // return response()->json(['data' => $this->payloadJurnal($transaction, $props)]);
-            // $transaction_before = $transaction->replicate();
 
+            // Authorize
             if (!(auth()->user()->can('purchase.payments') || auth()->user()->can('sell.payments') ||
                 auth()->user()->can('all_expense.access') || auth()->user()->can('view_own_expense')
             )) {
@@ -281,23 +288,26 @@ class TransactionPaymentController extends Controller
             }
 
             if ($transaction->payment_status !== 'paid') {
-                $inputs = $request->only([
-                    'amount',
-                    'method',
-                    'note',
-                    'card_number',
-                    'card_holder_name',
-                    'card_transaction_number',
-                    'card_type',
-                    'card_month',
-                    'card_year',
-                    'card_security',
-                    'cheque_number',
-                    'bank_account_number',
-                    'bank_account_name',
-                    'bank_account_holder',
-                    'document'
+                // Store vendor bank details
+                $vendor_bank = $request->vendor_bank;
+                $bank_type = substr($vendor_bank, 0, 5); // Get bank1 or bank2
+
+                $transaction->update([
+                    'vendor_bank_type' => $bank_type,
+                    'vendor_bank_account' => $request->input('selected_account'),
+                    'vendor_bank_name' => $request->input('selected_name'),
+                    'vendor_bank_holder' => $request->input('selected_holder'),
+                    'vendor_bank_address' => $request->input('selected_address')
                 ]);
+
+                // Existing payment processing
+                $inputs = $request->only([
+                    'amount', 'method', 'note', 'card_number', 'card_holder_name',
+                    'card_transaction_number', 'card_type', 'card_month', 'card_year',
+                    'card_security', 'cheque_number', 'bank_account_number',
+                    'bank_account_name', 'bank_account_holder', 'document'
+                ]);
+
                 $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
                 $inputs['transaction_id'] = $transaction->id;
                 $inputs['amount'] = $this->transactionUtil->num_uf($inputs['amount']);
@@ -315,44 +325,37 @@ class TransactionPaymentController extends Controller
                 if (!empty($request->input('account_id')) && $inputs['method'] != 'advance') {
                     $inputs['account_id'] = $request->input('account_id');
                 }
+
                 $inputs['business_id'] = $request->session()->get('business.id');
                 $inputs['document'] = $this->transactionUtil->uploadFile($request, 'document', 'documents');
 
-                // return response()->json(['data' => $inputs]);
                 $transaction = $this->transactionUtil->storePayment($transaction, $inputs, $request->input('denominations'));
                 $newJournalEntry = $this->payloadJurnal($transaction, $props);
+
+                foreach ($newJournalEntry as $item) {
+                    unset($item['id']);
+                    $journalEntry = new JournalEntry();
+                    $journalEntry->fill($item);
+                    $journalEntry->save();
+                }
+
+                if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
+                    $this->budgetService->updateFtaWhenPaid($transaction);
+                }
+
+                $output = [
+                    'success' => true,
+                    'msg' => !blank($transaction->ref_no) ? $transaction->ref_no : __('purchase.payment_added_success')
+                ];
             }
 
-
-            // JournalEntry::create($newJournalEntry);
-            // JournalEntry::insert($newJournalEntry);
-            foreach ($newJournalEntry as $item) {
-                unset($item['id']);
-                $journalEntry = new JournalEntry();
-                $journalEntry->fill($item);
-                $journalEntry->save();
-            }
-            if (($transaction->payment_status == 'paid') && str_contains($transaction->ref_no, 'BDT')) {
-                $this->budgetService->updateFtaWhenPaid($transaction);
-            }
-
-            $output = [
-                'success' => true,
-                'msg' => !blank($transaction->ref_no) ? $transaction->ref_no : __('purchase.payment_added_success'),
-            ];
         } catch (\Exception $e) {
             DB::rollBack();
-            $msg = __('messages.something_went_wrong');
-
-            if (get_class($e) == \App\Exceptions\AdvanceBalanceNotAvailable::class) {
-                $msg = $e->getMessage();
-            } else {
-                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
-            }
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
             $output = [
                 'success' => false,
-                'msg' => $e->getMessage(),
+                'msg' => $e->getMessage()
             ];
         }
 
@@ -700,8 +703,10 @@ class TransactionPaymentController extends Controller
                     $payment_line->paid_on = \Carbon::now()->toDateTimeString();
 
                     //Accounts
-                    $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
-                    $chartOfAccount = ChartOfAccount::forDropdown($business_id) ?? [];
+//                    $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
+                    $accounts = $this->moduleUtil->accountsDropdown(true, false, true);
+//                    $chartOfAccount = ChartOfAccount::forDropdown($business_id) ?? [];
+                    $chartOfAccount = ChartOfAccount::forDropdown() ?? [];
 
                     $coa = $chartOfAccount->filter(function ($name) {
                         return stripos($name, 'BANK') !== false;

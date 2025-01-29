@@ -240,13 +240,59 @@
                                     'class' => 'form-control select2',
                                     'style' => 'width: 100%',
                                     'placeholder' => __('Charts Of Accounts'),
-                                    'disabled' => 'disabled'
                                 ]) !!}
                             </div>
                         </div>
                     </div>
                 @endif
 
+                @if (!empty($transaction->contact))
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {!! Form::label('vendor_bank', 'Vendor Bank:') !!}
+                            <div class="fa-w-14 fs-16">
+                                <select name="vendor_bank" id="vendor_bank" class="form-control select2" style="width:100%;">
+                                    <option value="">{{ __('Select Bank Account') }}</option>
+
+                                    @if (!empty($transaction->contact->custom_field1))
+                                        <optgroup label="Bank Account 1">
+                                            <option value="bank1_{{ $transaction->contact->custom_field1 }}"
+                                                    data-account="{{ $transaction->contact->custom_field1 }}"
+                                                    data-name="{{ $transaction->contact->custom_field2 }}"
+                                                    data-holder="{{ $transaction->contact->custom_field3 }}"
+                                                    data-address="{{ $transaction->contact->custom_field4 }}">
+                                                Account: {{ $transaction->contact->custom_field1 }} - {{ $transaction->contact->custom_field2 }}
+                                            </option>
+                                        </optgroup>
+                                    @endif
+
+                                    @if (!empty($transaction->contact->custom_field5))
+                                        <optgroup label="Bank Account 2">
+                                            <option value="bank2_{{ $transaction->contact->custom_field5 }}"
+                                                    data-account="{{ $transaction->contact->custom_field5 }}"
+                                                    data-name="{{ $transaction->contact->custom_field6 }}"
+                                                    data-holder="{{ $transaction->contact->custom_field7 }}"
+                                                    data-address="{{ $transaction->contact->custom_field8 }}">
+                                                Account: {{ $transaction->contact->custom_field5 }} - {{ $transaction->contact->custom_field6 }}
+                                            </option>
+                                        </optgroup>
+                                    @endif
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Bank Details Display Section -->
+                        <div id="selected_bank_details" class="well" style="display: none;">
+                            <strong>Selected Bank Details</strong><br>
+                            <span id="selected_account">Account: </span><br>
+                            <span id="selected_name">Name: </span><br>
+                            <span id="selected_holder">Holder Name: </span><br>
+                            <span id="selected_address">Address: </span><br>
+                        </div>
+                    </div>
+
+
+                @endif
 
                 <div class="clearfix"></div>
                 @include('transaction_payment.payment_type_details')
