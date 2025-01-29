@@ -700,7 +700,8 @@ class TransactionPaymentController extends Controller
                     $payment_line->paid_on = \Carbon::now()->toDateTimeString();
 
                     //Accounts
-                    $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
+//                    $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
+                    $accounts = $this->moduleUtil->accountsDropdown(true, false, true);
                     $chartOfAccount = ChartOfAccount::forDropdown($business_id) ?? [];
 
                     $coa = $chartOfAccount->filter(function ($name) {

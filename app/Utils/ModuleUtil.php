@@ -404,16 +404,32 @@ class ModuleUtil extends Util
 		}
 	}
 
-	public function accountsDropdown($business_id, $prepend_none = false, $closed = false, $show_balance = false)
-	{
-		$dropdown = [];
 
-		if ($this->isModuleEnabled('account')) {
-			$dropdown = Account::forDropdown($business_id, $prepend_none, $closed, $show_balance);
-		}
+    /**
+     *! don't delete this comment function
+     */
 
-		return $dropdown;
-	}
+//	public function accountsDropdown($business_id, $prepend_none = false, $closed = false, $show_balance = false)
+//	{
+//		$dropdown = [];
+//
+//		if ($this->isModuleEnabled('account')) {
+//			$dropdown = Account::forDropdown($business_id, $prepend_none, $closed, $show_balance);
+//		}
+//
+//		return $dropdown;
+//	}
+
+    public function accountsDropdown($prepend_none = false, $closed = false, $show_balance = false)
+    {
+        $dropdown = [];
+
+        if ($this->isModuleEnabled('account')) {
+            $dropdown = Account::forDropdown($prepend_none, $closed, $show_balance);
+        }
+
+        return $dropdown;
+    }
 
 	/**
 	 * This function returns the extra form fields in array format
