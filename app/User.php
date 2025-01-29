@@ -42,9 +42,9 @@ class User extends Authenticatable
 	 *
 	 * @var array
 	 */
-	protected $fillable = [
-		'can_access_all_departments',
-	];
+	// protected $fillable = [
+	// 	'can_access_all_departments',
+	// ];
 
 	/**
 	 * Get the business that owns the user.

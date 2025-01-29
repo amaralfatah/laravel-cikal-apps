@@ -171,6 +171,9 @@
     .box-body {
         overflow-x: unset !important;
     }
+    .table-responsive>div.dataTables_wrapper div.dataTables_filter input {
+        margin-left: 0 !important;
+    }
 </style>
 @endsection
 @section('content')

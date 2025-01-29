@@ -163,42 +163,40 @@ class ImportController extends Controller
                         ->with("status", ['success' => 0,'msg' => "COA mapping not found for grade ".$grade->name]);
                 }
                 $transaction_number = generateUniqueNumber();
-                DB::table('enrollment_invoice')->updateOrInsert(
-                    ['registration_id' => $row[0]],
-                    [
-                        'academic_year' => $row[1],
-                        'school_location' => $row[2],
-                        'alias_school' => $row[3],
-                        'bu' => $row[4],
-                        'student_name' => $row[5],
-                        'student_status' => $row[6],
-                        'pic_membership' => $row[7],
-                        'apply_for_grade' => $grade->id,
-                        'package' => $row[9],
-                        'total_enrollment' => $row[10] ?? 0,
-                        
-                        // Tambahan field discount
-                        'mkt_discount_1' => $row[11],           // "Early Bird"
-                        'mkt_discount_1_amount' => $row[12],    // 500000
-                        'mkt_discount_2' => $row[13],           // null
-                        'mkt_discount_2_amount' => $row[14],    // null
-                        'ctm_discount' => $row[15],             // null
-                        'ctm_discount_amount' => $row[16],      // null
-                        'other_discount' => $row[17],           // null
-                        'other_discount_amount' => $row[18],    // null
-                        'total_to_be_paid' => $row[19],         // 14500000
-                        'half_enrollment' => $row[20],          // 1
+                DB::table('enrollment_invoice')->insert([
+                    'registration_id' => $row[0],
+                    'academic_year' => $row[1],
+                    'school_location' => $row[2], 
+                    'alias_school' => $row[3],
+                    'bu' => $row[4],
+                    'student_name' => $row[5],
+                    'student_status' => $row[6],
+                    'pic_membership' => $row[7],
+                    'apply_for_grade' => $grade->id,
+                    'package' => $row[9],
+                    'total_enrollment' => $row[10] ?? 0,
                     
-                        'invoice_date' => $row[21] ? date('Y-m-d', strtotime($row[21])) : null,
-                        'invoice_no' => $row[22],               // "INVENROLLMENT"
-                        'due_date' => $row[23] ? date('Y-m-d', strtotime($row[23])) : null,
-                        'invoice_amount' => $row[24] ?? 0,
-                        'installment' => $row[25] ?? '',
-                        'transaction_number' => $transaction_number,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
-                );
+                    // Tambahan field discount
+                    'mkt_discount_1' => $row[11],           // "Early Bird"
+                    'mkt_discount_1_amount' => $row[12],    // 500000
+                    'mkt_discount_2' => $row[13],           // null
+                    'mkt_discount_2_amount' => $row[14],    // null
+                    'ctm_discount' => $row[15],             // null
+                    'ctm_discount_amount' => $row[16],      // null
+                    'other_discount' => $row[17],           // null
+                    'other_discount_amount' => $row[18],    // null
+                    'total_to_be_paid' => $row[19],         // 14500000
+                    'half_enrollment' => $row[20],          // 1
+                
+                    'invoice_date' => $row[21] ? date('Y-m-d', strtotime($row[21])) : null,
+                    'invoice_no' => $row[22],               // "INVENROLLMENT"
+                    'due_date' => $row[23] ? date('Y-m-d', strtotime($row[23])) : null,
+                    'invoice_amount' => $row[24] ?? 0,
+                    'installment' => $row[25] ?? '',
+                    'transaction_number' => $transaction_number,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
 
                 // Create journal entry
                 $amount = $row[24] ?? 0; // invoice_amount
