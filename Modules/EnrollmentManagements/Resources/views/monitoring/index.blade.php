@@ -26,6 +26,115 @@
 div.dataTables_wrapper div.dataTables_filter input {
     margin-left: 0 !important;
 }
+/* Modern Professional Badge Styles */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.3px;
+    border-radius: 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Secondary - Sophisticated Gray */
+.bg-secondary {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+}
+
+.bg-secondary:hover {
+    background-color: #e5e7eb;
+    border-color: #d1d5db;
+}
+
+/* Success - Professional Green */
+.bg-success {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #d1fae5;
+}
+
+.bg-success:hover {
+    background-color: #d1fae5;
+    border-color: #a7f3d0;
+}
+
+/* Warning - Clear Yellow */
+.bg-warning {
+    background-color: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fef3c7;
+}
+
+.bg-warning:hover {
+    background-color: #fef3c7;
+    border-color: #fde68a;
+}
+
+/* Danger - Refined Red */
+.bg-danger {
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fee2e2;
+}
+
+.bg-danger:hover {
+    background-color: #fee2e2;
+    border-color: #fecaca;
+}
+
+/* Hover Enhancement */
+.badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(16, 24, 40, 0.08);
+}
+
+/* Interaction States */
+.badge:active {
+    transform: translateY(0);
+}
+
+.badge:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px currentColor;
+}
+
+/* Status Indicator */
+.badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.7;
+}
+
+/* Optional: Animation for Important States */
+@keyframes subtle-pulse {
+    0% {
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.7;
+    }
+}
+
+.badge-important::before {
+    animation: subtle-pulse 2s ease-in-out infinite;
+}
 </style>
 @endsection
 @section('content')
@@ -343,12 +452,22 @@ div.dataTables_wrapper div.dataTables_filter input {
                         name: 'progress',
                         render: function(data) {
                             let badgeClass = {
-                                'Completed': 'badge bg-success',
-                                'In Progress': 'badge bg-warning',
-                                'Not Started': 'badge bg-secondary',
-                                'Cancelled': 'badge bg-danger'
+                                'complete': 'badge bg-success',
+                                'progress': 'badge bg-warning', 
+                                'start': 'badge bg-secondary',
+                                'cancel': 'badge bg-danger'
                             };
-                            return `<span class="${badgeClass[data] || 'badge bg-secondary'}">${data || '-'}</span>`;
+                            let status = data?.toLowerCase() || '';
+                            let badgeClassName = 'badge bg-secondary';
+                            
+                            for (let key in badgeClass) {
+                                if (status.includes(key)) {
+                                    badgeClassName = badgeClass[key];
+                                    break;
+                                }
+                            }
+                            
+                            return `<span class="${badgeClassName} badge-important">${data || '-'}</span>`;
                         }
                     },
 
