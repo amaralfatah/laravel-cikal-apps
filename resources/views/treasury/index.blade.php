@@ -226,7 +226,7 @@
                                         <th>Business Units</th>
                                         <th>Department</th>
                                         <th>Description</th>
-                                        <th>Invoice</th>
+                                        <th>Invoice Type</th>
                                         <th>Added By</th>
                                         <th>Users Requestor</th>
                                         <th>{{ __('Vendor Name') }}</th>

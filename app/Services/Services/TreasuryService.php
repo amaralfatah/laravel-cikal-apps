@@ -125,7 +125,7 @@ class TreasuryService
             )
             ->editColumn(
                 'final_total',
-                '<span class="amount" data-orig-value="{{$final_total}}">@format_currency($final_total)</span>'
+                '<span class="amount" data-orig-value="{{$final_total}}">{{ number_format($final_total) }}</span>'
             )
             ->editColumn(
                 'date',
