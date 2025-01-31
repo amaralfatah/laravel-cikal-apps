@@ -184,7 +184,9 @@
                             <div class="card-box-footer" style="padding-top: 0;">
                                 <button class="btn btn-primary" id="approved_all">Approve Selected</button>
                                 <button class="btn btn-danger" id="rejected_all">Reject Selected</button>
-                                <button class="btn btn-warning" id="delete_selected">Delete Selected</button>
+                                @if (auth()->user()->can('budgeting.delete'))
+                                    <button class="btn btn-warning" id="delete_selected">Delete Selected</button>
+                                @endif
                             </div>
                         @endif
                     </div>
@@ -816,6 +818,7 @@
                 });
             });
 
+            @if (auth()->user()->can('budgeting.delete'))
             $('#delete_selected').on('click', function () {
                 if (!checkAll.length) {
                     toastr.info('Please select the budget requests to delete.');
@@ -856,6 +859,7 @@
                     }
                 });
             });
+            @endif
 
 
             @if (auth()->user()->can('budgeting.change_status'))

@@ -146,6 +146,8 @@ class BudgetingController extends Controller
      */
     public function owner(Request $request)
     {
+        $role_id = auth()->user()->roles->first()->id;
+        $user_id     = request()->session()->get('user.id');
         $businessId = auth()->user()->business_id;
         $props = $request->all();
         $isAjax = request()->ajax();
@@ -210,7 +212,11 @@ class BudgetingController extends Controller
                         ->orWhere('it.name', 'LIKE', "%{$searchValue}%");
                 });
             }
-
+            // jika role nya adalah budget owner maka dia hanya bisa melihat budget request yang dia buat
+            if ($role_id == 10) {
+                $query->where('budget_requests.created_by', $user_id);
+                $query->where('budget_approvals.approval_by_budget_owner', '!=', 4);
+            }
             return $this->budgetService->viewData->table->owner($query);
         }
         return view(
@@ -2323,9 +2329,10 @@ class BudgetingController extends Controller
     {
         if ($request->ajax()) {
             try {
-
+                $user_id = request()->session()->get('user.id');
                 $budgetRequest = BudgetRequests::findOrFail($id);
                 $budgetRequest->status = $request->status_id;
+                $budgetRequest->updated_by = $user_id;
                 $budgetRequest->save();
                 $output = [
                     'success' => true,
