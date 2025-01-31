@@ -505,6 +505,7 @@ class TaxRateController extends Controller
                 $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
             });
 
+            // \Log::info('Raw Query: ' . vsprintf(str_replace('?', "'%s'", $query->toSql()), $query->getBindings()));
             return $this->taxServices->taxDatatable($query, $request);
         }
 

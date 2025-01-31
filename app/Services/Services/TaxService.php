@@ -21,23 +21,52 @@ class TaxService
 
     public function countableDashboard(): array
     {
-        $countWithTax = Transaction::query()
+        $baseQuery = Transaction::query()
             ->where('type', 'expense')
             ->whereHas('budgetRequest', function (Builder $query) {
+                // Filter approval status
+                $query->whereHas('budgetApproval', function($q) {
+                    $q->where('approval_by_budget_creator', 3)
+                    ->where('approval_by_budget_owner', 3)
+                    ->where('approval_by_budget_controller', 3);
+                })
+                // Filter FTA status
+                ->whereHas('ftaStatuses', function ($ftaStatusQuery) {
+                    $ftaStatusQuery->whereIn('name', ['Verified', 'Verify To Payment', 'Needs Correction']);
+                });
+
+
+                // Permission checks
+                $entitiesPermitted = auth()->user()->permitted_locations_entities();
+                if ($entitiesPermitted != 'all' && auth()->user()->can('budgeting.approval_as_owner')) {
+                    $query->whereIn('business_sites_id', $entitiesPermitted);
+                }
+
+                if (auth()->user()->hasAnyPermission(['budgeting.view_only_self'])) {
+                    $query->where('created_by', auth()->id());
+                }
+
+                $query->groupBy('budget_no');
+            });
+
+        // Count with tax
+        $countWithTax = (clone $baseQuery)
+            ->whereHas('budgetRequest', function($query) {
                 $query->whereNotNull('tax_rate_id');
-                $query->groupBy('budget_no');
             })
             ->count();
 
-        $countWithoutTax = Transaction::query()
-            ->where('type', 'expense')
-            ->whereHas('budgetRequest', function (Builder $query) {
+        // Count without tax
+        $countWithoutTax = (clone $baseQuery)
+            ->whereHas('budgetRequest', function($query) {
                 $query->whereNull('tax_rate_id');
-                $query->groupBy('budget_no');
             })
             ->count();
 
-        return ['tax' => $countWithTax, 'non_tax' => $countWithoutTax];
+        return [
+            'tax' => $countWithTax, 
+            'non_tax' => $countWithoutTax
+        ];
     }
 
     public function taxDatatable($query, Request $request): JsonResponse
