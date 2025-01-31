@@ -145,48 +145,64 @@ class ManageUserController extends Controller
 	 * @param  Request  $request
 	 * @return Response
 	 */
-	public function store(Request $request)
-	{
-		if (!auth()->user()->can('user.create')) {
-			abort(403, 'Unauthorized action.');
-		}
+    public function store(Request $request)
+    {
+        if (!auth()->user()->can('user.create')) {
+            abort(403, 'Unauthorized action.');
+        }
 
-		try {
-			DB::beginTransaction();
+        try {
+            DB::beginTransaction();
 
-			if (!empty($request->input('dob'))) {
-				$request['dob'] = $this->moduleUtil->uf_date($request->input('dob'));
-			}
+            // Set default values
+            $request['status'] = $request->input('is_active', 'active');
+            $request['business_id'] = auth()->user()->business_id;
+            $request['user_type'] = 'user';
+            $request['language'] = 'en';
+            $request['is_cmmsn_agnt'] = 0;
+            $request['allow_login'] = 1;
 
-			$request['cmmsn_percent'] = !empty($request->input('cmmsn_percent')) ? $this->moduleUtil->num_uf($request->input('cmmsn_percent')) : 0;
+            // Process date and numbers
+            if (!empty($request->input('dob'))) {
+                $request['dob'] = $this->moduleUtil->uf_date($request->input('dob'));
+            }
 
-			$request['max_sales_discount_percent'] = !is_null($request->input('max_sales_discount_percent')) ? $this->moduleUtil->num_uf($request->input('max_sales_discount_percent')) : null;
+            $request['cmmsn_percent'] = !empty($request->input('cmmsn_percent')) ?
+                $this->moduleUtil->num_uf($request->input('cmmsn_percent')) : 0;
 
-			$user = $this->moduleUtil->createUser($request);
+            $request['max_sales_discount_percent'] = !is_null($request->input('max_sales_discount_percent')) ?
+                $this->moduleUtil->num_uf($request->input('max_sales_discount_percent')) : null;
 
-			event(new UserCreatedOrModified($user, 'added'));
+            // Log request data
+            \Log::info('Request Data:', $request->all());
 
-			$output = [
-				'success' => 1,
-				'msg'     => __('user.user_added'),
-				'redirect' => url('users'),
-			];
+            $user = $this->moduleUtil->createUser($request);
 
-			DB::commit();
-		} catch (Exception $e) {
-			DB::rollBack();
-			\Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            // Log created user
+            \Log::info('Created user:', $user->toArray());
 
-			$output = [
-				'success' => 0,
-				'msg'     => config('app.debug') ? $e->getMessage() : __('messages.something_went_wrong'),
-				'trace' => config('app.debug') ? $e->getTrace() : [],
-			];
-		}
+            event(new UserCreatedOrModified($user, 'added'));
 
-		return response()->json($output);
-		// return redirect('users')->with('status', $output);
-	}
+            $output = [
+                'success' => 1,
+                'msg'     => __('user.user_added'),
+                'redirect' => url('users'),
+            ];
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => 0,
+                'msg'     => config('app.debug') ? $e->getMessage() : __('messages.something_went_wrong'),
+                'trace' => config('app.debug') ? $e->getTrace() : [],
+            ];
+        }
+
+        return response()->json($output);
+    }
 
 	/**
 	 * Display the specified resource.

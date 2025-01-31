@@ -1643,6 +1643,8 @@ class Util
             'allow_login',
             'username',
             'password',
+            'status',
+            'business_id',
             'cmmsn_percent',
             'max_sales_discount_percent',
             'dob',
@@ -1667,12 +1669,19 @@ class Util
             'current_address',
             'bank_details',
             'selected_contacts',
+            'business_entities_id',
+            'business_sites_id',
+            'business_units_id'
         ]);
 
-        $user_details['status']    = !empty($request->input('is_active')) ? $request->input('is_active') : 'inactive';
+        // Set status dari checkbox is_active
+        $user_details['status'] = $request->input('is_active', 'active');
+
+        // Set user type
         $user_details['user_type'] = !empty($user_details['user_type']) ? $user_details['user_type'] : 'user';
 
-        $business_id                 = Auth::user()->business_id;
+        // Set business id
+        $business_id = Auth::user()->business_id;
         $user_details['business_id'] = $business_id;
 
         //Check if subscribed or not, then check for users quota
@@ -1685,6 +1694,7 @@ class Util
             }
         }
 
+        // Set allow login dan username/password
         if (empty($user_details['allow_login']) || !$user_details['allow_login']) {
             unset($user_details['username']);
             unset($user_details['password']);
@@ -1693,15 +1703,19 @@ class Util
             $user_details['allow_login'] = 1;
         }
 
+        // Set selected contacts
         $user_details['selected_contacts'] = isset($user_details['selected_contacts']) ? $user_details['selected_contacts'] : 0;
 
+        // Encode bank details
         $user_details['bank_details'] = !empty($user_details['bank_details']) ? json_encode($user_details['bank_details']) : null;
 
+        // Hash password jika allow login
         $user_details['password'] = $user_details['allow_login'] ? Hash::make($user_details['password']) : null;
 
+        // Generate username jika kosong
         if ($user_details['allow_login']) {
             if (empty($user_details['username'])) {
-                $ref_count                = $this->setAndGetReferenceCount('username', $business_id);
+                $ref_count = $this->setAndGetReferenceCount('username', $business_id);
                 $user_details['username'] = $this->generateReferenceNumber('username', $ref_count, $business_id);
             }
 
@@ -1713,8 +1727,14 @@ class Util
             }
         }
 
+        // Log data sebelum create
+        \Log::info('User details before create:', $user_details);
+
         //Create the user
         $user = User::create($user_details);
+
+        // Log user setelah create
+        \Log::info('Created user:', $user->toArray());
 
         if ($user_details['user_type'] == 'user') {
             $role = Role::findOrFail($request->input('role'));
@@ -1726,8 +1746,7 @@ class Util
 
             //Grant Location permissions
             $this->giveLocationPermissions($user, $request);
-            // $grant = $this->giveLocationPermissions($user, $request);
-            // return  $grant;
+
             //Assign selected contacts
             if ($user_details['selected_contacts'] == 1) {
                 $contact_ids = $request->get('selected_contact_ids');
