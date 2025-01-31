@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tuition;
 use App\BusinessEntities;
 use App\BusinessLocation;
 use App\BusinessUnits;
+use App\Enums\InvoiceTypeEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Tuition;
@@ -40,12 +41,22 @@ class TuitionController extends Controller
             $businessLocationSites = BusinessEntities::forDropdown($businessId);
             $businessUnits = BusinessUnits::forDropdown($businessId);
 
-            $countPaymentDue = Tuition::where('due_date', '>', Carbon::now()->format('Y-m-d'))->count();
-            $countPaymentPaid = Tuition::where('invoice_amount', '!=', null)->count();
+            // Ubah perhitungan untuk menampilkan total amount khusus tuition_fee
+            $totalDue = Tuition::where('due_date', '>', Carbon::now()->format('Y-m-d'))
+                ->where('invoice_type', InvoiceTypeEnum::TUITION_FEE)
+                ->sum('invoice_amount');
+
+            $totalPaid = Tuition::where('invoice_amount', '!=', null)
+                ->where('invoice_type', InvoiceTypeEnum::TUITION_FEE)
+                ->sum('invoice_amount');
+
+            // Convert ke format yang sesuai dengan tampilan
+            $countPaymentDue = number_format($totalDue, 0, ',', '.');
+            $countPaymentPaid = number_format($totalPaid, 0, ',', '.');
 
             if (request()->ajax()) {
                 $query = $this->tuitionUtil->getData($businessId);
-                $query = $query->where('tuitions.invoice_type', 'tuition_fee');
+                $query = $query->where('tuitions.invoice_type', InvoiceTypeEnum::TUITION_FEE);
                 return datatables()->of($query)
                     ->addIndexColumn()
                     ->make(true);
@@ -56,7 +67,7 @@ class TuitionController extends Controller
                 'businessLocationSites',
                 'businessUnits',
                 'countPaymentDue',
-                'countPaymentPaid',
+                'countPaymentPaid'
             ));
 
         } catch (\Exception $e) {
