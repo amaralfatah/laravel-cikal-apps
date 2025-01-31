@@ -59,6 +59,12 @@
             </ul>
 
             <ul class="nav navbar-nav">
+                <li @if (str_starts_with(request()->path(), 'accounting/debit-note')) class="active" @endif>
+                    <a href="{{ url('accounting/debit-note') }}">@lang('accounting::lang.debit_note')</a>
+                </li>
+            </ul>
+
+            <ul class="nav navbar-nav">
                 @if (auth()->user()->can('brand.view') || auth()->user()->can('accounting.view'))
                     <li @if (str_starts_with(request()->path(), 'report')) class="active" @endif>
                         <a href="{{ url('report/accounting') }}">@lang('accounting::lang.reports')</a>
