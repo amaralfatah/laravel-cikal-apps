@@ -269,9 +269,6 @@ class TransactionPaymentController extends Controller
             if (empty($props['account_id'])) {
                 return response()->json(['msg' => 'bank account cannot be empty']);
             }
-            if (empty($props['vendor_bank'])) {
-                return response()->json(['msg' => 'vendor bank cannot be empty']);
-            }
 
             $business_id = $request->session()->get('user.business_id');
             $transaction_id = $request->input('transaction_id');
@@ -288,17 +285,18 @@ class TransactionPaymentController extends Controller
             }
 
             if ($transaction->payment_status !== 'paid') {
-                // Store vendor bank details
-                $vendor_bank = $request->vendor_bank;
-                $bank_type = substr($vendor_bank, 0, 5); // Get bank1 or bank2
+                // Store vendor bank details only if vendor_bank is provided
+                if ($request->vendor_bank) {
+                    $bank_type = substr($request->vendor_bank, 0, 5); // Get bank1 or bank2
 
-                $transaction->update([
-                    'vendor_bank_type' => $bank_type,
-                    'vendor_bank_account' => $request->input('selected_account'),
-                    'vendor_bank_name' => $request->input('selected_name'),
-                    'vendor_bank_holder' => $request->input('selected_holder'),
-                    'vendor_bank_address' => $request->input('selected_address')
-                ]);
+                    $transaction->update([
+                        'vendor_bank_type' => $bank_type,
+                        'vendor_bank_account' => $request->input('selected_account'),
+                        'vendor_bank_name' => $request->input('selected_name'),
+                        'vendor_bank_holder' => $request->input('selected_holder'),
+                        'vendor_bank_address' => $request->input('selected_address')
+                    ]);
+                }
 
                 // Existing payment processing
                 $inputs = $request->only([
@@ -365,7 +363,6 @@ class TransactionPaymentController extends Controller
 
         return redirect()->back()->with(['status' => $output]);
     }
-
     /**
      * Display the specified resource.
      *

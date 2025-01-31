@@ -229,16 +229,11 @@ class BudgetDataTableService
             $userId = auth()->user()->id;
             $categoryId = auth()->user()->essentials_department_id;
             $query->where(function (Builder $query) use ($userId, $categoryId) {
-                // $query->where('budgets.created_by', $user_id);
-                // $query->where('bah.created_by', $userId);
                 $query->where('cat.id', $categoryId);
             });
         }
 
         return datatables()->eloquent($query)
-            ->orderColumn('expense', function ($query, $order) {
-                $query->orderBy('ec.name', $order);
-            })
             ->filterColumn('expense', function ($query, $keyword) {
                 $query->where(function ($query) use ($keyword) {
                     $query->where('ec.name', 'like', "%{$keyword}%")
@@ -250,20 +245,20 @@ class BudgetDataTableService
                 if (auth()->user()->can('budgeting.approval_as_owner') || auth()->user()->can('budgeting.approval_as_controller')) {
                     if ($row->status_controller == ApprovalStatusEnum::REJECTED) {
                         return '<span class="label" style="background-color:' . $row->status_color . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 100%; display: inline-block; text-align: center; border-radius: 1.5em" >
-                        ' . $row->status_name . '
-                    </span>';
+                    ' . $row->status_name . '
+                </span>';
                     } else {
                         return '<a data-href="' . action([BudgetingController::class, 'changeStatusApprovalBudgetControllerPlanList'], ['id' => $row->id]) . '" class="edit_budget_status cursor-pointer" data-orig-value="' . $row->status_name . '" data-status-name="' . $row->status_name . '">
-                                <span class="label" style="background-color:' . $row->status_color . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 100%; display: inline-block; text-align: center; border-radius: 1.5em" >
-                                    ' . $row->status_name . '
-                                </span>
-                            </a>
-                        ';
+                            <span class="label" style="background-color:' . $row->status_color . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 100%; display: inline-block; text-align: center; border-radius: 1.5em" >
+                                ' . $row->status_name . '
+                            </span>
+                        </a>
+                    ';
                     }
                 }
                 return '<span class="label" style="background-color:' . $row->status_color . '; font-size: 0.8em; padding: 0.75em 0.75em; width: 100%; display: inline-block; text-align: center" >
-                                    ' . $row->status_name . '
-                                </span>';
+                                ' . $row->status_name . '
+                            </span>';
             })
             ->editColumn('edit_right', function ($row) {
                 if (auth()->user()->can('budgeting.approval_as_creator') && $row->status == 1) {
