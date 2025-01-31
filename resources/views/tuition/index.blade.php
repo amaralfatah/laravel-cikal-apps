@@ -7,27 +7,30 @@
 
     <section class="content">
         <div class="row" style="margin-bottom: 24px;">
-
             <div class="col-lg-6 col-xs-6">
-                <div class="small-box bg-gray">
+                <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
                     <div class="inner">
-                        <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
+                        <h4><strong class='text-white'>
+                                <span class="no_charts_of_account">{{ $countPaymentDue }}</span>
+                            </strong></h4>
                         <p>Total Payment Due</p>
                     </div>
-                    <div class="icon" id="selectDue">
-                        <i>{{$countPaymentDue}}</i>
+                    <div class="icon">
+                        <i class="ion ion-clock" style="margin-top: 8px"></i>
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-6 col-xs-6">
-                <div class="small-box bg-gray">
+                <div class="small-box" style='background-color: #eee !important; border-radius: 15px'>
                     <div class="inner">
-                        <h4><strong><span class="no_charts_of_account">&nbsp;</span></strong></h4>
+                        <h4><strong class='text-white'>
+                                <span class="no_charts_of_account">{{ $countPaymentPaid }}</span>
+                            </strong></h4>
                         <p>Total Payment Paid</p>
                     </div>
-                    <div class="icon" id="selectPaid">
-                        <i>{{$countPaymentPaid}}</i>
+                    <div class="icon">
+                        <i class="ion ion-checkmark-circled" style="margin-top: 8px"></i>
                     </div>
                 </div>
             </div>

@@ -22,8 +22,8 @@
     @include('accounting::layouts.nav')
 
     <!-- Main Content -->
-    @can('product.view')
-        <section class="content no-print" style="margin-top: 24px;">
+@can('accounting.view')
+    <section class="content no-print" style="margin-top: 24px;">
             <div class="row">
                 <div class="col-md-12">
                     <div class="card-box">
@@ -121,7 +121,11 @@
                 </div>
             </div>
         </section>
-    @endcan
+@else
+    <div class="alert alert-danger">
+        Not Authorized to access this feature
+    </div>
+@endcan
     <!-- ! Main Content -->
 
     <!-- Create Sub COA Modal -->
