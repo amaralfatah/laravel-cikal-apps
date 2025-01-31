@@ -219,6 +219,7 @@
 @stop
 
 @section('javascript')
+    <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
     <script>
         function initChartOfAccountSelect2() {
             $('#coa_id').select2({
@@ -688,10 +689,8 @@
         }
     </style>
 @endsection
+
 @section('css')
     <link rel="stylesheet"
         href="{{ Module::asset('budgeting:css/app.css') . '?version=' . config('budgeting.module_version') }}">
-@endsection
-@section('javascript')
-    <script src="{{ Module::asset('budgeting:js/app.js') . '?version=' . config('budgeting.module_version') }}"></script>
 @endsection
