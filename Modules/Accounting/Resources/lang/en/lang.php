@@ -21,6 +21,7 @@ return [
     'view_charts_of_accounts'                        => 'Charts of Accounts',
     'transactions'                                   => 'Transactions',
     'reconcile'                                      => 'Reconcile',
+    'debit_note'                                     => 'Debit Note',
     'reconcile_subtitle'                             => 'Open your statement and we\'ll get started.',
     'which_account_to_reconcile'                     => 'Which account do you want to reconcile?',
     'reports'                                        => 'Reports',

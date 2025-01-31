@@ -131,6 +131,11 @@ Route::group([
         Route::post('undo', 'ReconcileController@undo_reconcile');
     });
 
+    // Debit Note
+    Route::prefix('debit-note')->group(function () {
+        Route::get('/', 'DebitNoteController@index')->name('debit-note.index');
+    });
+
     Route::prefix('categories')->group(function () {
         Route::get('/', 'ChartOfAccountController@getCategories');
     });

@@ -11,6 +11,7 @@ return [
 	'total_incomes'                       => 'إجمالي الايرادات',
 	'total_cash_flow'                     => 'إجمالي التدفقات النقدية',
 	'total_amount'                        => 'إجمالي المبلغ',
+	'debit_note'                          => 'قسيمة الديون',
 	'the_transaction_has_not_been_mapped' => 'The transaction has not been Mapped',
 	'no_accounting_report_found'          => 'لم يتم العثور على بيانات المعاملات ، يرجى إضافة أي نوع من المعاملات',
 	'profit_and_loss'                     => 'نظرة عامة على الربح والخسارة',
