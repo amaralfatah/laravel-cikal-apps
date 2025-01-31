@@ -660,12 +660,15 @@ class BudgetService
                 'bah.month',
                 'bah.amount',
                 'budget_details.created_at',
+                'budget_details.updated_at',  // Add updated_at to group by
                 'bl.name',
                 'bls.name',
                 'bu.name',
                 'coa.name',
                 'cat.name'
-            );
+            )
+            ->orderBy('budget_details.updated_at', 'desc')  // Primary sort by updated_at
+            ->orderBy('budget_details.created_at', 'desc'); // Secondary sort by created_at
     }
 
     public function findTaxRate($id): Model|Builder|null

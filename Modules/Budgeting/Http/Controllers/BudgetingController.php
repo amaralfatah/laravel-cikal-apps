@@ -227,9 +227,8 @@ class BudgetingController extends Controller
         $is_user_admin = $this->commonUtil->is_admin(auth()->user(), $businessId);
 
         $viewData = $this->budgetService->viewData->owner($businessId);
-        Log::info('Default sorting');
+
         if ($isAjax) {
-            Log::info('Default sorting');
             $query = $this->budgetService->getListBudgetPlan()
                 ->when(!empty($props['entities']), function ($q) use ($props) {
                     $q->where('budget.business_entities_id', $props['entities']);
@@ -248,22 +247,9 @@ class BudgetingController extends Controller
                 })
                 ->when(!empty($props['coa']), function ($q) use ($props) {
                     $q->where('budget.chart_of_account_id', $props['coa']);
-                })
-                ->when($request->has('order') && !empty($request->order), function($query) use ($request) {
-                    $order = $request->order[0];
-                    $columnIndex = $order['column'];
-                    $columnName = $request->columns[$columnIndex]['name'];
-                    $direction = $order['dir'];
-
-                    if ($columnName) {
-                        $query->orderBy($columnName, $direction);
-                    }
-                }, function($query) {
-                    // Default sorting jika tidak ada order yang diberikan
-                    Log::info('Default sorting');
-                    $query->orderBy('budget_details.created_at', 'desc');
                 });
 
+            // Apply search if provided
             if ($request->has('search') && !empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
                 $query->where(function ($query) use ($searchValue) {
@@ -277,6 +263,13 @@ class BudgetingController extends Controller
                         ->orWhere('budget_details.total', 'LIKE', "%{$searchValue}%");
                 });
             }
+
+            // If no order is specified in the request, maintain the default sorting
+            if (!$request->has('order')) {
+                $query->orderBy('budget_details.updated_at', 'desc')
+                    ->orderBy('budget_details.created_at', 'desc');
+            }
+
             return $this->budgetService->viewData->table->ownerBudgetPlan($query);
         }
 
