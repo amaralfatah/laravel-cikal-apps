@@ -1,8 +1,3 @@
-@php
-    $user = auth()->user();
-    dd($user->getAllPermissions()->pluck('name'));
-@endphp
-
 <nav class="navbar navbar-in-content">
     <div class="container-fluid">
         <div class="navbar-header">
