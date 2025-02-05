@@ -128,12 +128,21 @@ class ImportController extends Controller
 
                     // Get COA mapping using snake case values
                     $coaMapping = CoaMappingTuition::where([
-                        'invoice_type' => $data['invoice_type'],
-                        'grade' => $data['grade'],
-                        'payment_term' => $data['payment_term']
+                        'invoice_type' => toSnakeCase($data['invoice_type']),
+                        'grade' => toSnakeCase($data['grade']),
+                        'payment_term' => toSnakeCase($data['payment_term'])
                     ])->first();
 
                     if (!$coaMapping) {
+                        if (!CoaMappingTuition::where('invoice_type', toSnakeCase($data['invoice_type']))->exists()) {
+                            throw new \Exception('COA Mapping not found for the given invoice type: ' . $data['invoice_type']);
+                        }
+                        if (!CoaMappingTuition::where('grade', toSnakeCase($data['grade']))->exists()) {
+                            throw new \Exception('COA Mapping not found for the given grade: ' . $data['grade']);
+                        }
+                        if (!CoaMappingTuition::where('payment_term', toSnakeCase($data['payment_term']))->exists()) {
+                            throw new \Exception('COA Mapping not found for the given payment term: ' . $data['payment_term']);
+                        }
                         throw new \Exception('COA Mapping not found for the given criteria');
                     }
 
