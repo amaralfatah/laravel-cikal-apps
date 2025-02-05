@@ -153,7 +153,7 @@ class ImportController extends Controller
             // Process filtered data into enrollment_invoice
             DB::beginTransaction();
             foreach ($filteredData as $row) {
-                $grade = EnrollmentStudentGrades::where('name', 'like', '%'.$row[8].'%')->first();
+                $grade = EnrollmentStudentGrades::where('name', $row[8])->first() ?? EnrollmentStudentGrades::where('name', 'like', '%'.$row[8].'%')->first();
                 if (!$grade) {
                     return redirect('/enrollment/import/invoice')->with("status", ['success' => 0,'msg' => "Grade not found for number ".$row[8]." in row ".$row[0]]);
                 }

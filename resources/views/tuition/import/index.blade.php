@@ -93,7 +93,7 @@
                                 <tr>
                                     <td>{{ $tuition->student_id ?? '-' }}</td>
                                     <td>{{ $tuition->student_name ?? '-' }}</td>
-                                    <td>{{ $tuition->academic_year ?? '-' }}</td>
+                                    <td>{{ toTitleCase($tuition->academic_year) ?? '-' }}</td>
                                     <td>{{ $tuition->school_location ?? '-' }}</td>
                                     <td>{{ $tuition->alias_school ?? '-' }}</td>
                                     <td>{{ $tuition->bu ?? '-' }}</td>
@@ -108,7 +108,7 @@
                                     <td>{{ $tuition->invoice_number ?? '-' }}</td>
                                     <td>{{ $tuition->due_date ? \Carbon\Carbon::parse($tuition->due_date)->format('Y-m-d') : '-' }}</td>
                                     <td>{{ number_format($tuition->invoice_amount, 2) }}</td>
-                                    <td>{{ $tuition->invoice_type ?? '-' }}</td>
+                                    <td>{{ toTitleCase($tuition->invoice_type) ?? '-' }}</td>
                                     <td>{{ $tuition->period ?? '-' }}</td>
                                 </tr>
                             @endforeach
