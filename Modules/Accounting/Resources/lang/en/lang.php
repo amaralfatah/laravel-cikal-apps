@@ -24,6 +24,7 @@ return [
     'debit_note'                                     => 'Debit Note',
     'reconcile_subtitle'                             => 'Open your statement and we\'ll get started.',
     'which_account_to_reconcile'                     => 'Which account do you want to reconcile?',
+    'only_balance_sheet_accounts'                     => 'Only balance sheet accounts',
     'reports'                                        => 'Reports',
     'settings'                                       => 'Settings',
     'transfer'                                       => 'Transfer',

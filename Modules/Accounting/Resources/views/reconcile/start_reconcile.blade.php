@@ -19,7 +19,14 @@
 
     <!-- Main content -->
     <section class="content no-print" id="vue-app">
-
+        @if(session('status'))
+            <div class="alert alert-{{ session('status.success') ? 'success' : 'danger' }} alert-dismissible fade show">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                {!! session('status.msg') !!}
+            </div>
+        @endif
         <form method="post" id="store_reconcile_form" action="{{ url('accounting/reconcile/store') }}">
             @csrf
             <input type="hidden" name="ending_balance" id="ending_balance" v-model="ending_balance">

@@ -9,8 +9,11 @@
     >
 
     <div class="row">
-        <div class="form-group  col-4 pl-1">
+        <div class="form-group col-4 pl-1">
             <strong>{{ trans('accounting::lang.which_account_to_reconcile') }}</strong>
+            <small class="text-muted d-block">
+                {{ trans('accounting::lang.only_balance_sheet_accounts') }}
+            </small>
         </div>
     </div>
 
@@ -40,8 +43,12 @@
                     required
             >
                 <option value="" disabled selected>{{ trans_choice('accounting::general.account', 1) }}</option>
-                @foreach ($chart_of_accounts as $key)
-                    <option value="{{ $key->id }}">{{ $key->name }}</option>
+                @foreach(['asset', 'liability', 'equity'] as $account_type)
+                    <optgroup label="{{ ucfirst($account_type) }}">
+                        @foreach ($chart_of_accounts->where('account_type', $account_type) as $key)
+                            <option value="{{ $key->id }}">{{ $key->name }}</option>
+                        @endforeach
+                    </optgroup>
                 @endforeach
             </select>
             @error('chart_of_account_id')
