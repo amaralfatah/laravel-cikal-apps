@@ -1819,6 +1819,8 @@ class ProductUtil extends Util
 
 		$query->groupBy ( 'variations.id' );
 
+		\Log::info('Raw Query: ' . vsprintf(str_replace('?', "'%s'", $query->toSql()), $query->getBindings()));
+
 		return $query->orderBy ( 'VLD.qty_available', 'desc' )
 		             ->get ()
 		;

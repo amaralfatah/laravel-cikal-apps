@@ -48,7 +48,8 @@ class TaxService
 
                 $query->groupBy('budget_no');
             });
-
+        // dd($baseQuery->get());
+        \Log::info('Raw Query: ' . vsprintf(str_replace('?', "'%s'", $baseQuery->toSql()), $baseQuery->getBindings()));
         // Count with tax
         $countWithTax = (clone $baseQuery)
             ->whereHas('budgetRequest', function($query) {
