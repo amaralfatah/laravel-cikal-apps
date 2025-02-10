@@ -1786,7 +1786,7 @@ class ReportController extends Controller
 			if (!empty( $start_date ) && !empty( $end_date )) {
 				$query->whereBetween ( DB::raw ( 'date(transaction_date)' ), [ $start_date, $end_date ] );
 			}
-
+			\Log::info('Raw Query: ' . vsprintf(str_replace('?', "'%s'", $query->toSql()), $query->getBindings()));
 			return Datatables::of ( $query )
 			                 ->editColumn ( 'total_sell', function ($row) {
 				                 return '<span class="display_currency" data-currency_symbol = true>' . $row->total_sell . '</span>';

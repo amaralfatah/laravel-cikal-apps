@@ -1,0 +1,40 @@
+{
+    debug
+}
+
+http://localhost:8080 {
+    root * public
+
+    # ✅ Pastikan Caddy bisa serve file statis
+    file_server
+    encode gzip zstd
+    # ✅ Cek apakah file ada di public/ sebelum ke Laravel
+    try_files {path} /index.php?{query}
+
+     # ✅ Aktifkan caching header
+    header {
+        Cache-Control "no-cache, no-store, must-revalidate"
+    }
+
+
+    # Gunakan PHP FastCGI bawaan FrankenPHP
+    php_fastcgi unix//run/php/php8.2-fpm.sock
+
+    # Enable gzip compression biar lebih cepat
+    encode gzip zstd
+
+    # Logging buat debug
+    log {
+        output file storage/logs/caddy.log
+    }
+
+    # Block akses file sensitif (biar aman)
+    @forbidden {
+        path /config/*
+        path /database/*
+        path /resources/*
+        path /routes/*
+        path /storage/logs/*
+    }
+    respond @forbidden 403
+}
