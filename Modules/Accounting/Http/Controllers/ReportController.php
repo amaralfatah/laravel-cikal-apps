@@ -284,7 +284,7 @@ class ReportController extends Controller
 		$businessSites      = BusinessEntities::forDropdown(session('business.id'), false);
 		$businessUnits      = BusinessUnits::forDropdown(session('business.id'), false);
 		$currency_code      = currency_code();
-		$account_types      = ['asset', 'equity', 'liability'];
+		$account_types      = ['asset', 'liability', 'equity'];
 		if (!empty($start_date) && !empty($end_date)) {
 			$data = ChartOfAccount::leftJoin('journal_entries', function ($join) use ($business_sites_id, $business_units_id, $start_date, $end_date) {
 				$join->on('journal_entries.chart_of_account_id', '=', 'chart_of_accounts.id')
@@ -318,7 +318,7 @@ class ReportController extends Controller
                             journal_entries.debit,journal_entries.credit")
 				->where('chart_of_accounts.business_id', session('business.id'))
 				->groupBy("chart_of_accounts.id")
-				->orderBy('account_type')
+                ->orderByRaw("FIELD(chart_of_accounts.account_type, 'asset', 'liability', 'equity')") //sort by asset, liability, equity
 
 				->when($business_sites_id, function ($query) use ($business_sites_id) {
 					$query->where('journal_entries.business_sites_id', $business_sites_id);
