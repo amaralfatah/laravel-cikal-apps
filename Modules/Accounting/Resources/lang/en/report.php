@@ -29,16 +29,16 @@ return [
 
 	//Who owes you
 	'who_owes_you'                                   => 'Who owes you',
-	'accounts_receivable_ageing_summary'             => 'Accounts Receivable Ageing Summary',
+	'accounts_receivable_ageing_summary'             => 'Accounts Receivable Aging Summary',
 	'accounts_receivable_ageing_summary_description' => 'Unpaid balances for each customer, grouped by days past due.',
-	'accounts_receivable_ageing_detail'              => 'Accounts Receivable Ageing Detail',
+	'accounts_receivable_ageing_detail'              => 'Accounts Receivable Aging Detail',
 	'accounts_receivable_ageing_detail_description'  => 'Unpaid invoices, grouped by days past due.',
 
 	//What you owe
 	'what_you_owe'                                   => 'What you owe',
-	'accounts_payable_ageing_summary'                => 'Accounts Payable Ageing Summary',
+	'accounts_payable_ageing_summary'                => 'Accounts Payable Aging Summary',
 	'accounts_payable_ageing_summary_description'    => 'The total amount of your unpaid bills, grouped by days past due.',
-	'accounts_payable_ageing_detail'                 => 'Accounts Payable Ageing Detail',
+	'accounts_payable_ageing_detail'                 => 'Accounts Payable Aging Detail',
 	'accounts_payable_ageing_detail_description'     => 'Your unpaid bills, grouped by days past due.',
 
 	// Index page end

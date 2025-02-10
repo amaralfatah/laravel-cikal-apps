@@ -503,13 +503,14 @@ class ReportController extends Controller
 		$location_id = $request->arad_list_filter_location_id;
 		$business_sites_id = $request->arad_list_filter_site_id;
 		$business_units_id = $request->arad_list_filter_unit_id;
-		$data = Transaction::where('type', 'sell')
-			->where('payment_status', '!=', 'paid')
+        $data = Transaction::where('transactions.type', 'sell')  // Tambahkan prefix transactions.
+        ->where('transactions.payment_status', '!=', 'paid')  // Tambahkan prefix transactions.
 			->join('journal_entries', 'journal_entries.id', '=', 'transactions.journal_entry_id')
 			->join('chart_of_accounts', 'chart_of_accounts.id', '=', 'journal_entries.chart_of_account_id')
 			->join('account_subtypes', 'account_subtypes.id', '=', 'chart_of_accounts.account_subtype_id')
 			->join('account_detail_types', 'account_detail_types.id', '=', 'chart_of_accounts.account_detail_type_id')
-			->when($start_date, function ($query) use ($start_date, $end_date) {
+            ->join('contacts', 'contacts.id', '=', 'transactions.contact_id')
+            ->when($start_date, function ($query) use ($start_date, $end_date) {
 				$query->whereBetween('transactions.transaction_date', [$start_date, $end_date]);
 			})
 			->when($location_id, function ($query) use ($location_id) {
@@ -532,6 +533,7 @@ class ReportController extends Controller
 				'account_subtypes.id as account_subtype_id',
 				'account_subtypes.name as account_subtype',
 				'account_detail_types.name as account_detail_type',
+                'contacts.name as customer_name'
 			)
 			->get();
 

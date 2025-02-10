@@ -147,6 +147,7 @@
 							<thead>
 							<tr>
 								<th>{{ trans_choice('accounting::lang.account', 1) }}</th>
+								<th>{{ trans_choice('accounting::lang.customer', 1) }}</th>
 								<th>
 									{{ trans_choice('accounting::lang.account', 1) }}
 									{{ trans_choice('accounting::general.detail_type', 1) }}
@@ -201,6 +202,7 @@
 									@foreach ($chart_of_account_subtype as $chart_of_account)
 										<tr class="treegrid-{{ $row_counter }} treegrid-parent-{{ $parent2_index }}">
 											<td style="min-width: 200px">{{ $chart_of_account->chart_of_account }}</td>
+											<td>{{ $chart_of_account->customer_name }}</td>
 											<td>{{ $chart_of_account->account_detail_type }}</td>
 											<td>{{ readable_date($chart_of_account->transaction_date) }}</td>
 											<td>{{ $chart_of_account->transaction_type }}</td>

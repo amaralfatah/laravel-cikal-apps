@@ -100,6 +100,7 @@ return [
     'right'                                          => 'Right',
     'delete'                                         => 'Delete',
     'account'                                        => 'Account|Accounts',
+    'customer'                                        => 'Customer|Customers',
     'account_type'                                   => 'Account Type|Account Types',
     'parent_account'                                 => 'Parent Account|Parent Accounts',
     'account_subtype'                                => 'Account Subtype|Account Subtypes',
